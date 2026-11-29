@@ -1,0 +1,179 @@
+/*
+ * bet-ai design tokens.
+ * Dark mode first. One accent (signal orange). Status is never shown by color
+ * alone: every status token is paired with an icon and a word in components.
+ * See docs/DESIGN_SYSTEM.md for how and when to use each token.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Base: near-black navy, layered */
+  --color-base: #05070f;
+  --color-base-raised: #0a0f1f;
+  --color-base-sunken: #03040a;
+  --color-ink: #0c1226;
+
+  /* Text (contrast measured on --glass-tint-strong over the darkest and brightest backdrops) */
+  --color-text: #f5f7fb;
+  --color-text-muted: #b9c1d4;
+  --color-text-faint: #8a93a8;
+  --color-text-on-accent: #170700;
+
+  /* The one accent */
+  --color-accent: #ff5a1f;
+  --color-accent-hover: #ff7440;
+  --color-accent-pressed: #e64a12;
+  --color-accent-soft: rgb(255 90 31 / 0.16);
+  --color-accent-line: rgb(255 90 31 / 0.55);
+
+  /* Status (always with icon + word) */
+  --color-positive: #3ddc97;
+  --color-positive-soft: rgb(61 220 151 / 0.14);
+  --color-negative: #ff6b81;
+  --color-negative-soft: rgb(255 107 129 / 0.14);
+  --color-warning: #ffc84a;
+  --color-warning-soft: rgb(255 200 74 / 0.14);
+  --color-info: #7cb2ff;
+  --color-info-soft: rgb(124 178 255 / 0.14);
+  --color-neutral: #c3cad9;
+  --color-neutral-soft: rgb(195 202 217 / 0.12);
+
+  /* Lines */
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.2);
+  --color-focus: #ffb38f;
+
+  /* Glass */
+  --glass-tint-clear: rgb(8 12 26 / 0.18);
+  --glass-tint: rgb(8 12 26 / 0.42);
+  --glass-tint-strong: rgb(6 9 20 / 0.62);
+  --glass-solid: rgb(14 19 38 / 0.94);
+  --glass-rim: rgb(255 255 255 / 0.55);
+  --glass-rim-soft: rgb(255 255 255 / 0.14);
+  --glass-glow: rgb(160 190 255 / 0.08);
+  --glass-blur-lite: 18px;
+  --glass-saturate: 1.6;
+
+  /* Typography */
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --text-2xs: 0.6875rem; /* 11px: eyebrows only */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: clamp(1.0625rem, 0.98rem + 0.3vw, 1.1875rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.25rem + 1.1vw, 2rem);
+  --text-3xl: clamp(1.875rem, 1.45rem + 1.9vw, 2.75rem);
+  --text-4xl: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+
+  --weight-regular: 420;
+  --weight-medium: 540;
+  --weight-semibold: 640;
+  --weight-heavy: 820;
+
+  --leading-tight: 1.04;
+  --leading-snug: 1.25;
+  --leading-body: 1.55;
+
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.022em;
+  --tracking-eyebrow: 0.16em;
+
+  /* Spacing (4 px base) */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --gutter: clamp(1rem, 0.6rem + 1.6vw, 2rem);
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Shadows: always offset + soft blur */
+  --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
+  --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
+  --shadow-accent: 0 8px 24px -6px rgb(255 90 31 / 0.55);
+
+  /* Sizes */
+  --touch-min: 44px;
+  --touch-comfy: 48px;
+  --bottom-nav-h: 68px;
+  --topbar-h: 64px;
+  --rail-w: 96px;
+  --sidebar-w: 264px;
+  --content-max: 1240px;
+
+  /* Safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Layers */
+  --z-background: 0;
+  --z-content: 1;
+  --z-topbar: 30;
+  --z-nav: 40;
+  --z-popover: 50;
+  --z-sheet: 60;
+  --z-dialog: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+  --z-skip: 100;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+}
+
+/* Text scale (Settings: Look & Feel > Text size). Everything is in rem. */
+html[data-text-scale='100'] { font-size: 100%; }
+html[data-text-scale='115'] { font-size: 115%; }
+html[data-text-scale='130'] { font-size: 130%; }
+
+/* Motion: user choice wins, SYSTEM follows the OS. */
+html[data-motion='reduced'] {
+  --dur-instant: 0.01ms;
+  --dur-fast: 0.01ms;
+  --dur-base: 0.01ms;
+  --dur-slow: 0.01ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] {
+    --dur-instant: 0.01ms;
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}
+
+/* Higher contrast request: thicker tint, stronger lines. */
+@media (prefers-contrast: more) {
+  :root {
+    --glass-tint: rgb(6 9 20 / 0.72);
+    --glass-tint-strong: rgb(4 6 14 / 0.86);
+    --color-text-muted: #d5dbe8;
+    --color-line: rgb(255 255 255 / 0.24);
+  }
+}

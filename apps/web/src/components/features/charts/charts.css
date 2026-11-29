@@ -1,0 +1,38 @@
+.calib { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.calib__plot { position: relative; inline-size: 100%; max-inline-size: 640px; }
+.calib__svg { inline-size: 100%; block-size: auto; overflow: visible; }
+.calib__grid { stroke: rgb(255 255 255 / 0.08); stroke-width: 1; shape-rendering: crispEdges; }
+.calib__tick { fill: var(--color-text-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.calib__axis-label { fill: var(--color-text-muted); font-size: 13px; font-weight: 600; }
+.calib__perfect { stroke: rgb(223 228 239 / 0.45); stroke-width: 1; }
+.calib__perfect-label { fill: var(--color-text-muted); font-size: 12px; }
+.calib__line { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.calib__dot { fill: var(--color-accent); stroke: var(--color-base-raised); stroke-width: 2; transition: r var(--dur-fast) var(--ease-out); }
+.calib__hit { fill: transparent; }
+.calib__point { cursor: default; outline: none; }
+.calib__point.is-active .calib__dot,
+.calib__point:focus-visible .calib__dot { r: 7; }
+.calib__point:focus-visible .calib__hit { stroke: var(--color-focus); stroke-width: 2; }
+.calib__empty { fill: var(--color-text-muted); font-size: 15px; }
+.calib__tip {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, calc(-100% - 14px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--glass-solid);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.calib__caption { font-size: var(--text-sm); color: var(--color-text-muted); max-inline-size: 65ch; }
+@media (forced-colors: active) {
+  .calib__dot { fill: Highlight; }
+  .calib__line { stroke: Highlight; }
+}

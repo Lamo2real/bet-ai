@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation Card Drawing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&display=swap">
+<style>
+/* One design-intent dimensional drawing sheet, black on white, single light theme by design. */
+:root{--paper:#ececec;--sheet:#ffffff;--ink:#111;--ink2:#444;--ink3:#7a7a7a;--fill:#f3f3f3;--fill2:#e6e6e6;--solid:#cfcfcf;--f:'Arimo','Helvetica Neue',Helvetica,Arial,sans-serif;color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
+.wrap{max-width:1760px;margin:0 auto;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.scroll{overflow-x:auto;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+svg{display:block;width:100%;min-width:1100px;height:auto}
+.tb{background:var(--sheet);display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;margin-bottom:24px;border:1.2px solid var(--ink);border-radius:16px;overflow:hidden}
+.tb>div{border-right:.8px solid var(--ink);border-bottom:.8px solid var(--ink);padding:10px 14px;min-width:0}
+.tb>div:nth-child(4),.tb>div:nth-child(7){border-right:0}
+.tb .big{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tb h1{font-size:clamp(28px,4vw,44px);line-height:1;margin:4px 0 0;font-weight:400;letter-spacing:.1em;text-transform:uppercase}
+.lbl{text-transform:uppercase;letter-spacing:.06em;font-size:9.5px;color:var(--ink2);font-weight:400}
+.tb .v{font-size:13px;margin-top:2px;letter-spacing:.05em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.tb .big .v{font-size:11px;color:var(--ink2);line-height:1.6}
+.tb .notes{grid-column:1/-1;border-right:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;line-height:1.9}
+.tb .notes ol{margin:4px 0 0;padding-left:20px}
+.tb .nh{font-weight:700;font-size:13px;letter-spacing:.06em}
+.tb .nh span{font-weight:400;font-size:11.5px;margin-left:6px}
+.tb .figs{grid-column:1/-1;border-right:0;border-bottom:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px}
+.tb .figs>div{border-left:.8px solid var(--ink);padding-left:14px}
+.tb .figs>div:first-child{border-left:0;padding-left:0}
+.tb .figs .v{font-size:18px;letter-spacing:.06em;text-transform:none;margin-top:4px}
+@media (max-width:640px){.tb{grid-template-columns:1fr 1fr}.tb .big{grid-column:1/-1;grid-row:auto}}
+.sheetwrap{margin-bottom:28px}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);padding:10px 2px 0}
+.foot b{font-weight:700;color:var(--ink)}
+/* drawing */
+.border{fill:none;stroke:var(--ink);stroke-width:1.2}
+.obj{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.outl{fill:var(--sheet);stroke:var(--ink);stroke-width:1}
+.well{fill:var(--fill);stroke:var(--ink);stroke-width:.8}
+.slot{fill:none;stroke:var(--ink2);stroke-width:.8;stroke-dasharray:4 3}
+.hug{fill:var(--fill2);stroke:var(--ink);stroke-width:1}
+.solid{fill:var(--solid);stroke:var(--ink);stroke-width:1}
+.thin{fill:none;stroke:var(--ink);stroke-width:.8}
+.ph{fill:none;stroke:var(--ink3);stroke-width:.8;stroke-dasharray:14 3 3 3}
+.cl{fill:none;stroke:var(--ink3);stroke-width:.7;stroke-dasharray:16 3 2 3}
+.dl{stroke:var(--ink);stroke-width:.7;fill:none}
+.ext{stroke:var(--ink);stroke-width:.55;fill:none}
+.arrow{fill:var(--ink)}
+.hl{stroke:var(--ink2);stroke-width:.7}
+.hs{stroke:var(--ink);stroke-width:.8}
+.env{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:10 3 2 3}
+.dt{font:400 11px var(--f);fill:var(--ink);paint-order:stroke;stroke:var(--sheet);stroke-width:4px;stroke-linejoin:round}
+.dts{font:400 9.5px var(--f);fill:var(--ink2);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.sl{font:400 9px var(--f);fill:var(--ink2);letter-spacing:.08em;text-transform:uppercase}
+.nt{font:400 11.5px var(--f);fill:var(--ink);letter-spacing:.06em;text-transform:uppercase}
+.nth{font:700 13px var(--f);fill:var(--ink);letter-spacing:.06em}
+.vt{font:400 12px var(--f);fill:var(--ink);letter-spacing:.1em;text-transform:uppercase}
+.nb{fill:var(--sheet);stroke:var(--ink);stroke-width:.9}
+.nbt{font:400 9.5px var(--f);fill:var(--ink)}
+.lead{stroke:var(--ink);stroke-width:.7;fill:none}
+.dot{fill:var(--ink)}
+.th{font:400 10.5px var(--f);fill:var(--ink);letter-spacing:.05em;text-transform:uppercase}
+.tc{font:400 10.5px var(--f);fill:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="tb">
+    <div class="big">
+      <div><div class="lbl">UI component · design-intent dimensional drawing</div><h1>Recommendation card</h1></div>
+      <div class="v">Architecture only: slots, spacing, radii and layers. Target values from the design spec. Content is out of scope.</div>
+    </div>
+    <div><div class="lbl">Dwg no.</div><div class="v">UI-CARD-001</div></div>
+    <div><div class="lbl">Rev</div><div class="v">A · 2026-11-29</div></div>
+    <div><div class="lbl">Sheets</div><div class="v">1</div></div>
+    <div><div class="lbl">Units</div><div class="v">CSS px @ 1×</div></div>
+    <div><div class="lbl">Scale</div><div class="v">Noted per view</div></div>
+    <div><div class="lbl">Source</div><div class="v">Design spec rev A (targets)</div></div>
+    <div class="notes">
+      <div><span class="nh">NOTES:<span>(UNLESS OTHERWISE SPECIFIED)</span></span><ol>
+        <li>Do not scale from screen. Read the numbers.</li>
+        <li>All dimensions in CSS px at 1×. Padding is measured inside the rim B.</li>
+        <li>Slots are placeholders. Text, icons and copy are not part of the drawing.</li>
+        <li>Design intent: no built component exists. Values are targets, not measurements.</li></ol></div>
+      <div><span class="nh" aria-hidden="true">&nbsp;</span><ol start="5">
+        <li>Every dimension is a variable (S1, R2, H3...). Values and formulas are in the variable tables.</li>
+        <li>HUG = sized by its content · FLEX = takes the remaining space · FILL = full width of its parent.</li>
+        <li>[TBD] = not in the source. Drawn as a proportional schematic.</li>
+        <li>Grayscale by design. Color is out of scope.</li></ol></div>
+    </div>
+    <div class="figs">
+      <div><div class="lbl">W · card-w</div><div class="v">288 to 720</div></div>
+      <div><div class="lbl">S1 · container-pad</div><div class="v">16 to 20</div></div>
+      <div><div class="lbl">S3 · stack-gap</div><div class="v">12</div></div>
+      <div><div class="lbl">H3 · action-h</div><div class="v">48</div></div>
+      <div><div class="lbl">H4 · row-h</div><div class="v">44</div></div>
+      <div><div class="lbl">R1 · r-container</div><div class="v">24</div></div>
+      <div><div class="lbl">R2 · r-inner</div><div class="v">R1 − B − S6</div></div>
+    </div>
+  </header>
+  <div class="sheetwrap"><div class="scroll"><svg id="sh1" viewBox="0 0 1700 1060" role="img" aria-label="Single sheet, design intent: plan view with variable dimensions, shadow envelope, meter detail, exploded view, footer actions detail, nested corner, radius details, variable tables"></svg></div>
+  <div class="foot"><span>2026-11-29 &nbsp;|&nbsp; UI component reference</span><span><b>Recommendation card, design intent</b> &nbsp;|&nbsp; 1</span></div></div>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';let sv,A,HAT,uid=0;
+function mk(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function tx(x,y,s,c,a,p){const t=mk('text',Object.assign({x:x,y:y,class:c||'dt'},a||{}),p);t.textContent=s;return t}
+function begin(id){sv=document.getElementById(id);sv.innerHTML='';const n=uid++;const d=mk('defs',{});const m=mk('marker',{id:'ar'+n,viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse',markerUnits:'userSpaceOnUse'},d);mk('path',{d:'M0,1.7 L10,5 L0,8.3 z',class:'arrow'},m);
+ const pt=mk('pattern',{id:'hat'+n,width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);mk('line',{x1:0,y1:0,x2:0,y2:5,class:'hl'},pt);A='url(#ar'+n+')';HAT='url(#hat'+n+')';rr(20,20,1660,1020,16,'border')}
+
+/* ---- kit ---- */
+function dimH(x1,x2,y,e1,e2,l,o){o=o||{};[[x1,e1],[x2,e2]].forEach(([x,e])=>{if(e==null)return;const s=Math.sign(y-e)||1;mk('line',{x1:x,y1:e+s*3,x2:x,y2:y+s*5,class:'ext'})});
+ if(x2-x1>=28)mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x1-13,y1:y,x2:x1,y2:y,class:'dl','marker-end':A});mk('line',{x1:x2+13,y1:y,x2:x2,y2:y,class:'dl','marker-end':A});mk('line',{x1:x1,y1:y,x2:x2,y2:y,class:'dl'})}
+ tx((x1+x2)/2+(o.dx||0),(o.below?y+13:y-4)+(o.dy||0),l,o.c||'dt',{'text-anchor':'middle'})}
+function dimV(y1,y2,x,e1,e2,l,o){o=o||{};[[y1,e1],[y2,e2]].forEach(([y,e])=>{if(e==null)return;const s=Math.sign(x-e)||1;mk('line',{x1:e+s*3,y1:y,x2:x+s*5,y2:y,class:'ext'})});
+ if(y2-y1>=28)mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl','marker-start':A,'marker-end':A});else{mk('line',{x1:x,y1:y1-13,x2:x,y2:y1,class:'dl','marker-end':A});mk('line',{x1:x,y1:y2+13,x2:x,y2:y2,class:'dl','marker-end':A});mk('line',{x1:x,y1:y1,x2:x,y2:y2,class:'dl'})}
+ const c=(y1+y2)/2+(o.dy||0);if(o.side){const r=o.side==='r';tx(r?x+6:x-6,c+4,l,o.c||'dt',{'text-anchor':r?'start':'end'})}else tx(x-5,c,l,o.c||'dt',{'text-anchor':'middle',transform:'rotate(-90 '+(x-5)+' '+c+')'})}
+function callout(px,py,ex,ey,l,dir,c){const s=dir||(ex>=px?1:-1);mk('circle',{cx:px,cy:py,r:1.8,class:'dot'});mk('polyline',{points:px+','+py+' '+ex+','+ey+' '+(ex+s*10)+','+ey,class:'lead'});tx(ex+s*14,ey+4,l,c||'dt',{'text-anchor':s>0?'start':'end'})}
+function rad(cx,cy,r,c,l,L){const sx=c.includes('l')?-1:1,sy=c.includes('t')?-1:1;const ox=cx-sx*r,oy=cy-sy*r;const px=ox+sx*r*Math.SQRT1_2,py=oy+sy*r*Math.SQRT1_2;callout(px,py,px+sx*L,py+sy*L,l,sx)}
+function nb(x,y,n){mk('rect',{x:x-6,y:y-6,width:12,height:12,class:'nb'});tx(x,y+3.5,String(n),'nbt',{'text-anchor':'middle'})}
+function rr(x,y,w,h,r,c){return mk('rect',{x:x,y:y,width:w,height:h,rx:r,class:c})}
+function slotLabel(x,y,w,h,l,al){tx(al==='l'?x+6:x+w/2,y+h/2+3.2,l,'sl',{'text-anchor':al==='l'?'start':'middle'})}
+function title(x,y,t,s){tx(x,y,t,'vt',{'text-anchor':'middle'});if(s)tx(x,y+14,s,'dts',{'text-anchor':'middle'})}
+function notes(list){const NX=50,NY=58;tx(NX,NY,'NOTES:','nth');tx(NX+62,NY,'(UNLESS OTHERWISE SPECIFIED)','nt');
+ list.forEach(([n,t],i)=>{const y=NY+30+i*24;if(n){nb(NX+6,y-4,n);tx(NX+22,y,t,'nt')}else tx(NX,y,t,'nt')})}
+function table(x,y,ttl,rows){const ws=[40,88,96],rh=17;tx(x,y-8,ttl,'vt');
+ const all=[['Code','Variable','Value']].concat(rows);all.forEach((r,i)=>{let cx2=x;r.forEach((c,j)=>{mk('rect',{x:cx2,y:y+i*rh,width:ws[j],height:rh,class:'thin'});tx(cx2+(j?ws[j]/2:6),y+i*rh+12,c,i?'tc':'th',{'text-anchor':j?'middle':'start'});cx2+=ws[j]})});return y+all.length*rh+36}
+function detailRef(cx,cy,r,lbl,lx,ly){mk('circle',{cx:cx,cy:cy,r:r,class:'ph'});const a=Math.atan2(ly-cy,lx-cx);mk('line',{x1:cx+r*Math.cos(a),y1:cy+r*Math.sin(a),x2:lx,y2:ly,class:'lead'});tx(lx+(lx<cx?-4:4),ly+4,lbl,'dts',{'text-anchor':lx<cx?'end':'start'})}
+function xbox(x,y,w,h,p){mk('rect',{x:x,y:y,width:w,height:h,class:'thin'},p);mk('path',{d:'M'+x+','+y+' l'+w+','+h+' M'+(x+w)+','+y+' l'+(-w)+','+h,class:'thin'},p)}
+
+/* reference instance: W = 600 (so S1 = 20), content heights are HUG and drawn as reference */
+const W=600,H=646;
+const VAR={
+ spacing:[['S1','container-pad','16 / 20'],['S3','stack-gap','12'],['S4','gap-min','8'],['S5','lead-gap','12'],['S6','inner-inset','[TBD]'],['S7','button-gap','12'],['S8','block-gap','[TBD]']],
+ size:[['B','rim','1'],['W','card-w','288 to 720'],['W2','action-w','(W−2·S1−S7)÷2'],['Z1','lead','40'],['I1','icon','20'],['H3','action-h','48'],['H4','row-h','44'],['H6','meter-h','8'],['H7','chip-h','24'],['T1','touch-min','44']],
+ radius:[['R1','r-container','24'],['R2','r-inner','R1−B−S6 = [TBD]'],['R3','r-button','14'],['R4','r-pill','H7÷2 = 12'],['R5','r-meter','H6÷2 = 4']],
+ shadow:[['Y','shadow-y','8'],['BL','shadow-blur','32'],['SP','shadow-spread','0'],['E1','env-top','BL+SP−Y = 24'],['E2','env-side','BL+SP = 32'],['E3','env-bottom','BL+SP+Y = 40']]
+};
+const MET=[201,225];
+function chevron(x,y,p){mk('path',{d:'M'+x+','+(y-4)+' l4,4 l-4,4',class:'thin'},p)}
+
+function cardPlan(ox,oy,k){const X=v=>ox+v*k,Y=v=>oy+v*k;
+ const R=(x,y,w,h,r,c,l,al)=>{mk('rect',{x:X(x),y:Y(y),width:w*k,height:h*k,rx:r*k,class:c});if(l)slotLabel(X(x),Y(y),w*k,h*k,l,al)};
+ R(0,0,W,H,24,'obj');
+ mk('rect',{x:X(5),y:Y(5),width:590*k,height:636*k,rx:19*k,class:'ph'});
+ // 1 header
+ R(21,25,430,16,2,'slot','Eyebrow slot · flex','l');R(459,21,120,24,12,'hug','Trail · hug');
+ // 2 subject
+ xbox(X(21),Y(57),40*k,40*k);mk('circle',{cx:X(41),cy:Y(77),r:20*k,class:'ph'});
+ R(73,59,402,20,2,'slot','Title slot · flex','l');R(73,83,402,14,2,'slot','Subtitle slot · flex','l');R(483,65,96,24,12,'hug','Trail · hug');
+ // 3 headline
+ R(21,109,558,44,2,'slot','Headline slot · fill · wraps');
+ // 4 market
+ R(21,169,410,16,2,'slot','Label slot · flex','l');R(439,165,140,24,2,'hug','Value slot · hug');
+ // 5 meters
+ MET.forEach((y,i)=>{R(21,y,120,16,2,'slot','Label · meter '+(i?'B':'A'),'l');R(149,y+4,366,8,4,'well');R(149,y+4,200,8,4,'hug');R(523,y,56,16,2,'slot','Value')});
+ R(21,249,200,16,2,'slot','EV value slot','l');
+ // 6 confidence
+ R(21,277,200,14,2,'slot','Label slot','l');R(21,299,558,8,4,'well');R(21,299,320,8,4,'hug');R(21,315,558,14,2,'slot','Note slot · not a probability');
+ // 7 meta
+ R(21,341,558,36,2,'slot','Meta slot · flex · wraps','l');
+ // 8 disclosure
+ [389,433,477,521,565].forEach(y=>mk('line',{x1:X(21),y1:Y(y),x2:X(579),y2:Y(y),class:'ph'}));
+ for(let i=0;i<4;i++){const y=389+44*i;R(21,y+14,520,16,2,'slot','Label slot · flex · row '+(i+1),'l');R(551,y+10,28,24,2,'slot');chevron(X(563),Y(y+22))}
+ // 9 footer
+ [[21,'solid','Action A'],[306,'outl','Action B']].forEach(([x,c,l])=>{R(x,577,273,48,14,c);xbox(X(x+76),Y(591),20*k,20*k);R(x+104,593,90,16,2,'slot',l)});
+ [33,601].forEach(y=>{mk('line',{x1:X(-16),y1:Y(y),x2:X(8),y2:Y(y),class:'cl'});mk('line',{x1:X(592),y1:Y(y),x2:X(616),y2:Y(y),class:'cl'})});
+ return {X:X,Y:Y}}
+
+begin('sh1');
+notes([[1,'CHIPS ARE H7 HIGH WITH R4. TRAILS HUG, MIN GAP S4 TO THE FLEX SLOT.'],[2,'LEAD Z1 IS A SQUARE OR CIRCLE. GAP S5 TO THE TITLE SLOT.'],[3,'HEADLINE AND META SLOTS WRAP. ROW HEIGHTS HUG; OVERALL HEIGHT IS REF.'],[4,'METER TRACKS H6 WITH R5 ARE INSET SURFACES. BLOCK GAPS S8 [TBD].'],[5,'THE CONFIDENCE BAR IS NOT A PROBABILITY; THE NOTE SLOT SAYS SO.'],[6,'DISCLOSURE ROWS H4 = 44 AND ACTIONS H3 = 48 BOTH MEET T1 = 44.'],[7,'ACTIONS FILL W2 = (W − 2·S1 − S7) ÷ 2 EACH. A SOLID, B OUTLINE.'],[8,'BELOW W 600: S1 = 16 AND THE FOOTER IS STICKY TO THE CARD BOTTOM.'],[9,'INNER RADIUS R2 = R1 − B − S6. S6 [TBD], DRAWN SCHEMATIC.'],[10,'DO NOT CLIP THE SHADOW: KEEP E1 ABOVE, E2 EACH SIDE, E3 BELOW.'],[0,'GLASS TINT, BLUR AND REFRACTION VALUES [TBD]. TARGETS, NOT MEASURED.']]);
+
+/* ---- PLAN VIEW 0.85:1 ---- */
+{const k=.85,PX=800,PY=140;const {X,Y}=cardPlan(PX,PY,k);
+ const ty=Y(-30);dimH(X(1),X(21),ty,Y(0),Y(57),'S1',{dx:-9});dimH(X(21),X(61),ty,null,Y(57),'Z1');dimH(X(61),X(73),ty,null,Y(59),'S5',{dx:9});dimH(X(73),X(475),ty,null,Y(59),'FLEX',{c:'dts'});
+ dimH(X(475),X(483),ty,null,Y(65),'S4',{dx:-8});dimH(X(483),X(579),ty,null,Y(65),'HUG',{c:'dts'});dimH(X(579),X(599),ty,null,Y(0),'S1',{dx:9});
+ dimH(X(0),X(600),Y(-62),Y(-34),Y(-34),'W');tx(X(300),Y(-80),'W = 288 TO 720 · REF 600','dts',{'text-anchor':'middle'});
+ const by=Y(H+30);dimH(X(1),X(21),by,Y(H),Y(625),'S1',{below:true,dx:-8});dimH(X(21),X(294),by,null,Y(625),'W2 · FILL',{below:true,c:'dts'});dimH(X(294),X(306),by,null,Y(625),'S7',{below:true});
+ dimH(X(306),X(579),by,null,Y(625),'W2 · FILL',{below:true,c:'dts'});dimH(X(579),X(599),by,null,Y(H),'S1',{below:true,dx:8});
+ [0,1,2,3].forEach(i=>dimV(Y(389+44*i),Y(433+44*i),X(-58),X(0),X(0),'H4'));
+ dimV(Y(0),Y(H),X(-96),X(-62),X(-62),'(REF '+H+')');
+ [[1,21,'S1'],[21,45,'H7'],[45,57,'S3'],[57,97,'Z1'],[97,109,'S3'],[109,153,'HUG'],[153,165,'S3'],[165,189,'HUG'],[189,201,'S3'],[201,265,'HUG'],[265,277,'S3'],[277,329,'HUG'],[329,341,'S3'],[341,377,'HUG'],[377,389,'S3'],[389,565,'4·H4'],[565,577,'S3'],[577,625,'H3'],[625,645,'S1']]
+  .forEach(([a,b,l])=>dimV(Y(a),Y(b),X(640),X(600),X(600),l,{side:'r',c:l==='HUG'?'dts':'dt'}));
+ rad(X(0),Y(H),24*k,'bl','R1',22);rad(X(579),Y(625),14*k,'br','R3',16);
+ nb(X(455),Y(10),1);nb(X(67),Y(103),2);nb(X(566),Y(131),3);nb(X(566),Y(359),3);nb(X(530),Y(257),4);nb(X(566),Y(322),5);nb(X(589),Y(411),6);nb(X(150),Y(635),7);nb(X(450),Y(635),8);nb(X(-14),Y(40),9);
+ detailRef(X(8),Y(8),14,'DETAIL C',X(-30),Y(-12));
+ detailRef(X(150),Y(233),40,'DETAIL D',X(-24),Y(260));
+ detailRef(X(300),Y(601),38,'DETAIL E',X(-28),Y(612));
+ title(X(300),Y(H+78),'Plan view','Scale 0.85:1 · reference W = 600, S1 = 20 · heights (REF)');}
+
+/* ---- SHADOW ENVELOPE 0.28:1 ---- */
+{const s=.28,EX=110,EY=372;const ex=v=>EX+v*s,ey=v=>EY+v*s;
+ mk('rect',{x:ex(-32),y:ey(-24),width:664*s,height:(H+64)*s,class:'env'});
+ mk('rect',{x:ex(0),y:ey(8),width:W*s,height:H*s,rx:24*s,fill:HAT,class:'hs'});
+ mk('rect',{x:ex(0),y:ey(0),width:W*s,height:H*s,rx:24*s,class:'obj','fill-opacity':.85});
+ dimV(ey(-24),ey(0),ex(120),ex(-32),ex(0),'E1',{side:'r'});
+ dimH(ex(-32),ex(0),ey(H+80),ey(H+40),ey(H),'E2',{below:true});dimH(ex(600),ex(632),ey(H+80),ey(H),ey(H+40),'E2',{below:true});
+ dimV(ey(H),ey(H+40),ex(300),null,null,'E3',{side:'r'});
+ tx(ex(300),ey(H/2)+4,'CONTAINER','sl',{'text-anchor':'middle'});
+ nb(ex(632)+14,ey(-24)+8,10);
+ title(ex(300),ey(H+80)+40,'Shadow envelope','Scale 0.28:1 · E1 / E2 / E3 from Y, BL, SP');}
+
+/* ---- DETAIL D · meter and confidence blocks 1.5:1 ---- */
+{const q=1.5,DX=380,DY=390,X=u=>DX+u*q,Y=v=>DY+v*q;
+ const R=(x,y,w,h,r,c,l,al)=>{mk('rect',{x:X(x),y:Y(y),width:w*q,height:h*q,rx:r*q,class:c});if(l)slotLabel(X(x),Y(y),w*q,h*q,l,al)};
+ [[0,'A'],[24,'B']].forEach(([y,n])=>{R(0,y,56,16,2,'slot','Label · '+n,'l');R(64,y+4,72,8,4,'well');R(64,y+4,44,8,4,'hug');R(144,y,36,16,2,'slot','Value')});
+ R(0,48,100,16,2,'slot','EV value slot','l');
+ R(0,76,100,14,2,'slot','Label slot','l');R(0,98,180,8,4,'well');R(0,98,110,8,4,'hug');R(0,114,180,14,2,'slot','Note slot · not a probability');
+ const t=Y(-12);dimH(X(0),X(56),t,Y(0),Y(0),'HUG',{c:'dts'});dimH(X(56),X(64),t,null,Y(4),'S4',{dx:-2});dimH(X(64),X(136),t,null,Y(4),'FLEX',{c:'dts'});dimH(X(136),X(144),t,null,Y(0),'S4',{dx:2});dimH(X(144),X(180),t,null,Y(0),'HUG',{c:'dts',dx:4});
+ [[16,24,'S8'],[40,48,'S8'],[64,76,'S3'],[90,98,'S8'],[106,114,'S8']].forEach(([a,b,l])=>dimV(Y(a),Y(b),X(-10),X(0),X(0),l,{side:'l'}));
+ dimV(Y(98),Y(106),X(196),X(180),X(180),'H6',{side:'r'});
+ rad(X(180),Y(106),4*q,'br','R5',12);
+ nb(X(190),Y(8),4);
+ title(X(90),Y(128)+34,'Detail D · meter and confidence','Scale 1.5:1 · widths schematic');}
+
+/* ---- EXPLODED VIEW ---- */
+{const sc=.38,TX=430,TY=822,gap=44,a=.94*sc,b=.17*sc,c=-.34*sc,dd=.47*sc;
+ const P=(x,y,z)=>[TX+a*x+c*y,TY+b*x+dd*y-z];
+ const G=z=>mk('g',{transform:'matrix('+a+','+b+','+c+','+dd+','+TX+','+(TY-z)+')'});
+ const R2=(g,x,y,w,h,r,cls,extra)=>mk('rect',Object.assign({x:x,y:y,width:w,height:h,rx:r,class:cls,'vector-effect':'non-scaling-stroke'},extra||{}),g);
+ [[0,0],[W,0],[W,H],[0,H]].forEach(([x,y])=>{const p1=P(x,y,gap),p2=P(x,y,gap*4);mk('line',{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],class:'ph'})});
+ let g=G(0);R2(g,-20,-20,640,H+40,0,'thin',{fill:HAT,'fill-opacity':.3});
+ g=G(gap);R2(g,0,0,W,H,24,'hs',{fill:HAT,'fill-opacity':.6});
+ g=G(gap*2);R2(g,0,0,W,H,24,'obj',{style:'fill:var(--fill)'});R2(g,5,5,590,636,19,'ph');
+ g=G(gap*3);MET.forEach(y=>R2(g,149,y+4,366,8,4,'well'));R2(g,21,299,558,8,4,'well');
+ g=G(gap*4);R2(g,21,21,40,40,0,'thin');R2(g,21,25,430,16,2,'slot');R2(g,459,21,120,24,12,'hug');R2(g,21,57,40,40,0,'thin');R2(g,73,59,402,38,2,'slot');R2(g,483,65,96,24,12,'hug');
+ R2(g,21,109,558,44,2,'slot');R2(g,21,169,410,16,2,'slot');R2(g,439,165,140,24,2,'hug');MET.forEach(y=>{R2(g,21,y,120,16,2,'slot');R2(g,523,y,56,16,2,'slot')});R2(g,21,249,200,16,2,'slot');
+ R2(g,21,277,200,14,2,'slot');R2(g,21,315,558,14,2,'slot');R2(g,21,341,558,36,2,'slot');[0,1,2,3].forEach(i=>R2(g,21,403+44*i,558,16,2,'slot'));R2(g,21,577,273,48,14,'solid');R2(g,306,577,273,48,14,'outl');
+ const LX=320;
+ [[0,[-20,H+20],944,'L0 · Canvas','Page backdrop'],[gap,[0,H],898,'L1 · Glass refraction','Blur · displacement [TBD]'],[gap*2,[0,H],852,'L2 · Container + tint','R1 · B · tint [TBD] · shadow Y BL SP'],[gap*3,[149,213],722,'L3 · Inset meter tracks','H6 · R5'],[gap*4,[21,625],770,'L4 · Slots & controls','Chips · slots · rows · actions']].forEach(([z,[x,y],ly,t,st])=>{
+  const p1=P(x,y,z);mk('circle',{cx:p1[0],cy:p1[1],r:1.8,class:'dot'});mk('polyline',{points:p1[0]+','+p1[1]+' '+(LX+10)+','+ly+' '+LX+','+ly,class:'lead'});
+  tx(LX-4,ly-2,t,'vt',{'text-anchor':'end'});tx(LX-4,ly+11,st,'dts',{'text-anchor':'end'})});
+ title(470,TY+178,'Exploded view','Axonometric · z gaps not to scale');}
+
+/* ---- DETAIL E · footer actions 2:1 ---- */
+{const FX=700,FY=850,q=2;
+ mk('rect',{x:FX,y:FY,width:150,height:48*q,rx:14*q,class:'solid'});mk('rect',{x:FX+174,y:FY,width:150,height:48*q,rx:14*q,class:'outl'});
+ [FX,FX+174].forEach((x,i)=>{xbox(x+20,FY+28,20*q,20*q);mk('rect',{x:x+70,y:FY+32,width:66,height:32,rx:3,class:'slot'});slotLabel(x+70,FY+32,66,32,'Label');});
+ mk('rect',{x:FX+170,y:FY+4,width:158,height:44*q,rx:12,class:'ph'});
+ const t=FY-14;dimH(FX,FX+150,t,FY,FY,'W2 · FILL',{c:'dts'});dimH(FX+150,FX+174,t,null,FY,'S7');dimH(FX+174,FX+324,t,null,FY,'W2 · FILL',{c:'dts'});
+ dimV(FY,FY+96,FX-14,FX,FX,'H3',{side:'l'});
+ dimV(FY+4,FY+92,FX+346,FX+328,FX+328,'T1',{side:'r'});
+ dimH(FX+20,FX+60,FY+112,FY+68,FY+68,'I1',{below:true});
+ rad(FX+324,FY+96,28,'br','R3',12);
+ tx(FX+174,FY+112,'HIT AREA = H3 (48) ≥ T1 (44)','dts');
+ tx(FX+75,FY-34,'ACTION A · SOLID','sl',{'text-anchor':'middle'});tx(FX+249,FY-34,'ACTION B · OUTLINE','sl',{'text-anchor':'middle'});
+ nb(FX+162,FY+108,7);nb(FX+162,FY+126,8);tx(FX+174,FY+130,'STICKY BELOW W 600','dts');
+ title(FX+162,FY+158,'Detail E · footer actions','Scale 2:1 · hit area vs drawn height · widths schematic');}
+
+/* ---- DETAIL C · nested corner 3:1 ---- */
+{const K=3,CX=1120,CY=960;const P=(u,v)=>[CX+u*K,CY-v*K];
+ const arc=(o,r)=>{const a1=P(o,44),a2=P(o,24),a3=P(24,o),a4=P(44,o);return 'M'+a1+' L'+a2+' A'+r*K+' '+r*K+' 0 0 0 '+a3+' L'+a4};
+ mk('path',{d:arc(0,24),class:'obj',fill:'none'});mk('path',{d:arc(1,23),class:'thin'});mk('path',{d:arc(5,19),class:'ph'});
+ const cc=P(24,24);mk('path',{d:'M'+(cc[0]-7)+','+cc[1]+' h14 M'+cc[0]+','+(cc[1]-7)+' v14',class:'thin'});
+ [[24,'R1',205],[19,'R2',250]].forEach(([r,l,dg],i)=>{const a=dg*Math.PI/180,ex=cc[0]+r*K*Math.cos(a),ey=cc[1]-r*K*Math.sin(a);mk('line',{x1:cc[0],y1:cc[1],x2:ex,y2:ey,class:'dl','marker-end':A});tx(i?(cc[0]+ex)/2+8:(cc[0]+ex)/2-6,i?(cc[1]+ey)/2+2:(cc[1]+ey)/2-6,l,'dt',{'text-anchor':i?'start':'end'})});
+ dimH(P(0,0)[0],P(1,0)[0],P(0,40)[1],P(0,44)[1],P(1,44)[1],'B',{dx:-10});dimH(P(1,0)[0],P(5,0)[0],P(0,40)[1],null,P(5,44)[1],'S6 [TBD]',{dx:26});
+ tx(cc[0]+10,cc[1]-10,'SHARED CENTER','dts');tx(P(12,36)[0],P(12,36)[1],'R2 = R1 − B − S6','dt');
+ nb(P(44,44)[0]+4,P(44,44)[1],9);
+ title(CX+66,CY+30,'Detail C · nested corner','Scale 3:1 · S6 schematic');}
+
+/* ---- TABLES ---- */
+let ty2;{let y=table(1426,86,'Spacing',VAR.spacing);y=table(1426,y,'Size',VAR.size);y=table(1426,y,'Radius',VAR.radius);ty2=table(1426,y,'Shadow',VAR.shadow);}
+
+/* ---- RADIUS DETAILS 1.5:1 ---- */
+{const q=1.5,y0=ty2+60,L=30,items=[['R1','Container',24],['R2','Inner',19],['R3','Button',14],['R4','Pill',12],['R5','Meter',4]];
+ items.forEach(([c,n,r],i)=>{const x0=1430+i*50;const P=(u,v)=>[x0+u*q,y0-v*q];
+  mk('path',{d:'M'+P(0,L)+' L'+P(0,r)+' A'+r*q+' '+r*q+' 0 0 0 '+P(r,0)+' L'+P(L,0),class:'obj',fill:'none'});
+  const cc=P(r,r);mk('path',{d:'M'+(cc[0]-4)+','+cc[1]+' h8 M'+cc[0]+','+(cc[1]-4)+' v8',class:'thin'});
+  const a=225*Math.PI/180;if(r>6)mk('line',{x1:cc[0],y1:cc[1],x2:cc[0]+r*q*Math.cos(a),y2:cc[1]-r*q*Math.sin(a),class:'dl','marker-end':A});
+  tx(x0+L*q/2+2,y0-L*q+14,c,'dt');tx(x0,y0+(i%2?28:16),n,'dts');});
+ tx(1430,y0+40,'R2 DRAWN SCHEMATIC (S6 [TBD])','dts');
+ title(1550,y0+66,'Radius details','Scale 1.5:1');}
+})();
+</script>
+</body>
+</html>

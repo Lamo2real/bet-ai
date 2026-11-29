@@ -1,0 +1,172 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_SETTINGS, SETTINGS_SECTIONS, type Settings } from '@bet-ai/core';
+import { getAt, hasPath, patchFor, patchForMany, setAt } from './paths';
+import { allLeaves, fractionToSlider, searchLeaves, SETTINGS_FIELD, sliderToFraction } from './settingsTree';
+import { branchDefaults, dangerFor } from './editor';
+
+const S = DEFAULT_SETTINGS as Settings;
+
+/** Every leaf path in a Settings object ("money.limits.maxStakePerBet", ...). */
+function leafPaths(obj: unknown, prefix = ''): string[] {
+  if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return [prefix];
+  return Object.entries(obj).flatMap(([k, v]) => leafPaths(v, prefix ? `${prefix}.${k}` : k));
+}
+
+describe('settings tree structure', () => {
+  it('has the four orchards in order, numbered, each with its own fruit', () => {
+    expect(SETTINGS_FIELD.map((o) => [o.number, o.id, o.title, o.fruit])).toEqual([
+      [1, 'money', 'Money & Safety', 'apple'],
+      [2, 'picks', 'Picks & Strategy', 'pear'],
+      [3, 'alerts', 'Accounts & Alerts', 'orange'],
+      [4, 'appearance', 'Look & Feel', 'lemon'],
+    ]);
+    expect(SETTINGS_FIELD.map((o) => o.id)).toEqual([...SETTINGS_SECTIONS]);
+  });
+
+  it('every orchard has trees, every tree has branches, and ids are unique', () => {
+    const treeKeys = new Set<string>();
+    for (const o of SETTINGS_FIELD) {
+      expect(o.trees.length).toBeGreaterThan(0);
+      for (const t of o.trees) {
+        expect(t.branches.length).toBeGreaterThan(0);
+        expect(t.description.length).toBeGreaterThan(5);
+        const key = `${o.id}/${t.id}`;
+        expect(treeKeys.has(key)).toBe(false);
+        treeKeys.add(key);
+      }
+    }
+    const ids = allLeaves().map((l) => l.leaf.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('every leaf path exists in DEFAULT_SETTINGS from @bet-ai/core', () => {
+    for (const { leaf } of allLeaves()) {
+      expect(hasPath(DEFAULT_SETTINGS, leaf.path), `${leaf.id} -> ${leaf.path}`).toBe(true);
+    }
+  });
+
+  it('every leaf has help text, a description and a fruit sentence for its default value', () => {
+    for (const { leaf } of allLeaves()) {
+      const v = getAt(DEFAULT_SETTINGS, leaf.path);
+      expect(leaf.help.length, leaf.id).toBeGreaterThan(15);
+      expect(leaf.description.length, leaf.id).toBeGreaterThan(5);
+      const fruit = leaf.fruit(v, S);
+      expect(typeof fruit).toBe('string');
+      expect(fruit.length, leaf.id).toBeGreaterThan(5);
+      expect(leaf.summary(v, S).length, leaf.id).toBeGreaterThan(0);
+      // The default value is valid.
+      expect(leaf.validate?.(v, S) ?? null, leaf.id).toBeNull();
+    }
+  });
+
+  it('every user-facing setting in core is reachable from some leaf', () => {
+    const bound = new Set(allLeaves().map((l) => l.leaf.path));
+    // Fixed values the user cannot change: alerts in the app are always on, odds are always decimal.
+    const fixed = new Set(['alerts.inApp', 'appearance.oddsFormat']);
+    const missing = leafPaths(DEFAULT_SETTINGS).filter((p) => !fixed.has(p) && !bound.has(p));
+    expect(missing).toEqual([]);
+  });
+
+  it('no text uses em dashes, en dashes or double hyphens', () => {
+    const texts = allLeaves().flatMap(({ leaf }) => {
+      const v = getAt(DEFAULT_SETTINGS, leaf.path);
+      return [leaf.title, leaf.description, leaf.help, leaf.fruit(v, S), leaf.summary(v, S)];
+    });
+    const tree = SETTINGS_FIELD.flatMap((o) => [o.title, o.description, ...o.trees.flatMap((t) => [t.title, t.description, ...t.branches.flatMap((b) => [b.title, b.description])])]);
+    for (const t of [...texts, ...tree]) expect(t).not.toMatch(/—|–|--/);
+  });
+
+  it('shows only the leaf for the chosen stake method', () => {
+    const stakeLeaves = allLeaves().filter((l) => l.tree.id === 'stake').map((l) => l.leaf);
+    const visible = (s: Settings) => stakeLeaves.filter((l) => l.visibleWhen?.(s) ?? true).map((l) => l.id);
+    expect(visible(S)).toEqual(['money-stake-method', 'money-stake-fixedAmount']);
+    expect(visible(setAt(S, 'money.stake.method', 'PERCENT_OF_BANKROLL'))).toEqual(['money-stake-method', 'money-stake-percentOfBankroll']);
+    expect(visible(setAt(S, 'money.stake.method', 'FRACTIONAL_KELLY'))).toEqual(['money-stake-method', 'money-stake-kellyFraction']);
+  });
+
+  it('fruit says the result in plain words', () => {
+    const max = allLeaves().find((l) => l.leaf.id === 'money-limits-maxStakePerBet')!.leaf;
+    expect(max.fruit('10.00', S)).toBe('Your biggest single bet can be EUR 10.00.');
+  });
+});
+
+describe('search', () => {
+  it('finds stake settings for "bet size"', () => {
+    const ids = searchLeaves('bet size').map((h) => h.leaf.id);
+    expect(ids).toContain('money-stake-fixedAmount');
+    expect(ids).toContain('money-limits-maxStakePerBet');
+  });
+
+  it.each(['stake', 'money', 'background', 'stop', 'time zone'])('finds something for "%s"', (q) => {
+    expect(searchLeaves(q).length).toBeGreaterThan(0);
+  });
+
+  it('returns nothing for one letter or nonsense', () => {
+    expect(searchLeaves('b')).toEqual([]);
+    expect(searchLeaves('zzqqxx')).toEqual([]);
+  });
+});
+
+describe('danger rules', () => {
+  const leafById = (id: string) => allLeaves().find((l) => l.leaf.id === id)!.leaf;
+
+  it('asks before raising the biggest bet above the safe level', () => {
+    const leaf = leafById('money-limits-maxStakePerBet');
+    expect(dangerFor(leaf, '40.00', S)).toBeNull();
+    const p = dangerFor(leaf, '100.00', S);
+    expect(p?.title).toBe('Allow bigger bets?');
+    expect(p?.message).toContain('EUR 100.00');
+  });
+
+  it('asks before turning STOP BETTING off, not before turning it on', () => {
+    const leaf = leafById('money-globalStop');
+    expect(dangerFor(leaf, true, S)).toBeNull();
+    const stopped = setAt(S, 'money.globalStop', true);
+    expect(dangerFor(leaf, false, stopped)?.confirmLabel).toBe('Yes, allow betting');
+  });
+
+  it('asks before turning off every market', () => {
+    const leaf = leafById('picks-markets');
+    expect(dangerFor(leaf, ['PLAYER_SHOTS'], S)).toBeNull();
+    expect(dangerFor(leaf, [], S)?.title).toBe('Turn off every bet type?');
+  });
+
+  it('asks before turning off the last working strategy', () => {
+    const leaf = leafById('picks-strategies-defender-to-attacker');
+    expect(dangerFor(leaf, false, S)?.title).toBe('Turn off every strategy?');
+  });
+
+  it('designed strategies are visible but locked as "coming later"', () => {
+    const designed = allLeaves().filter((l) => l.tree.id === 'strategies' && l.branch.id === 'later');
+    expect(designed.length).toBeGreaterThan(0);
+    for (const { leaf } of designed) expect(leaf.disabledReason?.(S, { accounts: [], accountsLoaded: true, competitions: [], liveUnlocked: false })).toMatch(/Coming later/);
+  });
+
+  it('a branch reset never touches STOP BETTING', () => {
+    const stopBranch = SETTINGS_FIELD[0]!.trees.find((t) => t.id === 'stop')!.branches[0]!;
+    expect(branchDefaults(stopBranch)).toEqual([]);
+    const limits = SETTINGS_FIELD[0]!.trees.find((t) => t.id === 'limits')!.branches[0]!;
+    expect(branchDefaults(limits)).toEqual([
+      ['money.limits.maxStakePerBet', '10.00'],
+      ['money.limits.maxOpenExposure', '50.00'],
+      ['money.limits.maxDailyLoss', '25.00'],
+    ]);
+  });
+});
+
+describe('paths and decimals', () => {
+  it('builds nested patches and keeps hyphenated keys', () => {
+    expect(patchFor('picks.strategies.defender-to-attacker', false)).toEqual({ picks: { strategies: { 'defender-to-attacker': false } } });
+    expect(patchForMany([['money.limits.maxStakePerBet', '5.00'], ['money.limits.maxBetsPerDay', 3]])).toEqual({
+      money: { limits: { maxStakePerBet: '5.00', maxBetsPerDay: 3 } },
+    });
+    expect(patchFor('__proto__.x', 1)).toEqual({});
+  });
+
+  it('converts slider percents to decimal strings without floats', () => {
+    expect(sliderToFraction(5)).toBe('0.05');
+    expect(sliderToFraction(2.5)).toBe('0.025');
+    expect(sliderToFraction(0)).toBe('0');
+    expect(fractionToSlider('0.03')).toBe(3);
+  });
+});

@@ -1,0 +1,206 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RecommendationCard } from './RecommendationCard';
+import { resetDeclines } from './declineStore';
+import { demoBet, demoOverview, demoRecommendation } from '../testing/fixtures';
+import { mockApi, renderWithProviders, type RecordedCall } from '../testing/render';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+afterEach(() => {
+  resetDeclines();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+function setup(accept?: (call: RecordedCall) => { status?: number; body: unknown } | Promise<{ status?: number; body: unknown }>) {
+  const api = mockApi({
+    'GET /v1/overview': () => ({ body: demoOverview() }),
+    'POST /v1/recommendations/rec-demo-1/accept': accept ?? (() => ({ body: {} })),
+    'POST /v1/recommendations/rec-demo-1/reject': () => ({ body: { ok: true } }),
+  });
+  renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+  return api;
+}
+
+const acceptCalls = (calls: RecordedCall[]) => calls.filter((c) => c.method === 'POST' && c.path.endsWith('/accept'));
+
+async function openAndConfirm(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: /accept bet/i }));
+  const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+  await user.click(within(sheet).getByRole('button', { name: 'Yes, place paper bet' }));
+}
+
+describe('RecommendationCard', () => {
+  it('shows every field the brief asks for', () => {
+    setup();
+    const card = screen.getByRole('article', { name: /Alex Demoson/ });
+    const c = within(card);
+    expect(c.getByText('Demo League')).toBeInTheDocument();
+    expect(c.getByText('Northbridge FC vs Eastport United')).toBeInTheDocument();
+    expect(c.getByText(/Kick-off/)).toHaveTextContent(/\(in 1 h 1\d min\)/);
+    expect(c.getByText('Centre-back')).toBeInTheDocument();
+    expect(c.getByText('Striker')).toBeInTheDocument();
+    expect(c.getAllByText('Our guess')[0]!.closest('.rec-card__role')).not.toBeNull(); // INFERRED certainty, word + icon
+    expect(c.getByText('Centre-back moved up front because two strikers are injured.')).toBeInTheDocument();
+    expect(c.getByText('Over 0.5 shots on target')).toBeInTheDocument();
+    expect(c.getByText(/Odds at DemoBook Alpha/)).toBeInTheDocument();
+    expect(c.getByText('5.00')).toBeInTheDocument();
+    expect(c.getByText('+40% per 1 EUR').closest('p')).toHaveTextContent('Expected return: +40% per 1 EUR (estimate)');
+    expect(c.getByText('EUR 5.00')).toBeInTheDocument();
+    expect(c.getByText('EUR 25.00')).toBeInTheDocument();
+    expect(c.getAllByText('estimate until accepted')).toHaveLength(2);
+    expect(c.getByText(/Odds checked 2 min ago/)).toBeInTheDocument();
+    expect(c.getByText(/Expires in 30 min/)).toBeInTheDocument();
+    expect(c.getAllByText('Paper')[0]!.closest('.rec-card__chips')).not.toBeNull();
+    expect(c.getAllByText('Demo')[0]!.closest('.rec-card__chips')).not.toBeNull();
+    expect(c.getByRole('button', { name: /accept bet/i })).toBeEnabled();
+    expect(c.getByRole('button', { name: /don't bet/i })).toBeEnabled();
+    for (const name of ['Why we picked this', 'What could go wrong', 'The numbers', 'Model details']) {
+      expect(c.getByRole('button', { name: new RegExp(name) })).toHaveAttribute('aria-expanded', 'false');
+    }
+  });
+
+  it('shows chance of winning and confidence as separate, labelled values', () => {
+    setup();
+    const ours = screen.getByRole('meter', { name: 'Chance it wins (our estimate)' });
+    const implied = screen.getByRole('meter', { name: "Bookmaker's price implies" });
+    const confidence = screen.getByRole('meter', { name: 'Confidence in this analysis' });
+    expect(ours).toHaveAttribute('aria-valuetext', '28%, about 1 in 4');
+    expect(implied).toHaveAttribute('aria-valuetext', '20%, about 1 in 5');
+    expect(confidence).toHaveAttribute('aria-valuetext', '91/100');
+    expect(screen.getByText('91/100')).toBeInTheDocument();
+    expect(screen.getByText(/It is not the chance of winning/)).toBeInTheDocument();
+  });
+
+  it('ACCEPT: confirms in plain words, shows the check, then PAPER BET PLACED', async () => {
+    const user = userEvent.setup();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const api = setup(async () => {
+      await gate;
+      return { body: { outcome: 'SUBMITTED', betIntent: demoBet() } };
+    });
+
+    await user.click(screen.getByRole('button', { name: /accept bet/i }));
+    const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    expect(sheet).toHaveTextContent(
+      'Place a PAPER bet of EUR 5.00 on Alex Demoson: Over 0.5 shots on target at odds 5.00 with DemoBook Alpha. No real money is used.',
+    );
+    await user.click(within(sheet).getByRole('button', { name: 'Yes, place paper bet' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Checking the price again...' })).toBeInTheDocument();
+    release();
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+
+    const [call] = acceptCalls(api.calls);
+    const body = call!.body as { idempotencyKey: string; seenOdds: string; seenStake: { amount: string } };
+    expect(body.idempotencyKey).toMatch(UUID);
+    expect(body.seenOdds).toBe('5.00');
+    expect(body.seenStake).toEqual({ amount: '5.00', currency: 'EUR' });
+  });
+
+  it('ACCEPT: NEEDS_REAPPROVAL shows old vs new and asks again with a new key', async () => {
+    const user = userEvent.setup();
+    let n = 0;
+    const api = setup(() => {
+      n += 1;
+      return n === 1
+        ? { body: { outcome: 'NEEDS_REAPPROVAL', reason: 'The odds dropped from 5.00 to 4.40.', newOdds: '4.40', newStake: null } }
+        : { body: { outcome: 'SUBMITTED', betIntent: demoBet({ acceptedOdds: '4.40', requestedOdds: '4.40' }) } };
+    });
+
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'The price changed. Still want it?' });
+    expect(sheet).toHaveTextContent('Nothing was placed. The odds dropped from 5.00 to 4.40.');
+    const table = within(sheet).getByRole('table');
+    expect(within(table).getByRole('row', { name: /Odds 5.00 4.40/ })).toBeInTheDocument();
+
+    await user.click(within(sheet).getByRole('button', { name: 'Yes, at the new price' }));
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+
+    const calls = acceptCalls(api.calls);
+    expect(calls).toHaveLength(2);
+    const first = calls[0]!.body as { idempotencyKey: string };
+    const second = calls[1]!.body as { idempotencyKey: string; seenOdds: string };
+    expect(second.seenOdds).toBe('4.40');
+    expect(second.idempotencyKey).toMatch(UUID);
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+  });
+
+  it('ACCEPT: BLOCKED explains why and links to the setting that caused it', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ body: { outcome: 'BLOCKED', code: 'MAX_STAKE', reason: 'This bet is bigger than your limit of EUR 2.00 per bet.' } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    expect(sheet).toHaveTextContent('This bet is bigger than your limit of EUR 2.00 per bet.');
+    expect(sheet).toHaveTextContent('Nothing was placed and no money was used.');
+    const link = within(sheet).getByRole('link', { name: /Settings > Money & Safety > Limits/ });
+    expect(link).toHaveAttribute('href', '/settings/money/limits');
+  });
+
+  it('ACCEPT: SUBMISSION_UNKNOWN says we are not sure and blocks another try', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ body: { outcome: 'SUBMITTED', betIntent: demoBet({ state: 'SUBMISSION_UNKNOWN', acceptedOdds: null, platformReference: null }) } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
+    expect(sheet).toHaveTextContent("We're not sure yet if the bet went through. We'll check before you can try again.");
+    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    await user.click(within(sheet).getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
+  });
+
+  it('ACCEPT: a lost connection is treated as unknown and retries with the same key', async () => {
+    const user = userEvent.setup();
+    let n = 0;
+    const api = setup(() => {
+      n += 1;
+      if (n === 1) return { status: 503, body: { error: { code: 'UNAVAILABLE', message: 'The server had a problem.' } } };
+      return { body: { outcome: 'SUBMITTED', betIntent: demoBet() } };
+    });
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
+    await user.click(within(sheet).getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    const calls = acceptCalls(api.calls);
+    expect((calls[1]!.body as { idempotencyKey: string }).idempotencyKey).toBe((calls[0]!.body as { idempotencyKey: string }).idempotencyKey);
+  });
+
+  it("DON'T BET: hides the pick at once and Undo brings it back without sending", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const api = setup();
+    await user.click(screen.getByRole('button', { name: /don't bet/i }));
+
+    expect(screen.getByRole('article', { name: /Skipped: Alex Demoson/ })).toBeInTheDocument();
+    expect(screen.getByText('Skipped. No bet placed.')).toBeInTheDocument();
+    // Undo from the toast
+    const toast = screen.getByText('Skipped. No bet placed.').closest('.toast') as HTMLElement;
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }));
+
+    expect(screen.getByRole('button', { name: /accept bet/i })).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
+  });
+
+  it("DON'T BET: sends after 5 seconds with the optional reason", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const api = setup();
+    await user.click(screen.getByRole('button', { name: /don't bet/i }));
+    await user.click(screen.getByRole('button', { name: 'Too risky' }));
+    expect(screen.getByRole('button', { name: /Too risky/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
+
+    await act(async () => {
+      vi.advanceTimersByTime(5100);
+    });
+    await waitFor(() => expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(true));
+    const call = api.calls.find((c) => c.path.endsWith('/reject'))!;
+    expect(call.body).toEqual({ reason: 'TOO_RISKY' });
+  });
+});

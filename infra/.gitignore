@@ -1,0 +1,2 @@
+# The root .gitignore ignores "lib/" (Python template). The CDK stacks live in infra/lib, so re-include it.
+!lib/

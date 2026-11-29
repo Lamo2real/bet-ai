@@ -1,0 +1,27 @@
+.help-ill { inline-size: 100%; max-inline-size: 220px; block-size: auto; overflow: visible; }
+.help-ill__line { fill: none; stroke: rgb(255 255 255 / 0.4); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.help-ill__line--strong { stroke: rgb(255 255 255 / 0.85); stroke-width: 2.5; }
+.help-ill__dot { fill: #dfe4ef; }
+.help-ill__soft { fill: rgb(223 228 239 / 0.55); }
+.help-ill__accent { fill: var(--color-accent); }
+.help-ill__accent-line { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
+.help-ill__on-accent { fill: none; stroke: var(--color-text-on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.help-ill__text { fill: var(--color-text-muted); font-size: 11px; font-weight: 600; }
+
+.help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); counter-reset: step; }
+.help-step { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); block-size: 100%; }
+.help-step__art { display: grid; place-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: rgb(0 0 0 / 0.22); }
+.help-step__num { color: var(--color-accent-hover); font-variant-numeric: tabular-nums; }
+.help-step__title { font-size: var(--text-lg); }
+.help-step__text { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+.help-glossary { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); margin: 0; }
+.help-glossary > div { display: flex; flex-direction: column; gap: var(--space-1); padding-block-end: var(--space-4); border-block-end: 1px solid var(--color-line); min-inline-size: 0; }
+.help-glossary dt { font-weight: var(--weight-heavy); font-size: var(--text-md); }
+.help-glossary dd { margin: 0; }
+.help-glossary__short { color: var(--color-text); }
+.help-glossary__long { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+.help-faq .disclosure__panel p { max-inline-size: 65ch; }
+.help-safety { margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: 70ch; }
+.help-safety li::marker { color: var(--color-accent); }
