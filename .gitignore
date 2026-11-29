@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- bet-ai (Node/TypeScript) ----
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+apps/api/.data/
+cdk.out/
+playwright-report/
+test-results/
+apps/web/e2e/.artifacts/
+.env.local
+.env.*.local
+!.env.example
+.DS_Store
