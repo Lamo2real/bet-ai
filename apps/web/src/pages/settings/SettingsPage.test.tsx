@@ -255,6 +255,30 @@ describe('Settings on a desktop', () => {
     expect(await screen.findByText('That file is not a picture. Choose a JPG, PNG or WebP image.')).toBeInTheDocument();
   });
 
+  it('rejects a dropped file that is not a picture, with a plain message', async () => {
+    fakeApi();
+    renderSettings('/settings/appearance/background');
+    const zone = await screen.findByTestId('background-dropzone');
+    const notImage = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.drop(zone, { dataTransfer: { files: [notImage] } });
+    expect(await screen.findByText('That file is not a picture. Choose a JPG, PNG or WebP image.')).toBeInTheDocument();
+  });
+
+  it('resets a branch to safe values only after confirming', async () => {
+    const start = structuredClone(DEFAULT_SETTINGS) as Settings;
+    start.money.limits.maxStakePerBet = '25.00';
+    const api = fakeApi(start);
+    const user = userEvent.setup();
+    renderSettings('/settings/money/limits');
+    const button = await screen.findAllByRole('button', { name: /to safe values/ });
+    await user.click(button[0] as HTMLElement);
+    const dialog = await screen.findByRole('alertdialog');
+    expect(api.calls.some((c) => c.method === 'PATCH')).toBe(false);
+    const confirmButton = within(dialog).getAllByRole('button').find((b) => /reset|yes/i.test(b.textContent ?? ''));
+    await user.click(confirmButton as HTMLElement);
+    await waitFor(() => expect(api.settings.money.limits.maxStakePerBet).toBe(DEFAULT_SETTINGS.money.limits.maxStakePerBet));
+  });
+
   it('shows designed strategies as "coming later" and locked', async () => {
     fakeApi();
     renderSettings('/settings/picks/strategies');

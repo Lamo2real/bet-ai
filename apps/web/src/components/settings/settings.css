@@ -716,3 +716,17 @@
 @media (forced-colors: active) {
   .st-chip, .st-mode__card, .st-stop, .st-fruit, .st-bg__thumb { border: 1px solid CanvasText; }
 }
+
+/* Text that sits straight on the app background (a custom picture can be
+   busy or bright): a soft dark halo keeps it readable at any picture. */
+.st-tree__head,
+.st-drill__head,
+.st-drill__bar,
+.st-crumbs,
+.st-page > .st-search {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.75), 0 0 14px rgb(0 0 0 / 0.55);
+}
+.st-tree__desc,
+.st-drill__desc {
+  color: var(--color-text);
+}
