@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { AppNavigation } from './AppNav';
+import { useViewport } from './useViewport';
+
+/** Fake matchMedia that answers max-width / min-width queries for a given width. */
+function mockViewport(width: number) {
+  window.matchMedia = ((query: string) => {
+    const max = /max-width:\s*([\d.]+)px/.exec(query);
+    const min = /min-width:\s*([\d.]+)px/.exec(query);
+    let matches = false;
+    if (max) matches = width <= Number(max[1]);
+    if (min) matches = width >= Number(min[1]);
+    return {
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    } as unknown as MediaQueryList;
+  }) as typeof window.matchMedia;
+}
+
+function ResponsiveNav() {
+  const viewport = useViewport();
+  return (
+    <div data-testid="viewport" data-viewport={viewport}>
+      <AppNavigation viewport={viewport} />
+    </div>
+  );
+}
+
+function renderAt(width: number) {
+  mockViewport(width);
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={['/']}>
+        <ResponsiveNav />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+const originalMatchMedia = window.matchMedia;
+
+beforeEach(() => {
+  // The nav asks the API how many picks are waiting; keep it pending.
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+});
+
+afterEach(() => {
+  window.matchMedia = originalMatchMedia;
+  vi.unstubAllGlobals();
+});
+
+describe('navigation by screen width', () => {
+  it.each([320, 375, 430, 767])('phones (%i px) get a bottom bar with 4 tabs and More, no sidebar', (w) => {
+    const { container } = renderAt(w);
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-viewport', 'phone');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveClass('bottom-nav');
+    expect(container.querySelector('.sidebar')).toBeNull();
+    expect(container.querySelector('.nav-rail')).toBeNull();
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Picks', 'Bets', 'Live']);
+    expect(within(nav).getByRole('button', { name: 'More' })).toBeInTheDocument();
+  });
+
+  it('phone tabs always show a text label, not only an icon', () => {
+    renderAt(390);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    for (const item of within(nav).getAllByRole('link')) {
+      expect(item.textContent?.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('More opens a sheet with the other pages', async () => {
+    renderAt(390);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    const labels = within(sheet)
+      .getAllByRole('link')
+      .map((l) => l.querySelector('.more-list__label')?.textContent);
+    expect(labels).toEqual(['Accounts', 'Performance', 'Settings', 'System health', 'Help']);
+  });
+
+  it.each([768, 1024, 1179])('tablets (%i px) get the compact rail', (w) => {
+    const { container } = renderAt(w);
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-viewport', 'tablet');
+    expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('nav-rail');
+    expect(container.querySelector('.bottom-nav')).toBeNull();
+  });
+
+  it.each([1180, 1440, 2560])('desktops (%i px) get the full sidebar with sections', (w) => {
+    renderAt(w);
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-viewport', 'desktop');
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(nav).toHaveClass('sidebar');
+    expect(within(nav).getByText('Today')).toBeInTheDocument();
+    expect(within(nav).getByText('Money')).toBeInTheDocument();
+    expect(within(nav).getByText('System')).toBeInTheDocument();
+    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+  });
+
+  it('marks the current page', () => {
+    renderAt(1440);
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  });
+});

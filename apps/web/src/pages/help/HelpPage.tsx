@@ -1,0 +1,128 @@
+import type { ReactNode } from 'react';
+import { LiquidGlass } from '../../components/glass/LiquidGlass';
+import { Disclosure } from '../../components/ui/Disclosure';
+import { PageStack, Section } from '../../components/features/common/Page';
+import {
+  CompareIllustration,
+  DecideIllustration,
+  TrackIllustration,
+  WatchIllustration,
+} from '../../components/features/help/StepIllustrations';
+import { GLOSSARY } from '../../lib/glossary';
+
+const STEPS: { title: string; text: string; art: ReactNode }[] = [
+  {
+    title: 'We watch the lineups',
+    text: 'About an hour before kick-off, teams announce who plays. We look for players in an unusual role, like a defender playing up front.',
+    art: <WatchIllustration />,
+  },
+  {
+    title: 'We compare the chances',
+    text: 'We estimate how likely a bet is to win and compare it with the bookmaker\'s price. If our chance is clearly higher, it might be good value.',
+    art: <CompareIllustration />,
+  },
+  {
+    title: 'You decide',
+    text: 'The pick shows up in Picks with the reasons and the risks. You press Accept bet or Don\'t bet. Nothing happens unless you say yes.',
+    art: <DecideIllustration />,
+  },
+  {
+    title: 'We check, place and track',
+    text: 'Before placing, we check the price and your limits again. Right now every bet is a paper bet (practice). Then we track the result.',
+    art: <TrackIllustration />,
+  },
+];
+
+const FAQ: { q: string; a: string }[] = [
+  {
+    q: 'Can it bet on its own?',
+    a: 'No. The AI can only suggest. A bet is only made when you press Accept bet and confirm. There is no automatic betting.',
+  },
+  {
+    q: 'Is real money used?',
+    a: 'Not right now. Every account starts in paper mode, which is practice with pretend money. Real-money betting stays locked until a bookmaker connection is checked and you switch it on yourself.',
+  },
+  {
+    q: 'Are the clubs and prices real?',
+    a: 'While you see the Demo data label, no. The clubs, players, bookmakers and prices are made up so you can try the app safely.',
+  },
+  {
+    q: 'What does confidence mean? Is 90 a 90% chance to win?',
+    a: 'No. Confidence (1 to 100) says how much we trust our own numbers, for example because the lineup is official and the data is fresh. The chance of winning is shown separately as "Chance it wins".',
+  },
+  {
+    q: 'Why did a pick disappear?',
+    a: 'Picks expire after a short time, because prices and lineups change. A pick can also be withdrawn when something important changes, like the lineup.',
+  },
+  {
+    q: 'What happens if the price changes after I press Accept bet?',
+    a: 'We check again before placing. If the price moved more than your limit allows, nothing is placed and we show you the old and new price so you can decide again.',
+  },
+  {
+    q: 'What does "Not sure yet" mean on a bet?',
+    a: 'Sometimes the connection drops while a bet is being sent. Then we do not know yet if it went through. We check first, and you cannot place it again until we know. This stops a bet from being placed twice.',
+  },
+  {
+    q: 'How do I stop all betting right away?',
+    a: 'Turn on Stop betting in Settings, Money & Safety. While it is on, nothing can be placed, not even if you press Accept bet.',
+  },
+];
+
+export default function HelpPage() {
+  const glossary = Object.values(GLOSSARY).sort((a, b) => a.term.localeCompare(b.term));
+  return (
+    <PageStack>
+      <Section title="How bet-ai works in 4 steps">
+        <ol className="help-steps">
+          {STEPS.map((s, i) => (
+            <li key={s.title}>
+              <LiquidGlass variant="card" className="help-step">
+                <div className="help-step__art">{s.art}</div>
+                <h3 className="help-step__title">
+                  <span className="help-step__num">{i + 1}.</span> {s.title}
+                </h3>
+                <p className="help-step__text">{s.text}</p>
+              </LiquidGlass>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section title="Questions people ask">
+        <LiquidGlass variant="card" className="f-panel help-faq">
+          {FAQ.map((f, i) => (
+            <Disclosure key={f.q} summary={f.q} defaultOpen={i === 0}>
+              <p>{f.a}</p>
+            </Disclosure>
+          ))}
+        </LiquidGlass>
+      </Section>
+
+      <Section title="Staying safe">
+        <LiquidGlass variant="card" className="f-panel">
+          <ul className="help-safety">
+            <li>Only bet money you can afford to lose. Any single bet can lose, even with high confidence.</li>
+            <li>Set limits in Settings, Money & Safety: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
+            <li>Stop betting blocks every new bet straight away. Use it whenever you want a break.</li>
+            <li>Expected return is an average over many bets. It is an estimate, not a promise.</li>
+            <li>If betting stops being fun, take a break and talk to someone you trust. Gambling support services in your country can help.</li>
+          </ul>
+        </LiquidGlass>
+      </Section>
+
+      <Section title="Words explained" description="The betting words used in the app, in plain language.">
+        <LiquidGlass variant="card" className="f-panel">
+          <dl className="help-glossary">
+            {glossary.map((g) => (
+              <div key={g.term}>
+                <dt>{g.term}</dt>
+                <dd className="help-glossary__short">{g.short}</dd>
+                <dd className="help-glossary__long">{g.long}</dd>
+              </div>
+            ))}
+          </dl>
+        </LiquidGlass>
+      </Section>
+    </PageStack>
+  );
+}

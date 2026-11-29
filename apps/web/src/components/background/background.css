@@ -1,0 +1,38 @@
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-background);
+  overflow: hidden;
+  background: var(--color-base);
+  pointer-events: none;
+}
+
+.bg__canvas,
+.bg__image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-width: none;
+  object-fit: cover;
+  animation: bg-in var(--dur-slow) var(--ease-out) both;
+}
+
+.bg__dim {
+  position: absolute;
+  inset: 0;
+  background: #03050c;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* A whisper of vignette so the corners hold the frame. */
+.bg__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(2 3 8 / 0.55) 100%);
+}
+
+@keyframes bg-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

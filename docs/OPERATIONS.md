@@ -1,0 +1,125 @@
+# Operations
+
+Status: **designed** (Stage 0). The AWS environment is not deployed yet; runbooks marked *local* work today against PGlite and DEMO data. Last updated 2026-11-29.
+
+bet-ai is run by one person. Everything here assumes a single owner who is also the on-call engineer. The first move in any doubt is always the same: **turn on STOP BETTING**. It is safe, reversible and blocks every new submission.
+
+## 1. Monitoring signals
+
+| Signal | Source | Alarm threshold (proposed) | Severity | Runbook |
+| --- | --- | --- | --- | --- |
+| Feed freshness (lineups, odds) | `HealthReport.feeds[].lastUpdateUtc`, CloudWatch custom metric `FeedAgeSeconds` | odds older than 5 min within 3 h of kick-off; lineups older than 15 min within 1 h of kick-off | SEV2 | 2.1, 2.2 |
+| Ingestion failures | Lambda errors, SQS DLQ depth | DLQ depth above 0 for 5 min | SEV2 | 2.1 |
+| `SUBMISSION_UNKNOWN` intents | DB query metric `UnknownIntents` | any for more than 2 min | SEV1 (LIVE), SEV3 (PAPER) | 2.3 |
+| `SUBMISSION_PENDING` age | DB metric | older than 60 s | SEV2 | 2.3 |
+| API 5xx rate | API Gateway metrics | above 2% over 5 min | SEV2 | Check logs, redeploy last good version |
+| `/accept` error rate | Fastify metric | any 5xx | SEV1 (LIVE) | 2.3, 2.4 |
+| Global stop toggled | `audit_events` | every change notifies the owner | info | 2.4 |
+| Risk limit hit | `RISK_LIMIT` notification | every hit | info | none |
+| AWS cost | AWS Budgets | 50%, 80%, 100% of monthly budget (proposed USD 50 for dev, needs approval) | SEV3, SEV2 at 100% | 2.7 |
+| Secret access | CloudTrail `GetSecretValue` by unexpected principal | any | SEV1 | 2.5 |
+| DB storage and CPU | RDS metrics | storage above 80%, CPU above 80% for 15 min | SEV3 | scale or clean up |
+| Auth anomalies | Cognito sign-in failures | more than 10 failures in 10 min | SEV2 | check, reset password, revoke sessions |
+
+Dashboard: one CloudWatch dashboard `bet-ai-<stage>` with the signals above. In-app: the System Health page (`/v1/system/health`).
+
+## 2. Runbooks
+
+Each runbook: **symptom, check, act, verify, follow up.** Commands assume the repo root and, for AWS, an authenticated CLI session for the right stage.
+
+### 2.1 Feed failure (football data or odds feed down)
+
+- **Symptom:** `FEED_FAILURE` notification; System Health shows a feed as DOWN; DLQ depth above 0.
+- **Check:**
+  1. System Health page: which feed, since when.
+  2. CloudWatch logs for the ingestion worker: HTTP status (401/403 = key problem, 429 = rate limit, 5xx = provider outage).
+  3. Provider status page (if any) and remaining quota.
+- **Act:**
+  1. New picks depending on the feed are automatically downgraded or blocked by freshness checks. Confirm in the inbox that affected picks show a stale warning or INSUFFICIENT DATA.
+  2. 401/403: rotate or re-enter the key (runbook 2.5).
+  3. 429: lower the polling rate in config, wait for the window to reset.
+  4. 5xx: wait; the worker backs off automatically. Do not hammer the provider.
+  5. After the cause is fixed, redrive the DLQ: `aws sqs start-message-move-task --source-arn <dlq-arn>`.
+- **Verify:** feed shows OK and `lastUpdateUtc` moves; DLQ empty.
+- **Follow up:** note outage length; if frequent, consider a backup provider.
+- **Local:** DEMO data has no feeds; System Health shows NOT_CONFIGURED. That is expected.
+
+### 2.2 Stale odds
+
+- **Symptom:** picks show "Price checked 20 min ago" warning; `ODDS_MOVED` storms or none at all near kick-off.
+- **Check:** odds feed status (2.1); compare `freshness.oddsCheckedAtUtc` with now; check the scheduler (EventBridge rule enabled).
+- **Act:**
+  1. Stale odds must never be used for a decision. ACCEPT BET re-fetches odds (step 4 of the accept flow); if the re-fetch fails the API returns `BLOCKED` with code `MARKET_UNAVAILABLE`. Confirm this is happening.
+  2. If the scheduler is disabled, re-enable the EventBridge rule.
+  3. If one bookmaker is stale, temporarily remove it from `picks.bookmakers` in Settings.
+- **Verify:** fresh snapshots arriving; warnings clear.
+
+### 2.3 SUBMISSION_UNKNOWN reconciliation
+
+- **Symptom:** bet shows "We are not sure the bet went through"; `UnknownIntents` alarm.
+- **Rule:** never re-submit. Never place the same bet manually on the bookmaker site until reconciliation finishes.
+- **Check:**
+  1. Bet History > filter "Checking": note intent id, provider, reference id (intent id is used as the provider reference where supported).
+  2. Execution logs for the correlation id: was the request sent? what came back?
+- **Act:**
+  1. The reconciliation job runs automatically every 30 s. Wait up to 3 cycles.
+  2. If still unknown, look up the bet on the provider by reference id (for Cloudbet, `GET /pub/v4/bets` filtered by `referenceId`; reference ids are only guaranteed for one day, so act the same day).
+  3. Found and accepted: the job (or a manual admin action, audited) moves the intent to `BOOKMAKER_ACCEPTED` with the provider bet id and accepted odds.
+  4. Found and rejected: `BOOKMAKER_REJECTED` with the reason.
+  5. Not found after the provider confirms no record: `FAILED` with reason "Reconciled: never placed".
+  6. If the provider cannot be reached: keep STOP BETTING on until it can.
+- **Verify:** no non-terminal intents older than 2 min; Overview exposure matches the provider balance view.
+- **Paper mode:** the paper adapter can simulate unknown responses in tests only; it resolves on the next reconciliation cycle.
+
+### 2.4 Global stop
+
+- **Turn on:** STOP BETTING switch (2 taps from anywhere) or `curl -X POST -H "Authorization: Bearer <token>" -d '{"stopped":true}' <api>/v1/stop`.
+- **What happens:** new ACCEPT BET requests return `BLOCKED` code `GLOBAL_STOP`; queued and retried messages fail safely with reason "Stopped by STOP BETTING"; intents already sent to a bookmaker continue through reconciliation (they are not cancelled).
+- **When to use:** any SEV1, unexplained bets, unknown submissions you cannot reconcile, feed chaos near kick-off, travelling, or just "not now".
+- **Turn off:** only after all intents are terminal and the cause is understood. The UI asks for confirmation.
+- **Verify:** banner visible on every page; `Overview.globalStop` true; audit event recorded.
+
+### 2.5 Rotating secrets
+
+- **Bookmaker key:**
+  1. STOP BETTING on.
+  2. Generate a new key at the provider (owner does this in the provider's own UI).
+  3. `aws secretsmanager put-secret-value --secret-id bet-ai/<stage>/bookmaker/<provider> --secret-string file://new.json` from a secure shell; delete `new.json` immediately.
+  4. Revoke the old key at the provider.
+  5. Trigger a balance read (Accounts > Reconnect) to verify.
+  6. STOP BETTING off.
+- **Feed keys:** same flow without the stop.
+- **DB credentials:** Secrets Manager rotation (`aws secretsmanager rotate-secret --secret-id bet-ai/<stage>/db`); Lambdas read the secret on cold start and retry once on auth failure.
+- **Cognito:** to log out everywhere, `aws cognito-idp admin-user-global-sign-out`.
+- **Suspected leak:** treat as SEV1, follow `docs/SECURITY.md` section 8.
+
+### 2.6 Restoring a DB backup
+
+- **AWS:**
+  1. STOP BETTING on.
+  2. Pick the restore time (before the incident). `aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier <db> --target-db-instance-identifier <db>-restore --restore-time <UTC>`.
+  3. Validate the restored instance (row counts, latest `audit_events`).
+  4. Point the stack at the restored instance (CDK context or secret update), deploy.
+  5. Reconcile every intent that changed after the restore time against the provider (2.3). The provider is the source of truth for bets placed after the restore point.
+  6. STOP BETTING off.
+- **Local:** PGlite data lives in `apps/api/.data/`. Stop the API, copy the folder to back up, replace it to restore. Deleting it and restarting re-runs migrations and re-seeds DEMO data.
+- **Test the restore** once per stage before LIVE mode (Stage 7 exit criterion).
+
+### 2.7 Cost alarm
+
+- **Symptom:** AWS Budgets email at 50%, 80% or 100%.
+- **Check:** Cost Explorer by service for the last 7 days. Usual suspects: RDS instance size, NAT gateway hours, CloudWatch log volume, Lambda invocations from a runaway schedule.
+- **Act:**
+  1. Runaway schedule: disable the EventBridge rule.
+  2. Logs: lower retention or log level.
+  3. NAT: prefer VPC endpoints for AWS services.
+  4. Disposable stage not needed: `npm run destroy:dev -w @bet-ai/infra` (asks for confirmation; RDS snapshot retained).
+- **Verify:** daily cost trend flattens next day.
+
+## 3. On-call for one person
+
+- **Alert routing:** CloudWatch alarm > SNS > email and push to the owner's phone. In-app notifications mirror SEV1 and SEV2.
+- **Hours:** no formal rota. SEV1 alarms are loud; SEV2 and SEV3 are reviewed daily.
+- **Safe defaults when unavailable:** keep limits conservative; consider turning STOP BETTING on before travel or sleep during match windows. The app keeps watching and recording picks for evaluation even while stopped.
+- **Escalation:** there is no one else. If a SEV1 cannot be resolved, keep STOP on, revoke the provider key, and contact the provider's support with the reference ids.
+- **Weekly 10-minute check:** System Health green, no DLQ messages, no non-terminal intents, budget on track, backups present, dependency alerts reviewed.

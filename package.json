@@ -1,0 +1,30 @@
+{
+  "name": "bet-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal AI football betting intelligence platform: tactical player-market recommendations with human-approved execution.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "infra"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @bet-ai/core && concurrently -n api,web -c yellow,cyan \"npm run dev -w @bet-ai/api\" \"npm run dev -w @bet-ai/web\"",
+    "build": "npm run build -w @bet-ai/core && npm run build -w @bet-ai/api && npm run build -w @bet-ai/web",
+    "typecheck": "npm run build -w @bet-ai/core && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @bet-ai/core && npm run test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w @bet-ai/web",
+    "db:migrate": "npm run db:migrate -w @bet-ai/api",
+    "db:seed": "npm run db:seed -w @bet-ai/api",
+    "synth": "npm run synth -w @bet-ai/infra"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "typescript": "~5.9.3"
+  }
+}

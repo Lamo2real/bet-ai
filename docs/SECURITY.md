@@ -1,0 +1,176 @@
+# Security and Threat Model
+
+Status: **designed** (Stage 0). Controls marked *implemented* exist in code; everything else is planned. Last updated 2026-11-29.
+
+This document covers what we protect, who could attack it, how, and what stops them. It applies to local development (PGlite, dev auth) and to AWS (dev, test and prod stages). See `docs/ARCHITECTURE.md` section 10 for the summary and `docs/OPERATIONS.md` for runbooks.
+
+## 1. Assets
+
+| # | Asset | Why it matters | Where it lives |
+| --- | --- | --- | --- |
+| A1 | Bookmaker API credentials (for example a Trading API key) | Can move real money | AWS Secrets Manager, readable only by the execution Lambda role |
+| A2 | User session tokens (Cognito JWTs) | Act as the user, including ACCEPT BET | Browser memory and Cognito; never in logs |
+| A3 | Bet intents, approvals and audit trail | Proof of who approved what, at which odds; prevents duplicates | PostgreSQL (RDS) tables `bet_intents`, `bet_status_events`, `audit_events` |
+| A4 | Risk settings (limits, global stop) | Protects the bankroll | PostgreSQL `settings` / `risk_limits` |
+| A5 | Account balances and bet history | Private financial data | PostgreSQL, refreshed from adapters |
+| A6 | Licensed data feed keys | Paid subscriptions, licence terms | Secrets Manager, readable only by ingestion workers |
+| A7 | Recommendations, evidence and model artifacts | Evaluation integrity, immutability | PostgreSQL and S3 |
+| A8 | Infrastructure (AWS account, CDK stacks) | Cost and availability | AWS account, deploy role |
+| A9 | Notification channel tokens (email, Telegram bot) | Spoofing alerts, spam | Secrets Manager |
+| A10 | The user's custom background image | Personal, possibly identifying | Browser IndexedDB only, never uploaded |
+
+## 2. Trust boundaries
+
+```mermaid
+flowchart TB
+  subgraph TB0["Boundary 0: user device (untrusted)"]
+    BR[Browser SPA<br/>no secrets, no execution tools]
+    IDB[(IndexedDB<br/>background image, UI prefs)]
+  end
+  subgraph TB1["Boundary 1: AWS edge (public)"]
+    CF[CloudFront + S3 static files]
+    COG[Cognito hosted sign-in]
+    APIGW[API Gateway HTTP API<br/>JWT authorizer, throttling]
+  end
+  subgraph TB2["Boundary 2: application (private, authenticated)"]
+    API[Dashboard API Lambda<br/>Fastify, role: api]
+    ING[Ingestion workers<br/>role: ingest]
+    Q[(SQS execution queue + DLQ)]
+  end
+  subgraph TB3["Boundary 3: money-moving (most restricted)"]
+    EXEC[Execution Lambda<br/>role: exec, only reader of bookmaker secrets]
+  end
+  subgraph TB4["Boundary 4: data and secrets (private subnets)"]
+    DB[(RDS PostgreSQL<br/>KMS encrypted)]
+    SM[Secrets Manager + KMS]
+    S3D[(S3 raw data and models)]
+  end
+  subgraph TB5["Boundary 5: third parties (untrusted input)"]
+    FEED[Football data provider]
+    ODDS[Odds feed]
+    BK[Bookmaker official API]
+    NOTIF[Email / Telegram / push]
+  end
+  subgraph TB6["Boundary 6: AI tooling (MCP, untrusted instructions)"]
+    MCPR[Read-only MCP tools]
+    MCPX[Bet-execution MCP tool<br/>approval token required]
+  end
+
+  BR -->|HTTPS| CF
+  BR -->|OIDC| COG
+  BR -->|HTTPS + JWT| APIGW --> API
+  API --> DB
+  API -->|accept: intent id only| Q --> EXEC
+  EXEC --> SM
+  EXEC -->|TLS| BK
+  EXEC --> DB
+  ING --> SM
+  ING -->|TLS| FEED
+  ING -->|TLS| ODDS
+  ING --> DB
+  ING --> S3D
+  API --> NOTIF
+  MCPR -->|via backend API, read scopes| API
+  MCPX -->|via backend, approval token| API
+```
+
+Rules that follow from the boundaries:
+
+1. Nothing in Boundary 0 is trusted. All input is validated with the zod schemas in `packages/core/src/schemas.ts`.
+2. Only Boundary 3 can reach a bookmaker's money-moving endpoint, and only for an intent that was created by an authenticated ACCEPT BET.
+3. Data from Boundary 5 is untrusted: validated, size-limited, timestamped, and never executed or rendered as HTML.
+4. Content seen by AI tools (Boundary 6) is data, never instructions. MCP tools never receive credentials.
+
+## 3. STRIDE analysis
+
+S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = Denial of service, E = Elevation of privilege.
+
+| Component | S | T | R | I | D | E |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Browser SPA** | Phishing clone of the sign-in page. Control: Cognito hosted UI on known domain, HSTS, no password fields in the SPA. | XSS altering ACCEPT payload. Control: React escaping, no `dangerouslySetInnerHTML`, strict CSP (no inline script), Trusted Types where supported. | User claims they never clicked accept. Control: server-side audit event with user id, intent id, seen odds and stake, IP hash, user agent. | Token theft from storage. Control: tokens in memory only (refresh via Cognito), no tokens in `localStorage`; background image stays local. | Huge custom image freezes UI. Control: 10 MB cap, downscale in a worker. | Clickjacking ACCEPT BET. Control: `frame-ancestors 'none'`, `X-Frame-Options: DENY`. |
+| **Dashboard API** | Forged JWT. Control: `aws-jwt-verify` checks issuer, audience, expiry and signature; dev auth refused when `NODE_ENV=production`. | Mass assignment in settings patch. Control: deep merge then full `Settings` re-validation; unknown keys rejected. | Missing record of settings changes. Control: audit event for every settings change with before and after (redacted). | Verbose errors leak internals. Control: `ApiError` with plain message only; stack traces only in logs. | Request floods. Control: API Gateway throttling plus `@fastify/rate-limit`; stricter limit on `/accept`. | IDOR on another user's pick. Control: every query scoped by `user_id`; 404 for not-owned resources. |
+| **Execution service** | Fake intent injected into the queue. Control: only the API role can `SendMessage`; message carries intent id only; execution reloads intent and approval from DB. | Stake or odds changed after approval. Control: approval bound to idempotency key and hash of exact terms (section 5); mismatch means no submission. | Bookmaker response not stored. Control: raw response (redacted) and platform reference persisted before state change is acknowledged. | Bookmaker key exposure. Control: only `exec` role may read the secret; key never logged or returned. | Bookmaker rate limit hit (Cloudbet documents 2 RPS for trading). Control: token bucket per provider, circuit breaker, DLQ. | Strategy code calling execution. Control: strategies are pure functions in `packages/core/src/strategies`, no I/O; exec Lambda has no inbound API route. |
+| **Provider adapters** | DNS or TLS spoofing of provider. Control: TLS verification on, pinned base URLs from config, no user-supplied URLs (SSRF). | Malicious or malformed feed payload. Control: zod validation per provider, size limits, reject unknown market types. | Disputed odds at time of pick. Control: immutable odds snapshots with capture time and source. | Logging full responses with account data. Control: redaction allowlist per adapter. | Feed outage. Control: freshness thresholds; stale means abstain or downgrade; DLQ and alerts. | Adapter claims a capability it lacks. Control: capability matrix in DB is authoritative; execution refuses providers without `BET_PLACEMENT = SUPPORTED`. |
+| **Database** | Connection from outside VPC. Control: RDS in private subnets, security group allows only Lambda SGs, IAM or Secrets Manager rotated creds. | Editing history or snapshots. Control: append-only tables (no UPDATE/DELETE grants for app role on `audit_events`, `bet_status_events`, `odds_snapshots`); unique constraints on idempotency keys. | Unattributed changes. Control: `audit_events` with actor and correlation id. | Backup or snapshot leak. Control: KMS encryption at rest, encrypted snapshots, no public snapshots. | Connection exhaustion from Lambda. Control: small pool size, RDS Proxy if needed (decision deferred). | SQL injection. Control: Drizzle parameterised queries only; no string-built SQL. |
+| **Secrets** | Someone reads a secret with a broad role. Control: per-secret resource policy naming one role; separate secrets per stage. | Secret replaced with attacker key. Control: CloudTrail alarms on `PutSecretValue`; only deploy role can write. | Unknown who rotated. Control: CloudTrail data events for Secrets Manager. | Secret in source, bundle or env file. Control: `.env.example` names only, `.env` gitignored, secret scanning in CI, no secrets in Vite `import.meta.env`. | KMS key disabled. Control: key deletion window 30 days, alarm on `DisableKey`. | Developer laptop creds reach prod. Control: separate AWS accounts or stages, short-lived SSO credentials, MFA. |
+| **MCP tools** | Malicious MCP server impersonating a known one. Control: only servers listed in project `.mcp.json` reviewed by the user; pinned versions. | Prompt injection in fetched content tries to call bet tool. Control: bet-execution tool requires a user approval token minted by the API after an authenticated click; the model cannot mint one. | Tool calls not recorded. Control: every MCP call to the backend is audited with tool name and caller. | Credentials sent to the model. Control: tools return data only; backend holds credentials; outputs redacted. | Tool loops exhausting provider quota. Control: per-tool rate limits and budgets. | Read tool escalating to write. Control: read and money-moving tools on separate servers with separate backend scopes (`docs/MCP_INTEGRATIONS.md`). |
+| **Notifications** | Fake alerts sent to the user. Control: in-app is the source of truth; external messages link only to the app domain. | Altered message content. Control: generated server-side from templates. | Unknown what was sent. Control: notification log with channel and status. | Sensitive data in email or Telegram. Control: templates exclude balances, references and tokens (FR-89 test). | Alert storms. Control: dedupe keys and rate limit per kind. | Telegram bot token abuse. Control: token in Secrets Manager, bot restricted to one chat id. |
+
+## 4. Controls mapped to brief section 14
+
+| Brief control | How bet-ai implements it | Status |
+| --- | --- | --- |
+| Strong authentication | Cognito user pool, MFA required (TOTP), hosted UI; JWT verified at API Gateway and again in Fastify; dev auth only when `AUTH_MODE=dev` and refused in production (ADR 0011) | designed |
+| Least-privilege IAM | One role per Lambda (api, ingest, exec); only exec reads bookmaker secrets; CDK assertion tests check policies | designed |
+| Secrets Manager for credentials | All provider keys and DB creds; rotation where the provider supports it | designed |
+| KMS encryption | Customer managed key for RDS, S3, Secrets Manager, SQS | designed |
+| TLS in transit | CloudFront HTTPS only with HSTS; API Gateway TLS 1.2+; RDS `sslmode=require`; adapters verify TLS | designed |
+| Secure session management | Short-lived access tokens (60 min), refresh rotation, tokens held in memory, sign-out revokes refresh token | designed |
+| Input validation and output encoding | zod on every request, response and external payload; React escaping; no HTML from feeds | designed (schemas implemented) |
+| Rate limiting | API Gateway throttles plus `@fastify/rate-limit`; `/accept` limited to 10 per minute per user | designed |
+| CSRF protections | Bearer tokens in `Authorization` header, no cookies for API auth, strict CORS allowlist (`@fastify/cors`), so classic CSRF does not apply; re-evaluate if cookies are introduced | designed |
+| Audit logging | Append-only `audit_events`; CloudTrail for AWS control plane | designed |
+| Sensitive-data redaction | Fastify logger redaction paths (section 7) and adapter allowlists | designed |
+| Dependency and container scanning | `npm audit` in CI, GitHub Dependabot alerts, secret scanning; no containers today (Lambda zip bundles) | designed |
+| Backups and recovery | RDS automated backups 7 days (prod 14), PITR, tested restore runbook | designed |
+| Monitoring and alerting | CloudWatch alarms: API 5xx, DLQ depth, `SUBMISSION_UNKNOWN` count, feed staleness, budget | designed |
+| Access revocation | Revoke Cognito sessions, disable account connection (deletes secret), rotate keys runbook | designed |
+| Secure environment separation | Separate CDK stages (dev, test, prod) with separate secrets, DBs and KMS keys; prod deploy needs manual approval | designed |
+| No seed phrases or private keys | Not stored, not accepted by any form; no wallet features (brief 6.4) | designed |
+| Security headers | `@fastify/helmet` on API; CloudFront response headers policy (CSP, HSTS, frame-ancestors none, Referrer-Policy) | designed |
+
+## 5. Bet execution safeguards
+
+These are the rules that protect money. They are enforced on the server, never only in the UI.
+
+1. **Approval is bound to exact terms.** ACCEPT BET sends `idempotencyKey`, `seenOdds` and `seenStake`. The API stores an approval record with a SHA-256 hash of the canonical terms: recommendation id, event id, player id, market type, line, selection, bookmaker, settlement rules version, accepted odds floor (seen odds minus tolerance), final stake and currency. The execution service recomputes the hash before submission. Any difference means no submission and `NEEDS_REAPPROVAL`.
+2. **Idempotency.** The same `idempotencyKey` always returns the same intent. A DB unique constraint on `bet_intents(idempotency_key)` and, for LIVE mode, on `bet_intents(recommendation_id)` makes duplicates impossible even under races. The adapter passes the intent id as the provider reference id where supported (for Cloudbet, `referenceId`).
+3. **Global stop.** `money.globalStop` is checked (a) when ACCEPT BET is received, (b) in the execution service immediately before calling the adapter, and (c) for every queued or retried message. Messages processed while stopped move the intent to `FAILED` with reason "Stopped by STOP BETTING". In-flight submissions already sent are reconciled, never cancelled blindly.
+4. **No blind retry.** A timeout or unclear response sets `SUBMISSION_UNKNOWN`. The only allowed next step is a status query by reference id. A new submission for the same recommendation is blocked until reconciliation ends in `BOOKMAKER_REJECTED` or `FAILED` (never placed).
+5. **Reconciliation.** A scheduled job queries the provider for every `SUBMISSION_PENDING` older than 30 s and every `SUBMISSION_UNKNOWN`, persists the provider bet id immediately, and transitions using the state machine in `packages/core`. After 3 failed lookups it alerts the user (runbook in `docs/OPERATIONS.md`).
+6. **Limits re-checked at execution time.** Max stake, max open exposure, daily loss and bets per day are evaluated inside the same DB transaction that moves the intent to `SUBMISSION_PENDING`.
+7. **Paper isolation.** PAPER intents use the paper adapter, which has no network access to bookmakers. LIVE requires `money.mode = LIVE`, a provider with `BET_PLACEMENT = SUPPORTED`, and Stage 7 enablement.
+8. **Strategies cannot bet.** Strategy skills are pure functions; the execution role has no trigger other than the execution queue.
+9. **Audit.** Every transition writes `bet_status_events` and `audit_events` with actor, time, before and after state, odds and stake.
+
+## 6. Secret handling
+
+- Names only in `.env.example`; real values in `.env` (gitignored) for local dev, Secrets Manager in AWS.
+- Vite exposes only variables prefixed `VITE_`; none may contain secrets (CI check greps the built bundle for known key prefixes).
+- Bookmaker credentials are entered through the provider's own flow or by the owner directly into Secrets Manager. The app never asks for raw bookmaker passwords and never stores them.
+- Rotation: DB credentials rotated by Secrets Manager every 30 days; provider keys rotated per the runbook in `docs/OPERATIONS.md`.
+- Revoking an account connection deletes the secret (with recovery window) and sets connection to `DISCONNECTED`.
+
+## 7. Logging and redaction
+
+- Structured JSON logs with a correlation id per request, propagated to queue messages and adapter calls.
+- Fastify logger `redact` paths: `req.headers.authorization`, `req.headers.cookie`, `*.apiKey`, `*.token`, `*.accessToken`, `*.refreshToken`, `*.password`, `*.secret`, `*.X-API-Key`, `*.address` (email), `*.chatId`.
+- Adapters log status code, latency, provider reference and a redacted body allowlist, never full bodies.
+- Balances are logged only as "present" or "absent", not as amounts.
+- Log retention: 30 days dev, 90 days prod. Audit events in the DB are kept indefinitely.
+
+## 8. Incident response basics
+
+| Step | Action |
+| --- | --- |
+| 1. Contain | Turn on STOP BETTING (UI or `POST /v1/stop`). If credentials may be leaked, revoke the provider key at the provider first, then delete the secret. |
+| 2. Assess | Check `audit_events`, `bet_status_events`, CloudTrail and CloudWatch for the time window. List any `SUBMISSION_UNKNOWN` intents. |
+| 3. Reconcile | Run the reconciliation runbook for all non-terminal intents. Compare with the provider's bet history. |
+| 4. Eradicate | Rotate affected secrets, redeploy, patch the cause. |
+| 5. Recover | Turn STOP off only after reconciliation is clean and the cause is fixed. |
+| 6. Learn | Write a short blameless note in `docs/incidents/YYYY-MM-DD-title.md` with timeline, cause, fix and follow-ups. |
+
+Severity: SEV1 = money at risk or credentials exposed (act immediately). SEV2 = betting blocked or data stale (same day). SEV3 = cosmetic or non-urgent.
+
+## 9. Open risks
+
+| # | Risk | Current handling | Owner decision needed |
+| --- | --- | --- | --- |
+| R1 | No real provider verified yet; adapter behaviour under failure is assumed from docs | Paper adapter only; Stage 7 sandbox tests (PLAY_EUR for Cloudbet) before LIVE | Yes, at Stage 7 |
+| R2 | Provider terms may forbid automated or commercial use (see `docs/PROVIDER_CAPABILITY_MATRIX.md`) | No real-money use until terms reviewed | Yes |
+| R3 | Liquid-glass SVG filters are Chromium-only; heavy filters may hurt low-end phones | Automatic Lite fallback, user setting | No |
+| R4 | Single owner means one person on call; incidents at night may go unnoticed | Alerts to phone, conservative limits, STOP by default on repeated unknowns | No |
+| R5 | MCP tooling is designed but not implemented; prompt injection is a real risk for any future agent workflow | Approval token design, read and write separation | No |
+| R6 | Dev auth (`AUTH_MODE=dev`) misconfigured in AWS | API refuses to start with dev auth in production; CDK sets `AUTH_MODE=cognito` and a test asserts it | No |
+| R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Configure Dependabot and secret scanning in the GitHub UI | Yes (user action) |
+| R8 | Long-lived provider keys (Cloudbet uses a long-lived JWT) cannot be short-lived | Strict secret policy, rotation runbook, alarm on unusual use | No |

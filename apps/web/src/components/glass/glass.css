@@ -1,0 +1,107 @@
+/*
+ * Liquid glass surface. The refraction itself is an inline
+ * `backdrop-filter: url(#id) ...` set by LiquidGlass.tsx (Chromium, FULL).
+ * Everything here is the shared body: tint, lit rim, inner glow, shadow and
+ * the LITE / OFF fallbacks.
+ */
+
+:where(.lg) {
+  position: relative;
+}
+
+.lg {
+  isolation: isolate;
+  border-radius: var(--lg-radius, var(--radius-xl));
+  background: var(--lg-tint, var(--glass-tint));
+  box-shadow:
+    inset 1px 1px 0 -0.5px var(--glass-rim),
+    inset -1px -1px 0 -0.5px var(--glass-rim-soft),
+    inset 0 0 28px var(--glass-glow),
+    var(--lg-shadow, var(--shadow-2));
+  color: var(--color-text);
+  /* Fallback first: LITE look. FULL overrides inline in Chromium. */
+  -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+}
+
+/* Gradient hairline: brighter at the top-left light source, a faint warm
+   return at the bottom-right. Drawn with a masked pseudo element so it
+   follows the radius exactly. */
+.lg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.08) 32%,
+    rgb(255 255 255 / 0.02) 60%,
+    rgb(255 150 110 / 0.18) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lg__defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Variants */
+.lg--panel { --lg-radius: var(--radius-xl); }
+.lg--card { --lg-radius: var(--radius-lg); }
+.lg--navbar { --lg-radius: 26px; --lg-shadow: var(--shadow-3); }
+.lg--pill { --lg-radius: var(--radius-pill); --lg-shadow: var(--shadow-1); }
+
+/* Tints: stronger behind body text (WCAG AA), clear for chrome. */
+.lg--tint-clear { --lg-tint: var(--glass-tint-clear); }
+.lg--tint-regular { --lg-tint: var(--glass-tint); }
+.lg--tint-strong { --lg-tint: var(--glass-tint-strong); }
+
+/* Refracting: the bend does the work, so the tint can be lighter while text
+   still sits on at least --glass-tint. */
+.lg[data-glass-render='refract'].lg--tint-strong { --lg-tint: rgb(6 9 20 / 0.5); }
+.lg[data-glass-render='refract'].lg--tint-regular { --lg-tint: rgb(8 12 26 / 0.3); }
+.lg[data-glass-render='refract'].lg--tint-clear { --lg-tint: rgb(8 12 26 / 0.08); }
+
+/* OFF: solid translucent panel, no backdrop work at all. */
+.lg[data-glass-render='off'] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-solid);
+}
+
+/* Interactive glass */
+.lg--interactive {
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .lg--interactive:hover {
+    background-color: rgb(30 40 70 / 0.5);
+  }
+}
+.lg--interactive:active {
+  transform: scale(0.98);
+}
+
+/* Browsers without backdrop-filter at all: make the tint carry contrast. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg {
+    background: var(--glass-solid);
+  }
+}

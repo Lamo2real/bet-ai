@@ -1,0 +1,48 @@
+.ov-hello { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.ov-hello__greeting { font-size: var(--text-md); color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.ov-hello__summary {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-snug);
+  max-inline-size: 30ch;
+  text-wrap: balance;
+}
+.ov-hello__cta { margin-block-start: var(--space-2); }
+@media (max-width: 479.98px) {
+  .ov-hello__cta { inline-size: 100%; }
+}
+
+.ov-notices { display: flex; flex-direction: column; gap: var(--space-3); }
+@media (min-width: 1180px) {
+  .ov-notices { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+}
+
+.ov-columns { display: grid; gap: var(--space-8); }
+@media (min-width: 1024px) {
+  .ov-columns { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+}
+
+.ov-skel { display: flex; flex-direction: column; gap: var(--space-3); }
+.ov-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ov-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  border-block-end: 1px solid var(--color-line);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.ov-picks li:last-child .ov-pick { border-block-end: 0; }
+.ov-pick:hover { background: rgb(255 255 255 / 0.06); }
+.ov-pick__main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.ov-pick__title { font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.ov-pick__sub { font-size: var(--text-sm); color: var(--color-text-muted); }
+.ov-pick__end { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+.ov-pick__odds { font-size: var(--text-xl); font-weight: var(--weight-heavy); }
+.ov-pick__conf { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+.ov-pick__arrow { inline-size: 18px; block-size: 18px; color: var(--color-accent); flex: none; }

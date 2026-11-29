@@ -1,0 +1,118 @@
+/**
+ * Plain-language glossary. Written so a 12-year-old can follow it.
+ * Used by <InfoTip term="..."> and the Help page.
+ */
+
+export type GlossaryKey =
+  | 'odds'
+  | 'impliedProbability'
+  | 'estimatedProbability'
+  | 'confidence'
+  | 'expectedValue'
+  | 'stake'
+  | 'exposure'
+  | 'paperMode'
+  | 'liveMode'
+  | 'line'
+  | 'overUnder'
+  | 'margin'
+  | 'closingLineValue'
+  | 'brierScore'
+  | 'globalStop'
+  | 'recommendationExpiry';
+
+export interface GlossaryEntry {
+  /** The word as shown in the app. */
+  term: string;
+  /** One sentence. Shown first. */
+  short: string;
+  /** A little more, with an example. */
+  long: string;
+}
+
+export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
+  odds: {
+    term: 'Odds',
+    short: 'How much you get back for every 1 you bet, if you win.',
+    long: 'Odds of 3.00 mean a 10 EUR bet pays back 30 EUR if it wins: your 10 EUR plus 20 EUR profit. If it loses, you lose the 10 EUR.',
+  },
+  impliedProbability: {
+    term: 'Implied probability',
+    short: "The bookmaker's chance, worked out from the odds.",
+    long: 'It is 1 divided by the odds. Odds of 4.00 imply a 25% chance (1 in 4). Bookmakers add a little extra for themselves, so this is usually a bit too high.',
+  },
+  estimatedProbability: {
+    term: 'Our estimate',
+    short: 'The chance our model thinks this will happen.',
+    long: 'It is a best guess from data such as lineups, player roles and past matches. It can be wrong. When our estimate is higher than the bookmaker\'s chance, the bet may be good value.',
+  },
+  confidence: {
+    term: 'Confidence',
+    short: 'How much we trust our own estimate, from 1 to 100.',
+    long: 'Confidence is not the chance of winning. A pick can have high confidence and still lose. It goes up when the lineup is confirmed, data is fresh and the model has been accurate before.',
+  },
+  expectedValue: {
+    term: 'Expected value',
+    short: 'What you would win or lose per 1 bet, on average, if you made this bet many times.',
+    long: '+40% means that over many similar bets you would expect to get back about 1.40 for every 1 you put in. It is an estimate, not a promise. Any single bet can still lose.',
+  },
+  stake: {
+    term: 'Stake',
+    short: 'The amount of money you put on a bet.',
+    long: 'If you bet 10 EUR, your stake is 10 EUR. You lose the stake if the bet loses. Your limits in Settings cap how big a stake can be.',
+  },
+  exposure: {
+    term: 'Exposure',
+    short: 'The total money in bets that have not finished yet.',
+    long: 'If you have three open bets of 10 EUR each, your exposure is 30 EUR. That is the most you could lose right now. You can set a maximum in Settings.',
+  },
+  paperMode: {
+    term: 'Paper mode',
+    short: 'Practice mode. Bets are pretend and no real money moves.',
+    long: 'Paper bets are tracked like real ones so you can see how the picks would have done, but nothing is sent to a bookmaker. Every account starts in paper mode.',
+  },
+  liveMode: {
+    term: 'Live mode',
+    short: 'Real money. Bets are sent to your bookmaker account.',
+    long: 'Live mode is locked for now. It will only unlock when a bookmaker connection is verified and you switch it on yourself.',
+  },
+  line: {
+    term: 'Line',
+    short: 'The number a bet is measured against.',
+    long: 'In "over 0.5 shots on target", the line is 0.5. The player needs at least 1 shot on target for "over" to win.',
+  },
+  overUnder: {
+    term: 'Over / under',
+    short: 'A bet on whether something will be more or less than the line.',
+    long: '"Over 1.5 shots" wins with 2 or more shots. "Under 1.5 shots" wins with 0 or 1 shot. The .5 means there can never be a tie.',
+  },
+  margin: {
+    term: 'Margin',
+    short: 'The extra the bookmaker keeps for themselves.',
+    long: 'If you add up the implied chances of every possible result, you get more than 100%. The amount above 100% is the margin. Lower margin means fairer odds for you.',
+  },
+  closingLineValue: {
+    term: 'Closing line value',
+    short: 'Did you get better odds than the final odds just before kick-off?',
+    long: 'Odds move as people learn more. If you bet at 3.00 and the odds were 2.60 at kick-off, you beat the market. Doing that often is a good sign the picks are smart, even before results come in.',
+  },
+  brierScore: {
+    term: 'Brier score',
+    short: 'A score for how good our estimates are. Lower is better.',
+    long: 'It compares each estimate with what really happened. 0 is perfect. Always guessing 50% scores 0.25. If we score below that, our estimates are better than a coin toss.',
+  },
+  globalStop: {
+    term: 'Stop betting',
+    short: 'One switch that blocks every new bet straight away.',
+    long: 'When stop betting is on, nothing can be placed, not even if you click Accept. Picks still arrive so you can read them. Turn it off in Settings when you are ready again.',
+  },
+  recommendationExpiry: {
+    term: 'Pick expiry',
+    short: 'Each pick is only good for a short time.',
+    long: 'Odds and lineups change. After a pick expires you cannot accept it any more, because the price or the facts may be different now. A new pick is made if it still looks good.',
+  },
+};
+
+export function glossary(key: GlossaryKey): GlossaryEntry {
+  return GLOSSARY[key];
+}
