@@ -1,0 +1,71 @@
+# Browser tests (Playwright). Separate from CI on purpose: it is slower and must not
+# block merges for now. To make it required later, add the "E2E" check to the branch
+# protection rules of main.
+name: E2E
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Playwright (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Never turns the pull request red while the suite is being stabilised.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check that the e2e suite exists
+        id: suite
+        run: |
+          if [ -d apps/web/e2e ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "apps/web/e2e does not exist yet, skipping."
+          fi
+
+      - name: Build shared domain package
+        if: steps.suite.outputs.exists == 'true'
+        run: npm run build -w @bet-ai/core
+
+      - name: Install Chromium
+        if: steps.suite.outputs.exists == 'true'
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      - name: Run Playwright
+        if: steps.suite.outputs.exists == 'true'
+        run: npm run test:e2e
+        env:
+          CI: "true"
+
+      - name: Upload report
+        if: always() && steps.suite.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

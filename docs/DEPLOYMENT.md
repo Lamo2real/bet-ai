@@ -9,7 +9,7 @@ Architecture: `docs/AWS_ARCHITECTURE.md`. Costs: `docs/COST_ESTIMATE.md`. Day-to
 | Thing | Why | Check |
 |---|---|---|
 | Node.js 22 | Builds the app and runs CDK | `node --version` shows v22 |
-| Dependencies installed | Once, at the repo root | `npm install` (already done on this machine) |
+| Dependencies installed | Once, at the repo root | `npm ci` |
 | AWS account | Where everything runs. Ideally one account per stage (dev, test, prod) | You can sign in to the AWS console |
 | AWS CLI v2 | Signs in and talks to AWS | `aws --version` |
 | A region | This guide uses **eu-north-1 (Stockholm)** | |
@@ -136,9 +136,22 @@ Then check in the console that nothing is left: RDS (no instance, no manual snap
 
 **Prod is protected:** deletion protection on the database and user pool, and `RETAIN` on the database, buckets, keys and logs. Destroying the prod stacks leaves those resources in place on purpose. Removing them for real is a manual, deliberate job.
 
-## 8. CI/CD plan (GitHub Actions)
+## 8. CI/CD
 
-Not set up yet. Plan:
+### What exists today
+
+Two GitHub Actions workflows live in `.github/workflows/`. Neither uses secrets or AWS access.
+
+| Workflow | When | What it does |
+|---|---|---|
+| `ci.yml` | Every pull request and every push to `main` | Node 22 from `.nvmrc`, `npm ci` (npm cache on), `npm run typecheck`, `npm test`, `npm run build`, then `npx cdk synth --quiet -c stage=dev` in `infra` |
+| `e2e.yml` | Same triggers, plus manual run | Installs Chromium and runs the Playwright suite in `apps/web/e2e` (skipped if that folder does not exist). A separate job that does not block merges for now (`continue-on-error`) |
+
+### Why there is no deploy workflow
+
+A deploy creates AWS resources that cost money and a prod deploy touches real data, so each one needs the owner's explicit go-ahead (see the status line at the top). A workflow that deploys on merge would make that decision for the owner. There is also no AWS identity for CI to use yet: AWS credentials are not set up, and storing long-lived keys in GitHub would be a security risk. So deployment stays a manual step from this guide until the owner approves automation.
+
+### Plan for later (not built)
 
 ```mermaid
 flowchart LR
@@ -151,7 +164,7 @@ flowchart LR
   APPROVE --> PROD[Deploy prod]
 ```
 
-- **Pull requests:** `npm ci`, `npm run typecheck`, `npm test`, `npx cdk synth --quiet -c stage=prod`, `npm audit --audit-level=high`, secret scanning.
+- **Pull requests:** add `npm audit --audit-level=high` and secret scanning to `ci.yml`, and `cdk synth -c stage=prod`.
 - **AWS access without stored keys:** GitHub OIDC. One IAM role per account, trusted only for this repository and branch `main` (prod: only the `prod` environment). The role may assume the CDK bootstrap roles and nothing else.
 - **Prod approval:** a GitHub environment named `prod` with required reviewers (the owner). The job runs `cdk diff` first and shows it in the run summary before the approval.
 - **Order inside a deploy job:** build core, api, web, then `npx cdk deploy --all -c stage=<stage> --require-approval never` (approval already happened in GitHub for prod).
