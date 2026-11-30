@@ -11,6 +11,7 @@
   --orchard-lemon: #ffe274;
   --orchard: var(--color-accent);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   min-inline-size: 0;
 }
@@ -36,7 +37,7 @@
 }
 
 /* ---------- Search ---------- */
-.st-search { position: relative; display: grid; gap: var(--space-2); max-inline-size: 44rem; }
+.st-search { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-inline-size: 44rem; }
 .st-search .search { background: var(--glass-solid); box-shadow: var(--shadow-1); }
 .st-search__results {
   border-radius: var(--radius-lg);

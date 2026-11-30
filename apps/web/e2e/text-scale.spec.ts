@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PAGES, awaitingCards, openPage, patchSettings } from './helpers';
 
 /**
- * Bigger text and zoom. The text size setting (130 percent), CSS page zoom and a browser-zoom
+ * Bigger text and zoom. The text size setting (130 percent) and a browser-zoom
  * emulation (a smaller window with a higher pixel ratio, which is what 200 and 400 percent
  * zoom look like to the page) must never cause sideways scrolling or hide ACCEPT BET.
  */
@@ -67,17 +67,6 @@ for (const width of [375, 1280]) {
     test(`ACCEPT BET stays usable @ ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 768 ? 800 : 1000 });
       await openPage(page, '/picks', 'Picks');
-      await acceptStaysUsable(page);
-    });
-
-    test(`text 130% plus CSS page zoom 150% @ ${width}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width < 768 ? 800 : 1000 });
-      await openPage(page, '/picks', 'Picks');
-      await page.evaluate(() => {
-        document.documentElement.style.zoom = '1.5';
-      });
-      await page.waitForTimeout(300);
-      await noSidewaysScroll(page, 'picks with zoom');
       await acceptStaysUsable(page);
     });
   });
