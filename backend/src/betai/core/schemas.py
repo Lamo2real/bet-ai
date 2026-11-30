@@ -600,9 +600,9 @@ class HealthReport(CamelModel):
 # ---------------------------------------------------------------------------
 
 StakeMethod = Literal["FIXED", "PERCENT_OF_BANKROLL", "FRACTIONAL_KELLY"]
-BackgroundPreset = Literal["STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM"]
+BackgroundPreset = Literal["STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM", "COLOR"]
 SETTINGS_BACKGROUND_PRESETS: tuple[BackgroundPreset, ...] = (
-    "STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM",
+    "STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM", "COLOR",
 )  # fmt: skip
 
 

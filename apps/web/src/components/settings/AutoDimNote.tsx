@@ -10,8 +10,8 @@ import { useEditor } from './editor';
 export function AutoDimNote() {
   const { settings } = useEditor();
   const { background, backgroundDim } = settings.appearance;
-  const dim = useEffectiveDim(backgroundDim, background === 'CUSTOM');
-  if (background !== 'CUSTOM' || dim.auto === null) return null;
+  const dim = useEffectiveDim(backgroundDim, background === 'CUSTOM', background === 'COLOR');
+  if ((background !== 'CUSTOM' && background !== 'COLOR') || dim.auto === null) return null;
   const wouldRaise = dim.auto > backgroundDim;
   if (!dim.adjusted && !(dim.override && wouldRaise)) return null;
 

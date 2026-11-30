@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
-import { Check, ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-react';
+import { Check, ImagePlus, LoaderCircle, Palette, Trash2, Upload } from 'lucide-react';
 import { PRESETS, DRAWERS, type PresetKey } from '../background/presets';
 import {
   BackgroundImageError,
@@ -7,6 +7,14 @@ import {
   saveCustomBackground,
   validateBackgroundFile,
 } from '../background/customBackground';
+import {
+  COLOR_PALETTES,
+  clearColorBackground,
+  colorCss,
+  saveColorBackground,
+  useColorBackground,
+  type ColorBackground,
+} from '../background/colorBackground';
 import { useCustomPicture } from '../background/useCustomPicture';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -51,6 +59,7 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
   const name = useId();
   const fileId = useId();
   const customUrl = useCustomPicture().url;
+  const colors = useColorBackground();
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -59,6 +68,19 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
   const choose = (v: string) => {
     preview(leaf, v);
     request(leaf, v);
+  };
+
+  /** Any change to the colours is saved and switches the background to "my colours". */
+  const setColors = (next: ColorBackground) => {
+    saveColorBackground(next);
+    if (value !== 'COLOR') choose('COLOR');
+  };
+  const setColorAt = (i: number, hex: string) => setColors({ ...colors, colors: colors.colors.map((c, j) => (j === i ? hex : c)) });
+  const setCount = (n: number) => {
+    const base = colors.colors;
+    const next = base.slice(0, n);
+    while (next.length < n) next.push(base[base.length - 1] ?? '#1b2a6b');
+    setColors({ ...colors, colors: next });
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -138,6 +160,111 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
             <span className="st-bg__name">Your own picture</span>
           </label>
         ) : null}
+        <label className={['st-bg__option', value === 'COLOR' ? 'is-selected' : ''].join(' ')}>
+          <input
+            type="radio"
+            className="visually-hidden"
+            name={name}
+            value="COLOR"
+            checked={value === 'COLOR'}
+            disabled={disabled}
+            onChange={() => choose('COLOR')}
+          />
+          <span className="st-bg__thumb">
+            <span className="st-bg__canvas" style={{ display: 'block', background: colorCss(colors) }} aria-hidden="true" />
+            {value === 'COLOR' ? (
+              <span className="st-bg__check">
+                <Check aria-hidden="true" /> In use
+              </span>
+            ) : null}
+          </span>
+          <span className="st-bg__name">Your own colours</span>
+        </label>
+      </div>
+
+      <div className="st-colors" data-testid="background-colors">
+        <span className="st-drop__icon" aria-hidden="true">
+          <Palette />
+        </span>
+        <div className="st-colors__body">
+          <strong>Use my own colours</strong>
+          <span className="st-colors__hint">Pick one colour, or blend two or three. It stays on this device.</span>
+
+          <div className="st-colors__row" role="group" aria-label="Start from a colour combination">
+            {COLOR_PALETTES.map((p) => (
+              <button
+                key={p.name}
+                type="button"
+                className="st-colors__swatch"
+                style={{ background: colorCss(p.value) }}
+                disabled={disabled}
+                aria-label={`Use the ${p.name} colours`}
+                title={p.name}
+                onClick={() => setColors(p.value)}
+              />
+            ))}
+          </div>
+
+          <div className="st-colors__row" role="group" aria-label="How many colours">
+            {[1, 2, 3].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={['st-chip', colors.colors.length === n ? 'is-selected' : ''].join(' ')}
+                aria-pressed={colors.colors.length === n}
+                disabled={disabled}
+                onClick={() => setCount(n)}
+              >
+                {n === 1 ? 'One colour' : `${n} colours`}
+              </button>
+            ))}
+          </div>
+
+          <div className="st-colors__row">
+            {colors.colors.map((c, i) => (
+              <label key={i} className="st-colors__pick">
+                <input
+                  type="color"
+                  value={c}
+                  disabled={disabled}
+                  aria-label={`Colour ${i + 1} of ${colors.colors.length}`}
+                  onChange={(e) => setColorAt(i, e.target.value)}
+                />
+                <span>{c.toUpperCase()}</span>
+              </label>
+            ))}
+          </div>
+
+          {colors.colors.length > 1 ? (
+            <label className="st-colors__angle">
+              <span>Direction of the blend</span>
+              <input
+                type="range"
+                min={0}
+                max={360}
+                step={5}
+                value={colors.angle}
+                disabled={disabled}
+                onChange={(e) => setColors({ ...colors, angle: Number(e.target.value) })}
+              />
+            </label>
+          ) : null}
+
+          <div className="st-colors__row">
+            <Button
+              variant="ghost"
+              size="md"
+              icon={<Trash2 aria-hidden="true" />}
+              disabled={disabled}
+              onClick={() => {
+                clearColorBackground();
+                if (value === 'COLOR') choose('STRIPES');
+              }}
+            >
+              Remove my colours
+            </Button>
+          </div>
+        </div>
       </div>
 
       <div
@@ -183,8 +310,8 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
       </div>
 
       <p className="st-bg__local" data-testid="picture-local-note">
-        Your picture is saved on this device only. On another phone, computer or browser you will see the blue stripes until you
-        choose a picture there too.
+        Your picture and your colours are saved on this device only. On another phone, computer or browser you will see the blue
+        stripes until you choose them there too.
       </p>
 
       <ConfirmDialog

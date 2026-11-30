@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CUSTOM_BG_EVENT, loadCustomBackground, loadCustomStats } from './customBackground';
+import { colorAutoDim, useColorBackground } from './colorBackground';
 import { autoDimFor, effectiveDim, isAutoAdjusted, type PictureStats } from './luminance';
 
 export interface CustomPicture {
@@ -93,10 +94,11 @@ export interface DimInfo {
 }
 
 /** The darkening to show: the person's setting, raised for bright custom pictures unless they say no. */
-export function useEffectiveDim(userDim: number, isCustom: boolean): DimInfo {
+export function useEffectiveDim(userDim: number, isCustom: boolean, isColor = false): DimInfo {
   const picture = useCustomPicture(isCustom);
+  const colors = useColorBackground();
   const [override, setOverride] = useDimOverride();
-  const auto = isCustom && picture.url && picture.stats ? autoDimFor(picture.stats) : null;
+  const auto = isColor ? colorAutoDim(colors) : isCustom && picture.url && picture.stats ? autoDimFor(picture.stats) : null;
   return {
     effective: effectiveDim(userDim, auto, override),
     auto,
