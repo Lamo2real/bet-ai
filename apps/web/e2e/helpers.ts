@@ -1,5 +1,20 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { API_URL } from './support/env.mjs';
+import { spawnSync } from 'node:child_process';
+import { API_URL, BACKEND_DIR, PG_DIR, findPython } from './support/env.mjs';
+
+/**
+ * Rebuilds the DEMO world against the running API's database, so picks are fresh again.
+ * DEMO picks expire after about 10 minutes (shorter than a full run), so specs that run late call this first.
+ */
+export function reseedDemo(): void {
+  const res = spawnSync(findPython(), ['-m', 'betai.seed.cli', '--reset'], {
+    cwd: BACKEND_DIR,
+    env: { ...process.env, STAGE: 'local', BETAI_LOCAL_PG_DIR: PG_DIR, DATABASE_URL: '' },
+    encoding: 'utf8',
+    timeout: 120_000,
+  });
+  if (res.status !== 0) throw new Error(`reseed failed: ${res.stderr || res.error?.message}`);
+}
 
 /** The eight pages the responsive and accessibility suites cover. */
 export const PAGES = [
@@ -32,6 +47,15 @@ export async function openPage(page: Page, path: string, h1?: string): Promise<v
   await expect(page.locator('h1')).toBeVisible();
   if (h1) await expect(page.locator('h1')).toHaveText(h1);
   await waitForContent(page);
+  // The API allows 300 requests a minute per client. A fast test run can touch that limit and the
+  // page then shows its friendly error with "Try again". Wait out the minute window, like a person would.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const retry = page.locator('main .state:has(.state__icon--error)').getByRole('button', { name: 'Try again' });
+    if ((await retry.count()) === 0) break;
+    await page.waitForTimeout(10_000);
+    await retry.first().click();
+    await waitForContent(page);
+  }
 }
 
 /** No loading placeholders left in the main area. */
@@ -52,10 +76,20 @@ export async function setViewport(page: Page, width: number, height: number): Pr
 // ---- Direct API helpers: put the shared database back to a known state. ----
 
 async function api(path: string, init?: RequestInit): Promise<unknown> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
-  });
+  let res: Response | undefined;
+  for (let attempt = 0; attempt < 4 && !res; attempt++) {
+    try {
+      res = await fetch(`${API_URL}${path}`, {
+        ...init,
+        headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+      });
+    } catch (err) {
+      // A kept-alive socket can be reset right after the database was rebuilt: try again.
+      if (attempt === 3) throw err;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  if (!res) throw new Error(`no response from ${path}`);
   if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status} ${await res.text()}`);
   return res.json();
 }

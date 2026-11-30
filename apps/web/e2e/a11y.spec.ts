@@ -99,9 +99,9 @@ test.describe('keyboard and focus', () => {
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Skip to content' });
     await expect(skip).toBeFocused();
-    await page.waitForTimeout(400); // the skip link slides in
+    // The skip link slides in; it must end up fully on screen.
+    await expect.poll(async () => (await skip.boundingBox())!.y, { timeout: 5000 }).toBeGreaterThanOrEqual(0);
     const box = (await skip.boundingBox())!;
-    expect(box.y, 'skip link is on screen when focused').toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(1000);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#main$/);

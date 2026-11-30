@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PAGES, awaitingCards, openPage, patchSettings } from './helpers';
+import { PAGES, awaitingCards, openPage, patchSettings, reseedDemo } from './helpers';
 
 /**
  * Bigger text and zoom. The text size setting (130 percent) and a browser-zoom
@@ -8,6 +8,10 @@ import { PAGES, awaitingCards, openPage, patchSettings } from './helpers';
  */
 
 test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(() => {
+  reseedDemo(); // picks from the start of a long run may have expired
+});
 
 test.afterAll(async () => {
   await patchSettings({ appearance: { textScale: 100 } });

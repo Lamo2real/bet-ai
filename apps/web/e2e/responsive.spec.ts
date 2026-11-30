@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGES, layoutFor, openPage, awaitingCards, type PageDef } from './helpers';
+import { PAGES, layoutFor, openPage, awaitingCards } from './helpers';
 import { WEB_ROOT } from './support/env.mjs';
 
 /**
@@ -79,6 +79,7 @@ async function checkHeadings(page: Page) {
   const clipped = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('h1, h2, h3')]
       .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed')
+      .filter((el) => el.clientWidth > 1) // visually hidden headings are 1 px on purpose
       .filter((el) => el.scrollWidth > el.clientWidth + 1)
       .map((el) => `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 40)}" ${el.scrollWidth}>${el.clientWidth}`),
   );
@@ -156,5 +157,3 @@ for (const vp of VIEWPORTS) {
     }
   });
 }
-
-export type { PageDef };
