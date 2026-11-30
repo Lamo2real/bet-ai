@@ -1,0 +1,5095 @@
+[
+  {
+    "name": "evaluateOpportunity recommend basic",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity recommend with complete market",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": {
+        "odds": [
+          "5.00",
+          "1.18"
+        ],
+        "selectionIndex": 0
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": "0.1909",
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this.",
+        "Without the bookmaker's built-in margin, the price means about 19 in 100."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity recommend margin higher than ours",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.17"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "-0.5",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": {
+        "odds": [
+          "3.00",
+          "1.50"
+        ],
+        "selectionIndex": 0
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": "0.3333",
+      "expectedValue": "-0.1500",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 17 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average -15% more than you bet, over many bets like this.",
+        "Without the bookmaker's built-in margin, the price means about 33 in 100."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake.",
+        "The fair market price thinks this is at least as likely as we do, so our edge may be smaller than it looks."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity complete market bad index",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": {
+        "odds": [
+          "5.00",
+          "1.18"
+        ],
+        "selectionIndex": 5
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity complete market negative index",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": {
+        "odds": [
+          "5.00",
+          "1.18"
+        ],
+        "selectionIndex": -1
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity complete market one price",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": {
+        "odds": [
+          "5.00"
+        ],
+        "selectionIndex": 0
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity complete market null",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "completeMarketOdds": null
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity better price elsewhere",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [
+        {
+          "bookmaker": "DemoBook Beta",
+          "odds": "5.40",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "odds": "5.20",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        }
+      ],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake.",
+        "DemoBook Beta pays more for the same bet (5.40 instead of 5.00)."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity better price suspended ignored",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [
+        {
+          "bookmaker": "DemoBook Beta",
+          "odds": "9.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "SUSPENDED",
+          "dataSource": "DEMO"
+        }
+      ],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity worse price elsewhere",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [
+        {
+          "bookmaker": "DemoBook Beta",
+          "odds": "4.50",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        }
+      ],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity equal price elsewhere",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [
+        {
+          "bookmaker": "DemoBook Beta",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        }
+      ],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity non demo quote",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "LIVE"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.4000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 28 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 40% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity low ev",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.21"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.0500",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 21 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 5% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity negative ev",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.10"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "The price is not good enough. We expect -50% per bet on average, but you asked for at least 5%."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity low confidence",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.40"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 47,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 60,
+            "weight": 0.15,
+            "note": "This is the expected lineup, not the official one yet."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 30,
+            "weight": 0.15,
+            "note": "We are unsure where the player will play."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 30,
+            "weight": 0.1,
+            "note": "30 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 40,
+            "weight": 0.1,
+            "note": "We are not sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 45,
+            "weight": 0.1,
+            "note": "6 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 40,
+            "weight": 0.1,
+            "note": "The model has not been tested on enough past results yet."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 20,
+            "weight": 0.08,
+            "note": "The odds moved up to 8.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 20,
+            "weight": 0.06,
+            "note": "The estimate changes a lot if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "We only trust this analysis 47 out of 100. You asked for at least 60."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity low ev and low confidence",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.2"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 47,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 60,
+            "weight": 0.15,
+            "note": "This is the expected lineup, not the official one yet."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 30,
+            "weight": 0.15,
+            "note": "We are unsure where the player will play."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 30,
+            "weight": 0.1,
+            "note": "30 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 40,
+            "weight": 0.1,
+            "note": "We are not sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 45,
+            "weight": 0.1,
+            "note": "6 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 40,
+            "weight": 0.1,
+            "note": "The model has not been tested on enough past results yet."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 20,
+            "weight": 0.08,
+            "note": "The odds moved up to 8.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 20,
+            "weight": 0.06,
+            "note": "The estimate changes a lot if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "The price is not good enough. We expect 0% per bet on average, but you asked for at least 5%.",
+        "We only trust this analysis 47 out of 100. You asked for at least 60."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity weak but allowed",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.40"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 47,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 60,
+            "weight": 0.15,
+            "note": "This is the expected lineup, not the official one yet."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 30,
+            "weight": 0.15,
+            "note": "We are unsure where the player will play."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 30,
+            "weight": 0.1,
+            "note": "30 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 40,
+            "weight": 0.1,
+            "note": "We are not sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 45,
+            "weight": 0.1,
+            "note": "6 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 40,
+            "weight": 0.1,
+            "note": "The model has not been tested on enough past results yet."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 20,
+            "weight": 0.08,
+            "note": "The odds moved up to 8.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 20,
+            "weight": 0.06,
+            "note": "The estimate changes a lot if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 1,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "1.0000",
+      "confidence": 47,
+      "reasons": [
+        "We think this happens about 40 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 100% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake.",
+        "Weak point: Do we know where the player will play? We are unsure where the player will play.",
+        "Weak point: Are the player stats complete? 30 out of 100 of the needed stats are present.",
+        "Weak point: Do we know how long the player will play? We are not sure how long the player will play.",
+        "Weak point: Do we have enough past matches? 6 relevant past matches (full marks from 30).",
+        "Weak point: Has the model been right before? The model has not been tested on enough past results yet.",
+        "Weak point: Are the odds steady? The odds moved up to 8.0% recently.",
+        "Weak point: Does the answer hold if our guesses are a bit off? The estimate changes a lot if our guesses are a bit off."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity insufficient data",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": true,
+        "reasons": [
+          "There is no price for this bet right now.",
+          "Not enough past matches to judge this player (1, we need at least 5)."
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "INSUFFICIENT_DATA",
+      "reasons": [
+        "There is no price for this bet right now.",
+        "Not enough past matches to judge this player (1, we need at least 5)."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity suspended",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "SUSPENDED",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "The bookmaker is not taking bets on this right now."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity closed",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "CLOSED",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "The bookmaker is not taking bets on this right now."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity market switched off",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.28"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "NO_BET",
+      "reasons": [
+        "You switched off this type of bet in Settings."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity bad probability",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "1.5"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "INSUFFICIENT_DATA",
+      "reasons": [
+        "The estimated probability must be between 0 and 1 (got \"1.5\")."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity probability text",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "abc"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "INSUFFICIENT_DATA",
+      "reasons": [
+        "The estimated probability \"abc\" is not a number."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity goalscorer yes",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "ANYTIME_GOALSCORER",
+        "line": null,
+        "selection": "YES",
+        "probability": "0.30"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.5000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 30 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 50% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity ev tie rounding",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.2100"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.0500",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 21 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 5% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity ev exactly at minimum",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.2100"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.0500",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.2000",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.0500",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 21 in 100 times. The odds of 5.00 only need 20 in 100.",
+        "If our estimate is right, you win back on average 5% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity probability 1",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "1"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "1.50",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.6667",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.5000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about 100 in 100 times. The odds of 1.50 only need 67 in 100.",
+        "If our estimate is right, you win back on average 50% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  },
+  {
+    "name": "evaluateOpportunity probability 0.001",
+    "fn": "evaluateOpportunity",
+    "input": {
+      "estimate": {
+        "market": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "probability": "0.001"
+      },
+      "quote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "1000",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "comparableQuotes": [],
+      "confidence": {
+        "insufficient": false,
+        "score": 93,
+        "factors": [
+          {
+            "key": "LINEUP_STATUS",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The official lineup is out and confirms it."
+          },
+          {
+            "key": "ROLE_CERTAINTY",
+            "score": 100,
+            "weight": 0.15,
+            "note": "The position is confirmed by the official lineup."
+          },
+          {
+            "key": "DATA_FRESHNESS",
+            "score": 94,
+            "weight": 0.1,
+            "note": "All data is fresh enough."
+          },
+          {
+            "key": "STATS_QUALITY",
+            "score": 100,
+            "weight": 0.1,
+            "note": "100 out of 100 of the needed stats are present."
+          },
+          {
+            "key": "MINUTES_CERTAINTY",
+            "score": 90,
+            "weight": 0.1,
+            "note": "We are fairly sure how long the player will play."
+          },
+          {
+            "key": "SAMPLE_SIZE",
+            "score": 100,
+            "weight": 0.1,
+            "note": "40 relevant past matches (full marks from 30)."
+          },
+          {
+            "key": "MODEL_CALIBRATION",
+            "score": 75,
+            "weight": 0.1,
+            "note": "In past tests the model beat a simple baseline by 10.0%."
+          },
+          {
+            "key": "MARKET_STABILITY",
+            "score": 90,
+            "weight": 0.08,
+            "note": "The odds moved up to 1.0% recently."
+          },
+          {
+            "key": "MODEL_AGREEMENT",
+            "score": 90,
+            "weight": 0.06,
+            "note": "Models differ by 2.0 percentage points."
+          },
+          {
+            "key": "ASSUMPTION_SENSITIVITY",
+            "score": 80,
+            "weight": 0.06,
+            "note": "The estimate barely changes if our guesses are a bit off."
+          }
+        ]
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "-1",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      }
+    },
+    "expected": {
+      "kind": "RECOMMEND",
+      "impliedProbability": "0.0010",
+      "marginAdjustedProbability": null,
+      "expectedValue": "0.0000",
+      "confidence": 93,
+      "reasons": [
+        "We think this happens about less than 1 in 100 times. The odds of 1000 only need less than 1 in 100.",
+        "If our estimate is right, you win back on average 0% more than you bet, over many bets like this."
+      ],
+      "risks": [
+        "DEMO data: this is a made-up price for practice, not a real bookmaker offer.",
+        "This is an estimate, not a guarantee. You can lose the whole stake."
+      ]
+    }
+  }
+]

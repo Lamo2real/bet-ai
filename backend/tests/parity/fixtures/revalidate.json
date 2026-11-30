@@ -1,0 +1,5966 @@
+[
+  {
+    "name": "revalidate unchanged",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate small drop 3%",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "4.85",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "4.85",
+      "oddsChange": "-0.0300",
+      "notes": [
+        "The odds dipped slightly from 5.00 to 4.85, which is within your limit."
+      ]
+    }
+  },
+  {
+    "name": "revalidate drop beyond tolerance",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "4.80",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "ODDS_DROPPED",
+      "reason": "The odds dropped from 5.00 to 4.80. That is more than your allowed 3% drop, so please check again.",
+      "newOdds": "4.80"
+    }
+  },
+  {
+    "name": "revalidate odds up",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.50",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.50",
+      "oddsChange": "0.1000",
+      "notes": [
+        "Good news: the odds went up from 5.00 to 5.50. We take the better price."
+      ]
+    }
+  },
+  {
+    "name": "revalidate odds up tiny",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.01",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.01",
+      "oddsChange": "0.0020",
+      "notes": [
+        "Good news: the odds went up from 5.00 to 5.01. We take the better price."
+      ]
+    }
+  },
+  {
+    "name": "revalidate odds dip within",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "4.90",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "4.90",
+      "oddsChange": "-0.0200",
+      "notes": [
+        "The odds dipped slightly from 5.00 to 4.90, which is within your limit."
+      ]
+    }
+  },
+  {
+    "name": "revalidate suspended",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "SUSPENDED",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "MARKET_SUSPENDED",
+      "reason": "The bookmaker has paused this bet for now. Try again later."
+    }
+  },
+  {
+    "name": "revalidate closed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "CLOSED",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "MARKET_CLOSED",
+      "reason": "The bookmaker has closed this bet. It can no longer be placed."
+    }
+  },
+  {
+    "name": "revalidate expired by time",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:20:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "EXPIRED",
+      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+    }
+  },
+  {
+    "name": "revalidate just before expiry",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:19:59Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate expired by age setting",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-30T18:00:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:21:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "EXPIRED",
+      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+    }
+  },
+  {
+    "name": "revalidate age exactly at setting ok",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-30T18:00:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:20:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate invalid now",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "not a date",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "EXPIRED",
+      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+    }
+  },
+  {
+    "name": "revalidate no price",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": null,
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "NO_PRICE",
+      "reason": "We could not get a fresh price from the bookmaker, so nothing was placed."
+    }
+  },
+  {
+    "name": "revalidate market gone",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": null,
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "MARKET_GONE",
+      "reason": "This bet is no longer offered by the bookmaker."
+    }
+  },
+  {
+    "name": "revalidate line changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "1.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "LINE_CHANGED",
+      "reason": "The line moved from 0.5 to 1.5. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate line 0.50 same",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.50",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate line removed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": null,
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "LINE_CHANGED",
+      "reason": "The line moved from 0.5 to none. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate selection changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "UNDER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "SELECTION_CHANGED",
+      "reason": "The pick changed from OVER to UNDER. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate settlement changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Extra time included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "SETTLEMENT_CHANGED",
+      "reason": "The rules for how this bet is paid out have changed. Please read them again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate settlement whitespace only",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "  Player must start. Extra time not included.  "
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate player changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00",
+      "currentPlayerId": "pl-demo-2"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "PLAYER_CHANGED",
+      "reason": "The bet now refers to a different player. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate player same explicit",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00",
+      "currentPlayerId": "pl-demo-1"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.0000",
+      "notes": []
+    }
+  },
+  {
+    "name": "revalidate bookmaker changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Beta",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "BOOKMAKER_CHANGED",
+      "reason": "The price now comes from DemoBook Beta instead of DemoBook Alpha. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate market type changed",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "MARKET_TYPE_CHANGED",
+      "reason": "The type of bet has changed. Please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate seen 5.20 now 5.00",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.20"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "ODDS_DROPPED",
+      "reason": "The odds dropped from 5.20 to 5.00. That is more than your allowed 3% drop, so please check again.",
+      "newOdds": "5.00"
+    }
+  },
+  {
+    "name": "revalidate seen 4.00 now 5.00",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "4.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "5.00",
+      "oddsChange": "0.2500",
+      "notes": [
+        "Good news: the odds went up from 4.00 to 5.00. We take the better price."
+      ]
+    }
+  },
+  {
+    "name": "revalidate seen bad",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "1.00"
+    },
+    "error": {
+      "name": "RangeError",
+      "message": "The seen odds must be greater than 1.00 (got \"1.00\")."
+    }
+  },
+  {
+    "name": "revalidate custom tolerance 10%",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "4.60",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.10",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "OK",
+      "acceptedOdds": "4.60",
+      "oddsChange": "-0.0800",
+      "notes": [
+        "The odds dipped slightly from 5.00 to 4.60, which is within your limit."
+      ]
+    }
+  },
+  {
+    "name": "revalidate custom tolerance 0",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Alpha",
+        "odds": "4.99",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "0.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "ODDS_DROPPED",
+      "reason": "The odds dropped from 5.00 to 4.99. That is more than your allowed 0% drop, so please check again.",
+      "newOdds": "4.99"
+    }
+  },
+  {
+    "name": "revalidate order: price missing beats market gone",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": null,
+      "currentMarket": null,
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "BLOCKED",
+      "code": "NO_PRICE",
+      "reason": "We could not get a fresh price from the bookmaker, so nothing was placed."
+    }
+  },
+  {
+    "name": "revalidate order: bookmaker beats line",
+    "fn": "revalidate",
+    "input": {
+      "recommendation": {
+        "id": "rec-demo-1",
+        "status": "AWAITING_USER",
+        "mode": "PAPER",
+        "dataSource": "DEMO",
+        "createdAtUtc": "2026-11-29T17:50:00Z",
+        "expiresAtUtc": "2026-11-29T18:20:00Z",
+        "fixture": {
+          "id": "fx-demo-1",
+          "competition": "Demo Premier League",
+          "homeTeam": "Northbridge FC",
+          "awayTeam": "Eastvale Rovers",
+          "kickoffUtc": "2026-11-29T19:00:00Z",
+          "status": "SCHEDULED"
+        },
+        "player": {
+          "id": "pl-demo-1",
+          "name": "Tom Ashby",
+          "team": "Northbridge FC",
+          "usualPosition": "CB"
+        },
+        "matchRole": {
+          "position": "ST",
+          "roleDescription": "Lone striker",
+          "certainty": "CONFIRMED",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        "tacticalChange": {
+          "headline": "Centre-back starts as striker",
+          "evidence": []
+        },
+        "market": {
+          "type": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "label": "Over 0.5 shots on target",
+          "settlementRules": "Player must start. Extra time not included."
+        },
+        "quote": {
+          "bookmaker": "DemoBook Alpha",
+          "odds": "5.00",
+          "capturedAtUtc": "2026-11-29T17:58:00Z",
+          "marketStatus": "OPEN",
+          "dataSource": "DEMO"
+        },
+        "comparablePrices": [],
+        "estimatedProbability": "0.2800",
+        "impliedProbability": "0.2000",
+        "marginAdjustedProbability": null,
+        "expectedValue": "0.4000",
+        "confidence": 72,
+        "confidenceFactors": [],
+        "proposedStake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "reasons": [],
+        "risks": [],
+        "strategies": [
+          {
+            "key": "defender-to-attacker",
+            "version": "1.0.0"
+          }
+        ],
+        "freshness": {
+          "lineupAtUtc": "2026-11-29T17:45:00Z",
+          "statsAtUtc": "2026-11-28T06:00:00Z",
+          "oddsCheckedAtUtc": "2026-11-29T17:58:00Z"
+        },
+        "modelVersion": "demo-0.1.0"
+      },
+      "currentQuote": {
+        "bookmaker": "DemoBook Beta",
+        "odds": "5.00",
+        "capturedAtUtc": "2026-11-29T17:58:00Z",
+        "marketStatus": "OPEN",
+        "dataSource": "DEMO"
+      },
+      "currentMarket": {
+        "type": "PLAYER_SHOTS_ON_TARGET",
+        "line": "2.5",
+        "selection": "OVER",
+        "label": "Over 0.5 shots on target",
+        "settlementRules": "Player must start. Extra time not included."
+      },
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "seenOdds": "5.00"
+    },
+    "expected": {
+      "status": "NEEDS_REAPPROVAL",
+      "code": "BOOKMAKER_CHANGED",
+      "reason": "The price now comes from DemoBook Beta instead of DemoBook Alpha. Please check again.",
+      "newOdds": "5.00"
+    }
+  }
+]
