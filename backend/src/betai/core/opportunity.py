@@ -54,9 +54,7 @@ class OpportunityInput(CamelModel):
     #: ours. Only pass when the market is complete; otherwise the margin-adjusted
     #: probability is None.
     complete_market_odds: CompleteMarketOdds | None = None
-    confidence: Annotated[
-        ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")
-    ]
+    confidence: Annotated[ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")]
     settings: Settings
 
 
@@ -102,9 +100,7 @@ def evaluate_opportunity(
     )
 
     if isinstance(confidence, ConfidenceInsufficient):
-        return OpportunityInsufficientData(
-            kind="INSUFFICIENT_DATA", reasons=list(confidence.reasons)
-        )
+        return OpportunityInsufficientData(kind="INSUFFICIENT_DATA", reasons=list(confidence.reasons))
     try:
         p = prob_dec(estimate.probability, "estimated probability")
         odds_dec(quote.odds)
@@ -116,9 +112,7 @@ def evaluate_opportunity(
             kind="NO_BET", reasons=["The bookmaker is not taking bets on this right now."]
         )
     if estimate.market not in settings.picks.markets:
-        return OpportunityNoBet(
-            kind="NO_BET", reasons=["You switched off this type of bet in Settings."]
-        )
+        return OpportunityNoBet(kind="NO_BET", reasons=["You switched off this type of bet in Settings."])
 
     implied = implied_probability(quote.odds)
     ev = expected_value(dec_to_string(p), quote.odds)
@@ -155,9 +149,7 @@ def evaluate_opportunity(
 
     risks = ["This is an estimate, not a guarantee. You can lose the whole stake."]
     if quote.data_source == "DEMO":
-        risks.insert(
-            0, "DEMO data: this is a made-up price for practice, not a real bookmaker offer."
-        )
+        risks.insert(0, "DEMO data: this is a made-up price for practice, not a real bookmaker offer.")
     if margin_adjusted is not None and dec(margin_adjusted) >= p:
         risks.append(
             "The fair market price thinks this is at least as likely as we do, "
@@ -170,9 +162,7 @@ def evaluate_opportunity(
         if best is None or dec(q.odds) > dec(best.odds):
             best = q
     if best is not None and dec(best.odds) > dec(quote.odds):
-        risks.append(
-            f"{best.bookmaker} pays more for the same bet ({best.odds} instead of {quote.odds})."
-        )
+        risks.append(f"{best.bookmaker} pays more for the same bet ({best.odds} instead of {quote.odds}).")
     for f in confidence.factors:
         if f.score < 50:
             risks.append(f"Weak point: {CONFIDENCE_FACTOR_LABELS[f.key]} {f.note}")
