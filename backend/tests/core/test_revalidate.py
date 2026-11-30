@@ -106,10 +106,7 @@ def test_needs_reapproval_when_selection_settlement_player_bookmaker_or_type_cha
         return r.code
 
     assert code_of(current_market=market(selection="UNDER")) == "SELECTION_CHANGED"
-    assert (
-        code_of(current_market=market(settlement_rules="Extra time included."))
-        == "SETTLEMENT_CHANGED"
-    )
+    assert code_of(current_market=market(settlement_rules="Extra time included.")) == "SETTLEMENT_CHANGED"
     assert code_of(current_player_id="pl-demo-2") == "PLAYER_CHANGED"
     assert code_of(current_quote=demo_quote(bookmaker="DemoBook Beta")) == "BOOKMAKER_CHANGED"
     assert code_of(current_market=market(type="PLAYER_SHOTS")) == "MARKET_TYPE_CHANGED"

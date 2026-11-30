@@ -11,13 +11,21 @@ from sqlalchemy import Engine
 
 from betai.db.session import get_engine
 
-_DEFAULT_ALEMBIC_DIR = Path(__file__).resolve().parents[3] / "alembic"
+_HERE = Path(__file__).resolve()
+#: Source checkout: backend/alembic. Lambda zip: <root>/migrations (the name ``alembic`` at the zip
+#: root belongs to the Alembic library itself, see scripts/build_lambda.py).
+_CHECKOUT_ALEMBIC_DIR = _HERE.parents[3] / "alembic"
+_PACKAGED_ALEMBIC_DIR = _HERE.parents[2] / "migrations"
 
 
 def alembic_dir() -> Path:
     """Directory holding ``env.py`` and ``versions/``. Override with ``BETAI_ALEMBIC_DIR``."""
     override = os.environ.get("BETAI_ALEMBIC_DIR")
-    return Path(override) if override else _DEFAULT_ALEMBIC_DIR
+    if override:
+        return Path(override)
+    if (_CHECKOUT_ALEMBIC_DIR / "env.py").is_file():
+        return _CHECKOUT_ALEMBIC_DIR
+    return _PACKAGED_ALEMBIC_DIR
 
 
 def _config(engine: Engine) -> Config:

@@ -59,9 +59,7 @@ def test_strong_inputs_give_high_score_with_ten_valid_factors() -> None:
 
 
 def test_weaker_evidence_lowers_the_score() -> None:
-    weak = ok(
-        lineupStatus="EXPECTED", roleCertainty="UNCERTAIN", minutesCertainty="0.4", modelBrier=None
-    )
+    weak = ok(lineupStatus="EXPECTED", roleCertainty="UNCERTAIN", minutesCertainty="0.4", modelBrier=None)
     assert weak.score < ok().score
 
 

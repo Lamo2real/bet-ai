@@ -1,0 +1,715 @@
+"""Recommendation engine (Stage 3 and 4 baseline).
+
+For each fixture with a lineup it runs the enabled IMPLEMENTED strategy skills from core, scores
+confidence with core ``compute_confidence``, and lets core ``evaluate_opportunity`` decide
+RECOMMEND, NO_BET or INSUFFICIENT_DATA against the actual prices.
+
+Every evaluation is stored: strategy_runs (including NO_BET and abstains), model_predictions
+(immutable), and recommendations with their evidence. Nothing here places a bet and nothing here
+commits: the caller owns the transaction.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any, cast
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from betai.core.confidence import ConfidenceInputs, ConfidenceInsufficient, ConfidenceOk, compute_confidence
+from betai.core.decimals import dec, dec_to_string, fmt4
+from betai.core.odds import potential_return
+from betai.core.opportunity import (
+    CompleteMarketOdds,
+    OpportunityEstimate,
+    OpportunityInput,
+    OpportunityRecommend,
+    evaluate_opportunity,
+)
+from betai.core.schemas import (
+    Evidence,
+    FixtureSummary,
+    MatchRole,
+    Money,
+    OddsQuote,
+    Position,
+    Settings,
+)
+from betai.core.stake import StakeInput, compute_stake
+from betai.core.strategies import (
+    ExpectedMinutes,
+    MarketEstimate,
+    OpponentContext,
+    RoleGroup,
+    RoleHistory,
+    StrategyAbstain,
+    StrategyInput,
+    StrategySignalResult,
+    StrategySkill,
+    StrategyTimestamps,
+    TeamContext,
+    get_strategy_skill,
+    role_group_of,
+)
+from betai.db import models as m
+from betai.services.basics import notify
+from betai.services.bets import latest_wallet_state, paper_wallet
+from betai.services.lookups import (
+    SelectionInfo,
+    equivalent_selections,
+    fixture_infos,
+    player_infos,
+    snapshot_to_quote,
+)
+from betai.services.settings import get_settings
+from betai.util import decimal_odds, iso, new_id, utc
+
+DEMO_MODEL_VERSION = "demo-baseline-0.1.0"
+
+#: At most this many recommendations per player and fixture (the rest are closely related bets).
+MAX_RECS_PER_PLAYER = 2
+
+_MICROS_PER_MINUTE = Decimal(60_000_000)
+
+
+@dataclass
+class EngineSummary:
+    fixtures: int = 0
+    evaluations: int = 0
+    recommended: int = 0
+    no_bet: int = 0
+    insufficient: int = 0
+    no_price: int = 0
+    abstained: int = 0
+
+    def as_dict(self) -> dict[str, int]:
+        return {
+            "fixtures": self.fixtures,
+            "evaluations": self.evaluations,
+            "recommended": self.recommended,
+            "noBet": self.no_bet,
+            "insufficient": self.insufficient,
+            "noPrice": self.no_price,
+            "abstained": self.abstained,
+        }
+
+
+@dataclass(frozen=True)
+class _LineupContext:
+    status: str
+    source: str
+    published_at: dt.datetime
+    players: list[m.LineupPlayer]
+    team_id: str
+
+
+def _minutes(later: dt.datetime, earlier: dt.datetime) -> Decimal:
+    """Exact minutes between two instants (no floating point)."""
+    return Decimal((utc(later) - utc(earlier)) // dt.timedelta(microseconds=1)) / _MICROS_PER_MINUTE
+
+
+def _dec_or_none(value: str | None) -> Decimal | None:
+    return None if value is None else Decimal(value)
+
+
+def _lineups_for(session: Session, fixture_id: str, now: dt.datetime) -> list[_LineupContext]:
+    """Best lineup per team: CONFIRMED beats EXPECTED; only lineups published by ``now``."""
+    rows = session.scalars(
+        select(m.Lineup)
+        .where(m.Lineup.fixture_id == fixture_id, m.Lineup.published_at <= utc(now))
+        .order_by(m.Lineup.team_id, m.Lineup.status)
+    ).all()
+    by_team: dict[str, m.Lineup] = {}
+    for lineup in rows:
+        cur = by_team.get(lineup.team_id)
+        if cur is None or (cur.status == "EXPECTED" and lineup.status == "CONFIRMED"):
+            by_team[lineup.team_id] = lineup
+    out: list[_LineupContext] = []
+    for lineup in by_team.values():
+        lps = list(
+            session.scalars(
+                select(m.LineupPlayer)
+                .where(m.LineupPlayer.lineup_id == lineup.id)
+                .order_by(m.LineupPlayer.id)
+            )
+        )
+        out.append(_LineupContext(lineup.status, lineup.source, lineup.published_at, lps, lineup.team_id))
+    return out
+
+
+def _history_for(
+    session: Session, player_id: str, now: dt.datetime
+) -> tuple[dict[RoleGroup, RoleHistory], dt.datetime | None, int]:
+    """Player history before ``now``, split by role group. Leakage-safe.
+
+    Only finished fixtures that kicked off before ``now`` and stats recorded by ``now`` count.
+    """
+    rows = session.execute(
+        select(m.PlayerMatchStatistic, m.Fixture.kickoff_at, m.Fixture.status)
+        .join(m.Fixture, m.Fixture.id == m.PlayerMatchStatistic.fixture_id)
+        .where(m.PlayerMatchStatistic.player_id == player_id, m.PlayerMatchStatistic.recorded_at <= utc(now))
+        .order_by(m.Fixture.kickoff_at, m.PlayerMatchStatistic.id)
+    ).all()
+    totals: dict[RoleGroup, dict[str, int]] = {}
+    stats_at: dt.datetime | None = None
+    matches = 0
+    for s, kickoff, status in rows:
+        if status != "FINISHED" or utc(kickoff) >= utc(now) or s.minutes <= 0:
+            continue
+        group = role_group_of(cast(Position, s.position_played))
+        h = totals.setdefault(
+            group,
+            {"appearances": 0, "minutes": 0, "shots": 0, "shots_on_target": 0, "goals": 0, "assists": 0},
+        )
+        h["appearances"] += 1
+        h["minutes"] += s.minutes
+        h["shots"] += s.shots
+        h["shots_on_target"] += s.shots_on_target
+        h["goals"] += s.goals
+        h["assists"] += s.assists
+        matches += 1
+        if stats_at is None or s.recorded_at > stats_at:
+            stats_at = s.recorded_at
+    history = {
+        g: RoleHistory(
+            appearances=t["appearances"],
+            minutes=Decimal(t["minutes"]),
+            shots=t["shots"],
+            shots_on_target=t["shots_on_target"],
+            goals=t["goals"],
+            assists=t["assists"],
+        )
+        for g, t in totals.items()
+    }
+    return history, stats_at, matches
+
+
+def _snapshots_up_to(session: Session, selection_id: str, now: dt.datetime) -> list[m.OddsSnapshot]:
+    return list(
+        session.scalars(
+            select(m.OddsSnapshot)
+            .where(m.OddsSnapshot.market_selection_id == selection_id, m.OddsSnapshot.captured_at <= utc(now))
+            .order_by(m.OddsSnapshot.captured_at, m.OddsSnapshot.created_at, m.OddsSnapshot.id)
+        )
+    )
+
+
+def _market_movement(snaps: list[m.OddsSnapshot], now: dt.datetime) -> Decimal:
+    """Largest relative move of a price in the last hour, compared with the latest price."""
+    if not snaps:
+        return Decimal(0)
+    latest = snaps[-1]
+    biggest = Decimal(0)
+    for s in snaps:
+        if utc(now) - utc(s.captured_at) > dt.timedelta(hours=1):
+            continue
+        change = abs((dec(latest.odds) - dec(s.odds)) / dec(s.odds))
+        biggest = max(biggest, change)
+    return biggest
+
+
+def _ensure_model_version(session: Session) -> str:
+    row = session.scalars(select(m.ModelVersion).where(m.ModelVersion.version == DEMO_MODEL_VERSION)).first()
+    if row is not None:
+        return row.id
+    mv = m.ModelVersion(
+        id=new_id(),
+        version=DEMO_MODEL_VERSION,
+        description=(
+            "Transparent Poisson baseline from the strategy skills with illustrative priors. "
+            "Not validated; DEMO only."
+        ),
+        status="EXPERIMENTAL",
+    )
+    session.add(mv)
+    session.flush()
+    return mv.id
+
+
+@dataclass(frozen=True)
+class _Priced:
+    info: SelectionInfo
+    quote: OddsQuote
+    snapshot_id: str
+    snaps: list[m.OddsSnapshot]
+
+
+def _priced_selections(session: Session, infos: list[SelectionInfo], now: dt.datetime) -> list[_Priced]:
+    out: list[_Priced] = []
+    for info in infos:
+        snaps = _snapshots_up_to(session, info.selection_id, now)
+        if not snaps:
+            continue
+        latest = snaps[-1]
+        out.append(_Priced(info, snapshot_to_quote(latest, info.bookmaker), latest.id, snaps))
+    return out
+
+
+def _complete_market(session: Session, best: _Priced, now: dt.datetime) -> CompleteMarketOdds | None:
+    """Odds for every selection of the market at one bookmaker, if all are priced and open."""
+    sels = list(
+        session.scalars(
+            select(m.MarketSelection)
+            .where(m.MarketSelection.market_id == best.info.market_id)
+            .order_by(m.MarketSelection.selection)
+        )
+    )
+    if len(sels) < 2:
+        return None
+    odds: list[str] = []
+    index = -1
+    for i, s in enumerate(sels):
+        snaps = _snapshots_up_to(session, s.id, now)
+        if not snaps or snaps[-1].market_status != "OPEN":
+            return None
+        odds.append(decimal_odds(snaps[-1].odds))
+        if s.id == best.info.selection_id:
+            index = i
+    return CompleteMarketOdds(odds=odds, selection_index=index) if index >= 0 else None
+
+
+@dataclass
+class _Candidate:
+    estimate: MarketEstimate
+    run_id: str
+    prediction_id: str
+    best: _Priced
+    comparable: list[OddsQuote]
+    opp: OpportunityRecommend
+    factors: Any
+
+
+def _dump(items: list[Any]) -> list[dict[str, Any]]:
+    return [i.model_dump(by_alias=True, mode="json") for i in items]
+
+
+def _line(value: str | None) -> Decimal | None:
+    return None if value is None else Decimal(value)
+
+
+@dataclass
+class EngineOptions:
+    user_id: str
+    now: dt.datetime
+    fixture_ids: list[str]
+    data_source: str = "DEMO"
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
+    user_id, now = opts.user_id, utc(opts.now)
+    settings: Settings = get_settings(session, user_id)
+    model_version_id = _ensure_model_version(session)
+    summary = EngineSummary()
+    skills: list[StrategySkill] = []
+    for key, on in settings.picks.strategies.items():
+        skill = get_strategy_skill(key) if on else None
+        if skill is not None:
+            skills.append(skill)
+
+    fx = fixture_infos(session, opts.fixture_ids)
+    wallet = paper_wallet(session, user_id)
+    wallet_state = latest_wallet_state(session, wallet.id) if wallet else None
+
+    for fixture_id in opts.fixture_ids:
+        f = fx.get(fixture_id)
+        if f is None or f.summary.status != "SCHEDULED":
+            continue
+        summary.fixtures += 1
+        team_rows = session.scalars(
+            select(m.Team).where(m.Team.id.in_([f.home_team_id, f.away_team_id]))
+        ).all()
+        team_by_id = {t.id: t for t in team_rows}
+        lineups = _lineups_for(session, fixture_id, now)
+        starters = [(lp, lu) for lu in lineups for lp in lu.players if lp.is_starter]
+        people = player_infos(session, [lp.player_id for lp, _ in starters])
+
+        for lp, lineup in starters:
+            person = people.get(lp.player_id)
+            if person is None:
+                continue
+            player = person.summary
+            role_changed = lp.position != player.usual_position
+            match_role = MatchRole.model_validate(
+                {
+                    "position": lp.position,
+                    "roleDescription": lp.role_description,
+                    "certainty": lp.certainty,
+                    "source": lineup.source,
+                    "observedAtUtc": iso(lineup.published_at),
+                }
+            )
+            history, stats_at, matches = _history_for(session, player.id, now)
+            own = team_by_id.get(lineup.team_id)
+            opp_id = f.away_team_id if lineup.team_id == f.home_team_id else f.home_team_id
+            opponent = team_by_id.get(opp_id)
+            minutes_certainty = Decimal("0.6") if lp.minutes_certainty is None else lp.minutes_certainty
+            strategy_input = StrategyInput(
+                fixture=FixtureSummary.model_validate(f.summary.model_dump(by_alias=True, mode="json")),
+                player=player,
+                match_role=match_role,
+                lineup_status=cast(Any, lineup.status),
+                history=history,
+                expected_minutes=ExpectedMinutes(
+                    minutes=Decimal(80 if lp.expected_minutes is None else lp.expected_minutes),
+                    certainty=minutes_certainty,
+                ),
+                team=TeamContext(
+                    name=own.name if own else player.team,
+                    attack_index=own.attack_index if own and own.attack_index else None,
+                ),
+                opponent=OpponentContext(
+                    name=opponent.name if opponent else "Opponent",
+                    defence_weakness_index=(
+                        opponent.defence_weakness_index
+                        if opponent and opponent.defence_weakness_index
+                        else None
+                    ),
+                ),
+                timestamps=StrategyTimestamps(
+                    lineup_at_utc=iso(lineup.published_at),
+                    stats_at_utc=iso(stats_at) if stats_at else None,
+                ),
+                now=iso(now),
+            )
+
+            for skill in skills:
+                result = skill.evaluate(strategy_input)
+                base: dict[str, Any] = {
+                    "user_id": user_id,
+                    "strategy_key": skill.key,
+                    "strategy_version": skill.version,
+                    "fixture_id": fixture_id,
+                    "player_id": player.id,
+                    "ran_at": now,
+                    "data_source": opts.data_source,
+                }
+                if isinstance(result, StrategyAbstain):
+                    # Only record abstains for players whose role changed; the rest is noise.
+                    if role_changed:
+                        session.add(
+                            m.StrategyRun(
+                                id=new_id(),
+                                **base,
+                                outcome="ABSTAIN",
+                                market_type=None,
+                                line=None,
+                                selection=None,
+                                reasons=list(result.reasons),
+                                features=[],
+                            )
+                        )
+                        summary.abstained += 1
+                    continue
+                assert isinstance(result, StrategySignalResult)
+
+                sensitivity = Decimal("0.3")
+                for feat in result.features:
+                    if feat.key == "model.assumption_sensitivity":
+                        sensitivity = Decimal(str(feat.value))
+                features_json = _dump(list(result.features))
+                candidates: list[_Candidate] = []
+
+                def record(
+                    estimate: MarketEstimate,
+                    run_id: str,
+                    prediction_id: str,
+                    outcome: str,
+                    reasons: list[str],
+                    *,
+                    base: dict[str, Any] = base,
+                    fixture_id: str = fixture_id,
+                    player_id: str = player.id,
+                    features_json: list[dict[str, Any]] = features_json,
+                ) -> None:
+                    session.add(
+                        m.StrategyRun(
+                            id=run_id,
+                            **base,
+                            outcome=outcome,
+                            market_type=estimate.market,
+                            line=_line(estimate.line),
+                            selection=estimate.selection,
+                            reasons=reasons,
+                            features=features_json,
+                        )
+                    )
+                    session.flush()
+                    session.add(
+                        m.ModelPrediction(
+                            id=prediction_id,
+                            model_version_id=model_version_id,
+                            strategy_run_id=run_id,
+                            fixture_id=fixture_id,
+                            player_id=player_id,
+                            market_type=estimate.market,
+                            line=_line(estimate.line),
+                            selection=estimate.selection,
+                            probability=Decimal(estimate.probability),
+                            predicted_at=now,
+                            data_source=opts.data_source,
+                        )
+                    )
+
+                for estimate in result.estimates:
+                    summary.evaluations += 1
+                    run_id, prediction_id = new_id(), new_id()
+                    infos = equivalent_selections(
+                        session,
+                        fixture_id=fixture_id,
+                        player_id=player.id,
+                        market_type=estimate.market,
+                        line=estimate.line,
+                        selection=estimate.selection,
+                    )
+                    priced = _priced_selections(session, infos, now)
+                    best: _Priced | None = None
+                    for p in priced:
+                        if p.quote.market_status != "OPEN":
+                            continue
+                        if best is None or dec(p.quote.odds) > dec(best.quote.odds):
+                            best = p
+                    if best is None:
+                        record(
+                            estimate,
+                            run_id,
+                            prediction_id,
+                            "NO_PRICE",
+                            ["No bookmaker offers this bet right now, so there is nothing to compare with."],
+                        )
+                        summary.no_price += 1
+                        continue
+                    comparable = [p.quote for p in priced if p is not best]
+                    conf_inputs = ConfidenceInputs(
+                        lineup_status=cast(Any, lineup.status),
+                        role_certainty=cast(Any, lp.certainty),
+                        odds_available=True,
+                        odds_age_minutes=_minutes(now, utc(_parse(best.quote.captured_at_utc))),
+                        lineup_age_minutes=_minutes(now, lineup.published_at),
+                        stats_age_minutes=_minutes(now, stats_at) if stats_at else None,
+                        stats_completeness=Decimal(1 if matches > 0 else 0),
+                        minutes_certainty=minutes_certainty,
+                        sample_size=matches,
+                        model_brier=None,
+                        baseline_brier=None,
+                        market_movement=_market_movement(best.snaps, now),
+                        model_spread=None,
+                        sensitivity=sensitivity,
+                    )
+                    confidence = compute_confidence(conf_inputs)
+                    opp = evaluate_opportunity(
+                        OpportunityInput(
+                            estimate=OpportunityEstimate(
+                                market=estimate.market,
+                                line=estimate.line,
+                                selection=estimate.selection,
+                                probability=estimate.probability,
+                            ),
+                            quote=best.quote,
+                            comparable_quotes=comparable,
+                            complete_market_odds=_complete_market(session, best, now),
+                            confidence=confidence,
+                            settings=settings,
+                        )
+                    )
+                    if opp.kind == "NO_BET":
+                        record(estimate, run_id, prediction_id, "NO_BET", list(opp.reasons))
+                        summary.no_bet += 1
+                        continue
+                    if opp.kind == "INSUFFICIENT_DATA" or isinstance(confidence, ConfidenceInsufficient):
+                        record(estimate, run_id, prediction_id, "INSUFFICIENT_DATA", list(opp.reasons))
+                        summary.insufficient += 1
+                        continue
+                    assert isinstance(opp, OpportunityRecommend) and isinstance(confidence, ConfidenceOk)
+                    candidates.append(
+                        _Candidate(estimate, run_id, prediction_id, best, comparable, opp, confidence.factors)
+                    )
+
+                # Correlated bets on the same player: keep the strongest few, record the rest as NO_BET.
+                candidates.sort(key=lambda c: dec(c.opp.expected_value), reverse=True)
+                for i, c in enumerate(candidates):
+                    if i >= MAX_RECS_PER_PLAYER:
+                        record(
+                            c.estimate,
+                            c.run_id,
+                            c.prediction_id,
+                            "NO_BET",
+                            [
+                                "We already suggest a closely related bet on this player. "
+                                "Taking both would double the same risk."
+                            ],
+                        )
+                        summary.no_bet += 1
+                        continue
+                    record(c.estimate, c.run_id, c.prediction_id, "RECOMMENDED", list(c.opp.reasons))
+                    _write_recommendation(
+                        session,
+                        opts=opts,
+                        settings=settings,
+                        wallet_state=wallet_state,
+                        now=now,
+                        fixture=f.summary,
+                        player_id=player.id,
+                        player_name=player.name,
+                        match_role=match_role,
+                        lineup=lineup,
+                        stats_at=stats_at,
+                        skill=skill,
+                        signals_headline=" ".join(s.headline for s in result.signals),
+                        extra_evidence=list(result.evidence),
+                        c=c,
+                    )
+                    summary.recommended += 1
+    return summary
+
+
+def _parse(value: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def _write_recommendation(
+    session: Session,
+    *,
+    opts: EngineOptions,
+    settings: Settings,
+    wallet_state: Any,
+    now: dt.datetime,
+    fixture: FixtureSummary,
+    player_id: str,
+    player_name: str,
+    match_role: MatchRole,
+    lineup: _LineupContext,
+    stats_at: dt.datetime | None,
+    skill: StrategySkill,
+    signals_headline: str,
+    extra_evidence: list[Evidence],
+    c: _Candidate,
+) -> None:
+    cur = settings.money.currency
+    use_wallet = wallet_state is not None and wallet_state.currency == cur
+    bankroll = wallet_state.balance if use_wallet else settings.money.stake.fixed_amount
+    available = Money(amount=wallet_state.available, currency=cur) if use_wallet else None
+    stake = compute_stake(
+        StakeInput(
+            settings=settings,
+            bankroll=Money(amount=bankroll, currency=cur),
+            available=available,
+            probability=c.estimate.probability,
+            odds=c.best.quote.odds,
+        )
+    )
+    ret = potential_return(stake.stake, c.best.quote.odds)
+    kickoff = _parse(fixture.kickoff_utc)
+    expires = min(kickoff, now + dt.timedelta(minutes=settings.picks.max_recommendation_age_minutes))
+    rec_id = new_id()
+    session.add(
+        m.Recommendation(
+            id=rec_id,
+            user_id=opts.user_id,
+            status="AWAITING_USER",
+            mode=settings.money.mode,
+            data_source=opts.data_source,
+            fixture_id=fixture.id,
+            player_id=player_id,
+            market_selection_id=c.best.info.selection_id,
+            odds_snapshot_id=c.best.snapshot_id,
+            model_prediction_id=c.prediction_id,
+            strategy_run_id=c.run_id,
+            model_version=DEMO_MODEL_VERSION,
+            match_role=match_role.model_dump(by_alias=True, mode="json"),
+            tactical_headline=signals_headline,
+            comparable_prices=_dump(c.comparable),
+            estimated_probability=Decimal(c.estimate.probability),
+            implied_probability=Decimal(c.opp.implied_probability),
+            margin_adjusted_probability=_dec_or_none(c.opp.margin_adjusted_probability),
+            expected_value=Decimal(c.opp.expected_value),
+            confidence=c.opp.confidence,
+            confidence_factors=_dump(list(c.factors)),
+            proposed_stake=Decimal(stake.stake.amount),
+            potential_return=Decimal(ret.amount),
+            currency=stake.stake.currency,
+            reasons=[*c.opp.reasons, stake.explanation],
+            risks=list(c.opp.risks),
+            strategies=[{"key": skill.key, "version": skill.version}],
+            lineup_at=lineup.published_at,
+            stats_at=stats_at,
+            odds_checked_at=_parse(c.best.quote.captured_at_utc),
+            created_at=now,
+            expires_at=expires,
+            updated_at=now,
+        )
+    )
+    session.flush()
+    q = c.best.quote
+    implied_pct = _round_pct(c.opp.implied_probability)
+    est_pct = _round_pct(c.estimate.probability)
+    evidence: list[Evidence] = [
+        *extra_evidence,
+        Evidence.model_validate(
+            {
+                "kind": "MARKET",
+                "text": (
+                    f'{q.bookmaker} offers {q.odds} for "{c.best.info.market.label}". '
+                    f"That price needs about {implied_pct} in 100; we estimate {est_pct} in 100."
+                    + (" DEMO price, not a real offer." if q.data_source == "DEMO" else "")
+                ),
+                "source": q.bookmaker,
+                "observedAtUtc": q.captured_at_utc,
+            }
+        ),
+    ]
+    for position, e in enumerate(evidence):
+        session.add(
+            m.RecommendationEvidence(
+                id=new_id(),
+                recommendation_id=rec_id,
+                position=position,
+                kind=e.kind,
+                text=e.text,
+                source=e.source,
+                observed_at=_parse(e.observed_at_utc),
+            )
+        )
+    if (
+        settings.alerts.triggers.new_recommendation
+        and c.opp.confidence >= settings.alerts.min_confidence_to_notify
+    ):
+        notify(
+            session,
+            user_id=opts.user_id,
+            kind="NEW_RECOMMENDATION",
+            title=f"New tip: {player_name}",
+            body=(
+                f"{c.best.info.market.label} at {q.odds} ({q.bookmaker}). "
+                f"We trust this analysis {c.opp.confidence} out of 100."
+                + (" DEMO data." if opts.data_source == "DEMO" else "")
+            ),
+            link=f"/inbox/{rec_id}",
+            at=now,
+        )
+
+
+def _round_pct(probability: str) -> int:
+    """Whole percent, halves up (like ``Math.round(p * 100)``)."""
+    from betai.core.decimals import round_half_up_int
+
+    return round_half_up_int(dec(probability) * 100)
+
+
+def pct_string(ev: str) -> str:
+    """Expected value as a percentage string, for logs."""
+    return f"{fmt4(dec(ev) * 100)}%"
+
+
+__all__ = [
+    "DEMO_MODEL_VERSION",
+    "MAX_RECS_PER_PLAYER",
+    "EngineOptions",
+    "EngineSummary",
+    "dec_to_string",
+    "pct_string",
+    "run_engine",
+]

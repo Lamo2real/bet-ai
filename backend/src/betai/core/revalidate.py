@@ -106,22 +106,16 @@ def revalidate(
         or (expires_ms is not None and now_ms >= expires_ms)
         or (age_minutes is not None and age_minutes > settings.picks.max_recommendation_age_minutes)
     ):
-        return _blocked(
-            "EXPIRED", "This tip has expired. Things may have changed, so we do not bet on it."
-        )
+        return _blocked("EXPIRED", "This tip has expired. Things may have changed, so we do not bet on it.")
     if q is None:
         return _blocked(
             "NO_PRICE",
             "We could not get a fresh price from the bookmaker, so nothing was placed.",
         )
     if q.market_status == "SUSPENDED":
-        return _blocked(
-            "MARKET_SUSPENDED", "The bookmaker has paused this bet for now. Try again later."
-        )
+        return _blocked("MARKET_SUSPENDED", "The bookmaker has paused this bet for now. Try again later.")
     if q.market_status == "CLOSED":
-        return _blocked(
-            "MARKET_CLOSED", "The bookmaker has closed this bet. It can no longer be placed."
-        )
+        return _blocked("MARKET_CLOSED", "The bookmaker has closed this bet. It can no longer be placed.")
     if m is None:
         return _blocked("MARKET_GONE", "This bet is no longer offered by the bookmaker.")
 
@@ -133,24 +127,19 @@ def revalidate(
     if q.bookmaker != rec.quote.bookmaker:
         return reapprove(
             "BOOKMAKER_CHANGED",
-            f"The price now comes from {q.bookmaker} instead of {rec.quote.bookmaker}. "
-            "Please check again.",
+            f"The price now comes from {q.bookmaker} instead of {rec.quote.bookmaker}. Please check again.",
         )
     current_player = input.current_player_id
     if current_player is None:
         current_player = rec.player.id
     if current_player != rec.player.id:
-        return reapprove(
-            "PLAYER_CHANGED", "The bet now refers to a different player. Please check again."
-        )
+        return reapprove("PLAYER_CHANGED", "The bet now refers to a different player. Please check again.")
     if m.type != rec.market.type:
         return reapprove("MARKET_TYPE_CHANGED", "The type of bet has changed. Please check again.")
     if _normalise_line(m.line) != _normalise_line(rec.market.line):
         old_line = rec.market.line if rec.market.line is not None else "none"
         new_line = m.line if m.line is not None else "none"
-        return reapprove(
-            "LINE_CHANGED", f"The line moved from {old_line} to {new_line}. Please check again."
-        )
+        return reapprove("LINE_CHANGED", f"The line moved from {old_line} to {new_line}. Please check again.")
     if m.selection != rec.market.selection:
         return reapprove(
             "SELECTION_CHANGED",

@@ -1,0 +1,167 @@
+"""The FastAPI app: ``betai.api.app:app``.
+
+``create_app`` builds it. Nothing here touches the database or the network at import time, so the
+OpenAPI export and ``uvicorn`` start-up stay cheap. Tests inject a session factory, a clock, an
+odds source, adapters and a token verifier.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import logging
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
+from sqlalchemy.orm import Session, sessionmaker
+
+from betai.adapters import AdapterRegistry, default_adapters
+from betai.api.auth import CognitoVerifier, TokenVerifier, UserResolver
+from betai.api.config import AppConfig, load_config
+from betai.api.deps import AppContext, RateLimits
+from betai.api.errors import register_error_handlers
+from betai.api.logs import configure_logging
+from betai.api.middleware import (
+    BodyLimitMiddleware,
+    RateLimiter,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
+from betai.api.routes import read as read_routes
+from betai.api.routes import recommendations as recommendation_routes
+from betai.api.routes import settings as settings_routes
+from betai.services.oddssource import DemoOddsSource, OddsSource
+from betai.util import system_clock
+from betai.version import API_VERSION
+
+log = logging.getLogger("betai.api")
+
+DESCRIPTION = (
+    "bet-ai Dashboard API. The AI recommends, the human decides. Paper mode only: no real money is "
+    "ever sent anywhere. All money, odds and probabilities are decimal strings. Nothing here is "
+    "financial advice and nothing is guaranteed profit."
+)
+
+
+def _default_session_factory() -> sessionmaker[Session]:
+    from betai.db.session import get_session_factory
+
+    return get_session_factory()
+
+
+def _unique_id(route: APIRoute) -> str:
+    return route.name
+
+
+def create_app(
+    config: AppConfig | None = None,
+    *,
+    session_factory: Callable[[], sessionmaker[Session]] | None = None,
+    now: Callable[[], dt.datetime] | None = None,
+    odds_source: OddsSource | None = None,
+    adapters: AdapterRegistry | None = None,
+    token_verifier: TokenVerifier | None = None,
+    rate_limits: RateLimits | None = None,
+) -> FastAPI:
+    cfg = config or load_config()
+    configure_logging(cfg.log_level_number)
+    own_database = session_factory is None
+    verifier = token_verifier
+    if verifier is None and cfg.auth_mode == "cognito" and cfg.cognito is not None:
+        verifier = CognitoVerifier(cfg.cognito)
+
+    ctx = AppContext(
+        config=cfg,
+        session_factory=session_factory or _default_session_factory,
+        now=now or system_clock,
+        odds_source=odds_source or DemoOddsSource(),
+        adapters=adapters or default_adapters(),
+        users=UserResolver(cfg, verifier),
+        limiter=RateLimiter(),
+        rate_limits=rate_limits or RateLimits(),
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # Local start-up: migrate and (optionally) seed. Never on AWS (migrations are a separate
+        # step, see docs/DEPLOYMENT.md) and never with an injected database (tests).
+        if own_database and cfg.is_local:
+            from betai.db.migrate import migrate
+            from betai.db.session import get_engine
+
+            migrate(get_engine())
+        if own_database and cfg.seed_demo and cfg.stage != "prod":
+            from betai.seed.demo import ensure_demo_data
+
+            with ctx.session_factory()() as session:
+                ensure_demo_data(session, ctx.now(), refresh_if_stale=cfg.is_local, log=log.info)
+        yield
+
+    docs = cfg.is_local
+    app = FastAPI(
+        title="bet-ai API",
+        version=API_VERSION,
+        description=DESCRIPTION,
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if docs else None,
+        generate_unique_id_function=_unique_id,
+        separate_input_output_schemas=False,
+    )
+    app.state.ctx = ctx
+    register_error_handlers(app)
+
+    for router in (
+        read_routes.public,
+        read_routes.router,
+        recommendation_routes.router,
+        settings_routes.router,
+    ):
+        app.include_router(router, responses=read_routes.ERROR_RESPONSES)
+
+    # Outermost first: security headers, CORS (so even 413 and 429 carry CORS headers), rate
+    # limit, body size limit. Starlette wraps in reverse order of registration.
+    app.add_middleware(BodyLimitMiddleware)
+    app.add_middleware(
+        RateLimitMiddleware, limiter_getter=lambda: (ctx.limiter, ctx.rate_limits.global_per_minute)
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[cfg.web_origin],
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
+        expose_headers=["x-settings-warnings"],
+        allow_credentials=False,
+        max_age=600,
+    )
+    app.add_middleware(SecurityHeadersMiddleware, skip_docs=docs)
+
+    _tidy_openapi(app)
+    return app
+
+
+def _tidy_openapi(app: FastAPI) -> None:
+    """Our validation errors are answered as 400 ApiError, so drop FastAPI's default 422 entries."""
+    original = app.openapi
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is not None:
+            return app.openapi_schema
+        schema = original()
+        for path_item in schema.get("paths", {}).values():
+            for op in path_item.values():
+                if isinstance(op, dict):
+                    op.get("responses", {}).pop("422", None)
+        components = schema.get("components", {}).get("schemas", {})
+        components.pop("HTTPValidationError", None)
+        components.pop("ValidationError", None)
+        return schema
+
+    app.openapi = openapi  # type: ignore[method-assign]
+
+
+app = create_app()

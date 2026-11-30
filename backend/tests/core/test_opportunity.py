@@ -20,11 +20,7 @@ from demo import demo_quote
 
 def conf(score: int, weak_key: bool = False) -> ConfidenceOk:
     factors = (
-        [
-            ConfidenceFactor(
-                key="MODEL_CALIBRATION", score=40, weight=Decimal("0.1"), note="Not tested yet."
-            )
-        ]
+        [ConfidenceFactor(key="MODEL_CALIBRATION", score=40, weight=Decimal("0.1"), note="Not tested yet.")]
         if weak_key
         else []
     )
@@ -58,9 +54,7 @@ def test_recommends_the_brief_example() -> None:
 
 
 def test_computes_margin_adjusted_probability_only_with_a_complete_market() -> None:
-    r = evaluate_opportunity(
-        make(complete_market_odds={"odds": ["5.00", "1.18"], "selection_index": 0})
-    )
+    r = evaluate_opportunity(make(complete_market_odds={"odds": ["5.00", "1.18"], "selection_index": 0}))
     assert isinstance(r, OpportunityRecommend)
     assert r.margin_adjusted_probability == "0.1909"
 

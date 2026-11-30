@@ -1,0 +1,4091 @@
+{
+  "components": {
+    "schemas": {
+      "AcceptRecommendationRequest": {
+        "properties": {
+          "idempotencyKey": {
+            "title": "Idempotencykey",
+            "type": "string"
+          },
+          "seenOdds": {
+            "title": "Seenodds",
+            "type": "string"
+          },
+          "seenStake": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "seenOdds",
+          "seenStake"
+        ],
+        "title": "AcceptRecommendationRequest",
+        "type": "object"
+      },
+      "AccountListResponse": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/BookmakerAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "accounts"
+        ],
+        "title": "AccountListResponse",
+        "type": "object"
+      },
+      "AlertChannels": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailChannel"
+          },
+          "push": {
+            "$ref": "#/components/schemas/PushChannel"
+          },
+          "telegram": {
+            "$ref": "#/components/schemas/TelegramChannel"
+          }
+        },
+        "required": [
+          "email",
+          "push",
+          "telegram"
+        ],
+        "title": "AlertChannels",
+        "type": "object"
+      },
+      "AlertSettings": {
+        "description": "Orchard 3: Accounts and Alerts.",
+        "properties": {
+          "channels": {
+            "$ref": "#/components/schemas/AlertChannels"
+          },
+          "inApp": {
+            "const": true,
+            "title": "Inapp",
+            "type": "boolean"
+          },
+          "minConfidenceToNotify": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Minconfidencetonotify",
+            "type": "integer"
+          },
+          "triggers": {
+            "$ref": "#/components/schemas/AlertTriggers"
+          }
+        },
+        "required": [
+          "inApp",
+          "minConfidenceToNotify",
+          "channels",
+          "triggers"
+        ],
+        "title": "AlertSettings",
+        "type": "object"
+      },
+      "AlertTriggers": {
+        "properties": {
+          "betResult": {
+            "title": "Betresult",
+            "type": "boolean"
+          },
+          "feedFailure": {
+            "title": "Feedfailure",
+            "type": "boolean"
+          },
+          "lineupChange": {
+            "title": "Lineupchange",
+            "type": "boolean"
+          },
+          "marketSuspended": {
+            "title": "Marketsuspended",
+            "type": "boolean"
+          },
+          "newRecommendation": {
+            "title": "Newrecommendation",
+            "type": "boolean"
+          },
+          "oddsMoved": {
+            "title": "Oddsmoved",
+            "type": "boolean"
+          },
+          "riskLimit": {
+            "title": "Risklimit",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "newRecommendation",
+          "lineupChange",
+          "oddsMoved",
+          "marketSuspended",
+          "betResult",
+          "feedFailure",
+          "riskLimit"
+        ],
+        "title": "AlertTriggers",
+        "type": "object"
+      },
+      "ApiError": {
+        "description": "All API errors use this shape. ``message`` is written for a non-expert.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ApiErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "ApiErrorBody": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ApiErrorBody",
+        "type": "object"
+      },
+      "AppearanceSettings": {
+        "description": "Orchard 4: Look and Feel.",
+        "properties": {
+          "background": {
+            "enum": [
+              "STRIPES",
+              "CITY",
+              "SILK",
+              "EMBER",
+              "CODE",
+              "CUSTOM"
+            ],
+            "title": "Background",
+            "type": "string"
+          },
+          "backgroundDim": {
+            "maximum": 80.0,
+            "minimum": 0.0,
+            "title": "Backgrounddim",
+            "type": "integer"
+          },
+          "glass": {
+            "enum": [
+              "FULL",
+              "LITE",
+              "OFF"
+            ],
+            "title": "Glass",
+            "type": "string"
+          },
+          "motion": {
+            "enum": [
+              "SYSTEM",
+              "REDUCED",
+              "FULL"
+            ],
+            "title": "Motion",
+            "type": "string"
+          },
+          "oddsFormat": {
+            "const": "DECIMAL",
+            "title": "Oddsformat",
+            "type": "string"
+          },
+          "textScale": {
+            "enum": [
+              100,
+              115,
+              130
+            ],
+            "title": "Textscale",
+            "type": "integer"
+          },
+          "timeZone": {
+            "title": "Timezone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "background",
+          "backgroundDim",
+          "glass",
+          "timeZone",
+          "textScale",
+          "motion",
+          "oddsFormat"
+        ],
+        "title": "AppearanceSettings",
+        "type": "object"
+      },
+      "AuditEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "atUtc": {
+            "title": "Atutc",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "atUtc",
+          "actor",
+          "action",
+          "detail"
+        ],
+        "title": "AuditEvent",
+        "type": "object"
+      },
+      "BetIntent": {
+        "properties": {
+          "acceptedOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptedodds"
+          },
+          "bookmaker": {
+            "title": "Bookmaker",
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "title": "Createdatutc",
+            "type": "string"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/BetIntentHistoryEntry"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "title": "Idempotencykey",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "PAPER",
+              "LIVE"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platformReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platformreference"
+          },
+          "potentialReturn": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "recommendationId": {
+            "title": "Recommendationid",
+            "type": "string"
+          },
+          "requestedOdds": {
+            "title": "Requestedodds",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "enum": [
+                  "WON",
+                  "LOST",
+                  "VOID",
+                  "HALF_WON",
+                  "HALF_LOST"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "stake": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "state": {
+            "enum": [
+              "CREATED",
+              "AWAITING_USER",
+              "ACCEPTED_BY_USER",
+              "REVALIDATING",
+              "SUBMISSION_PENDING",
+              "BOOKMAKER_ACCEPTED",
+              "BOOKMAKER_REJECTED",
+              "SUBMISSION_UNKNOWN",
+              "FAILED",
+              "SETTLED",
+              "VOIDED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "stateReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statereason"
+          },
+          "updatedAtUtc": {
+            "title": "Updatedatutc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recommendationId",
+          "idempotencyKey",
+          "mode",
+          "state",
+          "bookmaker",
+          "requestedOdds",
+          "acceptedOdds",
+          "stake",
+          "potentialReturn",
+          "platformReference",
+          "result",
+          "payout",
+          "stateReason",
+          "createdAtUtc",
+          "updatedAtUtc",
+          "history"
+        ],
+        "title": "BetIntent",
+        "type": "object"
+      },
+      "BetIntentHistoryEntry": {
+        "properties": {
+          "atUtc": {
+            "title": "Atutc",
+            "type": "string"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "enum": [
+                  "CREATED",
+                  "AWAITING_USER",
+                  "ACCEPTED_BY_USER",
+                  "REVALIDATING",
+                  "SUBMISSION_PENDING",
+                  "BOOKMAKER_ACCEPTED",
+                  "BOOKMAKER_REJECTED",
+                  "SUBMISSION_UNKNOWN",
+                  "FAILED",
+                  "SETTLED",
+                  "VOIDED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "to": {
+            "enum": [
+              "CREATED",
+              "AWAITING_USER",
+              "ACCEPTED_BY_USER",
+              "REVALIDATING",
+              "SUBMISSION_PENDING",
+              "BOOKMAKER_ACCEPTED",
+              "BOOKMAKER_REJECTED",
+              "SUBMISSION_UNKNOWN",
+              "FAILED",
+              "SETTLED",
+              "VOIDED"
+            ],
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "atUtc",
+          "reason"
+        ],
+        "title": "BetIntentHistoryEntry",
+        "type": "object"
+      },
+      "BetListResponse": {
+        "properties": {
+          "bets": {
+            "items": {
+              "$ref": "#/components/schemas/BetIntent"
+            },
+            "title": "Bets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bets"
+        ],
+        "title": "BetListResponse",
+        "type": "object"
+      },
+      "BlockedOutcome": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "outcome": {
+            "const": "BLOCKED",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "code"
+        ],
+        "title": "BlockedOutcome",
+        "type": "object"
+      },
+      "BookmakerAccount": {
+        "properties": {
+          "availableBalance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "balanceAtUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balanceatutc"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityEntry"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection": {
+            "enum": [
+              "CONNECTED",
+              "DISCONNECTED",
+              "ERROR",
+              "PENDING_CREDENTIALS",
+              "DEMO"
+            ],
+            "title": "Connection",
+            "type": "string"
+          },
+          "currency": {
+            "description": "e.g. EUR, USDT",
+            "pattern": "^[A-Z0-9]{3,6}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataSource": {
+            "enum": [
+              "DEMO",
+              "LIVE"
+            ],
+            "title": "Datasource",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "openExposure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "displayName",
+          "connection",
+          "currency",
+          "balance",
+          "availableBalance",
+          "openExposure",
+          "balanceAtUtc",
+          "capabilities",
+          "dataSource"
+        ],
+        "title": "BookmakerAccount",
+        "type": "object"
+      },
+      "CalibrationBucketResponse": {
+        "properties": {
+          "bucket": {
+            "title": "Bucket",
+            "type": "string"
+          },
+          "count": {
+            "minimum": 0.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bucket",
+          "predicted",
+          "observed",
+          "count"
+        ],
+        "title": "CalibrationBucketResponse",
+        "type": "object"
+      },
+      "CapabilityEntry": {
+        "properties": {
+          "capability": {
+            "enum": [
+              "ODDS_FEED",
+              "PLAYER_PROPS",
+              "BALANCE",
+              "BET_HISTORY",
+              "BET_PLACEMENT",
+              "STATUS_RECONCILIATION"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SUPPORTED",
+              "NOT_SUPPORTED",
+              "PARTNER_ONLY",
+              "UNVERIFIED",
+              "PENDING_CREDENTIALS"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "status"
+        ],
+        "title": "CapabilityEntry",
+        "type": "object"
+      },
+      "ConfidenceFactor": {
+        "properties": {
+          "key": {
+            "enum": [
+              "LINEUP_STATUS",
+              "ROLE_CERTAINTY",
+              "DATA_FRESHNESS",
+              "STATS_QUALITY",
+              "MINUTES_CERTAINTY",
+              "SAMPLE_SIZE",
+              "MODEL_CALIBRATION",
+              "MARKET_STABILITY",
+              "MODEL_AGREEMENT",
+              "ASSUMPTION_SENSITIVITY"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "score": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "integer"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "key",
+          "score",
+          "weight",
+          "note"
+        ],
+        "title": "ConfidenceFactor",
+        "type": "object"
+      },
+      "EmailChannel": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "address"
+        ],
+        "title": "EmailChannel",
+        "type": "object"
+      },
+      "Evidence": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "FACT",
+              "INFERENCE",
+              "STATISTIC",
+              "MARKET"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "observedAtUtc": {
+            "title": "Observedatutc",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "source",
+          "observedAtUtc"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "Feed": {
+        "properties": {
+          "lastUpdateUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastupdateutc"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "DEGRADED",
+              "DOWN",
+              "NOT_CONFIGURED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "status",
+          "lastUpdateUtc"
+        ],
+        "title": "Feed",
+        "type": "object"
+      },
+      "FixtureSummary": {
+        "properties": {
+          "awayTeam": {
+            "title": "Awayteam",
+            "type": "string"
+          },
+          "competition": {
+            "title": "Competition",
+            "type": "string"
+          },
+          "homeTeam": {
+            "title": "Hometeam",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kickoffUtc": {
+            "title": "Kickoffutc",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "SCHEDULED",
+              "LIVE",
+              "FINISHED",
+              "POSTPONED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "competition",
+          "homeTeam",
+          "awayTeam",
+          "kickoffUtc",
+          "status"
+        ],
+        "title": "FixtureSummary",
+        "type": "object"
+      },
+      "Freshness": {
+        "properties": {
+          "lineupAtUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lineupatutc"
+          },
+          "oddsCheckedAtUtc": {
+            "title": "Oddscheckedatutc",
+            "type": "string"
+          },
+          "statsAtUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statsatutc"
+          }
+        },
+        "required": [
+          "lineupAtUtc",
+          "statsAtUtc",
+          "oddsCheckedAtUtc"
+        ],
+        "title": "Freshness",
+        "type": "object"
+      },
+      "HealthReport": {
+        "properties": {
+          "database": {
+            "enum": [
+              "OK",
+              "DOWN"
+            ],
+            "title": "Database",
+            "type": "string"
+          },
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/Feed"
+            },
+            "title": "Feeds",
+            "type": "array"
+          },
+          "integrations": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrationStatus"
+            },
+            "title": "Integrations",
+            "type": "array"
+          },
+          "modelVersion": {
+            "title": "Modelversion",
+            "type": "string"
+          },
+          "recentAuditEvents": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEvent"
+            },
+            "title": "Recentauditevents",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "DEGRADED",
+              "DOWN"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "modelVersion",
+          "database",
+          "feeds",
+          "integrations",
+          "recentAuditEvents"
+        ],
+        "title": "HealthReport",
+        "type": "object"
+      },
+      "IntegrationStatus": {
+        "properties": {
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/CapabilityEntry"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "capabilities"
+        ],
+        "title": "IntegrationStatus",
+        "type": "object"
+      },
+      "LimitSettings": {
+        "properties": {
+          "maxBetsPerDay": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Maxbetsperday",
+            "type": "integer"
+          },
+          "maxDailyLoss": {
+            "title": "Maxdailyloss",
+            "type": "string"
+          },
+          "maxOpenExposure": {
+            "title": "Maxopenexposure",
+            "type": "string"
+          },
+          "maxStakePerBet": {
+            "title": "Maxstakeperbet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "maxStakePerBet",
+          "maxOpenExposure",
+          "maxDailyLoss",
+          "maxBetsPerDay"
+        ],
+        "title": "LimitSettings",
+        "type": "object"
+      },
+      "MarketSpec": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "selection": {
+            "enum": [
+              "YES",
+              "NO",
+              "OVER",
+              "UNDER"
+            ],
+            "title": "Selection",
+            "type": "string"
+          },
+          "settlementRules": {
+            "title": "Settlementrules",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "ANYTIME_GOALSCORER",
+              "PLAYER_SHOTS",
+              "PLAYER_SHOTS_ON_TARGET",
+              "PLAYER_ASSIST",
+              "PLAYER_PASSES",
+              "PLAYER_TACKLES"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "line",
+          "selection",
+          "label",
+          "settlementRules"
+        ],
+        "title": "MarketSpec",
+        "type": "object"
+      },
+      "MatchRole": {
+        "properties": {
+          "certainty": {
+            "enum": [
+              "CONFIRMED",
+              "INFERRED",
+              "UNCERTAIN"
+            ],
+            "title": "Certainty",
+            "type": "string"
+          },
+          "observedAtUtc": {
+            "title": "Observedatutc",
+            "type": "string"
+          },
+          "position": {
+            "enum": [
+              "GK",
+              "CB",
+              "LB",
+              "RB",
+              "LWB",
+              "RWB",
+              "DM",
+              "CM",
+              "AM",
+              "LM",
+              "RM",
+              "LW",
+              "RW",
+              "SS",
+              "CF",
+              "ST"
+            ],
+            "title": "Position",
+            "type": "string"
+          },
+          "roleDescription": {
+            "title": "Roledescription",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "roleDescription",
+          "certainty",
+          "source",
+          "observedAtUtc"
+        ],
+        "title": "MatchRole",
+        "type": "object"
+      },
+      "MeResponse": {
+        "properties": {
+          "authMode": {
+            "enum": [
+              "dev",
+              "cognito"
+            ],
+            "title": "Authmode",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "authMode"
+        ],
+        "title": "MeResponse",
+        "type": "object"
+      },
+      "Money": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "currency": {
+            "description": "e.g. EUR, USDT",
+            "pattern": "^[A-Z0-9]{3,6}$",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
+      "MoneySettings": {
+        "description": "Orchard 1: Money and Safety.",
+        "properties": {
+          "currency": {
+            "description": "e.g. EUR, USDT",
+            "pattern": "^[A-Z0-9]{3,6}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "globalStop": {
+            "title": "Globalstop",
+            "type": "boolean"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LimitSettings"
+          },
+          "mode": {
+            "enum": [
+              "PAPER",
+              "LIVE"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "stake": {
+            "$ref": "#/components/schemas/StakeSettings"
+          }
+        },
+        "required": [
+          "mode",
+          "currency",
+          "stake",
+          "limits",
+          "globalStop"
+        ],
+        "title": "MoneySettings",
+        "type": "object"
+      },
+      "MonitoredFixture": {
+        "properties": {
+          "dataSource": {
+            "enum": [
+              "DEMO",
+              "LIVE"
+            ],
+            "title": "Datasource",
+            "type": "string"
+          },
+          "fixture": {
+            "$ref": "#/components/schemas/FixtureSummary"
+          },
+          "formationAway": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formationaway"
+          },
+          "formationHome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formationhome"
+          },
+          "lineupStatus": {
+            "enum": [
+              "CONFIRMED",
+              "EXPECTED",
+              "UNKNOWN"
+            ],
+            "title": "Lineupstatus",
+            "type": "string"
+          },
+          "lineupUpdatedAtUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lineupupdatedatutc"
+          },
+          "roleChanges": {
+            "items": {
+              "$ref": "#/components/schemas/RoleChange"
+            },
+            "title": "Rolechanges",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fixture",
+          "dataSource",
+          "lineupStatus",
+          "formationHome",
+          "formationAway",
+          "roleChanges",
+          "lineupUpdatedAtUtc"
+        ],
+        "title": "MonitoredFixture",
+        "type": "object"
+      },
+      "MonitoredFixturesResponse": {
+        "properties": {
+          "fixtures": {
+            "items": {
+              "$ref": "#/components/schemas/MonitoredFixture"
+            },
+            "title": "Fixtures",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fixtures"
+        ],
+        "title": "MonitoredFixturesResponse",
+        "type": "object"
+      },
+      "NeedsReapprovalOutcome": {
+        "properties": {
+          "newOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newodds"
+          },
+          "newStake": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "const": "NEEDS_REAPPROVAL",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason",
+          "newOdds",
+          "newStake"
+        ],
+        "title": "NeedsReapprovalOutcome",
+        "type": "object"
+      },
+      "Notification": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "createdAtUtc": {
+            "title": "Createdatutc",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "NEW_RECOMMENDATION",
+              "LINEUP_CHANGE",
+              "ODDS_MOVED",
+              "MARKET_SUSPENDED",
+              "BET_ACCEPTED",
+              "BET_REJECTED",
+              "BET_FAILED",
+              "FEED_FAILURE",
+              "RISK_LIMIT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "read": {
+            "title": "Read",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "createdAtUtc",
+          "read",
+          "link"
+        ],
+        "title": "Notification",
+        "type": "object"
+      },
+      "NotificationListResponse": {
+        "properties": {
+          "notifications": {
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            },
+            "title": "Notifications",
+            "type": "array"
+          }
+        },
+        "required": [
+          "notifications"
+        ],
+        "title": "NotificationListResponse",
+        "type": "object"
+      },
+      "OddsQuote": {
+        "properties": {
+          "bookmaker": {
+            "title": "Bookmaker",
+            "type": "string"
+          },
+          "capturedAtUtc": {
+            "title": "Capturedatutc",
+            "type": "string"
+          },
+          "dataSource": {
+            "enum": [
+              "DEMO",
+              "LIVE"
+            ],
+            "title": "Datasource",
+            "type": "string"
+          },
+          "marketStatus": {
+            "enum": [
+              "OPEN",
+              "SUSPENDED",
+              "CLOSED"
+            ],
+            "title": "Marketstatus",
+            "type": "string"
+          },
+          "odds": {
+            "title": "Odds",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookmaker",
+          "odds",
+          "capturedAtUtc",
+          "marketStatus",
+          "dataSource"
+        ],
+        "title": "OddsQuote",
+        "type": "object"
+      },
+      "Overview": {
+        "properties": {
+          "awaitingRecommendations": {
+            "title": "Awaitingrecommendations",
+            "type": "integer"
+          },
+          "bankroll": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dataSource": {
+            "enum": [
+              "DEMO",
+              "LIVE"
+            ],
+            "title": "Datasource",
+            "type": "string"
+          },
+          "feeds": {
+            "items": {
+              "$ref": "#/components/schemas/Feed"
+            },
+            "title": "Feeds",
+            "type": "array"
+          },
+          "globalStop": {
+            "title": "Globalstop",
+            "type": "boolean"
+          },
+          "mode": {
+            "enum": [
+              "PAPER",
+              "LIVE"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "openBets": {
+            "title": "Openbets",
+            "type": "integer"
+          },
+          "openExposure": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "profitLoss": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "roi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roi"
+          },
+          "settledBets": {
+            "title": "Settledbets",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mode",
+          "dataSource",
+          "bankroll",
+          "openExposure",
+          "openBets",
+          "settledBets",
+          "profitLoss",
+          "roi",
+          "awaitingRecommendations",
+          "globalStop",
+          "feeds"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "PerformanceResponse": {
+        "properties": {
+          "calibration": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationBucketResponse"
+            },
+            "title": "Calibration",
+            "type": "array"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyPerformance"
+            },
+            "title": "Strategies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "strategies",
+          "calibration"
+        ],
+        "title": "PerformanceResponse",
+        "type": "object"
+      },
+      "PicksSettings": {
+        "description": "Orchard 2: Picks and Strategy.",
+        "properties": {
+          "bookmakers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Bookmakers",
+            "type": "array"
+          },
+          "competitions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Competitions",
+            "type": "array"
+          },
+          "markets": {
+            "items": {
+              "enum": [
+                "ANYTIME_GOALSCORER",
+                "PLAYER_SHOTS",
+                "PLAYER_SHOTS_ON_TARGET",
+                "PLAYER_ASSIST",
+                "PLAYER_PASSES",
+                "PLAYER_TACKLES"
+              ],
+              "type": "string"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "maxOddsMovement": {
+            "title": "Maxoddsmovement",
+            "type": "string"
+          },
+          "maxRecommendationAgeMinutes": {
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Maxrecommendationageminutes",
+            "type": "integer"
+          },
+          "minConfidence": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Minconfidence",
+            "type": "integer"
+          },
+          "minExpectedValue": {
+            "title": "Minexpectedvalue",
+            "type": "string"
+          },
+          "strategies": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Strategies",
+            "type": "object"
+          }
+        },
+        "required": [
+          "minConfidence",
+          "minExpectedValue",
+          "maxOddsMovement",
+          "maxRecommendationAgeMinutes",
+          "competitions",
+          "markets",
+          "bookmakers",
+          "strategies"
+        ],
+        "title": "PicksSettings",
+        "type": "object"
+      },
+      "PlayerSummary": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "team": {
+            "title": "Team",
+            "type": "string"
+          },
+          "usualPosition": {
+            "enum": [
+              "GK",
+              "CB",
+              "LB",
+              "RB",
+              "LWB",
+              "RWB",
+              "DM",
+              "CM",
+              "AM",
+              "LM",
+              "RM",
+              "LW",
+              "RW",
+              "SS",
+              "CF",
+              "ST"
+            ],
+            "title": "Usualposition",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "team",
+          "usualPosition"
+        ],
+        "title": "PlayerSummary",
+        "type": "object"
+      },
+      "PublicHealthResponse": {
+        "properties": {
+          "database": {
+            "enum": [
+              "OK",
+              "DOWN"
+            ],
+            "title": "Database",
+            "type": "string"
+          },
+          "modelVersion": {
+            "title": "Modelversion",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "DEGRADED",
+              "DOWN"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "timeUtc": {
+            "title": "Timeutc",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "database",
+          "version",
+          "modelVersion",
+          "timeUtc"
+        ],
+        "title": "PublicHealthResponse",
+        "type": "object"
+      },
+      "PushChannel": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "PushChannel",
+        "type": "object"
+      },
+      "Recommendation": {
+        "properties": {
+          "comparablePrices": {
+            "items": {
+              "$ref": "#/components/schemas/OddsQuote"
+            },
+            "title": "Comparableprices",
+            "type": "array"
+          },
+          "confidence": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Confidence",
+            "type": "integer"
+          },
+          "confidenceFactors": {
+            "items": {
+              "$ref": "#/components/schemas/ConfidenceFactor"
+            },
+            "title": "Confidencefactors",
+            "type": "array"
+          },
+          "createdAtUtc": {
+            "title": "Createdatutc",
+            "type": "string"
+          },
+          "dataSource": {
+            "enum": [
+              "DEMO",
+              "LIVE"
+            ],
+            "title": "Datasource",
+            "type": "string"
+          },
+          "estimatedProbability": {
+            "title": "Estimatedprobability",
+            "type": "string"
+          },
+          "expectedValue": {
+            "title": "Expectedvalue",
+            "type": "string"
+          },
+          "expiresAtUtc": {
+            "title": "Expiresatutc",
+            "type": "string"
+          },
+          "fixture": {
+            "$ref": "#/components/schemas/FixtureSummary"
+          },
+          "freshness": {
+            "$ref": "#/components/schemas/Freshness"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "impliedProbability": {
+            "title": "Impliedprobability",
+            "type": "string"
+          },
+          "marginAdjustedProbability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marginadjustedprobability"
+          },
+          "market": {
+            "$ref": "#/components/schemas/MarketSpec"
+          },
+          "matchRole": {
+            "$ref": "#/components/schemas/MatchRole"
+          },
+          "mode": {
+            "enum": [
+              "PAPER",
+              "LIVE"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "modelVersion": {
+            "title": "Modelversion",
+            "type": "string"
+          },
+          "player": {
+            "$ref": "#/components/schemas/PlayerSummary"
+          },
+          "potentialReturn": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "proposedStake": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/OddsQuote"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "risks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "AWAITING_USER",
+              "ACCEPTED",
+              "REJECTED",
+              "EXPIRED",
+              "INVALIDATED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategyRef"
+            },
+            "title": "Strategies",
+            "type": "array"
+          },
+          "tacticalChange": {
+            "$ref": "#/components/schemas/TacticalChange"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "mode",
+          "dataSource",
+          "createdAtUtc",
+          "expiresAtUtc",
+          "fixture",
+          "player",
+          "matchRole",
+          "tacticalChange",
+          "market",
+          "quote",
+          "comparablePrices",
+          "estimatedProbability",
+          "impliedProbability",
+          "marginAdjustedProbability",
+          "expectedValue",
+          "confidence",
+          "confidenceFactors",
+          "proposedStake",
+          "potentialReturn",
+          "reasons",
+          "risks",
+          "strategies",
+          "freshness",
+          "modelVersion"
+        ],
+        "title": "Recommendation",
+        "type": "object"
+      },
+      "RecommendationListResponse": {
+        "properties": {
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "title": "Recommendations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recommendations"
+        ],
+        "title": "RecommendationListResponse",
+        "type": "object"
+      },
+      "RejectRecommendationRequest": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PRICE_TOO_LOW",
+                  "DO_NOT_TRUST_LINEUP",
+                  "TOO_RISKY",
+                  "ALREADY_BET",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "RejectRecommendationRequest",
+        "type": "object"
+      },
+      "ResetRequest": {
+        "properties": {
+          "section": {
+            "enum": [
+              "money",
+              "picks",
+              "alerts",
+              "appearance"
+            ],
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section"
+        ],
+        "title": "ResetRequest",
+        "type": "object"
+      },
+      "RoleChange": {
+        "properties": {
+          "matchRole": {
+            "$ref": "#/components/schemas/MatchRole"
+          },
+          "player": {
+            "$ref": "#/components/schemas/PlayerSummary"
+          }
+        },
+        "required": [
+          "player",
+          "matchRole"
+        ],
+        "title": "RoleChange",
+        "type": "object"
+      },
+      "Settings": {
+        "properties": {
+          "alerts": {
+            "$ref": "#/components/schemas/AlertSettings"
+          },
+          "appearance": {
+            "$ref": "#/components/schemas/AppearanceSettings"
+          },
+          "money": {
+            "$ref": "#/components/schemas/MoneySettings"
+          },
+          "picks": {
+            "$ref": "#/components/schemas/PicksSettings"
+          }
+        },
+        "required": [
+          "money",
+          "picks",
+          "alerts",
+          "appearance"
+        ],
+        "title": "Settings",
+        "type": "object"
+      },
+      "StakeSettings": {
+        "properties": {
+          "fixedAmount": {
+            "title": "Fixedamount",
+            "type": "string"
+          },
+          "kellyFraction": {
+            "title": "Kellyfraction",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "FIXED",
+              "PERCENT_OF_BANKROLL",
+              "FRACTIONAL_KELLY"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "percentOfBankroll": {
+            "title": "Percentofbankroll",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "fixedAmount",
+          "percentOfBankroll",
+          "kellyFraction"
+        ],
+        "title": "StakeSettings",
+        "type": "object"
+      },
+      "StopRequest": {
+        "properties": {
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stopped"
+        ],
+        "title": "StopRequest",
+        "type": "object"
+      },
+      "StopResponse": {
+        "properties": {
+          "settings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "stopped": {
+            "title": "Stopped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stopped",
+          "settings"
+        ],
+        "title": "StopResponse",
+        "type": "object"
+      },
+      "StrategyPerformance": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "avgClosingLineValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgclosinglinevalue"
+          },
+          "brierScore": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brierscore"
+          },
+          "recommendations": {
+            "title": "Recommendations",
+            "type": "integer"
+          },
+          "roi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roi"
+          },
+          "sampleSizeWarning": {
+            "title": "Samplesizewarning",
+            "type": "boolean"
+          },
+          "settled": {
+            "title": "Settled",
+            "type": "integer"
+          },
+          "strategyKey": {
+            "title": "Strategykey",
+            "type": "string"
+          },
+          "strategyName": {
+            "title": "Strategyname",
+            "type": "string"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "strategyKey",
+          "strategyName",
+          "recommendations",
+          "accepted",
+          "settled",
+          "wins",
+          "roi",
+          "brierScore",
+          "avgClosingLineValue",
+          "sampleSizeWarning"
+        ],
+        "title": "StrategyPerformance",
+        "type": "object"
+      },
+      "StrategyRef": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "version"
+        ],
+        "title": "StrategyRef",
+        "type": "object"
+      },
+      "SubmittedOutcome": {
+        "properties": {
+          "betIntent": {
+            "$ref": "#/components/schemas/BetIntent"
+          },
+          "outcome": {
+            "const": "SUBMITTED",
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "betIntent"
+        ],
+        "title": "SubmittedOutcome",
+        "type": "object"
+      },
+      "TacticalChange": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          }
+        },
+        "required": [
+          "headline",
+          "evidence"
+        ],
+        "title": "TacticalChange",
+        "type": "object"
+      },
+      "TelegramChannel": {
+        "properties": {
+          "chatId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatid"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "chatId"
+        ],
+        "title": "TelegramChannel",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "bet-ai Dashboard API. The AI recommends, the human decides. Paper mode only: no real money is ever sent anywhere. All money, odds and probabilities are decimal strings. Nothing here is financial advice and nothing is guaranteed profit.",
+    "title": "bet-ai API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/accounts": {
+      "get": {
+        "operationId": "accounts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Bookmaker accounts and what each can do"
+      }
+    },
+    "/v1/bets": {
+      "get": {
+        "operationId": "bets",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "PAPER",
+                    "LIVE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "CREATED",
+                    "AWAITING_USER",
+                    "ACCEPTED_BY_USER",
+                    "REVALIDATING",
+                    "SUBMISSION_PENDING",
+                    "BOOKMAKER_ACCEPTED",
+                    "BOOKMAKER_REJECTED",
+                    "SUBMISSION_UNKNOWN",
+                    "FAILED",
+                    "SETTLED",
+                    "VOIDED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Bet intents, paper and live"
+      }
+    },
+    "/v1/bets/{id}": {
+      "get": {
+        "operationId": "bet",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BetIntent"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "One bet intent with its state history"
+      }
+    },
+    "/v1/fixtures": {
+      "get": {
+        "operationId": "fixtures",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoredFixturesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Monitored matches with lineups and role changes"
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHealthResponse"
+                }
+              }
+            },
+            "description": "The database is not reachable."
+          }
+        },
+        "summary": "Liveness and database status (no sign-in needed)"
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "The signed-in user"
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "notifications",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "In-app notifications"
+      }
+    },
+    "/v1/notifications/{id}/read": {
+      "post": {
+        "operationId": "read_notification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Notification"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Mark a notification as read"
+      }
+    },
+    "/v1/overview": {
+      "get": {
+        "operationId": "overview",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Bankroll, exposure, P&L, ROI, feed health"
+      }
+    },
+    "/v1/performance": {
+      "get": {
+        "operationId": "performance",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerformanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Per-strategy results and calibration buckets"
+      }
+    },
+    "/v1/recommendations": {
+      "get": {
+        "operationId": "recommendations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "AWAITING_USER",
+                    "ACCEPTED",
+                    "REJECTED",
+                    "EXPIRED",
+                    "INVALIDATED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "competition",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Competition"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bookmaker",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bookmaker"
+            }
+          },
+          {
+            "in": "query",
+            "name": "strategy",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Strategy"
+            }
+          },
+          {
+            "in": "query",
+            "name": "market",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ANYTIME_GOALSCORER",
+                    "PLAYER_SHOTS",
+                    "PLAYER_SHOTS_ON_TARGET",
+                    "PLAYER_ASSIST",
+                    "PLAYER_PASSES",
+                    "PLAYER_TACKLES"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Market"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minConfidence",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Minconfidence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Inbox list (filterable)"
+      }
+    },
+    "/v1/recommendations/{id}": {
+      "get": {
+        "operationId": "recommendation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "One recommendation with its full evidence"
+      }
+    },
+    "/v1/recommendations/{id}/accept": {
+      "post": {
+        "description": "The only way a bet intent is created. Checks the price, the market terms, the limits and the STOP BETTING switch again, then places a PAPER bet. The answer says what really happened: SUBMITTED (with the intent and its state), NEEDS_REAPPROVAL (nothing placed) or BLOCKED.",
+        "operationId": "accept",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptRecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "BLOCKED": "#/components/schemas/BlockedOutcome",
+                      "NEEDS_REAPPROVAL": "#/components/schemas/NeedsReapprovalOutcome",
+                      "SUBMITTED": "#/components/schemas/SubmittedOutcome"
+                    },
+                    "propertyName": "outcome"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SubmittedOutcome"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NeedsReapprovalOutcome"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BlockedOutcome"
+                    }
+                  ],
+                  "title": "Response Accept"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "ACCEPT BET (paper mode)"
+      }
+    },
+    "/v1/recommendations/{id}/reject": {
+      "post": {
+        "operationId": "reject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RejectRecommendationRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recommendation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "DON'T BET"
+      }
+    },
+    "/v1/settings": {
+      "get": {
+        "operationId": "read_settings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Current settings"
+      },
+      "patch": {
+        "description": "Send only what changes, for example `{\"picks\": {\"minConfidence\": 70}}`. The merged result is validated as a whole and nothing is saved if it is not valid. LIVE mode cannot be switched on. Risky values are listed (URL-encoded JSON) in the `x-settings-warnings` response header.",
+        "operationId": "update_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "Partial settings object.",
+                "title": "Patch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Deep-merge patch, validated as a whole"
+      }
+    },
+    "/v1/settings/reset": {
+      "post": {
+        "operationId": "reset_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Restore safe defaults for one section"
+      }
+    },
+    "/v1/stop": {
+      "post": {
+        "operationId": "stop",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StopResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "Global STOP BETTING switch"
+      }
+    },
+    "/v1/system/health": {
+      "get": {
+        "operationId": "system_health_route",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "The System Health page"
+      }
+    }
+  }
+}

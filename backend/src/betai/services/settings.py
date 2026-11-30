@@ -1,0 +1,205 @@
+"""Settings service: stored as jsonb per user, always validated with the core Settings schema.
+
+Uses core ``merge_settings``, ``reset_section`` and ``default_settings``. Every function that
+writes commits its own transaction.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from decimal import Decimal
+from typing import Any
+
+from pydantic import ValidationError
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.orm import Session
+
+from betai.api.errors import ApiHttpError, bad_request
+from betai.core.schemas import Settings
+from betai.core.settings import (
+    SettingsSection,
+    default_settings,
+    merge_settings,
+    reset_section,
+    settings_warnings,
+)
+from betai.db import models as m
+from betai.services.basics import audit, notify
+from betai.util import new_id
+
+LIVE_MODE_LOCKED_MESSAGE = (
+    "Real-money (LIVE) mode cannot be switched on yet. It stays off until a real bookmaker is "
+    "connected and tested. Practice (PAPER) mode stays on."
+)
+
+_LIMIT_KEYS = (
+    ("maxStakePerBet", "max_stake_per_bet"),
+    ("maxOpenExposure", "max_open_exposure"),
+    ("maxDailyLoss", "max_daily_loss"),
+    ("maxBetsPerDay", "max_bets_per_day"),
+)
+
+
+def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -> Settings:
+    """Load the user's settings, creating the safe defaults on first use.
+
+    ``lock_shared`` takes a row lock (FOR SHARE) so that a concurrent STOP BETTING change has to
+    wait until this transaction ends. The execution service uses it while it moves a bet to
+    SUBMISSION_PENDING, so every bet is either clearly before or clearly after a stop.
+    """
+    stmt = select(m.UserSettings).where(m.UserSettings.user_id == user_id)
+    if lock_shared:
+        stmt = stmt.with_for_update(read=True)
+    row = session.scalars(stmt).first()
+    if row is not None:
+        try:
+            return Settings.model_validate(row.settings)
+        except ValidationError:
+            # Stored settings are broken (should never happen): safe defaults with STOP BETTING on.
+            safe = default_settings()
+            return Settings.model_validate(
+                {**safe.model_dump(by_alias=True, mode="json"), "money": {**_money(safe), "globalStop": True}}
+            )
+    defaults = default_settings()
+    session.execute(
+        pg_insert(m.UserSettings)
+        .values(user_id=user_id, settings=defaults.model_dump(by_alias=True, mode="json"))
+        .on_conflict_do_nothing()
+    )
+    session.commit()
+    return defaults
+
+
+def _money(s: Settings) -> dict[str, Any]:
+    result: dict[str, Any] = s.model_dump(by_alias=True, mode="json")["money"]
+    return result
+
+
+def save_settings(session: Session, user_id: str, value: Settings, now: dt.datetime) -> None:
+    """Write settings as they are (already validated). The caller commits."""
+    wire = Settings.model_validate(value.model_dump(by_alias=True, mode="json")).model_dump(
+        by_alias=True, mode="json"
+    )
+    session.execute(
+        pg_insert(m.UserSettings)
+        .values(user_id=user_id, settings=wire, updated_at=now)
+        .on_conflict_do_update(
+            index_elements=[m.UserSettings.user_id], set_={"settings": wire, "updated_at": now}
+        )
+    )
+
+
+def _record_limit_changes(
+    session: Session, user_id: str, before: Settings, after: Settings, now: dt.datetime
+) -> None:
+    for wire_key, attr in _LIMIT_KEYS:
+        a = str(getattr(before.money.limits, attr))
+        b = str(getattr(after.money.limits, attr))
+        if a != b or before.money.currency != after.money.currency:
+            session.add(
+                m.RiskLimit(
+                    id=new_id(),
+                    user_id=user_id,
+                    limit_key=wire_key,
+                    value=Decimal(b),
+                    currency=None if wire_key == "maxBetsPerDay" else after.money.currency,
+                    effective_from=now,
+                )
+            )
+
+
+def _assert_not_live(s: Settings) -> None:
+    if s.money.mode == "LIVE":
+        raise ApiHttpError(
+            400,
+            "VALIDATION_ERROR",
+            LIVE_MODE_LOCKED_MESSAGE,
+            [{"path": "money.mode", "message": LIVE_MODE_LOCKED_MESSAGE}],
+        )
+
+
+def patch_settings(
+    session: Session, user_id: str, patch: Any, now: dt.datetime
+) -> tuple[Settings, list[dict[str, str]]]:
+    if not isinstance(patch, dict):
+        raise bad_request(
+            'Send the settings you want to change as an object, for example {"picks": {"minConfidence": 70}}.'
+        )
+    current = get_settings(session, user_id)
+    nxt = merge_settings(current, patch)  # raises ValidationError (400), nothing is saved
+    _assert_not_live(nxt)
+    save_settings(session, user_id, nxt, now)
+    _record_limit_changes(session, user_id, current, nxt, now)
+    audit(
+        session,
+        user_id=user_id,
+        actor=user_id,
+        action="SETTINGS_UPDATED",
+        entity_type="user_settings",
+        entity_id=user_id,
+        detail="Settings were changed.",
+        data={"patch": patch},
+        at=now,
+    )
+    session.commit()
+    return nxt, settings_warnings(nxt, current)
+
+
+def reset_settings_section(
+    session: Session, user_id: str, section: SettingsSection, now: dt.datetime
+) -> Settings:
+    current = get_settings(session, user_id)
+    nxt = reset_section(current, section)
+    save_settings(session, user_id, nxt, now)
+    _record_limit_changes(session, user_id, current, nxt, now)
+    audit(
+        session,
+        user_id=user_id,
+        actor=user_id,
+        action="SETTINGS_RESET",
+        entity_type="user_settings",
+        entity_id=user_id,
+        detail=f'The "{section}" settings were reset to safe values.',
+        data={"section": section},
+        at=now,
+    )
+    session.commit()
+    return nxt
+
+
+def set_global_stop(session: Session, user_id: str, stopped: bool, now: dt.datetime) -> Settings:
+    current = get_settings(session, user_id)
+    wire = current.model_dump(by_alias=True, mode="json")
+    wire["money"]["globalStop"] = stopped
+    nxt = Settings.model_validate(wire)
+    save_settings(session, user_id, nxt, now)
+    audit(
+        session,
+        user_id=user_id,
+        actor=user_id,
+        action="GLOBAL_STOP_ON" if stopped else "GLOBAL_STOP_OFF",
+        entity_type="user_settings",
+        entity_id=user_id,
+        detail=(
+            "STOP BETTING was switched on. No new bets can be placed."
+            if stopped
+            else "STOP BETTING was switched off. Bets are allowed again."
+        ),
+        at=now,
+    )
+    notify(
+        session,
+        user_id=user_id,
+        kind="RISK_LIMIT",
+        title="Betting is stopped" if stopped else "Betting is allowed again",
+        body=(
+            "You switched on STOP BETTING. No new bets will be placed until you switch it off."
+            if stopped
+            else "You switched off STOP BETTING. Bets you accept can be placed again."
+        ),
+        link="/settings",
+        at=now,
+    )
+    session.commit()
+    return nxt
