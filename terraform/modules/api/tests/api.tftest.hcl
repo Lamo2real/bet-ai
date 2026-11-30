@@ -160,8 +160,8 @@ run "lambda_runtime_environment_and_placeholder" {
     error_message = "Environment variable names must match docs/MIGRATION_PYTHON_TERRAFORM.md (plus EXECUTION_QUEUE_URL)."
   }
   assert {
-    condition     = aws_lambda_function.this.environment[0].variables["AUTH_MODE"] == "cognito" && aws_lambda_function.this.environment[0].variables["STAGE"] == "dev" && aws_lambda_function.this.environment[0].variables["SEED_DEMO"] == "false"
-    error_message = "AUTH_MODE is cognito, never dev, in AWS."
+    condition     = aws_lambda_function.this.environment[0].variables["AUTH_MODE"] == "cognito-gateway" && aws_lambda_function.this.environment[0].variables["STAGE"] == "dev" && aws_lambda_function.this.environment[0].variables["SEED_DEMO"] == "false"
+    error_message = "AUTH_MODE is cognito-gateway (claims verified by API Gateway, no JWKS fetch), never dev, in AWS."
   }
   assert {
     condition     = !contains(keys(aws_lambda_function.this.environment[0].variables), "DATABASE_URL")
@@ -203,5 +203,20 @@ run "runtime_config_for_the_spa_is_written_without_secrets" {
   assert {
     condition     = strcontains(aws_s3_object.web_config.content, "\"mode\":\"cognito\"") && !strcontains(lower(aws_s3_object.web_config.content), "secret")
     error_message = "The runtime config uses Cognito and holds no secret."
+  }
+}
+
+run "lambda_is_only_reachable_through_the_authorizer" {
+  assert {
+    condition     = aws_lambda_permission.apigw.principal == "apigateway.amazonaws.com" && aws_lambda_permission.apigw.action == "lambda:InvokeFunction" && startswith(aws_lambda_permission.apigw.source_arn, aws_apigatewayv2_api.this.execution_arn)
+    error_message = "Only this HTTP API may invoke the API Lambda (ADR 0016: the gateway is the trust boundary)."
+  }
+  assert {
+    condition     = aws_apigatewayv2_integration.lambda.integration_type == "AWS_PROXY" && aws_apigatewayv2_integration.lambda.payload_format_version == "2.0"
+    error_message = "Payload format 2.0 carries requestContext.authorizer.jwt.claims."
+  }
+  assert {
+    condition     = one(aws_apigatewayv2_authorizer.cognito.jwt_configuration).audience == toset(["mockclientid"]) && contains(aws_apigatewayv2_authorizer.cognito.identity_sources, "$request.header.Authorization")
+    error_message = "The authorizer reads the Authorization header and uses the app client id as audience (valid for Cognito access tokens)."
   }
 }

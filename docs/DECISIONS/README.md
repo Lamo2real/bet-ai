@@ -19,6 +19,7 @@ Each record has Context, Decision, Alternatives, Consequences and a Status. New 
 | [0013](0013-python-terraform-react-serverless.md) | Python backend, Terraform infrastructure, React frontend, serverless on AWS | Accepted | 2026-11-30 |
 | [0014](0014-local-postgres.md) | Local PostgreSQL through an embedded pip package | Accepted | 2026-11-30 |
 | [0015](0015-mcp-bookmaker-connectors.md) | Connecting bookmakers through MCP (design, not enabled) | Proposed | 2026-11-30 |
+| [0016](0016-gateway-verified-claims.md) | The API trusts claims verified by API Gateway (`AUTH_MODE=cognito-gateway`) | Accepted | 2026-11-30 |
 
 ## Template
 
