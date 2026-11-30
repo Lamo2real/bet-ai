@@ -247,7 +247,9 @@
 
 /* ---------- Filters ---------- */
 .rec-filters { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
-.rec-filters__grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+/* Columns are wide enough for the longest choice ("All competitions") and the arrow; narrower windows wrap to more rows. */
+.rec-filters__grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.rec-filters .select select { text-overflow: ellipsis; }
 .rec-filters__field { gap: var(--space-1); }
 .rec-filters__field .field__label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-semibold); }
 .rec-filters__clear { align-self: flex-end; }

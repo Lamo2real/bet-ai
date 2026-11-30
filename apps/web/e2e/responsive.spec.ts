@@ -158,6 +158,26 @@ for (const vp of VIEWPORTS) {
   });
 }
 
+/** Every filter on Picks shows its whole chosen text (no "All competition" cut off), from tablets to big screens. */
+for (const width of [768, 1024, 1180, 1280, 1440, 1920]) {
+  test(`picks filters are not clipped @ ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: heightFor(width) });
+    await openPage(page, '/picks', 'Picks');
+    const clipped = await page.evaluate(() => {
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      return [...document.querySelectorAll<HTMLSelectElement>('.rec-filters select')].flatMap((sel) => {
+        const cs = getComputedStyle(sel);
+        canvas.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const text = sel.options[sel.selectedIndex]?.text ?? '';
+        const need = canvas.measureText(text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        return need > sel.clientWidth + 1 ? [`"${text}" needs ${Math.round(need)} px but the box is ${sel.clientWidth} px`] : [];
+      });
+    });
+    expect(clipped, 'filter text is cut off').toEqual([]);
+    await noSidewaysScroll(page);
+  });
+}
+
 /** Opening every part of a pick must never widen the page or hide ACCEPT BET (phones, tablets, desktops). */
 for (const width of [320, 375, 768, 1440]) {
   test.describe(`expanded pick card @ ${width}`, () => {
