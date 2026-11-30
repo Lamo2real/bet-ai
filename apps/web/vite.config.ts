@@ -5,13 +5,16 @@ import { fileURLToPath } from 'node:url';
 
 const nodeCompat = fileURLToPath(new URL('./src/test/node-compat.cjs', import.meta.url));
 
+// Where the dev server forwards /v1. The Playwright suite points this at its own API port.
+const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:4000';
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     strictPort: true,
     proxy: {
-      '/v1': { target: 'http://localhost:4000', changeOrigin: true },
+      '/v1': { target: apiTarget, changeOrigin: true },
     },
   },
   preview: { port: 4173 },

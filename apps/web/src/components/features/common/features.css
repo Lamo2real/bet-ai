@@ -117,7 +117,7 @@
 }
 
 /* ---------- Tables ---------- */
-.f-table-wrap { inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius-sm); }
+.f-table-wrap { position: relative; inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius-sm); }
 .f-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .f-table th,
 .f-table td { padding: var(--space-3); text-align: start; border-block-end: 1px solid var(--color-line); vertical-align: top; }

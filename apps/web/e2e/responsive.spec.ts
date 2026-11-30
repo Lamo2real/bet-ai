@@ -1,0 +1,160 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { PAGES, layoutFor, openPage, awaitingCards, type PageDef } from './helpers';
+import { WEB_ROOT } from './support/env.mjs';
+
+/**
+ * Every width from the brief, on every page: no sideways scroll, the right navigation for the
+ * width, readable headings, big decision buttons, and a bottom bar that never hides content.
+ */
+
+const WIDTHS = [320, 360, 375, 390, 414, 430, 480, 600, 768, 820, 834, 1024, 1180, 1280, 1366, 1440, 1536, 1728, 1920, 2560, 3840];
+
+function heightFor(width: number): number {
+  const layout = layoutFor(width);
+  return layout === 'phone' ? 800 : layout === 'tablet' ? 1024 : 1000;
+}
+
+const VIEWPORTS = [
+  ...WIDTHS.map((w) => ({ name: `${w}x${heightFor(w)}`, width: w, height: heightFor(w) })),
+  { name: '844x390 landscape', width: 844, height: 390 },
+  { name: '932x430 landscape', width: 932, height: 430 },
+];
+
+const SHOT_WIDTHS = new Set([375, 768, 1440, 1920]);
+const SHOT_PAGES = new Set(['overview', 'picks', 'settings']);
+const SHOT_DIR = join(WEB_ROOT, '..', '..', 'docs', 'reports', 'responsive', 'screenshots');
+
+async function noSidewaysScroll(page: Page) {
+  const m = await page.evaluate(() => ({
+    scroll: document.scrollingElement!.scrollWidth,
+    inner: window.innerWidth,
+    bodyScroll: document.body.scrollWidth,
+  }));
+  expect(m.scroll, `page scrolls sideways (scrollWidth ${m.scroll} > innerWidth ${m.inner})`).toBeLessThanOrEqual(m.inner + 1);
+  expect(m.bodyScroll, 'body is wider than the window').toBeLessThanOrEqual(m.inner + 1);
+}
+
+async function checkNavigation(page: Page, width: number, height: number) {
+  const layout = layoutFor(width);
+  const bottom = page.locator('nav.bottom-nav');
+  const rail = page.locator('nav.nav-rail');
+  const sidebar = page.locator('nav.sidebar');
+  if (layout === 'phone') {
+    await expect(bottom, 'phones need the bottom navbar').toBeVisible();
+    await expect(sidebar, 'phones must not show a sidebar').toHaveCount(0);
+    await expect(rail).toHaveCount(0);
+    // Four tabs and More, all inside the window.
+    const items = bottom.locator('.bottom-nav__item');
+    await expect(items).toHaveCount(5);
+    const box = await bottom.boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(height + 1);
+    for (let i = 0; i < 5; i++) {
+      const b = (await items.nth(i).boundingBox())!;
+      expect(b.height, 'navbar tab is at least 44 px tall').toBeGreaterThanOrEqual(44);
+      expect(b.width, 'navbar tab is at least 44 px wide').toBeGreaterThanOrEqual(44);
+    }
+  } else if (layout === 'tablet') {
+    await expect(rail, 'tablets show the compact rail').toBeVisible();
+    await expect(bottom).toHaveCount(0);
+    await expect(sidebar).toHaveCount(0);
+    // Every destination is reachable, even when the window is short (landscape): scroll the last one in.
+    const last = rail.getByRole('link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+  } else {
+    await expect(sidebar, 'desktops show the sidebar').toBeVisible();
+    await expect(bottom).toHaveCount(0);
+    await expect(rail).toHaveCount(0);
+    const last = sidebar.getByRole('link').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport();
+  }
+}
+
+async function checkHeadings(page: Page) {
+  const clipped = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('h1, h2, h3')]
+      .filter((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed')
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => `${el.tagName} "${(el.textContent ?? '').trim().slice(0, 40)}" ${el.scrollWidth}>${el.clientWidth}`),
+  );
+  expect(clipped, 'clipped headings').toEqual([]);
+}
+
+/** After scrolling to the very end, nothing in the page may sit under the bottom navbar. */
+async function checkLastContentReachable(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
+  await page.waitForTimeout(150);
+  const res = await page.evaluate(() => {
+    const nav = document.querySelector('nav.bottom-nav');
+    if (!nav) return null;
+    const navTop = nav.getBoundingClientRect().top;
+    let maxBottom = 0;
+    let who = '';
+    for (const el of document.querySelectorAll<HTMLElement>('main *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.position === 'fixed' || el.closest('[role="dialog"]')) continue;
+      if (r.bottom > maxBottom) {
+        maxBottom = r.bottom;
+        who = `${el.tagName}.${el.className}`;
+      }
+    }
+    return { navTop, maxBottom, who };
+  });
+  if (res) expect(res.maxBottom, `content (${res.who}) ends under the navbar`).toBeLessThanOrEqual(res.navTop + 1);
+}
+
+async function checkDecisionButtons(page: Page, width: number) {
+  const card = awaitingCards(page).first();
+  await expect(card, 'the DEMO seed should have at least one pick waiting').toBeVisible();
+  const accept = card.getByRole('button', { name: /accept bet/i });
+  const decline = card.getByRole('button', { name: /don.?t bet/i });
+  for (const [label, btn] of [['ACCEPT BET', accept], ["DON'T BET", decline]] as const) {
+    await btn.scrollIntoViewIfNeeded();
+    await btn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(btn, `${label} visible`).toBeVisible();
+    const box = (await btn.boundingBox())!;
+    expect(box.height, `${label} is at least 44 px tall`).toBeGreaterThanOrEqual(44);
+    expect(box.width, `${label} is at least 44 px wide`).toBeGreaterThanOrEqual(44);
+    expect(box.x, `${label} starts inside the window`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${label} ends inside the window`).toBeLessThanOrEqual(width + 1);
+    // Nothing (navbar, sticky bar) sits on top of the button centre.
+    const covered = await btn.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return top && !el.contains(top) && !top.contains(el) ? `${top.tagName}.${top.className}` : null;
+    });
+    expect(covered, `${label} is covered by something`).toBeNull();
+  }
+}
+
+for (const vp of VIEWPORTS) {
+  test.describe(`viewport ${vp.name}`, () => {
+    for (const def of PAGES) {
+      test(`${def.key} @ ${vp.name}`, async ({ page }) => {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await openPage(page, def.path, def.h1);
+        await noSidewaysScroll(page);
+        await checkNavigation(page, vp.width, vp.height);
+        await checkHeadings(page);
+        if (def.key === 'picks') await checkDecisionButtons(page, vp.width);
+        await checkLastContentReachable(page);
+        await noSidewaysScroll(page);
+
+        if (SHOT_WIDTHS.has(vp.width) && vp.height === heightFor(vp.width) && SHOT_PAGES.has(def.key)) {
+          mkdirSync(SHOT_DIR, { recursive: true });
+          await page.evaluate(() => window.scrollTo(0, 0));
+          await page.screenshot({ path: join(SHOT_DIR, `${def.key}-${vp.width}.png`), fullPage: true });
+        }
+      });
+    }
+  });
+}
+
+export type { PageDef };

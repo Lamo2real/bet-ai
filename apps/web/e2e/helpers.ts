@@ -1,0 +1,83 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { API_URL } from './support/env.mjs';
+
+/** The eight pages the responsive and accessibility suites cover. */
+export const PAGES = [
+  { key: 'overview', path: '/', h1: 'Home' },
+  { key: 'picks', path: '/picks', h1: 'Picks' },
+  { key: 'bets', path: '/bets', h1: 'My bets' },
+  { key: 'accounts', path: '/accounts', h1: 'Accounts' },
+  { key: 'performance', path: '/performance', h1: 'Performance' },
+  { key: 'settings', path: '/settings', h1: 'Settings' },
+  { key: 'health', path: '/health', h1: 'System health' },
+  { key: 'help', path: '/help', h1: 'Help' },
+] as const;
+
+export type PageDef = (typeof PAGES)[number];
+
+export const PHONE_MAX = 767;
+export const DESKTOP_MIN = 1180;
+
+export type Layout = 'phone' | 'tablet' | 'desktop';
+
+export function layoutFor(width: number): Layout {
+  if (width <= PHONE_MAX) return 'phone';
+  if (width >= DESKTOP_MIN) return 'desktop';
+  return 'tablet';
+}
+
+/** Opens a page and waits until its content (not the loading skeletons) is on screen. */
+export async function openPage(page: Page, path: string, h1?: string): Promise<void> {
+  await page.goto(path);
+  await expect(page.locator('h1')).toBeVisible();
+  if (h1) await expect(page.locator('h1')).toHaveText(h1);
+  await waitForContent(page);
+}
+
+/** No loading placeholders left in the main area. */
+export async function waitForContent(page: Page): Promise<void> {
+  await expect(page.locator('main [aria-busy="true"]')).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator('main .skeleton')).toHaveCount(0, { timeout: 20_000 });
+}
+
+/** The first pick card that can still be accepted. */
+export function awaitingCards(page: Page): Locator {
+  return page.locator('article.rec-card[data-status="AWAITING_USER"]');
+}
+
+export async function setViewport(page: Page, width: number, height: number): Promise<void> {
+  await page.setViewportSize({ width, height });
+}
+
+// ---- Direct API helpers: put the shared database back to a known state. ----
+
+async function api(path: string, init?: RequestInit): Promise<unknown> {
+  const res = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+  });
+  if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+export async function setStopBetting(stopped: boolean): Promise<void> {
+  await api('/v1/stop', { method: 'POST', body: JSON.stringify({ stopped }) });
+}
+
+export async function resetAllSettings(): Promise<void> {
+  const settings = (await api('/v1/settings')) as { money?: { globalStop?: boolean } };
+  if (settings.money?.globalStop) await setStopBetting(false);
+}
+
+export async function getSettings(): Promise<Record<string, any>> {
+  return (await api('/v1/settings')) as Record<string, any>;
+}
+
+export async function patchSettings(body: unknown): Promise<unknown> {
+  return api('/v1/settings', { method: 'PATCH', body: JSON.stringify(body) });
+}
+
+export async function countAwaiting(): Promise<number> {
+  const list = (await api('/v1/recommendations?status=AWAITING_USER')) as unknown[];
+  return list.length;
+}
