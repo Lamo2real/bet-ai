@@ -1045,6 +1045,7 @@ const MOTION_WORDS: Record<string, string> = {
 
 export function backgroundName(v: string): string {
   if (v === 'CUSTOM') return 'Your own picture';
+  if (v === 'COLOR') return 'Your own colours';
   return PRESETS[v as PresetKey]?.name ?? v;
 }
 
@@ -1073,13 +1074,17 @@ const appearanceOrchard: Orchard = {
               id: 'appearance-background',
               path: 'appearance.background',
               title: 'Background picture',
-              description: 'Five built-in backdrops, or your own photo.',
+              description: 'Five built-in backdrops, your own photo, or your own colours.',
               help: 'Choose what shows behind the glass panels. Your own picture stays on this device and is never uploaded.',
               synonyms: ['wallpaper', 'backdrop', 'theme', 'photo', 'image', 'picture'],
               control: { type: 'image' },
               preview: true,
               fruit: (v) =>
-                v === 'CUSTOM' ? 'Your own picture shows behind everything. It stays on this device.' : `${backgroundName(v)} shows behind everything.`,
+                v === 'CUSTOM'
+                  ? 'Your own picture shows behind everything. It stays on this device.'
+                  : v === 'COLOR'
+                    ? 'Your own colours show behind everything. They stay on this device.'
+                    : `${backgroundName(v)} shows behind everything.`,
               summary: (v) => backgroundName(v),
             }),
             leaf<number>({

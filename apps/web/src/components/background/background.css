@@ -8,7 +8,8 @@
 }
 
 .bg__canvas,
-.bg__image {
+.bg__image,
+.bg__color {
   position: absolute;
   inset: 0;
   inline-size: 100%;

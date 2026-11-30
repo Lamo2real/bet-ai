@@ -106,6 +106,7 @@ Component: `src/components/background/`. A fixed full-screen layer behind the ap
 | EMBER | Warm sparks and soft bokeh rising from a glowing bottom corner. |
 | CODE | Dim syntax-coloured lines of an original snippet (fictional data), with line numbers. |
 | CUSTOM | The user's own picture, `object-fit: cover`. |
+| COLOR | One to three user-chosen colours (flat or linear gradient), saved on the device. Bright colours are auto-darkened like bright pictures. |
 
 - **Dim:** `appearance.backgroundDim` (0 to 80, default 30) is a dark layer over any backdrop. For a custom picture the average and 95th percentile brightness are measured when it is saved (`luminance.ts`, 96 px canvas sample) and the darkening is raised automatically for bright pictures (a near-white picture gets about 70%). The Look & Feel slider says "Auto-adjusted for a bright picture" and has "Use my setting instead" (the choice is kept on this device).
 - **Custom picture:** `saveCustomBackground(file)` checks it is an image and at most 15 MB, downscales it to 3840 px on the long edge with a canvas, and stores the Blob in IndexedDB under `bg-custom` (via idb-keyval). It never leaves the device. `clearCustomBackground()` removes it. Errors are plain sentences (`BackgroundImageError`). If CUSTOM is chosen but no picture is stored (another browser, cleared data), STRIPES shows and a one-time notice with a "Choose a picture" button explains why. The picker says "Your picture is saved on this device only".

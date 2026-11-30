@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BackgroundPreset } from '../../api/types';
 import { DRAWERS, PRESETS, type PresetKey } from './presets';
+import { colorCss, useColorBackground } from './colorBackground';
 import { useCustomPicture, useEffectiveDim } from './useCustomPicture';
 import './background.css';
 
@@ -84,15 +85,17 @@ function CustomImage({ url }: { url: string }) {
  */
 export function Background({ preset, dim }: BackgroundProps) {
   const picture = useCustomPicture(preset === 'CUSTOM');
-  const { effective, adjusted } = useEffectiveDim(dim, preset === 'CUSTOM');
+  const { effective, adjusted } = useEffectiveDim(dim, preset === 'CUSTOM', preset === 'COLOR');
+  const colors = useColorBackground();
   const customMissing = preset === 'CUSTOM' && picture.loaded && !picture.url;
-  const showPreset: PresetKey = preset === 'CUSTOM' ? 'STRIPES' : preset;
-  const showCanvas = preset !== 'CUSTOM' || customMissing;
+  const showPreset: PresetKey = preset === 'CUSTOM' || preset === 'COLOR' ? 'STRIPES' : preset;
+  const showCanvas = (preset !== 'CUSTOM' && preset !== 'COLOR') || customMissing;
   const clampedDim = Math.max(0, Math.min(80, effective));
 
   return (
     <div className="bg" aria-hidden="true" data-background={preset} data-dim={clampedDim} data-auto-dim={adjusted ? 'on' : 'off'}>
       {showCanvas ? <PresetCanvas key={showPreset} preset={showPreset} /> : null}
+      {preset === 'COLOR' ? <div className="bg__color" style={{ background: colorCss(colors) }} /> : null}
       {preset === 'CUSTOM' && picture.url ? <CustomImage url={picture.url} /> : null}
       <div className="bg__dim" style={{ opacity: clampedDim / 100 }} />
       <div className="bg__vignette" />

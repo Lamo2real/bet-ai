@@ -186,7 +186,8 @@
               "SILK",
               "EMBER",
               "CODE",
-              "CUSTOM"
+              "CUSTOM",
+              "COLOR"
             ],
             "title": "Background",
             "type": "string"

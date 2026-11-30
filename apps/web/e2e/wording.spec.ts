@@ -63,7 +63,7 @@ test.describe('a custom picture is saved on this device only', () => {
   test('the picker says so', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await openPage(page, '/settings/appearance/background', 'Settings');
-    await expect(page.getByTestId('picture-local-note')).toContainText('Your picture is saved on this device only');
+    await expect(page.getByTestId('picture-local-note')).toContainText('Your picture and your colours are saved on this device only');
   });
 
   test('a one-time notice appears when the setting is CUSTOM but this device has no picture', async ({ page }) => {

@@ -417,7 +417,7 @@ export interface components {
              * Background
              * @enum {string}
              */
-            background: "STRIPES" | "CITY" | "SILK" | "EMBER" | "CODE" | "CUSTOM";
+            background: "STRIPES" | "CITY" | "SILK" | "EMBER" | "CODE" | "CUSTOM" | "COLOR";
             /** Backgrounddim */
             backgroundDim: number;
             /**
