@@ -1,29 +1,43 @@
 [project]
 name = "betai"
 version = "0.1.0"
-description = "bet-ai backend: domain core (betai.core), persistence (betai.db) and, in later packages, API and adapters."
+description = "bet-ai backend: domain core, persistence, services, adapters, FastAPI app and DEMO seed."
 requires-python = ">=3.13"
-dependencies = ["pydantic>=2.9"]
-
-[project.optional-dependencies]
-# Persistence layer (betai.db). pixeltable-pgserver ships embedded PostgreSQL
-# binaries for Windows, macOS and Linux (import name: pixeltable_pgserver).
-db = [
+# Runtime dependencies: everything the Lambda zip needs (scripts/build_lambda.py reads this list).
+dependencies = [
+  "pydantic>=2.9",
+  "fastapi>=0.115",
+  "mangum>=0.19",
+  "uvicorn>=0.30",
   "sqlalchemy>=2.0",
   "alembic>=1.13",
   "psycopg[binary]>=3.2",
   "boto3>=1.34",
-  "pixeltable-pgserver>=0.7.2",
+  "pyjwt[crypto]>=2.9",
+  "tzdata",
 ]
+
+[project.scripts]
+betai-api = "betai.api.server:main"
+betai-seed = "betai.seed.cli:main"
+
+[project.optional-dependencies]
+# Persistence layer (betai.db). pixeltable-pgserver ships embedded PostgreSQL
+# binaries for Windows, macOS and Linux (import name: pixeltable_pgserver).
+db = ["pixeltable-pgserver>=0.7.2"]
+dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27", "pixeltable-pgserver>=0.7.2"]
+
+# CI runs `uv sync --group dev`, so the dev group carries everything the tests need,
+# including the embedded PostgreSQL used by the database and API tests.
+[dependency-groups]
 dev = [
   "pytest>=8",
   "pytest-cov",
   "ruff>=0.6",
   "mypy>=1.11",
+  "httpx>=0.27",
+  "pixeltable-pgserver>=0.7.2",
 ]
-
-[dependency-groups]
-dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "mypy>=1.11"]
 
 [build-system]
 requires = ["hatchling"]
@@ -36,6 +50,23 @@ packages = ["src/betai"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
+markers = ["slow: tests that start a real PostgreSQL or build packages"]
+filterwarnings = ["ignore::DeprecationWarning:pixeltable_pgserver.*"]
+
+[tool.coverage.run]
+source = ["src/betai"]
+branch = true
+omit = ["src/betai/db/local.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]
 
 [tool.ruff]
 line-length = 110
@@ -57,6 +88,10 @@ explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = ["pixeltable_pgserver", "pixeltable_pgserver.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["mangum", "mangum.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]
