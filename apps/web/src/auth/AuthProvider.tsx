@@ -1,0 +1,78 @@
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { setAuthTokenProvider, setUnauthorizedHandler } from '../api/client';
+import { CALLBACK_PATH, type AuthConfig } from './config';
+import { AuthSession, type AuthStatus } from './session';
+
+export interface AuthContextValue {
+  /** "dev": no sign-in at all. "cognito": sign-in needed. "broken": cognito was asked for but its settings are incomplete. */
+  mode: AuthConfig['mode'];
+  status: AuthStatus;
+  message: string | null;
+  signIn: (returnTo?: string) => void;
+  signOut: () => void;
+  /** Callback page: trade the one-time code for tokens. Resolves with the in-app path to open next. */
+  completeSignIn: (search: string) => Promise<string>;
+  /** Clears an error and shows the sign-in screen again. */
+  reset: () => void;
+}
+
+const noop = () => {};
+
+/** Without a provider (unit tests of single components) the app behaves as in local development. */
+const DEV_VALUE: AuthContextValue = {
+  mode: 'dev',
+  status: 'signedIn',
+  message: null,
+  signIn: noop,
+  signOut: noop,
+  completeSignIn: () => Promise.resolve('/'),
+  reset: noop,
+};
+
+const AuthContext = createContext<AuthContextValue>(DEV_VALUE);
+
+export function useAuth(): AuthContextValue {
+  return useContext(AuthContext);
+}
+
+const OFFLINE_STATE = { status: 'signedOut' as AuthStatus, message: null };
+const noSubscribe = () => noop;
+
+export function AuthProvider({ config, session: injected, children }: { config: AuthConfig; session?: AuthSession; children: ReactNode }) {
+  const [session] = useState<AuthSession | null>(() => injected ?? (config.mode === 'cognito' ? new AuthSession(config) : null));
+
+  // Connect the API client to this session. Layout effects run before any page effect, so no request goes out early.
+  useLayoutEffect(() => {
+    if (!session) return;
+    setAuthTokenProvider(() => session.getAccessToken());
+    setUnauthorizedHandler({ refresh: (rejected) => session.refresh(rejected), giveUp: session.giveUp });
+    return () => {
+      setAuthTokenProvider(null);
+      setUnauthorizedHandler(null);
+    };
+  }, [session]);
+
+  // A reload of this tab: quietly sign back in with the refresh token. Not on the callback page (it has its own code).
+  useEffect(() => {
+    if (session && !globalThis.location.pathname.startsWith(CALLBACK_PATH)) void session.restore();
+  }, [session]);
+
+  const state = useSyncExternalStore(
+    session ? session.subscribe : noSubscribe,
+    session ? session.getSnapshot : () => OFFLINE_STATE,
+  );
+
+  const signIn = useCallback((returnTo?: string) => void session?.signIn(returnTo), [session]);
+  const signOut = useCallback(() => session?.signOut(), [session]);
+  const completeSignIn = useCallback((search: string) => (session ? session.completeSignIn(search) : Promise.resolve('/')), [session]);
+  const reset = useCallback(() => session?.reset(), [session]);
+
+  const value = useMemo<AuthContextValue>(() => {
+    if (!session) {
+      return config.mode === 'broken' ? { ...DEV_VALUE, mode: 'broken', status: 'error' } : DEV_VALUE;
+    }
+    return { mode: 'cognito', status: state.status, message: state.message, signIn, signOut, completeSignIn, reset };
+  }, [session, config.mode, state.status, state.message, signIn, signOut, completeSignIn, reset]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

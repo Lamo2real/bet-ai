@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { ApiClientError } from '../api/client';
 import { MetaProvider } from '../api/meta';
+import { AuthProvider } from '../auth/AuthProvider';
+import type { AuthConfig } from '../auth/config';
 import { ToastProvider } from '../components/ui/Toast';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
@@ -26,17 +28,22 @@ export function createQueryClient(): QueryClient {
 
 const router = createBrowserRouter(routes);
 
-export function App() {
+const DEV_AUTH: AuthConfig = { mode: 'dev' };
+
+/** `auth` comes from the runtime config (see auth/config.ts). Left out, the app runs without sign-in. */
+export function App({ auth = DEV_AUTH }: { auth?: AuthConfig }) {
   const [queryClient] = useState(createQueryClient);
   return (
-    <QueryClientProvider client={queryClient}>
-      <MetaProvider>
-        <AppearanceProvider>
-          <ToastProvider>
-            <RouterProvider router={router} />
-          </ToastProvider>
-        </AppearanceProvider>
-      </MetaProvider>
-    </QueryClientProvider>
+    <AuthProvider config={auth}>
+      <QueryClientProvider client={queryClient}>
+        <MetaProvider>
+          <AppearanceProvider>
+            <ToastProvider>
+              <RouterProvider router={router} />
+            </ToastProvider>
+          </AppearanceProvider>
+        </MetaProvider>
+      </QueryClientProvider>
+    </AuthProvider>
   );
 }
