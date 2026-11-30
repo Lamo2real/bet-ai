@@ -15,7 +15,7 @@ This document covers what we protect, who could attack it, how, and what stops t
 | A5 | Account balances and bet history | Private financial data | PostgreSQL, refreshed from adapters |
 | A6 | Licensed data feed keys | Paid subscriptions, licence terms | Secrets Manager, readable only by ingestion workers |
 | A7 | Recommendations, evidence and model artifacts | Evaluation integrity, immutability | PostgreSQL and S3 |
-| A8 | Infrastructure (AWS account, Terraform state and code) | Cost and availability | AWS account, deploy role |
+| A8 | Infrastructure (AWS account, Terraform state and code) | Cost and availability | AWS account, one apply role per stage plus a read-only plan role (docs/CICD.md) |
 | A9 | Notification channel tokens (email, Telegram bot) | Spoofing alerts, spam | Secrets Manager |
 | A10 | The user's custom background image | Personal, possibly identifying | Browser IndexedDB only, never uploaded |
 

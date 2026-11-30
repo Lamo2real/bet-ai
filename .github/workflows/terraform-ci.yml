@@ -13,25 +13,30 @@ on:
       - ".github/workflows/terraform-ci.yml"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: terraform-ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Exact Terraform version. Keep identical to TERRAFORM_VERSION in deploy.yml (docs/CICD.md).
+  TERRAFORM_VERSION: "1.14.9"
 
 jobs:
   fmt:
     name: Format
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ">= 1.11"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff terraform
 
@@ -39,17 +44,19 @@ jobs:
     name: Validate (${{ matrix.env }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         env: [dev, test, prod]
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ">= 1.11"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
       - name: terraform init (no backend)
         working-directory: terraform/envs/${{ matrix.env }}
         run: terraform init -backend=false -input=false
@@ -61,13 +68,15 @@ jobs:
     name: terraform test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ">= 1.11"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
       # Runs in every directory that holds *.tftest.hcl files (a module root, or its tests folder's parent).
       - name: terraform test
         run: |
@@ -88,11 +97,13 @@ jobs:
     name: tflint (optional)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: terraform-linters/setup-tflint@v6.3.2
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
         id: setup
         continue-on-error: true
       - name: tflint

@@ -107,10 +107,10 @@ Dev and test have no deletion protection and use `force_destroy` on buckets. Pro
 
 ### What exists today
 
-Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (build, plan, apply, publish web, smoke test). None has run against a real GitHub runner or AWS account yet. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must create. Until the owner has created the OIDC roles, variables and Environments described there, `deploy.yml` cannot apply anything.
+Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (build, plan, apply, publish web, smoke test). None has run against a real GitHub runner or AWS account yet. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must create. Until the owner has created the OIDC roles (`AWS_PLAN_ROLE`, `AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`), variables and Environments described there, `deploy.yml` cannot apply anything.
 
 ### Not built yet
 
 1. `terraform providers lock` for linux and windows, and checkov in CI (tflint is optional and never fails the job).
 2. A required status check for the plan job (it needs the AWS variables first).
-3. Any automatic apply to test or prod: those stay behind required reviewers on the GitHub Environment, with OIDC to a dedicated deploy role and never a stored access key.
+3. Any automatic apply to test or prod: those stay behind required reviewers on the GitHub Environment, with OIDC to a dedicated per stage apply role (plus one read-only plan role) and never a stored access key.
