@@ -1,0 +1,700 @@
+"""Shared domain contract for bet-ai (port of packages/core/src/schemas.ts).
+
+Every value that crosses the API boundary is defined here with pydantic. Field
+names are snake_case in Python and camelCase on the wire (aliases, with
+``populate_by_name=True``). Dump with ``model_dump(by_alias=True, mode="json")``.
+
+Conventions:
+
+* Money, odds and probabilities travel as decimal STRINGS ("10.00", "5.00",
+  "0.2800"). The models keep the canonical wire string (so "5.00" stays "5.00");
+  calculations convert with :func:`betai.core.decimals.dec` and use ``Decimal``.
+* Timestamps are ISO-8601 strings with an offset (UTC in storage).
+* ``data_source`` says where a record came from. DEMO data must always be shown
+  with a visible DEMO badge and never presented as a real quote.
+"""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal
+from typing import Annotated, Any, Literal
+
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StringConstraints,
+)
+from pydantic.alias_generators import to_camel
+
+from .decimals import dec
+
+# ---------------------------------------------------------------------------
+# Base model and primitives
+# ---------------------------------------------------------------------------
+
+
+class CamelModel(BaseModel):
+    """Strict, immutable model that uses camelCase names on the wire."""
+
+    model_config = ConfigDict(
+        alias_generator=to_camel,
+        populate_by_name=True,
+        strict=True,
+        frozen=True,
+    )
+
+
+class LooseCamelModel(CamelModel):
+    """Like :class:`CamelModel` but not strict: used for inputs that accept numeric strings."""
+
+    model_config = ConfigDict(strict=False)
+
+
+def json_number(value: Decimal) -> int | float:
+    """Serialise a Decimal as a JSON number (only for wire fields that are numbers).
+
+    Used for ``ConfidenceFactor.weight`` and strategy feature numbers, which are
+    plain numbers in the TypeScript contract. Never used for money, odds or
+    probabilities, which are decimal strings.
+    """
+    if value == value.to_integral_value():
+        return int(value)
+    return float(value)  # float-ok: JSON number on the wire, not used in calculations
+
+
+def _to_decimal(value: Any) -> Any:
+    if isinstance(value, int) and not isinstance(value, bool):
+        return Decimal(value)
+    return value
+
+
+WireNumber = Annotated[
+    Decimal,
+    BeforeValidator(_to_decimal),
+    PlainSerializer(json_number, return_type=int | float, when_used="json"),
+]
+
+_DECIMAL_RE = re.compile(r"^-?\d+(\.\d{1,8})?$")
+_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})$")
+_CURRENCY_RE = re.compile(r"^[A-Z0-9]{3,6}$")
+_UUID_RE = re.compile(
+    r"^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+    r"|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+    re.IGNORECASE,
+)
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _check_decimal(v: str) -> str:
+    if not _DECIMAL_RE.match(v):
+        raise ValueError('Must be a decimal number written as text, e.g. "10.00"')
+    return v
+
+
+def _check_odds(v: str) -> str:
+    _check_decimal(v)
+    if dec(v) <= 1:
+        raise ValueError("Decimal odds must be greater than 1.00")
+    return v
+
+
+def _check_probability(v: str) -> str:
+    _check_decimal(v)
+    d = dec(v)
+    if d < 0 or d > 1:
+        raise ValueError("Probability must be between 0 and 1")
+    return v
+
+
+def _check_iso(v: str) -> str:
+    if not _ISO_RE.match(v):
+        raise ValueError("Must be an ISO-8601 timestamp with an offset, e.g. 2026-11-29T18:00:00Z")
+    from .timeutil import parse_ms
+
+    if parse_ms(v) is None:
+        raise ValueError("Not a valid date and time")
+    return v
+
+
+def _check_uuid(v: str) -> str:
+    if not _UUID_RE.match(v):
+        raise ValueError("Must be a UUID")
+    return v
+
+
+def _check_email(v: str) -> str:
+    if not _EMAIL_RE.match(v):
+        raise ValueError("Must be an email address")
+    return v
+
+
+#: Decimal string with up to 8 fractional digits, e.g. "10.00".
+DecimalString = Annotated[str, AfterValidator(_check_decimal)]
+#: Decimal odds strictly greater than 1.0, e.g. "5.00".
+DecimalOdds = Annotated[str, AfterValidator(_check_odds)]
+#: Probability between 0 and 1 inclusive, e.g. "0.2800".
+Probability = Annotated[str, AfterValidator(_check_probability)]
+IsoUtc = Annotated[str, AfterValidator(_check_iso)]
+CurrencyCode = Annotated[
+    str, StringConstraints(pattern=_CURRENCY_RE.pattern), Field(description="e.g. EUR, USDT")
+]
+UuidString = Annotated[str, AfterValidator(_check_uuid)]
+EmailString = Annotated[str, AfterValidator(_check_email)]
+
+
+class Money(CamelModel):
+    amount: DecimalString
+    currency: CurrencyCode
+
+
+DataSource = Literal["DEMO", "LIVE"]
+#: PAPER = simulated bet, never sent to a bookmaker. LIVE = real money.
+ExecutionMode = Literal["PAPER", "LIVE"]
+
+# ---------------------------------------------------------------------------
+# Football domain
+# ---------------------------------------------------------------------------
+
+PositionGroup = Literal["GK", "DEF", "MID", "FWD"]
+Position = Literal[
+    "GK",
+    "CB", "LB", "RB", "LWB", "RWB",
+    "DM", "CM", "AM", "LM", "RM",
+    "LW", "RW", "SS", "CF", "ST",
+]  # fmt: skip
+POSITIONS: tuple[Position, ...] = (
+    "GK", "CB", "LB", "RB", "LWB", "RWB", "DM", "CM", "AM", "LM", "RM",
+    "LW", "RW", "SS", "CF", "ST",
+)  # fmt: skip
+#: How sure we are about a lineup or role fact.
+Certainty = Literal["CONFIRMED", "INFERRED", "UNCERTAIN"]
+FixtureStatus = Literal["SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"]
+
+
+class FixtureSummary(CamelModel):
+    id: str
+    competition: str
+    home_team: str
+    away_team: str
+    kickoff_utc: IsoUtc
+    status: FixtureStatus
+
+
+class PlayerSummary(CamelModel):
+    id: str
+    name: str
+    team: str
+    usual_position: Position
+
+
+class MatchRole(CamelModel):
+    position: Position
+    role_description: str
+    certainty: Certainty
+    source: str
+    observed_at_utc: IsoUtc
+
+
+# ---------------------------------------------------------------------------
+# Markets and odds
+# ---------------------------------------------------------------------------
+
+MarketType = Literal[
+    "ANYTIME_GOALSCORER",
+    "PLAYER_SHOTS",
+    "PLAYER_SHOTS_ON_TARGET",
+    "PLAYER_ASSIST",
+    "PLAYER_PASSES",
+    "PLAYER_TACKLES",
+]
+MARKET_TYPES: tuple[MarketType, ...] = (
+    "ANYTIME_GOALSCORER",
+    "PLAYER_SHOTS",
+    "PLAYER_SHOTS_ON_TARGET",
+    "PLAYER_ASSIST",
+    "PLAYER_PASSES",
+    "PLAYER_TACKLES",
+)
+Selection = Literal["YES", "NO", "OVER", "UNDER"]
+MarketStatus = Literal["OPEN", "SUSPENDED", "CLOSED"]
+
+
+class MarketSpec(CamelModel):
+    type: MarketType
+    #: Line for over/under markets ("0.5", "1.5"); None for yes/no markets.
+    line: DecimalString | None
+    selection: Selection
+    #: Human readable, e.g. "Over 0.5 shots on target".
+    label: str
+    settlement_rules: str
+
+
+class OddsQuote(CamelModel):
+    bookmaker: str
+    odds: DecimalOdds
+    captured_at_utc: IsoUtc
+    market_status: MarketStatus
+    data_source: DataSource
+
+
+# ---------------------------------------------------------------------------
+# Recommendations
+# ---------------------------------------------------------------------------
+
+RecommendationStatus = Literal["AWAITING_USER", "ACCEPTED", "REJECTED", "EXPIRED", "INVALIDATED"]
+ConfidenceFactorKey = Literal[
+    "LINEUP_STATUS",
+    "ROLE_CERTAINTY",
+    "DATA_FRESHNESS",
+    "STATS_QUALITY",
+    "MINUTES_CERTAINTY",
+    "SAMPLE_SIZE",
+    "MODEL_CALIBRATION",
+    "MARKET_STABILITY",
+    "MODEL_AGREEMENT",
+    "ASSUMPTION_SENSITIVITY",
+]
+
+
+def _check_weight(v: Decimal) -> Decimal:
+    if v < 0 or v > 1:
+        raise ValueError("Weight must be between 0 and 1")
+    return v
+
+
+class ConfidenceFactor(CamelModel):
+    key: ConfidenceFactorKey
+    #: 0 to 100 for this factor.
+    score: Annotated[int, Field(ge=0, le=100)]
+    #: Weight in the overall score, 0 to 1; weights sum to 1.
+    weight: Annotated[WireNumber, AfterValidator(_check_weight)]
+    note: str
+
+
+class StrategyRef(CamelModel):
+    key: str
+    version: str
+
+
+EvidenceKind = Literal["FACT", "INFERENCE", "STATISTIC", "MARKET"]
+
+
+class Evidence(CamelModel):
+    kind: EvidenceKind
+    text: str
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class TacticalChange(CamelModel):
+    headline: str
+    evidence: list[Evidence]
+
+
+class Freshness(CamelModel):
+    lineup_at_utc: IsoUtc | None
+    stats_at_utc: IsoUtc | None
+    odds_checked_at_utc: IsoUtc
+
+
+class Recommendation(CamelModel):
+    id: str
+    status: RecommendationStatus
+    mode: ExecutionMode
+    data_source: DataSource
+    created_at_utc: IsoUtc
+    expires_at_utc: IsoUtc
+    fixture: FixtureSummary
+    player: PlayerSummary
+    match_role: MatchRole
+    tactical_change: TacticalChange
+    market: MarketSpec
+    quote: OddsQuote
+    comparable_prices: list[OddsQuote]
+    estimated_probability: Probability
+    implied_probability: Probability
+    #: Only when the complete comparable market is available.
+    margin_adjusted_probability: Probability | None
+    #: Expected net return per unit staked, e.g. "0.4000" = +40%.
+    expected_value: DecimalString
+    confidence: Annotated[int, Field(ge=1, le=100)]
+    confidence_factors: list[ConfidenceFactor]
+    proposed_stake: Money
+    potential_return: Money
+    reasons: list[str]
+    risks: list[str]
+    strategies: list[StrategyRef]
+    freshness: Freshness
+    model_version: str
+
+
+class RecommendationFilter(LooseCamelModel):
+    """Query filter. Not strict: ``minConfidence`` arrives as a query string."""
+
+    status: RecommendationStatus | None = None
+    competition: str | None = None
+    bookmaker: str | None = None
+    strategy: str | None = None
+    market: MarketType | None = None
+    min_confidence: Annotated[int, Field(ge=1, le=100)] | None = None
+
+
+# ---------------------------------------------------------------------------
+# Decisions and bet intents
+# ---------------------------------------------------------------------------
+
+
+class AcceptRecommendationRequest(CamelModel):
+    #: Client-generated UUID. Re-sending the same key never creates a second bet.
+    idempotency_key: UuidString
+    #: Odds the user saw when clicking ACCEPT BET.
+    seen_odds: DecimalOdds
+    #: Stake the user saw. The final stake is recalculated server-side under limits.
+    seen_stake: Money
+
+
+RejectReason = Literal["PRICE_TOO_LOW", "DO_NOT_TRUST_LINEUP", "TOO_RISKY", "ALREADY_BET", "OTHER"]
+
+
+class RejectRecommendationRequest(CamelModel):
+    reason: RejectReason | None = None
+    note: Annotated[str, Field(max_length=500)] | None = None
+
+
+#: Explicit execution state machine from the project brief (section 12).
+BetIntentState = Literal[
+    "CREATED",
+    "AWAITING_USER",
+    "ACCEPTED_BY_USER",
+    "REVALIDATING",
+    "SUBMISSION_PENDING",
+    "BOOKMAKER_ACCEPTED",
+    "BOOKMAKER_REJECTED",
+    "SUBMISSION_UNKNOWN",
+    "FAILED",
+    "SETTLED",
+    "VOIDED",
+]
+BET_INTENT_STATES: tuple[BetIntentState, ...] = (
+    "CREATED",
+    "AWAITING_USER",
+    "ACCEPTED_BY_USER",
+    "REVALIDATING",
+    "SUBMISSION_PENDING",
+    "BOOKMAKER_ACCEPTED",
+    "BOOKMAKER_REJECTED",
+    "SUBMISSION_UNKNOWN",
+    "FAILED",
+    "SETTLED",
+    "VOIDED",
+)
+BetResult = Literal["WON", "LOST", "VOID", "HALF_WON", "HALF_LOST"]
+
+
+class BetIntentHistoryEntry(CamelModel):
+    from_state: BetIntentState | None = Field(alias="from")
+    to: BetIntentState
+    at_utc: IsoUtc
+    reason: str | None
+
+
+class BetIntent(CamelModel):
+    id: str
+    recommendation_id: str
+    idempotency_key: str
+    mode: ExecutionMode
+    state: BetIntentState
+    bookmaker: str
+    requested_odds: DecimalOdds
+    accepted_odds: DecimalOdds | None
+    stake: Money
+    potential_return: Money
+    platform_reference: str | None
+    result: BetResult | None
+    payout: Money | None
+    #: Short plain-language reason for the current state.
+    state_reason: str | None
+    created_at_utc: IsoUtc
+    updated_at_utc: IsoUtc
+    history: list[BetIntentHistoryEntry]
+
+
+class SubmittedOutcome(CamelModel):
+    outcome: Literal["SUBMITTED"]
+    bet_intent: BetIntent
+
+
+class NeedsReapprovalOutcome(CamelModel):
+    outcome: Literal["NEEDS_REAPPROVAL"]
+    reason: str
+    new_odds: DecimalOdds | None
+    new_stake: Money | None
+
+
+class BlockedOutcome(CamelModel):
+    outcome: Literal["BLOCKED"]
+    reason: str
+    code: str
+
+
+#: Result of ACCEPT BET. ``NEEDS_REAPPROVAL`` = terms moved; nothing was submitted.
+AcceptOutcome = Annotated[
+    SubmittedOutcome | NeedsReapprovalOutcome | BlockedOutcome, Field(discriminator="outcome")
+]
+
+# ---------------------------------------------------------------------------
+# Accounts
+# ---------------------------------------------------------------------------
+
+Capability = Literal[
+    "ODDS_FEED",
+    "PLAYER_PROPS",
+    "BALANCE",
+    "BET_HISTORY",
+    "BET_PLACEMENT",
+    "STATUS_RECONCILIATION",
+]
+CapabilityStatus = Literal[
+    "SUPPORTED", "NOT_SUPPORTED", "PARTNER_ONLY", "UNVERIFIED", "PENDING_CREDENTIALS"
+]
+Connection = Literal["CONNECTED", "DISCONNECTED", "ERROR", "PENDING_CREDENTIALS", "DEMO"]
+
+
+class CapabilityEntry(CamelModel):
+    capability: Capability
+    status: CapabilityStatus
+
+
+class BookmakerAccount(CamelModel):
+    id: str
+    provider: str
+    display_name: str
+    connection: Connection
+    currency: CurrencyCode
+    balance: Money | None
+    available_balance: Money | None
+    open_exposure: Money | None
+    balance_at_utc: IsoUtc | None
+    capabilities: list[CapabilityEntry]
+    data_source: DataSource
+
+
+# ---------------------------------------------------------------------------
+# Overview, performance, health, notifications
+# ---------------------------------------------------------------------------
+
+FeedStatus = Literal["OK", "DEGRADED", "DOWN", "NOT_CONFIGURED"]
+
+
+class Feed(CamelModel):
+    name: str
+    status: FeedStatus
+    last_update_utc: IsoUtc | None
+
+
+class Overview(CamelModel):
+    mode: ExecutionMode
+    data_source: DataSource
+    bankroll: Money
+    open_exposure: Money
+    open_bets: int
+    settled_bets: int
+    profit_loss: Money
+    #: ROI on settled stakes as a decimal string, e.g. "0.0520" = +5.2%.
+    roi: DecimalString | None
+    awaiting_recommendations: int
+    global_stop: bool
+    feeds: list[Feed]
+
+
+class StrategyPerformance(CamelModel):
+    strategy_key: str
+    strategy_name: str
+    recommendations: int
+    accepted: int
+    settled: int
+    wins: int
+    roi: DecimalString | None
+    brier_score: DecimalString | None
+    avg_closing_line_value: DecimalString | None
+    #: Below this sample size the UI shows "too early to tell".
+    sample_size_warning: bool
+
+
+NotificationKind = Literal[
+    "NEW_RECOMMENDATION",
+    "LINEUP_CHANGE",
+    "ODDS_MOVED",
+    "MARKET_SUSPENDED",
+    "BET_ACCEPTED",
+    "BET_REJECTED",
+    "BET_FAILED",
+    "FEED_FAILURE",
+    "RISK_LIMIT",
+]
+
+
+class Notification(CamelModel):
+    id: str
+    kind: NotificationKind
+    title: str
+    body: str
+    created_at_utc: IsoUtc
+    read: bool
+    link: str | None
+
+
+class IntegrationStatus(CamelModel):
+    provider: str
+    capabilities: list[CapabilityEntry]
+
+
+class AuditEvent(CamelModel):
+    at_utc: IsoUtc
+    actor: str
+    action: str
+    detail: str
+
+
+class HealthReport(CamelModel):
+    status: Literal["OK", "DEGRADED", "DOWN"]
+    version: str
+    model_version: str
+    database: Literal["OK", "DOWN"]
+    feeds: list[Feed]
+    integrations: list[IntegrationStatus]
+    recent_audit_events: list[AuditEvent]
+
+
+# ---------------------------------------------------------------------------
+# Settings (orchards, trees, branches and leaves in the UI)
+# ---------------------------------------------------------------------------
+
+StakeMethod = Literal["FIXED", "PERCENT_OF_BANKROLL", "FRACTIONAL_KELLY"]
+BackgroundPreset = Literal["STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM"]
+SETTINGS_BACKGROUND_PRESETS: tuple[BackgroundPreset, ...] = (
+    "STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM",
+)  # fmt: skip
+
+
+class StakeSettings(CamelModel):
+    method: StakeMethod
+    fixed_amount: DecimalString
+    percent_of_bankroll: DecimalString
+    kelly_fraction: DecimalString
+
+
+class LimitSettings(CamelModel):
+    max_stake_per_bet: DecimalString
+    max_open_exposure: DecimalString
+    max_daily_loss: DecimalString
+    max_bets_per_day: Annotated[int, Field(ge=0, le=100)]
+
+
+class MoneySettings(CamelModel):
+    """Orchard 1: Money and Safety."""
+
+    mode: ExecutionMode
+    currency: CurrencyCode
+    stake: StakeSettings
+    limits: LimitSettings
+    global_stop: bool
+
+
+class PicksSettings(CamelModel):
+    """Orchard 2: Picks and Strategy."""
+
+    min_confidence: Annotated[int, Field(ge=1, le=100)]
+    #: Minimum expected value as a decimal fraction, "0.05" = +5%.
+    min_expected_value: DecimalString
+    #: Max relative odds drop accepted at revalidation, "0.03" = 3%.
+    max_odds_movement: DecimalString
+    max_recommendation_age_minutes: Annotated[int, Field(ge=1, le=1440)]
+    competitions: list[str]
+    markets: list[MarketType]
+    bookmakers: list[str]
+    strategies: dict[str, bool]
+
+
+class EmailChannel(CamelModel):
+    enabled: bool
+    address: EmailString | None
+
+
+class PushChannel(CamelModel):
+    enabled: bool
+
+
+class TelegramChannel(CamelModel):
+    enabled: bool
+    chat_id: str | None
+
+
+class AlertChannels(CamelModel):
+    email: EmailChannel
+    push: PushChannel
+    telegram: TelegramChannel
+
+
+class AlertTriggers(CamelModel):
+    new_recommendation: bool
+    lineup_change: bool
+    odds_moved: bool
+    market_suspended: bool
+    bet_result: bool
+    feed_failure: bool
+    risk_limit: bool
+
+
+class AlertSettings(CamelModel):
+    """Orchard 3: Accounts and Alerts."""
+
+    in_app: Literal[True]
+    min_confidence_to_notify: Annotated[int, Field(ge=1, le=100)]
+    channels: AlertChannels
+    triggers: AlertTriggers
+
+
+class AppearanceSettings(CamelModel):
+    """Orchard 4: Look and Feel."""
+
+    background: BackgroundPreset
+    #: 0 to 80: how much to darken the background behind the app.
+    background_dim: Annotated[int, Field(ge=0, le=80)]
+    glass: Literal["FULL", "LITE", "OFF"]
+    time_zone: str
+    text_scale: Literal[100, 115, 130]
+    motion: Literal["SYSTEM", "REDUCED", "FULL"]
+    odds_format: Literal["DECIMAL"]
+
+
+class Settings(CamelModel):
+    money: MoneySettings
+    picks: PicksSettings
+    alerts: AlertSettings
+    appearance: AppearanceSettings
+
+
+#: Partial update; deep-merged server-side and re-validated as a whole.
+SettingsPatch = dict[str, Any]
+
+# ---------------------------------------------------------------------------
+# Errors
+# ---------------------------------------------------------------------------
+
+
+class ApiErrorBody(CamelModel):
+    code: str
+    message: str
+    details: Any | None = None
+
+
+class ApiError(CamelModel):
+    """All API errors use this shape. ``message`` is written for a non-expert."""
+
+    error: ApiErrorBody

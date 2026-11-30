@@ -1,0 +1,7273 @@
+[
+  {
+    "name": "table",
+    "fn": "transitionTable",
+    "input": null,
+    "expected": {
+      "CREATED": [
+        "AWAITING_USER"
+      ],
+      "AWAITING_USER": [
+        "ACCEPTED_BY_USER"
+      ],
+      "ACCEPTED_BY_USER": [
+        "REVALIDATING"
+      ],
+      "REVALIDATING": [
+        "AWAITING_USER",
+        "FAILED",
+        "SUBMISSION_PENDING"
+      ],
+      "SUBMISSION_PENDING": [
+        "BOOKMAKER_ACCEPTED",
+        "BOOKMAKER_REJECTED",
+        "SUBMISSION_UNKNOWN"
+      ],
+      "SUBMISSION_UNKNOWN": [
+        "BOOKMAKER_ACCEPTED",
+        "BOOKMAKER_REJECTED",
+        "FAILED"
+      ],
+      "BOOKMAKER_ACCEPTED": [
+        "SETTLED",
+        "VOIDED"
+      ],
+      "BOOKMAKER_REJECTED": [],
+      "FAILED": [],
+      "SETTLED": [],
+      "VOIDED": []
+    }
+  },
+  {
+    "name": "isTerminal CREATED",
+    "fn": "isTerminal",
+    "input": "CREATED",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission CREATED",
+    "fn": "blocksResubmission",
+    "input": "CREATED",
+    "expected": false
+  },
+  {
+    "name": "canTransition CREATED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "AWAITING_USER"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition CREATED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "AWAITING_USER",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because AWAITING_USER",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "CREATED",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "CREATED",
+          "to": "AWAITING_USER",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because AWAITING_USER"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition CREATED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition CREATED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "CREATED",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition CREATED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from CREATED to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal AWAITING_USER",
+    "fn": "isTerminal",
+    "input": "AWAITING_USER",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission AWAITING_USER",
+    "fn": "blocksResubmission",
+    "input": "AWAITING_USER",
+    "expected": false
+  },
+  {
+    "name": "canTransition AWAITING_USER -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to CREATED."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition AWAITING_USER -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "ACCEPTED_BY_USER",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because ACCEPTED_BY_USER",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "AWAITING_USER",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "AWAITING_USER",
+          "to": "ACCEPTED_BY_USER",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because ACCEPTED_BY_USER"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to FAILED."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition AWAITING_USER -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "AWAITING_USER",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition AWAITING_USER -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "AWAITING_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "AWAITING_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from AWAITING_USER to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal ACCEPTED_BY_USER",
+    "fn": "isTerminal",
+    "input": "ACCEPTED_BY_USER",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission ACCEPTED_BY_USER",
+    "fn": "blocksResubmission",
+    "input": "ACCEPTED_BY_USER",
+    "expected": false
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to CREATED."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "REVALIDATING"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "REVALIDATING",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because REVALIDATING",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "ACCEPTED_BY_USER",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "ACCEPTED_BY_USER",
+          "to": "REVALIDATING",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because REVALIDATING"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to FAILED."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition ACCEPTED_BY_USER -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "ACCEPTED_BY_USER",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition ACCEPTED_BY_USER -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "ACCEPTED_BY_USER",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "ACCEPTED_BY_USER",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from ACCEPTED_BY_USER to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal REVALIDATING",
+    "fn": "isTerminal",
+    "input": "REVALIDATING",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission REVALIDATING",
+    "fn": "blocksResubmission",
+    "input": "REVALIDATING",
+    "expected": false
+  },
+  {
+    "name": "canTransition REVALIDATING -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to CREATED."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "AWAITING_USER"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition REVALIDATING -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "AWAITING_USER",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because AWAITING_USER",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "REVALIDATING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "REVALIDATING",
+          "to": "AWAITING_USER",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because AWAITING_USER"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition REVALIDATING -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "SUBMISSION_PENDING",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because SUBMISSION_PENDING",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "REVALIDATING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "REVALIDATING",
+          "to": "SUBMISSION_PENDING",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because SUBMISSION_PENDING"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "FAILED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition REVALIDATING -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "FAILED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because FAILED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "REVALIDATING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "REVALIDATING",
+          "to": "FAILED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because FAILED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition REVALIDATING -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "REVALIDATING",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition REVALIDATING -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "REVALIDATING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "REVALIDATING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from REVALIDATING to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal SUBMISSION_PENDING",
+    "fn": "isTerminal",
+    "input": "SUBMISSION_PENDING",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission SUBMISSION_PENDING",
+    "fn": "blocksResubmission",
+    "input": "SUBMISSION_PENDING",
+    "expected": true
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to CREATED."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "BOOKMAKER_ACCEPTED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because BOOKMAKER_ACCEPTED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_PENDING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_PENDING",
+          "to": "BOOKMAKER_ACCEPTED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because BOOKMAKER_ACCEPTED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "BOOKMAKER_REJECTED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because BOOKMAKER_REJECTED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_PENDING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_PENDING",
+          "to": "BOOKMAKER_REJECTED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because BOOKMAKER_REJECTED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "SUBMISSION_UNKNOWN",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because SUBMISSION_UNKNOWN",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_PENDING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_PENDING",
+          "to": "SUBMISSION_UNKNOWN",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because SUBMISSION_UNKNOWN"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to FAILED."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_PENDING -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_PENDING",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_PENDING -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_PENDING",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_PENDING",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_PENDING to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal BOOKMAKER_ACCEPTED",
+    "fn": "isTerminal",
+    "input": "BOOKMAKER_ACCEPTED",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission BOOKMAKER_ACCEPTED",
+    "fn": "blocksResubmission",
+    "input": "BOOKMAKER_ACCEPTED",
+    "expected": true
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_ACCEPTED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "SETTLED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "SETTLED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because SETTLED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "BOOKMAKER_ACCEPTED",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "BOOKMAKER_ACCEPTED",
+          "to": "SETTLED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because SETTLED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_ACCEPTED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_ACCEPTED",
+      "VOIDED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition BOOKMAKER_ACCEPTED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_ACCEPTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_ACCEPTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "VOIDED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because VOIDED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "BOOKMAKER_ACCEPTED",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "BOOKMAKER_ACCEPTED",
+          "to": "VOIDED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because VOIDED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "isTerminal BOOKMAKER_REJECTED",
+    "fn": "isTerminal",
+    "input": "BOOKMAKER_REJECTED",
+    "expected": true
+  },
+  {
+    "name": "blocksResubmission BOOKMAKER_REJECTED",
+    "fn": "blocksResubmission",
+    "input": "BOOKMAKER_REJECTED",
+    "expected": false
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition BOOKMAKER_REJECTED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "BOOKMAKER_REJECTED",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition BOOKMAKER_REJECTED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "BOOKMAKER_REJECTED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "BOOKMAKER_REJECTED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from BOOKMAKER_REJECTED to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal SUBMISSION_UNKNOWN",
+    "fn": "isTerminal",
+    "input": "SUBMISSION_UNKNOWN",
+    "expected": false
+  },
+  {
+    "name": "blocksResubmission SUBMISSION_UNKNOWN",
+    "fn": "blocksResubmission",
+    "input": "SUBMISSION_UNKNOWN",
+    "expected": true
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to CREATED."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "BOOKMAKER_ACCEPTED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because BOOKMAKER_ACCEPTED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_UNKNOWN",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_UNKNOWN",
+          "to": "BOOKMAKER_ACCEPTED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because BOOKMAKER_ACCEPTED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "BOOKMAKER_REJECTED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because BOOKMAKER_REJECTED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_UNKNOWN",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_UNKNOWN",
+          "to": "BOOKMAKER_REJECTED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because BOOKMAKER_REJECTED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "FAILED"
+    ],
+    "expected": true
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "FAILED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because FAILED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_UNKNOWN",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_UNKNOWN",
+          "to": "FAILED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because FAILED"
+        }
+      ]
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition SUBMISSION_UNKNOWN -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "SUBMISSION_UNKNOWN",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SUBMISSION_UNKNOWN -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SUBMISSION_UNKNOWN",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SUBMISSION_UNKNOWN",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SUBMISSION_UNKNOWN to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal FAILED",
+    "fn": "isTerminal",
+    "input": "FAILED",
+    "expected": true
+  },
+  {
+    "name": "blocksResubmission FAILED",
+    "fn": "blocksResubmission",
+    "input": "FAILED",
+    "expected": false
+  },
+  {
+    "name": "canTransition FAILED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition FAILED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "FAILED",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition FAILED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "FAILED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "FAILED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from FAILED to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal SETTLED",
+    "fn": "isTerminal",
+    "input": "SETTLED",
+    "expected": true
+  },
+  {
+    "name": "blocksResubmission SETTLED",
+    "fn": "blocksResubmission",
+    "input": "SETTLED",
+    "expected": true
+  },
+  {
+    "name": "canTransition SETTLED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition SETTLED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "SETTLED",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition SETTLED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "SETTLED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "SETTLED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from SETTLED to VOIDED."
+    }
+  },
+  {
+    "name": "isTerminal VOIDED",
+    "fn": "isTerminal",
+    "input": "VOIDED",
+    "expected": true
+  },
+  {
+    "name": "blocksResubmission VOIDED",
+    "fn": "blocksResubmission",
+    "input": "VOIDED",
+    "expected": false
+  },
+  {
+    "name": "canTransition VOIDED -> CREATED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "CREATED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> CREATED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "CREATED",
+      "reason": "because CREATED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to CREATED."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> AWAITING_USER",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "AWAITING_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> AWAITING_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": "because AWAITING_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to AWAITING_USER."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> ACCEPTED_BY_USER",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "ACCEPTED_BY_USER"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> ACCEPTED_BY_USER",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "ACCEPTED_BY_USER",
+      "reason": "because ACCEPTED_BY_USER",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to ACCEPTED_BY_USER."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> REVALIDATING",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "REVALIDATING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> REVALIDATING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "REVALIDATING",
+      "reason": "because REVALIDATING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to REVALIDATING."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> SUBMISSION_PENDING",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "SUBMISSION_PENDING"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> SUBMISSION_PENDING",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_PENDING",
+      "reason": "because SUBMISSION_PENDING",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to SUBMISSION_PENDING."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> BOOKMAKER_ACCEPTED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "BOOKMAKER_ACCEPTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> BOOKMAKER_ACCEPTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_ACCEPTED",
+      "reason": "because BOOKMAKER_ACCEPTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to BOOKMAKER_ACCEPTED."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> BOOKMAKER_REJECTED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "BOOKMAKER_REJECTED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> BOOKMAKER_REJECTED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "BOOKMAKER_REJECTED",
+      "reason": "because BOOKMAKER_REJECTED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to BOOKMAKER_REJECTED."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> SUBMISSION_UNKNOWN",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "SUBMISSION_UNKNOWN"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> SUBMISSION_UNKNOWN",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SUBMISSION_UNKNOWN",
+      "reason": "because SUBMISSION_UNKNOWN",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to SUBMISSION_UNKNOWN."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> FAILED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "FAILED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> FAILED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "FAILED",
+      "reason": "because FAILED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to FAILED."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> SETTLED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "SETTLED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> SETTLED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "SETTLED",
+      "reason": "because SETTLED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to SETTLED."
+    }
+  },
+  {
+    "name": "canTransition VOIDED -> VOIDED",
+    "fn": "canTransition",
+    "input": [
+      "VOIDED",
+      "VOIDED"
+    ],
+    "expected": false
+  },
+  {
+    "name": "transition VOIDED -> VOIDED",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "VOIDED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "VOIDED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "VOIDED",
+      "reason": "because VOIDED",
+      "now": "2026-11-29T18:05:00Z"
+    },
+    "error": {
+      "name": "IllegalTransitionError",
+      "message": "A bet cannot go from VOIDED to VOIDED."
+    }
+  },
+  {
+    "name": "transition null reason",
+    "fn": "transition",
+    "input": {
+      "intent": {
+        "id": "bi-demo-1",
+        "recommendationId": "rec-demo-1",
+        "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+        "mode": "PAPER",
+        "state": "CREATED",
+        "bookmaker": "DemoBook Alpha",
+        "requestedOdds": "5.00",
+        "acceptedOdds": null,
+        "stake": {
+          "amount": "5.00",
+          "currency": "EUR"
+        },
+        "potentialReturn": {
+          "amount": "25.00",
+          "currency": "EUR"
+        },
+        "platformReference": null,
+        "result": null,
+        "payout": null,
+        "stateReason": null,
+        "createdAtUtc": "2026-11-29T18:00:00Z",
+        "updatedAtUtc": "2026-11-29T18:00:00Z",
+        "history": [
+          {
+            "from": null,
+            "to": "CREATED",
+            "atUtc": "2026-11-29T18:00:00Z",
+            "reason": null
+          }
+        ]
+      },
+      "to": "AWAITING_USER",
+      "reason": null,
+      "now": "2026-11-29T18:01:00Z"
+    },
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "AWAITING_USER",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": null,
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:01:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "CREATED",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "CREATED",
+          "to": "AWAITING_USER",
+          "atUtc": "2026-11-29T18:01:00Z",
+          "reason": null
+        }
+      ]
+    }
+  },
+  {
+    "name": "initialHistoryEntry",
+    "fn": "initialHistoryEntry",
+    "input": "2026-11-29T18:00:00Z",
+    "expected": {
+      "from": null,
+      "to": "CREATED",
+      "atUtc": "2026-11-29T18:00:00Z",
+      "reason": null
+    }
+  }
+]

@@ -1,0 +1,173 @@
+"""Risk checks run before any bet is submitted (paper or live).
+
+The first failing rule wins. Messages are written so a 12-year-old understands
+why the bet was stopped.
+
+Allowed lists:
+
+* ``picks.markets``: only listed markets are allowed (an empty list allows none).
+* ``picks.bookmakers`` and ``picks.competitions``: an EMPTY list means "all
+  allowed"; a non-empty list allows only the names in it.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+
+from pydantic import Field
+
+from .decimals import DecimalInput, core_context, dec, dec_to_string, fmt_stake, to_places
+from .schemas import CamelModel, MarketType, Money, Settings
+from .timeutil import minutes_between
+
+RiskCode = Literal[
+    "GLOBAL_STOP",
+    "INVALID_STAKE",
+    "CURRENCY_MISMATCH",
+    "MAX_STAKE",
+    "MAX_EXPOSURE",
+    "DAILY_LOSS",
+    "MAX_BETS_PER_DAY",
+    "LOW_CONFIDENCE",
+    "LOW_VALUE",
+    "TOO_OLD",
+    "BOOKMAKER_NOT_ALLOWED",
+    "COMPETITION_NOT_ALLOWED",
+    "MARKET_NOT_ALLOWED",
+]
+RISK_CODES: tuple[RiskCode, ...] = (
+    "GLOBAL_STOP",
+    "INVALID_STAKE",
+    "CURRENCY_MISMATCH",
+    "MAX_STAKE",
+    "MAX_EXPOSURE",
+    "DAILY_LOSS",
+    "MAX_BETS_PER_DAY",
+    "LOW_CONFIDENCE",
+    "LOW_VALUE",
+    "TOO_OLD",
+    "BOOKMAKER_NOT_ALLOWED",
+    "COMPETITION_NOT_ALLOWED",
+    "MARKET_NOT_ALLOWED",
+)
+
+
+class RiskOk(CamelModel):
+    ok: Literal[True]
+
+
+class RiskFail(CamelModel):
+    ok: Literal[False]
+    code: RiskCode
+    message: str
+
+
+RiskResult = Annotated[RiskOk | RiskFail, Field(discriminator="ok")]
+
+
+class RiskInput(CamelModel):
+    settings: Settings
+    stake: Money
+    #: Money already riding on open bets.
+    open_exposure: Money
+    #: Money lost today so far, as a positive number ("0.00" if none).
+    todays_loss: Money
+    bets_today: int
+    confidence: int
+    expected_value: DecimalInput
+    recommendation_created_at: str
+    now: str
+    bookmaker: str
+    competition: str
+    market: MarketType
+
+
+def _fail(code: RiskCode, message: str) -> RiskFail:
+    return RiskFail(ok=False, code=code, message=message)
+
+
+@core_context
+def check_risk(input: RiskInput) -> RiskOk | RiskFail:
+    s = input.settings
+    cur = s.money.currency
+
+    def money(x: DecimalInput) -> str:
+        return f"{cur} {fmt_stake(dec(x))}"
+
+    if s.money.global_stop:
+        return _fail("GLOBAL_STOP", "Betting is paused because the STOP BETTING switch is on.")
+    for m in (input.stake, input.open_exposure, input.todays_loss):
+        if m.currency != cur:
+            return _fail(
+                "CURRENCY_MISMATCH",
+                f"This uses {m.currency}, but your account is set to {cur}. "
+                "We stopped it to be safe.",
+            )
+    stake = dec(input.stake.amount, "stake")
+    if stake <= 0:
+        return _fail("INVALID_STAKE", "The stake is zero, so there is nothing to bet.")
+
+    max_stake = dec(s.money.limits.max_stake_per_bet)
+    if stake > max_stake:
+        return _fail(
+            "MAX_STAKE",
+            f"This bet ({money(stake)}) is bigger than your limit for one bet "
+            f"({money(max_stake)}).",
+        )
+    max_exposure = dec(s.money.limits.max_open_exposure)
+    exposure_after = dec(input.open_exposure.amount) + stake
+    if exposure_after > max_exposure:
+        return _fail(
+            "MAX_EXPOSURE",
+            f"You already have {money(input.open_exposure.amount)} on open bets. "
+            f"Adding this would go over your limit of {money(max_exposure)}.",
+        )
+    max_loss = dec(s.money.limits.max_daily_loss)
+    loss = dec(input.todays_loss.amount)
+    if loss + stake > max_loss:
+        return _fail(
+            "DAILY_LOSS",
+            f"You lost {money(loss)} today. If this bet loses too, you would pass your "
+            f"daily loss limit of {money(max_loss)}.",
+        )
+    if input.bets_today >= s.money.limits.max_bets_per_day:
+        return _fail(
+            "MAX_BETS_PER_DAY",
+            f"You already made {input.bets_today} bets today. "
+            f"Your limit is {s.money.limits.max_bets_per_day}.",
+        )
+    if input.confidence < s.picks.min_confidence:
+        return _fail(
+            "LOW_CONFIDENCE",
+            f"We only trust this analysis {input.confidence} out of 100. "
+            f"You asked for at least {s.picks.min_confidence}.",
+        )
+    ev = dec(input.expected_value, "expected value")
+    min_ev = dec(s.picks.min_expected_value)
+    if ev < min_ev:
+        return _fail(
+            "LOW_VALUE",
+            "The price is not good enough. Expected value is "
+            f"{dec_to_string(to_places(ev * 100, 1))}%, you asked for at least "
+            f"{dec_to_string(to_places(min_ev * 100, 1))}%.",
+        )
+    age_minutes = minutes_between(input.recommendation_created_at, input.now)
+    if age_minutes is None or age_minutes > s.picks.max_recommendation_age_minutes:
+        return _fail(
+            "TOO_OLD",
+            f"This tip is too old. Tips expire after {s.picks.max_recommendation_age_minutes} "
+            "minutes because things change fast.",
+        )
+    if s.picks.bookmakers and input.bookmaker not in s.picks.bookmakers:
+        return _fail(
+            "BOOKMAKER_NOT_ALLOWED",
+            f"{input.bookmaker} is not on your list of allowed bookmakers.",
+        )
+    if s.picks.competitions and input.competition not in s.picks.competitions:
+        return _fail(
+            "COMPETITION_NOT_ALLOWED",
+            f"{input.competition} is not on your list of allowed competitions.",
+        )
+    if input.market not in s.picks.markets:
+        return _fail("MARKET_NOT_ALLOWED", "You switched off this type of bet in Settings.")
+    return RiskOk(ok=True)

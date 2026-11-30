@@ -1,0 +1,3964 @@
+[
+  {
+    "name": "checkRisk normal",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk global stop first",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": true
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "999.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "GLOBAL_STOP",
+      "message": "Betting is paused because the STOP BETTING switch is on."
+    }
+  },
+  {
+    "name": "checkRisk currency mismatch stake",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "USD"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "CURRENCY_MISMATCH",
+      "message": "This uses USD, but your account is set to EUR. We stopped it to be safe."
+    }
+  },
+  {
+    "name": "checkRisk currency mismatch exposure",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "1.00",
+        "currency": "SEK"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "CURRENCY_MISMATCH",
+      "message": "This uses SEK, but your account is set to EUR. We stopped it to be safe."
+    }
+  },
+  {
+    "name": "checkRisk currency mismatch loss",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "1.00",
+        "currency": "GBP"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "CURRENCY_MISMATCH",
+      "message": "This uses GBP, but your account is set to EUR. We stopped it to be safe."
+    }
+  },
+  {
+    "name": "checkRisk invalid stake zero",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "INVALID_STAKE",
+      "message": "The stake is zero, so there is nothing to bet."
+    }
+  },
+  {
+    "name": "checkRisk invalid stake negative",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "-1.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "INVALID_STAKE",
+      "message": "The stake is zero, so there is nothing to bet."
+    }
+  },
+  {
+    "name": "checkRisk max stake over",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "10.01",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_STAKE",
+      "message": "This bet (EUR 10.01) is bigger than your limit for one bet (EUR 10.00)."
+    }
+  },
+  {
+    "name": "checkRisk max stake exactly",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk max exposure over",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "46.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_EXPOSURE",
+      "message": "You already have EUR 46.00 on open bets. Adding this would go over your limit of EUR 50.00."
+    }
+  },
+  {
+    "name": "checkRisk max exposure exactly",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "45.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk daily loss over",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "21.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "DAILY_LOSS",
+      "message": "You lost EUR 21.00 today. If this bet loses too, you would pass your daily loss limit of EUR 25.00."
+    }
+  },
+  {
+    "name": "checkRisk daily loss exactly",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "20.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk max bets",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 5,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_BETS_PER_DAY",
+      "message": "You already made 5 bets today. Your limit is 5."
+    }
+  },
+  {
+    "name": "checkRisk bets 4 ok",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 4,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk low confidence",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 59,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "LOW_CONFIDENCE",
+      "message": "We only trust this analysis 59 out of 100. You asked for at least 60."
+    }
+  },
+  {
+    "name": "checkRisk confidence 60 ok",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 60,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk low value",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.0499",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "LOW_VALUE",
+      "message": "The price is not good enough. Expected value is 5%, you asked for at least 5%."
+    }
+  },
+  {
+    "name": "checkRisk value exact ok",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.0500",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk negative value",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "-0.12345",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "LOW_VALUE",
+      "message": "The price is not good enough. Expected value is -12.3%, you asked for at least 5%."
+    }
+  },
+  {
+    "name": "checkRisk too old",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:29:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "TOO_OLD",
+      "message": "This tip is too old. Tips expire after 30 minutes because things change fast."
+    }
+  },
+  {
+    "name": "checkRisk age exactly 30 ok",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:30:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk future created ok",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T18:05:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk bad timestamp",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "garbage",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "TOO_OLD",
+      "message": "This tip is too old. Tips expire after 30 minutes because things change fast."
+    }
+  },
+  {
+    "name": "checkRisk bookmaker not allowed",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [
+            "DemoBook Beta"
+          ],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "BOOKMAKER_NOT_ALLOWED",
+      "message": "DemoBook Alpha is not on your list of allowed bookmakers."
+    }
+  },
+  {
+    "name": "checkRisk bookmaker allowed",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [
+            "DemoBook Alpha"
+          ],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk competition not allowed",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [
+            "Demo Cup"
+          ],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "COMPETITION_NOT_ALLOWED",
+      "message": "Demo Premier League is not on your list of allowed competitions."
+    }
+  },
+  {
+    "name": "checkRisk market not allowed",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MARKET_NOT_ALLOWED",
+      "message": "You switched off this type of bet in Settings."
+    }
+  },
+  {
+    "name": "checkRisk no markets allowed",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MARKET_NOT_ALLOWED",
+      "message": "You switched off this type of bet in Settings."
+    }
+  },
+  {
+    "name": "checkRisk first failure wins: stake and confidence",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "11.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 1,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_STAKE",
+      "message": "This bet (EUR 11.00) is bigger than your limit for one bet (EUR 10.00)."
+    }
+  },
+  {
+    "name": "checkRisk first failure wins: exposure and loss",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "49.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "24.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_EXPOSURE",
+      "message": "You already have EUR 49.00 on open bets. Adding this would go over your limit of EUR 50.00."
+    }
+  },
+  {
+    "name": "checkRisk first failure wins: bets and value",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 9,
+      "confidence": 75,
+      "expectedValue": "0.0000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_BETS_PER_DAY",
+      "message": "You already made 9 bets today. Your limit is 5."
+    }
+  },
+  {
+    "name": "checkRisk custom limits",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "50.00",
+            "maxOpenExposure": "100.00",
+            "maxDailyLoss": "80.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "40.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "60.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": true
+    }
+  },
+  {
+    "name": "checkRisk message rounding",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "10.005",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.4000",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "MAX_STAKE",
+      "message": "This bet (EUR 10.00) is bigger than your limit for one bet (EUR 10.00)."
+    }
+  },
+  {
+    "name": "checkRisk ev message rounding",
+    "fn": "checkRisk",
+    "input": {
+      "settings": {
+        "money": {
+          "mode": "PAPER",
+          "currency": "EUR",
+          "stake": {
+            "method": "FIXED",
+            "fixedAmount": "5.00",
+            "percentOfBankroll": "1.00",
+            "kellyFraction": "0.25"
+          },
+          "limits": {
+            "maxStakePerBet": "10.00",
+            "maxOpenExposure": "50.00",
+            "maxDailyLoss": "25.00",
+            "maxBetsPerDay": 5
+          },
+          "globalStop": false
+        },
+        "picks": {
+          "minConfidence": 60,
+          "minExpectedValue": "0.05",
+          "maxOddsMovement": "0.03",
+          "maxRecommendationAgeMinutes": 30,
+          "competitions": [],
+          "markets": [
+            "ANYTIME_GOALSCORER",
+            "PLAYER_SHOTS",
+            "PLAYER_SHOTS_ON_TARGET",
+            "PLAYER_ASSIST",
+            "PLAYER_PASSES",
+            "PLAYER_TACKLES"
+          ],
+          "bookmakers": [],
+          "strategies": {
+            "position-mismatch": false,
+            "defender-to-attacker": true,
+            "advanced-full-back": false,
+            "formation-change": false,
+            "penalty-responsibility": false,
+            "set-piece-responsibility": false,
+            "expected-minutes-mismatch": false,
+            "substitution-tactical-change": false,
+            "opponent-weakness": false,
+            "market-lag": false,
+            "odds-comparison": false
+          }
+        },
+        "alerts": {
+          "inApp": true,
+          "minConfidenceToNotify": 60,
+          "channels": {
+            "email": {
+              "enabled": false,
+              "address": null
+            },
+            "push": {
+              "enabled": false
+            },
+            "telegram": {
+              "enabled": false,
+              "chatId": null
+            }
+          },
+          "triggers": {
+            "newRecommendation": true,
+            "lineupChange": true,
+            "oddsMoved": true,
+            "marketSuspended": true,
+            "betResult": true,
+            "feedFailure": true,
+            "riskLimit": true
+          }
+        },
+        "appearance": {
+          "background": "STRIPES",
+          "backgroundDim": 30,
+          "glass": "FULL",
+          "timeZone": "Europe/Stockholm",
+          "textScale": 100,
+          "motion": "SYSTEM",
+          "oddsFormat": "DECIMAL"
+        }
+      },
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "openExposure": {
+        "amount": "10.00",
+        "currency": "EUR"
+      },
+      "todaysLoss": {
+        "amount": "0.00",
+        "currency": "EUR"
+      },
+      "betsToday": 1,
+      "confidence": 75,
+      "expectedValue": "0.04449",
+      "recommendationCreatedAt": "2026-11-29T17:50:00Z",
+      "now": "2026-11-29T18:00:00Z",
+      "bookmaker": "DemoBook Alpha",
+      "competition": "Demo Premier League",
+      "market": "PLAYER_SHOTS_ON_TARGET"
+    },
+    "expected": {
+      "ok": false,
+      "code": "LOW_VALUE",
+      "message": "The price is not good enough. Expected value is 4.4%, you asked for at least 5%."
+    }
+  }
+]

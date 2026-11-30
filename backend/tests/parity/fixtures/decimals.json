@@ -1,0 +1,398 @@
+[
+  {
+    "name": "fmt4 0.12345",
+    "fn": "fmt4",
+    "input": "0.12345",
+    "expected": "0.1234"
+  },
+  {
+    "name": "fmt4 0.12355",
+    "fn": "fmt4",
+    "input": "0.12355",
+    "expected": "0.1236"
+  },
+  {
+    "name": "fmt4 0.12365",
+    "fn": "fmt4",
+    "input": "0.12365",
+    "expected": "0.1236"
+  },
+  {
+    "name": "fmt4 -0.00001",
+    "fn": "fmt4",
+    "input": "-0.00001",
+    "expected": "0.0000"
+  },
+  {
+    "name": "fmt4 0",
+    "fn": "fmt4",
+    "input": "0",
+    "expected": "0.0000"
+  },
+  {
+    "name": "fmt4 1",
+    "fn": "fmt4",
+    "input": "1",
+    "expected": "1.0000"
+  },
+  {
+    "name": "fmt4 0.99995",
+    "fn": "fmt4",
+    "input": "0.99995",
+    "expected": "1.0000"
+  },
+  {
+    "name": "fmt4 0.99985",
+    "fn": "fmt4",
+    "input": "0.99985",
+    "expected": "0.9998"
+  },
+  {
+    "name": "fmt4 123.456789",
+    "fn": "fmt4",
+    "input": "123.456789",
+    "expected": "123.4568"
+  },
+  {
+    "name": "fmt4 -0.12345",
+    "fn": "fmt4",
+    "input": "-0.12345",
+    "expected": "-0.1234"
+  },
+  {
+    "name": "fmt4 0.00005",
+    "fn": "fmt4",
+    "input": "0.00005",
+    "expected": "0.0000"
+  },
+  {
+    "name": "fmt4 0.00015",
+    "fn": "fmt4",
+    "input": "0.00015",
+    "expected": "0.0002"
+  },
+  {
+    "name": "fmt4 1e-7",
+    "fn": "fmt4",
+    "input": "1e-7",
+    "expected": "0.0000"
+  },
+  {
+    "name": "fmtMoney 2.675",
+    "fn": "fmtMoney",
+    "input": "2.675",
+    "expected": "2.68"
+  },
+  {
+    "name": "fmtMoney 2.665",
+    "fn": "fmtMoney",
+    "input": "2.665",
+    "expected": "2.66"
+  },
+  {
+    "name": "fmtMoney 2.685",
+    "fn": "fmtMoney",
+    "input": "2.685",
+    "expected": "2.68"
+  },
+  {
+    "name": "fmtMoney 0",
+    "fn": "fmtMoney",
+    "input": "0",
+    "expected": "0.00"
+  },
+  {
+    "name": "fmtMoney -0.004",
+    "fn": "fmtMoney",
+    "input": "-0.004",
+    "expected": "0.00"
+  },
+  {
+    "name": "fmtMoney -0.005",
+    "fn": "fmtMoney",
+    "input": "-0.005",
+    "expected": "0.00"
+  },
+  {
+    "name": "fmtMoney -0.015",
+    "fn": "fmtMoney",
+    "input": "-0.015",
+    "expected": "-0.02"
+  },
+  {
+    "name": "fmtMoney 1000000.005",
+    "fn": "fmtMoney",
+    "input": "1000000.005",
+    "expected": "1000000.00"
+  },
+  {
+    "name": "fmtMoney 0.1",
+    "fn": "fmtMoney",
+    "input": "0.1",
+    "expected": "0.10"
+  },
+  {
+    "name": "fmtMoney 19.995",
+    "fn": "fmtMoney",
+    "input": "19.995",
+    "expected": "20.00"
+  },
+  {
+    "name": "fmtStake 9.999",
+    "fn": "fmtStake",
+    "input": "9.999",
+    "expected": "9.99"
+  },
+  {
+    "name": "fmtStake 9.99",
+    "fn": "fmtStake",
+    "input": "9.99",
+    "expected": "9.99"
+  },
+  {
+    "name": "fmtStake 0.009",
+    "fn": "fmtStake",
+    "input": "0.009",
+    "expected": "0.00"
+  },
+  {
+    "name": "fmtStake 10",
+    "fn": "fmtStake",
+    "input": "10",
+    "expected": "10.00"
+  },
+  {
+    "name": "fmtStake -0.001",
+    "fn": "fmtStake",
+    "input": "-0.001",
+    "expected": "0.00"
+  },
+  {
+    "name": "fmtStake 3.3333",
+    "fn": "fmtStake",
+    "input": "3.3333",
+    "expected": "3.33"
+  },
+  {
+    "name": "fmtStake 100.0049",
+    "fn": "fmtStake",
+    "input": "100.0049",
+    "expected": "100.00"
+  },
+  {
+    "name": "fmtStake 0",
+    "fn": "fmtStake",
+    "input": "0",
+    "expected": "0.00"
+  },
+  {
+    "name": "dec \"5\"",
+    "fn": "dec",
+    "input": "5",
+    "expected": "5"
+  },
+  {
+    "name": "dec \"5.50\"",
+    "fn": "dec",
+    "input": "5.50",
+    "expected": "5.5"
+  },
+  {
+    "name": "dec \"abc\"",
+    "fn": "dec",
+    "input": "abc",
+    "error": {
+      "name": "RangeError",
+      "message": "The value \"abc\" is not a number."
+    }
+  },
+  {
+    "name": "dec \"\"",
+    "fn": "dec",
+    "input": "",
+    "error": {
+      "name": "RangeError",
+      "message": "The value \"\" is not a number."
+    }
+  },
+  {
+    "name": "dec \"1e3\"",
+    "fn": "dec",
+    "input": "1e3",
+    "expected": "1000"
+  },
+  {
+    "name": "dec \"Infinity\"",
+    "fn": "dec",
+    "input": "Infinity",
+    "error": {
+      "name": "RangeError",
+      "message": "The value \"Infinity\" is not a finite number."
+    }
+  },
+  {
+    "name": "dec \"-12.5\"",
+    "fn": "dec",
+    "input": "-12.5",
+    "expected": "-12.5"
+  },
+  {
+    "name": "dec \" 7\"",
+    "fn": "dec",
+    "input": " 7",
+    "error": {
+      "name": "RangeError",
+      "message": "The value \" 7\" is not a number."
+    }
+  },
+  {
+    "name": "oddsDec 1.01",
+    "fn": "oddsDec",
+    "input": "1.01",
+    "expected": "1.01"
+  },
+  {
+    "name": "oddsDec 2",
+    "fn": "oddsDec",
+    "input": "2",
+    "expected": "2"
+  },
+  {
+    "name": "oddsDec 1",
+    "fn": "oddsDec",
+    "input": "1",
+    "error": {
+      "name": "RangeError",
+      "message": "The odds must be greater than 1.00 (got \"1\")."
+    }
+  },
+  {
+    "name": "oddsDec 0.5",
+    "fn": "oddsDec",
+    "input": "0.5",
+    "error": {
+      "name": "RangeError",
+      "message": "The odds must be greater than 1.00 (got \"0.5\")."
+    }
+  },
+  {
+    "name": "oddsDec 1.00",
+    "fn": "oddsDec",
+    "input": "1.00",
+    "error": {
+      "name": "RangeError",
+      "message": "The odds must be greater than 1.00 (got \"1.00\")."
+    }
+  },
+  {
+    "name": "oddsDec x",
+    "fn": "oddsDec",
+    "input": "x",
+    "error": {
+      "name": "RangeError",
+      "message": "The odds \"x\" is not a number."
+    }
+  },
+  {
+    "name": "oddsDec -3",
+    "fn": "oddsDec",
+    "input": "-3",
+    "error": {
+      "name": "RangeError",
+      "message": "The odds must be greater than 1.00 (got \"-3\")."
+    }
+  },
+  {
+    "name": "probDec 0",
+    "fn": "probDec",
+    "input": "0",
+    "expected": "0"
+  },
+  {
+    "name": "probDec 1",
+    "fn": "probDec",
+    "input": "1",
+    "expected": "1"
+  },
+  {
+    "name": "probDec 0.5",
+    "fn": "probDec",
+    "input": "0.5",
+    "expected": "0.5"
+  },
+  {
+    "name": "probDec 1.2",
+    "fn": "probDec",
+    "input": "1.2",
+    "error": {
+      "name": "RangeError",
+      "message": "The probability must be between 0 and 1 (got \"1.2\")."
+    }
+  },
+  {
+    "name": "probDec -0.1",
+    "fn": "probDec",
+    "input": "-0.1",
+    "error": {
+      "name": "RangeError",
+      "message": "The probability must be between 0 and 1 (got \"-0.1\")."
+    }
+  },
+  {
+    "name": "probDec 0.0001",
+    "fn": "probDec",
+    "input": "0.0001",
+    "expected": "0.0001"
+  },
+  {
+    "name": "probDec nope",
+    "fn": "probDec",
+    "input": "nope",
+    "error": {
+      "name": "RangeError",
+      "message": "The probability \"nope\" is not a number."
+    }
+  },
+  {
+    "name": "toString 5.50",
+    "fn": "toString",
+    "input": "5.50",
+    "expected": "5.5"
+  },
+  {
+    "name": "toString 100",
+    "fn": "toString",
+    "input": "100",
+    "expected": "100"
+  },
+  {
+    "name": "toString 0.0000001",
+    "fn": "toString",
+    "input": "0.0000001",
+    "expected": "1e-7"
+  },
+  {
+    "name": "toString 1e21",
+    "fn": "toString",
+    "input": "1e21",
+    "expected": "1e+21"
+  },
+  {
+    "name": "toString 1.5e-9",
+    "fn": "toString",
+    "input": "1.5e-9",
+    "expected": "1.5e-9"
+  },
+  {
+    "name": "toString 0.5",
+    "fn": "toString",
+    "input": "0.5",
+    "expected": "0.5"
+  },
+  {
+    "name": "toString -0",
+    "fn": "toString",
+    "input": "-0",
+    "expected": "0"
+  }
+]

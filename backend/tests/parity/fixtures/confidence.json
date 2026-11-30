@@ -1,0 +1,4635 @@
+[
+  {
+    "name": "computeConfidence strong",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates strong",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence expected lineup",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 87,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 60,
+          "weight": 0.15,
+          "note": "This is the expected lineup, not the official one yet."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates expected lineup",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence unknown lineup, inferred role",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "INFERRED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 75,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 10,
+          "weight": 0.15,
+          "note": "We do not know the lineup yet."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 65,
+          "weight": 0.15,
+          "note": "The position is our best reading of the lineup, not official."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates unknown lineup, inferred role",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "INFERRED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence uncertain role",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 83,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 30,
+          "weight": 0.15,
+          "note": "We are unsure where the player will play."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates uncertain role",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence weak everything",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.4,
+        "sampleSize": 40,
+        "modelBrier": null,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 68,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 60,
+          "weight": 0.15,
+          "note": "This is the expected lineup, not the official one yet."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 30,
+          "weight": 0.15,
+          "note": "We are unsure where the player will play."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 40,
+          "weight": 0.1,
+          "note": "We are not sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 40,
+          "weight": 0.1,
+          "note": "The model has not been tested on enough past results yet."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates weak everything",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.4,
+        "sampleSize": 40,
+        "modelBrier": null,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence no model, one model",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": null,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": null,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 87,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 40,
+          "weight": 0.1,
+          "note": "The model has not been tested on enough past results yet."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 50,
+          "weight": 0.06,
+          "note": "Only one model looked at this, so there is nothing to compare with."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates no model, one model",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": null,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": null,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence baseline zero",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 90,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 40,
+          "weight": 0.1,
+          "note": "The model has not been tested on enough past results yet."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates baseline zero",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence model worse than baseline",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.25,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 86,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 0,
+          "weight": 0.1,
+          "note": "In past tests the model did not beat a simple baseline."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates model worse than baseline",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.25,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence model much better",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.1,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 96,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 100,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 50.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates model much better",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.1,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence model skill tie 12.5",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.175,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 94,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 81,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 12.5%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates model skill tie 12.5",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.175,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence stale price at limit",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 10,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 89,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 50,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates stale price at limit",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 10,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence price stale gate",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 11,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "The price is too old to trust (older than 10 minutes or of unknown age)."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates price stale gate",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 11,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "The price is too old to trust (older than 10 minutes or of unknown age)."
+    ]
+  },
+  {
+    "name": "computeConfidence unknown price age",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": null,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "The price is too old to trust (older than 10 minutes or of unknown age)."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates unknown price age",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": null,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "The price is too old to trust (older than 10 minutes or of unknown age)."
+    ]
+  },
+  {
+    "name": "computeConfidence no odds",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "There is no price for this bet right now."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates no odds",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "There is no price for this bet right now."
+    ]
+  },
+  {
+    "name": "computeConfidence lineup+role unknown",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "UNKNOWN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "We do not know if the player starts or where he will play."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates lineup+role unknown",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "UNKNOWN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "We do not know if the player starts or where he will play."
+    ]
+  },
+  {
+    "name": "computeConfidence sample 4 gate",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 4,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "Not enough past matches to judge this player (4, we need at least 5)."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sample 4 gate",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 4,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "Not enough past matches to judge this player (4, we need at least 5)."
+    ]
+  },
+  {
+    "name": "computeConfidence sample 5",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 5,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 87,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 41,
+          "weight": 0.1,
+          "note": "5 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sample 5",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 5,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sample 12",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 12,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 90,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 63,
+          "weight": 0.1,
+          "note": "12 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sample 12",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 12,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sample 30",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 30,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "30 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sample 30",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 30,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sample 100",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 100,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sample 100",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 100,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence two gates",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 2,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "There is no price for this bet right now.",
+        "Not enough past matches to judge this player (2, we need at least 5)."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates two gates",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 2,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "There is no price for this bet right now.",
+      "Not enough past matches to judge this player (2, we need at least 5)."
+    ]
+  },
+  {
+    "name": "computeConfidence three gates",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "UNKNOWN",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 2,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "There is no price for this bet right now.",
+        "We do not know if the player starts or where he will play.",
+        "Not enough past matches to judge this player (2, we need at least 5)."
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates three gates",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "UNKNOWN",
+        "roleCertainty": "UNKNOWN",
+        "oddsAvailable": false,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 2,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": [
+      "There is no price for this bet right now.",
+      "We do not know if the player starts or where he will play.",
+      "Not enough past matches to judge this player (2, we need at least 5)."
+    ]
+  },
+  {
+    "name": "computeConfidence old lineup",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 150,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 86,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 17,
+          "weight": 0.1,
+          "note": "The lineup data is getting old."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates old lineup",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 150,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence very old lineup",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 400,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 84,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 0,
+          "weight": 0.1,
+          "note": "The lineup data is getting old."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates very old lineup",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 400,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence old stats",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 15000,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 87,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 26,
+          "weight": 0.1,
+          "note": "The stats data is getting old."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates old stats",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 15000,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence old price within gate",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 9,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 89,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 55,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates old price within gate",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 9,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence no ages besides odds",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": null,
+        "statsAgeMinutes": null,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 95,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates no ages besides odds",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": null,
+        "statsAgeMinutes": null,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence volatile market",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.06,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 89,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 40,
+          "weight": 0.08,
+          "note": "The odds moved up to 6.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates volatile market",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.06,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence very volatile market",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.2,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 86,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 0,
+          "weight": 0.08,
+          "note": "The odds moved up to 20.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates very volatile market",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.2,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence negative movement",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": -0.03,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 92,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 70,
+          "weight": 0.08,
+          "note": "The odds moved up to 3.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates negative movement",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": -0.03,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence market tie 1.25",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.0125,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 88,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.3% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates market tie 1.25",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.0125,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence spread large",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.15,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 89,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 25,
+          "weight": 0.06,
+          "note": "Models differ by 15.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates spread large",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.15,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence spread negative",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": -0.05,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 92,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 75,
+          "weight": 0.06,
+          "note": "Models differ by 5.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates spread negative",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": -0.05,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence spread 0",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 94,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 100,
+          "weight": 0.06,
+          "note": "Models differ by 0.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates spread 0",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sensitive",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.3
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 91,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 40,
+          "weight": 0.06,
+          "note": "The estimate changes a lot if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sensitive",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.3
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sensitivity boundary",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.15
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 93,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 70,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sensitivity boundary",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.15
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence sensitivity huge",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.9
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 89,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 0,
+          "weight": 0.06,
+          "note": "The estimate changes a lot if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates sensitivity huge",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.9
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence minutes certainty 0.8",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.8,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 92,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 80,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates minutes certainty 0.8",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.8,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence minutes certainty 0.79",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.79,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 92,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 79,
+          "weight": 0.1,
+          "note": "We are not sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates minutes certainty 0.79",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.79,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence stats completeness 0.5",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.5,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 88,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 50,
+          "weight": 0.1,
+          "note": "50 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates stats completeness 0.5",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.5,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence stats completeness 0.123",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.123,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 85,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 12,
+          "weight": 0.1,
+          "note": "12 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates stats completeness 0.123",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.123,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence stats completeness tie 0.125",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.125,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 85,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 94,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 13,
+          "weight": 0.1,
+          "note": "13 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates stats completeness tie 0.125",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 0.125,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence everything minimal",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 10,
+        "lineupAgeMinutes": 180,
+        "statsAgeMinutes": 20160,
+        "statsCompleteness": 0,
+        "minutesCertainty": 0,
+        "sampleSize": 5,
+        "modelBrier": 0.3,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.1,
+        "modelSpread": 0.25,
+        "sensitivity": 0.6
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 18,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 60,
+          "weight": 0.15,
+          "note": "This is the expected lineup, not the official one yet."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 30,
+          "weight": 0.15,
+          "note": "We are unsure where the player will play."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 0,
+          "weight": 0.1,
+          "note": "The lineup data is getting old."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 0,
+          "weight": 0.1,
+          "note": "0 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 0,
+          "weight": 0.1,
+          "note": "We are not sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 41,
+          "weight": 0.1,
+          "note": "5 relevant past matches (full marks from 30)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 0,
+          "weight": 0.1,
+          "note": "In past tests the model did not beat a simple baseline."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 0,
+          "weight": 0.08,
+          "note": "The odds moved up to 10.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 0,
+          "weight": 0.06,
+          "note": "Models differ by 25.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 0,
+          "weight": 0.06,
+          "note": "The estimate changes a lot if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "confidenceGates everything minimal",
+    "fn": "confidenceGates",
+    "input": {
+      "inputs": {
+        "lineupStatus": "EXPECTED",
+        "roleCertainty": "UNCERTAIN",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 10,
+        "lineupAgeMinutes": 180,
+        "statsAgeMinutes": 20160,
+        "statsCompleteness": 0,
+        "minutesCertainty": 0,
+        "sampleSize": 5,
+        "modelBrier": 0.3,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.1,
+        "modelSpread": 0.25,
+        "sensitivity": 0.6
+      }
+    },
+    "expected": []
+  },
+  {
+    "name": "computeConfidence custom thresholds strong",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      },
+      "thresholds": {
+        "maxOddsAgeMinutes": 5,
+        "maxLineupAgeMinutes": 60,
+        "maxStatsAgeMinutes": 1440,
+        "minSampleSize": 10,
+        "targetSampleSize": 20
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 92,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 79,
+          "weight": 0.1,
+          "note": "All data is fresh enough."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 20)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  },
+  {
+    "name": "computeConfidence custom sample 9",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 9,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      },
+      "thresholds": {
+        "maxOddsAgeMinutes": 5,
+        "maxLineupAgeMinutes": 60,
+        "maxStatsAgeMinutes": 1440,
+        "minSampleSize": 10,
+        "targetSampleSize": 20
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "Not enough past matches to judge this player (9, we need at least 10)."
+      ]
+    }
+  },
+  {
+    "name": "computeConfidence custom odds age 6",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 6,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 600,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      },
+      "thresholds": {
+        "maxOddsAgeMinutes": 5,
+        "maxLineupAgeMinutes": 60,
+        "maxStatsAgeMinutes": 1440,
+        "minSampleSize": 10,
+        "targetSampleSize": 20
+      }
+    },
+    "expected": {
+      "insufficient": true,
+      "reasons": [
+        "The price is too old to trust (older than 5 minutes or of unknown age)."
+      ]
+    }
+  },
+  {
+    "name": "computeConfidence custom stats old",
+    "fn": "computeConfidence",
+    "input": {
+      "inputs": {
+        "lineupStatus": "CONFIRMED",
+        "roleCertainty": "CONFIRMED",
+        "oddsAvailable": true,
+        "oddsAgeMinutes": 1,
+        "lineupAgeMinutes": 10,
+        "statsAgeMinutes": 2000,
+        "statsCompleteness": 1,
+        "minutesCertainty": 0.9,
+        "sampleSize": 40,
+        "modelBrier": 0.18,
+        "baselineBrier": 0.2,
+        "marketMovement": 0.01,
+        "modelSpread": 0.02,
+        "sensitivity": 0.1
+      },
+      "thresholds": {
+        "maxOddsAgeMinutes": 5,
+        "maxLineupAgeMinutes": 60,
+        "maxStatsAgeMinutes": 1440,
+        "minSampleSize": 10,
+        "targetSampleSize": 20
+      }
+    },
+    "expected": {
+      "insufficient": false,
+      "score": 87,
+      "factors": [
+        {
+          "key": "LINEUP_STATUS",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The official lineup is out and confirms it."
+        },
+        {
+          "key": "ROLE_CERTAINTY",
+          "score": 100,
+          "weight": 0.15,
+          "note": "The position is confirmed by the official lineup."
+        },
+        {
+          "key": "DATA_FRESHNESS",
+          "score": 31,
+          "weight": 0.1,
+          "note": "The stats data is getting old."
+        },
+        {
+          "key": "STATS_QUALITY",
+          "score": 100,
+          "weight": 0.1,
+          "note": "100 out of 100 of the needed stats are present."
+        },
+        {
+          "key": "MINUTES_CERTAINTY",
+          "score": 90,
+          "weight": 0.1,
+          "note": "We are fairly sure how long the player will play."
+        },
+        {
+          "key": "SAMPLE_SIZE",
+          "score": 100,
+          "weight": 0.1,
+          "note": "40 relevant past matches (full marks from 20)."
+        },
+        {
+          "key": "MODEL_CALIBRATION",
+          "score": 75,
+          "weight": 0.1,
+          "note": "In past tests the model beat a simple baseline by 10.0%."
+        },
+        {
+          "key": "MARKET_STABILITY",
+          "score": 90,
+          "weight": 0.08,
+          "note": "The odds moved up to 1.0% recently."
+        },
+        {
+          "key": "MODEL_AGREEMENT",
+          "score": 90,
+          "weight": 0.06,
+          "note": "Models differ by 2.0 percentage points."
+        },
+        {
+          "key": "ASSUMPTION_SENSITIVITY",
+          "score": 80,
+          "weight": 0.06,
+          "note": "The estimate barely changes if our guesses are a bit off."
+        }
+      ]
+    }
+  }
+]
