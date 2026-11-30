@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { Recommendation } from '../../../api/types';
 import { useRejectRecommendation } from '../../../api/hooks';
 import { errorMessage } from '../../../api/client';
+import { useViewport } from '../../../app/useViewport';
 import { useToast } from '../../ui/Toast';
 import { UNDO_WINDOW_MS, clearDecline, scheduleDecline, undoDecline, usePendingDecline } from './declineStore';
 import { betTitle } from './recFormat';
@@ -11,6 +12,7 @@ export function useDecline(rec: Recommendation) {
   const reject = useRejectRecommendation();
   const { toast } = useToast();
   const pending = usePendingDecline(rec.id);
+  const phone = useViewport() === 'phone';
   const title = betTitle(rec);
   const { mutateAsync } = reject;
 
@@ -26,6 +28,9 @@ export function useDecline(rec: Recommendation) {
         });
       });
     });
+    // On phones the skipped row itself says it, counts down and has Undo and the reason chips. A toast there
+    // would sit on top of those chips and the next card's decision bar.
+    if (phone) return;
     toast({
       tone: 'neutral',
       statusLabel: 'Skipped',
@@ -41,7 +46,7 @@ export function useDecline(rec: Recommendation) {
         },
       },
     });
-  }, [rec.id, mutateAsync, toast, title]);
+  }, [rec.id, mutateAsync, toast, title, phone]);
 
   return { decline, pending, undo: () => undoDecline(rec.id) };
 }

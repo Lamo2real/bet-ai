@@ -61,7 +61,7 @@ function SkippedRow({ rec, pending, onUndo }: { rec: Recommendation; pending: Pe
     <LiquidGlass as="article" variant="card" className="rec-skipped" aria-label={`Skipped: ${betTitle(rec)}`}>
       <div className="rec-skipped__main">
         <StatusChip tone="neutral" label="Skipped" />
-        <p className="rec-skipped__text">
+        <p className="rec-skipped__text" role="status">
           <strong>{betTitle(rec)}</strong>
           <span className="muted">{pending.sent ? ' No bet placed.' : ` No bet placed. You can undo for ${left} s.`}</span>
         </p>

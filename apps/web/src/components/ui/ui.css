@@ -353,6 +353,12 @@ button.chip { cursor: pointer; min-block-size: 32px; }
 /* Toasts are portaled to <body>, outside .shell--phone, so the phone offset is set here too. */
 @media (max-width: 767.98px) {
   .toast-region { --toast-offset: calc(var(--bottom-nav-h) + 12px); }
+  /* The sticky ACCEPT BET and DON'T BET bar (Picks) sits right above the navbar: toasts go above that bar, never over the buttons. */
+  :root:has(.rec-card__decide) .toast-region { --toast-offset: calc(var(--bottom-nav-h) + 100px); }
+}
+@media (max-width: 359.98px) {
+  /* The two buttons are stacked at this width, so the bar is taller. */
+  :root:has(.rec-card__decide) .toast-region { --toast-offset: calc(var(--bottom-nav-h) + 168px); }
 }
 .toast {
   pointer-events: auto;
