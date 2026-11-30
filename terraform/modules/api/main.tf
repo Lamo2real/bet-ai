@@ -1,0 +1,249 @@
+data "aws_caller_identity" "current" {}
+
+locals {
+  name            = "bet-ai-${var.stage}"
+  account_id      = data.aws_caller_identity.current.account_id
+  role_name       = "${local.name}-api"
+  cors_origins    = concat([var.web_origin], var.extra_cors_origins)
+  use_placeholder = !fileexists(var.zip_path)
+  secret_arn_glob = "arn:aws:secretsmanager:${var.region}:${local.account_id}:secret:${var.bookmaker_secret_prefix}*"
+}
+
+# ---------- API role: database login for its own user, send to the execution queue, nothing else ----------
+resource "aws_iam_role" "this" {
+  name        = local.role_name
+  description = "bet-ai ${var.stage} dashboard API. No access to bookmaker secrets."
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "vpc_access" {
+  role       = aws_iam_role.this.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
+resource "aws_iam_role_policy" "this" {
+  name = "api"
+  role = aws_iam_role.this.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "ConnectToDatabaseAsAppUser"
+        Effect   = "Allow"
+        Action   = ["rds-db:connect"]
+        Resource = "arn:aws:rds-db:${var.region}:${local.account_id}:dbuser:${var.db_cluster_resource_id}/${var.db_user}"
+      },
+      {
+        Sid      = "SendBetMessagesToExecutionQueue"
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl"]
+        Resource = var.execution_queue_arn
+      },
+      {
+        Sid      = "EncryptQueueMessages"
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt"]
+        Resource = var.queue_kms_key_arn
+      },
+      {
+        # Defense in depth: even if a broad policy is attached later, the API can never read these.
+        Sid      = "DenyBookmakerSecrets"
+        Effect   = "Deny"
+        Action   = ["secretsmanager:*", "kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = [local.secret_arn_glob, var.bookmaker_kms_key_arn]
+      },
+    ]
+  })
+}
+
+# ---------- API Lambda ----------
+resource "aws_cloudwatch_log_group" "function" {
+  name              = "/aws/lambda/${local.name}-api"
+  retention_in_days = var.log_retention_days
+}
+
+data "archive_file" "placeholder" {
+  type        = "zip"
+  output_path = "${path.module}/.build/placeholder.zip"
+
+  source {
+    filename = "index.py"
+    content  = <<-PY
+      import json
+
+
+      def handler(event, context):
+          body = {"error": {"code": "NOT_DEPLOYED", "message": "The app server is not installed yet. Build backend/dist/api.zip and apply again."}}
+          return {"statusCode": 503, "headers": {"content-type": "application/json", "cache-control": "no-store"}, "body": json.dumps(body)}
+    PY
+  }
+}
+
+resource "aws_lambda_function" "this" {
+  function_name = "${local.name}-api"
+  description   = "bet-ai ${var.stage} Dashboard API"
+  role          = aws_iam_role.this.arn
+  runtime       = "python3.13"
+  architectures = ["arm64"]
+  handler       = local.use_placeholder ? "index.handler" : var.handler
+  memory_size   = var.memory_mb
+  timeout       = 29
+
+  filename         = local.use_placeholder ? data.archive_file.placeholder.output_path : var.zip_path
+  source_code_hash = local.use_placeholder ? data.archive_file.placeholder.output_base64sha256 : filebase64sha256(var.zip_path)
+
+  vpc_config {
+    subnet_ids         = var.subnet_ids
+    security_group_ids = [var.security_group_id]
+  }
+
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.function.name
+  }
+
+  # Names are shared by backend, Terraform and docs (docs/MIGRATION_PYTHON_TERRAFORM.md, "Interfaces").
+  # DATABASE_URL is for local development only and is deliberately absent.
+  environment {
+    variables = {
+      AUTH_MODE            = "cognito"
+      COGNITO_USER_POOL_ID = var.user_pool_id
+      COGNITO_CLIENT_ID    = var.client_id
+      DB_HOST              = var.db_host
+      DB_NAME              = var.db_name
+      DB_USER              = var.db_user
+      DB_REGION            = var.region
+      WEB_ORIGIN           = var.web_origin
+      SEED_DEMO            = "false"
+      LOG_LEVEL            = var.log_level
+      STAGE                = var.stage
+      # Not in the shared list: the API needs it to enqueue accepted bets.
+      EXECUTION_QUEUE_URL = var.execution_queue_url
+    }
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.vpc_access, aws_iam_role_policy.this]
+}
+
+# ---------- HTTP API ----------
+resource "aws_cloudwatch_log_group" "access" {
+  name              = "/aws/apigateway/${local.name}-api"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_apigatewayv2_api" "this" {
+  name          = local.name
+  description   = "bet-ai ${var.stage} Dashboard API"
+  protocol_type = "HTTP"
+
+  cors_configuration {
+    allow_origins     = local.cors_origins
+    allow_methods     = ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"]
+    allow_headers     = ["authorization", "content-type", "idempotency-key", "x-request-id"]
+    allow_credentials = false
+    max_age           = 3600
+  }
+}
+
+resource "aws_apigatewayv2_stage" "default" {
+  api_id      = aws_apigatewayv2_api.this.id
+  name        = "$default"
+  auto_deploy = true
+
+  default_route_settings {
+    throttling_rate_limit  = var.throttle_rate_limit
+    throttling_burst_limit = var.throttle_burst_limit
+  }
+
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.access.arn
+    # No headers, no tokens, no bodies: only request metadata.
+    format = jsonencode({
+      requestId        = "$context.requestId"
+      time             = "$context.requestTime"
+      method           = "$context.httpMethod"
+      path             = "$context.path"
+      routeKey         = "$context.routeKey"
+      status           = "$context.status"
+      latencyMs        = "$context.responseLatency"
+      integrationError = "$context.integrationErrorMessage"
+      authorizerError  = "$context.authorizer.error"
+      sourceIp         = "$context.identity.sourceIp"
+    })
+  }
+}
+
+resource "aws_apigatewayv2_integration" "lambda" {
+  api_id                 = aws_apigatewayv2_api.this.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.this.invoke_arn
+  integration_method     = "POST"
+  payload_format_version = "2.0"
+}
+
+resource "aws_apigatewayv2_authorizer" "cognito" {
+  api_id           = aws_apigatewayv2_api.this.id
+  name             = "cognito"
+  authorizer_type  = "JWT"
+  identity_sources = ["$request.header.Authorization"]
+
+  jwt_configuration {
+    issuer   = var.issuer_url
+    audience = [var.client_id]
+  }
+}
+
+# Public: liveness only.
+resource "aws_apigatewayv2_route" "health" {
+  api_id             = aws_apigatewayv2_api.this.id
+  route_key          = "GET /v1/health"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  authorization_type = "NONE"
+}
+
+# Everything else under /v1 needs a valid Cognito token. OPTIONS is answered by the CORS preflight.
+resource "aws_apigatewayv2_route" "protected" {
+  for_each = toset(["GET", "POST", "PATCH", "PUT", "DELETE"])
+
+  api_id             = aws_apigatewayv2_api.this.id
+  route_key          = "${each.key} /v1/{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
+}
+
+resource "aws_lambda_permission" "apigw" {
+  statement_id  = "AllowHttpApiInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.this.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
+}
+
+# ---------- Runtime config for the SPA ----------
+# Written here (not in the web module) because only this module knows the API URL and the Cognito ids.
+resource "aws_s3_object" "web_config" {
+  bucket        = var.web_bucket_name
+  key           = "config.json"
+  content_type  = "application/json"
+  cache_control = "no-cache"
+  content = jsonencode({
+    stage      = var.stage
+    apiBaseUrl = aws_apigatewayv2_api.this.api_endpoint
+    auth = {
+      mode         = "cognito"
+      region       = var.region
+      userPoolId   = var.user_pool_id
+      clientId     = var.client_id
+      hostedDomain = var.hosted_domain_url
+      redirectPath = "/auth/callback"
+    }
+  })
+}

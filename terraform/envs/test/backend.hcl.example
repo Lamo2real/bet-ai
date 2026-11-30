@@ -1,0 +1,7 @@
+# Copy to backend.hcl (git-ignored) and replace the placeholder with the bucket from terraform/bootstrap.
+bucket       = "bet-ai-tfstate-REPLACE_WITH_ACCOUNT_ID"
+region       = "eu-north-1"
+encrypt      = true
+use_lockfile = true
+# Optional, only for the legacy DynamoDB lock table created by the bootstrap module:
+# dynamodb_table = "bet-ai-tfstate-lock"

@@ -1,0 +1,121 @@
+mock_provider "aws" {
+  mock_data "aws_caller_identity" {
+    defaults = { account_id = "123456789012" }
+  }
+  mock_data "aws_availability_zones" {
+    defaults = { names = ["eu-north-1a", "eu-north-1b", "eu-north-1c"] }
+  }
+  mock_data "aws_cloudfront_cache_policy" {
+    defaults = { id = "658327ea-f89d-4fab-a63d-7e88639e58f6" }
+  }
+
+  mock_resource "aws_kms_key" {
+    defaults = {
+      arn    = "arn:aws:kms:eu-north-1:123456789012:key/11111111-2222-3333-4444-555555555555"
+      key_id = "11111111-2222-3333-4444-555555555555"
+    }
+  }
+  mock_resource "aws_iam_role" {
+    defaults = { arn = "arn:aws:iam::123456789012:role/mock-role" }
+  }
+  mock_resource "aws_sqs_queue" {
+    defaults = {
+      arn = "arn:aws:sqs:eu-north-1:123456789012:mock-queue"
+      url = "https://sqs.eu-north-1.amazonaws.com/123456789012/mock-queue"
+    }
+  }
+  mock_resource "aws_s3_bucket" {
+    defaults = { arn = "arn:aws:s3:::mock-bucket" }
+  }
+  mock_resource "aws_cloudwatch_log_group" {
+    defaults = { arn = "arn:aws:logs:eu-north-1:123456789012:log-group:/mock" }
+  }
+  mock_resource "aws_lambda_function" {
+    defaults = {
+      arn        = "arn:aws:lambda:eu-north-1:123456789012:function:mock"
+      invoke_arn = "arn:aws:apigateway:eu-north-1:lambda:path/2015-03-31/functions/arn:aws:lambda:eu-north-1:123456789012:function:mock/invocations"
+    }
+  }
+  mock_resource "aws_sns_topic" {
+    defaults = { arn = "arn:aws:sns:eu-north-1:123456789012:mock-topic" }
+  }
+  mock_resource "aws_cloudfront_distribution" {
+    defaults = { arn = "arn:aws:cloudfront::123456789012:distribution/EMOCK" }
+  }
+  mock_resource "aws_cognito_user_pool" {
+    defaults = {
+      arn = "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mock"
+      id  = "eu-north-1_mockpool"
+    }
+  }
+  mock_resource "aws_apigatewayv2_api" {
+    defaults = { execution_arn = "arn:aws:execute-api:eu-north-1:123456789012:mockapi" }
+  }
+  mock_resource "aws_rds_cluster" {
+    defaults = {
+      arn                 = "arn:aws:rds:eu-north-1:123456789012:cluster:mock"
+      cluster_resource_id = "cluster-ABCDEFGHIJKLMNOP"
+      master_user_secret  = [{ secret_arn = "arn:aws:secretsmanager:eu-north-1:123456789012:secret:rds!cluster-mock", kms_key_id = "mock", secret_status = "active" }]
+    }
+  }
+}
+
+mock_provider "archive" {}
+
+# Whole-environment checks: the root module is applied against a mocked AWS provider (no credentials).
+# Stage-specific expectations for dev: disposable, cheapest settings.
+
+run "dev_is_cheap_and_disposable" {
+  assert {
+    condition     = module.database.min_capacity == 0
+    error_message = "Dev Aurora must be able to pause (minimum capacity 0)."
+  }
+  assert {
+    condition     = module.database.deletion_protection == false
+    error_message = "Dev has no deletion protection."
+  }
+  assert {
+    condition     = length(module.network.nat_gateway_ids) == 0
+    error_message = "Dev has no NAT gateway."
+  }
+  assert {
+    condition     = module.auth.mfa_configuration == "OPTIONAL" && module.auth.deletion_protection == "INACTIVE"
+    error_message = "Dev MFA is optional."
+  }
+}
+
+run "bookmaker_secrets_are_readable_only_by_the_execution_role" {
+  assert {
+    condition = length([
+      for s in jsondecode(module.execution.role_policy_json).Statement :
+      s if s.Effect == "Allow" && contains(s.Action, "secretsmanager:GetSecretValue")
+    ]) == 1
+    error_message = "The execution role has exactly one secret read statement."
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(module.api.role_policy_json).Statement :
+      s.Effect == "Deny" || !anytrue([for a in s.Action : startswith(a, "secretsmanager:")])
+    ])
+    error_message = "The API role must never be allowed Secrets Manager access."
+  }
+  assert {
+    condition     = module.execution.bookmaker_secret_prefix == "bet-ai/dev/bookmaker/"
+    error_message = "Prefix convention bet-ai/<stage>/bookmaker/."
+  }
+}
+
+run "ingestion_is_disabled_a_budget_exists_and_outputs_hold_no_secrets" {
+  assert {
+    condition     = alltrue([for state in values(module.ingestion.schedule_states) : state == "DISABLED"])
+    error_message = "Ingestion schedules are created DISABLED."
+  }
+  assert {
+    condition     = module.monitoring.budget_name == "bet-ai-dev-monthly"
+    error_message = "The monthly budget must exist."
+  }
+  assert {
+    condition     = !strcontains(lower(jsonencode(output.db_admin_secret_arn)), "password")
+    error_message = "Outputs hold ARNs only, never secret values."
+  }
+}
