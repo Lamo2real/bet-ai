@@ -13,13 +13,17 @@
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuthReady } from '../auth/AuthProvider';
 import { api, callWithBody } from './client';
 import type { Meta } from './types';
 
 export const metaQueryKey = ['meta'] as const;
 
 export function useMetaQuery() {
+  // Wait for sign-in: the API refuses calls without a token.
+  const ready = useAuthReady();
   return useQuery({
+    enabled: ready,
     queryKey: metaQueryKey,
     queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/meta', { signal })),
     staleTime: Infinity,

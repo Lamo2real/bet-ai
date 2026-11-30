@@ -35,6 +35,12 @@ export function useAuth(): AuthContextValue {
   return useContext(AuthContext);
 }
 
+/** True when API calls may go out: always in dev mode, after sign-in in cognito mode. */
+export function useAuthReady(): boolean {
+  const { mode, status } = useAuth();
+  return mode === 'dev' || status === 'signedIn';
+}
+
 const OFFLINE_STATE = { status: 'signedOut' as AuthStatus, message: null };
 const noSubscribe = () => noop;
 
