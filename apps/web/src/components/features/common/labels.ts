@@ -65,12 +65,18 @@ const GROUP_ROLE: Record<PositionGroup, string> = {
   FWD: 'striker',
 };
 
-/** "Defender playing as striker". Null when the player stays in the same kind of role. */
+/**
+ * "Defender playing as left winger". Null when the player stays in the same position.
+ * Goalkeepers, defenders and midfielders are named by their part of the pitch. Attackers are named by
+ * their real position, because "striker" is wrong for a winger.
+ */
 export function roleChangeText(usual: Position, today: Position): string | null {
+  if (usual === today) return null;
   const a = positionGroup(usual);
   const b = positionGroup(today);
-  if (a === b) return usual === today ? null : `${POSITION_NAME[usual]} playing as ${POSITION_NAME[today].toLowerCase()}`;
-  return `${GROUP_NOUN[a]} playing as ${GROUP_ROLE[b]}`;
+  const who = a === b ? POSITION_NAME[usual] : GROUP_NOUN[a];
+  const as = b === 'FWD' || a === b ? POSITION_NAME[today].toLowerCase() : GROUP_ROLE[b];
+  return `${who} playing as ${as}`;
 }
 
 /** Bigger change (other part of the pitch) = more interesting. */
