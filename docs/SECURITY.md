@@ -225,5 +225,5 @@ Severity: SEV1 = money at risk or credentials exposed (act immediately). SEV2 = 
 | R4 | Single owner means one person on call; incidents at night may go unnoticed | Alerts to phone, conservative limits, STOP by default on repeated unknowns | No |
 | R5 | MCP tooling is designed but not implemented; prompt injection is a real risk for any future agent workflow | Approval token design, read and write separation | No |
 | R6 | Dev auth (`AUTH_MODE=dev`) misconfigured in AWS | API config refuses dev auth unless `STAGE=local`; the Terraform api module sets `AUTH_MODE=cognito-gateway` and its `terraform test` asserts it | No |
-| R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Configure Dependabot and secret scanning in the GitHub UI | Yes (user action) |
+| R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Turn on Dependabot security alerts (not version updates, which open branches) and secret scanning in the GitHub UI | Yes (user action) |
 | R8 | Long-lived provider keys (Cloudbet uses a long-lived JWT) cannot be short-lived | Strict secret policy, rotation runbook, alarm on unusual use | No |
