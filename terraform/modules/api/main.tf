@@ -113,7 +113,9 @@ resource "aws_lambda_function" "this" {
   # DATABASE_URL is for local development only and is deliberately absent.
   environment {
     variables = {
-      AUTH_MODE            = "cognito"
+      # API Gateway verifies the token; the Lambda trusts the gateway claims and has no internet route
+      # for the JWKS. docs/DECISIONS/0016-gateway-verified-claims.md
+      AUTH_MODE            = "cognito-gateway"
       COGNITO_USER_POOL_ID = var.user_pool_id
       COGNITO_CLIENT_ID    = var.client_id
       DB_HOST              = var.db_host
@@ -188,6 +190,12 @@ resource "aws_apigatewayv2_integration" "lambda" {
   payload_format_version = "2.0"
 }
 
+# Cognito ACCESS tokens carry `client_id` (not `aud`). For HTTP API JWT authorizers, AWS documents that
+# `aud` or `client_id` must match one of the `audience` entries (client_id is checked when `aud` is absent),
+# `iss` must equal `issuer`, and `exp` must be in the future. So the app client id as audience validates
+# access tokens. An ID token (aud = client id) would also pass here; the Lambda rejects it because it
+# re-checks token_use == "access".
+# https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html
 resource "aws_apigatewayv2_authorizer" "cognito" {
   api_id           = aws_apigatewayv2_api.this.id
   name             = "cognito"

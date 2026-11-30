@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy.orm import Session
@@ -58,9 +58,9 @@ def health(
 
 @router.get("/v1/me", response_model=MeResponse, summary="The signed-in user")
 def me(user: AppUser = Depends(require_user), ctx: AppContext = Depends(get_ctx)) -> MeResponse:
-    return MeResponse(
-        id=user.id, display_name=user.display_name, email=user.email, auth_mode=ctx.config.auth_mode
-    )
+    # The web contract knows two modes: the gateway mode is a Cognito sign-in too.
+    mode: Literal["dev", "cognito"] = "dev" if ctx.config.auth_mode == "dev" else "cognito"
+    return MeResponse(id=user.id, display_name=user.display_name, email=user.email, auth_mode=mode)
 
 
 @router.get("/v1/overview", response_model=Overview, summary="Bankroll, exposure, P&L, ROI, feed health")

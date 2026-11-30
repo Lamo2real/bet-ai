@@ -4,6 +4,9 @@ Names are shared with Terraform and the docs (docs/MIGRATION_PYTHON_TERRAFORM.md
 ``AUTH_MODE COGNITO_USER_POOL_ID COGNITO_CLIENT_ID DATABASE_URL DB_HOST DB_NAME DB_USER
 DB_REGION WEB_ORIGIN SEED_DEMO LOG_LEVEL STAGE`` (plus ``HOST`` and ``PORT`` for the local server).
 
+``AUTH_MODE=cognito-gateway`` is what Terraform sets on AWS: API Gateway verifies the token and the
+API trusts the claims in the gateway event (docs/DECISIONS/0016-gateway-verified-claims.md).
+
 Every problem is reported in plain words and the app refuses an unsafe combination:
 ``AUTH_MODE=dev`` lets anyone in without a password, so it is only allowed when ``STAGE=local``.
 """
@@ -17,7 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
-AuthMode = Literal["dev", "cognito"]
+AuthMode = Literal["dev", "cognito", "cognito-gateway"]
 
 _TRUE = {"true", "1", "yes"}
 _FALSE = {"false", "0", "no"}
@@ -92,8 +95,8 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
     stage = (_get(e, "STAGE") or "unknown").lower()
 
     auth_raw = (_get(e, "AUTH_MODE") or "dev").lower()
-    if auth_raw not in ("dev", "cognito"):
-        problems.append("- AUTH_MODE: use dev or cognito.")
+    if auth_raw not in ("dev", "cognito", "cognito-gateway"):
+        problems.append("- AUTH_MODE: use dev, cognito or cognito-gateway.")
         auth_raw = "dev"
 
     port = 4000
@@ -126,20 +129,27 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
     if problems:
         raise ConfigError("The API settings are not valid:\n" + "\n".join(problems))
 
-    auth_mode: AuthMode = "cognito" if auth_raw == "cognito" else "dev"
+    auth_mode: AuthMode = "dev"
+    if auth_raw == "cognito":
+        auth_mode = "cognito"
+    elif auth_raw == "cognito-gateway":
+        auth_mode = "cognito-gateway"
     if auth_mode == "dev" and stage != "local":
         raise ConfigError(
             "Refusing to start: AUTH_MODE=dev lets anyone in without a password, so it is only "
-            "allowed when STAGE=local. Set STAGE=local for development, or AUTH_MODE=cognito with "
+            "allowed when STAGE=local. Set STAGE=local for development, or AUTH_MODE=cognito-gateway with "
             "COGNITO_USER_POOL_ID and COGNITO_CLIENT_ID."
         )
     cognito: CognitoConfig | None = None
-    if auth_mode == "cognito":
+    if auth_mode in ("cognito", "cognito-gateway"):
         pool, client = _get(e, "COGNITO_USER_POOL_ID"), _get(e, "COGNITO_CLIENT_ID")
         if not pool or not client:
-            raise ConfigError("AUTH_MODE=cognito needs both COGNITO_USER_POOL_ID and COGNITO_CLIENT_ID.")
-        if "_" not in pool:
-            raise ConfigError("COGNITO_USER_POOL_ID must look like eu-north-1_AbCdEfGhI.")
+            raise ConfigError(f"AUTH_MODE={auth_mode} needs both COGNITO_USER_POOL_ID and COGNITO_CLIENT_ID.")
+        region = pool.split("_", 1)[0]
+        if "_" not in pool or not region:
+            raise ConfigError(
+                "COGNITO_USER_POOL_ID must look like eu-north-1_AbCdEfGhI (it holds the region)."
+            )
         cognito = CognitoConfig(user_pool_id=pool, client_id=client)
 
     return AppConfig(
