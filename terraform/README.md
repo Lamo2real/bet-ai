@@ -1,6 +1,6 @@
 # terraform
 
-Infrastructure for bet-ai (AWS, eu-north-1 by default). Serverless, paper mode only. It replaces the AWS CDK draft in `infra/` (ADR 0013). **Never apply from CI or without the owner asking.** Documentation: `docs/AWS_ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/COST_ESTIMATE.md`.
+Infrastructure for bet-ai (AWS, eu-north-1 by default). Serverless, paper mode only. It replaced the earlier AWS CDK draft, which was deleted (ADR 0013). **Never apply from CI or without the owner asking.** Documentation: `docs/AWS_ARCHITECTURE.md`, `docs/DEPLOYMENT.md`, `docs/COST_ESTIMATE.md`.
 
 ## Layout
 

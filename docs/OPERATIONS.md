@@ -1,6 +1,6 @@
 # Operations
 
-Status: **designed** (Stage 0). The AWS environment is not deployed yet; runbooks marked *local* work today against PGlite and DEMO data. Last updated 2026-11-29.
+Status: **designed** (Stage 0). The AWS environment is not deployed yet; runbooks marked *local* work today against the embedded local PostgreSQL and DEMO data. Last updated 2026-11-29.
 
 bet-ai is run by one person. Everything here assumes a single owner who is also the on-call engineer. The first move in any doubt is always the same: **turn on STOP BETTING**. It is safe, reversible and blocks every new submission.
 
@@ -13,7 +13,7 @@ bet-ai is run by one person. Everything here assumes a single owner who is also 
 | `SUBMISSION_UNKNOWN` intents | DB query metric `UnknownIntents` | any for more than 2 min | SEV1 (LIVE), SEV3 (PAPER) | 2.3 |
 | `SUBMISSION_PENDING` age | DB metric | older than 60 s | SEV2 | 2.3 |
 | API 5xx rate | API Gateway metrics | above 2% over 5 min | SEV2 | Check logs, redeploy last good version |
-| `/accept` error rate | Fastify metric | any 5xx | SEV1 (LIVE) | 2.3, 2.4 |
+| `/accept` error rate | API Gateway and Lambda metrics (5xx on the accept route) | any 5xx | SEV1 (LIVE) | 2.3, 2.4 |
 | Global stop toggled | `audit_events` | every change notifies the owner | info | 2.4 |
 | Risk limit hit | `RISK_LIMIT` notification | every hit | info | none |
 | AWS cost | AWS Budgets | 50%, 80%, 100% of monthly budget (proposed USD 50 for dev, needs approval) | SEV3, SEV2 at 100% | 2.7 |
@@ -99,10 +99,10 @@ Each runbook: **symptom, check, act, verify, follow up.** Commands assume the re
   1. STOP BETTING on.
   2. Pick the restore time (before the incident). `aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier <db> --target-db-instance-identifier <db>-restore --restore-time <UTC>`.
   3. Validate the restored instance (row counts, latest `audit_events`).
-  4. Point the stack at the restored instance (CDK context or secret update), deploy.
+  4. Point the stack at the restored instance (Terraform variable or secret update in `terraform/envs/<stage>`), plan, review and apply.
   5. Reconcile every intent that changed after the restore time against the provider (2.3). The provider is the source of truth for bets placed after the restore point.
   6. STOP BETTING off.
-- **Local:** PGlite data lives in `apps/api/.data/`. Stop the API, copy the folder to back up, replace it to restore. Deleting it and restarting re-runs migrations and re-seeds DEMO data.
+- **Local:** the embedded PostgreSQL data lives in `backend/.data/postgres` (git ignored). Stop the API (`python scripts/dev_db.py stop` from `backend/`), copy the folder to back up, replace it to restore. `python scripts/dev_db.py reset` deletes all local data and migrates a fresh database; restarting the API with `STAGE=local` then re-seeds DEMO data.
 - **Test the restore** once per stage before LIVE mode (Stage 7 exit criterion).
 
 ### 2.7 Cost alarm

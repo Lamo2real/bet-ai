@@ -2,7 +2,7 @@
 
 Status: **designed** (Stage 0). Last updated 2026-11-29.
 
-Related documents: `docs/ARCHITECTURE.md` (source of truth for how the system is built), `docs/USER_JOURNEYS.md` (flows and wireframes), `docs/SECURITY.md`, `docs/TEST_PLAN.md`, `docs/ROADMAP.md`, `docs/DECISIONS/`. The shared API contract for every field named here is `packages/core/src/schemas.ts`.
+Related documents: `docs/ARCHITECTURE.md` (source of truth for how the system is built), `docs/USER_JOURNEYS.md` (flows and wireframes), `docs/SECURITY.md`, `docs/TEST_PLAN.md`, `docs/ROADMAP.md`, `docs/DECISIONS/`. The shared API contract for every field named here is `backend/src/betai/core/schemas.py`.
 
 ## 1. Vision
 
@@ -97,7 +97,7 @@ Markets in `MarketType`: `ANYTIME_GOALSCORER`, `PLAYER_SHOTS`, `PLAYER_SHOTS_ON_
 | mocked | Works only against DEMO data or the paper adapter; not verified against a real service |
 | blocked | Waiting for credentials, a paid service, or a user approval |
 
-All rows below are **designed** as of 2026-11-29 unless marked otherwise. The zod contract for the fields exists in `packages/core/src/schemas.ts` (implemented). Update the Status column when a stage lands; `docs/STATUS.md` holds the live per-feature view.
+All rows below are **designed** as of 2026-11-29 unless marked otherwise. The pydantic contract for the fields exists in `backend/src/betai/core/schemas.py` (implemented). Update the Status column when a stage lands; `docs/STATUS.md` holds the live per-feature view.
 
 ## 6. Functional requirements
 
@@ -139,7 +139,7 @@ Acceptance criteria use the same number as their requirement (AC-12 belongs to F
 
 ### 6.4 Recommendation card fields (brief 2.2)
 
-Each field maps to `Recommendation` in `packages/core/src/schemas.ts`. "C" = visible in collapsed card, "E" = in expanded section.
+Each field maps to `Recommendation` in `backend/src/betai/core/schemas.py`. "C" = visible in collapsed card, "E" = in expanded section.
 
 | FR | Field (plain label first) | Source field | View | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -166,7 +166,7 @@ Each field maps to `Recommendation` in `packages/core/src/schemas.ts`. "C" = vis
 
 ### 6.5 ACCEPT BET (brief 2.3, 12 steps)
 
-Implemented in the API decision service and `packages/core` risk and state machine modules; flow in `docs/ARCHITECTURE.md` section 5.
+Implemented in the backend execution service (`backend/src/betai/services/execution.py`) and the `betai.core` risk and state machine modules; flow in `docs/ARCHITECTURE.md` section 5.
 
 | FR | Step | Acceptance criteria | Status |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ Implemented in the API decision service and `packages/core` risk and state machi
 | FR-54 | 5. Verify exact event, player, market, line, selection, bookmaker, settlement definition. | AC-54: Any mismatch returns `NEEDS_REAPPROVAL` with the changed term named. | designed |
 | FR-55 | 6. Compare current odds with odds-movement tolerance (`picks.maxOddsMovement`). Also re-check global stop. | AC-55: Odds drop beyond tolerance returns `NEEDS_REAPPROVAL` with `newOdds`; global stop returns `BLOCKED` code `GLOBAL_STOP`. | designed |
 | FR-56 | 7. Re-check balance and stake and exposure limits. | AC-56: Exceeding `maxStakePerBet`, `maxOpenExposure`, `maxDailyLoss` or `maxBetsPerDay` returns `BLOCKED` with the limit named in plain words. | designed |
-| FR-57 | 8. Calculate the final stake using the user's rules (decimal.js). | AC-57: Final stake follows `money.stake.method` and is capped by limits; never exceeds `seenStake` without re-approval. | designed |
+| FR-57 | 8. Calculate the final stake using the user's rules (Python `Decimal`). | AC-57: Final stake follows `money.stake.method` and is capped by limits; never exceeds `seenStake` without re-approval. | designed |
 | FR-58 | 9. If material terms changed, suspend submission and ask for renewed approval. | AC-58: `NEEDS_REAPPROVAL` shows a dialog "The price moved from 5.00 to 4.60. Accept the new price?" with ACCEPT NEW PRICE and DON'T BET; nothing was submitted. | designed |
 | FR-59 | 10. Submit through the supported API (paper adapter until Stage 7). | AC-59: Intent passes `ACCEPTED_BY_USER` > `REVALIDATING` > `SUBMISSION_PENDING`; submission happens only inside the execution service. | designed (paper: mocked; live: blocked) |
 | FR-60 | 11. Record actual response, accepted odds, stake, potential return, timestamp, platform reference and status. | AC-60: `BetIntent` fields populated and an append-only history entry and audit event written for each transition. | designed |
@@ -367,7 +367,7 @@ In-app first. A notification has a plain title ("New pick: Northbridge FC defend
 ## 8. Data rules visible to the user
 
 - Times stored in UTC, shown in the configured zone.
-- Money, odds and probabilities are decimal strings computed with decimal.js. Percentages are rounded only for display.
+- Money, odds and probabilities are decimal strings computed with Python `Decimal` (serialised as strings). Percentages are rounded only for display.
 - DEMO data uses fictional clubs, players and bookmakers ("Northbridge FC", "DemoBook Alpha") and must never be presented as a real price.
 
 ## 9. Non-functional requirements

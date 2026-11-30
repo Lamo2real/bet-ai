@@ -1,171 +1,202 @@
 # Architecture
 
-Status: **designed** (Stage 0), foundation **implemented** in Stage 1. See `docs/STATUS.md` for the live per-feature status.
+Status: the Python backend and the web app are **implemented and run locally on DEMO data**. The AWS infrastructure is **written in Terraform and checked offline, never deployed**. See `docs/STATUS.md` for the per-feature status words. Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`.
 
-This document is the single source of truth for how bet-ai is put together. Architecture decision records (ADRs) live in `docs/DECISIONS/`. Diagrams live in `docs/diagrams/` and are embedded below as Mermaid.
+This document is the single source of truth for how bet-ai is put together. Architecture decision records (ADRs) are in `docs/DECISIONS/`. AWS details (IAM, network, environments, cost trade-offs) are in `docs/AWS_ARCHITECTURE.md`.
 
 ## 1. Guiding rules
 
-1. **The AI recommends, the human decides.** Strategy skills and models can only create recommendations. Only an authenticated user click on ACCEPT BET can create a bet intent, and only the bet execution service can talk to a bookmaker's money-moving API.
-2. **Paper first.** Every account starts in PAPER mode. LIVE mode stays locked until Stage 7, when a verified provider adapter exists and the user enables it explicitly.
-3. **No invented data.** Until licensed feeds are connected, the app runs on clearly labelled DEMO data (`dataSource: "DEMO"`). The UI shows a DEMO badge on every screen and every DEMO record.
-4. **Decimal-safe money.** Money, odds and probabilities are decimal strings in the API and `numeric` in PostgreSQL. Arithmetic uses decimal.js.
+1. **The AI recommends, the human decides.** Strategy skills and models can only create recommendations. Only an authenticated user click on ACCEPT BET can create a bet intent, and only the bet execution service (`backend/src/betai/services/execution.py`) can call a bookmaker adapter.
+2. **Paper first.** Every account starts in PAPER mode. LIVE mode is disabled: only the paper adapter exists and the service refuses LIVE.
+3. **No invented data.** Until licensed feeds are connected, the app runs on clearly labelled DEMO data (`dataSource: "DEMO"`). The UI shows a DEMO badge.
+4. **Decimal-safe money.** Money, odds and probabilities are decimal strings on the wire, `numeric` in PostgreSQL and `decimal.Decimal` in Python. Floats are rejected in `betai.core` (`tests/core/test_no_float.py`).
 5. **UTC everywhere, local in the UI.** Store UTC; render in the user's time zone (default `Europe/Stockholm`).
-6. **Idiot-proof UX.** Plain words first, jargon second. Every number has a "what does this mean?" explanation. Dangerous actions need a confirmation that says exactly what will happen.
+6. **Idiot-proof UX.** Plain words first, jargon second. Dangerous actions need a confirmation that says exactly what will happen.
 
 ## 2. Repository layout
 
 ```
 bet-ai/
-├─ packages/core/        Domain logic, no I/O: zod schemas (API contract), odds and value math,
-│                        confidence score, risk checks, bet state machine, strategy skills
-├─ apps/api/             Fastify API (TypeScript). Runs as a local server and as an AWS Lambda.
-│  ├─ src/db/            Drizzle schema, migrations, PGlite (local) or PostgreSQL (AWS)
-│  ├─ src/routes/        Versioned REST routes under /v1
-│  ├─ src/services/      recommendation, decision, execution (paper adapter), settings, accounts
-│  ├─ src/adapters/      bookmaker adapters (paper adapter now, real providers in Stage 7)
-│  └─ src/seed/          DEMO data seed, clearly labelled
-├─ apps/web/             React + Vite single-page app, liquid-glass design system
-│  └─ e2e/               Playwright responsive tests
-├─ infra/                AWS CDK app (TypeScript)
-├─ docs/                 PRD, architecture, ADRs, diagrams, security, test plan, reports
-└─ .claude/skills/       Project skills for Claude Code
+├─ backend/                Python 3.13 (uv or pip, src layout)
+│  ├─ src/betai/
+│  │  ├─ core/             pure domain logic and the pydantic contract (no I/O)
+│  │  ├─ db/               SQLAlchemy models, Alembic, session factory (URL locally, IAM auth on AWS)
+│  │  ├─ adapters/         bookmaker adapters: the paper adapter only
+│  │  ├─ services/         engine, recommendations, execution, settlement, settings, accounts, ...
+│  │  ├─ api/              FastAPI app, auth, hardening middleware, Lambda handler (Mangum)
+│  │  ├─ providers/        Sportmonks and The Odds API clients
+│  │  ├─ ingestion/        one ingestion cycle, Lambda entry point
+│  │  ├─ evaluation/       point-in-time backtests and reports
+│  │  ├─ execution/        execution worker Lambda placeholder (refuses every message)
+│  │  └─ seed/             DEMO world, built through the real engine and execution flow
+│  ├─ tests/               pytest (core, parity, db, api, providers, ingestion, evaluation)
+│  ├─ scripts/             export_openapi.py, build_lambda.py, dev_db.py
+│  └─ openapi.json         generated API contract, committed, drift-checked in CI
+├─ apps/web/               React 19 + Vite SPA, liquid-glass design system
+├─ terraform/              modules/, envs/{dev,test,prod}/, bootstrap/
+├─ docs/                   product, architecture, ADRs, security, tests, runbooks
+└─ scripts/                setup.mjs, dev-api.mjs, py.mjs, terraform-check.mjs
 ```
 
-npm workspaces tie it together (`npm install` once at the root).
+The root `package.json` has one npm workspace (`apps/web`). Python is managed separately in `backend/`.
 
-## 3. Runtime architecture
+## 3. Runtime architecture in AWS
+
+This is what `terraform/` builds. Nothing is deployed.
 
 ```mermaid
 flowchart LR
-  subgraph Browser
-    SPA[React SPA<br/>liquid-glass UI]
+  user([Owner's browser]) -->|HTTPS| cf[CloudFront<br/>security headers]
+  cf -->|Origin Access Control| s3web[(S3 site bucket<br/>private)]
+  user -->|sign in, PKCE| cog[Cognito user pool<br/>admin-created users, MFA]
+  user -->|Bearer JWT| apigw[API Gateway HTTP API]
+  apigw -->|JWT authorizer on /v1/*<br/>GET /v1/health is public| apifn[API Lambda<br/>python3.13 arm64<br/>FastAPI via Mangum]
+  subgraph vpc [VPC, 2 AZs, private subnets]
+    apifn -->|IAM auth token, TLS| aurora[(Aurora Serverless v2<br/>PostgreSQL 16)]
+    exec[Execution Lambda<br/>own role, placeholder] -->|IAM auth| aurora
+    worker[Ingestion worker Lambda<br/>placeholder] -.-> aurora
   end
-  subgraph AWS
-    CF[CloudFront + S3<br/>static hosting]
-    COG[Cognito<br/>user pool]
-    APIGW[API Gateway HTTP API<br/>JWT authorizer]
-    API[Lambda: Dashboard API<br/>Fastify]
-    EXEC[Lambda: Bet execution<br/>isolated role]
-    ING[Lambda workers:<br/>fixtures, lineups, odds]
-    SQS[(SQS queues<br/>+ DLQ)]
-    EB[EventBridge<br/>schedules]
-    DB[(RDS PostgreSQL<br/>private subnets)]
-    SM[Secrets Manager<br/>+ KMS]
-    S3D[(S3: raw data,<br/>model artifacts)]
-    CW[CloudWatch<br/>logs, alarms]
-  end
-  EXT1[Licensed football<br/>data provider]
-  EXT2[Licensed odds feed]
-  BK[Bookmaker official API]
-
-  SPA --> CF
-  SPA -- sign in --> COG
-  SPA -- HTTPS + JWT --> APIGW --> API
-  API --> DB
-  API -- accept bet --> SQS --> EXEC
-  EXEC --> SM
-  EXEC --> BK
-  EXEC --> DB
-  EB --> ING --> EXT1
-  ING --> EXT2
-  ING --> DB
-  ING --> S3D
-  API --> CW
-  EXEC --> CW
+  apifn -->|only the API role may send| q[[Execution SQS queue<br/>maxReceiveCount 1]]
+  q --> exec
+  q -->|failed once| dlq[[Execution DLQ]]
+  exec -->|only this role| sm[Secrets Manager<br/>bet-ai/stage/bookmaker/*]
+  sched[EventBridge Scheduler<br/>3 schedules, DISABLED] --> worker
+  worker -.->|failed invocations| idlq[[Ingestion DLQ]]
+  dlq --> alarms[CloudWatch alarms]
+  idlq --> alarms
+  apigw --> alarms
+  alarms --> sns[SNS topic] --> mail([Owner email])
+  budget[AWS Budgets] --> sns
 ```
 
-### Local development (no AWS, no Docker needed)
+What is real and what is a placeholder today:
 
-- `npm run dev` starts the API on `http://localhost:4000` and the web app on `http://localhost:5173`.
-- The API uses **PGlite** (PostgreSQL compiled to WebAssembly) stored in `apps/api/.data/` when `DATABASE_URL` is not set. Set `DATABASE_URL` to use a real PostgreSQL (for example the optional `docker compose up db`).
-- Authentication uses **dev auth** (`AUTH_MODE=dev`): a single local user, no password. The API refuses to start with `AUTH_MODE=dev` when `NODE_ENV=production`.
-- Migrations run automatically at API start in dev. Demo data is seeded on first start (`SEED_DEMO=true`).
+- **API Lambda:** the real FastAPI app, built into `backend/dist/api.zip` by `backend/scripts/build_lambda.py`. Without that zip Terraform deploys a placeholder that answers 503 `NOT_DEPLOYED`.
+- **Paper bets are placed inside the API process.** The API calls the execution service and the paper adapter directly. The SQS queue, the dead-letter queue and the execution Lambda are provisioned for Stage 7 but the backend does not send to the queue yet (no code reads `EXECUTION_QUEUE_URL`), and the execution worker (`betai.execution.lambda_handler`) refuses every message.
+- **Ingestion:** `betai.ingestion.handler.handler` is implemented and tested against recorded provider responses, but the Terraform worker is still a placeholder, the schedules are DISABLED and nothing was run against a real provider.
+- **Secrets:** bookmaker secrets would live in Secrets Manager, readable only by the execution role. None exist.
 
-### AWS (Stage 1 infrastructure, deploy pending credentials and approval)
+### Terraform modules
 
-See `docs/AWS_ARCHITECTURE.md`. Summary: CloudFront + S3 for the SPA, Cognito for auth, API Gateway HTTP API with a Cognito JWT authorizer in front of a Lambda running the same Fastify app (via `@fastify/aws-lambda`), RDS PostgreSQL in private subnets, Secrets Manager + KMS, CloudWatch alarms, AWS Budgets. The bet execution Lambda has its own IAM role and is the only component allowed to read bookmaker secrets.
+| Module | Builds |
+|---|---|
+| `network` | VPC over 2 AZs, isolated subnets, S3 gateway endpoint, SQS and Secrets Manager interface endpoints, security groups, optional NAT |
+| `database` | Aurora Serverless v2 PostgreSQL 16 with IAM database authentication, customer KMS key, TLS forced, S3 data bucket |
+| `auth` | Cognito user pool (no self sign-up, 14 character passwords, TOTP MFA) and a public PKCE client |
+| `web` | Private S3 site bucket, CloudFront with Origin Access Control, SPA fallback, CSP and HSTS |
+| `execution` | Execution Lambda and role, execution queue and DLQ, queue and bookmaker KMS keys |
+| `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, SPA `config.json` |
+| `ingestion` | EventBridge Scheduler (disabled), worker Lambda placeholder, ingestion DLQ |
+| `monitoring` | CloudWatch alarms, SNS topic, AWS Budgets |
 
-### Python backend (ADR 0013, work package P3b)
+Stage roots are `terraform/envs/{dev,test,prod}`. `terraform/bootstrap` creates the remote state bucket. Details and trade-offs (Aurora versus DynamoDB, RDS Proxy, Lambda in a VPC) are in `docs/AWS_ARCHITECTURE.md`.
 
-The API is ported to Python in `backend/`. The TypeScript `apps/api` stays as the executable specification until the legacy cleanup. Same routes, same JSON, same status codes.
+## 4. Local development (no AWS, no Docker)
 
+```mermaid
+flowchart LR
+  browser([Browser<br/>localhost:5173]) --> vite[Vite dev server<br/>proxies /v1]
+  vite --> api[Uvicorn: betai.api.app<br/>localhost:4000, STAGE=local]
+  api --> pg[(Embedded PostgreSQL 16<br/>backend/.data/postgres)]
+  api --> demo[DEMO seed<br/>fictional data]
 ```
-backend/src/betai/
-  core/        pure domain logic and pydantic contract (no I/O)
-  db/          SQLAlchemy models, Alembic, session factory (URL locally, IAM auth on AWS)
-  adapters/    bookmaker adapters: the paper adapter only. LIVE has none
-  services/    engine, recommendations, execution (ACCEPT BET, DON'T BET, reconciliation),
-               settlement, settings, accounts, notifications, performance, health, fixtures
-  api/         FastAPI app (betai.api.app:app), auth, hardening, Lambda handler (Mangum)
-  seed/        DEMO seed built through the real engine and execution flow
-  execution/   execution worker Lambda placeholder (refuses every message until Stage 7)
+
+- `npm run dev` runs `scripts/dev-api.mjs` (Python API, `STAGE=local`, `SEED_DEMO=true`) next to Vite.
+- With `STAGE=local` and no `DATABASE_URL`, `betai.db.local` starts a PostgreSQL 16 from the `pixeltable-pgserver` package in `backend/.data/postgres` (ADR 0014). Alembic migrations run at start, then the DEMO world is built (tips expire after about 30 minutes, so a stale world is rebuilt at the next start).
+- `AUTH_MODE=dev` signs in one local user with no password. The config refuses it unless `STAGE=local`.
+
+## 5. Backend layers
+
+```mermaid
+flowchart TB
+  routes[api/routes<br/>parse, authenticate, call a service] --> services[services<br/>own the transactions]
+  services --> core[core<br/>pure rules, Decimal]
+  services --> db[db<br/>SQLAlchemy, Alembic]
+  services --> adapters[adapters<br/>paper only]
+  ingestion[ingestion] --> providers[providers<br/>HTTP clients]
+  ingestion --> db
+  evaluation[evaluation] --> core
+  seed[seed] --> services
 ```
 
-- **Layers.** Routes only parse, authenticate and call a service. Services take a SQLAlchemy `Session` and own their transactions: each write path commits once, and the execution service uses two transactions with the adapter call between them. Pure rules come from `betai.core`, and services never re-implement them.
-- **Contract.** Response models are the pydantic models of `betai.core.schemas` (camelCase on the wire, decimal strings for money, odds and probabilities). `backend/openapi.json` is exported by `backend/scripts/export_openapi.py`, committed, and CI fails on drift. Validation errors are answered as `400 VALIDATION_ERROR` in the `ApiError` envelope, never as FastAPI's default 422.
-- **Local run.** `STAGE=local` plus `betai-api` (or `uvicorn betai.api.app:app`). The first start runs the migrations on the embedded PostgreSQL and seeds the DEMO world (`SEED_DEMO`, default on locally). `DATABASE_URL` selects any other PostgreSQL.
-- **AWS run.** Lambda (arm64, Python 3.13) with handler `betai.api.lambda_handler.handler` behind API Gateway. Environment: `AUTH_MODE COGNITO_USER_POOL_ID COGNITO_CLIENT_ID DB_HOST DB_NAME DB_USER DB_REGION WEB_ORIGIN SEED_DEMO LOG_LEVEL STAGE`. Database access uses IAM tokens, no password. Migrations are an explicit step: a direct invoke with `{"betaiAction": "migrate"}`. The package is built by `backend/scripts/build_lambda.py`.
-- **Execution.** The bet execution service (`services/execution.py`) is the only code that creates bet intents and calls an adapter. The rules it enforces are in `docs/SECURITY.md` section 5a.
+- **Routes** only parse input, authenticate and call a service. **Services** take a SQLAlchemy `Session` and commit once per write path; the execution service uses two transactions with the adapter call between them. Pure rules (odds math, confidence, stake, risk, revalidation, state machine, strategies) live in `betai.core` and services never re-implement them.
+- **Contract.** Response models are the pydantic models of `betai.core.schemas` (camelCase on the wire). `backend/openapi.json` is exported by `scripts/export_openapi.py`, committed, and CI fails on drift. The web app generates `apps/web/src/api/generated/schema.d.ts` from it. Validation errors are `400 VALIDATION_ERROR` in the `{"error": {"code", "message", "details"?}}` envelope, never FastAPI's default 422.
+- **Hardening** (`api/middleware.py`): security headers, 64 KB body limit, in-memory rate limit per Lambda instance, CORS limited to `WEB_ORIGIN`, token and secret redaction in logs.
+- **Auth** (`api/auth.py`): in `cognito` mode every request except `GET /v1/health` needs a Bearer access token, verified (RS256, expiry, issuer, `token_use=access`, client id) against the pool's JWKS. API Gateway also runs a JWT authorizer. Neither was run against a real user pool.
+- **Database access on AWS:** psycopg 3 with `NullPool` and an IAM token signed locally for every connection, no password.
+- **Environment variables** (shared by backend, Terraform and docs): `STAGE`, `AUTH_MODE`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DATABASE_URL` (local), `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO`, `LOG_LEVEL`. Full table in `backend/README.md`.
 
-## 4. API contract (v1)
+## 6. API routes (v1)
 
-All request and response bodies are defined in `packages/core/src/schemas.ts`. Errors always use the `ApiError` shape with a `message` written for a non-expert.
+Taken from `backend/openapi.json`. All paths are under `/v1`. Everything needs sign-in except `GET /v1/health`.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/v1/health` | Liveness, DB status, versions (no auth) |
-| GET | `/v1/me` | Current user |
+| GET | `/v1/health` | Liveness and database status (public) |
+| GET | `/v1/me` | The signed-in user |
+| GET | `/v1/meta` | App constants: safe defaults, strategies, markets, positions, risky-setting rules |
 | GET | `/v1/overview` | Bankroll, exposure, P&L, ROI, feed health |
-| GET | `/v1/recommendations` | Inbox list, query = `RecommendationFilter` |
-| GET | `/v1/recommendations/:id` | One recommendation with full evidence |
-| POST | `/v1/recommendations/:id/accept` | ACCEPT BET, body `AcceptRecommendationRequest`, returns `AcceptOutcome` |
-| POST | `/v1/recommendations/:id/reject` | DON'T BET, body `RejectRecommendationRequest` |
-| GET | `/v1/bets` | Bet intents (paper and live, filterable by `mode`, `state`) |
-| GET | `/v1/bets/:id` | One bet intent with state history |
+| GET | `/v1/recommendations` | Inbox list, filterable |
+| GET | `/v1/recommendations/{id}` | One recommendation with its full evidence |
+| POST | `/v1/recommendations/{id}/accept` | ACCEPT BET (paper mode) |
+| POST | `/v1/recommendations/{id}/reject` | DON'T BET |
+| GET | `/v1/bets` | Bet intents, paper and live |
+| GET | `/v1/bets/{id}` | One bet intent with its state history |
 | GET | `/v1/fixtures` | Monitored matches with lineups and role changes |
-| GET | `/v1/accounts` | Connected bookmaker accounts and capability status |
-| GET | `/v1/performance` | `StrategyPerformance[]` plus calibration buckets |
+| GET | `/v1/accounts` | Bookmaker accounts and what each can do |
+| GET | `/v1/performance` | Per-strategy results and calibration buckets |
 | GET | `/v1/notifications` | In-app notifications |
-| POST | `/v1/notifications/:id/read` | Mark as read |
-| GET | `/v1/settings` | Current `Settings` |
+| POST | `/v1/notifications/{id}/read` | Mark a notification as read |
+| GET | `/v1/settings` | Current settings |
 | PATCH | `/v1/settings` | Deep-merge patch, validated as a whole |
-| POST | `/v1/settings/reset` | Body `{ "section": "money" \| "picks" \| "alerts" \| "appearance" }`, restores safe defaults |
-| POST | `/v1/stop` | Body `{ "stopped": boolean }`, global STOP BETTING switch |
-| GET | `/v1/system/health` | `HealthReport` for the System Health page |
+| POST | `/v1/settings/reset` | Restore safe defaults for one section |
+| POST | `/v1/stop` | Global STOP BETTING switch |
+| GET | `/v1/system/health` | The System Health page |
 
-## 5. ACCEPT BET flow (paper mode now, live mode in Stage 7)
+## 7. ACCEPT BET flow (paper mode)
+
+As implemented in `accept_recommendation` (`backend/src/betai/services/execution.py`). The intent is stored and committed before the adapter is called.
 
 ```mermaid
 sequenceDiagram
   actor U as User
   participant W as Web app
-  participant A as Dashboard API
-  participant R as Risk + revalidation (core)
+  participant A as API route
   participant X as Execution service
-  participant B as Bookmaker adapter (paper now)
+  participant C as core (revalidate, risk, stake)
+  participant D as PostgreSQL
+  participant B as Paper adapter
   U->>W: Click ACCEPT BET
-  W->>A: POST /accept {idempotencyKey, seenOdds, seenStake}
-  A->>A: Auth, load recommendation, check not expired
-  A->>A: Same idempotencyKey seen? return existing intent
-  A->>R: Re-fetch odds, verify market terms, check odds tolerance, limits, global stop
-  alt Terms moved beyond tolerance
-    R-->>A: NEEDS_REAPPROVAL
-    A-->>W: NEEDS_REAPPROVAL (nothing submitted)
-  else Blocked by limit or global stop
-    A-->>W: BLOCKED with plain reason
-  else OK
-    A->>X: Create bet intent ACCEPTED_BY_USER, then SUBMISSION_PENDING
-    X->>B: submit(intent)
-    B-->>X: accepted / rejected / unknown
-    X->>A: state BOOKMAKER_ACCEPTED / BOOKMAKER_REJECTED / SUBMISSION_UNKNOWN
-    A-->>W: SUBMITTED + intent
+  W->>A: POST /v1/recommendations/{id}/accept {idempotencyKey, seenOdds, seenStake}
+  A->>X: authenticated user + request
+  X->>D: Same idempotencyKey already stored?
+  alt key seen before
+    X-->>W: SUBMITTED with the existing intent (never a second bet)
+  else new key
+    X->>X: LIVE? decided? expired? earlier intent blocking? STOP BETTING?
+    X->>C: revalidate against the current price and market terms
+    alt blocked (LIVE_DISABLED, EXPIRED, GLOBAL_STOP, ...)
+      X-->>W: BLOCKED with a plain reason (nothing stored as a bet)
+    else odds or terms moved beyond tolerance
+      X-->>W: NEEDS_REAPPROVAL with new odds and stake (nothing placed)
+    else ok
+      Note over X,D: Transaction 1, per-user advisory lock
+      X->>C: stake, limits and STOP BETTING checked again
+      X->>D: intent CREATED, AWAITING_USER, ACCEPTED_BY_USER, REVALIDATING, SUBMISSION_PENDING, commit
+      X->>B: submit(intent)
+      B-->>X: accepted, rejected or unknown
+      Note over X,D: Transaction 2
+      X->>D: BOOKMAKER_ACCEPTED, BOOKMAKER_REJECTED or SUBMISSION_UNKNOWN, commit
+      X-->>W: SUBMITTED + intent
+    end
   end
 ```
 
-Only `BOOKMAKER_ACCEPTED` is shown as **BET ACCEPTED** (in paper mode: **PAPER BET PLACED**). `SUBMISSION_UNKNOWN` blocks any further submission for that recommendation until reconciliation resolves it. Timeouts never trigger blind retries.
+Every state change goes through the core transition table and writes a status event and an audit event. An exception or a nonsensical adapter answer becomes `SUBMISSION_UNKNOWN`. There are no blind retries: the only call after an unclear answer is a status query (`reconcile_intent`). `reconcile_unresolved` exists as a service function, but no scheduled job calls it yet. Only `BOOKMAKER_ACCEPTED` is shown as a placed bet (in paper mode: **PAPER BET PLACED**). Safety rules in `docs/SECURITY.md` section 5a.
 
-## 6. Bet intent state machine
+## 8. Bet intent state machine
+
+The table is `BET_INTENT_TRANSITIONS` in `backend/src/betai/core/state_machine.py`, enforced by code and tests. Illegal transitions raise `IllegalTransitionError`.
 
 ```mermaid
 stateDiagram-v2
@@ -173,12 +204,12 @@ stateDiagram-v2
   CREATED --> AWAITING_USER
   AWAITING_USER --> ACCEPTED_BY_USER: user clicks ACCEPT BET
   ACCEPTED_BY_USER --> REVALIDATING
-  REVALIDATING --> AWAITING_USER: terms changed, re-approval needed
-  REVALIDATING --> FAILED: blocked (limit, stop, expired)
   REVALIDATING --> SUBMISSION_PENDING
+  REVALIDATING --> AWAITING_USER: allowed by the table
+  REVALIDATING --> FAILED: allowed by the table
   SUBMISSION_PENDING --> BOOKMAKER_ACCEPTED
   SUBMISSION_PENDING --> BOOKMAKER_REJECTED
-  SUBMISSION_PENDING --> SUBMISSION_UNKNOWN: timeout / unclear response
+  SUBMISSION_PENDING --> SUBMISSION_UNKNOWN: unclear answer, error, stale pending
   SUBMISSION_UNKNOWN --> BOOKMAKER_ACCEPTED: reconciled
   SUBMISSION_UNKNOWN --> BOOKMAKER_REJECTED: reconciled
   SUBMISSION_UNKNOWN --> FAILED: reconciled, never placed
@@ -190,42 +221,28 @@ stateDiagram-v2
   FAILED --> [*]
 ```
 
-The transition table is implemented once in `packages/core/src/stateMachine.ts` and enforced by both code and tests. Illegal transitions throw.
+The current accept flow walks `CREATED` to `SUBMISSION_PENDING` in one transaction and answers NEEDS_REAPPROVAL or BLOCKED before any intent exists, so the two edges marked "allowed by the table" are legal but unused today. `SUBMISSION_PENDING`, `SUBMISSION_UNKNOWN`, `BOOKMAKER_ACCEPTED` and `SETTLED` block a new submission for the same recommendation. A database partial unique index allows at most one active intent per recommendation.
 
-## 7. Probability, value and confidence
+## 9. Probability, value and confidence
 
 - Raw implied probability `= 1 / O`.
 - Expected value per unit `= p * O - 1`.
-- Margin-adjusted probability only when every selection of the comparable market is priced: `(1/O_i) / Σ(1/O_j)`.
-- Confidence (1 to 100) is a weighted sum of ten documented factors (`ConfidenceFactorKey`). It is **not** a probability. If critical inputs are missing, the engine returns `INSUFFICIENT_DATA` and no recommendation is created. Details in `docs/STRATEGY_SKILLS.md`.
+- Margin-adjusted probability only when every selection of the comparable market is priced: `(1/O_i) / sum(1/O_j)`.
+- Confidence (1 to 100) is a weighted sum of documented factors. It is **not** a probability. If critical inputs are missing, the engine returns `INSUFFICIENT_DATA` and no recommendation is created. Details in `docs/STRATEGY_SKILLS.md`.
 
-## 8. Strategy skills
+## 10. Strategy skills
 
-Each skill is a pure module in `packages/core/src/strategies/` implementing:
+Each skill is a pure module in `backend/src/betai/core/strategies/` (types, positions, poisson, `defender_to_attacker`, `registry`). A skill receives a strategy input and returns either an abstain with reasons or a signal with evidence and probability adjustments. It performs no I/O and never places bets. The recommendation engine (`services/engine.py`) runs the enabled implemented skills, scores confidence, lets `evaluate_opportunity` decide RECOMMEND, NO_BET or INSUFFICIENT_DATA, and stores every evaluation including abstains. One skill is implemented (defender-to-attacker); ten are registered as designed.
 
-```ts
-interface StrategySkill {
-  key: string; version: string; name: string; description: string;
-  relevantMarkets: MarketType[];
-  evaluate(input: StrategyInput): StrategyResult; // never performs I/O, never places bets
-}
-```
+## 11. Frontend architecture and design system
 
-`StrategyResult` is either `{ kind: 'ABSTAIN', reasons }` or `{ kind: 'SIGNAL', signals, evidence, probabilityAdjustments }`. The recommendation service combines signals and de-duplicates correlated features (each feature key counted once). First skill: **defender-to-attacker** (Stage 3).
+- React 19, Vite, React Router, TanStack Query. A typed `openapi-fetch` client uses the types generated from `backend/openapi.json`. The web app does not import backend domain code. App constants come from `GET /v1/meta`.
+- **Liquid glass**: real refraction, not flat blur. A `LiquidGlass` component generates an edge-lens displacement map per element size and applies it with an SVG `feDisplacementMap` through `backdrop-filter` (Chromium). Other browsers fall back to `blur() saturate()`. Settings switch glass between Full, Lite and Off, and `prefers-reduced-transparency` forces Lite.
+- **Backgrounds**: five generated backdrops or the user's own image, stored on the device (IndexedDB).
+- **Navigation**: phones (under 768 px) get a glass bottom bar, tablets a compact rail, desktops a sidebar.
+- **Settings tree** (the "orchard" model, ADR 0009): orchard (category), tree (topic), branch (group), leaf (one setting), with a plain-language "fruit" result, search, reset per branch and undo.
+- Full detail in `docs/DESIGN_SYSTEM.md`.
 
-## 9. Frontend architecture and design system
+## 12. Security summary
 
-- React 19 + Vite + React Router + TanStack Query. Typed API client generated from the core schemas (shared types, runtime validation of responses).
-- **Liquid glass**: real refraction, not flat blur. A `LiquidGlass` component generates an edge-lens displacement map per element size and applies it with an SVG `feDisplacementMap` through `backdrop-filter` (Chromium), with chromatic edge split and a 1 px lit rim. Safari and Firefox fall back to `blur() saturate()`. A Settings leaf switches glass between Full, Lite and Off; `prefers-reduced-transparency` forces Lite.
-- **Backgrounds**: five built-in generated backdrops (stripes, city at night, silk, ember, code) or the user's own image, chosen in Settings and stored on the device (IndexedDB). A dim slider keeps text readable.
-- **Visual language**: near-black navy base, a single orange accent, white text, monospaced caps eyebrow labels, heavy tight grotesk headings (Geist, self-hosted). Status is never colour alone: every status chip has an icon and a word.
-- **Navigation**: phones (< 768 px) get a glass bottom navbar with 4 primary tabs plus "More"; tablets get a compact glass rail; desktops get a glass sidebar. No sidebar on phones.
-- **Settings tree** (the "orchard" model):
-  - **Orchard** (category): 1 Money & Safety, 2 Picks & Strategy, 3 Accounts & Alerts, 4 Look & Feel.
-  - **Tree** (topic inside a category), **Branch** (group of related controls), **Leaf** (one setting).
-  - **Fruit**: the plain-language result shown under each leaf ("With this, the biggest single bet is EUR 10").
-  - Breadcrumb always visible, search across all leaves, "Reset this branch to safe values", undo after every change, confirmation for dangerous changes.
-
-## 10. Security summary
-
-Full threat model in `docs/SECURITY.md`. Key controls: Cognito auth with JWT verification, least-privilege IAM per Lambda, bookmaker secrets only in Secrets Manager and only readable by the execution role, no secrets in the browser, logs redact tokens, idempotency keys plus a unique DB constraint on `(recommendation_id)` for live bet intents, global stop checked inside the execution path, append-only audit events.
+Full threat model in `docs/SECURITY.md`. Key controls: Cognito auth with JWT verification, least-privilege IAM per Lambda, bookmaker secrets only in Secrets Manager and only readable by the execution role, no secrets in the browser, redacted logs, idempotency keys plus a unique database constraint, a partial unique index against duplicate bets, global stop checked inside the execution path, append-only audit events (database triggers).

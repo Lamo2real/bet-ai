@@ -1,0 +1,85 @@
+# Documentation index
+
+Every document and diagram in the repository, with its purpose. Start with the root `README.md`. Add new documents here.
+
+## Start here
+
+| Document | Purpose |
+|---|---|
+| `README.md` | What bet-ai is, honest status, 5-step Quick start, commands, troubleshooting |
+| `CLAUDE.md` | Rules for Claude Code: commands, stack rules, safety rules, writing style, git workflow |
+| `docs/STATUS.md` | Honest per-feature status with fixed status words |
+| `docs/ARCHITECTURE.md` | How the system is built: AWS and local diagrams, API routes, ACCEPT BET sequence, state machine |
+
+## Product and design
+
+| Document | Purpose |
+|---|---|
+| `docs/PRD.md` | Product requirements, functional requirements and acceptance criteria |
+| `docs/USER_JOURNEYS.md` | User journeys, sitemap and wireframes |
+| `docs/DESIGN_SYSTEM.md` | Liquid-glass design system and UI rules |
+| `docs/ROADMAP.md` | Stages and the decisions waiting for the owner |
+
+## Data, models and strategies
+
+| Document | Purpose |
+|---|---|
+| `docs/DATA_MODEL.md` | PostgreSQL schema, constraints and the entity diagram |
+| `docs/STRATEGY_SKILLS.md` | Strategy skill contract, the confidence score, the defender-to-attacker skill |
+| `docs/EVALUATION.md` | Backtests, paper trading and honest model evaluation |
+| `docs/PROVIDERS.md` | Football data and odds clients and the ingestion cycle |
+| `docs/PROVIDER_CAPABILITY_MATRIX.md` | What each data and bookmaker provider allows |
+| `docs/MCP_INTEGRATIONS.md` | Designed MCP servers (none built) |
+| `docs/reports/SAMPLE_BACKTEST_SYNTHETIC.md` | Sample backtest report on synthetic DEMO data |
+
+## Security, testing and operations
+
+| Document | Purpose |
+|---|---|
+| `docs/SECURITY.md` | Threat model, controls and the execution safety rules |
+| `docs/TEST_PLAN.md` | Test strategy, layers and commands |
+| `docs/OPERATIONS.md` | Runbooks for local and AWS operation |
+
+## AWS and delivery
+
+| Document | Purpose |
+|---|---|
+| `docs/AWS_ARCHITECTURE.md` | Terraform modules, network, IAM boundaries, environments, trade-offs |
+| `docs/DEPLOYMENT.md` | How to bootstrap, plan and apply (never run so far) |
+| `docs/COST_ESTIMATE.md` | Monthly cost estimate per stage |
+| `docs/CICD.md` | GitHub Actions workflows and the OIDC setup |
+| `terraform/README.md` | Terraform layout, offline checks, conventions |
+
+## Decisions and history
+
+| Document | Purpose |
+|---|---|
+| `docs/DECISIONS/README.md` | Index of architecture decision records 0001 to 0015 |
+| `docs/DECISIONS/0013-python-terraform-react-serverless.md` | The fixed stack: Python, Terraform, React, serverless AWS |
+| `docs/MIGRATION_PYTHON_TERRAFORM.md` | Historical plan for replacing the TypeScript draft (complete) |
+| `docs/DISCOVERY_REPORT.md` | Historical Stage 0 snapshot of the development machine and early choices |
+
+## Area guides
+
+| Document | Purpose |
+|---|---|
+| `backend/README.md` | Python backend: setup, commands, environment variables, packages |
+| `apps/web/README.md` | Web app: run, environment variables, structure |
+| `terraform/modules/<name>/README.md` | One guide per Terraform module (network, database, auth, web, execution, api, ingestion, monitoring) |
+| `.claude/skills/*/SKILL.md` | Project skills for Claude Code (aws-deployment, bet-execution-safety-review, football-strategy-development, model-evaluation, odds-market-analysis, responsive-ui-audit) |
+
+## Diagrams
+
+| Diagram | Where |
+|---|---|
+| AWS runtime, local development, backend layers, ACCEPT BET sequence, state machine | `docs/ARCHITECTURE.md` |
+| AWS resources, IAM boundaries | `docs/AWS_ARCHITECTURE.md` |
+| Pipelines | `docs/CICD.md` |
+| Entity relationships | `docs/DATA_MODEL.md` |
+| Journeys and sitemap | `docs/USER_JOURNEYS.md` |
+| Settings tree | `docs/PRD.md` |
+| Test pyramid | `docs/TEST_PLAN.md` |
+| Trust boundaries | `docs/SECURITY.md` |
+| Stages | `docs/ROADMAP.md` |
+| MCP servers | `docs/MCP_INTEGRATIONS.md` |
+| Recommendation card design-intent drawing and animation | `docs/diagrams/` (see `docs/diagrams/README.md`) |

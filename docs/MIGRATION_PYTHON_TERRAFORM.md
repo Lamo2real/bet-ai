@@ -1,6 +1,8 @@
 # Migration plan: TypeScript draft to Python + Terraform
 
-Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. This file is the contract between the work packages so they can run in parallel without colliding.
+**Status: complete and historical.** The migration is finished: `packages/core`, `apps/api` and `infra/` (the CDK app) were deleted after parity was proven, and the parity fixtures are committed in `backend/tests/parity/fixtures`. Mentions of the legacy folders below describe the plan as it was. Section 4 (environment variable names) is still the shared contract between backend, Terraform and docs.
+
+Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. This file was the contract between the work packages so they could run in parallel without colliding.
 
 ## Target layout
 

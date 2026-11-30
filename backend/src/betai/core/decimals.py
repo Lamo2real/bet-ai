@@ -1,6 +1,6 @@
 """Decimal helpers shared by every money, odds and probability calculation.
 
-Port of packages/core/src/decimal.ts. Rounding policy (documented once, used
+Ported from the original TypeScript draft (removed, ADR 0013). Rounding policy (documented once, used
 everywhere):
 
 * Internal precision is 40 significant digits, so intermediate results never

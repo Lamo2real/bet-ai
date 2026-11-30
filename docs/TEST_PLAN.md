@@ -1,6 +1,6 @@
 # Test Plan
 
-Status: **designed** (Stage 0). Suites are created as each stage lands; the "Status" columns say what exists today. Last updated 2026-11-29.
+Status: backend, Terraform and web suites **implemented** for Stage 1 (stack: ADR 0013); Playwright e2e and responsive suite designed or in progress. Nothing has been verified against a real AWS account or a real provider. Last updated 2026-11-30.
 
 Principle: a feature is not done until its acceptance criteria (`docs/PRD.md`, AC-x) are covered by automated tests that pass, and mocked behaviour is reported as mocked.
 
@@ -10,54 +10,63 @@ Principle: a feature is not done until its acceptance criteria (`docs/PRD.md`, A
 flowchart TB
   E2E["Playwright e2e + responsive suite<br/>apps/web/e2e<br/>few, slow, full stack"]
   COMP["Web component tests<br/>apps/web (vitest + jsdom + Testing Library)"]
-  INT["API integration tests<br/>apps/api (vitest + fastify.inject on PGlite)"]
-  CDK["CDK assertion tests<br/>infra (vitest + aws-cdk-lib/assertions)"]
-  UNIT["Core unit tests<br/>packages/core (vitest)<br/>many, fast, pure"]
+  INT["API and DB tests<br/>backend/tests/api, tests/db (pytest on a real local PostgreSQL)"]
+  TF["Terraform tests<br/>terraform/**/tests (terraform test, mocked AWS provider)"]
+  UNIT["Core unit and parity tests<br/>backend/tests/core, tests/parity (pytest)<br/>many, fast, pure"]
   E2E --> COMP --> INT --> UNIT
-  CDK --> UNIT
+  TF --> UNIT
 ```
 
-| Layer | Tooling (already installed) | Location | Target count and speed |
+| Layer | Tooling | Location | Count and speed |
 | --- | --- | --- | --- |
-| Core unit | vitest | `packages/core/src/**/*.test.ts` | hundreds, under 5 s |
-| API integration | vitest, `fastify.inject`, PGlite in memory | `apps/api/src/**/*.test.ts`, `apps/api/test/` | tens, under 30 s |
-| Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.tsx` | tens, under 30 s |
+| Core unit and parity | pytest | `backend/tests/core`, `backend/tests/parity` (golden fixtures generated from the original TypeScript draft) | pure, seconds |
+| DB | pytest, embedded PostgreSQL, Alembic migrations | `backend/tests/db` | real database, constraints, triggers, decimals |
+| API integration | pytest, FastAPI test client, a migrated and seeded template database cloned per test | `backend/tests/api` | real commits, no network |
+| Providers, ingestion, evaluation | pytest, recorded fixtures, no network | `backend/tests/providers`, `backend/tests/ingestion`, `backend/tests/evaluation` | fixtures only |
+| Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.ts(x)` | 125 tests at the last run, seconds |
 | E2E and responsive | `@playwright/test` (Chromium, plus WebKit and Firefox for glass fallback checks) | `apps/web/e2e/` | about 10 flows x 33 viewport projects (21 required widths plus 12 landscape, zoom, text-scale and intermediate), minutes |
-| Infrastructure | vitest, `aws-cdk-lib/assertions` | `infra/test/` | tens, under 60 s |
+| Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 12 test files, no credentials |
+
+The whole backend collects 1468 pytest tests (`cd backend && python -m pytest --collect-only -q`). The full run starts a real PostgreSQL and takes several minutes (see `backend/README.md`); `tests/core` and `tests/parity` are the fast subset.
 
 No new dependencies are needed. Automated accessibility rules engines (for example axe-core) are **not installed**; adding one needs approval. Until then, accessibility is checked with Playwright role queries, focus checks, contrast calculation in a small helper, and a manual screen reader pass.
 
-## 2. Core unit tests (`packages/core`)
+## 2. Core unit and parity tests (`backend/tests/core`, `backend/tests/parity`)
 
 | Area | What is tested | Example cases |
 | --- | --- | --- |
-| Schemas | Every zod schema accepts valid and rejects invalid shapes | `DecimalOdds` rejects "1.00" and "abc"; `Probability` rejects "1.01"; `CurrencyCode` accepts "USDT" |
-| Odds math (decimal.js) | implied probability, EV, margin-adjusted probability, potential return | `p=0.28, O=5.00` gives EV "0.4000"; implied of "5.00" is "0.2000"; margin-adjusted only when all selections are priced; no float drift (0.1 + 0.2 cases) |
+| Schemas | pydantic models in `betai.core.schemas` accept valid and reject invalid shapes; `Num` refuses floats | odds "1.00" and "abc" rejected; probability "1.01" rejected; a float input is rejected |
+| Odds math (`Decimal`) | implied probability, EV, margin-adjusted probability, potential return | `p=0.28, O=5.00` gives EV "0.4000"; implied of "5.00" is "0.2000"; margin-adjusted only when all selections are priced; no float drift (0.1 + 0.2 cases) |
+| No float guard | `tests/core/test_no_float.py` rejects float arithmetic in `betai.core` | a float literal in money code fails the test |
 | Confidence | weighted sum of ten factors, weights sum to 1, range 1 to 100, `INSUFFICIENT_DATA` when critical inputs missing | missing lineup returns INSUFFICIENT_DATA, not a low score |
 | Risk checks | max stake, max exposure, daily loss, bets per day, odds tolerance, recommendation age, global stop | each limit at, just below and just above its threshold |
 | Stake sizing | FIXED, PERCENT_OF_BANKROLL, FRACTIONAL_KELLY, caps | Kelly with negative EV gives 0; never exceeds `maxStakePerBet` |
-| State machine (`stateMachine.ts`) | every legal transition allowed, every illegal one throws | table-driven over all 11 x 11 state pairs; `SUBMISSION_UNKNOWN` cannot go to `SUBMISSION_PENDING` |
-| Strategies (`packages/core/src/strategies`) | trigger, abstain, evidence, no I/O | defender-to-attacker fires for CB at ST with CONFIRMED lineup; abstains on UNCERTAIN role or stale data; correlated features counted once |
-| Approval terms hash | canonical terms hashing is stable and sensitive | changing line "0.5" to "1.5" changes the hash; key order does not |
+| State machine (`state_machine.py`) | every legal transition allowed, every illegal one raises `IllegalTransitionError` | table-driven over all state pairs; `SUBMISSION_UNKNOWN` cannot go to `SUBMISSION_PENDING` |
+| Strategies (`betai/core/strategies`) | trigger, abstain, evidence, no I/O | defender-to-attacker fires for CB at ST with CONFIRMED lineup; abstains on UNCERTAIN role or stale data; correlated features counted once |
+| Settings and metrics | defaults, merge, reset, safe-limit warnings, Brier, log loss, calibration | invalid patch changes nothing |
+| Parity with the TypeScript draft | `tests/parity/fixtures/*.json` were generated from the original TypeScript implementation; `test_parity.py` replays them | the Python port returns the same decimal strings |
 
-Coverage target for `packages/core`: 90% lines, 100% of state machine transitions and risk checks.
+Coverage: run `uv run pytest --cov=betai --cov-report=term-missing` from `backend/`. The target for `betai.core` is 90% lines and 100% of state machine transitions and risk checks; the measured figure is not recorded in this plan. `mypy --strict` on `src/betai/core` is part of CI.
 
-## 3. API integration tests (`apps/api`)
+## 3. API and database tests (`backend/tests/api`, `backend/tests/db`)
 
-Each test builds the Fastify app with an in-memory PGlite database, runs migrations, seeds DEMO data, and calls routes with `app.inject()`. No network.
+Each API test clones a migrated and seeded template PostgreSQL database, builds the FastAPI app and calls routes through the test client. Every commit is real and tests never share rows. No network. Database tests (`tests/db`) cover migrations, constraints, immutability triggers and decimal round trips.
 
 | Area | Cases |
 | --- | --- |
-| Auth | 401 without token; dev auth works only with `AUTH_MODE=dev`; app refuses to start with dev auth when `NODE_ENV=production` |
-| Contract | every response validates against the core schema (`Recommendation`, `Overview`, `BetIntent`, `ApiError`) |
-| Recommendations | list filters (`RecommendationFilter`), 404 for unknown id, DEMO records have `dataSource: "DEMO"` |
-| ACCEPT BET (AC-50 to AC-65) | happy path to `BOOKMAKER_ACCEPTED` via paper adapter; same idempotency key twice returns same intent; parallel double submit creates one intent; expired pick `BLOCKED`; odds moved beyond tolerance `NEEDS_REAPPROVAL` with nothing submitted; global stop `BLOCKED`; each limit `BLOCKED`; paper adapter "unknown" response gives `SUBMISSION_UNKNOWN` and blocks resubmission until reconciled |
+| Auth | 401 without token; dev auth works only with `AUTH_MODE=dev` and is refused unless `STAGE=local`; Cognito access tokens verified with PyJWT against a JWKS (valid, expired, wrong issuer, wrong client, unsigned) |
+| Contract | responses match the pydantic models; `backend/openapi.json` is current and deterministic (`test_the_openapi_file_is_current_and_deterministic`); the web types are generated from it (`npm run check:api`) |
+| Recommendations | list filters, 404 for unknown id, DEMO records have `dataSource: "DEMO"` |
+| ACCEPT BET (AC-50 to AC-65) | happy path to `BOOKMAKER_ACCEPTED` via the paper adapter; same idempotency key twice returns the same intent; parallel double submit (threads, separate sessions) creates one intent; expired pick `BLOCKED`; odds moved beyond tolerance `NEEDS_REAPPROVAL` with nothing submitted; global stop `BLOCKED`; each limit `BLOCKED`; paper adapter "unknown" response gives `SUBMISSION_UNKNOWN` and blocks resubmission until reconciled (`test_execution.py`, `test_execution_safety.py`) |
 | DON'T BET (AC-70 to AC-77) | reject with and without reason; snapshot unchanged; no intent row; P&L excludes rejected |
-| Settings | PATCH deep merge then full validation; invalid patch returns 400 and saves nothing; reset per section restores defaults |
+| Settings | PATCH deep merge then full validation; invalid patch returns 400 and saves nothing; reset restores defaults |
 | Global stop | `POST /v1/stop` toggles; queued paper submission processed while stopped ends in `FAILED` |
-| Notifications | created for each trigger; body contains no secrets (regex check) |
-| Rate limit | `/accept` returns 429 above the limit |
-| Logging | redaction: authorization header and `*.apiKey` never appear in captured log output |
+| Hardening (`test_hardening.py`) | security headers, 64 KB body limit (declared and chunked), global rate limit with CORS headers kept, plain 500 without details, docs only on the local stage, log redaction of tokens, cookies and secrets |
+| Lambda packaging | the handler serves an API Gateway HTTP API event; operations (`migrate`, `seed`) cannot be triggered over HTTP; the zip has the handler and migrations and no dev files |
+| Source scans | adapters are imported only by the execution service |
+| Seed | the DEMO seed is built through the real engine and execution flow (`test_seed_db.py`) |
+
+A per-user `/accept` rate limit is not built, so it has no test.
 
 ## 4. Web component tests (`apps/web`)
 
@@ -121,20 +130,23 @@ Each test builds the Fastify app with an in-memory PGlite database, runs migrati
 
 After a run, a script writes `docs/reports/responsive/YYYY-MM-DD.md` with columns: viewport, browser, page, pass or fail, issue, fix. The latest report is linked from `docs/STATUS.md`.
 
-## 6. CDK assertion tests (`infra/test`)
+## 6. Terraform tests (`terraform/**/tests/*.tftest.hcl`)
 
-| Assertion | Why |
+`terraform test` runs plans and assertions against a mocked AWS provider, so no credentials or account are needed. Each child module (network, database, auth, api, execution, web, monitoring, ingestion), the bootstrap module and the three env roots (dev, test, prod) has a test file. `terraform/scripts/check.sh` (or `check.ps1`, or `npm run terraform:check` from the repo root) runs `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for each env and bootstrap, every `terraform test`, and optional tflint and checkov when installed. These are plan-level checks against a mock, not proof of behaviour in a real account.
+
+| Assertion area | Why |
 | --- | --- |
-| RDS is not publicly accessible, storage encrypted with the project KMS key, in private subnets | Security |
-| Only the exec Lambda role has `secretsmanager:GetSecretValue` on bookmaker secrets | Least privilege |
-| API Lambda has `AUTH_MODE=cognito` and `NODE_ENV=production` | Prevent dev auth in AWS |
+| Database not publicly accessible, storage encrypted, in private subnets | Security |
+| Least-privilege IAM per Lambda role (only the execution role reads bookmaker secrets) | Least privilege |
+| API Lambda has `AUTH_MODE=cognito`, never `dev`, and `SEED_DEMO=false` in AWS | Prevent dev auth in AWS |
 | API Gateway routes (except `/v1/health`) use the Cognito JWT authorizer | Auth |
-| SQS queues have a DLQ and KMS encryption | Reliability, security |
+| SQS queues have a DLQ and encryption | Reliability, security |
 | S3 buckets block public access, enforce TLS, CloudFront uses OAC | Security |
-| AWS Budget with notifications exists | Cost |
-| Alarms exist for 5xx, DLQ depth, unknown submissions | Operations |
+| Budget with notifications exists | Cost |
+| Alarms exist for 5xx, DLQ depth and unknown submissions | Operations |
 | Stage names produce separate resources and secrets | Environment separation |
-| Snapshot test of the synthesized template (reviewed on change) | Drift detection |
+
+The exact assertions are in the `*.tftest.hcl` files; read them before relying on a row above.
 
 ## 7. Model evaluation and backtest plan
 
@@ -177,7 +189,7 @@ No report may claim profitability from a small sample. Below the sample threshol
 | Stage | Test exit criteria |
 | --- | --- |
 | 0 Design | Docs reviewed; no tests required |
-| 1 Foundation | Core schema and math unit tests pass; API health, auth and settings integration tests pass; dashboard shell renders at all 33 viewport projects without horizontal scroll; CDK synth and assertion tests pass |
+| 1 Foundation | pytest core, parity, db and api tests pass; `backend/openapi.json` and the generated web types are in sync; dashboard shell renders at all 33 viewport projects without horizontal scroll; `npm run terraform:check` passes (fmt, validate, terraform test) |
 | 2 Ingestion | Adapter contract tests with recorded fixtures (licensed data only); freshness and dedupe tests; feed health visible |
 | 3 First strategy | Defender-to-attacker unit tests for trigger and abstain cases; historical case tests |
 | 4 Engine | EV, confidence and ranking tests; immutability tests for prediction snapshots |
@@ -188,27 +200,30 @@ No report may claim profitability from a small sample. Below the sample threshol
 
 ## 9. How to run each suite
 
-All commands from the repo root.
+All commands from the repo root unless stated. First run `npm run setup` (creates `backend/.venv` and installs dependencies).
 
 | Suite | Command |
 | --- | --- |
-| Everything (builds core first) | `npm test` |
-| Typecheck all workspaces | `npm run typecheck` |
-| Core unit | `npm run test -w @bet-ai/core` |
-| API integration | `npm run test -w @bet-ai/api` |
-| Web components | `npm run test -w @bet-ai/web` |
-| E2E and responsive | `npm run test:e2e` (starts API and web via Playwright `webServer`; first time run `npx playwright install chromium` with approval) |
+| Web typecheck | `npm run typecheck` |
+| Web components (vitest) | `npm test` |
+| Backend, everything (starts a real PostgreSQL, several minutes) | `npm run test:backend` |
+| Core unit and parity (fast) | `npm run test:backend -- tests/core tests/parity` |
+| API and execution safety | `npm run test:backend -- tests/api` |
+| Database | `npm run test:backend -- tests/db` |
+| Backend lint | `npm run lint:backend` (CI also runs `ruff format --check` and `mypy --strict src/betai/core`) |
+| OpenAPI and generated web types in sync | `npm run check:api` (regenerate with `npm run generate:api`; `backend/scripts/export_openapi.py --check` for the backend side) |
+| E2E and responsive | `npm run test:e2e` (first time run `npx playwright install chromium` with approval) |
 | One viewport project | `npm run test:e2e -- --project=phone-375` |
-| CDK assertions | `npm run test -w @bet-ai/infra` |
-| CDK synth | `npm run synth` |
+| Terraform checks (no credentials) | `npm run terraform:check` (needs Terraform 1.11 or newer on PATH) |
 
-## 10. Current status (2026-11-29)
+In CI: `backend-ci.yml`, `web-ci.yml` (its Playwright job is non-blocking for now) and `terraform-ci.yml` run these (see `docs/CICD.md`).
+
+## 10. Current status (2026-11-30)
 
 | Suite | Status |
 | --- | --- |
-| Core unit | being implemented in Stage 1 |
-| API integration | being implemented in Stage 1 |
-| Web component | being implemented in Stage 1 |
-| E2E responsive | designed; config in `apps/web/e2e` pending |
-| CDK assertions | being implemented in Stage 1 |
-| Model evaluation and backtests | designed; blocked on licensed historical data (Stage 2 approval) |
+| Backend core, parity, db, api, providers, ingestion, evaluation (pytest) | implemented, 1468 tests collected. Providers use recorded fixtures only. |
+| Web component (vitest) | implemented, 125 tests at the last run |
+| Terraform tests | implemented (12 `*.tftest.hcl` files, mocked provider); never applied to a real account |
+| E2E responsive | in `apps/web/e2e` (owned by the e2e work stream); runs as a non-blocking CI job |
+| Model evaluation and backtests | evaluation code and synthetic tests exist in `betai.evaluation`; real backtests blocked on licensed historical data (Stage 2 approval) |

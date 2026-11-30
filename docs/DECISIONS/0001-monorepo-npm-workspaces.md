@@ -1,7 +1,9 @@
 # ADR 0001: Monorepo with npm workspaces
 
-- Status: Accepted
+- Status: Superseded by ADR 0013
 - Date: 2026-11-29
+
+> Superseded by [ADR 0013](0013-python-terraform-react-serverless.md): the TypeScript backend and shared package are gone, and the repo now has one npm workspace (`apps/web`) next to the Python `backend/` and `terraform/`. Kept as history.
 
 ## Context
 

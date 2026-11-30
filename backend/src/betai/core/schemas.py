@@ -1,4 +1,4 @@
-"""Shared domain contract for bet-ai (port of packages/core/src/schemas.ts).
+"""Shared domain contract for bet-ai (ported from the original TypeScript draft, removed under ADR 0013).
 
 Every value that crosses the API boundary is defined here with pydantic. Field
 names are snake_case in Python and camelCase on the wire (aliases, with

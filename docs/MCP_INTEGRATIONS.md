@@ -50,7 +50,7 @@ flowchart LR
   AC -->|scope: accounts.read| API
   NT -->|scope: notify.write| API
   BX -->|scope: bets.execute + approval token| API
-  DD -->|reads repo docs| REPO[(docs/, packages/core)]
+  DD -->|reads repo docs| REPO[(docs/, backend/src/betai/core)]
   USER -->|mints approval token| API
   API --> DB
   API --> EXEC --> SM
@@ -70,7 +70,7 @@ flowchart LR
 Rules:
 
 1. Read and money-moving tools live in **separate servers** with separate service tokens. A read token cannot call `/accept` or execution routes.
-2. Strategy skills never call any MCP tool. They are pure functions in `packages/core/src/strategies`.
+2. Strategy skills never call any MCP tool. They are pure functions in `backend/src/betai/core/strategies`.
 3. Content returned by tools is data. Text in a feed or document that looks like an instruction is ignored.
 4. Service tokens are short-lived, stored outside the repo, and passed to servers through environment variables set by the user. They are never shown to the model.
 5. Every tool call is audited by the backend with tool name, caller and correlation id.
@@ -85,7 +85,7 @@ Rules:
 
 ## 5. Planned servers and tools
 
-Schemas reference types in `packages/core/src/schemas.ts`. All outputs carry `dataSource`.
+Schemas reference models in `backend/src/betai/core/schemas.py`. All outputs carry `dataSource`.
 
 ### 5.1 football-data-mcp (read-only)
 
@@ -136,7 +136,7 @@ Bodies are checked server-side for secrets and sensitive patterns and rejected i
 | Tool | Input | Output |
 | --- | --- | --- |
 | `search_docs` | `{ query: string }` | `{ hits: { path: string, heading: string, excerpt: string }[] }` over `docs/` |
-| `get_schema` | `{ name: string }` | `{ name, source: string }` from `packages/core/src/schemas.ts` |
+| `get_schema` | `{ name: string }` | `{ name, source: string }` from `backend/src/betai/core/schemas.py` |
 | `get_status` | `{}` | contents of `docs/STATUS.md` |
 
 ## 6. Setup (when implemented)

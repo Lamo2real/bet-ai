@@ -1,10 +1,10 @@
-# OPTIONAL. bet-ai does not need Docker: the API uses the built-in PGlite
-# database (apps/api/.data/pglite) when DATABASE_URL is not set.
+# OPTIONAL. bet-ai does not need Docker: with STAGE=local and no DATABASE_URL the Python API
+# starts its own embedded PostgreSQL (backend/.data/postgres, ADR 0014).
 #
-# Use this only if you want a real local PostgreSQL 16:
+# Use this only if you want a regular PostgreSQL 16 container instead (not tested on every machine):
 #   docker compose up -d db
-#   then in apps/api/.env:
-#   DATABASE_URL=postgres://betai:betai_local_only@localhost:5432/betai
+#   then in backend/.env:
+#   DATABASE_URL=postgresql+psycopg://betai:betai_local_only@localhost:5432/betai
 #
 # The password below is a local development placeholder. Never reuse it anywhere else.
 services:
