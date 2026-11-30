@@ -1,0 +1,245 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api, setAuthTokenProvider, setUnauthorizedHandler } from '../api/client';
+import type { CognitoConfig } from './config';
+import { AuthSession, SIGN_IN_ERROR, safePath } from './session';
+
+const config: CognitoConfig = {
+  mode: 'cognito',
+  region: 'eu-north-1',
+  userPoolId: 'eu-north-1_abc',
+  clientId: 'client123',
+  hostedDomain: 'https://login.example.test',
+  redirectUri: 'https://app.example.test/auth/callback',
+  logoutUri: 'https://app.example.test/',
+};
+
+function memoryStorage() {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+    map: m,
+  };
+}
+
+const tokens = (over: Record<string, unknown> = {}) =>
+  new Response(JSON.stringify({ access_token: 'access-1', refresh_token: 'refresh-1', id_token: 'id-1', expires_in: 3600, ...over }), {
+    status: 200,
+  });
+
+type FetchImpl = (url: string, init?: RequestInit) => Promise<Response>;
+
+function setup(fetchImpl: FetchImpl) {
+  const storage = memoryStorage();
+  const redirect = vi.fn();
+  const fetchMock = vi.fn(fetchImpl);
+  const session = new AuthSession(config, { fetch: fetchMock as unknown as typeof fetch, storage, redirect });
+  return { session, storage, redirect, fetchMock };
+}
+
+/** Starts a sign-in and returns the callback query string Cognito would send back. */
+async function startSignIn(s: ReturnType<typeof setup>, returnTo = '/picks') {
+  await s.session.signIn(returnTo);
+  const url = new URL(s.redirect.mock.calls[0]![0] as string);
+  s.redirect.mockClear();
+  return { url, state: url.searchParams.get('state')! };
+}
+
+afterEach(() => {
+  vi.useRealTimers();
+  setAuthTokenProvider(null);
+  setUnauthorizedHandler(null);
+  vi.unstubAllGlobals();
+});
+
+describe('signIn', () => {
+  it('sends the person to the hosted sign-in page with the PKCE parameters', async () => {
+    const s = setup(async () => tokens());
+    const { url } = await startSignIn(s);
+    expect(url.origin + url.pathname).toBe('https://login.example.test/oauth2/authorize');
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('client_id')).toBe('client123');
+    expect(url.searchParams.get('redirect_uri')).toBe(config.redirectUri);
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(url.searchParams.get('state')).toBeTruthy();
+    expect(url.searchParams.get('client_secret')).toBeNull();
+    // The verifier is stored for the round trip but never put in the address.
+    expect(url.toString()).not.toContain(s.storage.map.get('betai.auth.verifier')!);
+  });
+});
+
+describe('completeSignIn', () => {
+  it('trades the code for tokens and returns the page the person came from', async () => {
+    const s = setup(async () => tokens());
+    const { state } = await startSignIn(s, '/picks');
+    const verifier = s.storage.map.get('betai.auth.verifier')!;
+    const returnTo = await s.session.completeSignIn(`?code=abc&state=${state}`);
+    expect(returnTo).toBe('/picks');
+    expect(s.fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = s.fetchMock.mock.calls[0]!;
+    expect(url).toBe('https://login.example.test/oauth2/token');
+    const body = new URLSearchParams(init!.body as string);
+    expect(Object.fromEntries(body)).toEqual({
+      grant_type: 'authorization_code',
+      client_id: 'client123',
+      code: 'abc',
+      redirect_uri: config.redirectUri,
+      code_verifier: verifier,
+    });
+    expect(s.session.getSnapshot().status).toBe('signedIn');
+    expect(await s.session.getAccessToken()).toBe('access-1');
+    // Refresh token in sessionStorage, the one-time values are gone, the id token is not kept.
+    expect(s.storage.map.get('betai.auth.refresh')).toBe('refresh-1');
+    expect([...s.storage.map.keys()]).toEqual(['betai.auth.refresh']);
+    expect([...s.storage.map.values()]).not.toContain('access-1');
+    expect([...s.storage.map.values()]).not.toContain('id-1');
+  });
+
+  it('rejects a state that does not match and never calls the token endpoint', async () => {
+    const s = setup(async () => tokens());
+    await startSignIn(s);
+    await expect(s.session.completeSignIn('?code=abc&state=somebody-else')).rejects.toThrow();
+    expect(s.fetchMock).not.toHaveBeenCalled();
+    expect(s.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR });
+    expect(await s.session.getAccessToken()).toBeNull();
+  });
+
+  it('rejects a callback that was never started here, and an error answer from Cognito', async () => {
+    const s = setup(async () => tokens());
+    await expect(s.session.completeSignIn('?code=abc&state=x')).rejects.toThrow();
+    const t = setup(async () => tokens());
+    const { state } = await startSignIn(t);
+    await expect(t.session.completeSignIn(`?error=access_denied&state=${state}`)).rejects.toThrow();
+    expect(t.session.getSnapshot().message).toBe('We could not sign you in. Please try again.');
+  });
+
+  it('shows the plain error when the token endpoint fails, and when it answers nonsense', async () => {
+    const bad = setup(async () => new Response('{"error":"invalid_grant"}', { status: 400 }));
+    const first = await startSignIn(bad);
+    await expect(bad.session.completeSignIn(`?code=abc&state=${first.state}`)).rejects.toThrow();
+    expect(bad.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR });
+
+    const odd = setup(async () => new Response('{"hello":1}', { status: 200 }));
+    const second = await startSignIn(odd);
+    await expect(odd.session.completeSignIn(`?code=abc&state=${second.state}`)).rejects.toThrow();
+    expect(odd.session.getSnapshot().status).toBe('error');
+  });
+
+  it('uses the code only once when called twice with the same address', async () => {
+    const s = setup(async () => tokens());
+    const { state } = await startSignIn(s);
+    const q = `?code=abc&state=${state}`;
+    const [a, b] = await Promise.all([s.session.completeSignIn(q), s.session.completeSignIn(q)]);
+    expect(a).toBe(b);
+    expect(s.fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('refreshing', () => {
+  /** Signs in with the first reply, then answers every later token request with `fetchImpl`. */
+  async function signedIn(fetchImpl: FetchImpl) {
+    const s = setup(async () => tokens());
+    const { state } = await startSignIn(s);
+    await s.session.completeSignIn(`?code=abc&state=${state}`);
+    s.fetchMock.mockClear();
+    s.fetchMock.mockImplementation(fetchImpl);
+    return s;
+  }
+
+  it('refreshes quietly shortly before the access token runs out', async () => {
+    vi.useFakeTimers();
+    const replies = [tokens(), tokens({ access_token: 'access-2', refresh_token: undefined })];
+    const s = setup(async () => replies.shift()!);
+    const { state } = await startSignIn(s);
+    await s.session.completeSignIn(`?code=abc&state=${state}`);
+    expect(await s.session.getAccessToken()).toBe('access-1');
+    await vi.advanceTimersByTimeAsync(3600_000 - 60_000 + 10);
+    expect(s.fetchMock).toHaveBeenCalledTimes(2);
+    const body = new URLSearchParams(s.fetchMock.mock.calls[1]![1]!.body as string);
+    expect(Object.fromEntries(body)).toEqual({ grant_type: 'refresh_token', client_id: 'client123', refresh_token: 'refresh-1' });
+    expect(await s.session.getAccessToken()).toBe('access-2');
+    expect(s.storage.map.get('betai.auth.refresh')).toBe('refresh-1');
+  });
+
+  it('restores a reloaded tab from the refresh token', async () => {
+    const storage = memoryStorage();
+    storage.setItem('betai.auth.refresh', 'refresh-9');
+    const fetchMock = vi.fn(async () => tokens({ access_token: 'access-9', refresh_token: undefined }));
+    const session = new AuthSession(config, { fetch: fetchMock as unknown as typeof fetch, storage, redirect: vi.fn() });
+    expect(session.getSnapshot().status).toBe('restoring');
+    await session.restore();
+    expect(session.getSnapshot().status).toBe('signedIn');
+    expect(await session.getAccessToken()).toBe('access-9');
+  });
+
+  it('falls back to the sign-in screen when Cognito refuses the refresh token', async () => {
+    const storage = memoryStorage();
+    storage.setItem('betai.auth.refresh', 'old');
+    const fetchMock = vi.fn(async () => new Response('{"error":"invalid_grant"}', { status: 400 }));
+    const session = new AuthSession(config, { fetch: fetchMock as unknown as typeof fetch, storage, redirect: vi.fn() });
+    await session.restore();
+    expect(session.getSnapshot().status).toBe('signedOut');
+    expect(storage.map.size).toBe(0);
+  });
+
+  it('refreshes once on a 401 and repeats the request with the new token', async () => {
+    const seen: (string | null)[] = [];
+    const s = await signedIn(async () => tokens({ access_token: 'access-2', refresh_token: undefined }));
+    setAuthTokenProvider(() => s.session.getAccessToken());
+    setUnauthorizedHandler({ refresh: (r) => s.session.refresh(r), giveUp: s.session.giveUp });
+    vi.stubGlobal('fetch', async (req: Request) => {
+      const auth = req.headers.get('Authorization');
+      seen.push(auth);
+      return new Response('{}', { status: auth === 'Bearer access-2' ? 200 : 401, headers: { 'content-type': 'application/json' } });
+    });
+    const res = await api.GET('/v1/overview');
+    expect(res.response.status).toBe(200);
+    expect(seen).toEqual(['Bearer access-1', 'Bearer access-2']);
+    expect(s.fetchMock).toHaveBeenCalledTimes(1);
+    expect(s.session.getSnapshot().status).toBe('signedIn');
+  });
+
+  it('does not loop: a second 401 gives up and shows the sign-in screen', async () => {
+    let apiCalls = 0;
+    const s = await signedIn(async () => tokens({ access_token: 'access-2', refresh_token: undefined }));
+    setAuthTokenProvider(() => s.session.getAccessToken());
+    setUnauthorizedHandler({ refresh: (r) => s.session.refresh(r), giveUp: s.session.giveUp });
+    vi.stubGlobal('fetch', async () => {
+      apiCalls++;
+      return new Response('{}', { status: 401, headers: { 'content-type': 'application/json' } });
+    });
+    const res = await api.GET('/v1/overview');
+    expect(res.response.status).toBe(401);
+    expect(apiCalls).toBe(2);
+    expect(s.fetchMock).toHaveBeenCalledTimes(1);
+    expect(s.session.getSnapshot().status).toBe('signedOut');
+    expect(s.storage.map.size).toBe(0);
+  });
+});
+
+describe('signOut', () => {
+  it('clears everything and goes to the Cognito logout address', async () => {
+    const s = setup(async () => tokens());
+    const { state } = await startSignIn(s);
+    await s.session.completeSignIn(`?code=abc&state=${state}`);
+    s.session.signOut();
+    expect(s.storage.map.size).toBe(0);
+    expect(await s.session.getAccessToken()).toBeNull();
+    expect(s.session.getSnapshot().status).toBe('signedOut');
+    const url = new URL(s.redirect.mock.calls[0]![0] as string);
+    expect(url.origin + url.pathname).toBe('https://login.example.test/logout');
+    expect(url.searchParams.get('client_id')).toBe('client123');
+    expect(url.searchParams.get('logout_uri')).toBe('https://app.example.test/');
+  });
+});
+
+describe('safePath', () => {
+  it('only allows paths inside the app', () => {
+    expect(safePath('/picks?x=1')).toBe('/picks?x=1');
+    expect(safePath('//evil.example')).toBe('/');
+    expect(safePath('https://evil.example')).toBe('/');
+    expect(safePath('/auth/callback?code=1')).toBe('/');
+  });
+});
