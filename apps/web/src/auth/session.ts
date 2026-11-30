@@ -1,0 +1,326 @@
+/**
+ * Sign-in session for Cognito (Hosted UI, OAuth 2.0 authorization code flow with PKCE, public client).
+ *
+ * Where things live (see docs/SECURITY.md):
+ * - ACCESS TOKEN: memory only (a variable in this object). Gone on reload, never written anywhere.
+ * - REFRESH TOKEN: sessionStorage only. It survives a reload of the same tab and is gone when the tab
+ *   closes. It is NOT shared with other tabs. A new tab asks Cognito again, which is one click because
+ *   the Cognito sign-in page remembers the person for a while.
+ * - PKCE verifier, state and return path: sessionStorage, only for the redirect round trip. They are
+ *   deleted the moment the callback is read.
+ * - The ID token is ignored and thrown away. Nothing is ever logged.
+ */
+import type { CognitoConfig } from './config';
+import { challengeFor, createVerifier, randomString } from './pkce';
+
+export const SIGN_IN_ERROR = 'We could not sign you in. Please try again.';
+
+const KEY_REFRESH = 'betai.auth.refresh';
+const KEY_VERIFIER = 'betai.auth.verifier';
+const KEY_STATE = 'betai.auth.state';
+const KEY_RETURN = 'betai.auth.return';
+
+/** Refresh this long before the access token runs out. */
+const REFRESH_MARGIN_MS = 60_000;
+/** A token with less time left than this counts as expired. */
+const MIN_LIFETIME_MS = 15_000;
+
+export type AuthStatus = 'restoring' | 'signedOut' | 'exchanging' | 'signedIn' | 'error';
+
+export interface AuthState {
+  status: AuthStatus;
+  /** Plain message when status is "error". */
+  message: string | null;
+}
+
+export interface SessionDeps {
+  fetch: typeof fetch;
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+  now: () => number;
+  /** Sends the browser to another address (the Cognito pages). */
+  redirect: (url: string) => void;
+}
+
+function defaultDeps(): SessionDeps {
+  return {
+    fetch: (...args) => globalThis.fetch(...args),
+    storage: globalThis.sessionStorage,
+    now: () => Date.now(),
+    redirect: (url) => globalThis.location.assign(url),
+  };
+}
+
+interface TokenReply {
+  access_token?: unknown;
+  refresh_token?: unknown;
+  expires_in?: unknown;
+}
+
+export class AuthSession {
+  private readonly config: CognitoConfig;
+  private readonly deps: SessionDeps;
+  private state: AuthState;
+  private readonly listeners = new Set<() => void>();
+  private accessToken: string | null = null;
+  private expiresAt = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private refreshing: Promise<string | null> | null = null;
+  private exchanges = new Map<string, Promise<string>>();
+
+  constructor(config: CognitoConfig, deps: Partial<SessionDeps> = {}) {
+    this.config = config;
+    this.deps = { ...defaultDeps(), ...deps };
+    this.state = { status: this.readStore(KEY_REFRESH) ? 'restoring' : 'signedOut', message: null };
+  }
+
+  // ---- state, for React (useSyncExternalStore) ----
+
+  getSnapshot = (): AuthState => this.state;
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  private setState(status: AuthStatus, message: string | null = null): void {
+    this.state = { status, message };
+    for (const l of this.listeners) l();
+  }
+
+  // ---- storage helpers (storage can be blocked, so never let it throw) ----
+
+  private readStore(key: string): string | null {
+    try {
+      return this.deps.storage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  private writeStore(key: string, value: string): void {
+    try {
+      this.deps.storage.setItem(key, value);
+    } catch {
+      /* private mode: the refresh token then lives in memory only (see below) */
+    }
+  }
+  private removeStore(key: string): void {
+    try {
+      this.deps.storage.removeItem(key);
+    } catch {
+      /* nothing to clear */
+    }
+  }
+
+  // ---- step 1: send the person to the Cognito sign-in page ----
+
+  /** `returnTo` is an in-app path to open after sign-in. */
+  async signIn(returnTo = '/'): Promise<void> {
+    try {
+      const verifier = createVerifier();
+      const state = randomString(24);
+      const challenge = await challengeFor(verifier);
+      this.writeStore(KEY_VERIFIER, verifier);
+      this.writeStore(KEY_STATE, state);
+      this.writeStore(KEY_RETURN, safePath(returnTo));
+      const url = new URL('/oauth2/authorize', this.config.hostedDomain);
+      url.searchParams.set('response_type', 'code');
+      url.searchParams.set('client_id', this.config.clientId);
+      url.searchParams.set('redirect_uri', this.config.redirectUri);
+      url.searchParams.set('scope', 'openid email profile');
+      url.searchParams.set('state', state);
+      url.searchParams.set('code_challenge', challenge);
+      url.searchParams.set('code_challenge_method', 'S256');
+      this.deps.redirect(url.toString());
+    } catch {
+      this.setState('error', SIGN_IN_ERROR);
+    }
+  }
+
+  // ---- step 2: the callback. Trades the one-time code for tokens ----
+
+  /**
+   * Handles the address Cognito sent the person back to (`?code=...&state=...`). Resolves with the
+   * in-app path to open next. Safe to call twice with the same address (React StrictMode): the code
+   * is only used once.
+   */
+  completeSignIn(search: string): Promise<string> {
+    const existing = this.exchanges.get(search);
+    if (existing) return existing;
+    const run = this.exchange(search);
+    this.exchanges.set(search, run);
+    return run;
+  }
+
+  private async exchange(search: string): Promise<string> {
+    this.setState('exchanging');
+    const params = new URLSearchParams(search);
+    const verifier = this.readStore(KEY_VERIFIER);
+    const expectedState = this.readStore(KEY_STATE);
+    const returnTo = safePath(this.readStore(KEY_RETURN) ?? '/');
+    // One shot: whatever happens next, these are never used again.
+    this.removeStore(KEY_VERIFIER);
+    this.removeStore(KEY_STATE);
+    this.removeStore(KEY_RETURN);
+
+    const code = params.get('code');
+    const state = params.get('state');
+    if (params.get('error') || !code || !state || !expectedState || !verifier || state !== expectedState) {
+      this.setState('error', SIGN_IN_ERROR);
+      throw new Error('sign-in rejected');
+    }
+
+    try {
+      const reply = await this.postToken({
+        grant_type: 'authorization_code',
+        client_id: this.config.clientId,
+        code,
+        redirect_uri: this.config.redirectUri,
+        code_verifier: verifier,
+      });
+      this.acceptTokens(reply, null);
+      return returnTo;
+    } catch (err) {
+      this.setState('error', SIGN_IN_ERROR);
+      throw err;
+    }
+  }
+
+  // ---- tokens ----
+
+  private async postToken(form: Record<string, string>): Promise<TokenReply> {
+    const res = await this.deps.fetch(new URL('/oauth2/token', this.config.hostedDomain).toString(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(form).toString(),
+    });
+    if (!res.ok) throw new TokenError(res.status);
+    return (await res.json()) as TokenReply;
+  }
+
+  private memoryRefresh: string | null = null;
+
+  private acceptTokens(reply: TokenReply, keepRefresh: string | null): void {
+    const access = reply.access_token;
+    const expiresIn = reply.expires_in;
+    if (typeof access !== 'string' || !access || typeof expiresIn !== 'number' || expiresIn <= 0) {
+      throw new Error('unexpected token reply');
+    }
+    this.accessToken = access;
+    this.expiresAt = this.deps.now() + expiresIn * 1000;
+    // A refresh reply does not repeat the refresh token, so keep the one we have.
+    const refresh = typeof reply.refresh_token === 'string' && reply.refresh_token ? reply.refresh_token : keepRefresh;
+    if (refresh) {
+      this.memoryRefresh = refresh;
+      this.writeStore(KEY_REFRESH, refresh);
+    }
+    this.schedule(expiresIn * 1000);
+    this.setState('signedIn');
+  }
+
+  private currentRefreshToken(): string | null {
+    return this.readStore(KEY_REFRESH) ?? this.memoryRefresh;
+  }
+
+  private schedule(lifetimeMs: number): void {
+    if (this.timer) clearTimeout(this.timer);
+    const wait = Math.max(5_000, lifetimeMs - REFRESH_MARGIN_MS);
+    this.timer = setTimeout(() => {
+      void this.refresh(null);
+    }, wait);
+  }
+
+  /** On page load: if this tab still holds a refresh token, quietly get a new access token. */
+  async restore(): Promise<void> {
+    if (this.accessToken) return;
+    if (!this.currentRefreshToken()) {
+      if (this.state.status === 'restoring') this.setState('signedOut');
+      return;
+    }
+    this.setState('restoring');
+    const token = await this.refresh(null);
+    if (!token && this.state.status === 'restoring') this.setState('signedOut');
+  }
+
+  /** The access token for an API call, refreshing first when it is about to run out. */
+  async getAccessToken(): Promise<string | null> {
+    if (this.accessToken && this.expiresAt - this.deps.now() > MIN_LIFETIME_MS) return this.accessToken;
+    if (this.state.status === 'exchanging') return null;
+    if (this.currentRefreshToken()) return this.refresh(null);
+    return null;
+  }
+
+  /**
+   * Get a new access token with the refresh token. Many callers at once share one request.
+   * `rejected` is the token the API just refused: if a newer one is already here, use that.
+   */
+  refresh(rejected: string | null): Promise<string | null> {
+    if (rejected && this.accessToken && this.accessToken !== rejected && this.expiresAt - this.deps.now() > MIN_LIFETIME_MS) {
+      return Promise.resolve(this.accessToken);
+    }
+    if (this.refreshing) return this.refreshing;
+    const refreshToken = this.currentRefreshToken();
+    if (!refreshToken) return Promise.resolve(null);
+    const run = (async () => {
+      try {
+        const reply = await this.postToken({
+          grant_type: 'refresh_token',
+          client_id: this.config.clientId,
+          refresh_token: refreshToken,
+        });
+        this.acceptTokens(reply, refreshToken);
+        return this.accessToken;
+      } catch (err) {
+        // Cognito said no (expired or revoked): start over. A network failure keeps what we have.
+        if (err instanceof TokenError && (err.status === 400 || err.status === 401)) this.forget('signedOut');
+        return null;
+      } finally {
+        this.refreshing = null;
+      }
+    })();
+    this.refreshing = run;
+    return run;
+  }
+
+  /** Drops every token and shows the sign-in screen. */
+  giveUp = (): void => this.forget('signedOut');
+
+  private forget(status: AuthStatus): void {
+    this.accessToken = null;
+    this.expiresAt = 0;
+    this.memoryRefresh = null;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.removeStore(KEY_REFRESH);
+    this.setState(status);
+  }
+
+  // ---- sign out ----
+
+  /** Clears everything, then asks Cognito to end its session and send the person back to the app. */
+  signOut(): void {
+    this.forget('signedOut');
+    this.removeStore(KEY_VERIFIER);
+    this.removeStore(KEY_STATE);
+    this.removeStore(KEY_RETURN);
+    const url = new URL('/logout', this.config.hostedDomain);
+    url.searchParams.set('client_id', this.config.clientId);
+    url.searchParams.set('logout_uri', this.config.logoutUri);
+    this.deps.redirect(url.toString());
+  }
+
+  /** Back to a clean sign-in screen after an error. */
+  reset(): void {
+    this.forget('signedOut');
+  }
+}
+
+class TokenError extends Error {
+  constructor(readonly status: number) {
+    super(`token endpoint answered ${status}`);
+  }
+}
+
+/** Only in-app paths are allowed as a return address (blocks "//evil.example" style redirects). */
+export function safePath(path: string): string {
+  return path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\') && !path.startsWith('/auth/callback') ? path : '/';
+}
