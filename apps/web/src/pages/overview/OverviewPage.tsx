@@ -192,7 +192,7 @@ export default function OverviewPage() {
                 jumps around a lot.
               </InfoTip>
             }
-            value={roiText?.value ?? ''}
+            value={roiText?.early ? <span className="stat-tile__early">{roiText.value}</span> : (roiText?.value ?? '')}
             hint={roiText?.hint}
           />
         </section>

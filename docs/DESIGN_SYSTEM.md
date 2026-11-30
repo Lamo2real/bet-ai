@@ -5,7 +5,7 @@ Status: **implemented** (Stage 1 web foundation). Code lives in `apps/web/src`. 
 ## 1. Principles
 
 1. **Plain words first.** A 12-year-old must understand every screen. Jargon is allowed only second, next to a "?" that explains it (see `src/lib/glossary.ts`).
-2. **The AI suggests, you decide.** The two decision buttons (Accept bet, Don't bet) are the loudest things on any screen that has them. Nothing else uses the solid orange button shape.
+2. **The AI suggests, you decide.** The two decision buttons (Accept bet, Don't bet) are the loudest things on any screen that has them. Nothing else uses the solid orange button shape. Chips and the Review picks button use the glass tint with an orange rim.
 3. **Never colour alone.** Every status has an icon and a word. Colour is only a second signal.
 4. **Safe by default.** Dangerous actions ask first and say exactly what will happen. Paper mode and demo data are always visible in the top bar.
 5. **Real glass, not fog.** Panels bend what is behind them (refraction). Blur alone is only the fallback.
@@ -90,6 +90,10 @@ Component: `src/components/glass/LiquidGlass.tsx`. Variants: `panel`, `card`, `p
 
 Text never sits on the bare backdrop. The tint is the element background, which paints over the bent backdrop. Refracting panels use a lighter tint than LITE panels because the bend already breaks up busy detail, but body text always sits on at least `--glass-tint`. The background dim setting adds a second safety layer.
 
+**Text plates.** Page headers (eyebrow and title), the Overview greeting, Picks intros, section titles and descriptions, breadcrumbs and tab lists sit on a dark glass plate (`--plate-tint`, 80% near-black, blurred), and the mode chips use the same tint. The plate alone is solid enough for muted text to reach 4.5:1 and the big title 3:1 on a pure white picture. Selectors are listed in `styles/global.css` ("Text plates"). A new bare text block must be added there.
+
+**Measured.** `e2e/custom-background.spec.ts` uploads a near-white picture and a black and white checkerboard at the default dim of 30, hides the letters, screenshots each text box and checks the real text colour against the pixels behind it (4.5:1, 3:1 for the page title).
+
 ## 5. Backgrounds
 
 Component: `src/components/background/`. A fixed full-screen layer behind the app (`aria-hidden`). Each preset is drawn once per viewport size on a canvas (seeded, so it does not change between reloads), never animated.
@@ -103,20 +107,22 @@ Component: `src/components/background/`. A fixed full-screen layer behind the ap
 | CODE | Dim syntax-coloured lines of an original snippet (fictional data), with line numbers. |
 | CUSTOM | The user's own picture, `object-fit: cover`. |
 
-- **Dim:** `appearance.backgroundDim` (0 to 80) is a dark layer over any backdrop.
-- **Custom picture:** `saveCustomBackground(file)` checks it is an image and at most 15 MB, downscales it to 3840 px on the long edge with a canvas, and stores the Blob in IndexedDB under `bg-custom` (via idb-keyval). It never leaves the device. `clearCustomBackground()` removes it. Errors are plain sentences (`BackgroundImageError`). If CUSTOM is chosen but no picture is stored, STRIPES shows.
+- **Dim:** `appearance.backgroundDim` (0 to 80, default 30) is a dark layer over any backdrop. For a custom picture the average and 95th percentile brightness are measured when it is saved (`luminance.ts`, 96 px canvas sample) and the darkening is raised automatically for bright pictures (a near-white picture gets about 70%). The Look & Feel slider says "Auto-adjusted for a bright picture" and has "Use my setting instead" (the choice is kept on this device).
+- **Custom picture:** `saveCustomBackground(file)` checks it is an image and at most 15 MB, downscales it to 3840 px on the long edge with a canvas, and stores the Blob in IndexedDB under `bg-custom` (via idb-keyval). It never leaves the device. `clearCustomBackground()` removes it. Errors are plain sentences (`BackgroundImageError`). If CUSTOM is chosen but no picture is stored (another browser, cleared data), STRIPES shows and a one-time notice with a "Choose a picture" button explains why. The picker says "Your picture is saved on this device only".
 
 ## 6. Navigation per breakpoint
 
 | Width | Navigation | Notes |
 |---|---|---|
-| Under 768 px (phones) | Glass bottom navbar: Home, Picks (badge with picks waiting), Bets, Live, More | No sidebar at all. Labels under icons, 56 px tall targets. More opens a glass bottom sheet: Accounts, Performance, Settings, System health, Help. Respects safe-area insets. |
+| Under 768 px (phones) | Glass bottom navbar: Home, Picks (badge with picks waiting), Bets, Live, More | No sidebar at all. Labels under icons, 56 px tall targets. More opens a glass bottom sheet: Accounts, Results, Settings, System health, Help. Respects safe-area insets. |
 | 768 to 1179 px (tablets) | Compact glass rail on the left | Icon with a short label under it, all 9 pages. |
 | 1180 px and up (desktops) | Glass sidebar with sections Today, Money, System | Full labels, picks badge. |
 
 Breakpoints are in `src/app/useViewport.ts`. The top bar shows the eyebrow and heavy page title (from the route `handle`), then the safety chips: **Stop betting on** (only when the global stop is on), **Paper mode**, **Demo data**. Each chip is a button with a tooltip in plain words. Then the notifications bell with an unread count.
 
-Landmarks: one `nav` named "Main", one `header`, one `main#main`. A "Skip to content" link appears on first Tab.
+Landmarks: one `nav` named "Main", one `header`, one `main#main`. A "Skip to content" link appears on first Tab. On phones the navbar comes last in the DOM (it is fixed to the bottom of the window), so Tab goes skip link, top bar, page, navbar. Navigation names and page titles agree: Results, System health.
+
+When the API cannot be reached the top bar shows a "Mode unknown (offline)" chip in place of the Paper mode and Demo data chips. Counts are never shown as zero on an error screen.
 
 ## 7. Components (`src/components/ui/`)
 
@@ -124,7 +130,7 @@ Landmarks: one `nav` named "Main", one `header`, one `main#main`. A "Skip to con
 |---|---|
 | `Button` | Variants `accept` (big, solid orange, check icon, square-ish corners, uppercase), `decline` (big, glass with a 2 px white outline, X icon), `primary`, `secondary`, `ghost`, `danger`. Sizes sm 36, md 44, lg 56 px. `loading` shows a spinner, sets `aria-busy`, keeps focus and blocks clicks. `disabled` is dimmed. Accept and decline differ in fill, outline and icon, not only colour. |
 | `StatusChip` | Icon + word, tones positive, negative, warning, info, neutral, accent. |
-| `Chip` | Pill label. `glass` (quiet), `accent` (solid orange), `outline`, `danger`. Mono uppercase by default. |
+| `Chip` | Pill label. `glass` (quiet), `accent` (glass tint with an orange rim and icon, never solid orange), `outline`, `danger`. Mono uppercase by default. |
 | `Badge` | Count bubble with a spoken label ("3 picks waiting for you"). Hidden at zero. |
 | `StatTile` | Label, big value, optional status and hint. Loading shows a skeleton. |
 | `Disclosure` | Expander with `aria-expanded` and `aria-controls`. Keeps screens simple; evidence lives inside. |

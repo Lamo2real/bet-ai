@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (125 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (162 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Structure

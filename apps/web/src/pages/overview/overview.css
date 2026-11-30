@@ -62,3 +62,5 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
+/* "Too early to tell" is words, not a number: smaller and allowed to wrap so it never widens the tile. */
+.stat-tile__early { display: block; font-size: var(--text-xl); line-height: 1.2; overflow-wrap: anywhere; }
