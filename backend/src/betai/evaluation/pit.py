@@ -62,9 +62,7 @@ class HistoryStore(ABC):
         """The player's match statistics recorded at or before ``as_of``."""
 
     @abstractmethod
-    def stats_recorded_between(
-        self, after: dt.datetime | None, until: dt.datetime
-    ) -> list[StatRecord]:
+    def stats_recorded_between(self, after: dt.datetime | None, until: dt.datetime) -> list[StatRecord]:
         """All players' statistics with ``after < recorded_at <= until``, oldest first."""
 
     @abstractmethod
@@ -229,9 +227,7 @@ class InMemoryHistoryStore(HistoryStore):
     def stats_history(self, player_id: str, as_of: dt.datetime) -> list[StatRecord]:
         return [s for s in self._stats_by_player.get(player_id, []) if s.recorded_at <= as_of]
 
-    def stats_recorded_between(
-        self, after: dt.datetime | None, until: dt.datetime
-    ) -> list[StatRecord]:
+    def stats_recorded_between(self, after: dt.datetime | None, until: dt.datetime) -> list[StatRecord]:
         hi = bisect_right(self._stat_times, until)
         lo = 0 if after is None else bisect_right(self._stat_times, after)
         return self._all_stats[lo:hi]

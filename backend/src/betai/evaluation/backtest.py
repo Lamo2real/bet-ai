@@ -23,9 +23,10 @@ import datetime as dt
 import hashlib
 import json
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
+from typing import Literal
 
 from betai.core.confidence import ConfidenceInputs, compute_confidence
 from betai.core.decimals import CTX, core_context, dec, fmt_money
@@ -39,7 +40,7 @@ from betai.core.opportunity import (
 )
 from betai.core.schemas import (
     FixtureSummary,
-    MarketType,
+    MarketStatus,
     MatchRole,
     Money,
     OddsQuote,
@@ -52,16 +53,18 @@ from betai.core.strategies import IMPLEMENTED_SKILLS, StrategyAbstain, StrategyI
 from betai.core.strategies.positions import role_group_of
 from betai.core.strategies.types import (
     ExpectedMinutes,
+    MarketEstimate,
     OpponentContext,
     RoleGroup,
     RoleHistory,
+    StrategyFeature,
     StrategySkill,
     StrategyTimestamps,
     TeamContext,
 )
 
 from .baselines import BaseRateTracker, market_baseline
-from .dataset import DecisionRecord, EvaluationDataset, OutcomeKind, SettledDecision
+from .dataset import DecisionRecord, EvaluationDataset, OutcomeKind, SettledDecision, UserAction
 from .leakage import assert_clean, run_all
 from .pit import HistoryStore, LeakageError, PointInTimeView
 from .records import (
@@ -143,7 +146,12 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
         a[5] += r.assists
     return {
         g: RoleHistory(
-            appearances=a[0], minutes=Decimal(a[1]), shots=a[2], shots_on_target=a[3], goals=a[4], assists=a[5]
+            appearances=a[0],
+            minutes=Decimal(a[1]),
+            shots=a[2],
+            shots_on_target=a[3],
+            goals=a[4],
+            assists=a[5],
         )
         for g, a in acc.items()
     }
@@ -172,7 +180,9 @@ def build_strategy_input(
             kickoff_utc=iso(fixture.kickoff_at),
             status="SCHEDULED",
         ),
-        player=PlayerSummary(id=player.id, name=player.name, team=player.team, usual_position=player.usual_position),
+        player=PlayerSummary(
+            id=player.id, name=player.name, team=player.team, usual_position=player.usual_position
+        ),
         match_role=MatchRole(
             position=entry.position,
             role_description=entry.role_description,
@@ -201,7 +211,9 @@ def _minutes(a: dt.datetime, b: dt.datetime) -> Decimal:
     return Decimal(int((b - a).total_seconds())) / 60
 
 
-def latest_per_bookmaker(rows: list[OddsRecord], key: tuple[str, Decimal | None, str]) -> dict[str, OddsRecord]:
+def latest_per_bookmaker(
+    rows: list[OddsRecord], key: tuple[str, Decimal | None, str]
+) -> dict[str, OddsRecord]:
     out: dict[str, OddsRecord] = {}
     for r in rows:  # rows are oldest first
         if r.key() == key:
@@ -210,9 +222,15 @@ def latest_per_bookmaker(rows: list[OddsRecord], key: tuple[str, Decimal | None,
 
 
 @core_context
-def odds_movement(rows: list[OddsRecord], quote: OddsRecord, now: dt.datetime, window: dt.timedelta) -> Decimal:
+def odds_movement(
+    rows: list[OddsRecord], quote: OddsRecord, now: dt.datetime, window: dt.timedelta
+) -> Decimal:
     """Largest relative move of this bookmaker's price inside the window before ``now``."""
-    series = [r.odds for r in rows if r.bookmaker == quote.bookmaker and r.key() == quote.key() and now - window <= r.captured_at <= now]
+    series = [
+        r.odds
+        for r in rows
+        if r.bookmaker == quote.bookmaker and r.key() == quote.key() and now - window <= r.captured_at <= now
+    ]
     if len(series) < 2:
         return Decimal(0)
     lo, hi = min(series), max(series)
@@ -229,7 +247,9 @@ class _Ledger:
     """Bankroll, open exposure and daily counters for the simulated user."""
 
     bankroll: Decimal
-    open_bets: list[tuple[dt.datetime, Decimal, Decimal]] = field(default_factory=list)  # settle_at, stake, profit
+    open_bets: list[tuple[dt.datetime, Decimal, Decimal]] = field(
+        default_factory=list
+    )  # settle_at, stake, profit
     bets_per_day: dict[dt.date, int] = field(default_factory=lambda: defaultdict(int))
     loss_per_day: dict[dt.date, Decimal] = field(default_factory=lambda: defaultdict(Decimal))
     #: Stakes accepted for the fixture being processed (not yet in ``open_bets``).
@@ -302,8 +322,20 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                     feats = tuple(f.key for f in result.features)
                     feature_keys.update(feats)
                     fixture_pending.extend(
-                        _evaluate_estimates(view, fx, inp, entry, skill, result.estimates, result.features, history,
-                                            tracker, plan, cfg, feats)
+                        _evaluate_estimates(
+                            view,
+                            fx,
+                            inp,
+                            entry,
+                            skill,
+                            result.estimates,
+                            result.features,
+                            history,
+                            tracker,
+                            plan,
+                            cfg,
+                            feats,
+                        )
                     )
         decisions.extend(_decide_and_settle(store, fx, decided_at, fixture_pending, ledger, cfg, currency))
 
@@ -320,6 +352,7 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
         n_abstained=n_abstained,
         meta={
             "strategies": ", ".join(f"{s.key}@{s.version}" for s in skills),
+            "bankroll": cfg.bankroll,
             "decision_lead_minutes": str(int(cfg.decision_lead.total_seconds() // 60)),
             "leakage_findings": str(len(findings)),
         },
@@ -330,7 +363,11 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
 def _select_skills(cfg: BacktestConfig) -> list[StrategySkill]:
     chosen: list[StrategySkill] = []
     for key, skill in IMPLEMENTED_SKILLS.items():
-        wanted = key in cfg.strategies if cfg.strategies is not None else cfg.settings.picks.strategies.get(key, False)
+        wanted = (
+            key in cfg.strategies
+            if cfg.strategies is not None
+            else cfg.settings.picks.strategies.get(key, False)
+        )
         if wanted:
             chosen.append(skill)
     return chosen
@@ -350,28 +387,24 @@ def _evaluate_estimates(
     inp: StrategyInput,
     entry: LineupEntry,
     skill: StrategySkill,
-    estimates: list[object],
-    features: list[object],
+    estimates: Sequence[MarketEstimate],
+    features: Sequence[StrategyFeature],
     history: list[StatRecord],
     tracker: BaseRateTracker,
     plan: SplitPlan,
     cfg: BacktestConfig,
     feature_keys: tuple[str, ...],
 ) -> list[_Pending]:
-    from betai.core.strategies.types import MarketEstimate, StrategyFeature
-
     settings = cfg.settings
     odds_rows = view.odds(fx.id, entry.player_id)
     sensitivity = Decimal(1)
     for f in features:
-        assert isinstance(f, StrategyFeature)
         if f.key == "model.assumption_sensitivity":
             sensitivity = dec(str(f.value))
     feature_version = "f-" + hashlib.sha256(",".join(sorted(feature_keys)).encode()).hexdigest()[:8]
     input_json = inp.model_dump_json(by_alias=True)
     out: list[_Pending] = []
     for est in estimates:
-        assert isinstance(est, MarketEstimate)
         line = dec(est.line) if est.line is not None else None
         key = (est.market, line, est.selection)
         quotes = latest_per_bookmaker(odds_rows, key)
@@ -411,23 +444,45 @@ def _evaluate_estimates(
             rid = _record_id(fx.id, entry.player_id, skill, est, None)
             out.append(
                 _Pending(
-                    _make_record(common, rid, canonical_hash(input_json), "NO_PRICE", None, None, None,
-                                 None, "NONE", None, ("No price available at decision time.",),
-                                 base_stamps),
-                    None, dec(est.probability), None,
+                    _make_record(
+                        common,
+                        rid,
+                        canonical_hash(input_json),
+                        "NO_PRICE",
+                        None,
+                        None,
+                        "NONE",
+                        None,
+                        "NONE",
+                        None,
+                        ("No price available at decision time.",),
+                        base_stamps,
+                    ),
+                    None,
+                    dec(est.probability),
+                    None,
                 )
             )
             continue
         opposite = quotes_for(odds_rows, key, best.bookmaker)
         mkt_p, mkt_kind = market_baseline(best.odds, opposite.odds if opposite else None)
         oq = OddsQuote(
-            bookmaker=best.bookmaker, odds=_plain(best.odds), captured_at_utc=iso(best.captured_at),
-            market_status=_status(best.market_status), data_source=best.data_source,
+            bookmaker=best.bookmaker,
+            odds=_plain(best.odds),
+            captured_at_utc=iso(best.captured_at),
+            market_status=_status(best.market_status),
+            data_source=best.data_source,
         )
         comparable = [
-            OddsQuote(bookmaker=q.bookmaker, odds=_plain(q.odds), captured_at_utc=iso(q.captured_at),
-                      market_status=_status(q.market_status), data_source=q.data_source)
-            for q in quotes.values() if q.bookmaker != best.bookmaker
+            OddsQuote(
+                bookmaker=q.bookmaker,
+                odds=_plain(q.odds),
+                captured_at_utc=iso(q.captured_at),
+                market_status=_status(q.market_status),
+                data_source=q.data_source,
+            )
+            for q in quotes.values()
+            if q.bookmaker != best.bookmaker
         ]
         history_n = sum(1 for r in history if r.minutes > 0)
         stats_age = _minutes(stats_at, view.decision_time) if stats_at else None
@@ -449,12 +504,15 @@ def _evaluate_estimates(
         )
         confidence = compute_confidence(conf_inputs)
         opp_input = OpportunityInput(
-            estimate=OpportunityEstimate(market=est.market, line=est.line, selection=est.selection, probability=est.probability),
+            estimate=OpportunityEstimate(
+                market=est.market, line=est.line, selection=est.selection, probability=est.probability
+            ),
             quote=oq,
             comparable_quotes=comparable,
             complete_market_odds=(
                 CompleteMarketOdds(odds=[_plain(best.odds), _plain(opposite.odds)], selection_index=0)
-                if opposite else None
+                if opposite
+                else None
             ),
             confidence=confidence,
             settings=settings,
@@ -466,24 +524,41 @@ def _evaluate_estimates(
         rid = _record_id(fx.id, entry.player_id, skill, est, best)
         stamps_q = (*base_stamps, ("quote", best.captured_at))
         rec = _make_record(
-            common, rid, canonical_hash(input_json, oq.model_dump_json(by_alias=True)), kind, best, mkt_p, mkt_kind,
-            conf_score, "NONE", None, tuple(decision.reasons), stamps_q, ev=ev,
+            common,
+            rid,
+            canonical_hash(input_json, oq.model_dump_json(by_alias=True)),
+            kind,
+            best,
+            mkt_p,
+            mkt_kind,
+            conf_score,
+            "NONE",
+            None,
+            tuple(decision.reasons),
+            stamps_q,
+            ev=ev,
         )
         out.append(_Pending(rec, best, dec(est.probability), best.odds))
     return out
 
 
-def _parse(value: str) -> dt.datetime:
+def _parse(value: str | None) -> dt.datetime:
+    if value is None:
+        raise ValueError("A required timestamp is missing.")
     from .records import parse_iso
 
     return parse_iso(value)
 
 
-def _status(s: str) -> str:
-    return s if s in ("OPEN", "SUSPENDED", "CLOSED") else "CLOSED"  # type: ignore[return-value]
+def _status(s: str) -> MarketStatus:
+    if s == "OPEN":
+        return "OPEN"
+    return "SUSPENDED" if s == "SUSPENDED" else "CLOSED"
 
 
-def quotes_for(rows: list[OddsRecord], key: tuple[str, Decimal | None, str], bookmaker: str) -> OddsRecord | None:
+def quotes_for(
+    rows: list[OddsRecord], key: tuple[str, Decimal | None, str], bookmaker: str
+) -> OddsRecord | None:
     """Latest price of the OPPOSITE selection at the same bookmaker (to build the complete market)."""
     market, line, selection = key
     opp = _OPPOSITE.get(selection)
@@ -496,13 +571,23 @@ def quotes_for(rows: list[OddsRecord], key: tuple[str, Decimal | None, str], boo
     return found
 
 
-def _record_id(fixture_id: str, player_id: str, skill: StrategySkill, est: object, quote: OddsRecord | None) -> str:
+def _record_id(
+    fixture_id: str, player_id: str, skill: StrategySkill, est: object, quote: OddsRecord | None
+) -> str:
     from betai.core.strategies.types import MarketEstimate
 
     assert isinstance(est, MarketEstimate)
     raw = "|".join(
-        [fixture_id, player_id, skill.key, skill.version, est.market, str(est.line), est.selection,
-         quote.bookmaker if quote else "-"]
+        [
+            fixture_id,
+            player_id,
+            skill.key,
+            skill.version,
+            est.market,
+            str(est.line),
+            est.selection,
+            quote.bookmaker if quote else "-",
+        ]
     )
     return "rec-" + hashlib.sha256(raw.encode()).hexdigest()[:20]
 
@@ -514,9 +599,9 @@ def _make_record(
     kind: OutcomeKind,
     quote: OddsRecord | None,
     market_probability: Decimal | None,
-    market_kind: str | None,
+    market_kind: Literal["MARGIN_ADJUSTED", "RAW_IMPLIED", "NONE"],
     confidence: int | None,
-    user_action: str,
+    user_action: UserAction,
     reject_reason: str | None,
     reasons: tuple[str, ...],
     stamps: tuple[tuple[str, dt.datetime | None], ...],
@@ -532,12 +617,12 @@ def _make_record(
         odds=quote.odds if quote else None,
         quote_captured_at=quote.captured_at if quote else None,
         market_probability=market_probability,
-        market_probability_kind=market_kind if market_kind in ("MARGIN_ADJUSTED", "RAW_IMPLIED") else "NONE",  # type: ignore[arg-type]
+        market_probability_kind=market_kind,
         confidence=confidence,
         expected_value=ev,
         input_timestamps=tuple((n, t) for n, t in stamps if t is not None),
         reasons=reasons,
-        user_action=user_action,  # type: ignore[arg-type]
+        user_action=user_action,
         reject_reason=reject_reason,
         stake=stake,
         **common,  # type: ignore[arg-type]
@@ -570,7 +655,9 @@ def _decide_and_settle(
     for i in order:
         p = pending[i]
         rec = p.record
-        action, reason, stake = "NONE", None, Decimal(0)
+        action: UserAction = "NONE"
+        reason: str | None = None
+        stake = Decimal(0)
         if rec.outcome_kind == "RECOMMEND":
             reason = _reject_reason(cfg, rec, ledger, limits, settings, bet_players, day)
             if reason is None:
@@ -595,8 +682,13 @@ def _decide_and_settle(
 
 
 def _reject_reason(
-    cfg: BacktestConfig, rec: DecisionRecord, ledger: _Ledger, limits: object, settings: Settings,
-    bet_players: set[str], day: dt.date,
+    cfg: BacktestConfig,
+    rec: DecisionRecord,
+    ledger: _Ledger,
+    limits: object,
+    settings: Settings,
+    bet_players: set[str],
+    day: dt.date,
 ) -> str | None:
     if settings.money.global_stop:
         return "GLOBAL_STOP"
@@ -612,7 +704,9 @@ def _reject_reason(
     return None
 
 
-def _stake_for(cfg: BacktestConfig, ledger: _Ledger, rec: DecisionRecord, settings: Settings, currency: str) -> Decimal:
+def _stake_for(
+    cfg: BacktestConfig, ledger: _Ledger, rec: DecisionRecord, settings: Settings, currency: str
+) -> Decimal:
     assert rec.probability is not None and rec.odds is not None
     max_open = dec(settings.money.limits.max_open_exposure)
     free = min(ledger.bankroll - ledger.exposure(), max_open - ledger.exposure())
@@ -629,15 +723,20 @@ def _stake_for(cfg: BacktestConfig, ledger: _Ledger, rec: DecisionRecord, settin
     return dec(result.stake.amount)
 
 
-def _replace(rec: DecisionRecord, action: str, reason: str | None, stake: Decimal) -> DecisionRecord:
+def _replace(rec: DecisionRecord, action: UserAction, reason: str | None, stake: Decimal) -> DecisionRecord:
     import dataclasses
 
-    return dataclasses.replace(rec, user_action=action, reject_reason=reason, stake=stake)  # type: ignore[type-var]
+    return dataclasses.replace(rec, user_action=action, reject_reason=reason, stake=stake)
 
 
 def _settle(
-    store: HistoryStore, fx: FixtureRecord, p: _Pending, rec: DecisionRecord, stake: Decimal,
-    ledger: _Ledger, cfg: BacktestConfig,
+    store: HistoryStore,
+    fx: FixtureRecord,
+    p: _Pending,
+    rec: DecisionRecord,
+    stake: Decimal,
+    ledger: _Ledger,
+    cfg: BacktestConfig,
 ) -> SettledDecision:
     stat = store.result(rec.fixture_id, rec.player_id)
     s = settle_selection(rec.market, rec.line, rec.selection, stat, fx.status)
@@ -653,8 +752,14 @@ def _settle(
         if c is not None and c.captured_at > p.quote.captured_at:
             closing, closing_at = c.odds, c.captured_at
     return SettledDecision(
-        record=rec, result=s.result, outcome=s.outcome, payout=payout, profit=profit,
-        closing_odds=closing, closing_captured_at=closing_at, settle_note=s.reason,
+        record=rec,
+        result=s.result,
+        outcome=s.outcome,
+        payout=payout,
+        profit=profit,
+        closing_odds=closing,
+        closing_captured_at=closing_at,
+        settle_note=s.reason,
     )
 
 

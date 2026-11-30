@@ -46,7 +46,9 @@ def check_inputs_predate_decision(decisions: Iterable[SettledDecision]) -> list[
     for d in decisions:
         r = d.record
         if r.decided_at >= r.kickoff_at:
-            found.append(LeakageFinding("decision-after-kickoff", f"{r.record_id} decided at kickoff or later."))
+            found.append(
+                LeakageFinding("decision-after-kickoff", f"{r.record_id} decided at kickoff or later.")
+            )
         for name, stamp in r.input_timestamps:
             if stamp > r.decided_at:
                 found.append(
@@ -92,7 +94,11 @@ def check_feature_allowlist(
         if any(w in lowered for w in FORBIDDEN_FEATURE_WORDS):
             found.append(LeakageFinding("post-match-feature", f"Feature '{key}' looks like post-match data."))
         elif not lowered.startswith(tuple(allowed_prefixes)):
-            found.append(LeakageFinding("feature-not-allowlisted", f"Feature '{key}' is not on the pre-match allowlist."))
+            found.append(
+                LeakageFinding(
+                    "feature-not-allowlisted", f"Feature '{key}' is not on the pre-match allowlist."
+                )
+            )
     return found
 
 
@@ -103,9 +109,13 @@ def check_split_disjoint(plan: SplitPlan, decisions: Iterable[SettledDecision] =
     if not plan.validation_end < plan.test_start:
         found.append(LeakageFinding("split-overlap", "Validation ends after test starts."))
     if plan.validation_start - plan.train_end < plan.purge_gap:
-        found.append(LeakageFinding("purge-gap", "Gap between train and validation is smaller than the purge gap."))
+        found.append(
+            LeakageFinding("purge-gap", "Gap between train and validation is smaller than the purge gap.")
+        )
     if plan.test_start - plan.validation_end < plan.purge_gap:
-        found.append(LeakageFinding("purge-gap", "Gap between validation and test is smaller than the purge gap."))
+        found.append(
+            LeakageFinding("purge-gap", "Gap between validation and test is smaller than the purge gap.")
+        )
     for d in decisions:
         r = d.record
         k = r.kickoff_at
@@ -116,7 +126,12 @@ def check_split_disjoint(plan: SplitPlan, decisions: Iterable[SettledDecision] =
             "PURGED": True,
         }.get(r.split, False)
         if not ok:
-            found.append(LeakageFinding("split-membership", f"{r.record_id} is labelled {r.split} but kicks off outside that period."))
+            found.append(
+                LeakageFinding(
+                    "split-membership",
+                    f"{r.record_id} is labelled {r.split} but kicks off outside that period.",
+                )
+            )
     return found
 
 

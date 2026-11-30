@@ -45,11 +45,50 @@ _CLUBS = (
     "Dunmere Athletic", "Wexcombe Town", "Pellwick Rangers", "Harrowmoor City", "Lindenfell",
     "Corvane Albion", "Strathmoor", "Ebbfleet Vale", "Yarrowby", "Gildermere", "Kestrel Cross",
 )  # fmt: skip
-_FIRST = ("Tavio", "Marek", "Jolen", "Brisk", "Oskel", "Dario", "Fenn", "Halvor", "Ilmar", "Joran",
-          "Kasimo", "Lorik", "Meriq", "Nevan", "Orlo", "Pavlo", "Quent", "Rafen", "Soren", "Tobin")  # fmt: skip
-_LAST = ("Brennick", "Calloway", "Draxler", "Ellerby", "Fosk", "Garrity", "Hollin", "Iverbrook",
-         "Jarrow", "Kellmer", "Lundqvist-Demo", "Morrow", "Nettleby", "Ostrander", "Pryce",
-         "Quillon", "Rudd", "Stannard", "Tarrant", "Ulvik")  # fmt: skip
+_FIRST = (
+    "Tavio",
+    "Marek",
+    "Jolen",
+    "Brisk",
+    "Oskel",
+    "Dario",
+    "Fenn",
+    "Halvor",
+    "Ilmar",
+    "Joran",
+    "Kasimo",
+    "Lorik",
+    "Meriq",
+    "Nevan",
+    "Orlo",
+    "Pavlo",
+    "Quent",
+    "Rafen",
+    "Soren",
+    "Tobin",
+)
+_LAST = (
+    "Brennick",
+    "Calloway",
+    "Draxler",
+    "Ellerby",
+    "Fosk",
+    "Garrity",
+    "Hollin",
+    "Iverbrook",
+    "Jarrow",
+    "Kellmer",
+    "Lundqvist-Demo",
+    "Morrow",
+    "Nettleby",
+    "Ostrander",
+    "Pryce",
+    "Quillon",
+    "Rudd",
+    "Stannard",
+    "Tarrant",
+    "Ulvik",
+)
 
 _SQUAD: tuple[Position, ...] = (
     "GK", "CB", "CB", "LB", "RB", "DM", "CM", "CM", "LW", "RW", "ST",  # starting XI
@@ -138,7 +177,9 @@ def _round_robin(n: int) -> list[list[tuple[int, int]]]:
     return rounds
 
 
-def _prob_from_lambda(market: str, line: str | None, selection: str, lam_shots: Decimal, lam_assist: Decimal) -> Decimal:
+def _prob_from_lambda(
+    market: str, line: str | None, selection: str, lam_shots: Decimal, lam_assist: Decimal
+) -> Decimal:
     lam_sot = lam_shots * _SOT_SHARE
     if market == "PLAYER_SHOTS":
         assert line is not None
@@ -187,10 +228,17 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
     all_rounds = rounds + [[(b, a) for a, b in r] for r in rounds]
     fx_n = 0
     date = cfg.start
-    for season in range(cfg.n_seasons):
+    for _season in range(cfg.n_seasons):
         season_start = date - dt.timedelta(days=1)
         for ti, club in enumerate(clubs):
-            teams.append(TeamRecord(club, attack[ti].quantize(Decimal("0.01")), weak[ti].quantize(Decimal("0.01")), season_start))
+            teams.append(
+                TeamRecord(
+                    club,
+                    attack[ti].quantize(Decimal("0.01")),
+                    weak[ti].quantize(Decimal("0.01")),
+                    season_start,
+                )
+            )
         for rd in all_rounds:
             for slot, (hi, ai) in enumerate(rd):
                 kickoff = date + dt.timedelta(hours=2 * (slot % 2))
@@ -198,10 +246,19 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
                 fid = f"demo-fx-{fx_n:04d}"
                 postponed = rng.chance(cfg.postpone_prob)
                 fixtures.append(
-                    FixtureRecord(fid, COMPETITION, clubs[hi], clubs[ai], kickoff,
-                                  "POSTPONED" if postponed else "FINISHED", "DEMO")
+                    FixtureRecord(
+                        fid,
+                        COMPETITION,
+                        clubs[hi],
+                        clubs[ai],
+                        kickoff,
+                        "POSTPONED" if postponed else "FINISHED",
+                        "DEMO",
+                    )
                 )
-                side = {ti: _build_side(rng, cfg, fid, kickoff, clubs[ti], squads[ti], lineups) for ti in (hi, ai)}
+                side = {
+                    ti: _build_side(rng, cfg, fid, kickoff, clubs[ti], squads[ti], lineups) for ti in (hi, ai)
+                }
                 for ti, opp in ((hi, ai), (ai, hi)):
                     xi, changed = side[ti]
                     ctx = attack[ti] * weak[opp]
@@ -214,15 +271,35 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
                             sot = _binomial_sample(rng, shots, _SOT_SHARE)
                             goals = _binomial_sample(rng, sot, _GOAL_PER_SOT)
                             assists = _poisson_sample(rng, lam_a * frac)
-                            stats.append(StatRecord(fid, pl.id, clubs[ti], pos, mins, shots, sot, goals, assists,
-                                                    kickoff + dt.timedelta(hours=3), kickoff))
+                            stats.append(
+                                StatRecord(
+                                    fid,
+                                    pl.id,
+                                    clubs[ti],
+                                    pos,
+                                    mins,
+                                    shots,
+                                    sot,
+                                    goals,
+                                    assists,
+                                    kickoff + dt.timedelta(hours=3),
+                                    kickoff,
+                                )
+                            )
                     featured = _featured(xi, changed)
                     for pl, pos in featured:
-                        _odds_for(rng, cfg, margin, fid, kickoff, pl, pos, skill[pl.id], ctx, pl.id in changed, odds)
+                        _odds_for(
+                            rng, cfg, margin, fid, kickoff, pl, pos, skill[pl.id], ctx, pl.id in changed, odds
+                        )
             date += dt.timedelta(days=7)
         date += dt.timedelta(days=60)
     return InMemoryHistoryStore(
-        fixtures=fixtures, players=players, teams=teams, lineups=lineups, stats=stats, odds=odds,
+        fixtures=fixtures,
+        players=players,
+        teams=teams,
+        lineups=lineups,
+        stats=stats,
+        odds=odds,
         data_source="DEMO",
     )
 
@@ -237,13 +314,18 @@ def _lambdas(
 
 
 def _build_side(
-    rng: _Rng, cfg: SyntheticConfig, fid: str, kickoff: dt.datetime, clubname: str,
-    squad: list[PlayerRecord], lineups: list[LineupRecord],
+    rng: _Rng,
+    cfg: SyntheticConfig,
+    fid: str,
+    kickoff: dt.datetime,
+    clubname: str,
+    squad: list[PlayerRecord],
+    lineups: list[LineupRecord],
 ) -> tuple[list[tuple[PlayerRecord, Position]], set[str]]:
     xi: list[tuple[PlayerRecord, Position]] = [(p, p.usual_position) for p in squad[:11]]
     # Small rotation: a starter is replaced by the spare of the same group.
     spare = {"CB": squad[11], "CM": squad[12], "ST": squad[13]}
-    for i, (p, pos) in enumerate(xi):
+    for i, (_p, pos) in enumerate(xi):
         sp = spare.get(pos)
         if sp is not None and pos != "GK" and rng.below(100) < 8 and all(sp.id != q.id for q, _ in xi):
             xi[i] = (sp, pos)
@@ -261,22 +343,40 @@ def _build_side(
             xi[di] = (cover, "CB")
             changed.add(dpl.id)
     expected = tuple(
-        LineupEntry(p.id, pos if p.id not in changed or rng.below(2) == 0 else p.usual_position,
-                    "Expected lineup", "INFERRED", True, 85, Decimal("0.7"))
+        LineupEntry(
+            p.id,
+            pos if p.id not in changed or rng.below(2) == 0 else p.usual_position,
+            "Expected lineup",
+            "INFERRED",
+            True,
+            85,
+            Decimal("0.7"),
+        )
         for p, pos in xi
     )
     confirmed = tuple(
         LineupEntry(p.id, pos, "Official lineup", "CONFIRMED", True, 85, Decimal("0.9")) for p, pos in xi
     )
-    lineups.append(LineupRecord(fid, clubname, "EXPECTED", kickoff - dt.timedelta(hours=24), "demo-feed", expected))
+    lineups.append(
+        LineupRecord(fid, clubname, "EXPECTED", kickoff - dt.timedelta(hours=24), "demo-feed", expected)
+    )
     late = rng.chance(cfg.late_lineup_prob)
     lineups.append(
-        LineupRecord(fid, clubname, "CONFIRMED", kickoff - dt.timedelta(minutes=20 if late else 75), "demo-feed", confirmed)
+        LineupRecord(
+            fid,
+            clubname,
+            "CONFIRMED",
+            kickoff - dt.timedelta(minutes=20 if late else 75),
+            "demo-feed",
+            confirmed,
+        )
     )
     return xi, changed
 
 
-def _featured(xi: list[tuple[PlayerRecord, Position]], changed: set[str]) -> list[tuple[PlayerRecord, Position]]:
+def _featured(
+    xi: list[tuple[PlayerRecord, Position]], changed: set[str]
+) -> list[tuple[PlayerRecord, Position]]:
     out = [(p, pos) for p, pos in xi if p.id in changed]
     best = next(((p, pos) for p, pos in xi if pos == "ST" and p.id not in changed), None)
     if best is not None:
@@ -285,8 +385,17 @@ def _featured(xi: list[tuple[PlayerRecord, Position]], changed: set[str]) -> lis
 
 
 def _odds_for(
-    rng: _Rng, cfg: SyntheticConfig, margin: Decimal, fid: str, kickoff: dt.datetime, pl: PlayerRecord,
-    pos: Position, sk: Decimal, ctx: Decimal, converted: bool, out: list[OddsRecord],
+    rng: _Rng,
+    cfg: SyntheticConfig,
+    margin: Decimal,
+    fid: str,
+    kickoff: dt.datetime,
+    pl: PlayerRecord,
+    pos: Position,
+    sk: Decimal,
+    ctx: Decimal,
+    converted: bool,
+    out: list[OddsRecord],
 ) -> None:
     lam_true = _lambdas(pl, pos, sk, ctx, converted, Decimal(85))
     # What a lagging book assumes: the player in his usual role.
@@ -308,5 +417,16 @@ def _odds_for(
                     price = CTX.divide(Decimal(1), q).quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)
                     price = max(price, Decimal("1.01"))
                     out.append(
-                        OddsRecord(fid, pl.id, market, Decimal(line) if line else None, sel, book, price, status, at, "DEMO")
+                        OddsRecord(
+                            fid,
+                            pl.id,
+                            market,
+                            Decimal(line) if line else None,
+                            sel,
+                            book,
+                            price,
+                            status,
+                            at,
+                            "DEMO",
+                        )
                     )

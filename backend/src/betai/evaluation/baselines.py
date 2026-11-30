@@ -18,10 +18,12 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Literal
 
 from betai.core.decimals import CTX, core_context, fmt4, prob_dec
 from betai.core.metrics import brier_score, log_loss
 from betai.core.odds import implied_probability, margin_adjusted_probabilities
+from betai.core.schemas import Position
 from betai.core.strategies.positions import position_group_of
 
 from .dataset import SettledDecision
@@ -39,7 +41,9 @@ _STAT_FIELD = {
 
 
 @core_context
-def market_baseline(odds: Decimal, opposite_odds: Decimal | None) -> tuple[Decimal, str]:
+def market_baseline(
+    odds: Decimal, opposite_odds: Decimal | None
+) -> tuple[Decimal, Literal["MARGIN_ADJUSTED", "RAW_IMPLIED"]]:
     """Baseline probability and its kind (MARGIN_ADJUSTED needs the complete market)."""
     if opposite_odds is not None:
         p = margin_adjusted_probabilities([odds, opposite_odds])[0]
@@ -56,7 +60,6 @@ class BaseRateTracker:
 
     def __init__(self) -> None:
         self._counts: dict[tuple[str, str], Counter[int]] = defaultdict(Counter)
-        self.cursor: object | None = None
 
     def update(self, rows: Iterable[StatRecord]) -> None:
         for r in rows:
@@ -70,12 +73,12 @@ class BaseRateTracker:
 
     @core_context
     def probability(
-        self, market: str, line: Decimal | None, selection: str, position: str
+        self, market: str, line: Decimal | None, selection: str, position: Position
     ) -> Decimal | None:
         field = _STAT_FIELD.get(market)
         if field is None:
             return None
-        counts = self._counts.get((position_group_of(position), field))  # type: ignore[arg-type]
+        counts = self._counts.get((position_group_of(position), field))
         if not counts:
             return None
         n = sum(counts.values())

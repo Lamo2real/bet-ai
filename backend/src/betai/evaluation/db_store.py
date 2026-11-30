@@ -1,0 +1,201 @@
+"""``HistoryStore`` over the ``betai.db`` models (SQLAlchemy).
+
+Read only. Every query that feeds a decision filters on the capture or publication
+timestamp (``captured_at``, ``published_at``, ``recorded_at``) with ``<= as_of``.
+Team strength indices in the database are current values with no timestamp, so they are
+returned undated and the point-in-time view hides them unless explicitly allowed.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import Any, cast
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, aliased
+
+from betai.core.schemas import Position
+from betai.db import models as m
+
+from .pit import HistoryStore
+from .records import (
+    DataSource,
+    FixtureRecord,
+    LineupEntry,
+    LineupRecord,
+    OddsRecord,
+    PlayerRecord,
+    StatRecord,
+    TeamRecord,
+)
+
+
+def _utc(value: dt.datetime) -> dt.datetime:
+    return value.replace(tzinfo=dt.UTC) if value.tzinfo is None else value.astimezone(dt.UTC)
+
+
+class DbHistoryStore(HistoryStore):
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    @property
+    def data_source(self) -> DataSource:
+        sources = set(self._s.scalars(select(m.Fixture.data_source).distinct()))
+        return "LIVE" if "LIVE" in sources else "DEMO"
+
+    def fixtures(self) -> list[FixtureRecord]:
+        home, away = aliased(m.Team), aliased(m.Team)
+        rows = self._s.execute(
+            select(m.Fixture, m.Competition.name, home.name, away.name)
+            .join(m.Competition, m.Competition.id == m.Fixture.competition_id)
+            .join(home, home.id == m.Fixture.home_team_id)
+            .join(away, away.id == m.Fixture.away_team_id)
+            .order_by(m.Fixture.kickoff_at, m.Fixture.id)
+        ).all()
+        return [
+            FixtureRecord(f.id, comp, h, a, _utc(f.kickoff_at), f.status, cast(DataSource, f.data_source))
+            for f, comp, h, a in rows
+        ]
+
+    def player(self, player_id: str) -> PlayerRecord | None:
+        row = self._s.execute(
+            select(m.Player, m.Team.name)
+            .outerjoin(m.Team, m.Team.id == m.Player.team_id)
+            .where(m.Player.id == player_id)
+        ).first()
+        if row is None:
+            return None
+        p, team = row
+        return PlayerRecord(p.id, p.name, team or "", cast(Position, p.usual_position))
+
+    def team(self, name: str, as_of: dt.datetime) -> TeamRecord | None:
+        t = self._s.scalars(select(m.Team).where(m.Team.name == name)).first()
+        if t is None:
+            return None
+        return TeamRecord(name, t.attack_index, t.defence_weakness_index, None)
+
+    def lineup(self, fixture_id: str, team: str, as_of: dt.datetime) -> LineupRecord | None:
+        team_id = self._s.scalars(select(m.Team.id).where(m.Team.name == team)).first()
+        if team_id is None:
+            return None
+        lineups = self._s.scalars(
+            select(m.Lineup).where(
+                m.Lineup.fixture_id == fixture_id, m.Lineup.team_id == team_id, m.Lineup.published_at <= as_of
+            )
+        ).all()
+        if not lineups:
+            return None
+        pool = [lu for lu in lineups if lu.status == "CONFIRMED"] or list(lineups)
+        lu = max(pool, key=lambda x: x.published_at)
+        entries = self._s.scalars(select(m.LineupPlayer).where(m.LineupPlayer.lineup_id == lu.id)).all()
+        return LineupRecord(
+            fixture_id,
+            team,
+            cast(Any, lu.status),
+            _utc(lu.published_at),
+            lu.source,
+            tuple(
+                LineupEntry(
+                    e.player_id,
+                    cast(Position, e.position),
+                    e.role_description,
+                    cast(Any, e.certainty),
+                    e.is_starter,
+                    e.expected_minutes,
+                    e.minutes_certainty,
+                )
+                for e in sorted(entries, key=lambda x: x.player_id)
+            ),
+        )
+
+    def _stat_query(self) -> Any:
+        return (
+            select(m.PlayerMatchStatistic, m.Fixture.kickoff_at, m.Team.name)
+            .join(m.Fixture, m.Fixture.id == m.PlayerMatchStatistic.fixture_id)
+            .join(m.Team, m.Team.id == m.PlayerMatchStatistic.team_id)
+        )
+
+    @staticmethod
+    def _stat(row: Any) -> StatRecord:
+        s, kickoff, team = row
+        return StatRecord(
+            s.fixture_id,
+            s.player_id,
+            team,
+            cast(Position, s.position_played),
+            s.minutes,
+            s.shots,
+            s.shots_on_target,
+            s.goals,
+            s.assists,
+            _utc(s.recorded_at),
+            _utc(kickoff),
+            s.passes,
+            s.tackles,
+        )
+
+    def stats_history(self, player_id: str, as_of: dt.datetime) -> list[StatRecord]:
+        q = (
+            self._stat_query()
+            .where(m.PlayerMatchStatistic.player_id == player_id, m.PlayerMatchStatistic.recorded_at <= as_of)
+            .order_by(m.PlayerMatchStatistic.recorded_at)
+        )
+        return [self._stat(r) for r in self._s.execute(q).all()]
+
+    def stats_recorded_between(self, after: dt.datetime | None, until: dt.datetime) -> list[StatRecord]:
+        q = self._stat_query().where(m.PlayerMatchStatistic.recorded_at <= until)
+        if after is not None:
+            q = q.where(m.PlayerMatchStatistic.recorded_at > after)
+        q = q.order_by(m.PlayerMatchStatistic.recorded_at, m.PlayerMatchStatistic.id)
+        return [self._stat(r) for r in self._s.execute(q).all()]
+
+    def odds(self, fixture_id: str, player_id: str, as_of: dt.datetime) -> list[OddsRecord]:
+        q = (
+            select(m.OddsSnapshot, m.Market, m.MarketSelection.selection, m.DataProvider.name)
+            .join(m.MarketSelection, m.MarketSelection.id == m.OddsSnapshot.market_selection_id)
+            .join(m.Market, m.Market.id == m.MarketSelection.market_id)
+            .join(m.DataProvider, m.DataProvider.id == m.Market.bookmaker_provider_id)
+            .where(
+                m.Market.fixture_id == fixture_id,
+                m.Market.player_id == player_id,
+                m.OddsSnapshot.captured_at <= as_of,
+            )
+            .order_by(m.OddsSnapshot.captured_at, m.OddsSnapshot.id)
+        )
+        return [
+            OddsRecord(
+                fixture_id,
+                player_id,
+                mk.market_type,
+                mk.line,
+                sel,
+                book,
+                snap.odds,
+                snap.market_status,
+                _utc(snap.captured_at),
+                cast(DataSource, snap.data_source),
+            )
+            for snap, mk, sel, book in self._s.execute(q).all()
+        ]
+
+    def result(self, fixture_id: str, player_id: str) -> StatRecord | None:
+        q = self._stat_query().where(
+            m.PlayerMatchStatistic.fixture_id == fixture_id, m.PlayerMatchStatistic.player_id == player_id
+        )
+        row = self._s.execute(q).first()
+        return None if row is None else self._stat(row)
+
+    def closing_odds(
+        self, fixture_id: str, player_id: str, record: OddsRecord, after: dt.datetime
+    ) -> OddsRecord | None:
+        kickoff = self._s.scalars(select(m.Fixture.kickoff_at).where(m.Fixture.id == fixture_id)).one()
+        best: OddsRecord | None = None
+        for o in self.odds(fixture_id, player_id, _utc(kickoff)):
+            if (
+                o.bookmaker == record.bookmaker
+                and o.key() == record.key()
+                and o.market_status == "OPEN"
+                and o.captured_at >= after
+            ):
+                best = o
+        return best
