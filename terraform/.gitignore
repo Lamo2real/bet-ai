@@ -1,0 +1,14 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+tfplan
+*.zip
+
+modules/**/.terraform.lock.hcl
+bootstrap/.terraform.lock.hcl
+**/.build/

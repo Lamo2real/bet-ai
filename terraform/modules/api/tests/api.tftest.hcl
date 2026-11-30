@@ -1,0 +1,207 @@
+mock_provider "aws" {
+  mock_data "aws_caller_identity" {
+    defaults = { account_id = "123456789012" }
+  }
+  mock_data "aws_availability_zones" {
+    defaults = { names = ["eu-north-1a", "eu-north-1b", "eu-north-1c"] }
+  }
+  mock_data "aws_cloudfront_cache_policy" {
+    defaults = { id = "658327ea-f89d-4fab-a63d-7e88639e58f6" }
+  }
+
+  mock_resource "aws_kms_key" {
+    defaults = {
+      arn    = "arn:aws:kms:eu-north-1:123456789012:key/11111111-2222-3333-4444-555555555555"
+      key_id = "11111111-2222-3333-4444-555555555555"
+    }
+  }
+  mock_resource "aws_iam_role" {
+    defaults = { arn = "arn:aws:iam::123456789012:role/mock-role" }
+  }
+  mock_resource "aws_sqs_queue" {
+    defaults = {
+      arn = "arn:aws:sqs:eu-north-1:123456789012:mock-queue"
+      url = "https://sqs.eu-north-1.amazonaws.com/123456789012/mock-queue"
+    }
+  }
+  mock_resource "aws_s3_bucket" {
+    defaults = { arn = "arn:aws:s3:::mock-bucket" }
+  }
+  mock_resource "aws_cloudwatch_log_group" {
+    defaults = { arn = "arn:aws:logs:eu-north-1:123456789012:log-group:/mock" }
+  }
+  mock_resource "aws_lambda_function" {
+    defaults = {
+      arn        = "arn:aws:lambda:eu-north-1:123456789012:function:mock"
+      invoke_arn = "arn:aws:apigateway:eu-north-1:lambda:path/2015-03-31/functions/arn:aws:lambda:eu-north-1:123456789012:function:mock/invocations"
+    }
+  }
+  mock_resource "aws_sns_topic" {
+    defaults = { arn = "arn:aws:sns:eu-north-1:123456789012:mock-topic" }
+  }
+  mock_resource "aws_cloudfront_distribution" {
+    defaults = { arn = "arn:aws:cloudfront::123456789012:distribution/EMOCK" }
+  }
+  mock_resource "aws_cognito_user_pool" {
+    defaults = {
+      arn = "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mock"
+      id  = "eu-north-1_mockpool"
+    }
+  }
+  mock_resource "aws_apigatewayv2_api" {
+    defaults = { execution_arn = "arn:aws:execute-api:eu-north-1:123456789012:mockapi" }
+  }
+  mock_resource "aws_rds_cluster" {
+    defaults = {
+      arn                 = "arn:aws:rds:eu-north-1:123456789012:cluster:mock"
+      cluster_resource_id = "cluster-ABCDEFGHIJKLMNOP"
+      master_user_secret  = [{ secret_arn = "arn:aws:secretsmanager:eu-north-1:123456789012:secret:rds!cluster-mock", kms_key_id = "mock", secret_status = "active" }]
+    }
+  }
+}
+
+mock_provider "archive" {}
+
+variables {
+  stage                   = "dev"
+  region                  = "eu-north-1"
+  subnet_ids              = ["subnet-aaaa1111", "subnet-bbbb2222"]
+  security_group_id       = "sg-api00000000000000"
+  zip_path                = "does-not-exist/api.zip"
+  throttle_rate_limit     = 20
+  throttle_burst_limit    = 40
+  user_pool_id            = "eu-north-1_mockpool"
+  client_id               = "mockclientid"
+  issuer_url              = "https://cognito-idp.eu-north-1.amazonaws.com/eu-north-1_mockpool"
+  hosted_domain_url       = "https://bet-ai-dev.auth.eu-north-1.amazoncognito.com"
+  web_origin              = "https://d111111abcdef8.cloudfront.net"
+  web_bucket_name         = "bet-ai-dev-web-123456789012"
+  db_host                 = "bet-ai-dev.cluster-abc.eu-north-1.rds.amazonaws.com"
+  db_name                 = "betai"
+  db_cluster_resource_id  = "cluster-ABCDEFGHIJKLMNOP"
+  execution_queue_arn     = "arn:aws:sqs:eu-north-1:123456789012:bet-ai-dev-execution"
+  execution_queue_url     = "https://sqs.eu-north-1.amazonaws.com/123456789012/bet-ai-dev-execution"
+  queue_kms_key_arn       = "arn:aws:kms:eu-north-1:123456789012:key/11111111-2222-3333-4444-555555555555"
+  bookmaker_secret_prefix = "bet-ai/dev/bookmaker/"
+  bookmaker_kms_key_arn   = "arn:aws:kms:eu-north-1:123456789012:key/66666666-2222-3333-4444-555555555555"
+}
+
+run "jwt_authorizer_exists_and_only_health_is_public" {
+  assert {
+    condition     = aws_apigatewayv2_authorizer.cognito.authorizer_type == "JWT"
+    error_message = "A JWT authorizer must exist."
+  }
+  assert {
+    condition     = one(aws_apigatewayv2_authorizer.cognito.jwt_configuration).issuer == "https://cognito-idp.eu-north-1.amazonaws.com/eu-north-1_mockpool" && one(aws_apigatewayv2_authorizer.cognito.jwt_configuration).audience == toset(["mockclientid"])
+    error_message = "The authorizer must pin the Cognito issuer and the SPA client as audience."
+  }
+  assert {
+    condition     = aws_apigatewayv2_route.health.route_key == "GET /v1/health" && aws_apigatewayv2_route.health.authorization_type == "NONE"
+    error_message = "GET /v1/health is the public liveness route."
+  }
+  assert {
+    condition = alltrue([
+      for r in aws_apigatewayv2_route.protected :
+      r.authorization_type == "JWT" && r.authorizer_id != null && startswith(r.route_key, "${split(" ", r.route_key)[0]} /v1/")
+    ])
+    error_message = "Every other /v1 route must use the JWT authorizer."
+  }
+  assert {
+    condition = length([
+      for r in concat([aws_apigatewayv2_route.health], values(aws_apigatewayv2_route.protected)) : r if r.authorization_type == "NONE"
+    ]) == 1
+    error_message = "Exactly one route (health) may be public."
+  }
+  assert {
+    condition     = toset([for r in aws_apigatewayv2_route.protected : r.route_key]) == toset(["GET /v1/{proxy+}", "POST /v1/{proxy+}", "PATCH /v1/{proxy+}", "PUT /v1/{proxy+}", "DELETE /v1/{proxy+}"])
+    error_message = "Protected routes are the five methods on /v1/{proxy+}."
+  }
+}
+
+run "cors_throttling_and_access_logs" {
+  assert {
+    condition     = one(aws_apigatewayv2_api.this.cors_configuration).allow_origins == toset(["https://d111111abcdef8.cloudfront.net"]) && one(aws_apigatewayv2_api.this.cors_configuration).allow_credentials == false
+    error_message = "CORS must allow only the web origin and no credentials."
+  }
+  assert {
+    condition     = aws_apigatewayv2_stage.default.default_route_settings[0].throttling_rate_limit == 20 && aws_apigatewayv2_stage.default.default_route_settings[0].throttling_burst_limit == 40
+    error_message = "Throttling must be configured."
+  }
+  assert {
+    condition     = length(aws_apigatewayv2_stage.default.access_log_settings) == 1 && !strcontains(one(aws_apigatewayv2_stage.default.access_log_settings).format, "Authorization")
+    error_message = "Access logs are on and never log headers or tokens."
+  }
+}
+
+run "local_dev_origin_is_added_to_cors_only_when_asked" {
+  variables {
+    extra_cors_origins = ["http://localhost:5173"]
+  }
+  assert {
+    condition     = contains(one(aws_apigatewayv2_api.this.cors_configuration).allow_origins, "http://localhost:5173")
+    error_message = "The extra origin must be allowed."
+  }
+}
+
+run "lambda_runtime_environment_and_placeholder" {
+  assert {
+    condition     = aws_lambda_function.this.runtime == "python3.13" && one(aws_lambda_function.this.architectures) == "arm64"
+    error_message = "The API runs on python3.13 arm64."
+  }
+  assert {
+    condition     = aws_lambda_function.this.handler == "index.handler"
+    error_message = "Without a zip the placeholder handler is used (the real handler is betai.api.lambda_handler.handler)."
+  }
+  assert {
+    condition = toset(keys(aws_lambda_function.this.environment[0].variables)) == toset([
+      "AUTH_MODE", "COGNITO_USER_POOL_ID", "COGNITO_CLIENT_ID", "DB_HOST", "DB_NAME", "DB_USER", "DB_REGION",
+      "WEB_ORIGIN", "SEED_DEMO", "LOG_LEVEL", "STAGE", "EXECUTION_QUEUE_URL",
+    ])
+    error_message = "Environment variable names must match docs/MIGRATION_PYTHON_TERRAFORM.md (plus EXECUTION_QUEUE_URL)."
+  }
+  assert {
+    condition     = aws_lambda_function.this.environment[0].variables["AUTH_MODE"] == "cognito" && aws_lambda_function.this.environment[0].variables["STAGE"] == "dev" && aws_lambda_function.this.environment[0].variables["SEED_DEMO"] == "false"
+    error_message = "AUTH_MODE is cognito, never dev, in AWS."
+  }
+  assert {
+    condition     = !contains(keys(aws_lambda_function.this.environment[0].variables), "DATABASE_URL")
+    error_message = "DATABASE_URL is for local development only."
+  }
+}
+
+run "api_role_has_only_database_login_and_queue_send_and_cannot_read_bookmaker_secrets" {
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.this.policy).Statement :
+      s.Effect == "Deny" || !anytrue([for a in s.Action : startswith(a, "secretsmanager:")])
+    ])
+    error_message = "The API role must never be allowed any Secrets Manager action."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : s if s.Effect == "Allow" && contains(s.Action, "rds-db:connect")]) == 1
+    error_message = "The API role connects to the database through IAM auth."
+  }
+  assert {
+    condition     = alltrue([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : !strcontains(jsonencode(s.Action), "*") if s.Effect == "Allow"])
+    error_message = "Allowed actions must not contain wildcards."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : s if s.Effect == "Deny" && contains(s.Action, "secretsmanager:*")]) == 1
+    error_message = "An explicit deny on bookmaker secrets must exist."
+  }
+  assert {
+    condition     = aws_iam_role.this.name == "bet-ai-dev-api"
+    error_message = "The role name must match the ARN passed to the execution module."
+  }
+}
+
+run "runtime_config_for_the_spa_is_written_without_secrets" {
+  assert {
+    condition     = aws_s3_object.web_config.key == "config.json" && aws_s3_object.web_config.cache_control == "no-cache"
+    error_message = "config.json must not be cached."
+  }
+  assert {
+    condition     = strcontains(aws_s3_object.web_config.content, "\"mode\":\"cognito\"") && !strcontains(lower(aws_s3_object.web_config.content), "secret")
+    error_message = "The runtime config uses Cognito and holds no secret."
+  }
+}

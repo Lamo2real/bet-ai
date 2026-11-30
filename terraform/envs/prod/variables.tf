@@ -1,0 +1,65 @@
+variable "region" {
+  description = "AWS region."
+  type        = string
+  default     = "eu-north-1"
+}
+
+variable "cognito_domain_prefix" {
+  description = "Cognito hosted domain prefix. Must be unique per AWS region. Null uses the stage default."
+  type        = string
+  default     = null
+}
+
+variable "alarm_email" {
+  description = "Optional email for alarms and budget alerts (must confirm the SNS subscription)."
+  type        = string
+  default     = ""
+}
+
+variable "monthly_budget_usd" {
+  description = "Monthly AWS Budgets amount in USD. Null uses the stage default."
+  type        = number
+  default     = null
+}
+
+variable "nat_gateway_count" {
+  description = "NAT gateways (0, 1 or 2). Null uses the stage default."
+  type        = number
+  default     = null
+}
+
+variable "api_zip_path" {
+  description = "Backend zip built by backend/scripts/build_lambda.py. Relative paths are relative to the folder where terraform runs (this folder). A placeholder is deployed when the file does not exist."
+  type        = string
+  default     = "../../../backend/dist/api.zip"
+}
+
+variable "worker_zip_path" {
+  description = "Ingestion worker zip (Stage 2). Empty means the placeholder."
+  type        = string
+  default     = ""
+}
+
+variable "web_domain_name" {
+  description = "Optional custom domain for the web app."
+  type        = string
+  default     = ""
+}
+
+variable "web_certificate_arn" {
+  description = "ACM certificate ARN in us-east-1 for web_domain_name."
+  type        = string
+  default     = ""
+}
+
+variable "api_connect_origin" {
+  description = "Exact API origin for the CSP (set after the first apply to tighten the default regional wildcard)."
+  type        = string
+  default     = ""
+}
+
+variable "ingestion_schedules_enabled" {
+  description = "Stage 2 switch. Schedules are created DISABLED."
+  type        = bool
+  default     = false
+}
