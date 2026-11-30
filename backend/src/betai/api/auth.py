@@ -6,6 +6,13 @@
   verified against the user pool's JWKS (signature RS256, expiry, issuer, token use "access",
   client id). The token ``sub`` is mapped to a user row.
 
+* ``cognito-gateway``: used on AWS. API Gateway's JWT authorizer has already verified the token
+  (signature, issuer, audience, expiry), so the Lambda reads the verified claims from the gateway
+  event (``request.scope["aws.event"]``) and never fetches the JWKS (the Lambda has no internet
+  route). The claims are re-checked (issuer, access token, client id, expiry) so a misconfigured
+  authorizer fails closed. The ``Authorization`` header and any ``X-`` header are never used for
+  identity. See docs/DECISIONS/0016-gateway-verified-claims.md.
+
 The health route (``GET /v1/health``) is public; everything else needs a user.
 """
 
@@ -14,6 +21,7 @@ from __future__ import annotations
 import logging
 import re
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -87,6 +95,43 @@ class CognitoVerifier:
         return TokenClaims(sub=str(claims["sub"]), username=username if isinstance(username, str) else None)
 
 
+class GatewayClaimsVerifier:
+    """Checks the claims API Gateway passes in ``requestContext.authorizer.jwt.claims``.
+
+    The signature was verified by the gateway. This re-checks the claims that tell an access token
+    of OUR app client from anything else (defence in depth). Raises on any problem.
+    """
+
+    def __init__(self, cfg: CognitoConfig, *, clock: Callable[[], float] = time.time) -> None:
+        self.cfg = cfg
+        self._clock = clock
+
+    def verify_event(self, event: Any) -> TokenClaims:
+        try:
+            claims = event["requestContext"]["authorizer"]["jwt"]["claims"]
+        except (KeyError, TypeError):
+            raise jwt.InvalidTokenError("no gateway claims") from None
+        if not isinstance(claims, dict):
+            raise jwt.InvalidTokenError("no gateway claims")
+        sub = claims.get("sub")
+        if not isinstance(sub, str) or not sub:
+            raise jwt.InvalidTokenError("no sub")
+        if claims.get("iss") != self.cfg.issuer:
+            raise jwt.InvalidTokenError("wrong issuer")
+        if claims.get("token_use") != "access":
+            raise jwt.InvalidTokenError("not an access token")
+        if claims.get("client_id") != self.cfg.client_id:
+            raise jwt.InvalidTokenError("wrong client")
+        try:
+            exp = float(claims["exp"])  # the gateway passes numbers as strings
+        except (KeyError, TypeError, ValueError):
+            raise jwt.InvalidTokenError("no expiry") from None
+        if exp <= self._clock():
+            raise jwt.InvalidTokenError("expired")
+        username = claims.get("username")
+        return TokenClaims(sub=sub, username=username if isinstance(username, str) else None)
+
+
 class UserResolver:
     """Maps a request to a user row (created on first sign-in) with a small in-process cache."""
 
@@ -95,6 +140,11 @@ class UserResolver:
             raise RuntimeError("Cognito sign-in is selected but not configured.")
         self.config = config
         self.verifier = verifier
+        self.gateway: GatewayClaimsVerifier | None = None
+        if config.auth_mode == "cognito-gateway":
+            if config.cognito is None:
+                raise RuntimeError("Cognito sign-in is selected but not configured.")
+            self.gateway = GatewayClaimsVerifier(config.cognito)
         self._cache: dict[str, AppUser] = {}
         self._lock = threading.Lock()
 
@@ -109,6 +159,14 @@ class UserResolver:
                     display_name=LOCAL_USER.display_name,
                 ),
             )
+        if self.gateway is not None:
+            # Identity comes ONLY from the gateway event. No header is read here.
+            try:
+                claims = self.gateway.verify_event(request.scope.get("aws.event"))
+            except Exception:
+                log.info("gateway claims missing or rejected")
+                raise unauthorized("Please sign in first.") from None
+            return self._for_claims(claims, session)
         header = request.headers.get("authorization")
         match = _BEARER.match(header) if header else None
         if match is None:
@@ -120,6 +178,9 @@ class UserResolver:
             # The reason (expired, wrong issuer, bad signature) is not sent to the client.
             log.info("sign-in token rejected")
             raise unauthorized("Your sign-in has expired or is not valid. Please sign in again.") from None
+        return self._for_claims(claims, session)
+
+    def _for_claims(self, claims: TokenClaims, session: Session) -> AppUser:
         return self._cached(
             claims.sub,
             lambda: ensure_user(
