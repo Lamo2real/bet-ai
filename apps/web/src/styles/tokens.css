@@ -49,6 +49,8 @@
   --glass-tint: rgb(8 12 26 / 0.42);
   --glass-tint-strong: rgb(6 9 20 / 0.62);
   --glass-solid: rgb(14 19 38 / 0.94);
+  /* Text plate: the dark glass under any text that sits on the bare backdrop. Solid enough for WCAG AA on a white picture. */
+  --plate-tint: rgb(6 9 20 / 0.8);
   --glass-rim: rgb(255 255 255 / 0.55);
   --glass-rim-soft: rgb(255 255 255 / 0.14);
   --glass-glow: rgb(160 190 255 / 0.08);

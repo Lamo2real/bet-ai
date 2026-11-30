@@ -106,7 +106,7 @@ export default function OverviewPage() {
             {summarySentence(o)}
           </p>
         ) : null}
-        <LinkButton to="/picks" variant="primary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-hello__cta">
+        <LinkButton to="/picks" variant="secondary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-hello__cta">
           Review picks{o && o.awaitingRecommendations > 0 ? ` (${o.awaitingRecommendations})` : ''}
         </LinkButton>
       </div>

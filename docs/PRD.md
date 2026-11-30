@@ -122,8 +122,8 @@ Acceptance criteria use the same number as their requirement (AC-12 belongs to F
 | FR-10 | Show total bankroll and account balances, labelled with currency and time of the balance. | AC-10: Values come from `Overview.bankroll` and accounts; each shows currency and "as of" time in the user's time zone; PAPER balances are labelled "Pretend money". | designed |
 | FR-11 | Show open exposure (money currently at risk in open bets). | AC-11: Shows `Overview.openExposure` with the plain label "Money in open bets". | designed |
 | FR-12 | Show counts of open bets and settled bets. | AC-12: Counts match `/v1/bets` filtered by state; tapping a count opens Bet History with that filter. | designed |
-| FR-13 | Show profit/loss and ROI (yield). | AC-13: P&L shown with sign and word ("Up EUR 12.40" / "Down EUR 3.00"); ROI shows "too early to tell" when `roi` is null or settled sample is below the warning threshold. Rejected picks never count in P&L. | designed |
-| FR-14 | Show recent recommendations. | AC-14: Up to 5 latest picks with status chip; "See all" opens the Picks inbox. | designed |
+| FR-13 | Show profit/loss and ROI (yield). | AC-13: P&L shown with sign and word ("Up EUR 12.40" / "Down EUR 3.00"); ROI shows "Too early to tell (only 4 finished)" and no percentage when `roi` is null or fewer than 30 bets are finished (the same threshold as `sampleSizeWarning` on Performance). Rejected picks never count in P&L. | designed |
+| FR-14 | Show recent recommendations. | AC-14: Up to 3 latest picks with status chip; "See all" opens the Picks inbox. | designed |
 | FR-15 | Show system and data-feed health summary. | AC-15: One chip per feed from `Overview.feeds` (OK, DEGRADED, DOWN, NOT_CONFIGURED) with icon, word and last update; any non-OK feed links to System Health. | designed |
 
 ### 6.3 Picks inbox: AI Recommendations page (brief 7.1.2)
@@ -313,7 +313,7 @@ Leaf map (Orchard > Tree > Branch > Leaf, with schema path):
 | 3 Accounts & Alerts | Alerts | When to tell me | Trigger toggles and minimum confidence to notify | `alerts.triggers.*`, `alerts.minConfidenceToNotify` | "You will be told about new picks scoring 80 or more." |
 | 3 Accounts & Alerts | Alerts | Where to tell me | In-app (always), email, push, Telegram | `alerts.inApp`, `alerts.channels.*` | "Alerts appear in the app only." |
 | 4 Look & Feel | Background | Picture | Built-in backdrop or your own image | `appearance.background` | "Using your own picture." |
-| 4 Look & Feel | Background | Readability | Darken background | `appearance.backgroundDim` | "Background darkened 40% so text stays easy to read." |
+| 4 Look & Feel | Background | Readability | Darken background | `appearance.backgroundDim` | "Background darkened 30% so text stays easy to read." |
 | 4 Look & Feel | Glass | Effect | Full, Lite, Off | `appearance.glass` | "Lite glass: soft blur, no bending." |
 | 4 Look & Feel | Text and motion | Size | Text size 100, 115, 130% | `appearance.textScale` | "Text is 15% larger." |
 | 4 Look & Feel | Text and motion | Motion | System, Reduced, Full | `appearance.motion` | "Animations follow your device setting." |
@@ -326,8 +326,8 @@ Leaf map (Orchard > Tree > Branch > Leaf, with schema path):
 | --- | --- | --- | --- |
 | FR-150 | Five built-in generated backdrops (Stripes, City, Silk, Ember, Code) plus the user's own image (`CUSTOM`). | AC-150: Picker shows live thumbnails; selection applies instantly. | designed |
 | FR-151 | Own image is chosen from the device, stored only on that device (IndexedDB via `idb-keyval`), never uploaded. | AC-151: No network request carries the image; clearing site data reverts to the default backdrop with a notice. | designed |
-| FR-152 | Accept JPEG, PNG and WebP up to 10 MB; downscale to at most 3840 px on the long edge before storing. | AC-152: Other types or larger files show a plain error ("That file is too big. Pick one under 10 MB."). | designed |
-| FR-153 | A dim slider (0 to 80) keeps text readable over any image. | AC-153: Text over glass meets WCAG AA contrast at the default dim of 40 against the built-in backdrops; the Fruit warns when dim is below 20. | designed |
+| FR-152 | Accept JPEG, PNG and WebP up to 15 MB; downscale to at most 3840 px on the long edge before storing. | AC-152: Other types or larger files show a plain error ("That picture is too big. Choose one smaller than 15 MB."). | designed |
+| FR-153 | A dim slider (0 to 80, default 30) keeps text readable over any image. Page headers, intros, section titles and the mode chips sit on a dark glass plate, never on the bare backdrop. When a custom picture is saved its average and 95th percentile brightness are measured (canvas downsample) and the darkening is raised automatically for bright pictures. The slider says "Auto-adjusted for a bright picture" and offers "Use my setting instead". | AC-153: With a near-white picture and a black and white checkerboard at the default dim of 30, headings, eyebrow, intros, chips and card labels measure at least 4.5:1 (3:1 for the large page title) against the pixels behind them; the Fruit warns when dim is below 20. | designed |
 | FR-154 | Focal point and fit (cover or contain) on phone and desktop. | AC-154: Image never causes horizontal scroll and is fixed behind content. | designed |
 
 ### 6.14 Navigation

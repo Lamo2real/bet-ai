@@ -3,8 +3,12 @@
  * (key "bg-custom"), never uploaded.
  */
 import { del, get, set } from 'idb-keyval';
+import { measurePicture, type PictureStats } from './luminance';
 
 export const CUSTOM_BG_KEY = 'bg-custom';
+/** How bright the saved picture is (mean and 95th percentile), measured when it was saved. */
+export const CUSTOM_BG_STATS_KEY = 'bg-custom-stats';
+const SAMPLE_EDGE = 96;
 export const CUSTOM_BG_EVENT = 'bet-ai:custom-background-changed';
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const MAX_EDGE_PX = 3840;
@@ -59,6 +63,37 @@ async function decode(file: Blob): Promise<Decoded> {
   }
 }
 
+/** Downsample to about 96 px and measure how bright the picture is. Null when the browser has no canvas. */
+function measureSource(source: CanvasImageSource, width: number, height: number): PictureStats | null {
+  try {
+    const k = SAMPLE_EDGE / Math.max(width, height, 1);
+    const w = Math.max(1, Math.round(width * Math.min(1, k)));
+    const h = Math.max(1, Math.round(height * Math.min(1, k)));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(source, 0, 0, w, h);
+    return measurePicture(ctx.getImageData(0, 0, w, h).data);
+  } catch {
+    return null;
+  }
+}
+
+/** Brightness of a stored picture (older pictures were saved before this was measured). */
+export async function measureBlob(blob: Blob): Promise<PictureStats | null> {
+  let decoded: Decoded | null = null;
+  try {
+    decoded = await decode(blob);
+    return measureSource(decoded.source, decoded.width, decoded.height);
+  } catch {
+    return null;
+  } finally {
+    decoded?.close?.();
+  }
+}
+
 function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
@@ -79,6 +114,7 @@ export async function saveCustomBackground(file: File): Promise<{ width: number;
   }
 
   const target = fitWithin(decoded.width, decoded.height);
+  const stats = measureSource(decoded.source, decoded.width, decoded.height);
   let blob: Blob = file;
   try {
     if (target.width !== decoded.width || target.height !== decoded.height) {
@@ -97,6 +133,8 @@ export async function saveCustomBackground(file: File): Promise<{ width: number;
 
   try {
     await set(CUSTOM_BG_KEY, blob);
+    if (stats) await set(CUSTOM_BG_STATS_KEY, stats);
+    else await del(CUSTOM_BG_STATS_KEY);
   } catch {
     throw new BackgroundImageError(
       "We couldn't save the picture on this device. Your browser storage may be full or turned off.",
@@ -109,6 +147,7 @@ export async function saveCustomBackground(file: File): Promise<{ width: number;
 export async function clearCustomBackground(): Promise<void> {
   try {
     await del(CUSTOM_BG_KEY);
+    await del(CUSTOM_BG_STATS_KEY);
   } finally {
     window.dispatchEvent(new Event(CUSTOM_BG_EVENT));
   }
@@ -121,4 +160,23 @@ export async function loadCustomBackground(): Promise<Blob | null> {
   } catch {
     return null;
   }
+}
+
+/** The saved picture's brightness: read from storage, or measured now for a picture saved by an older version. */
+export async function loadCustomStats(blob: Blob): Promise<PictureStats | null> {
+  try {
+    const saved = await get<PictureStats>(CUSTOM_BG_STATS_KEY);
+    if (saved && typeof saved.mean === 'number' && typeof saved.p95 === 'number') return saved;
+  } catch {
+    /* measure it below */
+  }
+  const measured = await measureBlob(blob);
+  if (measured) {
+    try {
+      await set(CUSTOM_BG_STATS_KEY, measured);
+    } catch {
+      /* fine: it is measured again next time */
+    }
+  }
+  return measured;
 }

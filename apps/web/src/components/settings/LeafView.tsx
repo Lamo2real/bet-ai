@@ -5,6 +5,7 @@ import type { Settings } from '../../api/types';
 import { InfoTip } from '../ui/InfoTip';
 import { MoneyInput, Select, SegmentedControl, Slider, Switch } from '../ui/Inputs';
 import { MARKET_NAME } from '../features/common/labels';
+import { AutoDimNote } from './AutoDimNote';
 import { BackgroundPicker } from './BackgroundPicker';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
@@ -76,6 +77,7 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
       {!inlineSwitch ? (
         <div className="st-leaf__control">
           <Control {...props} key={editor.revision(leaf.id)} />
+          {leaf.id === 'appearance-backgroundDim' ? <AutoDimNote /> : null}
         </div>
       ) : null}
       {errorSlot.message ? (

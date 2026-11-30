@@ -3,12 +3,11 @@ import { Check, ImagePlus, LoaderCircle, Trash2, Upload } from 'lucide-react';
 import { PRESETS, DRAWERS, type PresetKey } from '../background/presets';
 import {
   BackgroundImageError,
-  CUSTOM_BG_EVENT,
   clearCustomBackground,
-  loadCustomBackground,
   saveCustomBackground,
   validateBackgroundFile,
 } from '../background/customBackground';
+import { useCustomPicture } from '../background/useCustomPicture';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useEditor } from './editor';
@@ -42,30 +41,6 @@ function PresetThumb({ preset }: { preset: PresetKey }) {
   return <canvas ref={ref} className="st-bg__canvas" style={{ background: PRESETS[preset].base }} aria-hidden="true" />;
 }
 
-function useCustomPictureUrl(): string | null {
-  const [url, setUrl] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
-  useEffect(() => {
-    const bump = () => setVersion((v) => v + 1);
-    window.addEventListener(CUSTOM_BG_EVENT, bump);
-    return () => window.removeEventListener(CUSTOM_BG_EVENT, bump);
-  }, []);
-  useEffect(() => {
-    let cancelled = false;
-    let made: string | null = null;
-    void loadCustomBackground().then((blob) => {
-      if (cancelled) return;
-      made = blob ? URL.createObjectURL(blob) : null;
-      setUrl(made);
-    });
-    return () => {
-      cancelled = true;
-      if (made) URL.revokeObjectURL(made);
-    };
-  }, [version]);
-  return url;
-}
-
 /**
  * Background gallery: five built-in backdrops with live thumbnails, plus
  * "Use my own picture" (file picker and drag and drop). The picture is
@@ -75,7 +50,7 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
   const { request, preview } = useEditor();
   const name = useId();
   const fileId = useId();
-  const customUrl = useCustomPictureUrl();
+  const customUrl = useCustomPicture().url;
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -206,6 +181,11 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
           ) : null}
         </span>
       </div>
+
+      <p className="st-bg__local" data-testid="picture-local-note">
+        Your picture is saved on this device only. On another phone, computer or browser you will see the blue stripes until you
+        choose a picture there too.
+      </p>
 
       <ConfirmDialog
         open={confirmRemove}
