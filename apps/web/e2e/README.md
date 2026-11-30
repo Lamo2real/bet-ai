@@ -13,7 +13,7 @@ Playwright tests that drive the real React app against the real Python API (DEMO
 
 The database is wiped before the run and stopped and deleted afterwards (`e2e/support/global-teardown.ts`). Change the ports with `E2E_API_PORT` and `E2E_WEB_PORT`.
 
-The tests share one database and change settings and picks, so they run one at a time (`workers: 1`). The DEMO picks expire 30 minutes after the API starts; a full chromium run takes about 20 minutes, so run it from a fresh start (the default).
+The tests share one database and change settings and picks, so they run one at a time (`workers: 1`). A full chromium run takes about 10 minutes. DEMO picks expire after roughly 10 minutes, so `text-scale.spec.ts` rebuilds the DEMO world first (`reseedDemo` in `helpers.ts`). The API allows 300 requests a minute per client; `openPage` waits and presses Try again if a fast run hits that.
 
 ## One time setup
 
