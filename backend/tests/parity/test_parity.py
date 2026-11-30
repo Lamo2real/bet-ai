@@ -214,9 +214,22 @@ def load_cases() -> list[Any]:
 CASES = load_cases()
 
 
+#: Deliberate differences from the frozen TypeScript fixtures (documented in backend/README.md,
+#: "Known differences"). The fixture file stays untouched; the Python side is checked against the
+#: new behaviour instead. Key: "<module>:<case name>".
+KNOWN_DIFFERENCES: dict[str, str] = {
+    # The TypeScript code silently dropped unknown settings keys. Python rejects them (extra="forbid").
+    "settings:mergeSettings unknown key stripped": "unknown keys are rejected",
+}
+
+
 @pytest.mark.parametrize(("module", "case"), CASES)
 def test_parity(module: str, case: dict[str, Any]) -> None:
     adapter = ADAPTERS[module][case["fn"]]
+    if f"{module}:{case['name']}" in KNOWN_DIFFERENCES:
+        with pytest.raises(ValidationError):
+            adapter(case["input"])
+        return
     if "error" in case:
         err = case["error"]
         with pytest.raises(Exception) as caught:  # noqa: B017 - class is checked below

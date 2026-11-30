@@ -17,6 +17,7 @@ Conventions:
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Annotated, Any, Literal
 
@@ -138,6 +139,28 @@ def _check_email(v: str) -> str:
 
 #: Decimal string with up to 8 fractional digits, e.g. "10.00".
 DecimalString = Annotated[str, AfterValidator(_check_decimal)]
+
+#: Largest money amount a limit or stake setting may hold (documented in docs/SECURITY.md).
+MAX_SETTINGS_MONEY = "1000000.00"
+
+
+def _bounded(low: str, high: str) -> Callable[[str], str]:
+    def check(v: str) -> str:
+        _check_decimal(v)
+        d = dec(v)
+        if d < dec(low) or d > dec(high):
+            raise ValueError(f"Must be between {low} and {high}")
+        return v
+
+    return check
+
+
+#: Settings amount of money: 0 up to MAX_SETTINGS_MONEY, never negative.
+SettingsMoney = Annotated[str, AfterValidator(_bounded("0", MAX_SETTINGS_MONEY))]
+#: A percentage, 0 to 100.
+SettingsPercent = Annotated[str, AfterValidator(_bounded("0", "100"))]
+#: A fraction, 0 to 1.
+SettingsFraction = Annotated[str, AfterValidator(_bounded("0", "1"))]
 #: Decimal odds strictly greater than 1.0, e.g. "5.00".
 DecimalOdds = Annotated[str, AfterValidator(_check_odds)]
 #: Probability between 0 and 1 inclusive, e.g. "0.2800".
@@ -583,21 +606,27 @@ SETTINGS_BACKGROUND_PRESETS: tuple[BackgroundPreset, ...] = (
 )  # fmt: skip
 
 
-class StakeSettings(CamelModel):
+class SettingsModel(CamelModel):
+    """Base of every settings model: unknown keys are an error, never silently dropped."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class StakeSettings(SettingsModel):
     method: StakeMethod
-    fixed_amount: DecimalString
-    percent_of_bankroll: DecimalString
-    kelly_fraction: DecimalString
+    fixed_amount: SettingsMoney
+    percent_of_bankroll: SettingsPercent
+    kelly_fraction: SettingsFraction
 
 
-class LimitSettings(CamelModel):
-    max_stake_per_bet: DecimalString
-    max_open_exposure: DecimalString
-    max_daily_loss: DecimalString
+class LimitSettings(SettingsModel):
+    max_stake_per_bet: SettingsMoney
+    max_open_exposure: SettingsMoney
+    max_daily_loss: SettingsMoney
     max_bets_per_day: Annotated[int, Field(ge=0, le=100)]
 
 
-class MoneySettings(CamelModel):
+class MoneySettings(SettingsModel):
     """Orchard 1: Money and Safety."""
 
     mode: ExecutionMode
@@ -607,7 +636,7 @@ class MoneySettings(CamelModel):
     global_stop: bool
 
 
-class PicksSettings(CamelModel):
+class PicksSettings(SettingsModel):
     """Orchard 2: Picks and Strategy."""
 
     min_confidence: Annotated[int, Field(ge=1, le=100)]
@@ -622,27 +651,27 @@ class PicksSettings(CamelModel):
     strategies: dict[str, bool]
 
 
-class EmailChannel(CamelModel):
+class EmailChannel(SettingsModel):
     enabled: bool
     address: EmailString | None
 
 
-class PushChannel(CamelModel):
+class PushChannel(SettingsModel):
     enabled: bool
 
 
-class TelegramChannel(CamelModel):
+class TelegramChannel(SettingsModel):
     enabled: bool
     chat_id: str | None
 
 
-class AlertChannels(CamelModel):
+class AlertChannels(SettingsModel):
     email: EmailChannel
     push: PushChannel
     telegram: TelegramChannel
 
 
-class AlertTriggers(CamelModel):
+class AlertTriggers(SettingsModel):
     new_recommendation: bool
     lineup_change: bool
     odds_moved: bool
@@ -652,7 +681,7 @@ class AlertTriggers(CamelModel):
     risk_limit: bool
 
 
-class AlertSettings(CamelModel):
+class AlertSettings(SettingsModel):
     """Orchard 3: Accounts and Alerts."""
 
     in_app: Literal[True]
@@ -661,7 +690,7 @@ class AlertSettings(CamelModel):
     triggers: AlertTriggers
 
 
-class AppearanceSettings(CamelModel):
+class AppearanceSettings(SettingsModel):
     """Orchard 4: Look and Feel."""
 
     background: BackgroundPreset
@@ -674,7 +703,7 @@ class AppearanceSettings(CamelModel):
     odds_format: Literal["DECIMAL"]
 
 
-class Settings(CamelModel):
+class Settings(SettingsModel):
     money: MoneySettings
     picks: PicksSettings
     alerts: AlertSettings

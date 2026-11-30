@@ -40,6 +40,7 @@
         "type": "object"
       },
       "AlertChannels": {
+        "additionalProperties": false,
         "properties": {
           "email": {
             "$ref": "#/components/schemas/EmailChannel"
@@ -60,6 +61,7 @@
         "type": "object"
       },
       "AlertSettings": {
+        "additionalProperties": false,
         "description": "Orchard 3: Accounts and Alerts.",
         "properties": {
           "channels": {
@@ -90,6 +92,7 @@
         "type": "object"
       },
       "AlertTriggers": {
+        "additionalProperties": false,
         "properties": {
           "betResult": {
             "title": "Betresult",
@@ -173,6 +176,7 @@
         "type": "object"
       },
       "AppearanceSettings": {
+        "additionalProperties": false,
         "description": "Orchard 4: Look and Feel.",
         "properties": {
           "background": {
@@ -753,6 +757,7 @@
         "type": "object"
       },
       "EmailChannel": {
+        "additionalProperties": false,
         "properties": {
           "address": {
             "anyOf": [
@@ -1012,6 +1017,7 @@
         "type": "object"
       },
       "LimitSettings": {
+        "additionalProperties": false,
         "properties": {
           "maxBetsPerDay": {
             "maximum": 100.0,
@@ -1277,6 +1283,7 @@
         "type": "object"
       },
       "MoneySettings": {
+        "additionalProperties": false,
         "description": "Orchard 1: Money and Safety.",
         "properties": {
           "currency": {
@@ -1669,6 +1676,7 @@
         "type": "object"
       },
       "PicksSettings": {
+        "additionalProperties": false,
         "description": "Orchard 2: Picks and Strategy.",
         "properties": {
           "bookmakers": {
@@ -1872,6 +1880,7 @@
         "type": "object"
       },
       "PushChannel": {
+        "additionalProperties": false,
         "properties": {
           "enabled": {
             "title": "Enabled",
@@ -2208,6 +2217,7 @@
         "type": "object"
       },
       "Settings": {
+        "additionalProperties": false,
         "properties": {
           "alerts": {
             "$ref": "#/components/schemas/AlertSettings"
@@ -2232,6 +2242,7 @@
         "type": "object"
       },
       "StakeSettings": {
+        "additionalProperties": false,
         "properties": {
           "fixedAmount": {
             "title": "Fixedamount",
@@ -2484,6 +2495,7 @@
         "type": "object"
       },
       "TelegramChannel": {
+        "additionalProperties": false,
         "properties": {
           "chatId": {
             "anyOf": [
