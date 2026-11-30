@@ -69,7 +69,7 @@ These are variables, not secrets: none holds a credential. `VITE_*` values are p
 | `AWS_REGION` | no | `eu-north-1` | Defaults to `eu-north-1` |
 | `TF_STATE_BUCKET` | yes | `betai-tfstate-123456789012` | S3 bucket with Terraform state (created by the bootstrap module in `terraform/`) |
 | `TF_STATE_KEY_PREFIX` | no | `bet-ai` | State key is `<prefix>/<stage>/terraform.tfstate`. Defaults to `bet-ai` |
-| `TF_STATE_LOCK_TABLE` | no | `betai-tfstate-lock` | DynamoDB lock table. If unset, S3 native locking (`use_lockfile`, Terraform 1.10 or newer) is used |
+| `TF_STATE_LOCK_TABLE` | no | `betai-tfstate-lock` | DynamoDB lock table. If unset, S3 native locking (`use_lockfile`, Terraform 1.11 or newer) is used |
 | `VITE_API_BASE_URL` | yes for a working web build | `https://abc123.execute-api.eu-north-1.amazonaws.com` | Public API URL baked into the web build. Known only after the first apply, see "First deploy" |
 | `VITE_COGNITO_USER_POOL_ID` | yes | `eu-north-1_AbCdEf` | Public Cognito ids from the Terraform outputs |
 | `VITE_COGNITO_CLIENT_ID` | yes | `1h57kf5cpq17m0eml12EXAMPLE` | Same |
@@ -215,12 +215,12 @@ Nothing below has been done. Do it in this order and stop at any surprise.
 
 ## Terraform contract assumed by deploy.yml
 
-The Terraform packages were not merged when these workflows were written. `deploy.yml` assumes the following, so check it against `terraform/` and change one side if they differ:
+`deploy.yml` relies on the following, which match `terraform/` as merged:
 
 - Root modules at `terraform/envs/{dev,test,prod}` with an empty `backend "s3" {}` block (configured by `-backend-config` at init).
-- An input variable `lambda_package_path` (string), set through `TF_VAR_lambda_package_path` to `backend/dist/api.zip`.
-- Outputs `api_url`, `web_bucket_name`, `cloudfront_distribution_id`.
-- Terraform 1.10 or newer.
+- An input variable `api_zip_path` (string), set through `TF_VAR_api_zip_path` to `backend/dist/api.zip`.
+- Outputs `api_url`, `site_bucket_name`, `distribution_id`.
+- Terraform 1.11 or newer (as in `versions.tf`).
 
 The web workflows assume `openapi-typescript` generates `apps/web/src/api/generated/schema.d.ts`, that the FastAPI app is importable as `betai.api.app:app`, and that the web app reads `VITE_API_BASE_URL`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID` and `VITE_COGNITO_REGION`.
 

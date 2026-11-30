@@ -42,7 +42,7 @@ env:
   AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
   TF_IN_AUTOMATION: "true"
   # Terraform never builds Python. It reads the zip made by build-backend.
-  TF_VAR_lambda_package_path: ${{ github.workspace }}/backend/dist/api.zip
+  TF_VAR_api_zip_path: ${{ github.workspace }}/backend/dist/api.zip
 
 jobs:
   build-backend:
@@ -136,7 +136,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: "~> 1.10"
+          terraform_version: ">= 1.11"
           terraform_wrapper: false
 
       # Pull requests use the read-only plan role when it is set, else the main role.
@@ -252,7 +252,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: "~> 1.10"
+          terraform_version: ">= 1.11"
           terraform_wrapper: false
 
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
@@ -285,8 +285,8 @@ jobs:
         run: |
           {
             echo "api_url=$(terraform output -raw api_url)"
-            echo "web_bucket=$(terraform output -raw web_bucket_name)"
-            echo "distribution_id=$(terraform output -raw cloudfront_distribution_id)"
+            echo "web_bucket=$(terraform output -raw site_bucket_name)"
+            echo "distribution_id=$(terraform output -raw distribution_id)"
           } >> "$GITHUB_OUTPUT"
 
   publish-web:
