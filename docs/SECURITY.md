@@ -158,6 +158,21 @@ Other Python specifics:
 
 Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** there is no scheduled reconciliation job yet. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances.
 
+### 5b. Browser sign-in (Cognito, `apps/web/src/auth`)
+
+| Topic | What the web app does |
+|---|---|
+| Flow | Cognito Hosted UI, OAuth 2.0 authorization code flow with PKCE (S256). The app client is public and has no client secret. The app never shows a password field |
+| Config | `/config.json` (written by Terraform, all values public) or `VITE_*` variables. Nothing secret is ever in the bundle (checked: no `client_secret` in the build) |
+| `state` and verifier | Random per sign-in, kept in `sessionStorage` only for the redirect round trip, deleted the moment the callback is read. A callback whose `state` does not match is rejected before any token request |
+| Access token | In memory only (a variable and React context). Lost on reload. Sent as `Authorization: Bearer` to `/v1` only |
+| Refresh token | `sessionStorage` (this tab only, gone when the tab closes, not shared with other tabs). Never `localStorage`. Used to refresh quietly about a minute before expiry, and once after a 401. If Cognito refuses it, the app drops everything and shows the sign-in screen |
+| ID token | Ignored and not stored |
+| Logging | No token, code or verifier is ever logged or put in an error message. Errors show "We could not sign you in. Please try again." |
+| Sign out | Clears memory and `sessionStorage`, then goes to the Cognito `/logout` address, which returns to the app root (a registered logout URL) |
+| Return address | Only in-app paths are accepted after sign-in (no open redirect) |
+| Known limits | An XSS bug could still read the in-memory token while the page is open, so the CSP and no-`dangerouslySetInnerHTML` rules in section 3 matter. A second tab asks Cognito again (one click). Not verified against a real user pool |
+
 ## 6. Secret handling
 
 - Names only in `.env.example`; real values in `.env` (gitignored) for local dev, Secrets Manager in AWS.

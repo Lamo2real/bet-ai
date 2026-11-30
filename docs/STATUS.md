@@ -2,7 +2,7 @@
 
 Last updated 2026-11-30, after the TypeScript draft was removed (ADR 0013). This is the honest per-feature status. When code or docs change, update this file in the same branch.
 
-Test counts at this date: backend 1,468 collected, all passing except 2 skipped live contract tests (core 151, parity 938, db 61, api 155, providers 60, ingestion 22, evaluation 81); web 125 (vitest, 12 files); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. The Playwright responsive suite lives in `apps/web/e2e` and is not part of these totals.
+Test counts at this date: backend 1,468 collected, all passing except 2 skipped live contract tests (core 151, parity 938, db 61, api 155, providers 60, ingestion 22, evaluation 81); web 151 (vitest, 16 files); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. The Playwright responsive suite lives in `apps/web/e2e` and is not part of these totals.
 
 ## Status words
 
@@ -80,7 +80,8 @@ Test counts at this date: backend 1,468 collected, all passing except 2 skipped 
 | Web | Accept sheet and decline flow | Implemented, unit-tested | Component tests |
 | Web | Settings orchard | Implemented, unit-tested | Tree, search and editors tested |
 | Web | Liquid-glass renderer with fallbacks | Implemented, unit-tested | Displacement math tested. Visual quality checked by eye only |
-| Web | Cognito sign-in in the browser | Designed, mocked | Environment variables exist. Not verified against a real pool |
+| Web | Cognito sign-in in the browser (`apps/web/src/auth`) | Implemented, unit-tested, mocked | Hosted UI, authorization code flow with PKCE, public client. Reads `/config.json` (written by Terraform) or `VITE_*`. Access token in memory, refresh token in `sessionStorage`, one refresh and retry on a 401. Local dev mode has no sign-in. **Never verified against a real user pool** |
+| Web | Sign-in browser tests (`apps/web/e2e/auth.spec.ts`) | Implemented, mocked | Playwright with a fake `/config.json` and a fake Cognito answered by `page.route`. No real AWS |
 | Web | Playwright responsive suite (`apps/web/e2e`) | Designed | See `docs/TEST_PLAN.md` section 5. Runs non-blocking in `web-ci.yml` once the folder exists |
 | Web | Accessibility audit (WCAG 2.2 AA) | Designed | No automated rules engine yet (roadmap decision 7) |
 
