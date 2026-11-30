@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useMatches } from 'react-router-dom';
 import { Bell, Database, FlaskConical, OctagonX, WifiOff } from 'lucide-react';
+import { CustomPictureNotice } from '../components/background/CustomPictureNotice';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Tooltip } from '../components/ui/Tooltip';
 import { Badge } from '../components/ui/Badge';
@@ -126,6 +127,7 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
   const modeUnknown = !mode && !overview.data && !settings.data && (overview.isError || settings.isError);
 
   return (
+    <>
     <header className={['topbar', `topbar--${viewport}`].join(' ')}>
       <div className="topbar__titles">
         <p className="eyebrow">{handle.eyebrow}</p>
@@ -175,6 +177,8 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
         <NotificationsButton />
       </div>
     </header>
+    <CustomPictureNotice />
+    </>
   );
 }
 

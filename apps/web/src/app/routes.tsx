@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
       { path: 'accounts', handle: h('Accounts', 'Bookmakers'), lazy: page(() => import('../pages/accounts/AccountsPage')) },
       {
         path: 'performance',
-        handle: h('Performance', 'How the picks did'),
+        handle: h('Results', 'How the picks did'),
         lazy: page(() => import('../pages/performance/PerformancePage')),
       },
       { path: 'settings', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },

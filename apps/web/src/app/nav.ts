@@ -20,9 +20,9 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Radio, description: 'Matches we are watching, with lineups.', section: 'today' },
   { key: 'bets', to: '/bets', label: 'My bets', short: 'Bets', icon: Ticket, description: 'Every bet you accepted and how it went.', section: 'money' },
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
-  { key: 'performance', to: '/performance', label: 'Performance', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },
+  { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },
   { key: 'settings', to: '/settings', label: 'Settings', short: 'Settings', icon: Settings, description: 'Limits, picks, alerts and the look.', section: 'system' },
-  { key: 'health', to: '/health', label: 'System health', short: 'Health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
+  { key: 'health', to: '/health', label: 'System health', short: 'System health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
   { key: 'help', to: '/help', label: 'Help', short: 'Help', icon: LifeBuoy, description: 'What every word means, in plain language.', section: 'system' },
 ];
 

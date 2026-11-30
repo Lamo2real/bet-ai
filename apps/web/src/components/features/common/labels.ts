@@ -209,15 +209,15 @@ export const CAPABILITY_STATUS_INFO: Record<string, StatusInfo> = {
   NOT_SUPPORTED: { label: 'Not supported', tone: 'negative', explain: 'This bookmaker does not offer it.' },
   PARTNER_ONLY: { label: 'Partner only', tone: 'warning', explain: 'Only for approved business partners.' },
   UNVERIFIED: { label: 'Unverified', tone: 'neutral', explain: 'Not tested yet. We will not rely on it until it is.' },
-  PENDING_CREDENTIALS: { label: 'Needs login details', tone: 'info', explain: 'It needs your account details before it can work.' },
+  PENDING_CREDENTIALS: { label: 'Not set up yet', tone: 'info', explain: 'It needs a real bookmaker account, which comes in a later stage.' },
 };
 
 export const CONNECTION_INFO: Record<string, StatusInfo> = {
   CONNECTED: { label: 'Connected', tone: 'positive', explain: 'The account is linked and working.' },
   DISCONNECTED: { label: 'Not connected', tone: 'neutral', explain: 'The account is not linked.' },
   ERROR: { label: 'Problem', tone: 'negative', explain: 'The link is broken. Check the account details.' },
-  PENDING_CREDENTIALS: { label: 'Needs login details', tone: 'info', explain: 'Waiting for your account details.' },
-  DEMO: { label: 'Demo account', tone: 'accent', explain: 'A made-up account for practice. No real money.' },
+  PENDING_CREDENTIALS: { label: 'Not set up yet', tone: 'info', explain: 'A real bookmaker account is needed first. That comes in a later stage.' },
+  DEMO: { label: 'Demo account', tone: 'accent', explain: 'Demo account. Nothing to connect.' },
 };
 
 export const FEED_STATUS_INFO: Record<string, StatusInfo> = {

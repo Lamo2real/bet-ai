@@ -26,7 +26,9 @@ export function AppShell() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <AppNavigation viewport={viewport} />
+      {/* Tab order: skip link, top bar, page, then the navbar. The phone navbar is fixed to the bottom of the window,
+          so it can come last in the page without moving on screen. The rail and sidebar stay first. */}
+      {viewport !== 'phone' ? <AppNavigation viewport={viewport} /> : null}
       <div className="shell__column">
         <TopBar viewport={viewport} />
         <main id="main" className="shell__main" tabIndex={-1}>
@@ -35,6 +37,7 @@ export function AppShell() {
           </Suspense>
         </main>
       </div>
+      {viewport === 'phone' ? <AppNavigation viewport={viewport} /> : null}
       <ScrollRestoration />
     </div>
   );
