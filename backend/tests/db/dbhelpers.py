@@ -3,12 +3,10 @@
 from __future__ import annotations
 
 import datetime as dt
-import shutil
 import uuid
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from decimal import Decimal
-from pathlib import Path
 
 import psycopg
 import pytest
@@ -17,7 +15,6 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
-from betai.db.local import start_local_postgres, stop_local_postgres
 from betai.db.migrate import migrate
 
 NOW = dt.datetime(2026, 11, 30, 12, 0, tzinfo=dt.UTC)
@@ -25,15 +22,6 @@ NOW = dt.datetime(2026, 11, 30, 12, 0, tzinfo=dt.UTC)
 
 def uid() -> str:
     return str(uuid.uuid4())
-
-
-@pytest.fixture(scope="session")
-def server_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
-    data_dir: Path = tmp_path_factory.mktemp("pg") / "postgres"
-    url = start_local_postgres(data_dir, database="betai_test")
-    yield url
-    stop_local_postgres(data_dir)
-    shutil.rmtree(data_dir, ignore_errors=True)
 
 
 @pytest.fixture(scope="session")
