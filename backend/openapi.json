@@ -1190,6 +1190,72 @@
         "title": "MeResponse",
         "type": "object"
       },
+      "MetaResponse": {
+        "properties": {
+          "defaultSettings": {
+            "$ref": "#/components/schemas/Settings"
+          },
+          "markets": {
+            "items": {
+              "enum": [
+                "ANYTIME_GOALSCORER",
+                "PLAYER_SHOTS",
+                "PLAYER_SHOTS_ON_TARGET",
+                "PLAYER_ASSIST",
+                "PLAYER_PASSES",
+                "PLAYER_TACKLES"
+              ],
+              "type": "string"
+            },
+            "title": "Markets",
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PositionInfo"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "safeLimitRules": {
+            "items": {
+              "$ref": "#/components/schemas/SafeLimitRule"
+            },
+            "title": "Safelimitrules",
+            "type": "array"
+          },
+          "settingsSections": {
+            "items": {
+              "enum": [
+                "money",
+                "picks",
+                "alerts",
+                "appearance"
+              ],
+              "type": "string"
+            },
+            "title": "Settingssections",
+            "type": "array"
+          },
+          "strategies": {
+            "items": {
+              "$ref": "#/components/schemas/StrategySkillMeta"
+            },
+            "title": "Strategies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "defaultSettings",
+          "settingsSections",
+          "markets",
+          "positions",
+          "strategies",
+          "safeLimitRules"
+        ],
+        "title": "MetaResponse",
+        "type": "object"
+      },
       "Money": {
         "properties": {
           "amount": {
@@ -1721,6 +1787,48 @@
         "title": "PlayerSummary",
         "type": "object"
       },
+      "PositionInfo": {
+        "properties": {
+          "group": {
+            "enum": [
+              "GK",
+              "DEF",
+              "MID",
+              "FWD"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "enum": [
+              "GK",
+              "CB",
+              "LB",
+              "RB",
+              "LWB",
+              "RWB",
+              "DM",
+              "CM",
+              "AM",
+              "LM",
+              "RM",
+              "LW",
+              "RW",
+              "SS",
+              "CF",
+              "ST"
+            ],
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "group"
+        ],
+        "title": "PositionInfo",
+        "type": "object"
+      },
       "PublicHealthResponse": {
         "properties": {
           "database": {
@@ -2031,6 +2139,74 @@
         "title": "RoleChange",
         "type": "object"
       },
+      "RuleCondition": {
+        "description": "The rule only applies while the setting at ``path`` equals ``equals``.",
+        "properties": {
+          "equals": {
+            "title": "Equals",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "equals"
+        ],
+        "title": "RuleCondition",
+        "type": "object"
+      },
+      "SafeLimitRule": {
+        "description": "One \"are you sure?\" rule, as data.\n\n``kind`` says how the setting at ``path`` is compared with ``threshold``:\n``greaterThan`` and ``lessThan`` compare numbers (the threshold is a decimal string),\n``equals`` compares text, and a boolean is compared as ``\"true\"`` or ``\"false\"``.\n``message`` may contain ``{value}`` (the new value) and ``{currency}`` (the money currency).",
+        "properties": {
+          "kind": {
+            "enum": [
+              "greaterThan",
+              "lessThan",
+              "equals"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "onlyWhen": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "rule",
+          "kind",
+          "threshold",
+          "message"
+        ],
+        "title": "SafeLimitRule",
+        "type": "object"
+      },
       "Settings": {
         "properties": {
           "alerts": {
@@ -2213,6 +2389,59 @@
           "version"
         ],
         "title": "StrategyRef",
+        "type": "object"
+      },
+      "StrategySkillMeta": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plainDescription": {
+            "title": "Plaindescription",
+            "type": "string"
+          },
+          "relevantMarkets": {
+            "items": {
+              "enum": [
+                "ANYTIME_GOALSCORER",
+                "PLAYER_SHOTS",
+                "PLAYER_SHOTS_ON_TARGET",
+                "PLAYER_ASSIST",
+                "PLAYER_PASSES",
+                "PLAYER_TACKLES"
+              ],
+              "type": "string"
+            },
+            "title": "Relevantmarkets",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "IMPLEMENTED",
+              "DESIGNED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "plainDescription",
+          "status",
+          "version",
+          "relevantMarkets"
+        ],
+        "title": "StrategySkillMeta",
         "type": "object"
       },
       "SubmittedOutcome": {
@@ -2828,6 +3057,85 @@
           }
         },
         "summary": "The signed-in user"
+      }
+    },
+    "/v1/meta": {
+      "get": {
+        "description": "Static, read-only and the same for everybody. It reads no database. The web app loads it once at start-up instead of copying these lists into its own code.",
+        "operationId": "meta",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          }
+        },
+        "summary": "App constants: safe defaults, strategies, markets, positions, risky-setting rules"
       }
     },
     "/v1/notifications": {
