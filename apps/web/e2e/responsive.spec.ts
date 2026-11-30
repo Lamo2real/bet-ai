@@ -157,3 +157,103 @@ for (const vp of VIEWPORTS) {
     }
   });
 }
+
+/**
+ * Phones: scrolling through the picks, only the card that is mostly in view has its decision bar stuck to the
+ * bottom. The bar never floats over the header of another card.
+ */
+test('phone: one sticky decision bar at a time, never over another card @ 375x812', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openPage(page, '/picks', 'Picks');
+  const cards = awaitingCards(page);
+  expect(await cards.count()).toBeGreaterThan(1);
+  const total = await page.evaluate(() => document.scrollingElement!.scrollHeight);
+  const problems: string[] = [];
+  let shotDone = false;
+  for (let y = 0; y < total; y += 70) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await page.waitForTimeout(90);
+    const snap = await page.evaluate(() => {
+      const vh = window.innerHeight;
+      const cardEls = [...document.querySelectorAll<HTMLElement>('article.rec-card')];
+      const info = cardEls.map((c, i) => {
+        const bar = c.querySelector<HTMLElement>('.rec-card__decide')!;
+        const r = c.getBoundingClientRect();
+        const b = bar.getBoundingClientRect();
+        return {
+          i,
+          top: r.top,
+          bottom: r.bottom,
+          sticky: getComputedStyle(bar).position === 'sticky',
+          bar: { top: b.top, bottom: b.bottom },
+          barOnScreen: b.bottom > 0 && b.top < vh,
+        };
+      });
+      return { vh, info };
+    });
+    const stuck = snap.info.filter((c) => c.sticky && c.barOnScreen && c.bar.bottom > 0);
+    if (stuck.length > 1) problems.push(`scroll ${y}: ${stuck.length} sticky bars on screen at once`);
+    for (const c of snap.info) {
+      // A bar must stay inside its own card.
+      if (c.sticky && (c.bar.top < c.top - 1 || c.bar.bottom > c.bottom + 1)) problems.push(`scroll ${y}: card ${c.i} bar left its card`);
+      // A stuck bar is never on top of the header of its own card (the bar belongs near the bottom of the card).
+      if (c.sticky && c.barOnScreen && c.bar.top < c.top + 130) problems.push(`scroll ${y}: bar of card ${c.i} floats over its own header`);
+      for (const other of snap.info) {
+        if (other.i === c.i || !c.sticky || !c.barOnScreen) continue;
+        // ... and not sit on the header (first 150 px) of a different card.
+        if (c.bar.top < other.top + 150 && c.bar.bottom > other.top) problems.push(`scroll ${y}: bar of card ${c.i} covers the header of card ${other.i}`);
+      }
+    }
+    if (!shotDone && snap.info.some((c) => c.top > 300 && c.top < 560) && snap.info.some((c) => c.top < 0)) {
+      shotDone = true;
+      await page.screenshot({ path: 'e2e/.artifacts/sticky-bars-375.png' });
+    }
+  }
+  expect(problems, problems.slice(0, 8).join('\n')).toEqual([]);
+});
+
+/** Every filter on Picks shows its whole chosen text (no "All competition" cut off), from tablets to big screens. */
+for (const width of [768, 1024, 1180, 1280, 1440, 1920]) {
+  test(`picks filters are not clipped @ ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: heightFor(width) });
+    await openPage(page, '/picks', 'Picks');
+    const clipped = await page.evaluate(() => {
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      return [...document.querySelectorAll<HTMLSelectElement>('.rec-filters select')].flatMap((sel) => {
+        const cs = getComputedStyle(sel);
+        canvas.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const text = sel.options[sel.selectedIndex]?.text ?? '';
+        const need = canvas.measureText(text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        return need > sel.clientWidth + 1 ? [`"${text}" needs ${Math.round(need)} px but the box is ${sel.clientWidth} px`] : [];
+      });
+    });
+    expect(clipped, 'filter text is cut off').toEqual([]);
+    await noSidewaysScroll(page);
+  });
+}
+
+/** Opening every part of a pick must never widen the page or hide ACCEPT BET (phones, tablets, desktops). */
+for (const width of [320, 375, 768, 1440]) {
+  test.describe(`expanded pick card @ ${width}`, () => {
+    for (const summary of ['Why we picked this', 'What could go wrong', 'The numbers', 'Model details', 'all four']) {
+      test(`${summary} open`, async ({ page }) => {
+        await page.setViewportSize({ width, height: heightFor(width) });
+        await openPage(page, '/picks', 'Picks');
+        const card = awaitingCards(page).first();
+        await expect(card).toBeVisible();
+        const names = summary === 'all four' ? ['Why we picked this', 'What could go wrong', 'The numbers', 'Model details'] : [summary];
+        for (const name of names) {
+          const trigger = card.getByRole('button', { name: new RegExp(`^${name}`) });
+          await trigger.scrollIntoViewIfNeeded();
+          await trigger.click();
+          await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        }
+        await noSidewaysScroll(page);
+        const cardBox = (await card.boundingBox())!;
+        expect(cardBox.x + cardBox.width, 'card ends inside the window').toBeLessThanOrEqual(width + 1);
+        await checkDecisionButtons(page, width);
+        await noSidewaysScroll(page);
+      });
+    }
+  });
+}

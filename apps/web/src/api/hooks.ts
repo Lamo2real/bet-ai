@@ -179,8 +179,15 @@ export function useAcceptRecommendation() {
 export function useRejectRecommendation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: RejectRecommendationRequest }) =>
-      callWithBody(() => api.POST('/v1/recommendations/{id}/reject', { params: { path: { id } }, body })),
+    mutationFn: ({ id, body, keepalive }: { id: string; body: RejectRecommendationRequest; keepalive?: boolean }) =>
+      callWithBody(() =>
+        api.POST('/v1/recommendations/{id}/reject', {
+          params: { path: { id } },
+          body,
+          // The page is closing: ask the browser to finish the request after it is gone.
+          ...(keepalive ? { fetch: (request: Request) => globalThis.fetch(request, { keepalive: true }) } : {}),
+        }),
+      ),
     onSettled: () => invalidateBetting(qc),
   });
 }

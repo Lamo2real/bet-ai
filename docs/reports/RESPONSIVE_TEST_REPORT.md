@@ -79,3 +79,28 @@ Saved in `docs/reports/responsive/screenshots/`: [overview-375](responsive/scree
 - Widths between the listed ones, 3840 px height beyond 1000, print.
 - LIVE (real money) paths: there is no live adapter, the option is only checked to be locked.
 - Odds-moved re-approval and expired pick flows in the browser (covered by backend tests).
+
+## Independent review fixes (work package F4)
+
+An independent reviewer drove the real app and found 14 defects. Each was reproduced against the real stack, fixed at the root cause and covered by a test that fails without the fix.
+
+| # | Defect | Fix | Test |
+|---|---|---|---|
+| 1 | Picks, "The numbers" open: page 443 px wide at 320 and 375 (the other-bookmakers table stretched the card's single grid column) | `.rec-card` has `grid-template-columns: minmax(0, 1fr)`, the more-section is `min-inline-size: 0` | `responsive.spec.ts` "expanded pick card @ 320, 375, 768, 1440" (each disclosure, and all four) |
+| 2 | Text unreadable over a bright custom picture (1.15:1 to 3.5:1 at dim 30) | Dark glass text plates, solid-enough chip tint, automatic extra darkening for bright pictures with an override | `custom-background.spec.ts` (bright and busy PNG, h1, eyebrow, intros, chips, card line), `luminance.test.ts` |
+| 3 | "40%, about 1 in 2" | Tenths from 35% to 65%, otherwise the clearest "1 in N", never more than 5 points off | `format.test.ts` (every decile and the listed boundaries, plus a sweep of 1% to 99%) |
+| 4 | Overview "+52.5%" from 4 bets | "Too early to tell (only 4 finished)" below 30 finished bets | `performance.test.ts` |
+| 5 | Performance "Not taken" counted waiting picks | Counts only skipped and expired picks, label "Skipped or expired" | `performance.test.ts` |
+| 6 | DON'T BET lost on reload within the undo window | Window is 10 s (PRD AC-77). Pending skips are sent with a keepalive request on `pagehide` and when the tab is hidden. Reason chips work inside the window only (the API keeps the first answer for a pick) | `skip-undo.spec.ts` (reload), `declineStore.test.ts` |
+| 7 | Skip toast over the next card's decision bar on phones | On phones the skipped row carries the message, countdown, Undo and reasons, so no toast covers anything. Other toasts sit above the sticky bar | `skip-undo.spec.ts` (320 and 375) |
+| 8 | No breadcrumbs in the two-pane Settings | Breadcrumbs above the panes | `settings.spec.ts` (1440 and 900) |
+| 9 | PAPER and DEMO chips vanished offline; "Paper bets (0)" | "Mode unknown (offline)" chip, no counts until loaded | `offline.spec.ts` |
+| 10 | "Defender playing as striker" for a left winger | Real attacking position name | `labels.test.ts` (every position pair from `/v1/meta`) |
+| 11 | Raw audit codes, tied events out of order | Plain words for every code the backend writes, ties ordered by how far the bet had got | `audit.test.ts` (scans `backend/src`), `health.spec.ts` |
+| 12 | Picks filters clipped at 1440 | Columns at least 12.5 rem, wrap to more rows | `responsive.spec.ts` "picks filters are not clipped" (768 to 1920) |
+| 13 | Two sticky bars at once, the next card's bar over its header | Only the card with most of itself on screen sticks its bar (`stickyBar.ts`) | `responsive.spec.ts` "one sticky decision bar at a time" |
+| 14 | Wording and consistency (see below) | See below | `wording.spec.ts`, `a11y.spec.ts` "tab order", `settings.spec.ts` |
+
+Finding 14 in detail: Results and System health agree between navigation and page title; demo accounts say "Demo account. Nothing to connect."; the Settings summary says "at least 5% better than the bookmaker's price"; PRD now says 15 MB for pictures and 3 recent picks; the Paper mode chip and Review picks are glass with an orange rim; Tab order on phones is skip link, top bar, page, navbar; the picker says "Your picture is saved on this device only" and a one-time notice with "Choose a picture" appears when the saved setting is CUSTOM but this device has no picture.
+
+Not changed on purpose: the API has no event number in the audit log, so tied events are ordered by the bet lifecycle (an exact fix needs a backend field). A reason chosen after the skip was sent cannot be stored (the reject endpoint keeps the first answer), so reasons are offered during the 10 s window only. Colour contrast over custom pictures is now measured automatically for the page headers, intros, chips and one card line; other card text relies on the automatic darkening and was not measured one by one.

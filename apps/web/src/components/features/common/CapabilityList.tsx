@@ -19,13 +19,15 @@ export interface CapabilityRow {
 }
 
 /** What a bookmaker connection can do: one row per capability, icon + word. */
-export function CapabilityList({ items, compact = false }: { items: CapabilityRow[]; compact?: boolean }) {
+export function CapabilityList({ items, compact = false, demo = false }: { items: CapabilityRow[]; compact?: boolean; demo?: boolean }) {
   if (items.length === 0) return <p className="muted">Nothing is known about this connection yet.</p>;
   return (
     <ul className={['f-caps', compact ? 'f-caps--compact' : ''].join(' ')}>
       {items.map((c) => {
         const name = CAPABILITY_NAME[c.capability] ?? { label: c.capability, explain: '' };
-        const info = CAPABILITY_STATUS_INFO[c.status] ?? { label: c.status, tone: 'neutral' as const, explain: '' };
+        const base = CAPABILITY_STATUS_INFO[c.status] ?? { label: c.status, tone: 'neutral' as const, explain: '' };
+        // Made-up accounts have nothing to connect: say that instead of asking for details.
+        const info = demo && c.status === 'PENDING_CREDENTIALS' ? { ...base, label: 'Demo only', explain: 'Demo account. Nothing to connect.' } : base;
         return (
           <li key={c.capability} className="f-caps__row">
             <span className="f-caps__name">

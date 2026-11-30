@@ -88,7 +88,7 @@ describe('navigation by screen width', () => {
     const labels = within(sheet)
       .getAllByRole('link')
       .map((l) => l.querySelector('.more-list__label')?.textContent);
-    expect(labels).toEqual(['Accounts', 'Performance', 'Settings', 'System health', 'Help']);
+    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help']);
   });
 
   it.each([768, 1024, 1179])('tablets (%i px) get the compact rail', (w) => {

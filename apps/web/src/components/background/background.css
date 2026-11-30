@@ -36,3 +36,38 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* One-time notice when the saved setting is "my own picture" but this device has none. */
+.picture-notice {
+  position: relative;
+  z-index: var(--z-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin: 0 auto var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--plate-tint);
+  border: 1px solid var(--color-line-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), var(--shadow-1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  font-size: var(--text-sm);
+}
+.picture-notice__icon { inline-size: 1.4em; block-size: 1.4em; flex: none; color: var(--color-warning); }
+.picture-notice__text { flex: 1 1 16rem; min-inline-size: 0; }
+.picture-notice__close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-text-muted);
+}
+.picture-notice__close:hover { background: rgb(255 255 255 / 0.1); color: var(--color-text); }
+.picture-notice__close svg { inline-size: 18px; block-size: 18px; }

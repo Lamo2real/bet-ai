@@ -22,7 +22,7 @@ export const PAGES = [
   { key: 'picks', path: '/picks', h1: 'Picks' },
   { key: 'bets', path: '/bets', h1: 'My bets' },
   { key: 'accounts', path: '/accounts', h1: 'Accounts' },
-  { key: 'performance', path: '/performance', h1: 'Performance' },
+  { key: 'performance', path: '/performance', h1: 'Results' },
   { key: 'settings', path: '/settings', h1: 'Settings' },
   { key: 'health', path: '/health', h1: 'System health' },
   { key: 'help', path: '/help', h1: 'Help' },

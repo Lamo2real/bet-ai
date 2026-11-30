@@ -603,14 +603,14 @@ function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
   description: 'Which picks you want to see: quality, prices, competitions, bet types and ideas.',
   fruit: 'pear',
   accent: 'var(--orchard-pear)',
-  summary: (s) => `Confidence ${s.picks.minConfidence}+, edge ${fractionToPercentText(s.picks.minExpectedValue)}+`,
+  summary: (s) => `Confidence ${s.picks.minConfidence}+, at least ${fractionToPercentText(s.picks.minExpectedValue)} better than the bookmaker's price`,
   trees: [
     {
       id: 'quality',
       title: 'Quality filters',
       description: 'Hide picks that are not good enough.',
       icon: ListFilter,
-      summary: (s) => `Confidence ${s.picks.minConfidence}+, edge ${fractionToPercentText(s.picks.minExpectedValue)}+`,
+      summary: (s) => `Confidence ${s.picks.minConfidence}+, at least ${fractionToPercentText(s.picks.minExpectedValue)} better than the bookmaker's price`,
       branches: [
         {
           id: 'quality',

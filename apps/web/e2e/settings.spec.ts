@@ -156,3 +156,17 @@ test('pressing Enter in a limit field asks first and keeps the question open', a
   await dialog.getByRole('button', { name: 'No, keep it as it is' }).click();
   expect((await getSettings()).money.limits.maxBetsPerDay).toBe(5);
 });
+
+for (const width of [1440, 900]) {
+  test(`${width === 1440 ? 'desktop' : 'tablet'}: two-pane Settings shows breadcrumbs (AC-132)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await openPage(page, '/settings/money/limits', 'Settings');
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(crumbs).toBeVisible();
+    await expect(crumbs).toContainText('Settings');
+    await expect(crumbs).toContainText('Money & Safety');
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Limits');
+    await crumbs.getByRole('link', { name: 'Money & Safety' }).click();
+    await expect(page).toHaveURL(/\/settings\/money$/);
+  });
+}

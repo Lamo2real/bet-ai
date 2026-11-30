@@ -110,8 +110,9 @@ export default function BetsPage() {
         value={mode}
         onChange={(v) => setParam('mode', v, 'PAPER')}
         options={[
-          { value: 'PAPER', label: `Paper bets (${paperCount})`, icon: <FlaskConical /> },
-          { value: 'LIVE', label: `Real money (${liveCount})`, icon: <Zap /> },
+          // No counts until the bets are loaded: "(0)" on an error screen would be a lie.
+          { value: 'PAPER', label: bets.data ? `Paper bets (${paperCount})` : 'Paper bets', icon: <FlaskConical /> },
+          { value: 'LIVE', label: bets.data ? `Real money (${liveCount})` : 'Real money', icon: <Zap /> },
         ]}
       />
       <p className="muted">

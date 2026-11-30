@@ -2,7 +2,7 @@
 
 Last updated 2026-11-30, after the TypeScript draft was removed (ADR 0013). This is the honest per-feature status. When code or docs change, update this file in the same branch.
 
-Test counts at this date: backend 1,468 collected, all passing except 2 skipped live contract tests (core 151, parity 938, db 61, api 155, providers 60, ingestion 22, evaluation 81); web 151 (vitest, 16 files); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. The Playwright responsive suite lives in `apps/web/e2e` and is not part of these totals.
+Test counts at this date: backend 1,468 collected, all passing except 2 skipped live contract tests (core 151, parity 938, db 61, api 155, providers 60, ingestion 22, evaluation 81); web 162 (vitest, 18 files); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. The Playwright responsive suite lives in `apps/web/e2e` and is not part of these totals.
 
 ## Status words
 

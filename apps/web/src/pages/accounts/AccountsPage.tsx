@@ -20,7 +20,11 @@ const LATER = 'Connecting real accounts comes in a later stage.';
 function AccountCard({ a }: { a: BookmakerAccount }) {
   const now = useNow();
   const timeZone = useTimeZone();
-  const conn = CONNECTION_INFO[a.connection] ?? { label: a.connection, tone: 'neutral' as const, explain: '' };
+  // A demo account is made up: there is nothing to log in to, so never ask for details.
+  const demoLike = a.dataSource === 'DEMO' && (a.connection === 'PENDING_CREDENTIALS' || a.connection === 'DEMO');
+  const conn = demoLike
+    ? CONNECTION_INFO.DEMO!
+    : (CONNECTION_INFO[a.connection] ?? { label: a.connection, tone: 'neutral' as const, explain: '' });
   const hintId = `acct-${a.id}-later`;
   return (
     <LiquidGlass as="article" variant="card" className="acct-card" aria-label={a.displayName}>
@@ -52,7 +56,7 @@ function AccountCard({ a }: { a: BookmakerAccount }) {
 
       <div className="acct-card__caps">
         <h4 className="acct-card__subtitle">What this connection can do</h4>
-        <CapabilityList items={a.capabilities} />
+        <CapabilityList items={a.capabilities} demo={a.dataSource === 'DEMO'} />
       </div>
 
       <div className="acct-card__actions">

@@ -102,16 +102,58 @@ describe('formatOdds and formatPercent', () => {
 });
 
 describe('formatProbabilityPlain', () => {
-  it('gives a percent and a "1 in N" picture', () => {
+  it('gives a percent and a "1 in N" picture below 35%', () => {
     expect(formatProbabilityPlain('0.28')).toBe('28%, about 1 in 4');
     expect(formatProbabilityPlain('0.25')).toBe('25%, about 1 in 4');
     expect(formatProbabilityPlain('0.1')).toBe('10%, about 1 in 10');
+    expect(formatProbabilityPlain('0.01')).toBe('1%, about 1 in 100');
+    expect(formatProbabilityPlain('0.05')).toBe('5%, about 1 in 20');
+    expect(formatProbabilityPlain('0.33')).toBe('33%, about 1 in 3');
   });
 
-  it('uses "out of 10" from 50% up', () => {
+  it('uses tenths from 35% to 65%, never "1 in 2" (a coin flip)', () => {
+    expect(formatProbabilityPlain('0.35')).toBe('35%, about 4 in 10');
+    expect(formatProbabilityPlain('0.4033')).toBe('40%, about 4 in 10');
+    expect(formatProbabilityPlain('0.45')).toBe('45%, about 5 in 10');
+    expect(formatProbabilityPlain('0.49')).toBe('49%, about 5 in 10');
     expect(formatProbabilityPlain('0.5')).toBe('50%, about 5 in 10');
+    expect(formatProbabilityPlain('0.5128')).toBe('51%, about 5 in 10');
+    expect(formatProbabilityPlain('0.65')).toBe('65%, about 7 in 10');
+  });
+
+  it('uses "out of 10" above 65%', () => {
     expect(formatProbabilityPlain('0.72')).toBe('72%, about 7 in 10');
+    expect(formatProbabilityPlain('0.9')).toBe('90%, about 9 in 10');
     expect(formatProbabilityPlain('0.97')).toBe('97%, almost certain');
+    expect(formatProbabilityPlain('0.99')).toBe('99%, almost certain');
+  });
+
+  it('gives every decile its own plain picture', () => {
+    const expected: Record<string, string> = {
+      '0.1': '10%, about 1 in 10',
+      '0.2': '20%, about 1 in 5',
+      '0.3': '30%, about 1 in 3',
+      '0.4': '40%, about 4 in 10',
+      '0.5': '50%, about 5 in 10',
+      '0.6': '60%, about 6 in 10',
+      '0.7': '70%, about 7 in 10',
+      '0.8': '80%, about 8 in 10',
+      '0.9': '90%, about 9 in 10',
+    };
+    for (const [p, text] of Object.entries(expected)) expect(formatProbabilityPlain(p)).toBe(text);
+  });
+
+  it('the picture is never more than 5 points away from the real chance, and never "1 in 2"', () => {
+    for (let i = 1; i <= 99; i++) {
+      const p = i / 100;
+      const text = formatProbabilityPlain(p.toFixed(2));
+      expect(text, `p=${p}`).not.toMatch(/1 in 2$/);
+      const one = text.match(/about 1 in (\d+)$/);
+      const ten = text.match(/about (\d+) in 10$/);
+      if (one) expect(Math.abs(1 / Number(one[1]) - p), `p=${p} ${text}`).toBeLessThanOrEqual(0.0501);
+      else if (ten) expect(Math.abs(Number(ten[1]) / 10 - p), `p=${p} ${text}`).toBeLessThanOrEqual(0.0501);
+      else expect(text, `p=${p}`).toMatch(/almost certain/);
+    }
   });
 
   it('edges', () => {

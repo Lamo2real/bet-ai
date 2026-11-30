@@ -182,6 +182,11 @@ function TwoPane({
   const tree = findTree(orchardId, treeId)!;
   const showNav = viewport === 'desktop' || navOpen;
   return (
+    <>
+    <Breadcrumbs
+      className="st-two__crumbs"
+      items={[{ label: 'Settings', to: '/settings' }, { label: orchard.title, to: treeHref(orchard.id) }, { label: tree.title }]}
+    />
     <div className={['st-two', showNav ? '' : 'st-two--collapsed'].join(' ')}>
       {viewport === 'tablet' ? (
         <div className="st-two__toggle">
@@ -206,6 +211,7 @@ function TwoPane({
         <TreePanel orchard={orchard} tree={tree} highlightLeaf={highlight} />
       </div>
     </div>
+    </>
   );
 }
 

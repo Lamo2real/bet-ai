@@ -218,3 +218,35 @@ test.describe('reduced motion', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--dur-slow').trim())).toBe('380ms');
   });
 });
+
+/** Keyboard order on a phone: skip link, top bar, the page, and only then the bottom navbar. */
+for (const def of PAGES.filter((p) => ['overview', 'picks', 'bets', 'settings'].includes(p.key))) {
+  test(`tab order reaches the top bar and the page before the bottom navbar: ${def.key} @ 375`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openPage(page, def.path, def.h1);
+    const order = { skip: 0, header: 1, main: 2, nav: 3, other: 1.5 } as const;
+    const seen: string[] = [];
+    for (let i = 0; i < 120; i++) {
+      await page.keyboard.press('Tab');
+      const region = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return 'none';
+        if (el.classList.contains('skip-link')) return 'skip';
+        if (el.closest('header')) return 'header';
+        if (el.closest('main')) return 'main';
+        if (el.closest('nav')) return 'nav';
+        return 'other';
+      });
+      if (region === 'none') break;
+      seen.push(region);
+      if (region === 'nav') break;
+    }
+    expect(seen[0], 'the first Tab stop is the skip link').toBe('skip');
+    expect(seen.includes('header'), 'the top bar is reached').toBe(true);
+    expect(seen.includes('main'), 'the page is reached').toBe(true);
+    expect(seen[seen.length - 1], 'the navbar comes last').toBe('nav');
+    for (let i = 1; i < seen.length; i++) {
+      expect(order[seen[i] as keyof typeof order], `order ${seen.join(' > ')}`).toBeGreaterThanOrEqual(order[seen[i - 1] as keyof typeof order]);
+    }
+  });
+}
