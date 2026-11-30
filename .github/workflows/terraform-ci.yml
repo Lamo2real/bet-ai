@@ -1,0 +1,106 @@
+# Terraform checks. No AWS access: init uses -backend=false, so nothing touches real state.
+name: Terraform CI
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~> 1.10"
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff terraform
+
+  validate:
+    name: Validate (${{ matrix.env }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [dev, test, prod]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~> 1.10"
+      - name: terraform init (no backend)
+        working-directory: terraform/envs/${{ matrix.env }}
+        run: terraform init -backend=false -input=false
+      - name: terraform validate
+        working-directory: terraform/envs/${{ matrix.env }}
+        run: terraform validate
+
+  test:
+    name: terraform test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~> 1.10"
+      # Runs in every directory that holds *.tftest.hcl files (a module root, or its tests folder's parent).
+      - name: terraform test
+        run: |
+          found=0
+          mapfile -t dirs < <(find terraform -name '*.tftest.hcl' -not -path '*/.terraform/*' -exec dirname {} \; | sed 's#/tests$##' | sort -u)
+          for dir in "${dirs[@]}"; do
+            [ -n "$dir" ] || continue
+            found=1
+            echo "::group::terraform test in $dir"
+            (cd "$dir" && terraform init -backend=false -input=false && terraform test)
+            echo "::endgroup::"
+          done
+          if [ "$found" = 0 ]; then
+            echo "No .tftest.hcl files found, nothing to run."
+          fi
+
+  tflint:
+    name: tflint (optional)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: terraform-linters/setup-tflint@v6.3.2
+        id: setup
+        continue-on-error: true
+      - name: tflint
+        if: steps.setup.outcome == 'success'
+        continue-on-error: true
+        run: |
+          tflint --init
+          tflint --recursive
+      - name: tflint unavailable
+        if: steps.setup.outcome != 'success'
+        run: echo "::warning::tflint could not be installed, skipping."
