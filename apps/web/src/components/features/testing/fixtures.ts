@@ -2,7 +2,7 @@
  * Test fixtures. FICTIONAL clubs, players and bookmakers, always DEMO.
  * Used only by tests; never imported by the app.
  */
-import type { BetIntent, Overview, Recommendation } from '@bet-ai/core';
+import type { BetIntent, Overview, Recommendation } from '../../../api/types';
 
 const iso = (offsetMin: number) => new Date(Date.now() + offsetMin * 60_000).toISOString();
 

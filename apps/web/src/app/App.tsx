@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { ApiClientError } from '../api/client';
+import { MetaProvider } from '../api/meta';
 import { ToastProvider } from '../components/ui/Toast';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
@@ -29,11 +30,13 @@ export function App() {
   const [queryClient] = useState(createQueryClient);
   return (
     <QueryClientProvider client={queryClient}>
-      <AppearanceProvider>
-        <ToastProvider>
-          <RouterProvider router={router} />
-        </ToastProvider>
-      </AppearanceProvider>
+      <MetaProvider>
+        <AppearanceProvider>
+          <ToastProvider>
+            <RouterProvider router={router} />
+          </ToastProvider>
+        </AppearanceProvider>
+      </MetaProvider>
     </QueryClientProvider>
   );
 }

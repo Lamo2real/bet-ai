@@ -17,7 +17,7 @@ import {
   Send,
   TriangleExclamationPoint,
 } from 'lucide-react';
-import type { BetIntent, BetIntentState, Recommendation } from '@bet-ai/core';
+import type { BetIntent, BetIntentState, Recommendation } from '../../../api/types';
 import { formatMoney, formatOdds, timeAgo } from '../../../lib/format';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Disclosure } from '../../ui/Disclosure';

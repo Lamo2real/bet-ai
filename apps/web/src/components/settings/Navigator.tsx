@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { FruitIcon } from './FruitIcon';
-import { SETTINGS_FIELD, type OrchardId } from './settingsTree';
+import { getSettingsField, type OrchardId } from './settingsTree';
 
 interface Item {
   key: string;
@@ -36,7 +36,7 @@ export function Navigator({
   }, [orchardId, treeId]);
 
   const items: Item[] = [];
-  for (const o of SETTINGS_FIELD) {
+  for (const o of getSettingsField()) {
     items.push({ key: `o:${o.id}`, kind: 'orchard', orchardId: o.id });
     if (open.has(o.id)) for (const t of o.trees) items.push({ key: `t:${o.id}/${t.id}`, kind: 'tree', orchardId: o.id, treeId: t.id });
   }
@@ -103,7 +103,7 @@ export function Navigator({
   return (
     <LiquidGlass as="nav" variant="panel" className="st-nav" aria-label="Settings topics">
       <ul role="tree" aria-label="Settings" className="st-nav__tree">
-        {SETTINGS_FIELD.map((o) => {
+        {getSettingsField().map((o) => {
           const expanded = open.has(o.id);
           const oKey = `o:${o.id}`;
           return (

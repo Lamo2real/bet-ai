@@ -2,7 +2,7 @@
  * The four expandable parts of a pick: why, what could go wrong, the numbers,
  * model details. Plain words first; every number says what it means.
  */
-import type { Evidence, Recommendation } from '@bet-ai/core';
+import type { Evidence, Recommendation } from '../../../api/types';
 import Decimal from 'decimal.js';
 import { formatMoney, formatOdds, formatPercent, formatProbabilityPlain, timeAgo } from '../../../lib/format';
 import { InfoTip } from '../../ui/InfoTip';
@@ -98,7 +98,7 @@ export function WhatCouldGoWrong({ rec }: { rec: Recommendation }) {
 export function TheNumbers({ rec }: { rec: Recommendation }) {
   const now = useNow();
   const margin = rec.marginAdjustedProbability;
-  const sortedFactors = [...rec.confidenceFactors].sort((a, b) => b.weight - a.weight);
+  const sortedFactors = [...rec.confidenceFactors].sort((a, b) => Number(b.weight) - Number(a.weight));
   return (
     <div className="rec-section">
       <dl className="rec-numbers">
@@ -180,7 +180,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
               key={f.key}
               size="sm"
               tone="score"
-              label={`${CONFIDENCE_FACTOR_NAME[f.key] ?? f.key} (weight ${Math.round(f.weight * 100)}%)`}
+              label={`${CONFIDENCE_FACTOR_NAME[f.key] ?? f.key} (weight ${Math.round(Number(f.weight) * 100)}%)`}
               valueText={`${f.score}/100`}
               percent={f.score}
               note={f.note}

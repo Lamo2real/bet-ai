@@ -34,12 +34,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Decimal from 'decimal.js';
-import {
-  MarketType,
-  STRATEGY_REGISTRY,
-  type BookmakerAccount,
-  type Settings,
-} from '@bet-ai/core';
+import { getMeta } from '../../api/meta';
+import type { BookmakerAccount, MarketType, Settings, StrategySkillMeta } from '../../api/types';
 import type { GlossaryKey } from '../../lib/glossary';
 import { formatMoney } from '../../lib/format';
 import { MARKET_NAME } from '../features/common/labels';
@@ -566,7 +562,8 @@ const moneyOrchard: Orchard = {
 // Orchard 2: Picks & Strategy
 // ---------------------------------------------------------------------------
 
-const strategyLeaves: Leaf[] = STRATEGY_REGISTRY.map((meta) =>
+function buildStrategyLeaves(strategies: readonly StrategySkillMeta[]): Leaf[] {
+  return strategies.map((meta) =>
   leaf<boolean>({
     id: `picks-strategies-${meta.key}`,
     path: `picks.strategies.${meta.key}`,
@@ -577,7 +574,7 @@ const strategyLeaves: Leaf[] = STRATEGY_REGISTRY.map((meta) =>
     control: { type: 'switch' },
     disabledReason: () => (meta.status === 'IMPLEMENTED' ? null : 'Coming later. This idea is planned but not built yet.'),
     extraDanger: (next) => {
-      const anyOn = STRATEGY_REGISTRY.some((m) => m.status === 'IMPLEMENTED' && next.picks.strategies[m.key] === true);
+      const anyOn = strategies.some((m) => m.status === 'IMPLEMENTED' && next.picks.strategies[m.key] === true);
       return anyOn
         ? null
         : {
@@ -594,9 +591,12 @@ const strategyLeaves: Leaf[] = STRATEGY_REGISTRY.map((meta) =>
           : 'Off: this idea will not create any picks.',
     summary: (v) => (meta.status !== 'IMPLEMENTED' ? 'Coming later' : v ? 'On' : 'Off'),
   }),
-);
+  );
+}
 
-const picksOrchard: Orchard = {
+function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
+  const strategyLeaves = buildStrategyLeaves(strategies);
+  return {
   id: 'picks',
   number: 2,
   title: 'Picks & Strategy',
@@ -728,7 +728,7 @@ const picksOrchard: Orchard = {
       title: 'Markets',
       description: 'Which kinds of player bets you want.',
       icon: Target,
-      summary: (s) => `${s.picks.markets.length} of ${MarketType.options.length} bet types`,
+      summary: (s) => `${s.picks.markets.length} of ${getMeta().markets.length} bet types`,
       branches: [
         {
           id: 'markets',
@@ -754,10 +754,10 @@ const picksOrchard: Orchard = {
               fruit: (v) =>
                 v.length === 0
                   ? 'No bet types are on, so no picks will come.'
-                  : v.length === MarketType.options.length
+                  : v.length === getMeta().markets.length
                     ? 'Every bet type is on.'
                     : `Picks only for: ${list(v.map((m) => MARKET_NAME[m as MarketType] ?? m), 6)}.`,
-              summary: (v) => `${v.length} of ${MarketType.options.length}`,
+              summary: (v) => `${v.length} of ${getMeta().markets.length}`,
             }),
           ],
         },
@@ -796,7 +796,7 @@ const picksOrchard: Orchard = {
       description: 'The football ideas the AI uses to find picks.',
       icon: Sparkles,
       summary: (s) => {
-        const on = STRATEGY_REGISTRY.filter((m) => m.status === 'IMPLEMENTED' && s.picks.strategies[m.key]).length;
+        const on = strategies.filter((m) => m.status === 'IMPLEMENTED' && s.picks.strategies[m.key]).length;
         return `${on} on`;
       },
       branches: [
@@ -804,19 +804,20 @@ const picksOrchard: Orchard = {
           id: 'ready',
           title: 'Ready now',
           description: 'These ideas are built and can create picks.',
-          leaves: strategyLeaves.filter((l) => STRATEGY_REGISTRY.find((m) => l.path.endsWith(m.key))?.status === 'IMPLEMENTED'),
+          leaves: strategyLeaves.filter((l) => strategies.find((m) => l.path.endsWith(m.key))?.status === 'IMPLEMENTED'),
         },
         {
           id: 'later',
           title: 'Coming later',
           description: 'Planned ideas. You can see them, but they cannot be switched on yet.',
           resettable: false,
-          leaves: strategyLeaves.filter((l) => STRATEGY_REGISTRY.find((m) => l.path.endsWith(m.key))?.status !== 'IMPLEMENTED'),
+          leaves: strategyLeaves.filter((l) => strategies.find((m) => l.path.endsWith(m.key))?.status !== 'IMPLEMENTED'),
         },
       ],
     },
   ],
-};
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Orchard 3: Accounts & Alerts
@@ -1241,7 +1242,21 @@ const appearanceOrchard: Orchard = {
 // The field and lookups
 // ---------------------------------------------------------------------------
 
-export const SETTINGS_FIELD: readonly Orchard[] = [moneyOrchard, picksOrchard, alertsOrchard, appearanceOrchard];
+const fieldCache = new WeakMap<object, readonly Orchard[]>();
+
+/**
+ * The four orchards. The Strategies topic is built from the registry that GET /v1/meta sent, so
+ * this needs the app constants to be loaded (the Settings page waits for them).
+ */
+export function getSettingsField(): readonly Orchard[] {
+  const meta = getMeta();
+  let field = fieldCache.get(meta);
+  if (!field) {
+    field = [moneyOrchard, buildPicksOrchard(meta.strategies), alertsOrchard, appearanceOrchard];
+    fieldCache.set(meta, field);
+  }
+  return field;
+}
 
 export interface LeafLocation {
   orchard: Orchard;
@@ -1252,14 +1267,14 @@ export interface LeafLocation {
 
 export function allLeaves(): LeafLocation[] {
   const out: LeafLocation[] = [];
-  for (const orchard of SETTINGS_FIELD)
+  for (const orchard of getSettingsField())
     for (const tree of orchard.trees)
       for (const branch of tree.branches) for (const l of branch.leaves) out.push({ orchard, tree, branch, leaf: l });
   return out;
 }
 
 export function findOrchard(id: string | undefined): Orchard | undefined {
-  return SETTINGS_FIELD.find((o) => o.id === id);
+  return getSettingsField().find((o) => o.id === id);
 }
 
 export function findTree(orchardId: string | undefined, treeId: string | undefined): Tree | undefined {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { BackgroundPreset } from '@bet-ai/core';
+import type { BackgroundPreset } from '../../api/types';
 import { DRAWERS, PRESETS, type PresetKey } from './presets';
 import { CUSTOM_BG_EVENT, loadCustomBackground } from './customBackground';
 import './background.css';

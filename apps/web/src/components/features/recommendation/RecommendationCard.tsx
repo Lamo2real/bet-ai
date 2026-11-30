@@ -6,8 +6,8 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleHelp, Clock, Lightbulb, Lock, OctagonX, PauseCircle, RefreshCw, Timer } from 'lucide-react';
-import type { Recommendation } from '@bet-ai/core';
-import { useOverview } from '../../../api/hooks';
+import type { Recommendation } from '../../../api/types';
+import { useOverview, useRefreshRecommendations } from '../../../api/hooks';
 import {
   formatKickoff,
   formatPercent,
@@ -110,6 +110,7 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
   const [sheetOpen, setSheetOpen] = useState(false);
   const [lockedUnknown, setLockedUnknown] = useState(false);
   const { decline, pending, undo } = useDecline(rec);
+  const refreshPicks = useRefreshRecommendations();
 
   if (pending) return <SkippedRow rec={rec} pending={pending} onUndo={undo} />;
 
@@ -368,7 +369,11 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
           </Link>
         ) : null}
 
-        <AcceptSheet rec={rec} open={sheetOpen} onClose={() => setSheetOpen(false)} onResult={onResult} />
+        <AcceptSheet rec={rec} open={sheetOpen} onClose={() => {
+            setSheetOpen(false);
+            refreshPicks();
+          }}
+          onResult={onResult} />
       </LiquidGlass>
     </div>
   );

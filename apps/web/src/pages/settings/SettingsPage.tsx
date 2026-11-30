@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, PanelLeftClose, PanelLeftOpen, WifiOff } from 'lucide-react';
-import { DEFAULT_SETTINGS, type Settings } from '@bet-ai/core';
+import { getMeta, useMetaState } from '../../api/meta';
+import type { Settings } from '../../api/types';
 import { useAccounts, useFixtures, useSettings } from '../../api/hooks';
 import { errorMessage } from '../../api/client';
 import { useViewport } from '../../app/useViewport';
@@ -17,7 +18,7 @@ import {
   findOrchard,
   findTree,
   isLiveUnlocked,
-  SETTINGS_FIELD,
+  getSettingsField,
   treeHref,
   type LeafContext,
   type LeafLocation,
@@ -54,7 +55,40 @@ function useHighlight(): string | null {
   return leafId;
 }
 
+/**
+ * Waits for the app constants (safe defaults, strategy list, risky-setting rules) before it shows
+ * anything, with the same loading and retry states as the rest of the page.
+ */
 export default function SettingsPage() {
+  const metaState = useMetaState();
+  if (metaState.isPending) {
+    return (
+      <div className="st-page" aria-busy="true">
+        <Skeleton height="3rem" radius="var(--radius-pill)" label="Loading your settings" />
+        <Skeleton height="22rem" radius="var(--radius-xl)" />
+      </div>
+    );
+  }
+  if (!metaState.meta) {
+    return (
+      <div className="st-page">
+        <div className="st-offline" role="alert">
+          <WifiOff aria-hidden="true" />
+          <div>
+            <p className="st-offline__title">Settings could not be loaded.</p>
+            <p className="st-offline__text">{errorMessage(metaState.error)}</p>
+          </div>
+          <Button variant="secondary" size="sm" loading={metaState.isFetching} onClick={metaState.refetch}>
+            Try again
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return <SettingsPageReady />;
+}
+
+function SettingsPageReady() {
   const viewport = useViewport();
   const params = useParams();
   const navigate = useNavigate();
@@ -66,7 +100,7 @@ export default function SettingsPage() {
   const fixturesQ = useFixtures();
 
   const accounts = useMemo(() => accountsQ.data ?? [], [accountsQ.data]);
-  const settings: Settings = settingsQ.data ?? (DEFAULT_SETTINGS as Settings);
+  const settings: Settings = settingsQ.data ?? getMeta().defaultSettings;
   const ctx = useMemo<LeafContext>(() => {
     const comps = new Set<string>(fixturesQ.data?.fixtures.map((f) => f.fixture.competition) ?? []);
     return { accounts, accountsLoaded: accountsQ.isSuccess, competitions: [...comps], liveUnlocked: isLiveUnlocked(accounts) };
@@ -120,7 +154,7 @@ export default function SettingsPage() {
           <TwoPane
             viewport={viewport}
             orchardId={orchard?.id ?? 'money'}
-            treeId={tree?.id ?? (orchard ?? SETTINGS_FIELD[0]!).trees[0]!.id}
+            treeId={tree?.id ?? (orchard ?? getSettingsField()[0]!).trees[0]!.id}
             highlight={highlight}
             onSelect={(o, t) => navigate(treeHref(o, t))}
           />

@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleHelp, CircleX, LoaderCircle, OctagonX, TriangleExclamationPoint } from 'lucide-react';
-import type { AcceptOutcome, BetIntent, Money, Recommendation } from '@bet-ai/core';
+import type { AcceptOutcome, BetIntent, Money, Recommendation } from '../../../api/types';
 import { useAcceptRecommendation } from '../../../api/hooks';
 import { ApiClientError, errorMessage } from '../../../api/client';
 import { formatMoney, formatOdds } from '../../../lib/format';

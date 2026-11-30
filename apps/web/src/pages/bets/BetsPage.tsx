@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FlaskConical, Inbox, Zap } from 'lucide-react';
-import type { BetIntent, BetIntentState, ExecutionMode, Recommendation } from '@bet-ai/core';
+import type { BetIntent, BetIntentState, ExecutionMode, Recommendation } from '../../api/types';
 import { useBets, useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { SegmentedControl } from '../../components/ui/Inputs';

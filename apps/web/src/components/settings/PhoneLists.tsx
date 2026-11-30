@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
-import { SETTINGS_FIELD, treeHref, type Orchard } from './settingsTree';
+import { getSettingsField, treeHref, type Orchard } from './settingsTree';
 
 /** Phone screen 1, the Field: the four orchards as big rows. */
 export function FieldList() {
@@ -11,7 +11,7 @@ export function FieldList() {
   return (
     <LiquidGlass as="nav" variant="panel" className="st-rows" aria-label="Settings groups">
       <ul>
-        {SETTINGS_FIELD.map((o) => (
+        {getSettingsField().map((o) => (
           <li key={o.id}>
             <Link to={treeHref(o.id)} className="st-row" style={{ ['--orchard' as string]: o.accent }}>
               <span className="st-row__tile st-row__tile--fruit" aria-hidden="true">

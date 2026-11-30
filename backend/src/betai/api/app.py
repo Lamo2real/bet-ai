@@ -30,6 +30,7 @@ from betai.api.middleware import (
     RateLimitMiddleware,
     SecurityHeadersMiddleware,
 )
+from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
 from betai.api.routes import recommendations as recommendation_routes
 from betai.api.routes import settings as settings_routes
@@ -117,6 +118,7 @@ def create_app(
 
     for router in (
         read_routes.public,
+        meta_routes.router,
         read_routes.router,
         recommendation_routes.router,
         settings_routes.router,

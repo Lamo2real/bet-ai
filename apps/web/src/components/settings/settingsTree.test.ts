@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_SECTIONS, type Settings } from '@bet-ai/core';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { setMeta } from '../../api/meta';
+import type { Settings } from '../../api/types';
+import { META_FIXTURE } from '../../test/metaFixture';
 import { getAt, hasPath, patchFor, patchForMany, setAt } from './paths';
-import { allLeaves, fractionToSlider, searchLeaves, SETTINGS_FIELD, sliderToFraction } from './settingsTree';
+import { allLeaves, fractionToSlider, getSettingsField, searchLeaves, sliderToFraction } from './settingsTree';
 import { branchDefaults, dangerFor } from './editor';
 
-const S = DEFAULT_SETTINGS as Settings;
+const DEFAULT_SETTINGS: Settings = META_FIXTURE.defaultSettings;
+const S = DEFAULT_SETTINGS;
+
+beforeAll(() => setMeta(META_FIXTURE));
 
 /** Every leaf path in a Settings object ("money.limits.maxStakePerBet", ...). */
 function leafPaths(obj: unknown, prefix = ''): string[] {
@@ -14,18 +19,18 @@ function leafPaths(obj: unknown, prefix = ''): string[] {
 
 describe('settings tree structure', () => {
   it('has the four orchards in order, numbered, each with its own fruit', () => {
-    expect(SETTINGS_FIELD.map((o) => [o.number, o.id, o.title, o.fruit])).toEqual([
+    expect(getSettingsField().map((o) => [o.number, o.id, o.title, o.fruit])).toEqual([
       [1, 'money', 'Money & Safety', 'apple'],
       [2, 'picks', 'Picks & Strategy', 'pear'],
       [3, 'alerts', 'Accounts & Alerts', 'orange'],
       [4, 'appearance', 'Look & Feel', 'lemon'],
     ]);
-    expect(SETTINGS_FIELD.map((o) => o.id)).toEqual([...SETTINGS_SECTIONS]);
+    expect(getSettingsField().map((o) => o.id)).toEqual([...META_FIXTURE.settingsSections]);
   });
 
   it('every orchard has trees, every tree has branches, and ids are unique', () => {
     const treeKeys = new Set<string>();
-    for (const o of SETTINGS_FIELD) {
+    for (const o of getSettingsField()) {
       expect(o.trees.length).toBeGreaterThan(0);
       for (const t of o.trees) {
         expect(t.branches.length).toBeGreaterThan(0);
@@ -39,7 +44,7 @@ describe('settings tree structure', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('every leaf path exists in DEFAULT_SETTINGS from @bet-ai/core', () => {
+  it('every leaf path exists in the default settings from GET /v1/meta', () => {
     for (const { leaf } of allLeaves()) {
       expect(hasPath(DEFAULT_SETTINGS, leaf.path), `${leaf.id} -> ${leaf.path}`).toBe(true);
     }
@@ -72,7 +77,7 @@ describe('settings tree structure', () => {
       const v = getAt(DEFAULT_SETTINGS, leaf.path);
       return [leaf.title, leaf.description, leaf.help, leaf.fruit(v, S), leaf.summary(v, S)];
     });
-    const tree = SETTINGS_FIELD.flatMap((o) => [o.title, o.description, ...o.trees.flatMap((t) => [t.title, t.description, ...t.branches.flatMap((b) => [b.title, b.description])])]);
+    const tree = getSettingsField().flatMap((o) => [o.title, o.description, ...o.trees.flatMap((t) => [t.title, t.description, ...t.branches.flatMap((b) => [b.title, b.description])])]);
     for (const t of [...texts, ...tree]) expect(t).not.toMatch(/—|–|--/);
   });
 
@@ -143,9 +148,9 @@ describe('danger rules', () => {
   });
 
   it('a branch reset never touches STOP BETTING', () => {
-    const stopBranch = SETTINGS_FIELD[0]!.trees.find((t) => t.id === 'stop')!.branches[0]!;
+    const stopBranch = getSettingsField()[0]!.trees.find((t) => t.id === 'stop')!.branches[0]!;
     expect(branchDefaults(stopBranch)).toEqual([]);
-    const limits = SETTINGS_FIELD[0]!.trees.find((t) => t.id === 'limits')!.branches[0]!;
+    const limits = getSettingsField()[0]!.trees.find((t) => t.id === 'limits')!.branches[0]!;
     expect(branchDefaults(limits)).toEqual([
       ['money.limits.maxStakePerBet', '10.00'],
       ['money.limits.maxOpenExposure', '50.00'],

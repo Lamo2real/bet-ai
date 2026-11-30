@@ -3,7 +3,7 @@
  * dotted path, e.g. "money.limits.maxStakePerBet". Keys may contain hyphens
  * (strategy keys such as "picks.strategies.defender-to-attacker").
  */
-import type { Settings } from '@bet-ai/core';
+import type { Settings } from '../../api/types';
 
 const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
 

@@ -11,7 +11,7 @@ import type {
   Position,
   PositionGroup,
   RecommendationStatus,
-} from '@bet-ai/core';
+} from '../../../api/types';
 import type { StatusTone } from '../../ui/StatusChip';
 
 export interface StatusInfo {

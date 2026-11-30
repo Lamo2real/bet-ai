@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Check, CircleCheck, CircleX, LoaderCircle, Lock, OctagonX, ShieldCheck } from 'lucide-react';
-import { MarketType, type Settings } from '@bet-ai/core';
+import { useMeta } from '../../api/meta';
+import type { Settings } from '../../api/types';
 import { InfoTip } from '../ui/InfoTip';
 import { MoneyInput, Select, SegmentedControl, Slider, Switch } from '../ui/Inputs';
 import { MARKET_NAME } from '../features/common/labels';
@@ -451,11 +452,12 @@ function TextLeaf({ leaf, value, settings, disabled, labelId, describedBy, onErr
 
 function ChipsLeaf({ leaf, value, disabled, labelId, describedBy }: ControlProps<string[]>) {
   const { request, ctx } = useEditor();
+  const meta = useMeta();
   if (leaf.control.type !== 'chips') return null;
   const { source, emptyMeansAll } = leaf.control;
   const selected = Array.isArray(value) ? value : [];
   let options: { value: string; label: string }[];
-  if (source === 'markets') options = MarketType.options.map((m) => ({ value: m, label: MARKET_NAME[m] }));
+  if (source === 'markets') options = meta.markets.map((m) => ({ value: m, label: MARKET_NAME[m] }));
   else if (source === 'competitions') options = unique([...ctx.competitions, ...selected]).map((c) => ({ value: c, label: c }));
   else options = unique([...ctx.accounts.map((a) => a.displayName), ...selected]).map((b) => ({ value: b, label: b }));
 

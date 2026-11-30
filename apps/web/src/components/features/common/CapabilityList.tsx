@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CircleCheck, CircleHelp, CircleX, Handshake, KeyRound } from 'lucide-react';
-import type { Capability } from '@bet-ai/core';
+import type { Capability } from '../../../api/types';
 import { StatusChip } from '../../ui/StatusChip';
 import { CAPABILITY_NAME, CAPABILITY_STATUS_INFO } from './labels';
 import './features.css';

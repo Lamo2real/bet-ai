@@ -1,5 +1,5 @@
 import { ChartNoAxesColumn, Hourglass } from 'lucide-react';
-import type { StrategyPerformance } from '@bet-ai/core';
+import type { StrategyPerformance } from '../../api/types';
 import Decimal from 'decimal.js';
 import { usePerformance } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';

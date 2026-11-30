@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
-import type { MarketType, RecommendationFilter, RecommendationStatus } from '@bet-ai/core';
+import type { MarketType, RecommendationFilter, RecommendationStatus } from '../../../api/types';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/Button';

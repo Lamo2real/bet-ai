@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import type { Settings } from '@bet-ai/core';
+import type { Settings } from '../api/types';
 import { useSettings } from '../api/hooks';
 import { Background } from '../components/background/Background';
 import { GlassModeContext } from '../components/glass/GlassModeContext';

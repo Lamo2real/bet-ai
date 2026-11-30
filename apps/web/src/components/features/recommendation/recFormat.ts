@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import type { Money, Recommendation } from '@bet-ai/core';
+import type { Money, Recommendation } from '../../../api/types';
 import { formatKickoff } from '../../../lib/format';
 
 /** "Sat 30 Nov, 15:00" in the user's time zone. */
