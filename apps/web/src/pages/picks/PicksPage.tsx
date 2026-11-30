@@ -122,6 +122,8 @@ export default function PicksPage() {
           />
         )
       ) : (
+        <>
+        <h2 className="visually-hidden">Your picks</h2>
         <ul className="picks-list" aria-label="Picks">
           {recs.map((r) => (
             <li key={r.id}>
@@ -129,6 +131,7 @@ export default function PicksPage() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </PageStack>
   );
