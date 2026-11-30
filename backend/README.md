@@ -4,7 +4,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 
 | Package | What it is |
 |---|---|
-| `betai.core` | pure domain logic (no I/O), ported from the TypeScript draft in `packages/core`. Runtime dependency: `pydantic>=2.9`. |
+| `betai.core` | pure domain logic (no I/O), ported from the original TypeScript draft (removed, ADR 0013). Runtime dependency: `pydantic>=2.9`. |
 | `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
 | `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
@@ -13,6 +13,8 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.execution` | execution worker Lambda placeholder. It refuses every message until Stage 7. |
 
 ## Setup
+
+From the repository root, `npm run setup` does all of this for you (virtual environment plus `pip install -e ".[db,dev]"`). By hand:
 
 With uv (`pip install uv`), which is what CI does:
 
@@ -35,7 +37,7 @@ python -m venv .venv
 
 ```powershell
 uv run pytest                        # all tests (starts a real PostgreSQL, about 6 to 9 minutes)
-uv run pytest tests/core tests/parity   # fast: pure logic and TypeScript parity
+uv run pytest tests/core tests/parity   # fast: pure logic and the parity fixtures
 uv run pytest tests/api              # API, execution safety, seed, hardening tests
 uv run pytest --cov=betai --cov-report=term-missing   # with coverage
 uv run ruff check .                  # lint (line length 110)
@@ -95,7 +97,7 @@ src/betai/seed/       world.py (fictional data), demo.py (seed built through the
 tests/api/            API, execution, execution safety, hardening, seed and packaging tests
 ```
 
-Routes (all under `/v1`, identical to `apps/api`): `GET health`, `me`, `overview`, `recommendations`, `recommendations/{id}`, `bets`, `bets/{id}`, `fixtures`, `accounts`, `performance`, `notifications`, `settings`, `system/health`; `POST recommendations/{id}/accept`, `recommendations/{id}/reject`, `notifications/{id}/read`, `settings/reset`, `stop`; `PATCH settings`. Every error is `{"error": {"code", "message", "details"?}}` with a message for a non-expert.
+Routes (all under `/v1`, the full list with purposes is in `docs/ARCHITECTURE.md` section 6): `GET health`, `me`, `overview`, `recommendations`, `recommendations/{id}`, `bets`, `bets/{id}`, `fixtures`, `accounts`, `performance`, `notifications`, `settings`, `system/health`; `POST recommendations/{id}/accept`, `recommendations/{id}/reject`, `notifications/{id}/read`, `settings/reset`, `stop`; `PATCH settings`. Every error is `{"error": {"code", "message", "details"?}}` with a message for a non-expert.
 
 Test design: API tests clone a migrated (and seeded) template database for every test, so every commit is real and tests never share rows. The seeded template is built once per run through the real engine. Concurrency tests use threads with separate sessions. Source scans keep adapters out of everything except the execution service.
 
@@ -112,29 +114,22 @@ src/betai/core/
   state_machine.py  transition table, IllegalTransitionError
   opportunity.py metrics.py
   strategies/       types, positions, poisson, defender_to_attacker, registry (11 skills)
-tests/core/         ports of the 128 TypeScript tests (plus the no-float guard)
-tests/parity/       fixtures/*.json from the TypeScript code, and test_parity.py
+tests/core/         unit tests of the pure core (plus the no-float guard)
+tests/parity/       fixtures/*.json (frozen expected outputs) and test_parity.py
 ```
 
 Conventions:
 
 - snake_case in Python, camelCase on the wire. Models use aliases with `populate_by_name=True`. Dump with `model_dump(by_alias=True, mode="json")`.
 - Money, odds and probabilities are decimal strings on the wire. Models keep the canonical wire string (so `"5.00"` stays `"5.00"`); calculations use `Decimal` at precision 40, banker's rounding (stakes round down). Floats are rejected (`TypeError` from functions, `ValidationError` from models). `tests/core/test_no_float.py` scans `betai.core` for floats.
-- Errors: `RangeError` (a `ValueError`) and `IllegalTransitionError` carry the same messages as the TypeScript code. Invalid settings raise pydantic `ValidationError`.
+- Errors: `RangeError` (a `ValueError`) and `IllegalTransitionError` carry fixed, plain-language messages. Invalid settings raise pydantic `ValidationError`.
 - Pure: functions take `now` as a parameter and never read the clock.
 
 ### Parity fixtures
 
-`tests/parity/fixtures/*.json` are generated from the TypeScript implementation and committed, so the TypeScript draft can be deleted later. To regenerate (needs `npm ci` at the repo root):
+`tests/parity/fixtures/*.json` were generated once from the original TypeScript implementation and are committed. They are frozen expected outputs: the Python core must keep returning exactly these results, so a behaviour change in `betai.core` shows up as a parity failure. The TypeScript code and its export script were deleted under ADR 0013, so the fixtures are edited by hand only when a behaviour change is intended (explain it in the commit). Each case is `{name, fn, input, expected}` or `{name, fn, input, error}`. Run them with `pytest tests/parity` from `backend/`.
 
-```powershell
-cd packages/core
-npx tsx scripts/export-parity-fixtures.ts
-```
-
-Then run `pytest tests/parity` from `backend/`. Each case is `{name, fn, input, expected}` or `{name, fn, input, error}`.
-
-### Known differences from the TypeScript draft
+### Known differences from the original TypeScript draft (historical)
 
 - `dec()` accepts decimal strings and ints only. decimal.js also accepts hex strings such as `"0x10"` and JavaScript numbers; Python rejects both on purpose.
 - Plain numbers in confidence and strategy inputs are `Decimal` (floats rejected), so `toFixed(1)` style notes use exact decimal half-up rounding. JavaScript rounds the binary float, so a tie such as 1.15 could print differently there.

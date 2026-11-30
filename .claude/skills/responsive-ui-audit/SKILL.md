@@ -34,7 +34,7 @@ description: Audit and test the bet-ai web app (apps/web) for responsive layout,
 ## Commands
 
 ```
-npm run test -w @bet-ai/web                       # component tests
+npm test                                          # web component tests (vitest)
 npm run test:e2e                                  # full Playwright suite
 npm run test:e2e -- --project=phone-375           # one viewport
 ```

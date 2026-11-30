@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated 2026-11-29. Stages follow the project brief section 15. Each stage ships working code, tests, documentation and a demonstration. Status words: **done**, **in progress**, **not started**, **blocked**.
+Last updated 2026-11-30. Stages follow the project brief section 15. Each stage ships working code, tests, documentation and a demonstration. Status words: **done**, **in progress**, **not started**, **blocked**.
 
 ## 1. Overview
 
@@ -26,7 +26,7 @@ Stages 3 to 5 can be built on DEMO data while Stage 2 waits for provider approva
 | Stage | Scope | Exit criteria | Status |
 | --- | --- | --- | --- |
 | 0 Discovery and design | Inspect repo, environment, models, skills, MCP; provider capability matrix; PRD, architecture, ADRs, user journeys, wireframes, threat model, test plan, operations, roadmap | Design and unresolved decisions documented | **done** (this document set, `docs/PROVIDER_CAPABILITY_MATRIX.md`); the brief's "diagram drawing" skills were not found under those names, so diagrams are Mermaid |
-| 1 Foundation | Monorepo, TypeScript API and SPA, auth (dev mode locally, Cognito in AWS), PostgreSQL schema and migrations (PGlite locally), CDK, secrets and logging, responsive shell | Authenticated app deploys to a dev AWS environment; basic UI tests pass | **in progress**: local foundation being built; AWS deploy **blocked** pending credentials and approval |
+| 1 Foundation | Monorepo with a Python 3.13 backend (FastAPI on Lambda, pure `betai.core`), React SPA, auth (dev mode locally, Cognito in AWS), PostgreSQL schema and Alembic migrations (embedded PostgreSQL locally), Terraform, secrets and logging, responsive shell. Stage 1 was first drafted in TypeScript, then ported under ADR 0013 | Authenticated app deploys to a dev AWS environment; basic UI tests pass | **in progress**: local foundation being built; AWS deploy **blocked** pending credentials and approval |
 | 2 Football and odds ingestion | One football data provider, one odds provider, normalisation, snapshots, feed health | Real data visible with provenance and timestamps | **blocked**: needs paid provider approval |
 | 3 First tactical strategy | Position history, lineups, defender-to-attacker skill, evidence records | Skill identifies test cases and abstains when data is insufficient | not started (can start on DEMO data) |
 | 4 Probability and recommendation engine | Baseline model, probability, EV, confidence score, ranking, thresholds, immutable snapshots | Recommendations explainable; evaluation metrics available | not started |
@@ -37,10 +37,10 @@ Stages 3 to 5 can be built on DEMO data while Stage 2 waits for provider approva
 
 ## 3. Near-term plan (Stage 1)
 
-1. Core domain: schemas (done), odds math, confidence, risk checks, state machine, unit tests.
-2. API: health, auth (dev), overview, recommendations, accept and reject in paper mode, settings, stop, DEMO seed; integration tests on PGlite.
+1. Core domain in `backend/src/betai/core`: schemas, odds math, confidence, risk checks, state machine, pytest tests (done).
+2. API: health, auth (dev), overview, recommendations, accept and reject in paper mode, settings, stop, DEMO seed; integration tests on a real local PostgreSQL (pytest).
 3. Web: liquid-glass shell, bottom navbar on phones, rail and sidebar, Overview, Picks inbox, Settings orchard, Bet History; component tests; Playwright responsive suite.
-4. Infra: CDK stacks for dev, assertion tests, `cdk synth` passing. No deploy without approval.
+4. Infra: Terraform modules and env roots for dev, test and prod in `terraform/`, `terraform test` with a mocked provider and `npm run terraform:check` passing. No deploy without approval.
 
 ## 4. Decisions needing user approval
 

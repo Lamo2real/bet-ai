@@ -1,15 +1,15 @@
 ---
 name: odds-market-analysis
-description: Work on bet-ai odds math and market comparison (implied probability, margin removal, expected value, price equivalence, odds movement tolerance) using decimal strings and decimal.js. Use when touching odds, value or market normalisation code.
+description: Work on bet-ai odds math and market comparison (implied probability, margin removal, expected value, price equivalence, odds movement tolerance) using decimal strings and Python `Decimal`. Use when touching odds, value or market normalisation code.
 ---
 
 # Odds and market analysis (bet-ai)
 
 ## Where things live
 
-- Math: `packages/core/src/odds.ts` (implied, EV, margin), `packages/core/src/decimal.ts` (decimal.js helpers), `packages/core/src/revalidate.ts` (ACCEPT BET revalidation and odds tolerance), `packages/core/src/opportunity.ts`; tests in `*.test.ts` next to them.
-- Types: `MarketSpec`, `OddsQuote`, `DecimalOdds`, `Probability`, `DecimalString` in `packages/core/src/schemas.ts`.
-- Adapters and normalisation: `apps/api/src/adapters/`.
+- Math: `backend/src/betai/core/odds.py` (implied, EV, margin), `backend/src/betai/core/decimals.py` (`Decimal` helpers, rounding policy, float rejection), `backend/src/betai/core/revalidate.py` (ACCEPT BET revalidation and odds tolerance), `backend/src/betai/core/opportunity.py`; tests in `backend/tests/core/` (`test_odds.py`, `test_revalidate.py`, `test_opportunity.py`).
+- Models: `MarketSpec`, `OddsQuote`, `DecimalOdds`, `Probability`, `DecimalString` in `backend/src/betai/core/schemas.py`.
+- Adapters: `backend/src/betai/adapters/` (paper only; used only from `backend/src/betai/services/execution.py`). Provider quote mapping: `backend/src/betai/providers/`.
 - Provider facts: `docs/PROVIDER_CAPABILITY_MATRIX.md`. Never invent endpoints or quotes.
 
 ## Formulas (decimal odds O, estimated probability p)
@@ -21,7 +21,7 @@ description: Work on bet-ai odds math and market comparison (implied probability
 
 ## Rules
 
-1. Decimal strings in and out; decimal.js inside. Never `Number()` for arithmetic on money, odds or probabilities. Round only for display.
+1. Decimal strings in and out; `Decimal` inside. Never `float()` for arithmetic on money, odds or probabilities. Round only for display.
 2. Two quotes are equivalent only if event, player, market type, line, selection, settlement rules and void conditions all match. Otherwise `equivalent: false` with a reason.
 3. Every quote keeps `bookmaker`, `capturedAtUtc`, `marketStatus` and `dataSource`. Stale or `SUSPENDED` quotes are not used for value.
 4. EV is an estimate: always surface assumptions (margin, void rules, currency, fees).
@@ -38,6 +38,6 @@ description: Work on bet-ai odds math and market comparison (implied probability
 ## Run
 
 ```
-npm run test -w @bet-ai/core
-npm run test -w @bet-ai/api
+npm run test:backend -- tests/core
+npm run test:backend -- tests/api
 ```

@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `packages/core/src/strategies/`. The list of skills and their status is in `packages/core/src/strategies/registry.ts`.
+Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -50,19 +50,19 @@ type StrategyResult =
       estimates: { market: MarketType; line: string | null; selection: Selection; probability: string }[] };
 ```
 
-`StrategyInput` (see `strategies/types.ts`) holds: fixture, player (with usual position), match role (position, certainty, source, time observed), lineup status (CONFIRMED, EXPECTED or UNKNOWN), player history split by role group (GOALKEEPER, DEFENSIVE, MIDFIELD, ATTACKING) as totals of appearances, minutes, shots, shots on target, goals and assists, expected minutes with certainty (0 to 1), team attack index and opponent defence weakness index (1.0 = league average), data timestamps, and `now` (the decision time).
+`StrategyInput` (see `strategies/types.py`) holds: fixture, player (with usual position), match role (position, certainty, source, time observed), lineup status (CONFIRMED, EXPECTED or UNKNOWN), player history split by role group (GOALKEEPER, DEFENSIVE, MIDFIELD, ATTACKING) as totals of appearances, minutes, shots, shots on target, goals and assists, expected minutes with certainty (0 to 1), team attack index and opponent defence weakness index (1.0 = league average), data timestamps, and `now` (the decision time).
 
 Shared rules for every skill:
 
 - **No leakage:** any input dated after `now` makes the skill abstain.
 - **Feature keys are stable.** When several skills fire on one bet, the combiner counts each feature key once, so correlated evidence (for example `role.position_change`) is not double counted.
-- **Probabilities are 4 decimal place strings**, computed with decimal.js.
+- **Probabilities are 4 decimal place strings**, computed with Python `Decimal`.
 - **Version bump** (semver) on every behaviour change, recorded in the skill's change history below.
 - **Demo data** uses fictional clubs, players and bookmakers and carries `dataSource: "DEMO"`.
 
 ## Confidence methodology
 
-Confidence (1 to 100) answers: "how much should we trust this analysis?" It does **not** answer "how likely is the bet to win?". A well understood long shot (28 in 100) can have confidence 90. Code: `packages/core/src/confidence.ts`.
+Confidence (1 to 100) answers: "how much should we trust this analysis?" It does **not** answer "how likely is the bet to win?". A well understood long shot (28 in 100) can have confidence 90. Code: `backend/src/betai/core/confidence.py`.
 
 ### Hard gates (checked first)
 
@@ -136,12 +136,12 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** role certainty and lineup status dominate; sensitivity computed by nudging minutes and priors.
 - **Reasons to abstain:** role UNCERTAIN with unconfirmed lineup, stale data, fewer than 450 career minutes, change within the same group (for example CB to LB), data dated after `now`.
 - **Tests and evaluation:** trigger matrix over all position pairs; abstain cases; historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline.
-- **Implementation note:** defender-to-attacker is the highest-value special case of this skill and already shares its position helpers (`strategies/positions.ts`). The general version will reuse its blending code.
+- **Implementation note:** defender-to-attacker is the highest-value special case of this skill and already shares its position helpers (`strategies/positions.py`). The general version will reuse its blending code.
 - **Change history:** 0.1.0 design.
 
 ### 2. Defender to attacker (`defender-to-attacker`)
 
-**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/defenderToAttacker.ts`. Tests: `strategies/defenderToAttacker.test.ts`.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/defender_to_attacker.py`. Tests: `backend/tests/core/test_strategies.py`.
 
 - **Purpose:** a player who usually defends is picked in attack. Bookmakers may still price him like a defender, so "over shots" or "to score" may be too generous.
 - **Triggers:** usual position is a defender (CB, LB, RB, LWB, RWB) AND match position is attacking (AM, SS, CF, ST, LW, RW).
@@ -180,7 +180,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** the skill does not compute confidence itself. It exposes `minutes.certainty`, `role.certainty`, `lineup.status`, `history.total_appearances` and `model.assumption_sensitivity` for the confidence engine.
 - **Reasons to abstain:** not a defender in an attacking role; lineup or role older than 120 minutes; stats missing or older than 14 days; no lineup at all; role UNCERTAIN while the lineup is not official; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 career minutes in the history; any input dated after `now`.
 - **Known limits:** Poisson assumes shots happen independently at a steady rate. Real shot counts are a bit more spread out than Poisson, so high lines may be slightly underestimated. Shots on target is modelled with its own rate rather than as a share of shots.
-- **Tests (implemented):** trigger positive case (CB to ST); non-trigger cases (CB stays CB, natural striker, CB to CM); RWB to RW triggers; formula check against a hand calculation; monotonic in minutes; ordering of lines; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; abstain on stale lineup, stale and missing stats, uncertain or few minutes, uncertain role, unknown lineup, short history, future-dated data; output validates against shared zod types; unique feature keys.
+- **Tests (implemented):** trigger positive case (CB to ST); non-trigger cases (CB stays CB, natural striker, CB to CM); RWB to RW triggers; formula check against a hand calculation; monotonic in minutes; ordering of lines; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; abstain on stale lineup, stale and missing stats, uncertain or few minutes, uncertain role, unknown lineup, short history, future-dated data; output validates against the pydantic models; unique feature keys.
 - **Evaluation plan:** time-aware backtest on licensed history: Brier score and log loss per market versus two baselines (the player's own usual-role rates, and the margin-adjusted market price); calibration buckets; closing-line value; report sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
 - **Change history:** 1.0.0 (Stage 3 foundation): first implementation.
 

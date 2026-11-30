@@ -48,4 +48,4 @@ Within those constraints the owner has given freedom of choice. The TypeScript b
 
 ## Status of the previous drafts
 
-`packages/core`, `apps/api` and `infra/` (CDK) stay in the repo, untouched, until the replacements reach parity. A final cleanup task removes them.
+`packages/core`, `apps/api` and `infra/` (CDK) stayed in the repo until the replacements reached parity. They were removed afterwards (see `docs/MIGRATION_PYTHON_TERRAFORM.md`). The parity fixtures they generated are committed in `backend/tests/parity/fixtures`.

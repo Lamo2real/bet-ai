@@ -1,6 +1,6 @@
 # Deployment
 
-Infrastructure is Terraform in `terraform/` (see `docs/AWS_ARCHITECTURE.md`). **Nothing is deployed from this repository, and no automated pipeline applies it.** A deploy is a deliberate manual action by the owner. Never run `terraform apply` or `destroy` unless the owner asked for it.
+Infrastructure is Terraform in `terraform/` (see `docs/AWS_ARCHITECTURE.md`). **Nothing has been deployed.** `deploy.yml` can apply through GitHub Actions only after the owner configures the OIDC roles, variables and Environments in `docs/CICD.md`; until then a deploy is a deliberate manual action by the owner. Never run `terraform apply` or `destroy` unless the owner asked for it.
 
 ## 1. What you need first
 
@@ -107,10 +107,10 @@ Dev and test have no deletion protection and use `force_destroy` on buckets. Pro
 
 ### What exists today
 
-`.github/workflows/ci.yml` runs the application checks. The Terraform checks (`terraform/scripts/check.sh`: fmt, validate for every env, `terraform test` with mocked AWS) need no credentials and are the only infrastructure gate planned for pull requests. There is no deploy workflow, on purpose.
+Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (build, plan, apply, publish web, smoke test). None has run against a real GitHub runner or AWS account yet. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must create. Until the owner has created the OIDC roles, variables and Environments described there, `deploy.yml` cannot apply anything.
 
-### Plan for later (not built)
+### Not built yet
 
-1. A pull request job that runs `check.sh` (installing Terraform 1.11 and, optionally, tflint and checkov), and `terraform providers lock` for linux and windows.
-2. A read-only `terraform plan` job using OIDC federation to a role that can only plan. The plan is posted as a comment for the owner to read.
-3. Apply stays manual. If it is ever automated: a protected environment with required approval, OIDC to a dedicated deploy role, never a stored access key.
+1. `terraform providers lock` for linux and windows, and checkov in CI (tflint is optional and never fails the job).
+2. A required status check for the plan job (it needs the AWS variables first).
+3. Any automatic apply to test or prod: those stay behind required reviewers on the GitHub Environment, with OIDC to a dedicated deploy role and never a stored access key.

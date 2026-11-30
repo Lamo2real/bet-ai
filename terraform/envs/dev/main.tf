@@ -2,7 +2,7 @@
 locals {
   stage = "dev"
 
-  # Per-stage settings (the Terraform equivalent of infra/lib/config.ts).
+  # Per-stage settings (the stage configuration).
   config = {
     network = {
       cidr                        = "10.40.0.0/16"

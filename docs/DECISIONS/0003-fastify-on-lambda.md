@@ -1,7 +1,9 @@
 # ADR 0003: Fastify API running locally and on AWS Lambda
 
-- Status: Accepted
+- Status: Superseded by ADR 0013
 - Date: 2026-11-29
+
+> Superseded by [ADR 0013](0013-python-terraform-react-serverless.md): the API is now FastAPI served on Lambda through Mangum (`backend/src/betai/api`). Kept as history.
 
 ## Context
 

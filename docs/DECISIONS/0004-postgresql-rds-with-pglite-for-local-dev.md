@@ -1,7 +1,9 @@
 # ADR 0004: PostgreSQL on RDS, PGlite for local development
 
-- Status: Accepted
+- Status: Superseded by ADR 0013
 - Date: 2026-11-29
+
+> Superseded by [ADR 0013](0013-python-terraform-react-serverless.md): PostgreSQL stays, but AWS uses Aurora Serverless v2 and local development uses an embedded PostgreSQL 16 ([ADR 0014](0014-local-postgres.md)). PGlite is no longer used. Kept as history.
 
 ## Context
 

@@ -1,7 +1,9 @@
 # ADR 0005: AWS CDK instead of Terraform
 
-- Status: Accepted
+- Status: Superseded by ADR 0013
 - Date: 2026-11-29
+
+> Superseded by [ADR 0013](0013-python-terraform-react-serverless.md): infrastructure is Terraform in `terraform/` and the CDK app was deleted. Kept as history.
 
 ## Context
 

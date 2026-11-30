@@ -4,11 +4,11 @@ Each record has Context, Decision, Alternatives, Consequences and a Status. New 
 
 | # | Decision | Status | Date |
 | --- | --- | --- | --- |
-| [0001](0001-monorepo-npm-workspaces.md) | Monorepo with npm workspaces | Accepted | 2026-11-29 |
+| [0001](0001-monorepo-npm-workspaces.md) | Monorepo with npm workspaces | Superseded by 0013 | 2026-11-29 |
 | [0002](0002-vite-react-spa-over-nextjs.md) | Vite + React SPA instead of Next.js | Accepted | 2026-11-29 |
-| [0003](0003-fastify-on-lambda.md) | Fastify API running locally and on Lambda | Accepted | 2026-11-29 |
-| [0004](0004-postgresql-rds-with-pglite-for-local-dev.md) | PostgreSQL on RDS, PGlite for local dev | Accepted | 2026-11-29 |
-| [0005](0005-aws-cdk-over-terraform.md) | AWS CDK instead of Terraform | Accepted | 2026-11-29 |
+| [0003](0003-fastify-on-lambda.md) | Fastify API running locally and on Lambda | Superseded by 0013 | 2026-11-29 |
+| [0004](0004-postgresql-rds-with-pglite-for-local-dev.md) | PostgreSQL on RDS, PGlite for local dev | Superseded by 0013 | 2026-11-29 |
+| [0005](0005-aws-cdk-over-terraform.md) | AWS CDK instead of Terraform | Superseded by 0013 | 2026-11-29 |
 | [0006](0006-decimal-strings-for-money-and-odds.md) | Decimal strings for money, odds and probabilities | Accepted | 2026-11-29 |
 | [0007](0007-paper-first-execution-and-state-machine.md) | Paper-first execution with explicit state machine | Accepted | 2026-11-29 |
 | [0008](0008-liquid-glass-refraction-rendering.md) | Liquid-glass rendering with real refraction | Accepted | 2026-11-29 |
@@ -16,6 +16,9 @@ Each record has Context, Decision, Alternatives, Consequences and a Status. New 
 | [0010](0010-demo-data-policy.md) | DEMO data policy | Accepted | 2026-11-29 |
 | [0011](0011-cognito-auth-with-dev-mode.md) | Cognito authentication with local dev mode | Accepted | 2026-11-29 |
 | [0012](0012-model-selection.md) | Model selection and configuration | Accepted | 2026-11-29 |
+| [0013](0013-python-terraform-react-serverless.md) | Python backend, Terraform infrastructure, React frontend, serverless on AWS | Accepted | 2026-11-30 |
+| [0014](0014-local-postgres.md) | Local PostgreSQL through an embedded pip package | Accepted | 2026-11-30 |
+| [0015](0015-mcp-bookmaker-connectors.md) | Connecting bookmakers through MCP (design, not enabled) | Proposed | 2026-11-30 |
 
 ## Template
 

@@ -4,8 +4,7 @@
 // `python` on PATH, and runs `python -m betai.api.server` with STAGE=local. That start-up
 // migrates the embedded local PostgreSQL and builds the DEMO data. Listens on http://localhost:4000.
 //
-// Set up the backend once (see backend/README.md):
-//   cd backend && python -m venv .venv && .venv/Scripts/python -m pip install -e ".[db,dev]"
+// Set up the backend once with: npm run setup (see README.md and backend/README.md).
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +16,7 @@ const backend = join(root, 'backend');
 const venvPython = [join(backend, '.venv', 'Scripts', 'python.exe'), join(backend, '.venv', 'bin', 'python')].find(existsSync);
 const python = venvPython ?? 'python';
 if (!venvPython) {
-  console.warn('[api] backend/.venv not found, using "python" from PATH. See backend/README.md to create the virtual environment.');
+  console.warn('[api] backend/.venv not found, using "python" from PATH. Run: npm run setup');
 }
 
 const child = spawn(python, ['-m', 'betai.api.server'], {

@@ -1,5 +1,7 @@
 # Stage 0 discovery report
 
+> Historical snapshot from before ADR 0013 (`docs/DECISIONS/0013-python-terraform-react-serverless.md`). The stack has since changed to Python, Terraform and React; the facts below describe the project at its start and are kept as they were.
+
 Date: 2026-11-29. Prepared at project start, before design and implementation.
 
 ## 1. Repository

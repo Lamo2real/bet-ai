@@ -1,6 +1,6 @@
 # AWS architecture
 
-Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaces the first AWS CDK draft in `infra/`. Nothing is deployed from this repository, and AWS credentials are never needed for the checks (`terraform/scripts/check.sh`).
+Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaced the first AWS CDK draft, which was deleted. Nothing is deployed from this repository, and AWS credentials are never needed for the checks (`terraform/scripts/check.sh`).
 
 Everything here is serverless: Lambda, API Gateway HTTP API, Aurora Serverless v2, SQS, EventBridge Scheduler, Cognito, S3, CloudFront. Paper mode only. LIVE mode is disabled and nothing in this document enables it.
 
@@ -48,7 +48,7 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 | `ingestion` | EventBridge Scheduler (3 schedules, created DISABLED), placeholder worker Lambda, ingestion DLQ. | Stage 2 enables it. |
 | `monitoring` | CloudWatch alarms, SNS topic, AWS Budgets. | Failures and cost are visible. |
 
-Stage roots live in `terraform/envs/{dev,test,prod}` and wire the modules together with per-stage settings (the Terraform equivalent of the old `infra/lib/config.ts`). `terraform/bootstrap` creates the remote state bucket.
+Stage roots live in `terraform/envs/{dev,test,prod}` and wire the modules together with per-stage settings (the `locals.config` block of each `main.tf`). `terraform/bootstrap` creates the remote state bucket.
 
 Dependency order (Terraform derives it): network, database, web, auth, execution, api, ingestion, monitoring. The web module comes before auth and api because its CloudFront domain is the CORS origin and the Cognito callback URL.
 

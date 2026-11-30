@@ -17,8 +17,8 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `VITE_API_BASE_URL` | Where the API lives. Empty means same origin (Vite proxies `/v1` in dev) | empty |
 | `VITE_AUTH_MODE` | `dev` (local single user) or `cognito` (AWS sign-in) | `dev` |
 | `VITE_COGNITO_REGION` | Only for `cognito` | empty |
-| `VITE_COGNITO_USER_POOL_ID` | Only for `cognito`, from the infra stack outputs | empty |
-| `VITE_COGNITO_CLIENT_ID` | Only for `cognito`, from the infra stack outputs | empty |
+| `VITE_COGNITO_USER_POOL_ID` | Only for `cognito`, from the Terraform outputs | empty |
+| `VITE_COGNITO_CLIENT_ID` | Only for `cognito`, from the Terraform outputs | empty |
 | `VITE_COGNITO_DOMAIN` | Only for `cognito`, hosted sign-in domain | empty |
 | `VITE_COGNITO_REDIRECT_URI` | Only for `cognito`, callback URL | empty |
 
@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (114 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (125 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Structure
