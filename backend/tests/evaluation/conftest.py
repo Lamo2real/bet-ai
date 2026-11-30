@@ -5,6 +5,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "db"))
 
-from dbhelpers import chain, engine, make_database, server_url, session  # noqa: E402
+from dbhelpers import chain, engine, make_database, session  # noqa: E402
 
-__all__ = ["chain", "engine", "make_database", "server_url", "session"]
+__all__ = ["chain", "engine", "make_database", "session"]

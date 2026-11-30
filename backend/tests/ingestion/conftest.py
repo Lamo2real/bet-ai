@@ -15,11 +15,11 @@ for sub in ("db", "providers"):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-from dbhelpers import engine, server_url, session  # noqa: E402
+from dbhelpers import engine, session  # noqa: E402
 
 from betai.ingestion.tables import ensure_schema  # noqa: E402
 
-__all__ = ["engine", "server_url", "session"]
+__all__ = ["engine", "session"]
 
 
 @pytest.fixture(scope="session", autouse=True)
