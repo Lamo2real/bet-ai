@@ -1,0 +1,49 @@
+/* Sign-in screens. Same glass panel and tokens as the rest of the app. */
+.auth-screen {
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter, 16px);
+  position: relative;
+  z-index: 1;
+}
+.auth-card {
+  inline-size: min(100%, 26rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-6);
+}
+.auth-card__mark { inline-size: 44px; block-size: 44px; }
+.auth-card__brand {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.auth-card__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-snug);
+  outline: none;
+}
+.auth-card__text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+  max-inline-size: 22rem;
+}
+.auth-card__status { display: inline-flex; align-items: center; gap: var(--space-2); }
+.auth-card__spinner { inline-size: 18px; block-size: 18px; animation: auth-spin 0.9s linear infinite; }
+.auth-card .btn { margin-block-start: var(--space-2); }
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .auth-card__spinner { animation: none; }
+}

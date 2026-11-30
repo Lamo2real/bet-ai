@@ -30,8 +30,51 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (125 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (151 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
+
+## Sign-in (Cognito)
+
+Local development has **no sign-in**: with `VITE_AUTH_MODE=dev` (or no config at all) `npm run dev` opens the app straight away. In AWS the API refuses every `/v1` call without a Cognito access token (except `GET /v1/health`), so the app signs the person in first. Code is in `src/auth/`.
+
+**How it works**
+
+1. At startup the app loads `/config.json` from its own address. If that returns 404 (or a web page instead of JSON), it uses `VITE_AUTH_MODE` and `VITE_COGNITO_*` from `.env.example`.
+2. In `cognito` mode with no token, `RequireAuth` shows a full page "Sign in to continue" with one button.
+3. The button sends the browser to the Cognito Hosted UI (`/oauth2/authorize`) using the authorization code flow with PKCE (S256, random `state`). The client is public, there is no secret anywhere in the app.
+4. Cognito returns to `/auth/callback`. The app checks `state`, trades the code at `/oauth2/token`, then opens the page the person first asked for. Any failure shows "We could not sign you in. Please try again." with a Try again button.
+5. Sign out (More sheet on phones, rail on tablets, sidebar on desktops) clears the tokens and goes to Cognito `/logout`, which returns to `/`.
+
+**Where tokens live**
+
+| Token | Where | Why |
+|---|---|---|
+| Access token | Memory only | Lost on reload, so a stolen disk or backup never holds it |
+| Refresh token | `sessionStorage` | Keeps a reload of the same tab signed in. Gone when the tab closes. Not shared with other tabs, so a new tab asks Cognito again (one click) |
+| PKCE verifier, `state`, return path | `sessionStorage`, only during the redirect | Deleted as soon as the callback is read |
+
+The access token is refreshed quietly about a minute before it expires. After a 401 from the API the app refreshes once and repeats the request once. If that fails too, it shows the sign-in screen. Tokens are never logged.
+
+**`/config.json` keys** (Terraform module `api`, resource `aws_s3_object.web_config`, `Cache-Control: no-cache`; all public):
+
+```json
+{
+  "stage": "dev",
+  "apiBaseUrl": "https://<api id>.execute-api.<region>.amazonaws.com",
+  "auth": {
+    "mode": "cognito",
+    "region": "<region>",
+    "userPoolId": "<region>_<id>",
+    "clientId": "<public app client id>",
+    "hostedDomain": "https://<prefix>.auth.<region>.amazoncognito.com",
+    "redirectPath": "/auth/callback"
+  }
+}
+```
+
+`apiBaseUrl` replaces `VITE_API_BASE_URL` when present. The callback URL (`<origin>/auth/callback`) and logout URL (`<origin>/`) must be registered on the app client; the Terraform `auth` module already does that for each allowed origin. The environment variable fallback uses `VITE_AUTH_MODE`, `VITE_COGNITO_REGION`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID`, `VITE_COGNITO_DOMAIN` and optionally `VITE_COGNITO_REDIRECT_URI`.
+
+Tests: `src/auth/*.test.ts(x)` (PKCE test vector from RFC 7636, state mismatch, token exchange, refresh once, screens) and `e2e/auth.spec.ts` (fake config and fake Cognito through `page.route`). This has **never been run against a real user pool**.
 
 ## Structure
 
@@ -46,6 +89,7 @@ src/
 │  ├─ features/                Recommendation card, bets view, charts, help illustrations
 │  ├─ settings/                The settings "orchard" tree, editors and search
 │  └─ background/              Appearance backgrounds
+├─ auth/                       Cognito sign-in: config, PKCE, session, sign-in screens
 ├─ api/                        Typed client, TanStack Query hooks, response schemas
 ├─ lib/                        Formatting and the plain-language glossary
 ├─ styles/                     Design tokens and global CSS

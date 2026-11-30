@@ -2,6 +2,7 @@
  * TanStack Query hooks, one per endpoint in docs/ARCHITECTURE.md section 4.
  * Pages use these; they never call fetch directly.
  */
+import { useAuthReady } from '../auth/AuthProvider';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, callWithBody } from './client';
 import type {
@@ -121,7 +122,10 @@ export function useNotifications() {
 }
 
 export function useSettings() {
+  // Also used by the appearance provider, which sits above the sign-in gate: wait for the token.
+  const ready = useAuthReady();
   return useQuery({
+    enabled: ready,
     queryKey: queryKeys.settings,
     queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/settings', { signal })),
     staleTime: 5 * 60_000,

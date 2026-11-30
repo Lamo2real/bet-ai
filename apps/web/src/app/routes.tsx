@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router-dom';
+import { AuthCallbackPage, RequireAuth } from '../auth/AuthScreens';
 import { AppShell } from './AppShell';
 import { RouteError } from './RouteError';
 import type { RouteHandle } from './TopBar';
@@ -17,9 +18,15 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => {
 const h = (title: string, eyebrow: string): RouteHandle => ({ title, eyebrow });
 
 export const routes: RouteObject[] = [
+  // Cognito sends the browser back here. It sits outside RequireAuth on purpose.
+  { path: '/auth/callback', element: <AuthCallbackPage /> },
   {
     path: '/',
-    element: <AppShell />,
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
     errorElement: <RouteError />,
     children: [
       { index: true, handle: h('Home', 'Overview'), lazy: page(() => import('../pages/overview/OverviewPage')) },

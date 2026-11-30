@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, LogOut } from 'lucide-react';
+import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
@@ -22,6 +23,7 @@ function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
 export function BottomNav() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
+  const auth = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = PHONE_MORE.some((i) => isActive(i, pathname));
   const MoreIcon = MORE_ICON;
@@ -82,6 +84,19 @@ export function BottomNav() {
               </li>
             );
           })}
+          {auth.mode === 'cognito' ? (
+            <li>
+              <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
+                <span className="more-list__icon">
+                  <LogOut aria-hidden="true" />
+                </span>
+                <span className="more-list__text">
+                  <span className="more-list__label">Sign out</span>
+                  <span className="more-list__desc">Close bet-ai on this device.</span>
+                </span>
+              </button>
+            </li>
+          ) : null}
         </ul>
       </BottomSheet>
     </>
@@ -91,6 +106,7 @@ export function BottomNav() {
 /** Tablets: compact rail, icon with a short label under it. */
 export function NavRail() {
   const waiting = usePicksWaiting();
+  const auth = useAuth();
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
       <div className="nav-rail__brand" aria-hidden="true">
@@ -112,6 +128,14 @@ export function NavRail() {
           );
         })}
       </ul>
+      {auth.mode === 'cognito' ? (
+        <button type="button" className="nav-rail__item nav-rail__signout" onClick={auth.signOut}>
+          <span className="nav-rail__icon">
+            <LogOut aria-hidden="true" />
+          </span>
+          <span className="nav-rail__label">Sign out</span>
+        </button>
+      ) : null}
     </LiquidGlass>
   );
 }
@@ -119,6 +143,7 @@ export function NavRail() {
 /** Desktops: sidebar with sections and full labels. */
 export function Sidebar() {
   const waiting = usePicksWaiting();
+  const auth = useAuth();
   const sections = (['today', 'money', 'system'] as const).map((s) => ({
     key: s,
     label: SECTION_LABELS[s],
@@ -154,6 +179,14 @@ export function Sidebar() {
           </ul>
         </div>
       ))}
+      {auth.mode === 'cognito' ? (
+        <div className="sidebar__user">
+          <button type="button" className="sidebar__item sidebar__signout" onClick={auth.signOut}>
+            <LogOut className="sidebar__icon" aria-hidden="true" />
+            <span className="sidebar__label">Sign out</span>
+          </button>
+        </div>
+      ) : null}
     </LiquidGlass>
   );
 }
