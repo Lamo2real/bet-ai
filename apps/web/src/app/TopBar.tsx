@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useMatches } from 'react-router-dom';
-import { Bell, Database, FlaskConical, OctagonX } from 'lucide-react';
+import { Bell, Database, FlaskConical, OctagonX, WifiOff } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Tooltip } from '../components/ui/Tooltip';
 import { Badge } from '../components/ui/Badge';
@@ -122,6 +122,8 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
   const isDemo = overview.data?.dataSource === 'DEMO';
   const mode = settings.data?.money.mode ?? overview.data?.mode;
   const stopped = settings.data?.money.globalStop ?? overview.data?.globalStop ?? false;
+  // The API is down and nothing was loaded before: we cannot say paper or real, so we say that instead of showing nothing.
+  const modeUnknown = !mode && !overview.data && !settings.data && (overview.isError || settings.isError);
 
   return (
     <header className={['topbar', `topbar--${viewport}`].join(' ')}>
@@ -137,6 +139,16 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
                 <OctagonX aria-hidden="true" />
               </span>
               <span>Stop betting on</span>
+            </button>
+          </Tooltip>
+        ) : null}
+        {modeUnknown ? (
+          <Tooltip content="We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.">
+            <button type="button" className="chip chip--glass chip--mono mode-unknown-chip">
+              <span className="chip__icon">
+                <WifiOff aria-hidden="true" />
+              </span>
+              <span>Mode unknown (offline)</span>
             </button>
           </Tooltip>
         ) : null}
