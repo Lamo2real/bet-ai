@@ -51,7 +51,11 @@ testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
 markers = ["slow: tests that start a real PostgreSQL or build packages"]
-filterwarnings = ["ignore::DeprecationWarning:pixeltable_pgserver.*"]
+filterwarnings = [
+  "ignore::DeprecationWarning:pixeltable_pgserver.*",
+  "ignore:Using .httpx. with .starlette.testclient:DeprecationWarning",
+  "ignore:There is no current event loop:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["src/betai"]

@@ -691,8 +691,8 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
     for r in range(5):
         pairs: list[tuple[str, str]] = []
         for i in range(3):
-            a, b = rot[i], rot[5 - i]
-            pairs.append((a, b) if r % 2 == 0 else (b, a))
+            ka, kb = rot[i], rot[5 - i]
+            pairs.append((ka, kb) if r % 2 == 0 else (kb, ka))
         first_leg.append(pairs)
         rot = [rot[0], rot[5], rot[1], rot[2], rot[3], rot[4]]
     rounds = [*first_leg, *[[(a, h) for h, a in ps] for ps in first_leg]]
@@ -748,12 +748,12 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
             decision_at = kickoff - 40 * MIN
             click_at = kickoff - 35 * MIN
             override: _Override = feat["override"]
-            for t in (home, away):
+            for side in (home, away):
                 insert_lineup(
-                    fixture_id, t, "CONFIRMED",
-                    feat["formation"] if t.key == feat["team"] else "4-3-3",
+                    fixture_id, side, "CONFIRMED",
+                    feat["formation"] if side.key == feat["team"] else "4-3-3",
                     published_at, "DEMO official team sheet",
-                    override if t.key == feat["team"] else None,
+                    override if side.key == feat["team"] else None,
                 )  # fmt: skip
             featured_player = player_by_name(override.player_name)
             insert_prices(

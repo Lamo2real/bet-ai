@@ -76,6 +76,25 @@ Test counts (all passing at this date): core 128, API 45, web 114, infra 29, tot
 | MCP | Project MCP servers | Designed | `docs/MCP_INTEGRATIONS.md`. None built |
 | Docs | Product, architecture, data model, security, test plan, operations, ADRs | Implemented | Stage 0 and Stage 1 |
 
+## Python backend (ADR 0013, P3b, branch `feature/p3b-python-api`)
+
+The TypeScript rows above describe the first draft, which stays in the repo as the executable specification until the legacy cleanup. The Python port in `backend/` replaces `apps/api`:
+
+| Area | Feature | Status | Notes |
+|---|---|---|---|
+| Backend | All 19 `/v1` routes (FastAPI, pydantic response models) | Implemented, integration-tested | Same paths, methods, JSON and status codes as `apps/api`. Tested against a real embedded PostgreSQL, never SQLite. `backend/openapi.json` is generated and drift-checked |
+| Backend | Recommendation engine and DEMO seed | Implemented, integration-tested, mocked | Runs the real core strategy skill, confidence and `evaluate_opportunity` on fictional lineups and prices. No hardcoded recommendation text. Seed is idempotent and detects a half-built world |
+| Backend | ACCEPT BET and DON'T BET (paper) | Implemented, integration-tested | Intent stored and committed before the adapter call, idempotency, NEEDS_REAPPROVAL, BLOCKED, SUBMISSION_UNKNOWN, STOP BETTING, LIVE disabled. Limits and stop are re-checked under a per-user lock in the storing transaction. Concurrency tests included |
+| Backend | Reconciliation of SUBMISSION_UNKNOWN | Implemented (service), integration-tested | `reconcile_intent` sends status queries only. The scheduled job that calls it is not built |
+| Backend | Paper adapter, paper settlement | Implemented, mocked | The only adapter. LIVE has none |
+| Backend | Dev auth | Implemented, integration-tested | Refused unless `STAGE=local` |
+| Backend | Cognito JWT verification | Implemented, unit-tested with real RS256 signatures from a local key | Never run against a real user pool or the real JWKS endpoint |
+| Backend | Hardening (headers, body limit, rate limit, CORS, redaction) | Implemented, integration-tested | Rate limit is in memory per Lambda instance |
+| Backend | Aurora IAM database authentication | Implemented (P3a), unit-tested with a fake token | Never run against Aurora |
+| Backend | Lambda package (`scripts/build_lambda.py`) | Implemented | arm64 wheels installed and packaged (about 35 MB zipped). The zip was not run in AWS or on Linux |
+| Backend | Migrations on AWS | Designed | Direct invoke `{"betaiAction": "migrate"}` is implemented and unit-tested only for refusals. Not run against Aurora |
+| Backend | Web app against the Python API | Not started | P4. The web app still uses the TypeScript API and `@bet-ai/core` |
+
 ## Pending decisions and credentials
 
 See `docs/ROADMAP.md` section 4 for the full list: paid football data and odds providers, AWS spend and credentials, real-money enablement, bookmaker eligibility, Polymarket terms, and an accessibility rules engine.

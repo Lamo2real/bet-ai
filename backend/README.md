@@ -6,29 +6,98 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 |---|---|
 | `betai.core` | pure domain logic (no I/O), ported from the TypeScript draft in `packages/core`. Runtime dependency: `pydantic>=2.9`. |
 | `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
-| API, services, adapters | arrive in later work packages |
+| `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
+| `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
+| `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
+| `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow. |
+| `betai.execution` | execution worker Lambda placeholder. It refuses every message until Stage 7. |
 
 ## Setup
+
+With uv (`pip install uv`), which is what CI does:
+
+```powershell
+cd backend
+uv sync --group dev
+```
 
 With a plain virtual environment (works everywhere):
 
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[db,dev]"
+.venv\Scripts\python -m pip install -e . --group dev
 ```
 
-With uv (`pip install uv`): `uv sync --extra db --extra dev`.
+(`pip install --group` needs pip 25.1 or newer. Otherwise use `pip install -e ".[db,dev]"`.) The runtime dependencies (FastAPI, Mangum, SQLAlchemy, psycopg, boto3, PyJWT) are in `[project].dependencies`; the `dev` group adds pytest, ruff, mypy, httpx and the embedded PostgreSQL used by the tests and local development.
 
 ## Commands (run from `backend/`)
 
 ```powershell
-pytest                              # core unit tests, parity tests and database tests
-pytest tests/parity                 # only the TypeScript parity tests
-pytest tests/db                     # database tests (start a real PostgreSQL)
-ruff check .                        # lint (line length 110)
-mypy --strict src/betai/core src/betai/db
+uv run pytest                        # all tests (starts a real PostgreSQL, about 6 to 9 minutes)
+uv run pytest tests/core tests/parity   # fast: pure logic and TypeScript parity
+uv run pytest tests/api              # API, execution safety, seed, hardening tests
+uv run pytest --cov=betai --cov-report=term-missing   # with coverage
+uv run ruff check .                  # lint (line length 110)
+uv run ruff format --check .
+uv run mypy --strict src/betai/core  # what CI runs (the whole of src/betai also passes --strict)
+uv run python scripts/export_openapi.py   # write openapi.json (CI fails if it changed)
+uv run python scripts/build_lambda.py     # build dist/api.zip
 ```
+
+## Run the API locally
+
+```powershell
+cd backend
+$env:STAGE = "local"
+uv run betai-api                     # or: uv run uvicorn betai.api.app:app --port 4000
+```
+
+- Listens on `http://127.0.0.1:4000` (`HOST`, `PORT`). Interactive docs at `/docs` (local stage only).
+- With `STAGE=local` and no `DATABASE_URL` it starts the embedded PostgreSQL, runs the migrations, and seeds the DEMO world (`SEED_DEMO`, on by default locally). Tips expire after 30 minutes, so a stale DEMO world is rebuilt at the next start (`uv run python -m betai.seed.cli --reset` rebuilds it now).
+- `AUTH_MODE=dev` (the default) signs in one local user with no password and is refused unless `STAGE=local`.
+- Quick check: `curl http://127.0.0.1:4000/v1/health`, then `curl http://127.0.0.1:4000/v1/recommendations?status=AWAITING_USER`.
+
+### Environment variables
+
+Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section 4.
+
+| Variable | Meaning |
+|---|---|
+| `STAGE` | `local`, `dev`, `test` or `prod`. Dev sign-in and the embedded database are only allowed on `local`. |
+| `AUTH_MODE` | `dev` (local only) or `cognito`. |
+| `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID` | needed for `AUTH_MODE=cognito`. Access tokens are verified against the pool's JWKS (RS256, issuer, expiry, `token_use=access`, `client_id`), keys cached. |
+| `DATABASE_URL` | local PostgreSQL URL (`postgresql+psycopg://...`). |
+| `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION` | Aurora with IAM authentication (token per connection, SSL required, no password). |
+| `WEB_ORIGIN` | the only origin CORS allows (default `http://localhost:5173`). |
+| `SEED_DEMO` | `true` or `false`. Default `true` on the local stage only. Never seeds when `STAGE=prod`. |
+| `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
+| `HOST`, `PORT` | local server only. |
+
+### Lambda
+
+`python scripts/build_lambda.py` writes `dist/api.zip` (git ignored): runtime dependencies as Linux wheels (default arm64, because the Terraform function is arm64; `--arch x86_64` for the other), `betai/` and the migrations (as `migrations/`). Handler: `betai.api.lambda_handler.handler` (Mangum). The script needs only the standard library and `pip` or `uv`. `--skip-install` packages just our code, for quick checks.
+
+Direct invocations (not reachable over HTTP): `{"betaiAction": "migrate"}` runs the Alembic migrations, `{"betaiAction": "seed"}` builds the DEMO data (refused when `STAGE=prod`).
+
+### OpenAPI
+
+`backend/openapi.json` is the contract for the web app. Regenerate it after any route or schema change: `uv run python scripts/export_openapi.py` (`--check` verifies without writing). The output is sorted and uses LF line endings so it is identical on every platform.
+
+## API and services (`betai.api`, `betai.services`)
+
+```
+src/betai/api/        app.py (create_app, app), config.py, auth.py, deps.py, errors.py, contracts.py,
+                      middleware.py (security headers, 64 KB body limit, rate limit), logs.py (redaction),
+                      lambda_handler.py, server.py, routes/{read,recommendations,settings}.py
+src/betai/services/   engine, execution, settlement, recommendations, bets (wallet), settings, ...
+src/betai/seed/       world.py (fictional data), demo.py (seed built through the engine), cli.py
+tests/api/            API, execution, execution safety, hardening, seed and packaging tests
+```
+
+Routes (all under `/v1`, identical to `apps/api`): `GET health`, `me`, `overview`, `recommendations`, `recommendations/{id}`, `bets`, `bets/{id}`, `fixtures`, `accounts`, `performance`, `notifications`, `settings`, `system/health`; `POST recommendations/{id}/accept`, `recommendations/{id}/reject`, `notifications/{id}/read`, `settings/reset`, `stop`; `PATCH settings`. Every error is `{"error": {"code", "message", "details"?}}` with a message for a non-expert.
+
+Test design: API tests clone a migrated (and seeded) template database for every test, so every commit is real and tests never share rows. The seeded template is built once per run through the real engine. Concurrency tests use threads with separate sessions. Source scans keep adapters out of everything except the execution service.
 
 ## Domain core (`betai.core`)
 

@@ -133,6 +133,31 @@ These are the rules that protect money. They are enforced on the server, never o
 8. **Strategies cannot bet.** Strategy skills are pure functions; the execution role has no trigger other than the execution queue.
 9. **Audit.** Every transition writes `bet_status_events` and `audit_events` with actor, time, before and after state, odds and stake.
 
+### 5a. How the Python backend implements section 5 (P3b, `backend/src/betai/services/execution.py`)
+
+The Python port (ADR 0013) keeps every rule above and tightens three of them. The tests are in `backend/tests/api/test_execution.py` and `test_execution_safety.py`.
+
+| Rule | Python implementation | Difference from the TypeScript draft |
+| --- | --- | --- |
+| 1. Exact terms | Revalidation compares line, selection, bookmaker, player, settlement rules and the odds tolerance with what the user saw. The terms are read again under the user lock and a SHA-256 `termsHash` of event, player, market, line, selection, bookmaker, settlement rules, odds, stake and currency is stored in the `BET_INTENT_CREATED` and `BET_SUBMISSION_PENDING` audit events. | The hash is recorded, not stored as a separate approval row (see open gap G1). |
+| 2. Idempotency | UNIQUE `bet_intents.idempotency_key`, partial UNIQUE index on `recommendation_id` for every state except FAILED and BOOKMAKER_REJECTED, the key is re-checked inside the lock. | Concurrent double-click tests (same key and different keys) exist. |
+| 3. STOP BETTING | Checked at accept, and again inside the transaction that stores the intent, under a shared row lock on the user's settings (`SELECT ... FOR SHARE`). A `POST /v1/stop` waits for that transaction, so every bet is clearly before or clearly after a stop. | The TypeScript draft checked it before and inside a transaction without a lock. The core transition table has no `SUBMISSION_PENDING` to `FAILED` move, so the check "immediately before the adapter call" is the check inside the storing transaction (a click that is already stored when the switch is pressed is a bet accepted before the stop). |
+| 4. No blind retry | Any adapter exception, an unclear answer, or an answer that does not make sense (odds not above 1, stake larger than requested, no reference) becomes `SUBMISSION_UNKNOWN`. `adapter.submit` is called at most once per intent. | An answer that does not make sense used to be trusted. |
+| 5. Reconciliation | `reconcile_intent` and `reconcile_unresolved` send only a status query (`get_status`) by client reference (the idempotency key): ACCEPTED becomes BOOKMAKER_ACCEPTED (and the bet row is created), REJECTED becomes BOOKMAKER_REJECTED, NOT_FOUND becomes FAILED, an unclear answer changes nothing. A `SUBMISSION_PENDING` older than 2 minutes is first moved to UNKNOWN. | New. The scheduled job that calls it is not built yet (EventBridge Scheduler in `terraform/`, Stage 7). |
+| 6. Limits at execution time | Under a per-user advisory lock (`pg_advisory_xact_lock`) the stake is recomputed and `check_risk` runs with the exposure, daily loss and bet count read inside the same transaction that moves the intent to `SUBMISSION_PENDING`. Two clicks on two tips cannot both pass the exposure limit. | The draft read exposure before its transaction (a race). |
+| 7. Paper isolation | `AdapterRegistry.for_mode("LIVE", ...)` returns `None`; there is exactly one adapter file. Tests scan the source: only `services/execution.py` calls `submit` or `get_status`, only it creates `BetIntent` or `Bet` rows. | Static tests are new. |
+| 9. Audit | `persist_transition` checks the core transition table, writes `bet_status_events` and an audit event `BET_<state>` for every state change. | The draft wrote audit events only at the start and the end. |
+
+Other Python specifics:
+
+- **Authentication.** `AUTH_MODE=dev` is refused unless `STAGE=local` (`betai.api.config`). `AUTH_MODE=cognito` verifies the access token with PyJWT against the user pool's JWKS (RS256 only, issuer, expiry, `token_use=access`, `client_id`), with the signing keys cached. The reason a token failed is never sent to the client.
+- **Hardening.** Security headers, a 64 KB body limit (also for chunked bodies), a per-address rate limit (300 per minute, 10 per minute for ACCEPT BET), CORS limited to `WEB_ORIGIN`, plain error envelope without internal details, OpenAPI docs only on the local stage. The in-memory rate limit is per Lambda instance, so API Gateway throttling stays the hard limit.
+- **Logging.** `betai.api.logs` redacts secret-looking keys and bearer tokens on every handler of the `betai` loggers. Request headers and bodies are not logged.
+- **Database.** On AWS the Lambda connects with IAM authentication (`DB_HOST DB_NAME DB_USER DB_REGION`, token per connection, SSL required, no password anywhere). `DATABASE_URL` is for local use only.
+- **Operations events.** The Lambda handler runs migrations or the DEMO seed only for a direct `Lambda:Invoke` with `{"betaiAction": ...}`; an HTTP event can never trigger one, and seeding is refused when `STAGE=prod`.
+
+Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** there is no scheduled reconciliation job yet. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances.
+
 ## 6. Secret handling
 
 - Names only in `.env.example`; real values in `.env` (gitignored) for local dev, Secrets Manager in AWS.

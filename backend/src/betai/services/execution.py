@@ -707,13 +707,26 @@ def _transaction_one(
             "history": [initial_history_entry(now_iso).model_dump(by_alias=True)],
         }
     )
-    kw = {"user_id": user_id}
-    bi = persist_transition(s, bi, "AWAITING_USER", "Waiting for your decision.", "system", now, **kw)
     bi = persist_transition(
-        s, bi, "ACCEPTED_BY_USER", f"You clicked ACCEPT BET at odds {body.seen_odds}.", user_id, now, **kw
+        s, bi, "AWAITING_USER", "Waiting for your decision.", "system", now, user_id=user_id
     )
     bi = persist_transition(
-        s, bi, "REVALIDATING", "Checking the price, the bet rules and your limits again.", "system", now, **kw
+        s,
+        bi,
+        "ACCEPTED_BY_USER",
+        f"You clicked ACCEPT BET at odds {body.seen_odds}.",
+        user_id,
+        now,
+        user_id=user_id,
+    )
+    bi = persist_transition(
+        s,
+        bi,
+        "REVALIDATING",
+        "Checking the price, the bet rules and your limits again.",
+        "system",
+        now,
+        user_id=user_id,
     )
     notes = " ".join([*rv.notes, stake.explanation])
     bi = persist_transition(
@@ -723,7 +736,7 @@ def _transaction_one(
         f"All checks passed. {notes}",
         "system",
         now,
-        **kw,
+        user_id=user_id,
         data={"termsHash": _terms_hash(rec, accepted_odds, stake.stake)},
     )
 
@@ -826,7 +839,6 @@ def _transaction_two(
     s = deps.session
     after = deps.now()
     bi = intent
-    kw = {"user_id": user_id}
     if isinstance(result, SubmitAccepted):
         accepted_stake = Money(amount=fmt_money(dec(result.accepted_stake)), currency=bi.stake.currency)
         accepted_return = potential_return(accepted_stake, result.accepted_odds)
@@ -847,7 +859,7 @@ def _transaction_two(
             reason,
             adapter.key,
             after,
-            **kw,
+            user_id=user_id,
             data={"response": result.raw, "status": "ACCEPTED"},
         )
         s.execute(
@@ -897,7 +909,7 @@ def _transaction_two(
             f"The bookmaker said no: {result.reason}",
             adapter.key,
             after,
-            **kw,
+            user_id=user_id,
             data={"response": result.raw, "status": "REJECTED"},
         )
         notify(
@@ -917,7 +929,7 @@ def _transaction_two(
             f"{result.reason} We will check whether the bet exists before allowing another one.",
             adapter.key,
             after,
-            **kw,
+            user_id=user_id,
             data={"response": result.raw, "status": "UNKNOWN"},
         )
         notify(

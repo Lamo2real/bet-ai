@@ -86,6 +86,28 @@ flowchart LR
 
 See `docs/AWS_ARCHITECTURE.md`. Summary: CloudFront + S3 for the SPA, Cognito for auth, API Gateway HTTP API with a Cognito JWT authorizer in front of a Lambda running the same Fastify app (via `@fastify/aws-lambda`), RDS PostgreSQL in private subnets, Secrets Manager + KMS, CloudWatch alarms, AWS Budgets. The bet execution Lambda has its own IAM role and is the only component allowed to read bookmaker secrets.
 
+### Python backend (ADR 0013, work package P3b)
+
+The API is ported to Python in `backend/`. The TypeScript `apps/api` stays as the executable specification until the legacy cleanup. Same routes, same JSON, same status codes.
+
+```
+backend/src/betai/
+  core/        pure domain logic and pydantic contract (no I/O)
+  db/          SQLAlchemy models, Alembic, session factory (URL locally, IAM auth on AWS)
+  adapters/    bookmaker adapters: the paper adapter only. LIVE has none
+  services/    engine, recommendations, execution (ACCEPT BET, DON'T BET, reconciliation),
+               settlement, settings, accounts, notifications, performance, health, fixtures
+  api/         FastAPI app (betai.api.app:app), auth, hardening, Lambda handler (Mangum)
+  seed/        DEMO seed built through the real engine and execution flow
+  execution/   execution worker Lambda placeholder (refuses every message until Stage 7)
+```
+
+- **Layers.** Routes only parse, authenticate and call a service. Services take a SQLAlchemy `Session` and own their transactions: each write path commits once, and the execution service uses two transactions with the adapter call between them. Pure rules come from `betai.core`, and services never re-implement them.
+- **Contract.** Response models are the pydantic models of `betai.core.schemas` (camelCase on the wire, decimal strings for money, odds and probabilities). `backend/openapi.json` is exported by `backend/scripts/export_openapi.py`, committed, and CI fails on drift. Validation errors are answered as `400 VALIDATION_ERROR` in the `ApiError` envelope, never as FastAPI's default 422.
+- **Local run.** `STAGE=local` plus `betai-api` (or `uvicorn betai.api.app:app`). The first start runs the migrations on the embedded PostgreSQL and seeds the DEMO world (`SEED_DEMO`, default on locally). `DATABASE_URL` selects any other PostgreSQL.
+- **AWS run.** Lambda (arm64, Python 3.13) with handler `betai.api.lambda_handler.handler` behind API Gateway. Environment: `AUTH_MODE COGNITO_USER_POOL_ID COGNITO_CLIENT_ID DB_HOST DB_NAME DB_USER DB_REGION WEB_ORIGIN SEED_DEMO LOG_LEVEL STAGE`. Database access uses IAM tokens, no password. Migrations are an explicit step: a direct invoke with `{"betaiAction": "migrate"}`. The package is built by `backend/scripts/build_lambda.py`.
+- **Execution.** The bet execution service (`services/execution.py`) is the only code that creates bet intents and calls an adapter. The rules it enforces are in `docs/SECURITY.md` section 5a.
+
 ## 4. API contract (v1)
 
 All request and response bodies are defined in `packages/core/src/schemas.ts`. Errors always use the `ApiError` shape with a `message` written for a non-expert.
