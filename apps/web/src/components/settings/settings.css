@@ -61,7 +61,7 @@
   background: none;
   color: inherit;
   text-align: start;
-  cursor: pointer;
+ 
   transition: background var(--dur-fast) var(--ease-out);
 }
 .st-search__hit:hover,
@@ -111,7 +111,7 @@
   min-block-size: var(--touch-comfy);
   padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
   border-radius: var(--radius-md);
-  cursor: pointer;
+ 
   transition: background var(--dur-fast) var(--ease-out);
 }
 .st-nav__orchard-row:hover { background: rgb(255 255 255 / 0.05); }
@@ -147,7 +147,7 @@
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
-  cursor: pointer;
+ 
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .st-nav__tree-item svg { inline-size: 18px; block-size: 18px; flex: none; }
@@ -313,7 +313,7 @@
 }
 .st-number input { font-variant-numeric: tabular-nums; }
 .st-number input:disabled,
-.st-text input:disabled { cursor: not-allowed; opacity: 0.6; }
+.st-text input:disabled { opacity: 0.6; }
 .st-number__suffix { padding-inline-end: var(--space-4); color: var(--color-text-muted); font-size: var(--text-sm); }
 
 /* ---------- Chips ---------- */
@@ -329,7 +329,7 @@
   background: rgb(0 0 0 / 0.25);
   color: var(--color-text-muted);
   font-weight: var(--weight-medium);
-  cursor: pointer;
+ 
   transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .st-chip:hover:not(:disabled) { border-color: rgb(255 255 255 / 0.35); color: var(--color-text); }
@@ -349,7 +349,7 @@
   background: color-mix(in srgb, var(--orchard) 16%, rgb(0 0 0 / 0.25));
 }
 .st-chip.is-on .st-chip__mark { opacity: 1; border-color: var(--orchard); background: var(--orchard); color: var(--color-base); }
-.st-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.st-chip:disabled { opacity: 0.5; }
 .st-chips__note { flex-basis: 100%; color: var(--color-text-muted); font-size: var(--text-sm); }
 
 /* ---------- Betting mode cards ---------- */
@@ -363,13 +363,13 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--color-line-strong);
   background: rgb(0 0 0 / 0.25);
-  cursor: pointer;
+ 
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 .st-mode__card:hover:not(.is-locked) { border-color: rgb(255 255 255 / 0.35); }
 .st-mode__card:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .st-mode__card.is-selected { border: 2px solid var(--color-accent); background: var(--color-accent-soft); padding: calc(var(--space-4) - 1px); }
-.st-mode__card.is-locked { cursor: not-allowed; border-style: dashed; background: rgb(0 0 0 / 0.18); }
+.st-mode__card.is-locked { border-style: dashed; background: rgb(0 0 0 / 0.18); }
 .st-mode__top { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .st-mode__top > svg { inline-size: 20px; block-size: 20px; color: var(--color-text-muted); }
 .st-mode__card.is-selected .st-mode__top > svg { color: var(--color-accent-hover); }
@@ -407,12 +407,12 @@
   background: rgb(0 0 0 / 0.3);
   color: var(--color-text);
   text-align: start;
-  cursor: pointer;
+ 
   box-shadow: var(--shadow-1);
   transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
 }
 .st-stop:hover:not(:disabled) { border-color: rgb(255 107 129 / 0.6); }
-.st-stop:disabled { opacity: 0.55; cursor: not-allowed; }
+.st-stop:disabled { opacity: 0.55; }
 .st-stop__icon {
   display: grid;
   place-items: center;
@@ -474,7 +474,7 @@
 /* ---------- Background picker ---------- */
 .st-bg { display: grid; gap: var(--space-4); }
 .st-bg__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-3); }
-.st-bg__option { display: grid; gap: var(--space-2); cursor: pointer; }
+.st-bg__option { display: grid; gap: var(--space-2); }
 .st-bg__thumb {
   position: relative;
   display: block;
@@ -487,7 +487,7 @@
 .st-bg__option:hover .st-bg__thumb { transform: translateY(-1px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35), var(--shadow-2); }
 .st-bg__option.is-selected .st-bg__thumb { box-shadow: 0 0 0 2px var(--color-accent), var(--shadow-2); }
 .st-bg__option:has(input:focus-visible) .st-bg__thumb { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.st-bg__option:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }
+.st-bg__option:has(input:disabled) { opacity: 0.6; }
 .st-bg__canvas { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .st-bg__check {
   position: absolute;
@@ -579,7 +579,7 @@
   background: none;
   color: inherit;
   text-align: start;
-  cursor: pointer;
+ 
 }
 .st-tz__option:hover,
 .st-tz__option:focus-visible { background: rgb(255 255 255 / 0.06); }

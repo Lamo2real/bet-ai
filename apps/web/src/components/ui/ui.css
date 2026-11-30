@@ -28,9 +28,7 @@
 }
 .btn:active:not(:disabled):not([data-loading]) { transform: translateY(1px) scale(0.985); }
 .btn:disabled,
-.btn[aria-disabled='true'] { cursor: not-allowed; }
 .btn:disabled { opacity: 0.5; }
-.btn[data-loading] { cursor: progress; }
 .btn--block { inline-size: 100%; }
 .btn--sm { --btn-h: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); min-inline-size: 36px; }
 .btn--md { --btn-h: var(--touch-min); }
@@ -146,7 +144,7 @@
 .chip--accent .chip__icon { color: var(--color-accent-hover); }
 .chip--outline { border-color: var(--color-line-strong); color: var(--color-text-muted); }
 .chip--danger { background: var(--color-negative); color: #1d0207; }
-button.chip { cursor: pointer; min-block-size: 32px; }
+button.chip { min-block-size: 32px; }
 
 .status-chip {
   display: inline-flex;
@@ -480,7 +478,7 @@ button.chip { cursor: pointer; min-block-size: 32px; }
 .search input:focus-visible { outline: none; }
 .money-input input { font-variant-numeric: tabular-nums; padding-inline-start: var(--space-2); }
 .money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
-.select select { appearance: none; padding-inline-end: var(--space-10); cursor: pointer; }
+.select select { appearance: none; padding-inline-end: var(--space-10); }
 .select select option { background: var(--color-base-raised); color: var(--color-text); }
 .select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: 18px; block-size: 18px; pointer-events: none; color: var(--color-text-muted); }
 .search { border-radius: var(--radius-pill); }
@@ -533,7 +531,7 @@ button.chip { cursor: pointer; min-block-size: 32px; }
 .switch.is-on { background: var(--color-accent); border-color: var(--color-accent); }
 .switch.is-on .switch__thumb { transform: translateX(40px); background: #fff; }
 .switch.is-on .switch__text { inset-inline-end: auto; inset-inline-start: 12px; color: var(--color-text-on-accent); }
-.switch:disabled { opacity: 0.5; cursor: not-allowed; }
+.switch:disabled { opacity: 0.5; }
 
 /* ---------- Slider ---------- */
 .slider { display: flex; align-items: center; gap: var(--space-4); }
@@ -543,7 +541,7 @@ button.chip { cursor: pointer; min-block-size: 32px; }
   -webkit-appearance: none;
   block-size: var(--touch-min);
   background: transparent;
-  cursor: pointer;
+ 
 }
 .slider input[type='range']::-webkit-slider-runnable-track {
   block-size: 6px;
@@ -596,7 +594,7 @@ button.chip { cursor: pointer; min-block-size: 32px; }
   border-radius: var(--radius-pill);
   font-weight: var(--weight-medium);
   color: var(--color-text-muted);
-  cursor: pointer;
+ 
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .segmented__option svg { inline-size: 16px; block-size: 16px; }

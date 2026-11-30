@@ -8,6 +8,13 @@
   box-sizing: border-box;
 }
 
+/* The pointer is always the normal arrow, over every element (owner decision). */
+*,
+*::before,
+*::after {
+  cursor: default !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -96,10 +103,6 @@ textarea {
   font: inherit;
   color: inherit;
   letter-spacing: inherit;
-}
-
-button {
-  cursor: pointer;
 }
 
 img,
