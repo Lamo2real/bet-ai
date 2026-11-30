@@ -22,11 +22,12 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from betai.core.confidence import ConfidenceInputs, compute_confidence
 from betai.core.decimals import CTX, core_context, dec, fmt_money
@@ -117,9 +118,24 @@ class BacktestResult:
     config: BacktestConfig
 
 
+_NUMERIC = re.compile(r"^-?\d+(\.\d+)?$")
+
+
+def _canon(value: Any) -> Any:
+    """Sort keys and write numeric strings canonically (2.10 and 2.1000 hash the same)."""
+    if isinstance(value, dict):
+        return {k: _canon(v) for k, v in sorted(value.items())}
+    if isinstance(value, list):
+        return [_canon(v) for v in value]
+    if isinstance(value, str) and _NUMERIC.match(value):
+        return format(Decimal(value).normalize(), "f")
+    return value
+
+
 def canonical_hash(*payloads: str) -> str:
-    """sha256 of canonical JSON (sorted keys) of JSON strings, for inputs hashes."""
-    canon = [json.dumps(json.loads(p), sort_keys=True, separators=(",", ":")) for p in payloads]
+    """sha256 of canonical JSON of JSON strings, for inputs hashes. Independent of key order
+    and of decimal storage precision, so the same inputs hash the same in memory and from the database."""
+    canon = [json.dumps(_canon(json.loads(p)), separators=(",", ":")) for p in payloads]
     return hashlib.sha256("|".join(canon).encode()).hexdigest()
 
 

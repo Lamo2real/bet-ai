@@ -1,0 +1,231 @@
+"""End to end: synthetic league -> backtest -> report -> CLI."""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+from decimal import Decimal
+from functools import cache
+from pathlib import Path
+
+import pytest
+
+from betai.core.settings import default_settings, merge_settings
+from betai.evaluation.backtest import BacktestConfig, BacktestResult, clv_of, run_backtest
+from betai.evaluation.cli import main
+from betai.evaluation.pit import InMemoryHistoryStore
+from betai.evaluation.report import DEMO_BANNER, Thresholds, build_report
+from betai.evaluation.synthetic import SyntheticConfig, generate
+
+SMALL = SyntheticConfig(seed=1, n_teams=8, n_seasons=1)
+
+
+@cache
+def _store() -> InMemoryHistoryStore:
+    return generate(SMALL)
+
+
+@cache
+def _result() -> BacktestResult:
+    return run_backtest(_store())
+
+
+def test_synthetic_data_is_deterministic_and_labelled_demo() -> None:
+    a, b = generate(SMALL), generate(SMALL)
+    assert [f.id for f in a.fixtures()] == [f.id for f in b.fixtures()]
+    assert a.data_source == "DEMO"
+    assert all(f.data_source == "DEMO" and "fictional" in f.competition for f in a.fixtures())
+    assert a.player("demo-p-00-00") is not None and "DEMO" in a.player("demo-p-00-00").name  # type: ignore[union-attr]
+    other = generate(dataclasses.replace(SMALL, seed=2))
+    assert a.player("demo-p-00-00").name != other.player("demo-p-00-00").name  # type: ignore[union-attr]
+
+
+def test_synthetic_prices_carry_a_margin_and_are_decimal() -> None:
+    store = _store()
+    fx = store.fixtures()[10]
+    rows = []
+    for pid in (f"demo-p-{t:02d}-{p:02d}" for t in range(8) for p in range(14)):
+        rows += store.odds(fx.id, pid, fx.kickoff_at)
+    assert rows and all(isinstance(r.odds, Decimal) and r.odds > 1 and r.data_source == "DEMO" for r in rows)
+    pair = {}
+    for r in rows:
+        if r.bookmaker == "Demo Book Alpha" and r.market == "PLAYER_SHOTS" and r.line == Decimal("0.5"):
+            pair.setdefault((r.player_id, r.captured_at), {})[r.selection] = r.odds
+    overround = [1 / v["OVER"] + 1 / v["UNDER"] for v in pair.values() if len(v) == 2]
+    assert overround and all(o > Decimal("1.03") for o in overround)  # margin is built in
+
+
+def test_pipeline_runs_end_to_end_and_covers_every_fixture() -> None:
+    res = _result()
+    ds = res.dataset
+    assert ds.mode == "BACKTEST" and ds.data_source == "DEMO"
+    assert ds.n_fixtures == len(_store().fixtures()) == 56
+    assert len(ds.decisions) > 20 and ds.n_abstained > 0
+    assert sum(res.plan.counts().values()) == ds.n_fixtures  # every fixture has a split
+    assert ds.meta["leakage_findings"] == "0"
+    assert {d.record.split for d in ds.decisions} <= {"TRAIN", "VALIDATION", "TEST", "PURGED"}
+    assert any(d.is_bet for d in ds.decisions)
+
+
+def test_every_record_is_demo_versioned_hashed_and_immutable() -> None:
+    for d in _result().dataset.decisions:
+        r = d.record
+        assert r.data_source == "DEMO"
+        assert r.strategy_key == "defender-to-attacker" and r.strategy_version == "1.0.0"
+        assert r.model_version.endswith("@1.0.0") and r.feature_version.startswith("f-")
+        assert len(r.inputs_hash) == 64 and r.decided_at < r.kickoff_at
+        assert r.latest_input_at() is None or r.latest_input_at() <= r.decided_at  # type: ignore[operator]
+    d = _result().dataset.decisions[0]
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        d.record.probability = Decimal("0.99")  # type: ignore[misc]
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        d.profit = Decimal("1")  # type: ignore[misc]
+
+
+def test_same_seed_gives_identical_results_and_other_seed_differs() -> None:
+    again = run_backtest(generate(SMALL))
+    assert again.dataset.fingerprint() == _result().dataset.fingerprint()
+    other = run_backtest(generate(dataclasses.replace(SMALL, seed=5)))
+    assert other.dataset.fingerprint() != _result().dataset.fingerprint()
+
+
+def test_production_rules_are_applied_to_recommendations() -> None:
+    s = default_settings()
+    min_ev, min_conf = Decimal(s.picks.min_expected_value), s.picks.min_confidence
+    kinds = set()
+    for d in _result().dataset.decisions:
+        r = d.record
+        kinds.add(r.outcome_kind)
+        if r.outcome_kind == "RECOMMEND":
+            assert r.expected_value is not None and r.expected_value >= min_ev
+            assert r.confidence is not None and r.confidence >= min_conf
+        elif r.outcome_kind == "NO_BET":
+            assert r.expected_value is None and r.user_action == "NONE" and r.stake == 0
+    assert {"RECOMMEND", "NO_BET"} <= kinds
+
+
+def test_settlement_uses_the_recorded_result() -> None:
+    store = _store()
+    checked = 0
+    for d in _result().dataset.decisions:
+        r = d.record
+        stat = store.result(r.fixture_id, r.player_id)
+        if stat is None or r.market != "PLAYER_SHOTS" or r.line is None:
+            continue
+        expected_win = stat.shots > r.line
+        assert d.outcome == int(expected_win)
+        checked += 1
+    assert checked > 5
+
+
+def test_rejected_recommendations_stay_in_the_dataset_and_out_of_pnl() -> None:
+    ds = _result().dataset
+    rec = [d for d in ds.decisions if d.record.outcome_kind == "RECOMMEND"]
+    accepted = [d for d in rec if d.record.user_action == "ACCEPT"]
+    rejected = [d for d in rec if d.record.user_action == "REJECT"]
+    assert rejected, "the default policy rejects doubled-up bets on the same player"
+    assert len(rec) == len(accepted) + len(rejected)  # nothing disappears
+    for d in rejected:
+        assert d.record.stake == 0 and d.profit == 0 and d.payout == 0 and not d.is_bet
+        assert d.record.reject_reason
+        assert d.outcome is not None or d.result == "VOID"  # still settled for evaluation
+    for d in accepted:
+        assert d.profit == d.payout - d.record.stake and d.record.stake > 0
+
+
+def test_property_rejecting_everything_never_shrinks_the_dataset() -> None:
+    base = _result().dataset
+    rejecting = run_backtest(_store(), BacktestConfig(user_rejects=lambda rec: "USER_SAYS_NO")).dataset
+    assert len(rejecting.decisions) == len(base.decisions)
+    assert [d.record.record_id for d in rejecting.decisions] == [d.record.record_id for d in base.decisions]
+    assert not any(d.is_bet for d in rejecting.decisions)
+    assert sum(d.profit for d in rejecting.decisions) == 0
+    # Same estimates, same probabilities: only the user's action differs.
+    assert [d.record.probability for d in rejecting.decisions] == [
+        d.record.probability for d in base.decisions
+    ]
+
+
+def test_user_settings_drive_the_simulated_bets() -> None:
+    limited = merge_settings(default_settings(), {"money": {"limits": {"maxBetsPerDay": 1}}})
+    res = run_backtest(_store(), BacktestConfig(settings=limited, one_bet_per_player=False)).dataset
+    reasons = {d.record.reject_reason for d in res.decisions if d.record.user_action == "REJECT"}
+    assert "DAILY_BET_LIMIT" in reasons
+    per_day: dict[object, int] = {}
+    for d in res.decisions:
+        if d.is_bet:
+            per_day[d.record.decided_at.date()] = per_day.get(d.record.decided_at.date(), 0) + 1
+    assert per_day and max(per_day.values()) == 1
+    strict = merge_settings(default_settings(), {"picks": {"minConfidence": 100}})
+    none = run_backtest(_store(), BacktestConfig(settings=strict)).dataset
+    assert not any(d.record.outcome_kind == "RECOMMEND" for d in none.decisions)  # all NO_BET
+    assert len(none.decisions) == len(_result().dataset.decisions)
+    stake_cap = merge_settings(default_settings(), {"money": {"limits": {"maxStakePerBet": "2.00"}}})
+    capped = run_backtest(_store(), BacktestConfig(settings=stake_cap)).dataset
+    assert all(d.record.stake <= Decimal("2.00") for d in capped.decisions)
+
+
+def test_global_stop_and_live_mode_are_respected() -> None:
+    stopped = merge_settings(default_settings(), {"money": {"globalStop": True}})
+    ds = run_backtest(_store(), BacktestConfig(settings=stopped)).dataset
+    assert not any(d.is_bet for d in ds.decisions)
+    assert {d.record.reject_reason for d in ds.decisions if d.record.user_action == "REJECT"} == {
+        "GLOBAL_STOP"
+    }
+    live = merge_settings(default_settings(), {"money": {"mode": "LIVE"}})
+    with pytest.raises(ValueError, match="PAPER"):
+        run_backtest(_store(), BacktestConfig(settings=live))
+
+
+def test_postponed_fixtures_settle_as_void() -> None:
+    store = generate(dataclasses.replace(SMALL, postpone_prob="0.2"))
+    ds = run_backtest(store).dataset
+    voids = [d for d in ds.decisions if d.result == "VOID"]
+    assert voids
+    for d in voids:
+        assert d.outcome is None and d.profit == 0  # stake returned
+        assert d.payout == d.record.stake
+
+
+def test_closing_line_value_only_uses_later_prices() -> None:
+    with_clv = [d for d in _result().dataset.decisions if d.closing_odds is not None]
+    assert with_clv
+    for d in with_clv:
+        assert d.closing_captured_at is not None and d.record.quote_captured_at is not None
+        assert d.closing_captured_at > d.record.quote_captured_at >= d.record.decided_at - dt_minutes(30)
+        assert d.closing_captured_at >= d.record.decided_at
+        assert clv_of(d) is not None
+
+
+def dt_minutes(n: int):  # type: ignore[no-untyped-def]
+    import datetime as dt
+
+    return dt.timedelta(minutes=n)
+
+
+def test_report_on_synthetic_data_says_demo_and_too_early() -> None:
+    rep = build_report(_result().dataset, seed=1, thresholds=Thresholds(resamples=100), headline_split="TEST")
+    md = rep.to_markdown()
+    assert DEMO_BANNER in md and "TOO EARLY TO TELL" in md
+    assert rep.data["banner"] == DEMO_BANNER and rep.data["data_source"] == "DEMO"
+    for part in ("Reliability curve", "Closing line value", "By market", "By confidence band", "By period"):
+        assert part in md
+    assert (
+        rep.data["baselines"]["market"] is not None and rep.data["baselines"]["league_base_rate"] is not None
+    )
+
+
+def test_cli_backtest_writes_markdown_and_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    code = main(
+        ["backtest", "--dataset", "synthetic", "--seed", "1", "--teams", "8", "--seasons", "1",
+         "--resamples", "50", "--out", str(tmp_path), "--name", "t"]
+    )  # fmt: skip
+    assert code == 0
+    md = (tmp_path / "t.md").read_text(encoding="utf-8")
+    data = json.loads((tmp_path / "t.json").read_text(encoding="utf-8"))
+    assert DEMO_BANNER in md and data["banner"] == DEMO_BANNER
+    assert DEMO_BANNER in capsys.readouterr().out
+    # `report --input` re-renders the saved JSON.
+    assert main(["report", "--input", str(tmp_path / "t.json")]) == 0
+    assert DEMO_BANNER in capsys.readouterr().out
+    assert main(["backtest", "--dataset", "real", "--out", str(tmp_path)]) == 2

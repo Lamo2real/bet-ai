@@ -26,6 +26,11 @@ UserAction = Literal["ACCEPT", "REJECT", "NONE"]
 Mode = Literal["BACKTEST", "PAPER"]
 
 
+def _n(value: Decimal | None) -> str:
+    """Canonical text of a Decimal (2.10 and 2.10000000 are the same number)."""
+    return "None" if value is None else format(value.normalize(), "f")
+
+
 @dataclass(frozen=True, slots=True)
 class DecisionRecord:
     """Immutable prediction record, written at decision time."""
@@ -111,9 +116,16 @@ class EvaluationDataset:
         for d in self.decisions:
             r = d.record
             parts = [
-                r.record_id, r.inputs_hash, r.decided_at.isoformat(), str(r.probability),
-                str(r.odds), r.user_action, str(r.stake), str(d.result), str(d.profit),
-            ]  # fmt: skip
+                r.record_id,
+                r.inputs_hash,
+                r.decided_at.isoformat(),
+                _n(r.probability),
+                _n(r.odds),
+                r.user_action,
+                _n(r.stake),
+                str(d.result),
+                _n(d.profit),
+            ]
             h.update("|".join(parts).encode())
         h.update(json.dumps(self.abstentions, sort_keys=True).encode())
         return h.hexdigest()
