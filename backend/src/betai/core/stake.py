@@ -74,9 +74,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
         # percent_of_bankroll is a percentage: "1.00" means 1% of the bankroll.
         pct = dec(settings.money.stake.percent_of_bankroll, "percent of bankroll")
         raw = bankroll * pct / 100
-        why = (
-            f"You chose {dec_to_string(pct)}% of your bankroll ({currency} {fmt_stake(bankroll)})."
-        )
+        why = f"You chose {dec_to_string(pct)}% of your bankroll ({currency} {fmt_stake(bankroll)})."
     else:
         f = Decimal(kelly_fraction(input.probability, input.odds))
         fraction = dec(settings.money.stake.kelly_fraction, "Kelly fraction")
@@ -102,8 +100,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
         amount = max_stake
         capped_by = "MAX_STAKE_PER_BET"
         why += (
-            f" That is more than your biggest-bet limit, so it is cut to "
-            f"{currency} {fmt_stake(max_stake)}."
+            f" That is more than your biggest-bet limit, so it is cut to {currency} {fmt_stake(max_stake)}."
         )
     if input.available is not None:
         avail = min_dec(dec(input.available.amount, "available balance"), max_stake)

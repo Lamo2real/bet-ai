@@ -28,9 +28,31 @@ _SPACES = re.compile(r"\s+")
 _TEAM_NOISE = frozenset({"fc", "cf", "afc", "sc", "ac", "the"})
 
 
+#: Letters that NFKD does not decompose into an ASCII base letter.
+_FOLD = str.maketrans(
+    {
+        "ø": "o",
+        "Ø": "O",
+        "æ": "ae",
+        "Æ": "AE",
+        "œ": "oe",
+        "Œ": "OE",
+        "ß": "ss",
+        "đ": "d",
+        "Đ": "D",
+        "ł": "l",
+        "Ł": "L",
+        "ð": "d",
+        "þ": "th",
+    }
+)
+
+
 def normalize_name(name: str) -> str:
     """Lowercase, strip accents and punctuation, collapse spaces. ``"Müller, T."`` becomes ``"muller t"``."""
-    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii").lower()
+    folded = (
+        unicodedata.normalize("NFKD", name.translate(_FOLD)).encode("ascii", "ignore").decode("ascii").lower()
+    )
     return _SPACES.sub(" ", _NON_WORD.sub(" ", folded)).strip()
 
 
