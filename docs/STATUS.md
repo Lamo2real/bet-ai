@@ -2,7 +2,7 @@
 
 Last updated 2026-11-30, after the TypeScript draft was removed (ADR 0013). This is the honest per-feature status. When code or docs change, update this file in the same branch.
 
-Test counts at this date: backend 1,468 collected, all passing except 2 skipped live contract tests (core 151, parity 938, db 61, api 155, providers 60, ingestion 22, evaluation 81); web 162 (vitest, 18 files); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. The Playwright responsive suite lives in `apps/web/e2e` and is not part of these totals.
+Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected, 1,647 passed and 6 skipped (the skipped ones are live contract tests that need real provider keys); web 187 (vitest, 22 files); Playwright end-to-end and responsive suite 314 passed on chromium against the real Python API with DEMO data (`apps/web/e2e`, about 13 minutes); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. Nothing has been run against real AWS, a real Cognito pool, a real data provider or a real bookmaker.
 
 ## Status words
 
