@@ -6,7 +6,7 @@ import { useToast } from '../../ui/Toast';
 import { UNDO_WINDOW_MS, clearDecline, scheduleDecline, undoDecline, usePendingDecline } from './declineStore';
 import { betTitle } from './recFormat';
 
-/** DON'T BET: hide now, Undo for 5 s, then send (with the optional reason). */
+/** DON'T BET: hide now, Undo for 10 s, then send (with the optional reason). */
 export function useDecline(rec: Recommendation) {
   const reject = useRejectRecommendation();
   const { toast } = useToast();
@@ -15,8 +15,8 @@ export function useDecline(rec: Recommendation) {
   const { mutateAsync } = reject;
 
   const decline = useCallback(() => {
-    scheduleDecline(rec.id, (id, reason) => {
-      mutateAsync({ id, body: reason ? { reason } : {} }).catch((err: unknown) => {
+    scheduleDecline(rec.id, (id, reason, { keepalive }) => {
+      mutateAsync({ id, body: reason ? { reason } : {}, keepalive }).catch((err: unknown) => {
         clearDecline(id);
         toast({
           tone: 'negative',

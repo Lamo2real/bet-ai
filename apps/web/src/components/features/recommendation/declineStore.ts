@@ -2,14 +2,19 @@
  * DON'T BET with undo.
  *
  * Clicking DON'T BET hides the pick straight away, but the reject request is
- * only sent after the undo window (5 s). The pending list lives outside React
- * so it survives the card unmounting (filters, navigation) and the Undo
- * button in the toast keeps working.
+ * only sent after the undo window (10 s, PRD AC-77). The pending list lives
+ * outside React so it survives the card unmounting (filters, navigation) and
+ * the Undo button in the toast keeps working.
+ *
+ * Leaving the page (reload, close, tab hidden) sends every pending skip at once
+ * with a keepalive request, so a skip is never silently lost. Undo is gone then.
+ * The server keeps the first answer for a pick, so a reason can only be chosen
+ * while the skip is still pending.
  */
 import { useSyncExternalStore } from 'react';
 import type { RejectReason } from '../common/labels';
 
-export const UNDO_WINDOW_MS = 5000;
+export const UNDO_WINDOW_MS = 10_000;
 
 export interface PendingDecline {
   id: string;
@@ -20,7 +25,12 @@ export interface PendingDecline {
   sent: boolean;
 }
 
-type Sender = (id: string, reason: RejectReason | undefined) => void;
+export interface SendOptions {
+  /** True when the page is going away: the request must survive it. */
+  keepalive: boolean;
+}
+
+type Sender = (id: string, reason: RejectReason | undefined, options: SendOptions) => void;
 
 const pending = new Map<string, PendingDecline>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -33,7 +43,7 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-function fire(id: string) {
+function fire(id: string, keepalive = false) {
   const item = pending.get(id);
   const send = senders.get(id);
   clearTimeout(timers.get(id));
@@ -42,7 +52,19 @@ function fire(id: string) {
   pending.set(id, { ...item, sent: true });
   senders.delete(id);
   emit();
-  send(id, item.reason);
+  send(id, item.reason, { keepalive });
+}
+
+/** Send everything that is still waiting, now. Used when the page is about to go away. */
+export function flushDeclines(): void {
+  for (const id of [...pending.keys()]) fire(id, true);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushDeclines);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushDeclines();
+  });
 }
 
 /** Start the undo window. `send` is called once when it ends (unless undone). */

@@ -187,7 +187,7 @@ describe('RecommendationCard', () => {
     expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
   });
 
-  it("DON'T BET: sends after 5 seconds with the optional reason", async () => {
+  it("DON'T BET: sends after 10 seconds with the optional reason", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const api = setup();
@@ -197,7 +197,7 @@ describe('RecommendationCard', () => {
     expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
 
     await act(async () => {
-      vi.advanceTimersByTime(5100);
+      vi.advanceTimersByTime(10100);
     });
     await waitFor(() => expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(true));
     const call = api.calls.find((c) => c.path.endsWith('/reject'))!;

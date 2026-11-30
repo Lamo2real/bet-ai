@@ -130,7 +130,7 @@ Landmarks: one `nav` named "Main", one `header`, one `main#main`. A "Skip to con
 | `Disclosure` | Expander with `aria-expanded` and `aria-controls`. Keeps screens simple; evidence lives inside. |
 | `InfoTip` | "?" button (24 px visible, 44 px hit area) that opens a glossary explanation. Escape or a click outside closes it, focus returns to the button. |
 | `Tooltip` | Hover, focus or tap opens; Escape closes. Never holds an action. |
-| `Toast` / `useToast()` | Status chip + message + optional Undo. Polite live region (errors use `alert`). Pauses while hovered or focused. Undo toasts stay 8 s. |
+| `Toast` / `useToast()` | Status chip + message + optional Undo. Polite live region (errors use `alert`). Pauses while hovered or focused. Undo toasts stay 10 s (DON'T BET, PRD AC-77). |
 | `ConfirmDialog` | `alertdialog`, focus trap, focus starts on Cancel, Escape cancels, focus returns to the opener. Title is a question, description says exactly what will happen, confirm label is an explicit verb ("Yes, stop betting"), never "OK". |
 | `BottomSheet` | Glass sheet from the bottom, focus trap, Escape and backdrop close. |
 | `EmptyState` | Icon, title, what will appear here, optional next step. |
