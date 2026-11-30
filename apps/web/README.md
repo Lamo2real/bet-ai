@@ -4,7 +4,7 @@ The bet-ai web app: React 19, Vite, TypeScript, React Router, TanStack Query. It
 
 ## Run it
 
-From the repo root, `npm run dev` starts API and web together and you open http://localhost:5173. To run only the web app: `npm run dev -w @bet-ai/web`. In development Vite forwards `/v1` to `http://localhost:4000`, so start the API too or every page shows its error state. Build `@bet-ai/core` first (`npm run build -w @bet-ai/core`).
+From the repo root, `npm run dev` starts the Python API (`scripts/dev-api.mjs`, needs `backend/.venv`, see `backend/README.md`) and the web app together and you open http://localhost:5173. To run only the web app: `npm run dev -w @bet-ai/web`. In development Vite forwards `/v1` to `http://localhost:4000`, so start the API too or every page shows its error state. API types are generated from `backend/openapi.json`: `npm run generate:api -w @bet-ai/web` (and `npm run check:api` fails when the committed file is stale). App constants (defaults, strategies, risky-setting rules) come from `GET /v1/meta`.
 
 Locally you are signed in automatically (`dev` auth, a single local user). Every screen shows a DEMO badge because there is no real data feed yet.
 

@@ -3,9 +3,23 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
-import { DEFAULT_SETTINGS, mergeSettings, type Settings } from '@bet-ai/core';
+import { deepMerge } from '../../api/hooks';
+import { MetaProvider } from '../../api/meta';
+import type { Settings } from '../../api/types';
+import { META_FIXTURE } from '../../test/metaFixture';
 import { ToastProvider } from '../../components/ui/Toast';
 import SettingsPage from './SettingsPage';
+
+const DEFAULT_SETTINGS: Settings = META_FIXTURE.defaultSettings;
+const mergeSettings = (base: Settings, patch: unknown): Settings => deepMerge<Settings>(base, patch as Record<string, unknown>);
+
+/** openapi-fetch calls fetch with a Request. Reads the parts the fake API needs. */
+async function readRequest(input: Request | string, init?: RequestInit) {
+  if (typeof input === 'string') {
+    return { url: new URL(input, 'http://localhost'), method: init?.method ?? 'GET', text: init?.body ? String(init.body) : '' };
+  }
+  return { url: new URL(input.url), method: input.method, text: await input.text() };
+}
 
 /** Fake matchMedia answering max-width / min-width queries for a given width. */
 function mockViewport(width: number) {
@@ -35,17 +49,17 @@ interface Call {
 }
 
 /** A tiny fake API: settings are kept in memory and PATCH deep-merges like the server. */
-function fakeApi(initial: Settings = structuredClone(DEFAULT_SETTINGS) as Settings) {
+function fakeApi(initial: Settings = structuredClone(DEFAULT_SETTINGS)) {
   let settings = initial;
   const calls: Call[] = [];
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: string, init?: RequestInit) => {
-      const url = new URL(input, 'http://localhost');
-      const method = init?.method ?? 'GET';
-      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    vi.fn(async (input: Request | string, init?: RequestInit) => {
+      const { url, method, text } = await readRequest(input, init);
+      const body = text ? JSON.parse(text) : undefined;
       calls.push({ method, path: url.pathname, body });
+      if (url.pathname === '/v1/meta') return json(META_FIXTURE);
       if (url.pathname === '/v1/settings' && method === 'GET') return json(settings);
       if (url.pathname === '/v1/settings' && method === 'PATCH') {
         settings = mergeSettings(settings, body);
@@ -71,9 +85,11 @@ function renderSettings(path: string, width = 1440) {
   });
   const utils = render(
     <QueryClientProvider client={qc}>
-      <ToastProvider>
-        <RouterProvider router={router} />
-      </ToastProvider>
+      <MetaProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </MetaProvider>
     </QueryClientProvider>,
   );
   return { ...utils, router };
@@ -232,7 +248,7 @@ describe('Settings on a desktop', () => {
   });
 
   it('asks before switching off every bet type', async () => {
-    const api = fakeApi(mergeSettings(DEFAULT_SETTINGS as Settings, { picks: { markets: ['PLAYER_SHOTS'] } }));
+    const api = fakeApi(mergeSettings(DEFAULT_SETTINGS, { picks: { markets: ['PLAYER_SHOTS'] } }));
     const user = userEvent.setup();
     renderSettings('/settings/picks/markets');
     const chip = await screen.findByRole('button', { name: 'Shots', pressed: true });
@@ -265,7 +281,7 @@ describe('Settings on a desktop', () => {
   });
 
   it('resets a branch to safe values only after confirming', async () => {
-    const start = structuredClone(DEFAULT_SETTINGS) as Settings;
+    const start = structuredClone(DEFAULT_SETTINGS);
     start.money.limits.maxStakePerBet = '25.00';
     const api = fakeApi(start);
     const user = userEvent.setup();
@@ -290,7 +306,15 @@ describe('Settings on a desktop', () => {
   });
 
   it('shows the safe defaults read-only when settings cannot load', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
+    // The app constants load, but the user's settings cannot.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: Request | string) => {
+        const { url } = await readRequest(input);
+        if (url.pathname === '/v1/meta') return new Response(JSON.stringify(META_FIXTURE), { status: 200 });
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }),
+    );
     renderSettings('/settings/money/limits');
     expect(await screen.findByText(/could not be loaded, so nothing can be changed/)).toBeInTheDocument();
     const leaf = (await screen.findByText('Biggest single bet')).closest('.st-leaf') as HTMLElement;

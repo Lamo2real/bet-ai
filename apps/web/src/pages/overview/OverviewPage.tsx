@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Database, FlaskConical, Inbox, OctagonX } from 'lucide-react';
-import type { Overview, Recommendation } from '@bet-ai/core';
+import type { Overview, Recommendation } from '../../api/types';
 import Decimal from 'decimal.js';
 import { useOverview, useRecommendations } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';

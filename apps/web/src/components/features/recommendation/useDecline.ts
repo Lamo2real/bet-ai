@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { Recommendation } from '@bet-ai/core';
+import type { Recommendation } from '../../../api/types';
 import { useRejectRecommendation } from '../../../api/hooks';
 import { errorMessage } from '../../../api/client';
 import { useToast } from '../../ui/Toast';

@@ -1,0 +1,419 @@
+/**
+ * Test copy of the GET /v1/meta answer, typed against the generated schema so a drift in the
+ * response shape fails `tsc`. Used only by tests; never imported by the app.
+ *
+ * Regenerate after the backend constants change (run from backend/):
+ *   python -c "import json;from betai.api.routes.meta import build_meta;print(json.dumps(build_meta().model_dump(by_alias=True, mode='json'), indent=2))"
+ * and paste the JSON below.
+ */
+import type { Meta } from '../api/types';
+
+export const META_FIXTURE: Meta = {
+  "defaultSettings": {
+    "money": {
+      "mode": "PAPER",
+      "currency": "EUR",
+      "stake": {
+        "method": "FIXED",
+        "fixedAmount": "5.00",
+        "percentOfBankroll": "1.00",
+        "kellyFraction": "0.25"
+      },
+      "limits": {
+        "maxStakePerBet": "10.00",
+        "maxOpenExposure": "50.00",
+        "maxDailyLoss": "25.00",
+        "maxBetsPerDay": 5
+      },
+      "globalStop": false
+    },
+    "picks": {
+      "minConfidence": 60,
+      "minExpectedValue": "0.05",
+      "maxOddsMovement": "0.03",
+      "maxRecommendationAgeMinutes": 30,
+      "competitions": [],
+      "markets": [
+        "ANYTIME_GOALSCORER",
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "PLAYER_ASSIST",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES"
+      ],
+      "bookmakers": [],
+      "strategies": {
+        "position-mismatch": false,
+        "defender-to-attacker": true,
+        "advanced-full-back": false,
+        "formation-change": false,
+        "penalty-responsibility": false,
+        "set-piece-responsibility": false,
+        "expected-minutes-mismatch": false,
+        "substitution-tactical-change": false,
+        "opponent-weakness": false,
+        "market-lag": false,
+        "odds-comparison": false
+      }
+    },
+    "alerts": {
+      "inApp": true,
+      "minConfidenceToNotify": 60,
+      "channels": {
+        "email": {
+          "enabled": false,
+          "address": null
+        },
+        "push": {
+          "enabled": false
+        },
+        "telegram": {
+          "enabled": false,
+          "chatId": null
+        }
+      },
+      "triggers": {
+        "newRecommendation": true,
+        "lineupChange": true,
+        "oddsMoved": true,
+        "marketSuspended": true,
+        "betResult": true,
+        "feedFailure": true,
+        "riskLimit": true
+      }
+    },
+    "appearance": {
+      "background": "STRIPES",
+      "backgroundDim": 30,
+      "glass": "FULL",
+      "timeZone": "Europe/Stockholm",
+      "textScale": 100,
+      "motion": "SYSTEM",
+      "oddsFormat": "DECIMAL"
+    }
+  },
+  "settingsSections": [
+    "money",
+    "picks",
+    "alerts",
+    "appearance"
+  ],
+  "markets": [
+    "ANYTIME_GOALSCORER",
+    "PLAYER_SHOTS",
+    "PLAYER_SHOTS_ON_TARGET",
+    "PLAYER_ASSIST",
+    "PLAYER_PASSES",
+    "PLAYER_TACKLES"
+  ],
+  "positions": [
+    {
+      "key": "GK",
+      "group": "GK"
+    },
+    {
+      "key": "CB",
+      "group": "DEF"
+    },
+    {
+      "key": "LB",
+      "group": "DEF"
+    },
+    {
+      "key": "RB",
+      "group": "DEF"
+    },
+    {
+      "key": "LWB",
+      "group": "DEF"
+    },
+    {
+      "key": "RWB",
+      "group": "DEF"
+    },
+    {
+      "key": "DM",
+      "group": "MID"
+    },
+    {
+      "key": "CM",
+      "group": "MID"
+    },
+    {
+      "key": "AM",
+      "group": "MID"
+    },
+    {
+      "key": "LM",
+      "group": "MID"
+    },
+    {
+      "key": "RM",
+      "group": "MID"
+    },
+    {
+      "key": "LW",
+      "group": "FWD"
+    },
+    {
+      "key": "RW",
+      "group": "FWD"
+    },
+    {
+      "key": "SS",
+      "group": "FWD"
+    },
+    {
+      "key": "CF",
+      "group": "FWD"
+    },
+    {
+      "key": "ST",
+      "group": "FWD"
+    }
+  ],
+  "strategies": [
+    {
+      "key": "position-mismatch",
+      "name": "Position mismatch",
+      "plainDescription": "A player is picked to play somewhere different from his usual position, which can change what he does on the pitch.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "ANYTIME_GOALSCORER",
+        "PLAYER_ASSIST",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES"
+      ]
+    },
+    {
+      "key": "defender-to-attacker",
+      "name": "Defender to attacker",
+      "plainDescription": "A player who normally defends has been picked to play in attack. Bookmakers may still price him like a defender, so his odds to shoot or score could be too generous.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "ANYTIME_GOALSCORER",
+        "PLAYER_ASSIST"
+      ]
+    },
+    {
+      "key": "advanced-full-back",
+      "name": "Advanced full-back",
+      "plainDescription": "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_ASSIST",
+        "PLAYER_SHOTS",
+        "PLAYER_PASSES"
+      ]
+    },
+    {
+      "key": "formation-change",
+      "name": "Formation change",
+      "plainDescription": "The team changes its shape (for example from four defenders to three), which changes the jobs of several players.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES",
+        "PLAYER_ASSIST"
+      ]
+    },
+    {
+      "key": "penalty-responsibility",
+      "name": "Penalty responsibility",
+      "plainDescription": "Someone new is likely to take the penalties, which makes him more likely to score.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "ANYTIME_GOALSCORER",
+        "PLAYER_SHOTS_ON_TARGET"
+      ]
+    },
+    {
+      "key": "set-piece-responsibility",
+      "name": "Set-piece responsibility",
+      "plainDescription": "Someone new takes the corners and free kicks, so he may get more assists and shots.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_ASSIST",
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET"
+      ]
+    },
+    {
+      "key": "expected-minutes-mismatch",
+      "name": "Expected-minutes mismatch",
+      "plainDescription": "The player will probably play a lot more (or less) than the bookmaker seems to think.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES",
+        "ANYTIME_GOALSCORER"
+      ]
+    },
+    {
+      "key": "substitution-tactical-change",
+      "name": "Substitution or tactical change",
+      "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it comes later.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "ANYTIME_GOALSCORER"
+      ]
+    },
+    {
+      "key": "opponent-weakness",
+      "name": "Opponent weakness",
+      "plainDescription": "The other team is weak exactly where this player is strong, for example a slow full-back against a fast winger.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "ANYTIME_GOALSCORER",
+        "PLAYER_ASSIST",
+        "PLAYER_TACKLES"
+      ]
+    },
+    {
+      "key": "market-lag",
+      "name": "Market lag",
+      "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "ANYTIME_GOALSCORER",
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "PLAYER_ASSIST",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES"
+      ]
+    },
+    {
+      "key": "odds-comparison",
+      "name": "Odds comparison",
+      "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
+      "status": "DESIGNED",
+      "version": "0.1.0",
+      "relevantMarkets": [
+        "ANYTIME_GOALSCORER",
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "PLAYER_ASSIST",
+        "PLAYER_PASSES",
+        "PLAYER_TACKLES"
+      ]
+    }
+  ],
+  "safeLimitRules": [
+    {
+      "path": "money.mode",
+      "rule": "mode is LIVE",
+      "kind": "equals",
+      "threshold": "LIVE",
+      "onlyWhen": null,
+      "message": "LIVE mode uses real money. Bets you accept will really be placed. Are you sure?"
+    },
+    {
+      "path": "money.limits.maxStakePerBet",
+      "rule": "above 50",
+      "kind": "greaterThan",
+      "threshold": "50",
+      "onlyWhen": null,
+      "message": "Your biggest single bet would be {currency} {value}. That is a lot. Are you sure?"
+    },
+    {
+      "path": "money.limits.maxOpenExposure",
+      "rule": "above 250",
+      "kind": "greaterThan",
+      "threshold": "250",
+      "onlyWhen": null,
+      "message": "Up to {currency} {value} could be riding on open bets at once. Are you sure?"
+    },
+    {
+      "path": "money.limits.maxDailyLoss",
+      "rule": "above 100",
+      "kind": "greaterThan",
+      "threshold": "100",
+      "onlyWhen": null,
+      "message": "You could lose up to {currency} {value} in one day. Are you sure?"
+    },
+    {
+      "path": "money.limits.maxBetsPerDay",
+      "rule": "above 20",
+      "kind": "greaterThan",
+      "threshold": "20",
+      "onlyWhen": null,
+      "message": "{value} bets a day is a lot. Are you sure?"
+    },
+    {
+      "path": "money.stake.percentOfBankroll",
+      "rule": "above 5 (percent)",
+      "kind": "greaterThan",
+      "threshold": "5",
+      "onlyWhen": {
+        "path": "money.stake.method",
+        "equals": "PERCENT_OF_BANKROLL"
+      },
+      "message": "Each bet would use {value}% of your money. A few losses in a row would hurt. Are you sure?"
+    },
+    {
+      "path": "money.stake.kellyFraction",
+      "rule": "above 0.5",
+      "kind": "greaterThan",
+      "threshold": "0.5",
+      "onlyWhen": {
+        "path": "money.stake.method",
+        "equals": "FRACTIONAL_KELLY"
+      },
+      "message": "More than half Kelly makes your bets big and swingy if our estimates are a bit off. Are you sure?"
+    },
+    {
+      "path": "money.globalStop",
+      "rule": "switching the STOP BETTING switch off",
+      "kind": "equals",
+      "threshold": "false",
+      "onlyWhen": null,
+      "message": "Betting will be allowed again. Are you sure?"
+    },
+    {
+      "path": "picks.minConfidence",
+      "rule": "below 40",
+      "kind": "lessThan",
+      "threshold": "40",
+      "onlyWhen": null,
+      "message": "You would see tips we only trust {value} out of 100. Are you sure?"
+    },
+    {
+      "path": "picks.minExpectedValue",
+      "rule": "below 0.02",
+      "kind": "lessThan",
+      "threshold": "0.02",
+      "onlyWhen": null,
+      "message": "Tips with a tiny edge can easily be wrong. Are you sure?"
+    },
+    {
+      "path": "picks.maxOddsMovement",
+      "rule": "above 0.10",
+      "kind": "greaterThan",
+      "threshold": "0.10",
+      "onlyWhen": null,
+      "message": "Bets would go through even if the odds drop by more than 10%. Are you sure?"
+    }
+  ]
+};

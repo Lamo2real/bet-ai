@@ -3,29 +3,17 @@
  * Pages use these; they never call fetch directly.
  */
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
-import {
-  AcceptOutcome,
-  BetIntent,
-  HealthReport,
+import { api, callWithBody } from './client';
+import type {
+  AcceptRecommendationRequest,
+  BetIntentState,
+  ExecutionMode,
   Overview,
-  Recommendation,
+  RecommendationFilter,
+  RejectRecommendationRequest,
   Settings,
-  type AcceptRecommendationRequest,
-  type RecommendationFilter,
-  type RejectRecommendationRequest,
-} from '@bet-ai/core';
-import { apiRequest } from './client';
-import {
-  AccountList,
-  AnyResponse,
-  BetList,
-  FixturesResponse,
-  NotificationList,
-  PerformanceResponse,
-  RecommendationList,
-  StopResponse,
-  type SettingsSection,
-} from './schemas';
+  SettingsSection,
+} from './types';
 
 export const queryKeys = {
   overview: ['overview'] as const,
@@ -44,18 +32,24 @@ export const queryKeys = {
 };
 
 export interface BetsFilter {
-  mode?: 'PAPER' | 'LIVE';
-  state?: string;
+  mode?: ExecutionMode;
+  state?: BetIntentState;
 }
 
 // ---------------------------------------------------------------------------
 // Reads
 // ---------------------------------------------------------------------------
 
+/** Drops empty values so they never reach the query string. */
+function compact<T extends object>(filter: T | undefined): T | undefined {
+  if (!filter) return undefined;
+  return Object.fromEntries(Object.entries(filter).filter(([, v]) => v !== undefined && v !== null && v !== '')) as T;
+}
+
 export function useOverview() {
   return useQuery({
     queryKey: queryKeys.overview,
-    queryFn: ({ signal }) => apiRequest('/v1/overview', { schema: Overview, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/overview', { signal })),
     refetchInterval: 60_000,
   });
 }
@@ -63,12 +57,9 @@ export function useOverview() {
 export function useRecommendations(filter?: RecommendationFilter) {
   return useQuery({
     queryKey: queryKeys.recommendations(filter),
-    queryFn: ({ signal }) =>
-      apiRequest('/v1/recommendations', {
-        schema: RecommendationList,
-        query: filter ? { ...filter } : undefined,
-        signal,
-      }),
+    queryFn: async ({ signal }) =>
+      (await callWithBody(() => api.GET('/v1/recommendations', { params: { query: compact(filter) }, signal })))
+        .recommendations,
     refetchInterval: 30_000,
   });
 }
@@ -76,7 +67,8 @@ export function useRecommendations(filter?: RecommendationFilter) {
 export function useRecommendation(id: string | undefined) {
   return useQuery({
     queryKey: queryKeys.recommendation(id ?? ''),
-    queryFn: ({ signal }) => apiRequest(`/v1/recommendations/${encodeURIComponent(id ?? '')}`, { schema: Recommendation, signal }),
+    queryFn: ({ signal }) =>
+      callWithBody(() => api.GET('/v1/recommendations/{id}', { params: { path: { id: id ?? '' } }, signal })),
     enabled: Boolean(id),
   });
 }
@@ -84,14 +76,15 @@ export function useRecommendation(id: string | undefined) {
 export function useBets(filter?: BetsFilter) {
   return useQuery({
     queryKey: queryKeys.bets(filter),
-    queryFn: ({ signal }) => apiRequest('/v1/bets', { schema: BetList, query: filter ? { ...filter } : undefined, signal }),
+    queryFn: async ({ signal }) =>
+      (await callWithBody(() => api.GET('/v1/bets', { params: { query: compact(filter) }, signal }))).bets,
   });
 }
 
 export function useBet(id: string | undefined) {
   return useQuery({
     queryKey: queryKeys.bet(id ?? ''),
-    queryFn: ({ signal }) => apiRequest(`/v1/bets/${encodeURIComponent(id ?? '')}`, { schema: BetIntent, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/bets/{id}', { params: { path: { id: id ?? '' } }, signal })),
     enabled: Boolean(id),
   });
 }
@@ -99,7 +92,7 @@ export function useBet(id: string | undefined) {
 export function useFixtures() {
   return useQuery({
     queryKey: queryKeys.fixtures,
-    queryFn: ({ signal }) => apiRequest('/v1/fixtures', { schema: FixturesResponse, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/fixtures', { signal })),
     refetchInterval: 60_000,
   });
 }
@@ -107,21 +100,22 @@ export function useFixtures() {
 export function useAccounts() {
   return useQuery({
     queryKey: queryKeys.accounts,
-    queryFn: ({ signal }) => apiRequest('/v1/accounts', { schema: AccountList, signal }),
+    queryFn: async ({ signal }) => (await callWithBody(() => api.GET('/v1/accounts', { signal }))).accounts,
   });
 }
 
 export function usePerformance() {
   return useQuery({
     queryKey: queryKeys.performance,
-    queryFn: ({ signal }) => apiRequest('/v1/performance', { schema: PerformanceResponse, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/performance', { signal })),
   });
 }
 
 export function useNotifications() {
   return useQuery({
     queryKey: queryKeys.notifications,
-    queryFn: ({ signal }) => apiRequest('/v1/notifications', { schema: NotificationList, signal }),
+    queryFn: async ({ signal }) =>
+      (await callWithBody(() => api.GET('/v1/notifications', { signal }))).notifications,
     refetchInterval: 60_000,
   });
 }
@@ -129,7 +123,7 @@ export function useNotifications() {
 export function useSettings() {
   return useQuery({
     queryKey: queryKeys.settings,
-    queryFn: ({ signal }) => apiRequest('/v1/settings', { schema: Settings, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/settings', { signal })),
     staleTime: 5 * 60_000,
   });
 }
@@ -137,7 +131,7 @@ export function useSettings() {
 export function useSystemHealth() {
   return useQuery({
     queryKey: queryKeys.systemHealth,
-    queryFn: ({ signal }) => apiRequest('/v1/system/health', { schema: HealthReport, signal }),
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/system/health', { signal })),
     refetchInterval: 30_000,
   });
 }
@@ -146,9 +140,10 @@ export function useSystemHealth() {
 // Writes
 // ---------------------------------------------------------------------------
 
-function invalidateBetting(qc: QueryClient) {
+function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {
+  const lists = opts.lists ?? true;
   return Promise.all([
-    qc.invalidateQueries({ queryKey: queryKeys.recommendationsAll }),
+    lists ? qc.invalidateQueries({ queryKey: queryKeys.recommendationsAll }) : Promise.resolve(),
     qc.invalidateQueries({ queryKey: ['recommendation'] }),
     qc.invalidateQueries({ queryKey: queryKeys.betsAll }),
     qc.invalidateQueries({ queryKey: queryKeys.overview }),
@@ -156,16 +151,24 @@ function invalidateBetting(qc: QueryClient) {
   ]);
 }
 
+/**
+ * Refetches the pick lists. Accepting a pick leaves the lists alone (see below) so the card, and
+ * the "PAPER BET PLACED" confirmation inside it, stay on screen; the card calls this when the
+ * confirmation is closed.
+ */
+export function useRefreshRecommendations() {
+  const qc = useQueryClient();
+  return () => void qc.invalidateQueries({ queryKey: queryKeys.recommendationsAll });
+}
+
 export function useAcceptRecommendation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: AcceptRecommendationRequest }) =>
-      apiRequest(`/v1/recommendations/${encodeURIComponent(id)}/accept`, {
-        method: 'POST',
-        body,
-        schema: AcceptOutcome,
-      }),
-    onSettled: () => invalidateBetting(qc),
+      callWithBody(() => api.POST('/v1/recommendations/{id}/accept', { params: { path: { id } }, body })),
+    // The pick lists are NOT refetched here: an accepted pick drops out of the "waiting" list, which would
+    // remove the card and its confirmation before the user has read it. See useRefreshRecommendations.
+    onSettled: () => invalidateBetting(qc, { lists: false }),
   });
 }
 
@@ -173,11 +176,7 @@ export function useRejectRecommendation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: RejectRecommendationRequest }) =>
-      apiRequest(`/v1/recommendations/${encodeURIComponent(id)}/reject`, {
-        method: 'POST',
-        body,
-        schema: AnyResponse,
-      }),
+      callWithBody(() => api.POST('/v1/recommendations/{id}/reject', { params: { path: { id } }, body })),
     onSettled: () => invalidateBetting(qc),
   });
 }
@@ -186,7 +185,7 @@ export function useMarkRead() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) =>
-      apiRequest(`/v1/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', schema: AnyResponse }),
+      callWithBody(() => api.POST('/v1/notifications/{id}/read', { params: { path: { id } } })),
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: queryKeys.notifications });
       const prev = qc.getQueryData<{ id: string; read: boolean }[]>(queryKeys.notifications);
@@ -235,7 +234,7 @@ export function useUpdateSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: SettingsPatch) =>
-      apiRequest('/v1/settings', { method: 'PATCH', body: patch, schema: Settings }),
+      callWithBody(() => api.PATCH('/v1/settings', { body: patch })),
     onMutate: async (patch) => {
       await qc.cancelQueries({ queryKey: queryKeys.settings });
       const prev = qc.getQueryData<Settings>(queryKeys.settings);
@@ -260,7 +259,7 @@ export function useResetSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (section: SettingsSection) =>
-      apiRequest('/v1/settings/reset', { method: 'POST', body: { section }, schema: Settings }),
+      callWithBody(() => api.POST('/v1/settings/reset', { body: { section } })),
     onSuccess: (data) => {
       qc.setQueryData(queryKeys.settings, data);
     },
@@ -273,7 +272,7 @@ export function useGlobalStop() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (stopped: boolean) =>
-      apiRequest('/v1/stop', { method: 'POST', body: { stopped }, schema: StopResponse }),
+      callWithBody(() => api.POST('/v1/stop', { body: { stopped } })),
     onMutate: async (stopped) => {
       await Promise.all([
         qc.cancelQueries({ queryKey: queryKeys.settings }),

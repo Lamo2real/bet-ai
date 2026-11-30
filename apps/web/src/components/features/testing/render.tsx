@@ -35,9 +35,12 @@ type Handler = (call: RecordedCall) => { status?: number; body: unknown } | Prom
 export function mockApi(routes: Record<string, Handler>) {
   const calls: RecordedCall[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    // openapi-fetch passes a Request; plain fetch callers pass a URL and init.
+    const isRequest = typeof Request !== 'undefined' && input instanceof Request;
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'http://localhost');
-    const method = (init?.method ?? 'GET').toUpperCase();
-    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    const method = (isRequest ? input.method : (init?.method ?? 'GET')).toUpperCase();
+    const text = isRequest ? await input.text() : init?.body ? String(init.body) : '';
+    const body = text ? JSON.parse(text) : undefined;
     const call = { method, path: url.pathname, body };
     calls.push(call);
     const handler = routes[`${method} ${url.pathname}`];

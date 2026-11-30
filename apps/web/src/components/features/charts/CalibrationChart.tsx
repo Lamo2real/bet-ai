@@ -7,7 +7,7 @@
  */
 import { useId, useState } from 'react';
 import Decimal from 'decimal.js';
-import type { CalibrationBucket } from '../../../api/schemas';
+import type { CalibrationBucket } from '../../../api/types';
 import { formatPercent } from '../../../lib/format';
 import { Disclosure } from '../../ui/Disclosure';
 import './charts.css';

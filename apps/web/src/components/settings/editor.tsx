@@ -14,7 +14,9 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { DEFAULT_SETTINGS, settingsWarnings, type Settings } from '@bet-ai/core';
+import { getMeta } from '../../api/meta';
+import type { Settings } from '../../api/types';
+import { settingsWarnings } from '../../lib/safeLimits';
 import { errorMessage } from '../../api/client';
 import { deepMerge, queryKeys, useGlobalStop, useUpdateSettings } from '../../api/hooks';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -66,7 +68,7 @@ export function dangerFor(leaf: Leaf, value: unknown, current: Settings): Danger
   const next = setAt(current, leaf.path, value);
   const extra = leaf.extraDanger?.(next, current) ?? null;
   if (extra) return extra;
-  const core = settingsWarnings(next, current).filter((w) => w.path === leaf.path);
+  const core = settingsWarnings(getMeta().safeLimitRules, next, current).filter((w) => w.path === leaf.path);
   if (core.length === 0) return null;
   return {
     title: leaf.dangerTitle ?? `Change "${leaf.title}"?`,
@@ -77,7 +79,7 @@ export function dangerFor(leaf: Leaf, value: unknown, current: Settings): Danger
 
 /** Safe default values for every leaf in a branch (STOP BETTING is never reset). */
 export function branchDefaults(branch: Branch): [string, unknown][] {
-  return branch.leaves.filter((l) => l.path !== 'money.globalStop').map((l) => [l.path, structuredClone(getAt(DEFAULT_SETTINGS, l.path))]);
+  return branch.leaves.filter((l) => l.path !== 'money.globalStop').map((l) => [l.path, structuredClone(getAt(getMeta().defaultSettings, l.path))]);
 }
 
 const SAVED_VISIBLE_MS = 4000;

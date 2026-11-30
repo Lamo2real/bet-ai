@@ -1,5 +1,5 @@
 import { ArrowRight, CircleCheck, CircleHelp, Clock, Lightbulb, Radar, Shirt } from 'lucide-react';
-import type { MonitoredFixture } from '../../api/schemas';
+import type { MonitoredFixture } from '../../api/types';
 import { useFixtures } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';

@@ -1,6 +1,6 @@
 import { Database, FlaskConical, Zap } from 'lucide-react';
 import './features.css';
-import type { DataSource, ExecutionMode } from '@bet-ai/core';
+import type { DataSource, ExecutionMode } from '../../../api/types';
 import { Chip } from '../../ui/Chip';
 
 /** "DEMO" chip for any record built from made-up data. */

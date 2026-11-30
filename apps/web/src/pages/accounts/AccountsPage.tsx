@@ -1,5 +1,5 @@
 import { Landmark, Link2, Lock, Unlink } from 'lucide-react';
-import type { BookmakerAccount } from '@bet-ai/core';
+import type { BookmakerAccount } from '../../api/types';
 import { useAccounts } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Button } from '../../components/ui/Button';

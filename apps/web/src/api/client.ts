@@ -1,13 +1,16 @@
 /**
- * Typed fetch wrapper for the bet-ai API.
+ * Typed client for the bet-ai API (the Python FastAPI service in backend/).
  *
+ * - Built on openapi-fetch. Paths, parameters, request bodies and responses are typed from
+ *   ./generated/schema.d.ts, which `npm run generate:api` writes from backend/openapi.json.
  * - Base URL from VITE_API_BASE_URL (empty = same origin; Vite proxies /v1 in dev).
- * - JSON in, JSON out. Every response is validated with a zod schema from
- *   @bet-ai/core (or a local one in ./schemas.ts).
+ * - Runtime response validation with zod is DROPPED on purpose. The server validates every
+ *   response with pydantic before it leaves, and CI fails when backend/openapi.json and the
+ *   generated types drift apart, so a second check in the browser only added weight.
  * - Errors become ApiClientError with a message written for a non-expert.
  */
-import { ApiError } from '@bet-ai/core';
-import type { ZodType } from 'zod';
+import createClient, { type Middleware } from 'openapi-fetch';
+import type { paths } from './generated/schema';
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach the server. Check that it is running.";
 export const BAD_RESPONSE_MESSAGE =
@@ -44,28 +47,26 @@ export function setAuthTokenProvider(provider: TokenProvider | null): void {
   tokenProvider = provider;
 }
 
-export type QueryValue = string | number | boolean | null | undefined;
-
-export interface RequestOptions<T> {
-  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-  body?: unknown;
-  query?: Record<string, QueryValue>;
-  schema: ZodType<T>;
-  signal?: AbortSignal;
-}
-
-export function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  const base = apiBaseUrl();
-  const qs = new URLSearchParams();
-  if (query) {
-    for (const [k, v] of Object.entries(query)) {
-      if (v === undefined || v === null || v === '') continue;
-      qs.set(k, String(v));
+const authMiddleware: Middleware = {
+  async onRequest({ request }) {
+    if (tokenProvider) {
+      const token = await tokenProvider();
+      if (token) request.headers.set('Authorization', `Bearer ${token}`);
     }
-  }
-  const q = qs.toString();
-  return `${base}${path}${q ? `?${q}` : ''}`;
-}
+    return request;
+  },
+};
+
+/**
+ * The typed client. `fetch` is looked up on every call (not captured once) so tests and polyfills
+ * that replace the global keep working. openapi-fetch needs an absolute base, so same-origin mode
+ * uses the page origin.
+ */
+export const api = createClient<paths>({
+  baseUrl: apiBaseUrl() || globalThis.location?.origin || 'http://localhost',
+  fetch: (request) => globalThis.fetch(request),
+});
+api.use(authMiddleware);
 
 function fallbackMessage(status: number): string {
   if (status === 401) return 'You are signed out. Sign in again to continue.';
@@ -77,66 +78,63 @@ function fallbackMessage(status: number): string {
   return `The request did not work (error ${status}). Try again.`;
 }
 
-export async function apiRequest<T>(path: string, opts: RequestOptions<T>): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (tokenProvider) {
-    const token = await tokenProvider();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+/** The `{ error: { code, message, details? } }` body every failed API call returns. */
+function readApiError(body: unknown): { code: string; message: string; details?: unknown } | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const err = (body as { error?: unknown }).error;
+  if (typeof err !== 'object' || err === null) return null;
+  const { code, message, details } = err as { code?: unknown; message?: unknown; details?: unknown };
+  if (typeof code !== 'string' || typeof message !== 'string') return null;
+  return { code, message, details };
+}
 
-  let res: Response;
+interface Result<T> {
+  data?: T;
+  error?: unknown;
+  response: Response;
+}
+
+/**
+ * Runs one openapi-fetch call and returns its data, or throws ApiClientError.
+ * Aborted requests rethrow the original AbortError so TanStack Query can ignore them.
+ */
+export async function call<T>(run: () => Promise<Result<T>>): Promise<T> {
+  let result: Result<T>;
   try {
-    res = await fetch(buildUrl(path, opts.query), {
-      method: opts.method ?? 'GET',
-      headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-      signal: opts.signal,
-      credentials: 'same-origin',
-    });
+    result = await run();
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
+    if (err instanceof SyntaxError) {
+      throw new ApiClientError(BAD_RESPONSE_MESSAGE, { status: 200, code: 'BAD_RESPONSE', details: String(err) });
+    }
     throw new ApiClientError(NETWORK_ERROR_MESSAGE, { status: 0, code: 'NETWORK', details: String(err) });
   }
 
-  const text = await res.text();
-  let json: unknown = undefined;
-  if (text) {
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = undefined;
+  const { response } = result;
+  if (!response.ok) {
+    const parsed = readApiError(result.error);
+    if (parsed) {
+      throw new ApiClientError(parsed.message, { status: response.status, code: parsed.code, details: parsed.details });
     }
-  }
-
-  if (!res.ok) {
-    const parsed = ApiError.safeParse(json);
-    if (parsed.success) {
-      throw new ApiClientError(parsed.data.error.message, {
-        status: res.status,
-        code: parsed.data.error.code,
-        details: parsed.data.error.details,
-      });
+    // A dev proxy with no API behind it answers 502/503/504 with an HTML page.
+    if ([502, 503, 504].includes(response.status)) {
+      throw new ApiClientError(NETWORK_ERROR_MESSAGE, { status: response.status, code: 'NETWORK' });
     }
-    // A dev proxy with no API behind it answers 502/504 with an HTML page.
-    if ((res.status === 502 || res.status === 503 || res.status === 504) && json === undefined) {
-      throw new ApiClientError(NETWORK_ERROR_MESSAGE, { status: res.status, code: 'NETWORK' });
-    }
-    throw new ApiClientError(fallbackMessage(res.status), { status: res.status, code: `HTTP_${res.status}` });
-  }
-
-  const result = opts.schema.safeParse(json === undefined ? null : json);
-  if (!result.success) {
-    if (import.meta.env.DEV) {
-      console.warn(`[api] ${path} returned an unexpected shape`, result.error.issues);
-    }
-    throw new ApiClientError(BAD_RESPONSE_MESSAGE, {
-      status: res.status,
-      code: 'BAD_RESPONSE',
-      details: result.error.issues,
+    throw new ApiClientError(fallbackMessage(response.status), {
+      status: response.status,
+      code: `HTTP_${response.status}`,
     });
   }
-  return result.data;
+  return result.data as T;
+}
+
+/** Same as {@link call} for a call that must return a body (anything except a 204). */
+export async function callWithBody<T>(run: () => Promise<Result<T>>): Promise<T> {
+  const data = await call(run);
+  if (data === undefined || data === null) {
+    throw new ApiClientError(BAD_RESPONSE_MESSAGE, { status: 200, code: 'BAD_RESPONSE' });
+  }
+  return data;
 }
 
 /** Plain message from any thrown value, for UI. */
