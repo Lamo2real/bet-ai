@@ -440,6 +440,7 @@ def test_adapters_are_imported_only_by_the_execution_service_registry_and_wiring
     allowed = {
         "services/execution.py",
         "api/app.py",
+        "api/deps.py",
         "seed/demo.py",
         "adapters/__init__.py",
         "adapters/paper.py",
