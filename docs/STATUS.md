@@ -77,7 +77,7 @@ Test counts at this date: backend 1,468 collected, all passing except 2 skipped 
 | Web | Settings orchard | Implemented, unit-tested | Tree, search and editors tested |
 | Web | Liquid-glass renderer with fallbacks | Implemented, unit-tested | Displacement math tested. Visual quality checked by eye only |
 | Web | Cognito sign-in in the browser | Designed, mocked | Environment variables exist. Not verified against a real pool |
-| Web | Playwright responsive suite (`apps/web/e2e`) | Designed | Owned by a separate work stream, see `docs/TEST_PLAN.md` section 5. Runs non-blocking in `web-ci.yml` once the folder exists |
+| Web | Playwright responsive suite (`apps/web/e2e`) | Designed | See `docs/TEST_PLAN.md` section 5. Runs non-blocking in `web-ci.yml` once the folder exists |
 | Web | Accessibility audit (WCAG 2.2 AA) | Designed | No automated rules engine yet (roadmap decision 7) |
 
 ### Infrastructure (`terraform/`)

@@ -225,5 +225,5 @@ In CI: `backend-ci.yml`, `web-ci.yml` (its Playwright job is non-blocking for no
 | Backend core, parity, db, api, providers, ingestion, evaluation (pytest) | implemented, 1468 tests collected. Providers use recorded fixtures only. |
 | Web component (vitest) | implemented, 125 tests at the last run |
 | Terraform tests | implemented (12 `*.tftest.hcl` files, mocked provider); never applied to a real account |
-| E2E responsive | in `apps/web/e2e` (owned by the e2e work stream); runs as a non-blocking CI job |
+| E2E responsive | in `apps/web/e2e`; runs as a non-blocking CI job |
 | Model evaluation and backtests | evaluation code and synthetic tests exist in `betai.evaluation`; real backtests blocked on licensed historical data (Stage 2 approval) |
