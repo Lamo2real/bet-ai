@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | `backend-ci.yml` | PR and push to main, `backend/**` | Python 3.13, `uv sync --group dev`, `ruff check`, `ruff format --check`, `mypy --strict src/betai/core`, `pytest` with coverage, then regenerates `backend/openapi.json` and fails if it differs from the committed file |
 | `web-ci.yml` | PR and push to main, `apps/web/**`, `backend/openapi.json` | Node from `.nvmrc`, `npm ci`, regenerates `apps/web/src/api/generated/schema.d.ts` from the OpenAPI file and fails on drift, typecheck, vitest, `vite build`. A second job (non-blocking for now) installs Chromium, starts the Python API locally with `AUTH_MODE=dev` and DEMO data, and runs `apps/web/e2e` if it exists |
-| `terraform-ci.yml` | PR and push to main, `terraform/**` | `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for dev, test and prod, `terraform test`, and an optional `tflint` that never fails the job. No AWS access |
+| `terraform-ci.yml` | PR and push to main, `terraform/**` | `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for dev, test and prod, `terraform test`, and an optional `tflint` that never fails the job. Uses the same exact Terraform version as `deploy.yml`. No AWS access |
 | `deploy.yml` | PR (plan only), push to main (dev), manual (dev, test, prod) | Builds the Lambda zip and the web app, plans, applies a saved plan, publishes the web app, smoke tests the API |
 
 ### deploy.yml jobs
@@ -54,6 +54,18 @@ Safety properties:
 - No secrets are stored in GitHub for AWS. The only credential is the short-lived OIDC token exchanged for role credentials.
 
 See "Security model" below for role separation, pinning and token permissions.
+
+## Security model
+
+- **IAM enforces the stages, not only GitHub.** Each stage has its own apply role (`AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`). The `test` and `prod` trust policies accept only `repo:Lamo2real/bet-ai:environment:<stage>`, and a job only receives that subject after the Environment's required reviewers approved it. `dev` also trusts `ref:refs/heads/main`. A misconfigured Environment (for example missing "Deployment branches") can leak at most dev credentials.
+- **Planning is read only and needs no approval.** One plan role (`AWS_PLAN_ROLE`) serves every `plan` job on every event and for every stage. It trusts the pull request subject and `ref:refs/heads/main`, has read permissions plus state read and lock only, and cannot write infrastructure or state. A manual `prod` run plans with it and only the `apply` job, after approval, gets the prod role.
+- **Saved plan.** `apply` applies the plan file built by `plan` with the same zip artifact and the same exact Terraform version, so what the reviewers read is what runs.
+- **Fail early.** `plan` stops when `AWS_PLAN_ROLE` is unset, `apply` stops when the variable for the chosen stage is unset or the stage is unknown, both before any AWS call.
+- **Least token privilege.** Every workflow has `permissions: {}` at the top. Each job lists what it needs: `contents: read` for jobs that check out code, `id-token: write` only for `plan` and `apply`, `pull-requests: write` only for `plan` (plan comment), and none for `smoke`.
+- **No persisted git credentials.** Every `actions/checkout` sets `persist-credentials: false`, so later steps and artifacts cannot reuse the token.
+- **Pinned supply chain.** Every third-party action is pinned to a full 40 character commit SHA with the release tag as a trailing comment, in all four workflows. Tags are mutable, SHAs are not. SHAs were resolved with `git ls-remote --tags https://github.com/<owner>/<repo>.git refs/tags/<tag>` (the peeled `^{}` commit for annotated tags, as for `github-script`). `.github/dependabot.yml` opens weekly pull requests for `github-actions` (and `pip` for `/backend`, `npm` for `/` and `/apps/web`, minor and patch grouped); review each bump, then merge. Terraform is pinned to one exact version in `TERRAFORM_VERSION`, set at workflow level in `deploy.yml` (plan and apply) and in `terraform-ci.yml`. Change both files together. The modules still allow `>= 1.11`.
+- **Time limits.** Every job has `timeout-minutes`.
+- **Repository guard.** Every deploy job requires `github.repository == 'Lamo2real/bet-ai'`, and fork pull requests get no OIDC token.
 
 ## What the owner must create
 
@@ -93,7 +105,7 @@ The environment name is also part of the OIDC subject (`repo:Lamo2real/bet-ai:en
 
 1. Repository, Settings, Secrets and variables, Actions, Variables tab, New repository variable. Add each row of the first table.
 2. Settings, Environments, New environment. Create `dev`, `test`, `prod`. For each: Deployment branches and tags, Selected branches and tags, add `main`. For `test` and `prod` tick Required reviewers and add people.
-3. Settings, Actions, General: Workflow permissions "Read repository contents and packages permissions" (the workflows request what they need per job). Allow actions: "Allow Lamo2real, and select non-Lamo2real, actions" and list `actions/*`, `aws-actions/*`, `hashicorp/*`, `astral-sh/*`, `terraform-linters/*`.
+3. Settings, Actions, General: Workflow permissions "Read repository contents and packages permissions" (the workflows request what they need per job). Allow actions: "Allow Lamo2real, and select non-Lamo2real, actions" and list `actions/*`, `aws-actions/*`, `hashicorp/*`, `astral-sh/*`, `terraform-linters/*`, and tick "Require actions to be pinned to a full-length commit SHA".
 4. Settings, Actions, General, "Fork pull request workflows": require approval for all outside collaborators.
 
 ### AWS side (once per account, done by a human)
@@ -274,7 +286,7 @@ Nothing below has been done. Do it in this order and stop at any surprise.
 - Root modules at `terraform/envs/{dev,test,prod}` with an empty `backend "s3" {}` block (configured by `-backend-config` at init).
 - An input variable `api_zip_path` (string), set through `TF_VAR_api_zip_path` to `backend/dist/api.zip`.
 - Outputs `api_url`, `site_bucket_name`, `distribution_id`.
-- Terraform 1.11 or newer (as in `versions.tf`).
+- Terraform 1.11 or newer (as in `versions.tf`). CI runs the exact version in `TERRAFORM_VERSION` (currently 1.14.9).
 
 The web workflows assume `openapi-typescript` generates `apps/web/src/api/generated/schema.d.ts`, that the FastAPI app is importable as `betai.api.app:app`, and that the web app reads `VITE_API_BASE_URL`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID` and `VITE_COGNITO_REGION`.
 

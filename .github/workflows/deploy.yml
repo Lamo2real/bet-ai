@@ -31,8 +31,7 @@ on:
           - test
           - prod
 
-permissions:
-  contents: read
+permissions: {}
 
 # One deploy per stage at a time. Pull request plans are grouped per PR and may be cancelled.
 concurrency:
@@ -40,6 +39,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  # Exact Terraform version for plan and apply, so the saved plan is applied by the same version.
+  # Keep identical to TERRAFORM_VERSION in terraform-ci.yml (docs/CICD.md).
+  TERRAFORM_VERSION: "1.14.9"
   STAGE: ${{ inputs.stage || 'dev' }}
   AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
   TF_IN_AUTOMATION: "true"
@@ -55,13 +57,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: |
@@ -69,7 +71,7 @@ jobs:
             backend/uv.lock
       - name: Build backend/dist/api.zip
         run: python backend/scripts/build_lambda.py
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lambda-api-zip
           path: backend/dist/api.zip
@@ -90,10 +92,10 @@ jobs:
       VITE_COGNITO_CLIENT_ID: ${{ vars.VITE_COGNITO_CLIENT_ID }}
       VITE_COGNITO_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -101,7 +103,7 @@ jobs:
       - name: vite build
         working-directory: apps/web
         run: npx vite build
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: web-dist
           path: apps/web/dist
@@ -137,18 +139,18 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lambda-api-zip
           path: backend/dist
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ">= 1.11"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
 
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
@@ -187,7 +189,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tfplan-${{ inputs.stage || 'dev' }}
           path: ${{ env.TF_DIR }}/tfplan
@@ -196,7 +198,7 @@ jobs:
 
       - name: Comment plan summary on the pull request
         if: github.event_name == 'pull_request'
-        uses: actions/github-script@v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PLAN_FILE: ${{ env.TF_DIR }}/plan.txt
         with:
@@ -265,24 +267,24 @@ jobs:
           fi
           echo "arn=$arn" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # The same zip that the plan was made with, so the saved plan stays valid.
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lambda-api-zip
           path: backend/dist
 
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tfplan-${{ inputs.stage || 'dev' }}
           path: ${{ env.TF_DIR }}
 
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ">= 1.11"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
           terraform_wrapper: false
 
       - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
@@ -321,7 +323,7 @@ jobs:
 
       # Publishing runs in this job on purpose: the stage role trusts only the stage Environment,
       # so publishing needs the same approval as the apply and no second prompt.
-      - uses: actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: web-dist
           path: apps/web/dist
@@ -353,8 +355,8 @@ jobs:
     needs: [apply]
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
+    # Only curl, no checkout and no token scopes.
+    permissions: {}
     env:
       API_URL: ${{ needs.apply.outputs.api_url }}
     steps:
