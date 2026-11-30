@@ -25,6 +25,8 @@
   padding-block-end: calc(var(--bottom-nav-h) + max(12px, var(--safe-bottom)) + var(--space-4));
 }
 .shell--phone { --toast-offset: calc(var(--bottom-nav-h) + 12px); }
+/* Keyboard focus and scrolling never leave a control under the floating bottom bar (WCAG 2.4.11). */
+html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + max(12px, var(--safe-bottom)) + var(--space-6)); }
 
 /* Tablets: rail on the left. */
 .shell--tablet .shell__column {

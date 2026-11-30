@@ -111,7 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <Portal>
-        <div className="toast-region" aria-label="Messages">
+        <div className="toast-region" role="region" aria-label="Messages">
           {items.map((item) => (
             <ToastView key={item.id} item={item} onClose={() => dismiss(item.id)} />
           ))}
