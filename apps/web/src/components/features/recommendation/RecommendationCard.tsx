@@ -3,7 +3,7 @@
  * vs the bookmaker's, how much we trust it, the stake, and two unmistakable
  * buttons. Everything else sits in expanders.
  */
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleHelp, Clock, Lightbulb, Lock, OctagonX, PauseCircle, RefreshCw, Timer } from 'lucide-react';
 import type { Recommendation } from '../../../api/types';
@@ -38,6 +38,7 @@ import { AcceptSheet, type AcceptResultKind } from './AcceptSheet';
 import { ModelDetails, TheNumbers, WhatCouldGoWrong, WhyWePicked } from './RecommendationSections';
 import { UNDO_WINDOW_MS, setDeclineReason, sendDeclineNow, type PendingDecline } from './declineStore';
 import { betTitle, matchTitle, probabilityPercent } from './recFormat';
+import { useStickyBarActive } from './stickyBar';
 import { useDecline } from './useDecline';
 import './recommendation.css';
 
@@ -110,6 +111,8 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
   const [sheetOpen, setSheetOpen] = useState(false);
   const [lockedUnknown, setLockedUnknown] = useState(false);
   const { decline, pending, undo } = useDecline(rec);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const barActive = useStickyBarActive(wrapRef, rec.id, !pending);
   const refreshPicks = useRefreshRecommendations();
 
   if (pending) return <SkippedRow rec={rec} pending={pending} onUndo={undo} />;
@@ -169,13 +172,14 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
   const implied = probabilityPercent(rec.impliedProbability);
 
   return (
-    <div className="rec-card-wrap">
+    <div className="rec-card-wrap" ref={wrapRef}>
       <LiquidGlass
         as="article"
         variant="card"
         className={['rec-card', expanded ? 'rec-card--expanded' : '', className ?? ''].join(' ')}
         aria-labelledby={titleId}
         data-status={rec.status}
+        data-bar={barActive ? 'sticky' : 'rest'}
       >
         <header className="rec-card__top">
           <p className="rec-card__fixture">

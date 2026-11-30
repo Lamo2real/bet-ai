@@ -104,8 +104,9 @@
 
 /* Phones: the two buttons stay on screen while the card is in view. */
 @media (max-width: 767.98px) {
+  /* Only the card that is mostly on screen sticks its bar (stickyBar.ts). The bar is sticky inside its own card, so it never leaves it. */
+  .rec-card[data-bar='sticky'] .rec-card__decide { position: sticky; }
   .rec-card__decide {
-    position: sticky;
     inset-block-end: calc(var(--bottom-nav-h) + max(10px, var(--safe-bottom)) + var(--space-2));
     z-index: 2;
     margin-inline: calc(var(--space-2) * -1);
