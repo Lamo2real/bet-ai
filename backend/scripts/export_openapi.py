@@ -39,8 +39,12 @@ def build_document() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output file (default: backend/openapi.json)")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--out", type=Path, default=DEFAULT_OUT, help="output file (default: backend/openapi.json)"
+    )
     parser.add_argument("--check", action="store_true", help="do not write; fail if the file differs")
     args = parser.parse_args(argv)
 

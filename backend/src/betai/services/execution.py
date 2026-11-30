@@ -84,6 +84,7 @@ from betai.services.bets import (
     paper_wallet,
     recompute_wallet,
 )
+from betai.services.lookups import selection_infos
 from betai.services.oddssource import OddsSource
 from betai.services.recommendations import effective_status, get_recommendation, get_recommendation_row
 from betai.services.settings import get_settings
@@ -445,6 +446,7 @@ def accept_recommendation(
             rv=rv,
             wallet_id=wallet_id,
             provider_id=provider_id,
+            market_selection_id=market_selection_id,
             accepted_odds=accepted_odds,
             now=now,
         )
@@ -520,6 +522,7 @@ def _transaction_one(
     rv: RevalidationOk,
     wallet_id: str,
     provider_id: str,
+    market_selection_id: str,
     accepted_odds: str,
     now: dt.datetime,
 ) -> tuple[BetIntent, BookmakerAdapter]:
@@ -555,6 +558,31 @@ def _transaction_one(
         raise _Stop(
             _blocked("ALREADY_BET", "You already have a bet on this tip. We never place the same bet twice."),
             {},
+        )
+
+    # Exact terms: the market terms are read once more under the lock and must equal the terms
+    # the user approved (the same fields the terms hash covers). Anything else needs a new click.
+    info = selection_infos(s, [market_selection_id]).get(market_selection_id)
+    if info is None:
+        raise _Stop(_blocked("MARKET_GONE", "This bet is no longer offered by the bookmaker."), {})
+    approved = rec.market
+    if (
+        info.bookmaker != rec.quote.bookmaker
+        or info.player_id != rec.player.id
+        or info.market.type != approved.type
+        or info.market.line != approved.line
+        or info.market.selection != approved.selection
+        or info.market.settlement_rules.strip() != approved.settlement_rules.strip()
+    ):
+        raise _Stop(
+            NeedsReapprovalOutcome(
+                outcome="NEEDS_REAPPROVAL",
+                reason="The rules or details of this bet changed while you were deciding. "
+                "Please check again. Nothing was placed.",
+                new_odds=accepted_odds,
+                new_stake=None,
+            ),
+            {"code": "TERMS_CHANGED"},
         )
 
     ws = latest_wallet_state(s, wallet_id) or recompute_wallet(s, wallet_id, now, "RECALCULATED")
