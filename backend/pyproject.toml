@@ -21,6 +21,10 @@ dev = [
   "ruff>=0.6",
   "mypy>=1.11",
 ]
+# Evaluation engine (betai.evaluation). Standard library only on purpose (it also runs on
+# Lambda), so this group is empty by design. It exists so `.[db,dev,evaluation]` works and
+# so a future heavy dependency has one obvious place to go.
+evaluation = []
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "mypy>=1.11"]
