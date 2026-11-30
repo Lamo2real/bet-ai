@@ -42,9 +42,24 @@ export function apiBaseUrl(): string {
 type TokenProvider = () => Promise<string | null> | string | null;
 let tokenProvider: TokenProvider | null = null;
 
-/** Cognito mode: the auth module registers a function that returns the current ID/access token. */
+/** Cognito mode: the auth module registers a function that returns the current access token. */
 export function setAuthTokenProvider(provider: TokenProvider | null): void {
   tokenProvider = provider;
+}
+
+/**
+ * Cognito mode: what to do when the API answers 401. `refresh` gets the token that was rejected and
+ * returns a fresh one (or null). The request is then repeated ONCE. If that still fails, `giveUp`
+ * runs (the auth module falls back to the sign-in screen).
+ */
+export interface UnauthorizedHandler {
+  refresh: (rejectedToken: string | null) => Promise<string | null>;
+  giveUp: () => void;
+}
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
 }
 
 const authMiddleware: Middleware = {
@@ -57,14 +72,47 @@ const authMiddleware: Middleware = {
   },
 };
 
+const initialBase = apiBaseUrl() || globalThis.location?.origin || 'http://localhost';
+let runtimeBase: string | null = null;
+
+/** Runtime config (config.json) can name the API. Call once, before the first request. */
+export function setApiBaseUrl(url: string | null): void {
+  runtimeBase = url ? url.replace(/\/+$/, '') : null;
+}
+
+function withRuntimeBase(request: Request): Request {
+  if (!runtimeBase || !request.url.startsWith(initialBase)) return request;
+  return new Request(runtimeBase + request.url.slice(initialBase.length), request);
+}
+
+async function sendWithRefresh(input: Request): Promise<Response> {
+  const request = withRuntimeBase(input);
+  const handler = unauthorizedHandler;
+  if (!handler) return globalThis.fetch(request);
+  const spare = request.clone();
+  const response = await globalThis.fetch(request);
+  if (response.status !== 401) return response;
+  const rejected = /^Bearer (.+)$/.exec(spare.headers.get('Authorization') ?? '')?.[1] ?? null;
+  const fresh = await handler.refresh(rejected);
+  if (!fresh) {
+    handler.giveUp();
+    return response;
+  }
+  const retryRequest = new Request(spare, { headers: new Headers(spare.headers) });
+  retryRequest.headers.set('Authorization', `Bearer ${fresh}`);
+  const retried = await globalThis.fetch(retryRequest);
+  if (retried.status === 401) handler.giveUp();
+  return retried;
+}
+
 /**
  * The typed client. `fetch` is looked up on every call (not captured once) so tests and polyfills
  * that replace the global keep working. openapi-fetch needs an absolute base, so same-origin mode
  * uses the page origin.
  */
 export const api = createClient<paths>({
-  baseUrl: apiBaseUrl() || globalThis.location?.origin || 'http://localhost',
-  fetch: (request) => globalThis.fetch(request),
+  baseUrl: initialBase,
+  fetch: (request) => sendWithRefresh(request),
 });
 api.use(authMiddleware);
 
