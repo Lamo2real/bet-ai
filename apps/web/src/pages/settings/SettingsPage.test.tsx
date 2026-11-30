@@ -195,6 +195,21 @@ describe('Settings on a desktop', () => {
     expect(api.calls.some((c) => c.method === 'PATCH')).toBe(false);
   });
 
+  it('pressing Enter in a limit field opens the question and does not answer it', async () => {
+    const api = fakeApi();
+    const user = userEvent.setup();
+    renderSettings('/settings/money/limits');
+    const leaf = await screen.findByText('Biggest single bet');
+    const input = within(leaf.closest('.st-leaf') as HTMLElement).getByRole('textbox');
+    await user.clear(input);
+    await user.type(input, '100{Enter}');
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Allow bigger bets?' });
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.getByRole('alertdialog')).toBe(dialog);
+    expect(api.calls.some((c) => c.method === 'PATCH')).toBe(false);
+  });
+
   it('saves a confirmed risky change, shows Saved and offers Undo', async () => {
     const api = fakeApi();
     const user = userEvent.setup();

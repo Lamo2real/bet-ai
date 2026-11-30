@@ -286,7 +286,11 @@ function SliderLeaf({ leaf, value, disabled, labelId, describedBy }: ControlProp
       }}
       onPointerUp={flush}
       onKeyUp={(e) => {
-        if (e.key === 'Enter') flush();
+        if (e.key === 'Enter') {
+          // Without this, the Enter key also presses the button the confirmation dialog just focused.
+          e.preventDefault();
+          flush();
+        }
       }}
       onBlur={flush}
     />
@@ -313,7 +317,11 @@ function MoneyLeaf({ leaf, value, settings, disabled, labelId, describedBy, onEr
       onChange={change}
       onBlur={flush}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') flush();
+        if (e.key === 'Enter') {
+          // Without this, the Enter key also presses the button the confirmation dialog just focused.
+          e.preventDefault();
+          flush();
+        }
       }}
       disabled={disabled}
       aria-labelledby={labelId}
@@ -355,7 +363,11 @@ function NumberLeaf({ leaf, value, settings, disabled, labelId, describedBy, onE
         }}
         onBlur={flush}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') flush();
+          if (e.key === 'Enter') {
+          // Without this, the Enter key also presses the button the confirmation dialog just focused.
+          e.preventDefault();
+          flush();
+        }
         }}
       />
       {spec?.suffix ? (
@@ -390,7 +402,11 @@ function DecimalLeaf({ leaf, value, settings, disabled, labelId, describedBy, on
         }}
         onBlur={flush}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') flush();
+          if (e.key === 'Enter') {
+          // Without this, the Enter key also presses the button the confirmation dialog just focused.
+          e.preventDefault();
+          flush();
+        }
         }}
       />
       {spec ? (
@@ -443,7 +459,11 @@ function TextLeaf({ leaf, value, settings, disabled, labelId, describedBy, onErr
         onChange={(e) => change(e.target.value)}
         onBlur={flush}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') flush();
+          if (e.key === 'Enter') {
+          // Without this, the Enter key also presses the button the confirmation dialog just focused.
+          e.preventDefault();
+          flush();
+        }
         }}
       />
     </div>
