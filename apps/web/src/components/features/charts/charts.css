@@ -9,7 +9,7 @@
 .calib__line { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .calib__dot { fill: var(--color-accent); stroke: var(--color-base-raised); stroke-width: 2; transition: r var(--dur-fast) var(--ease-out); }
 .calib__hit { fill: transparent; }
-.calib__point { cursor: default; outline: none; }
+.calib__point { outline: none; }
 .calib__point.is-active .calib__dot,
 .calib__point:focus-visible .calib__dot { r: 7; }
 .calib__point:focus-visible .calib__hit { stroke: var(--color-focus); stroke-width: 2; }
