@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from fastapi.testclient import TestClient
+from pydantic import BaseModel
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -74,10 +77,15 @@ def make_env(
     return ApiEnv(TestClient(app), engine, factory, url)
 
 
+def parse[T: BaseModel](model: type[T], data: Any) -> T:
+    """Validate wire JSON the way a client would (JSON numbers become Decimal, never float)."""
+    return model.model_validate(json.loads(json.dumps(data), parse_float=Decimal))
+
+
 def awaiting_tips(env: ApiEnv) -> list[Recommendation]:
     res = env.client.get("/v1/recommendations", params={"status": "AWAITING_USER"})
     assert res.status_code == 200, res.text
-    return [Recommendation.model_validate(r) for r in res.json()["recommendations"]]
+    return [parse(Recommendation, r) for r in res.json()["recommendations"]]
 
 
 def accept(

@@ -36,8 +36,10 @@ def server_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
 
 
 def _admin_dsn(server_url: str) -> str:
-    return make_url(server_url).set(database="postgres", drivername="postgresql").render_as_string(
-        hide_password=False
+    return (
+        make_url(server_url)
+        .set(database="postgres", drivername="postgresql")
+        .render_as_string(hide_password=False)
     )
 
 

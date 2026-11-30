@@ -114,11 +114,7 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "computeConfidence": lambda i: dump(
             compute_confidence(
                 ConfidenceInputs.model_validate(i["inputs"]),
-                *(
-                    [ConfidenceThresholds.model_validate(i["thresholds"])]
-                    if "thresholds" in i
-                    else []
-                ),
+                *([ConfidenceThresholds.model_validate(i["thresholds"])] if "thresholds" in i else []),
             )
         ),
         "confidenceGates": lambda i: confidence_gates(ConfidenceInputs.model_validate(i["inputs"])),
@@ -132,15 +128,9 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
     "settings": {
         "defaultSettings": lambda _i: dump(default_settings()),
         "defaultStrategyToggles": lambda _i: default_strategy_toggles(),
-        "safeLimitWarningRules": lambda _i: [
-            {"path": w.path, "rule": w.rule} for w in SAFE_LIMIT_WARNINGS
-        ],
-        "mergeSettings": lambda i: dump(
-            merge_settings(Settings.model_validate(i["current"]), i["patch"])
-        ),
-        "resetSection": lambda i: dump(
-            reset_section(Settings.model_validate(i["current"]), i["section"])
-        ),
+        "safeLimitWarningRules": lambda _i: [{"path": w.path, "rule": w.rule} for w in SAFE_LIMIT_WARNINGS],
+        "mergeSettings": lambda i: dump(merge_settings(Settings.model_validate(i["current"]), i["patch"])),
+        "resetSection": lambda i: dump(reset_section(Settings.model_validate(i["current"]), i["section"])),
         "settingsWarnings": lambda i: settings_warnings(
             Settings.model_validate(i["next"]),
             Settings.model_validate(i["current"]) if i["current"] is not None else None,
@@ -157,9 +147,7 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "initialHistoryEntry": lambda now: dump(initial_history_entry(now)),
     },
     "opportunity": {
-        "evaluateOpportunity": lambda i: dump(
-            evaluate_opportunity(OpportunityInput.model_validate(i))
-        )
+        "evaluateOpportunity": lambda i: dump(evaluate_opportunity(OpportunityInput.model_validate(i)))
     },
     "metrics": {
         "brierScore": lambda a: mt.brier_score(*a),

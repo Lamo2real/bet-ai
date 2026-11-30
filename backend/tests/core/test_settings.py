@@ -118,9 +118,7 @@ def test_resetting_money_never_turns_stop_betting_off() -> None:
 
 def test_warns_on_risky_changes() -> None:
     current = default_settings()
-    nxt = merge_settings(
-        current, {"money": {"limits": {"maxStakePerBet": "75.00"}, "mode": "LIVE"}}
-    )
+    nxt = merge_settings(current, {"money": {"limits": {"maxStakePerBet": "75.00"}, "mode": "LIVE"}})
     paths = [w["path"] for w in settings_warnings(nxt, current)]
     assert "money.limits.maxStakePerBet" in paths
     assert "money.mode" in paths

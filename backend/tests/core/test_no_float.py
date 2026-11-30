@@ -45,20 +45,12 @@ def _violations(path: Path) -> list[str]:
     tree = ast.parse(source)
     for node in ast.walk(tree):
         # isinstance(x, float) and isinstance(x, bool | float) only reject floats: allowed
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "isinstance"
-        ):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "isinstance":
             for sub in ast.walk(node.args[1]) if len(node.args) > 1 else []:
                 allowed_isinstance_args.add(id(sub))
     for node in ast.walk(tree):
         bad = (
-            (
-                isinstance(node, ast.Name)
-                and node.id == "float"
-                and id(node) not in allowed_isinstance_args
-            )
+            (isinstance(node, ast.Name) and node.id == "float" and id(node) not in allowed_isinstance_args)
             or (isinstance(node, ast.Constant) and isinstance(node.value, float))
             or (isinstance(node, ast.Attribute) and node.attr in {"fromhex"})
         )
@@ -78,9 +70,7 @@ def test_no_float_names_calls_or_literals_in_betai_core() -> None:
 
 def test_the_scanner_itself_catches_floats(tmp_path: Path) -> None:
     sample = tmp_path / "bad.py"
-    sample.write_text(
-        "x = float('1.5')\ny = 0.5 * 2\ndef f(a: float) -> None: ...\n", encoding="utf8"
-    )
+    sample.write_text("x = float('1.5')\ny = 0.5 * 2\ndef f(a: float) -> None: ...\n", encoding="utf8")
     assert len(_violations(sample)) == 3
     ok = tmp_path / "ok.py"
     ok.write_text("x = float(3)  # float-ok: wire number\n", encoding="utf8")
