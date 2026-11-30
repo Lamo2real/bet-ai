@@ -95,7 +95,7 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
             )
             .outerjoin(m.Bet, m.Bet.bet_intent_id == m.BetIntent.id)
             .outerjoin(m.Settlement, m.Settlement.bet_id == m.Bet.id)
-            .where(m.BetIntent.recommendation_id.in_(rec_ids))
+            .where(m.BetIntent.recommendation_id.in_(rec_ids), m.BetIntent.mode == "PAPER")
         ).all()
         if rec_ids
         else []
