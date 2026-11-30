@@ -55,7 +55,10 @@ class LooseCamelModel(CamelModel):
     model_config = ConfigDict(strict=False)
 
 
-def json_number(value: Decimal) -> int | float:
+JsonNumber = int | float  # float-ok: JSON number type for non-money wire fields
+
+
+def json_number(value: Decimal) -> JsonNumber:
     """Serialise a Decimal as a JSON number (only for wire fields that are numbers).
 
     Used for ``ConfidenceFactor.weight`` and strategy feature numbers, which are
@@ -76,7 +79,7 @@ def _to_decimal(value: Any) -> Any:
 WireNumber = Annotated[
     Decimal,
     BeforeValidator(_to_decimal),
-    PlainSerializer(json_number, return_type=int | float, when_used="json"),
+    PlainSerializer(json_number, return_type=JsonNumber, when_used="json"),
 ]
 
 _DECIMAL_RE = re.compile(r"^-?\d+(\.\d{1,8})?$")

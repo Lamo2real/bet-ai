@@ -17,7 +17,7 @@ from .decimals import dec
 def _coerce(value: Any) -> Decimal:
     if isinstance(value, str | int | Decimal):
         return dec(value)
-    raise TypeError("Expected a decimal string, int or Decimal (floats are not allowed).")
+    raise ValueError("Expected a decimal string, int or Decimal (floats are not allowed).")
 
 
 #: A Decimal field that refuses floats.

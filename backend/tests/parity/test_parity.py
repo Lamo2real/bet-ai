@@ -114,7 +114,11 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "computeConfidence": lambda i: dump(
             compute_confidence(
                 ConfidenceInputs.model_validate(i["inputs"]),
-                *([ConfidenceThresholds.model_validate(i["thresholds"])] if "thresholds" in i else []),
+                *(
+                    [ConfidenceThresholds.model_validate(i["thresholds"])]
+                    if "thresholds" in i
+                    else []
+                ),
             )
         ),
         "confidenceGates": lambda i: confidence_gates(ConfidenceInputs.model_validate(i["inputs"])),
