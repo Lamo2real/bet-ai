@@ -165,7 +165,9 @@ export function formatPercent(
 
 /**
  * Probability in plain words: "0.28" -> "28%, about 1 in 4".
- * Above 50% it switches to "out of 10": "0.72" -> "72%, about 7 in 10".
+ * From 35% to 65% it uses tenths ("40%, about 4 in 10") because "1 in 2" reads as a coin flip.
+ * Below 35% it uses the clearest "1 in N", above 65% "N in 10". The picture never differs from the
+ * real chance by more than 5 percentage points.
  */
 export function formatProbabilityPlain(p: DecimalInput | null | undefined): string {
   if (p === null || p === undefined) return 'Not available';
@@ -179,13 +181,16 @@ export function formatProbabilityPlain(p: DecimalInput | null | undefined): stri
     return `less than 1%, about 1 in ${groupFixed(n, 0)}`;
   }
   const pctText = `${pct.toFixed(0, Decimal.ROUND_HALF_UP)}%`;
-  if (d.greaterThanOrEqualTo(0.5)) {
-    const tenths = d.times(10).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
-    if (tenths.greaterThanOrEqualTo(10)) return `${pctText}, almost certain`;
-    return `${pctText}, about ${tenths.toFixed(0)} in 10`;
+  const tenths = d.times(10).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+  const inTenths = () =>
+    tenths.greaterThanOrEqualTo(10) ? `${pctText}, almost certain` : `${pctText}, about ${tenths.toFixed(0)} in 10`;
+  if (d.lessThan(0.35)) {
+    const n = new Decimal(1).dividedBy(d).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+    const off = new Decimal(1).dividedBy(n).minus(d).abs();
+    // "1 in N" is the clearest picture while it stays close to the real chance.
+    if (off.lessThanOrEqualTo(0.05)) return `${pctText}, about 1 in ${n.toFixed(0)}`;
   }
-  const n = new Decimal(1).dividedBy(d).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
-  return `${pctText}, about 1 in ${n.toFixed(0)}`;
+  return inTenths();
 }
 
 /**
