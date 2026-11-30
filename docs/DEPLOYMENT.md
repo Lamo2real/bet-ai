@@ -1,171 +1,116 @@
 # Deployment
 
-Status: the CDK app synthesizes and its tests pass. **Nothing has been deployed yet.** Deploying, bootstrapping and destroying cost money or delete data, so each one needs the owner's explicit go-ahead.
-
-Architecture: `docs/AWS_ARCHITECTURE.md`. Costs: `docs/COST_ESTIMATE.md`. Day-to-day runbooks: `docs/OPERATIONS.md`.
+Infrastructure is Terraform in `terraform/` (see `docs/AWS_ARCHITECTURE.md`). **Nothing is deployed from this repository, and no automated pipeline applies it.** A deploy is a deliberate manual action by the owner. Never run `terraform apply` or `destroy` unless the owner asked for it.
 
 ## 1. What you need first
 
-| Thing | Why | Check |
-|---|---|---|
-| Node.js 22 | Builds the app and runs CDK | `node --version` shows v22 |
-| Dependencies installed | Once, at the repo root | `npm ci` |
-| AWS account | Where everything runs. Ideally one account per stage (dev, test, prod) | You can sign in to the AWS console |
-| AWS CLI v2 | Signs in and talks to AWS | `aws --version` |
-| A region | This guide uses **eu-north-1 (Stockholm)** | |
-| An email for alarms (optional) | Alarm and budget messages | |
+- An AWS account (one per stage is best) and permission to create IAM, VPC, RDS, Lambda, API Gateway, Cognito, S3, CloudFront, SQS, KMS, Scheduler, CloudWatch, SNS and Budgets resources. For the first apply use an administrator role.
+- Terraform 1.11 or newer, AWS CLI v2, Node.js 22 (web build), Python 3.13 and `uv` (backend build).
+- A `psql` client (for the one-time database user setup).
+- A unique Cognito domain prefix per region.
 
-You do **not** need Docker. The Lambda is bundled with esbuild by the API build.
+Check what you have locally without AWS:
 
-## 2. Credentials (sign in to AWS from this computer)
-
-Prefer short-lived credentials through IAM Identity Center (AWS SSO). Never paste access keys into files in this repo.
-
-```bash
-# One time: create a named profile
-aws configure sso
-#   SSO session name: bet-ai
-#   SSO start URL:    https://<your-org>.awsapps.com/start
-#   SSO region:       eu-north-1
-#   Pick the account and a role (for the first deploy: an admin role)
-#   CLI default region: eu-north-1
-#   Profile name: bet-ai-dev
-
-# Every working day
-aws sso login --profile bet-ai-dev
-export AWS_PROFILE=bet-ai-dev          # PowerShell: $env:AWS_PROFILE = "bet-ai-dev"
-aws sts get-caller-identity            # must show the right account
+```powershell
+terraform -version
+powershell -File terraform/scripts/check.ps1
 ```
 
-No SSO? Use a named profile (`aws configure --profile bet-ai-dev`) with an IAM user that has MFA, and rotate its keys. The current credentials on the development machine are known to be invalid, so this step must be redone before any deploy.
+## 2. Credentials
+
+Use short-lived credentials (IAM Identity Center), never long-lived keys, and never put them in files in this repository.
+
+```powershell
+aws configure sso
+# SSO session name: bet-ai, region eu-north-1, pick the account and an admin role, profile name: bet-ai-dev
+aws sso login --profile bet-ai-dev
+$env:AWS_PROFILE = "bet-ai-dev"
+aws sts get-caller-identity
+```
 
 ## 3. Bootstrap (once per account and region)
 
-CDK needs a small helper stack (an S3 bucket and roles for uploading assets).
+Creates the encrypted, versioned state bucket (and an optional DynamoDB lock table). It uses local state.
 
-```bash
-cd infra
-npx cdk bootstrap aws://<ACCOUNT_ID>/eu-north-1
+```powershell
+cd terraform/bootstrap
+terraform init
+terraform apply
+terraform output -raw backend_hcl
 ```
 
-Bootstrapping creates resources and needs approval like a deploy.
+Copy the printed content into `terraform/envs/<stage>/backend.hcl` (git-ignored; start from `backend.hcl.example`). The env roots lock state with the S3 native lockfile, so the DynamoDB table is only a fallback for older Terraform versions (`create_lock_table = false` skips it). Keep the bootstrap `terraform.tfstate` safe; it is small and only describes the bucket.
 
 ## 4. Build order
 
-The CDK app picks up the built files if they exist. Without them it still deploys, but the API answers 503 and the web bucket stays empty.
+The order matters because Terraform never builds code.
 
-```bash
-# from the repo root
-npm run build -w @bet-ai/core     # 1. shared contract and domain logic
-npm run build -w @bet-ai/api      # 2. API, writes apps/api/dist/lambda/index.js and execution.js
-npm run build -w @bet-ai/web      # 3. web app, writes apps/web/dist/
-# or all three at once:
-npm run build
+1. **Backend zip.** From `backend/`: `uv run python scripts/build_lambda.py` produces `backend/dist/api.zip`. Without it Terraform deploys harmless placeholders.
+2. **Web build.** From the repo root: `npm run build -w @bet-ai/web`.
+3. **Terraform.** Plan and apply the stage (section 5).
+4. **Upload the web build** to the site bucket (section 6).
+
+## 5. Plan, then apply
+
+```powershell
+cd terraform/envs/dev
+Copy-Item terraform.tfvars.example terraform.tfvars   # edit: cognito_domain_prefix, alarm_email
+terraform init -backend-config=backend.hcl
+terraform plan -out tfplan
+# read the plan: it must create resources only, in your account
+terraform apply tfplan
 ```
 
-## 5. Check, then deploy
+Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1).
 
-```bash
-cd infra
-npm run typecheck                  # TypeScript
-npm test                           # CDK assertion tests (security rules)
-npx cdk synth --quiet -c stage=dev # builds the CloudFormation templates, no AWS access needed
-npx cdk diff -c stage=dev          # shows exactly what will change (needs credentials)
-```
+Run `test` and `prod` the same way from their folders. Prod: read the plan twice.
 
-Read the `cdk diff`. Look for anything marked **replace** or **destroy** on the database or buckets.
+## 6. After the first apply
 
-```bash
-# Deploy every stack of the dev stage (asks before IAM or security group changes)
-npx cdk deploy --all -c stage=dev -c alarmEmail=you@example.com
+1. **Upload the web app and refresh the cache.**
 
-# Cognito domain prefixes must be unique in the region. If "bet-ai-dev" is taken:
-npx cdk deploy --all -c stage=dev -c cognitoDomainPrefix=bet-ai-dev-<something-unique>
-```
-
-Optional context values:
-
-| Context | Example | Effect |
-|---|---|---|
-| `stage` | `dev`, `test`, `prod` | Which environment (default `dev`) |
-| `alarmEmail` | `you@example.com` | Subscribes this email to alarms and budget alerts (confirm the email AWS sends) |
-| `cognitoDomainPrefix` | `bet-ai-dev-x7` | Hosted sign-in page prefix |
-| `monthlyBudgetUsd` | `30` | Overrides the budget amount |
-| `natGateways` | `1` | Gives Lambdas internet access through a NAT gateway (costs about USD 35 a month) |
-| `webDomainName` + `webCertificateArn` | `app.example.com` + ACM ARN in us-east-1 | Custom domain, enforces TLS 1.2+ |
-
-Set `CDK_DEPLOY_ACCOUNT` and `CDK_DEPLOY_REGION` to pin stacks to one account and region; otherwise they deploy to the account and region of your profile.
-
-A deploy of an empty dev stage takes about 15 to 25 minutes (RDS and CloudFront are the slow parts).
-
-## 6. After the first deploy
-
-1. **Confirm the alarm email** (if you passed `alarmEmail`): click the link in the "AWS Notification - Subscription Confirmation" email.
-2. **Create your user** (there is no sign-up page on purpose):
-   ```bash
-   aws cognito-idp admin-create-user \
-     --user-pool-id <UserPoolId from the Auth stack> \
-     --username you@example.com \
-     --user-attributes Name=email,Value=you@example.com Name=email_verified,Value=true \
-     --desired-delivery-mediums EMAIL
+   ```powershell
+   $bucket = terraform output -raw site_bucket_name
+   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude config.json
+   aws cloudfront create-invalidation --distribution-id (terraform output -raw distribution_id) --paths "/*"
    ```
-   Cognito emails a temporary password. At first sign-in you choose a new password (14+ characters) and, in prod, set up an authenticator app.
-3. **Run database migrations.** The API runs migrations at start in AWS mode only if the API area enables it; otherwise run them from a machine that can reach the database (see `docs/OPERATIONS.md`). The database is not reachable from the internet, by design.
-4. **Bookmaker secrets (Stage 7 only, not before).** Create them from a secure shell, encrypted with the bookmaker key, named by the convention:
-   ```bash
-   aws secretsmanager create-secret \
-     --name bet-ai/dev/bookmaker/<provider> \
-     --kms-key-id alias/bet-ai-dev-bookmaker \
-     --secret-string file://provider.json
-   # delete provider.json right away
+
+   `config.json` is written by Terraform (API URL and Cognito ids), so it is excluded from the sync.
+
+2. **Create the database users** (IAM authentication). Read the admin secret value with the AWS CLI using the ARN from `terraform output db_admin_secret_arn`, connect once from a place that can reach the private database (for example a temporary Session Manager host in the VPC, or an AWS CloudShell VPC environment), and run:
+
+   ```sql
+   CREATE USER betai_app;       GRANT rds_iam TO betai_app;
+   CREATE USER betai_execution; GRANT rds_iam TO betai_execution;
    ```
-   Only the execution Lambda can read these.
-5. **Open the app**: the CloudFront URL is in the Web stack output (`DistributionDomainName`) or the CloudFront console. `https://<id>.cloudfront.net/config.json` should show the API URL and Cognito ids.
-6. **Check health**: `curl https://<api-id>.execute-api.eu-north-1.amazonaws.com/v1/health`.
+
+   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The migration tooling is delivered by the backend work package.
+3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
+4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
+5. **Confirm the SNS email subscription** and check the budget in the Billing console.
+6. **Smoke test:** open `web_url`, check `GET <api_url>/v1/health` answers, and that another `/v1/` route answers 401 without a token.
+7. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
+
+The Aurora database pauses after 300 seconds idle in dev and test. The first request after a pause can take several seconds.
 
 ## 7. Teardown of a disposable stage (dev or test)
 
-Dev and test are built to be deleted completely: the database, its backups, buckets (emptied automatically), queues, logs and user pool go away. KMS keys are scheduled for deletion after 7 days.
-
-```bash
-cd infra
-npx cdk destroy --all -c stage=dev
+```powershell
+cd terraform/envs/dev
+terraform plan -destroy
+terraform destroy
 ```
 
-Then check in the console that nothing is left: RDS (no instance, no manual snapshots you want to delete), S3 (no `betai-dev` buckets), CloudWatch log groups, and Secrets Manager (secrets you created by hand, like bookmaker secrets, are **not** deleted by CDK; delete them with `aws secretsmanager delete-secret`).
+Dev and test have no deletion protection and use `force_destroy` on buckets. Prod cannot be destroyed in one step: deletion protection must be switched off in a reviewed change first, and prod keeps a final snapshot. Destroy the bootstrap state bucket last, by hand, only when nothing uses it.
 
-**Prod is protected:** deletion protection on the database and user pool, and `RETAIN` on the database, buckets, keys and logs. Destroying the prod stacks leaves those resources in place on purpose. Removing them for real is a manual, deliberate job.
-
-## 8. CI/CD
+## 8. CI
 
 ### What exists today
 
-Two GitHub Actions workflows live in `.github/workflows/`. Neither uses secrets or AWS access.
-
-| Workflow | When | What it does |
-|---|---|---|
-| `ci.yml` | Every pull request and every push to `main` | Node 22 from `.nvmrc`, `npm ci` (npm cache on), `npm run typecheck`, `npm test`, `npm run build`, then `npx cdk synth --quiet -c stage=dev` in `infra` |
-| `e2e.yml` | Same triggers, plus manual run | Installs Chromium and runs the Playwright suite in `apps/web/e2e` (skipped if that folder does not exist). A separate job that does not block merges for now (`continue-on-error`) |
-
-### Why there is no deploy workflow
-
-A deploy creates AWS resources that cost money and a prod deploy touches real data, so each one needs the owner's explicit go-ahead (see the status line at the top). A workflow that deploys on merge would make that decision for the owner. There is also no AWS identity for CI to use yet: AWS credentials are not set up, and storing long-lived keys in GitHub would be a security risk. So deployment stays a manual step from this guide until the owner approves automation.
+`.github/workflows/ci.yml` runs the application checks. The Terraform checks (`terraform/scripts/check.sh`: fmt, validate for every env, `terraform test` with mocked AWS) need no credentials and are the only infrastructure gate planned for pull requests. There is no deploy workflow, on purpose.
 
 ### Plan for later (not built)
 
-```mermaid
-flowchart LR
-  PR[Pull request] --> CI[CI: typecheck, unit tests,<br/>cdk synth, npm audit]
-  CI --> MERGE[Merge to main]
-  MERGE --> DEV[Deploy dev<br/>automatic]
-  DEV --> SMOKE[Smoke tests:<br/>/v1/health, Playwright]
-  SMOKE --> TEST[Deploy test<br/>automatic]
-  TEST --> APPROVE{Manual approval<br/>GitHub environment 'prod'}
-  APPROVE --> PROD[Deploy prod]
-```
-
-- **Pull requests:** add `npm audit --audit-level=high` and secret scanning to `ci.yml`, and `cdk synth -c stage=prod`.
-- **AWS access without stored keys:** GitHub OIDC. One IAM role per account, trusted only for this repository and branch `main` (prod: only the `prod` environment). The role may assume the CDK bootstrap roles and nothing else.
-- **Prod approval:** a GitHub environment named `prod` with required reviewers (the owner). The job runs `cdk diff` first and shows it in the run summary before the approval.
-- **Order inside a deploy job:** build core, api, web, then `npx cdk deploy --all -c stage=<stage> --require-approval never` (approval already happened in GitHub for prod).
-- **Rollback:** redeploy the previous commit. Database changes must be backward compatible for one release (expand, then contract).
+1. A pull request job that runs `check.sh` (installing Terraform 1.11 and, optionally, tflint and checkov), and `terraform providers lock` for linux and windows.
+2. A read-only `terraform plan` job using OIDC federation to a role that can only plan. The plan is posted as a comment for the owner to read.
+3. Apply stays manual. If it is ever automated: a protected environment with required approval, OIDC to a dedicated deploy role, never a stored access key.
