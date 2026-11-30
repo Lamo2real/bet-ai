@@ -77,7 +77,22 @@ export async function patchSettings(body: unknown): Promise<unknown> {
   return api('/v1/settings', { method: 'PATCH', body: JSON.stringify(body) });
 }
 
-export async function countAwaiting(): Promise<number> {
-  const list = (await api('/v1/recommendations?status=AWAITING_USER')) as unknown[];
-  return list.length;
+export interface Rec {
+  id: string;
+  status: string;
+  player: { name: string };
+  market: { label: string };
+}
+
+export async function awaitingRecs(): Promise<Rec[]> {
+  const res = (await api('/v1/recommendations?status=AWAITING_USER')) as { recommendations: Rec[] };
+  return res.recommendations;
+}
+
+export async function getRec(id: string): Promise<Rec & Record<string, any>> {
+  return (await api(`/v1/recommendations/${id}`)) as Rec & Record<string, any>;
+}
+
+export async function listBets(): Promise<{ id: string; recommendationId: string; mode: string; state: string }[]> {
+  return ((await api('/v1/bets')) as { bets: { id: string; recommendationId: string; mode: string; state: string }[] }).bets;
 }
