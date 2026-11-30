@@ -1,0 +1,65 @@
+{
+  "_origin": "SYNTHETIC_FROM_SCHEMA: built by hand from the field names documented at https://docs.sportmonks.com/v3/endpoints-and-entities/endpoints/fixtures and https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/introduction/pagination. Fictional clubs and players. NOT captured data and NOT a verbatim copy of a docs example (the docs' full JSON examples could not be reproduced verbatim during research, so no file here is labelled DOCS_EXAMPLE).",
+  "payload": {
+    "data": [
+      {
+        "id": 1003,
+        "sport_id": 1,
+        "league_id": 271,
+        "season_id": 9,
+        "state_id": 5,
+        "name": "Southmere Athletic vs Westfold Town",
+        "starting_at": "2026-11-29 15:00:00",
+        "participants": [
+          {
+            "id": 503,
+            "name": "Southmere Athletic",
+            "meta": {
+              "location": "home"
+            }
+          },
+          {
+            "id": 504,
+            "name": "Westfold Town",
+            "meta": {
+              "location": "away"
+            }
+          }
+        ]
+      },
+      {
+        "id": 1004,
+        "sport_id": 1,
+        "league_id": 271,
+        "season_id": 9,
+        "state_id": 1,
+        "name": "Hillcrest vs Rivermouth",
+        "starting_at": "2026-12-01 15:00:00",
+        "participants": [
+          {
+            "id": 505,
+            "name": "Hillcrest"
+          },
+          {
+            "id": 506,
+            "name": "Rivermouth"
+          }
+        ]
+      }
+    ],
+    "pagination": {
+      "count": 2,
+      "per_page": 50,
+      "current_page": 2,
+      "next_cursor": null,
+      "has_more": false
+    },
+    "subscription": [],
+    "rate_limit": {
+      "resets_in_seconds": 3000,
+      "remaining": 1990,
+      "requested_entity": "Fixture"
+    },
+    "timezone": "UTC"
+  }
+}

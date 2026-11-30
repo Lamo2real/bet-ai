@@ -1,0 +1,35 @@
+{
+  "_origin": "SYNTHETIC_FROM_SCHEMA: built by hand from the field names documented at https://docs.sportmonks.com/v3/endpoints-and-entities/entities/team-player-squad-coach-and-referee.md. Fictional clubs and players. NOT captured data and NOT a verbatim copy of a docs example (the docs' full JSON examples could not be reproduced verbatim during research, so no file here is labelled DOCS_EXAMPLE).",
+  "payload": {
+    "data": {
+      "id": 501,
+      "name": "Northvale Rovers",
+      "sidelined": [
+        {
+          "id": 1,
+          "player_id": 9002,
+          "team_id": 501,
+          "season_id": null,
+          "type_id": 561,
+          "category": "suspension",
+          "start_date": "2026-11-01",
+          "end_date": null,
+          "games_missed": 2,
+          "completed": false
+        },
+        {
+          "id": 2,
+          "team_id": 501,
+          "category": "injury"
+        }
+      ]
+    },
+    "subscription": [],
+    "rate_limit": {
+      "resets_in_seconds": 3000,
+      "remaining": 1990,
+      "requested_entity": "Fixture"
+    },
+    "timezone": "UTC"
+  }
+}

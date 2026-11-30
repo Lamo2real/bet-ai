@@ -1,0 +1,262 @@
+{
+  "_origin": "SYNTHETIC_FROM_SCHEMA: built by hand from the field names documented at https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/lineups-and-formations and https://docs.sportmonks.com/v3/tutorials-and-guides/tutorials/statistics/fixture-statistics. Fictional clubs and players. NOT captured data and NOT a verbatim copy of a docs example (the docs' full JSON examples could not be reproduced verbatim during research, so no file here is labelled DOCS_EXAMPLE).",
+  "payload": {
+    "data": {
+      "id": 1001,
+      "sport_id": 1,
+      "league_id": 271,
+      "season_id": 9,
+      "state_id": 1,
+      "name": "Northvale Rovers vs Eastbridge United",
+      "starting_at": "2026-11-30 15:00:00",
+      "participants": [
+        {
+          "id": 501,
+          "name": "Northvale Rovers",
+          "meta": {
+            "location": "home"
+          }
+        },
+        {
+          "id": 502,
+          "name": "Eastbridge United",
+          "meta": {
+            "location": "away"
+          }
+        }
+      ],
+      "starting_at_timestamp": 1796050800,
+      "formations": [
+        {
+          "id": 1,
+          "fixture_id": 1001,
+          "participant_id": 501,
+          "formation": "4-4-2",
+          "location": "home"
+        },
+        {
+          "id": 2,
+          "fixture_id": 1001,
+          "participant_id": 502,
+          "formation": "4-1-4-1",
+          "location": "away"
+        }
+      ],
+      "lineups": [
+        {
+          "id": 9001,
+          "fixture_id": 1001,
+          "player_id": 9001,
+          "team_id": 501,
+          "position_id": 24,
+          "detailed_position_id": 24,
+          "formation_field": "1:1",
+          "type_id": 11,
+          "formation_position": 1,
+          "player_name": "Aldo Reyes",
+          "jersey_number": 1,
+          "details": [
+            {
+              "type_id": 119,
+              "data": {
+                "value": 90
+              }
+            },
+            {
+              "type_id": 80,
+              "data": {
+                "value": 22
+              }
+            }
+          ]
+        },
+        {
+          "id": 9002,
+          "fixture_id": 1001,
+          "player_id": 9002,
+          "team_id": 501,
+          "position_id": 25,
+          "detailed_position_id": 148,
+          "formation_field": "2:2",
+          "type_id": 11,
+          "formation_position": 3,
+          "player_name": "Bram Okoro",
+          "jersey_number": null
+        },
+        {
+          "id": 9003,
+          "fixture_id": 1001,
+          "player_id": 9003,
+          "team_id": 501,
+          "position_id": 26,
+          "detailed_position_id": 153,
+          "formation_field": "3:2",
+          "type_id": 11,
+          "formation_position": 6,
+          "player_name": "Cal Vesterd",
+          "jersey_number": null,
+          "details": [
+            {
+              "type_id": 119,
+              "data": {
+                "value": 90
+              }
+            },
+            {
+              "type_id": 42,
+              "data": {
+                "value": 2
+              }
+            },
+            {
+              "type_id": 86,
+              "data": {
+                "value": 1
+              }
+            },
+            {
+              "type_id": 52,
+              "data": {
+                "value": 0
+              }
+            },
+            {
+              "type_id": 79,
+              "data": {
+                "value": 1
+              }
+            },
+            {
+              "type_id": 80,
+              "data": {
+                "value": 34
+              }
+            },
+            {
+              "type_id": 78,
+              "data": {
+                "value": 3
+              }
+            },
+            {
+              "type_id": 116,
+              "data": {
+                "value": 30
+              }
+            },
+            {
+              "type_id": 118,
+              "data": {
+                "value": 7.75
+              }
+            }
+          ]
+        },
+        {
+          "id": 9004,
+          "fixture_id": 1001,
+          "player_id": 9004,
+          "team_id": 501,
+          "position_id": 27,
+          "detailed_position_id": 27,
+          "formation_field": "4:1",
+          "type_id": 11,
+          "formation_position": 10,
+          "player_name": "Kasper Lindgren",
+          "jersey_number": null,
+          "details": [
+            {
+              "type_id": 119,
+              "data": {
+                "value": 78
+              }
+            },
+            {
+              "type_id": 42,
+              "data": {
+                "value": 4
+              }
+            },
+            {
+              "type_id": 86,
+              "data": {
+                "value": 2
+              }
+            },
+            {
+              "type_id": 52,
+              "data": {
+                "value": 1
+              }
+            },
+            {
+              "type_id": 79,
+              "data": {
+                "value": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": 9005,
+          "fixture_id": 1001,
+          "player_id": 9005,
+          "team_id": 501,
+          "position_id": 26,
+          "detailed_position_id": null,
+          "formation_field": null,
+          "type_id": 12,
+          "formation_position": null,
+          "player_name": "Dov Marek",
+          "jersey_number": null
+        },
+        {
+          "id": 9006,
+          "fixture_id": 1001,
+          "player_id": 9006,
+          "team_id": 501,
+          "position_id": 26,
+          "detailed_position_id": null,
+          "formation_field": "3:3",
+          "type_id": 11,
+          "formation_position": 8,
+          "player_name": "Edo Pavlin",
+          "jersey_number": null
+        },
+        {
+          "id": 9101,
+          "fixture_id": 1001,
+          "player_id": 9101,
+          "team_id": 502,
+          "position_id": 24,
+          "detailed_position_id": 24,
+          "formation_field": "1:1",
+          "type_id": 11,
+          "formation_position": 1,
+          "player_name": "Finn Haldor",
+          "jersey_number": null
+        },
+        {
+          "id": 9102,
+          "fixture_id": 1001,
+          "player_id": 9102,
+          "team_id": 502,
+          "position_id": 27,
+          "detailed_position_id": 27,
+          "formation_field": "4:1",
+          "type_id": 11,
+          "formation_position": 9,
+          "player_name": "Tomas Wren",
+          "jersey_number": null
+        }
+      ]
+    },
+    "subscription": [],
+    "rate_limit": {
+      "resets_in_seconds": 3000,
+      "remaining": 1990,
+      "requested_entity": "Fixture"
+    },
+    "timezone": "UTC"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "_origin": "SYNTHETIC_FROM_SCHEMA: built by hand from the field names documented at https://the-odds-api.com/liveapi/guides/v4/ and https://the-odds-api.com/sports-odds-data/betting-markets.html. Fictional clubs and players. NOT captured data and NOT a verbatim copy of a docs example (the docs' full JSON examples could not be reproduced verbatim during research, so no file here is labelled DOCS_EXAMPLE).",
+  "payload": {
+    "id": "ev1",
+    "sport_key": "soccer_epl",
+    "sport_title": "Soccer",
+    "commence_time": "2026-11-30T15:00:00Z",
+    "home_team": "Northvale Rovers",
+    "away_team": "Eastbridge United",
+    "bookmakers": [
+      {
+        "key": "bookA",
+        "title": "Book A",
+        "markets": [
+          {
+            "key": "player_shots_on_target",
+            "last_update": "2026-11-30T11:59:30Z",
+            "outcomes": [
+              {
+                "name": "Over",
+                "price": 1.85,
+                "description": "Kasper Lindgren",
+                "point": 0.5
+              },
+              {
+                "name": "Under",
+                "price": 1.95,
+                "description": "Kasper Lindgren",
+                "point": 0.5
+              }
+            ]
+          },
+          {
+            "key": "player_goal_scorer_anytime",
+            "last_update": "2026-11-30T11:59:30Z",
+            "outcomes": [
+              {
+                "name": "Yes",
+                "price": 3.4,
+                "description": "Kasper Lindgren"
+              }
+            ]
+          },
+          {
+            "key": "player_to_receive_card",
+            "last_update": "2026-11-30T11:59:30Z",
+            "outcomes": [
+              {
+                "name": "Yes",
+                "price": 4.0,
+                "description": "Bram Okoro"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "bookB",
+        "title": "Book B",
+        "last_update": "2026-11-30T11:58:00Z",
+        "markets": [
+          {
+            "key": "player_shots",
+            "outcomes": [
+              {
+                "name": "Over",
+                "price": 1.9,
+                "description": "Cal Vesterd",
+                "point": 1.5
+              },
+              {
+                "name": "Over",
+                "price": "abc",
+                "description": "Cal Vesterd",
+                "point": 1.5
+              },
+              {
+                "name": "Over",
+                "price": 0.95,
+                "description": "Cal Vesterd",
+                "point": 2.5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

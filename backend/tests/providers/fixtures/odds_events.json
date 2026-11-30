@@ -1,0 +1,28 @@
+{
+  "_origin": "SYNTHETIC_FROM_SCHEMA: built by hand from the field names documented at https://the-odds-api.com/liveapi/guides/v4/ and https://the-odds-api.com/sports-odds-data/betting-markets.html. Fictional clubs and players. NOT captured data and NOT a verbatim copy of a docs example (the docs' full JSON examples could not be reproduced verbatim during research, so no file here is labelled DOCS_EXAMPLE).",
+  "payload": [
+    {
+      "id": "ev1",
+      "sport_key": "soccer_epl",
+      "sport_title": "Soccer",
+      "commence_time": "2026-11-30T15:00:00Z",
+      "home_team": "Northvale Rovers",
+      "away_team": "Eastbridge United"
+    },
+    {
+      "id": "ev2",
+      "sport_key": "soccer_epl",
+      "sport_title": "Soccer",
+      "commence_time": "2026-11-30T17:00:00Z",
+      "home_team": "Unknown Town",
+      "away_team": "Nowhere City"
+    },
+    {
+      "id": "ev3",
+      "sport_key": "soccer_epl",
+      "commence_time": "not a time",
+      "home_team": "A",
+      "away_team": "B"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ dependencies = [
   "boto3>=1.34",
   "pyjwt[crypto]>=2.9",
   "tzdata",
+  "httpx>=0.27",  # provider clients (betai.providers) and the ingestion Lambda
 ]
 
 [project.scripts]
@@ -50,7 +51,10 @@ packages = ["src/betai"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
-markers = ["slow: tests that start a real PostgreSQL or build packages"]
+markers = [
+  "slow: tests that start a real PostgreSQL or build packages",
+  "live: contract test against a real provider API, skipped unless the token variable is set",
+]
 filterwarnings = [
   "ignore::DeprecationWarning:pixeltable_pgserver.*",
   "ignore:Using .httpx. with .starlette.testclient:DeprecationWarning",
