@@ -1,0 +1,161 @@
+"""Simple baselines the model must beat, and relative skill.
+
+1. ``market``: implied probability from margin-adjusted odds of the same bookmaker
+   (raw implied when the market is incomplete).
+2. ``base_rate``: league base rate for the position group the player is deployed in,
+   from statistics recorded before the decision (Laplace smoothed).
+3. ``no_bet``: never bet. Its profit is exactly 0, so any real strategy must show
+   a yield above 0 with an interval that excludes 0.
+
+Skill = 1 - score_model / score_baseline (positive means better than the baseline),
+computed on the rows where BOTH have a probability. Reported with a paired bootstrap
+interval of the per-row score difference.
+"""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Literal
+
+from betai.core.decimals import CTX, core_context, fmt4, prob_dec
+from betai.core.metrics import brier_score, log_loss
+from betai.core.odds import implied_probability, margin_adjusted_probabilities
+from betai.core.schemas import Position
+from betai.core.strategies.positions import position_group_of
+
+from .dataset import SettledDecision
+from .records import StatRecord
+from .stats import Interval, mean_interval
+
+MIN_BASE_RATE_SAMPLE = 20
+
+_STAT_FIELD = {
+    "ANYTIME_GOALSCORER": "goals",
+    "PLAYER_SHOTS": "shots",
+    "PLAYER_SHOTS_ON_TARGET": "shots_on_target",
+    "PLAYER_ASSIST": "assists",
+}
+
+
+@core_context
+def market_baseline(
+    odds: Decimal, opposite_odds: Decimal | None
+) -> tuple[Decimal, Literal["MARGIN_ADJUSTED", "RAW_IMPLIED"]]:
+    """Baseline probability and its kind (MARGIN_ADJUSTED needs the complete market)."""
+    if opposite_odds is not None:
+        p = margin_adjusted_probabilities([odds, opposite_odds])[0]
+        return Decimal(p), "MARGIN_ADJUSTED"
+    return Decimal(implied_probability(odds)), "RAW_IMPLIED"
+
+
+class BaseRateTracker:
+    """League base rates by (position group, statistic), built incrementally from the past.
+
+    Feed it only statistics whose ``recorded_at`` is not after the decision time (the
+    point-in-time view guarantees this).
+    """
+
+    def __init__(self) -> None:
+        self._counts: dict[tuple[str, str], Counter[int]] = defaultdict(Counter)
+
+    def update(self, rows: Iterable[StatRecord]) -> None:
+        for r in rows:
+            if r.minutes <= 0:
+                continue
+            group = position_group_of(r.position_played)
+            for field in set(_STAT_FIELD.values()):
+                value = getattr(r, field)
+                if value is not None:
+                    self._counts[(group, field)][int(value)] += 1
+
+    @core_context
+    def probability(
+        self, market: str, line: Decimal | None, selection: str, position: Position
+    ) -> Decimal | None:
+        field = _STAT_FIELD.get(market)
+        if field is None:
+            return None
+        counts = self._counts.get((position_group_of(position), field))
+        if not counts:
+            return None
+        n = sum(counts.values())
+        if n < MIN_BASE_RATE_SAMPLE:
+            return None
+        threshold = Decimal("0.5") if selection in ("YES", "NO") else line
+        if threshold is None:
+            return None
+        over = sum(c for v, c in counts.items() if Decimal(v) > threshold)
+        under = sum(c for v, c in counts.items() if Decimal(v) < threshold)
+        wins = over if selection in ("OVER", "YES") else under
+        return CTX.divide(Decimal(wins + 1), Decimal(n + 2))
+
+
+@dataclass(frozen=True, slots=True)
+class SkillComparison:
+    name: str
+    n: int
+    model_brier: str
+    baseline_brier: str
+    brier_skill: str
+    #: Paired bootstrap interval of (model - baseline) Brier per row. Below 0 favours the model.
+    brier_diff_interval: Interval | None
+    model_log_loss: str
+    baseline_log_loss: str
+    log_loss_skill: str
+
+
+def scored(decisions: Iterable[SettledDecision]) -> list[SettledDecision]:
+    """Decisions that can be scored as probabilities: estimate present, clean win or loss."""
+    return [d for d in decisions if d.record.probability is not None and d.outcome is not None]
+
+
+def compare_to_baseline(
+    name: str,
+    decisions: Sequence[SettledDecision],
+    pick: Callable[[SettledDecision], Decimal | None],
+    *,
+    seed: int,
+    resamples: int,
+) -> SkillComparison | None:
+    rows: list[tuple[Decimal, Decimal, int]] = []
+    for d in scored(decisions):
+        base = pick(d)
+        assert d.record.probability is not None and d.outcome is not None
+        if base is not None:
+            rows.append((d.record.probability, prob_dec(base), d.outcome))
+    if not rows:
+        return None
+    model_p = [r[0] for r in rows]
+    base_p = [r[1] for r in rows]
+    y = [r[2] for r in rows]
+    mb, bb = Decimal(brier_score(model_p, y)), Decimal(brier_score(base_p, y))
+    ml, bl = Decimal(log_loss(model_p, y)), Decimal(log_loss(base_p, y))
+    diffs = [(p - o) ** 2 - (q - o) ** 2 for p, q, o in rows]
+    return SkillComparison(
+        name=name,
+        n=len(rows),
+        model_brier=fmt4(mb),
+        baseline_brier=fmt4(bb),
+        brier_skill=_skill(mb, bb),
+        brier_diff_interval=mean_interval(diffs, seed=seed, resamples=resamples),
+        model_log_loss=fmt4(ml),
+        baseline_log_loss=fmt4(bl),
+        log_loss_skill=_skill(ml, bl),
+    )
+
+
+def _skill(model: Decimal, baseline: Decimal) -> str:
+    if baseline <= 0:
+        return "n/a"
+    return fmt4(CTX.divide(baseline - model, baseline))
+
+
+def market_pick(d: SettledDecision) -> Decimal | None:
+    return d.record.market_probability
+
+
+def base_rate_pick(d: SettledDecision) -> Decimal | None:
+    return d.record.base_rate_probability

@@ -39,6 +39,10 @@ dev = [
   "httpx>=0.27",
   "pixeltable-pgserver>=0.7.2",
 ]
+# Evaluation engine (betai.evaluation). Standard library only on purpose (it also runs on
+# Lambda), so this group is empty by design. It exists so `.[db,dev,evaluation]` works and
+# so a future heavy dependency has one obvious place to go.
+evaluation = []
 
 [build-system]
 requires = ["hatchling"]

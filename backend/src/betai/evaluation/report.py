@@ -1,0 +1,540 @@
+"""Metrics report: JSON and Markdown from an ``EvaluationDataset``.
+
+Reuses ``betai.core.metrics`` (Brier, log loss, calibration buckets, ROI, yield, closing
+line value, Wilson interval) and adds only what is missing (seeded bootstrap intervals,
+breakdowns, verdicts). Money, odds and probabilities are Decimal and print as strings.
+
+Honest reporting is built in. Below the documented sample thresholds the verdict is
+"TOO EARLY TO TELL" and nothing is described as an edge. Data labelled DEMO always carries
+the banner "DEMO DATA, NOT EVIDENCE OF AN EDGE".
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from betai.core.decimals import CTX, fmt4, fmt_money
+from betai.core.metrics import (
+    SettledBet,
+    bet_yield,
+    brier_score,
+    calibration_buckets,
+    log_loss,
+    roi,
+    wilson_interval,
+)
+
+from .backtest import clv_of
+from .baselines import base_rate_pick, compare_to_baseline, market_pick, scored
+from .dataset import EvaluationDataset, SettledDecision
+from .leakage import label_shuffle_check
+from .stats import (
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_SEED,
+    Interval,
+    mean_interval,
+    yield_interval,
+)
+
+DEMO_BANNER = "DEMO DATA, NOT EVIDENCE OF AN EDGE"
+TOO_EARLY = "TOO EARLY TO TELL"
+NOT_ADVICE = (
+    "This report is an analysis of a model, not financial advice and not a promise of profit. "
+    "Betting can lose the whole stake."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Thresholds:
+    #: Settled bets needed before a yield may be judged at all.
+    min_bets: int = 300
+    #: Scored predictions (clean win or loss) needed before skill may be judged.
+    min_predictions: int = 200
+    resamples: int = DEFAULT_BOOTSTRAP_RESAMPLES
+    bins: int = 10
+
+
+@dataclass(frozen=True, slots=True)
+class Report:
+    data: dict[str, Any]
+
+    def to_json(self) -> str:
+        return json.dumps(self.data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+    def to_markdown(self) -> str:
+        return _markdown(self.data)
+
+
+# ---------------------------------------------------------------------------
+# Verdicts
+# ---------------------------------------------------------------------------
+
+
+def yield_verdict(n_bets: int, interval: Interval | None, th: Thresholds) -> str:
+    if n_bets < th.min_bets or interval is None:
+        return f"{TOO_EARLY} ({n_bets} settled bets, at least {th.min_bets} needed)"
+    if interval.lower > 0:
+        return "Yield interval is above zero (still not a guarantee; check the out-of-sample split)"
+    if interval.upper < 0:
+        return "Yield interval is below zero (the strategy lost money in this sample)"
+    return "INCONCLUSIVE (the yield interval includes zero)"
+
+
+def skill_verdict(n: int, interval: Interval | None, th: Thresholds) -> str:
+    if n < th.min_predictions or interval is None:
+        return f"{TOO_EARLY} ({n} scored predictions, at least {th.min_predictions} needed)"
+    if interval.upper < 0:
+        return "Model Brier score is better than the baseline (interval below zero)"
+    if interval.lower > 0:
+        return "Model Brier score is worse than the baseline (interval above zero)"
+    return "INCONCLUSIVE (no clear difference from the baseline)"
+
+
+# ---------------------------------------------------------------------------
+# Summaries
+# ---------------------------------------------------------------------------
+
+
+def _d(x: Decimal | None) -> str | None:
+    return None if x is None else fmt4(x)
+
+
+def _bets(ds: Sequence[SettledDecision]) -> list[SettledDecision]:
+    return [d for d in ds if d.is_bet and d.settled]
+
+
+def _mean_dec(values: Sequence[Decimal]) -> Decimal | None:
+    return CTX.divide(sum(values, Decimal(0)), Decimal(len(values))) if values else None
+
+
+def _clv_block(rows: Sequence[SettledDecision], seed: int, th: Thresholds) -> dict[str, Any]:
+    vals = [v for v in (clv_of(d) for d in rows) if v is not None]
+    if not vals:
+        return {"n": 0, "mean": None, "share_positive": None, "interval": None}
+    iv = mean_interval(vals, seed=seed, resamples=th.resamples)
+    return {
+        "n": len(vals),
+        "mean": _d(_mean_dec(vals)),
+        "share_positive": fmt4(Decimal(sum(1 for v in vals if v > 0)) / len(vals)),
+        "interval": iv.as_strings() if iv else None,
+    }
+
+
+def summarize(rows: Sequence[SettledDecision], *, seed: int, th: Thresholds) -> dict[str, Any]:
+    """Probability quality and betting results for one slice of decisions."""
+    sc = scored(rows)
+    probs = [d.record.probability for d in sc if d.record.probability is not None]
+    ys = [d.outcome for d in sc if d.outcome is not None]
+    bets = _bets(rows)
+    stakes = [d.record.stake for d in bets]
+    profits = [d.profit for d in bets]
+    iv = yield_interval(stakes, profits, seed=seed, resamples=th.resamples) if len(bets) >= 2 else None
+    wins = sum(1 for d in bets if d.outcome == 1)
+    clean = sum(1 for d in bets if d.outcome is not None)
+    staked = sum(stakes, Decimal(0))
+    profit = sum(profits, Decimal(0))
+    out: dict[str, Any] = {
+        "n_decisions": len(rows),
+        "n_scored": len(sc),
+        "brier": brier_score(probs, ys) if sc else None,
+        "log_loss": log_loss(probs, ys) if sc else None,
+        "mean_predicted": _d(_mean_dec(probs)) if sc else None,
+        "observed_frequency": fmt4(Decimal(sum(ys)) / len(ys)) if ys else None,
+        "n_bets": len(bets),
+        "staked": fmt_money(staked),
+        "profit": fmt_money(profit),
+        "yield": bet_yield([SettledBet(d.record.stake, d.payout) for d in bets]),
+        "yield_interval": iv.as_strings() if iv else None,
+        "hit_rate": fmt4(Decimal(wins) / clean) if clean else None,
+        "hit_rate_interval": wilson_interval(wins, clean) if clean else None,
+        "yield_verdict": yield_verdict(len(bets), iv, th),
+    }
+    return out
+
+
+def _slice(
+    rows: Sequence[SettledDecision], key: Callable[[SettledDecision], str], *, seed: int, th: Thresholds
+) -> list[dict[str, Any]]:
+    groups: dict[str, list[SettledDecision]] = {}
+    for d in rows:
+        groups.setdefault(key(d), []).append(d)
+    return [{"slice": k, **summarize(v, seed=seed, th=th)} for k, v in sorted(groups.items())]
+
+
+def confidence_band(d: SettledDecision) -> str:
+    c = d.record.confidence
+    if c is None:
+        return "no score"
+    if c < 40:
+        return "1 to 39"
+    if c < 60:
+        return "40 to 59"
+    if c < 80:
+        return "60 to 79"
+    return "80 to 100"
+
+
+# ---------------------------------------------------------------------------
+# Build
+# ---------------------------------------------------------------------------
+
+
+def build_report(
+    dataset: EvaluationDataset,
+    *,
+    seed: int = DEFAULT_SEED,
+    thresholds: Thresholds | None = None,
+    headline_split: str | None = None,
+    title: str | None = None,
+) -> Report:
+    """Build the report. ``headline_split`` (for example ``TEST``) selects the slice that
+    carries the headline verdict; ``None`` uses every decision (live paper trading)."""
+    th = thresholds or Thresholds()
+    ds = dataset.decisions
+    head_rows = [d for d in ds if headline_split is None or d.record.split == headline_split]
+    demo = dataset.data_source == "DEMO" or any(d.record.data_source == "DEMO" for d in ds)
+
+    kinds = Counter(d.record.outcome_kind for d in ds)
+    actions = Counter(d.record.user_action for d in ds)
+    rejects = Counter(d.record.reject_reason or "none" for d in ds if d.record.user_action == "REJECT")
+    results = Counter(d.result or "UNSETTLED" for d in ds)
+    all_summary = summarize(ds, seed=seed, th=th)
+    head_summary = summarize(head_rows, seed=seed, th=th)
+    bankroll = dataset.meta.get("bankroll")
+    head_summary["roi_on_bankroll"] = roi(head_summary["profit"], bankroll) if bankroll else None
+
+    sc = scored(head_rows)
+    probs = [d.record.probability for d in sc if d.record.probability is not None]
+    ys = [d.outcome for d in sc if d.outcome is not None]
+    buckets = [b.model_dump(by_alias=False) for b in calibration_buckets(probs, ys, th.bins)] if sc else []
+    comparisons: dict[str, Any] = {}
+    skill_rows = []
+    for name, pick in (("market", market_pick), ("league_base_rate", base_rate_pick)):
+        cmp = compare_to_baseline(name, head_rows, pick, seed=seed, resamples=th.resamples)
+        if cmp is None:
+            comparisons[name] = None
+            continue
+        comparisons[name] = {
+            "n": cmp.n,
+            "model_brier": cmp.model_brier,
+            "baseline_brier": cmp.baseline_brier,
+            "brier_skill": cmp.brier_skill,
+            "brier_diff_interval": cmp.brier_diff_interval.as_strings() if cmp.brier_diff_interval else None,
+            "model_log_loss": cmp.model_log_loss,
+            "baseline_log_loss": cmp.baseline_log_loss,
+            "log_loss_skill": cmp.log_loss_skill,
+            "verdict": skill_verdict(cmp.n, cmp.brier_diff_interval, th),
+        }
+        skill_rows.append(comparisons[name])
+    head_bets = _bets(head_rows)
+    comparisons["no_bet"] = {
+        "profit": "0.00",
+        "yield": "0.0000",
+        "model_profit": all_summary["profit"] if headline_split is None else head_summary["profit"],
+        "note": "Never betting earns exactly zero. A strategy must beat zero "
+        "with an interval that excludes zero.",
+    }
+
+    shuffle = label_shuffle_check(ds, seed=seed)
+    data: dict[str, Any] = {
+        "title": title or "Evaluation report",
+        "banner": DEMO_BANNER if demo else None,
+        "mode": dataset.mode,
+        "pnl_kind": "PAPER (simulated, never real money)",
+        "data_source": dataset.data_source,
+        "seed": seed,
+        "fingerprint": dataset.fingerprint(),
+        "thresholds": {
+            "min_bets": th.min_bets,
+            "min_predictions": th.min_predictions,
+            "bootstrap_resamples": th.resamples,
+            "calibration_bins": th.bins,
+        },
+        "meta": dict(sorted(dataset.meta.items())),
+        "currency": dataset.currency,
+        "headline_split": headline_split or "ALL",
+        "headline": {
+            "summary": head_summary,
+            "verdict": _headline_verdict(head_summary, comparisons, th),
+        },
+        "coverage": {
+            "fixtures": dataset.n_fixtures,
+            "skill_evaluations_abstained": dataset.n_abstained,
+            "top_abstain_reasons": dict(
+                sorted(dataset.abstentions.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+            ),
+            "decisions": len(ds),
+            "by_outcome_kind": dict(sorted(kinds.items())),
+            "by_user_action": dict(sorted(actions.items())),
+            "reject_reasons": dict(sorted(rejects.items())),
+            "by_result": dict(sorted(results.items())),
+            "note": "Rejected recommendations, NO_BET estimates, voids and losers are all kept. "
+            "Rejected recommendations never count in P&L.",
+        },
+        "all_decisions": all_summary,
+        "reliability": buckets,
+        "baselines": comparisons,
+        "closing_line_value": {
+            "bets": _clv_block(head_bets, seed, th),
+            "recommendations": _clv_block(
+                [d for d in head_rows if d.record.outcome_kind == "RECOMMEND"], seed, th
+            ),
+            "note": "Only where a later OPEN price from the same bookmaker and selection exists.",
+        },
+        "label_shuffle": None
+        if shuffle is None
+        else {
+            "n": shuffle.n,
+            "real_brier": fmt4(shuffle.real_brier),
+            "shuffled_brier": fmt4(shuffle.shuffled_brier),
+            "informative": shuffle.informative,
+        },
+        "breakdowns": {
+            "split": _slice(ds, lambda d: d.record.split, seed=seed, th=th),
+            "market": _slice(
+                head_rows,
+                lambda d: d.record.market + (f" {d.record.line}" if d.record.line is not None else ""),
+                seed=seed,
+                th=th,
+            ),
+            "competition": _slice(head_rows, lambda d: d.record.competition, seed=seed, th=th),
+            "bookmaker": _slice(head_rows, lambda d: d.record.bookmaker or "no price", seed=seed, th=th),
+            "strategy": _slice(
+                head_rows, lambda d: f"{d.record.strategy_key}@{d.record.strategy_version}", seed=seed, th=th
+            ),
+            "confidence_band": _slice(head_rows, confidence_band, seed=seed, th=th),
+            "period": _slice(head_rows, lambda d: d.record.decided_at.strftime("%Y-%m"), seed=seed, th=th),
+        },
+        "statement": NOT_ADVICE,
+    }
+    return Report(data)
+
+
+def _headline_verdict(summary: dict[str, Any], comparisons: dict[str, Any], th: Thresholds) -> str:
+    market = comparisons.get("market")
+    parts = [summary["yield_verdict"]]
+    if market:
+        parts.append("Against the market baseline: " + market["verdict"])
+    else:
+        parts.append(f"No market baseline could be computed: {TOO_EARLY}.")
+    return " | ".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+
+def _cell(v: object) -> str:
+    return "n/a" if v is None else str(v)
+
+
+def _iv(v: dict[str, str] | None) -> str:
+    return "n/a" if not v else f"{v['lower']} to {v['upper']}"
+
+
+def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
+    out = ["| " + " | ".join(headers) + " |", "|" + "|".join("---" for _ in headers) + "|"]
+    out.extend("| " + " | ".join(r) + " |" for r in rows)
+    return [*out, ""]
+
+
+def _breakdown(rows: list[dict[str, Any]], th: dict[str, Any]) -> list[str]:
+    body = [
+        [
+            r["slice"],
+            str(r["n_decisions"]),
+            str(r["n_scored"]),
+            _cell(r["brier"]),
+            str(r["n_bets"]),
+            _cell(r["yield"]),
+            _iv(r["yield_interval"]),
+            TOO_EARLY if r["n_bets"] < th["min_bets"] else r["yield_verdict"].split(" (")[0],
+        ]
+        for r in rows
+    ]
+    return _table(["Slice", "Decisions", "Scored", "Brier", "Bets", "Yield", "95% interval", "Verdict"], body)
+
+
+def _markdown(d: dict[str, Any]) -> str:
+    th = d["thresholds"]
+    lines: list[str] = [f"# {d['title']}", ""]
+    if d["banner"]:
+        lines += [
+            f"> **{d['banner']}**",
+            ">",
+            "> Every number below comes from fictional, generated data. "
+            "It shows that the pipeline runs, nothing more.",
+            "",
+        ]
+    lines += [
+        f"- Mode: {d['mode']}. P&L is {d['pnl_kind']}.",
+        f"- Data source: {d['data_source']}. Seed: {d['seed']}. Currency: {d['currency']}.",
+        f"- Headline slice: {d['headline_split']}. Dataset fingerprint: `{d['fingerprint'][:16]}`.",
+        *[f"- {k}: {v}" for k, v in d["meta"].items()],
+        "",
+        "## Headline",
+        "",
+    ]
+    h = d["headline"]["summary"]
+    lines += [f"**{d['headline']['verdict']}**", ""]
+    lines += _table(
+        [
+            "Settled bets",
+            "Staked",
+            "Profit",
+            "Yield",
+            "95% interval (bootstrap)",
+            "ROI on bankroll",
+            "Hit rate",
+        ],
+        [
+            [
+                str(h["n_bets"]),
+                h["staked"],
+                h["profit"],
+                _cell(h["yield"]),
+                _iv(h["yield_interval"]),
+                _cell(h["roi_on_bankroll"]),
+                _cell(h["hit_rate"]),
+            ]
+        ],
+    )
+    lines += [
+        f"Thresholds: at least {th['min_bets']} settled bets to judge a yield, at least "
+        f"{th['min_predictions']} scored predictions to judge skill. Below that the answer is "
+        f"{TOO_EARLY}. A positive number in a small sample is noise, not an edge.",
+        "",
+    ]
+    c = d["coverage"]
+    lines += ["## What is in the data", ""]
+    lines += [
+        f"- Fixtures replayed: {c['fixtures']}. Decisions kept: {c['decisions']}. "
+        f"Skill evaluations that abstained: {c['skill_evaluations_abstained']}.",
+        f"- By outcome: {json.dumps(c['by_outcome_kind'])}",
+        f"- By user action: {json.dumps(c['by_user_action'])}",
+        f"- Rejection reasons: {json.dumps(c['reject_reasons'])}",
+        f"- By settlement result: {json.dumps(c['by_result'])}",
+        f"- {c['note']}",
+        "",
+    ]
+    if c["top_abstain_reasons"]:
+        lines += ["Most common abstain reasons:", ""]
+        lines += [f"- {n} x {r}" for r, n in c["top_abstain_reasons"].items()] + [""]
+    lines += ["## Probability quality (headline slice)", ""]
+    lines += _table(
+        ["Scored", "Brier (lower is better)", "Log loss", "Mean predicted", "Observed frequency"],
+        [
+            [
+                str(h["n_scored"]),
+                _cell(h["brier"]),
+                _cell(h["log_loss"]),
+                _cell(h["mean_predicted"]),
+                _cell(h["observed_frequency"]),
+            ]
+        ],
+    )
+    lines += ["Reliability curve: when the model says X, does it happen X of the time?", ""]
+    lines += _table(
+        ["Bucket", "Count", "Mean predicted", "Observed"],
+        [
+            [
+                f"{b['lower']} to {b['upper']}",
+                str(b["count"]),
+                _cell(b["mean_predicted"]),
+                _cell(b["observed_frequency"]),
+            ]
+            for b in d["reliability"]
+        ],
+    )
+    lines += ["## Baselines", ""]
+    rows = []
+    for name in ("market", "league_base_rate"):
+        b = d["baselines"].get(name)
+        if b is None:
+            rows.append([name, "0", "n/a", "n/a", "n/a", "n/a", "no comparable rows"])
+        else:
+            rows.append(
+                [
+                    name,
+                    str(b["n"]),
+                    b["model_brier"],
+                    b["baseline_brier"],
+                    b["brier_skill"],
+                    _iv(b["brier_diff_interval"]),
+                    b["verdict"],
+                ]
+            )
+    lines += _table(
+        ["Baseline", "Rows", "Model Brier", "Baseline Brier", "Skill", "Brier diff 95% interval", "Verdict"],
+        rows,
+    )
+    lines += [
+        "Skill = 1 minus (model score / baseline score). Positive means better than the baseline. "
+        "The difference interval is a paired bootstrap of the per-row Brier difference "
+        "(below 0 favours the model).",
+        "",
+        f"No-bet baseline: {d['baselines']['no_bet']['note']} Model profit on the headline slice: "
+        f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",
+        "",
+    ]
+    clv = d["closing_line_value"]
+    lines += ["## Closing line value", ""]
+    lines += _table(
+        ["Group", "n", "Mean CLV", "Share positive", "95% interval"],
+        [
+            [
+                g,
+                str(clv[g]["n"]),
+                _cell(clv[g]["mean"]),
+                _cell(clv[g]["share_positive"]),
+                _iv(clv[g]["interval"]),
+            ]
+            for g in ("bets", "recommendations")
+        ],
+    )
+    lines += [clv["note"], ""]
+    if d["label_shuffle"]:
+        s = d["label_shuffle"]
+        shuffle_text = (
+            "predictions carry information about outcomes"
+            if s["informative"]
+            else "predictions do NOT beat shuffled labels"
+        )
+        lines += [
+            "## Leakage and information checks",
+            "",
+            f"- Leakage findings that failed the run: {d['meta'].get('leakage_findings', 'not recorded')}.",
+            f"- Label shuffle: Brier {s['real_brier']} with real labels versus {s['shuffled_brier']} "
+            f"with shuffled labels ({shuffle_text}).",
+            "",
+        ]
+    lines += ["## Breakdowns", "", "Slices are small. Read the verdict column, not the yield.", ""]
+    for name, title in (
+        ("split", "By split (all decisions)"),
+        ("market", "By market"),
+        ("competition", "By competition"),
+        ("bookmaker", "By bookmaker"),
+        ("strategy", "By strategy"),
+        ("confidence_band", "By confidence band"),
+        ("period", "By period (decision month)"),
+    ):
+        lines += [f"### {title}", ""] + _breakdown(d["breakdowns"][name], th)
+    lines += ["## Honest reporting", "", d["statement"], ""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_report(report: Report, out_dir: Path, name: str) -> tuple[Path, Path]:
+    """Write ``<name>.md`` and ``<name>.json`` into ``out_dir`` (created if needed)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    md = out_dir / f"{name}.md"
+    js = out_dir / f"{name}.json"
+    md.write_text(report.to_markdown(), encoding="utf-8", newline="\n")
+    js.write_text(report.to_json(), encoding="utf-8", newline="\n")
+    return md, js
