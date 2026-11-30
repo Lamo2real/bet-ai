@@ -71,6 +71,7 @@ Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION` | Aurora with IAM authentication (token per connection, SSL required, no password). |
 | `WEB_ORIGIN` | the only origin CORS allows (default `http://localhost:5173`). |
 | `SEED_DEMO` | `true` or `false`. Default `true` on the local stage only. Never seeds when `STAGE=prod`. |
+| `BETAI_LOCAL_PG_DIR` | local stage only: directory for the embedded PostgreSQL data. Default `backend/.data/postgres`. The Playwright suite points it at a throwaway folder. |
 | `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
 | `HOST`, `PORT` | local server only. |
 

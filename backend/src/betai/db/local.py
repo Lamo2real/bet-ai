@@ -11,6 +11,7 @@ later command reuses it. Stop it with ``scripts/dev_db.py stop``.
 from __future__ import annotations
 
 import atexit
+import os
 import shutil
 import time
 from pathlib import Path
@@ -23,6 +24,18 @@ from sqlalchemy.engine import make_url
 DEFAULT_DATABASE = "betai"
 BACKEND_DIR = Path(__file__).resolve().parents[3]
 DEFAULT_DATA_DIR = BACKEND_DIR / ".data" / "postgres"
+DATA_DIR_ENV = "BETAI_LOCAL_PG_DIR"
+
+
+def resolve_data_dir(data_dir: Path | str | None = None) -> Path:
+    """The data directory to use: the argument, else ``BETAI_LOCAL_PG_DIR``, else the default.
+
+    The variable lets the end-to-end tests run against a throwaway database.
+    """
+    if data_dir is not None:
+        return Path(data_dir)
+    override = os.environ.get(DATA_DIR_ENV, "").strip()
+    return Path(override) if override else DEFAULT_DATA_DIR
 
 
 def _get_server(data_dir: Path) -> Any:
@@ -45,7 +58,7 @@ def start_local_postgres(data_dir: Path | str | None = None, *, database: str = 
 
     Creates the database if it does not exist. Safe to call from many processes.
     """
-    path = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    path = resolve_data_dir(data_dir)
     server = _get_server(path)
     _ensure_database(server.get_uri(), database)
     url = make_url(server.get_uri(database=database)).set(drivername="postgresql+psycopg")
@@ -54,7 +67,7 @@ def start_local_postgres(data_dir: Path | str | None = None, *, database: str = 
 
 def stop_local_postgres(data_dir: Path | str | None = None) -> bool:
     """Stop the local server. Returns False when there is no data directory yet."""
-    path = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    path = resolve_data_dir(data_dir)
     if not path.exists():
         return False
     _get_server(path).stop()
@@ -71,7 +84,7 @@ def _forget_server(server: Any, data_dir: Path) -> None:
 
 def reset_local_postgres(data_dir: Path | str | None = None, *, database: str = DEFAULT_DATABASE) -> str:
     """Stop the server, delete all its data and start a fresh one. Returns the new URL."""
-    path = Path(data_dir) if data_dir is not None else DEFAULT_DATA_DIR
+    path = resolve_data_dir(data_dir)
     if path.exists():
         server = _get_server(path)
         server.stop()
