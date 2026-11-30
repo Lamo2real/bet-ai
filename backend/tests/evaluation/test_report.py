@@ -191,5 +191,5 @@ def test_markdown_has_no_dashes_as_punctuation_and_states_no_advice(tmp_path) ->
     rep = build_report(dataset(HAND), thresholds=Thresholds(resamples=10), headline_split="TEST")
     md_path, js_path = write_report(rep, tmp_path / "out", "x")
     md = md_path.read_text(encoding="utf-8")
-    assert "—" not in md and "–" not in md and " -- " not in md
+    assert chr(0x2014) not in md and chr(0x2013) not in md and (" " + "-" * 2 + " ") not in md
     assert "not financial advice" in md and js_path.exists()
