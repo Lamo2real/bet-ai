@@ -100,7 +100,8 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
         if m.currency != cur:
             return _fail(
                 "CURRENCY_MISMATCH",
-                f"This uses {m.currency}, but your account is set to {cur}. We stopped it to be safe.",
+                f"This uses {m.currency}, but your account is set to {cur}. "
+                "We stopped it to be safe.",
             )
     stake = dec(input.stake.amount, "stake")
     if stake <= 0:
@@ -110,7 +111,8 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
     if stake > max_stake:
         return _fail(
             "MAX_STAKE",
-            f"This bet ({money(stake)}) is bigger than your limit for one bet ({money(max_stake)}).",
+            f"This bet ({money(stake)}) is bigger than your limit for one bet "
+            f"({money(max_stake)}).",
         )
     max_exposure = dec(s.money.limits.max_open_exposure)
     exposure_after = dec(input.open_exposure.amount) + stake

@@ -124,7 +124,9 @@ class ConfidenceInsufficient(CamelModel):
     reasons: list[str]
 
 
-ConfidenceResult = Annotated[ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")]
+ConfidenceResult = Annotated[
+    ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")
+]
 
 _ZERO = Decimal(0)
 _HUNDRED = Decimal(100)
@@ -159,7 +161,9 @@ def confidence_gates(
     reasons: list[str] = []
     if not inputs.odds_available:
         reasons.append("There is no price for this bet right now.")
-    elif inputs.odds_age_minutes is None or inputs.odds_age_minutes > thresholds.max_odds_age_minutes:
+    elif (
+        inputs.odds_age_minutes is None or inputs.odds_age_minutes > thresholds.max_odds_age_minutes
+    ):
         reasons.append(
             f"The price is too old to trust (older than {thresholds.max_odds_age_minutes} "
             "minutes or of unknown age)."
@@ -253,7 +257,8 @@ def compute_confidence(
         "SAMPLE_SIZE": (
             # Square root: the first matches teach us the most.
             _to_int(_HUNDRED * sample.sqrt()),
-            f"{inputs.sample_size} relevant past matches (full marks from {thresholds.target_sample_size}).",
+            f"{inputs.sample_size} relevant past matches "
+            f"(full marks from {thresholds.target_sample_size}).",
         ),
         "MODEL_CALIBRATION": _calibration_factor(inputs.model_brier, inputs.baseline_brier),
         "MARKET_STABILITY": (

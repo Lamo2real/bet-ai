@@ -193,7 +193,8 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "money.stake.percentOfBankroll",
         "above 5 (percent)",
         lambda s: (
-            s.money.stake.method == "PERCENT_OF_BANKROLL" and _gt(s.money.stake.percent_of_bankroll, "5")
+            s.money.stake.method == "PERCENT_OF_BANKROLL"
+            and _gt(s.money.stake.percent_of_bankroll, "5")
         ),
         lambda s: (
             f"Each bet would use {s.money.stake.percent_of_bankroll}% of your money. "
@@ -203,7 +204,9 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
     SafeLimitWarning(
         "money.stake.kellyFraction",
         "above 0.5",
-        lambda s: s.money.stake.method == "FRACTIONAL_KELLY" and _gt(s.money.stake.kelly_fraction, "0.5"),
+        lambda s: (
+            s.money.stake.method == "FRACTIONAL_KELLY" and _gt(s.money.stake.kelly_fraction, "0.5")
+        ),
         lambda s: (
             "More than half Kelly makes your bets big and swingy if our estimates are "
             "a bit off. Are you sure?"
@@ -219,7 +222,9 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "picks.minConfidence",
         "below 40",
         lambda s: s.picks.min_confidence < 40,
-        lambda s: f"You would see tips we only trust {s.picks.min_confidence} out of 100. Are you sure?",
+        lambda s: (
+            f"You would see tips we only trust {s.picks.min_confidence} out of 100. Are you sure?"
+        ),
     ),
     SafeLimitWarning(
         "picks.minExpectedValue",

@@ -68,16 +68,18 @@ def build_providers(
     env: Mapping[str, str],
     secrets: SecretProvider,
     transport: httpx.BaseTransport | None = None,
+    now: Callable[[], dt.datetime] | None = None,
 ) -> tuple[FootballDataProvider | None, OddsProvider | None, list[str]]:
     """Build the clients whose secrets exist. The list says which providers were skipped."""
     skipped: list[str] = []
     football: FootballDataProvider | None = None
     odds: OddsProvider | None = None
     redactor = RedactingFilter()
+    clock: dict[str, Any] = {} if now is None else {"now": now}
     token = secrets.get("SPORTMONKS_API_TOKEN")
     if token:
         redactor.add_secret(token)
-        football = SportmonksClient(token, transport=transport)
+        football = SportmonksClient(token, transport=transport, **clock)
     else:
         skipped.append("sportmonks (no SPORTMONKS_API_TOKEN)")
     key = secrets.get("ODDS_API_KEY")
@@ -89,6 +91,7 @@ def build_providers(
             regions=regions,
             transport=transport,
             min_credits_reserve=int(env.get("ODDS_API_CREDIT_RESERVE", "50")),
+            **clock,
         )
     else:
         skipped.append("the-odds-api (no ODDS_API_KEY)")
@@ -107,7 +110,7 @@ def run_once(
     transport: httpx.BaseTransport | None = None,
     now: Callable[[], dt.datetime] | None = None,
 ) -> dict[str, Any]:
-    football, odds, skipped = build_providers(env, secrets, transport)
+    football, odds, skipped = build_providers(env, secrets, transport, now)
     kwargs: dict[str, Any] = {} if now is None else {"now": now}
     service = IngestionService(
         session,

@@ -177,7 +177,7 @@ def test_rate_limiter_is_used_by_the_client() -> None:
     assert clock["t"] == pytest.approx(5.0)
 
 
-# -- redaction ---------------------------------------------------------------------------------
+# redaction
 
 
 def test_redact_url_hides_secret_params_only() -> None:

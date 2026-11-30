@@ -221,7 +221,7 @@ class SportmonksClient(FootballDataProvider):
     def capabilities(self) -> ProviderCapabilities:
         return CAPABILITIES
 
-    # -- transport -------------------------------------------------------------------------------
+    # transport
 
     def _get_pages(self, path: str, params: dict[str, str]) -> tuple[list[Any], str, int]:
         """Follow pagination. Returns (items, envelope timezone, requests made)."""
@@ -258,7 +258,7 @@ class SportmonksClient(FootballDataProvider):
                 break
         return items, timezone, requests
 
-    # -- fixtures --------------------------------------------------------------------------------
+    # fixtures
 
     def fixtures_between(self, start: dt.date, end: dt.date) -> FetchResult[ProviderFixture]:
         return self._fixtures(start, end, include="participants")
@@ -354,7 +354,7 @@ class SportmonksClient(FootballDataProvider):
             status=self._status(_int(raw.get("state_id")), kickoff, now),
         )
 
-    # -- lineups and player stats ----------------------------------------------------------------
+    # lineups and player stats
 
     def lineups_and_stats(
         self, fixture_external_id: str
@@ -498,7 +498,7 @@ class SportmonksClient(FootballDataProvider):
             **values,
         )
 
-    # -- injuries ----------------------------------------------------------------------------------
+    # injuries
 
     def injuries(self, team_external_id: str) -> FetchResult[ProviderInjury]:
         result = self.http.get_json(f"/teams/{team_external_id}", {"include": "sidelined"})
@@ -534,7 +534,7 @@ class SportmonksClient(FootballDataProvider):
             items=tuple(valid), invalid=tuple(invalid), requests_made=1, fetched_at=now
         )
 
-    # -- history -----------------------------------------------------------------------------------
+    # history
 
     def historical_player_stats(self, start: dt.date, end: dt.date) -> FetchResult[ProviderPlayerStat]:
         """Stats of finished fixtures between two dates (range at most 100 days, plan depth applies)."""

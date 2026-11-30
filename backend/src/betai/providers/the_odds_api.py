@@ -206,7 +206,7 @@ class OddsApiClient(OddsProvider):
         self.credits_used = _header_int(headers, "x-requests-used")
         self.credits_last_call = _header_int(headers, "x-requests-last")
 
-    # -- events (free) ---------------------------------------------------------------------------
+    # events (free)
 
     def events(
         self, sport_key: str, start: dt.datetime | None = None, end: dt.datetime | None = None
@@ -264,7 +264,7 @@ class OddsApiClient(OddsProvider):
             away_team=raw["away_team"],
         )
 
-    # -- player props ----------------------------------------------------------------------------
+    # player props
 
     def player_prop_quotes(
         self, sport_key: str, event_external_id: str, markets: Sequence[str] | None = None

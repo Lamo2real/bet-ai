@@ -121,7 +121,9 @@ class _Rates(NamedTuple):
 
 
 def _empty_history() -> RoleHistory:
-    return RoleHistory(appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0)
+    return RoleHistory(
+        appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0
+    )
 
 
 def _sum_history(inp: StrategyInput) -> RoleHistory:
@@ -159,19 +161,24 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
             stamp_ms = None if stamp is None else parse_ms(stamp)
             if stamp_ms is not None and stamp_ms > now_ms:
                 reasons.append(
-                    "Some data is dated after the decision time. We never use information from the future."
+                    "Some data is dated after the decision time. "
+                    "We never use information from the future."
                 )
                 break
     lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
     lineup_age = minutes_between(lineup_at, inp.now)
     if lineup_age is None or lineup_age > t.max_lineup_age_minutes:
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
+        reasons.append(
+            f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes)."
+        )
     if not inp.timestamps.stats_at_utc:
         reasons.append("We have no player statistics with a known date.")
     else:
         stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
         if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
+            reasons.append(
+                f"The player statistics are too old (older than {t.max_stats_age_days} days)."
+            )
     if inp.lineup_status == "UNKNOWN":
         reasons.append("There is no lineup yet, not even an expected one.")
     if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
@@ -223,7 +230,9 @@ def _context_multiplier(inp: StrategyInput) -> Decimal:
     t = DTA_THRESHOLDS
     attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
     weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
+        inp.opponent.defence_weakness_index
+        if inp.opponent.defence_weakness_index is not None
+        else Decimal(1)
     )
     return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
 

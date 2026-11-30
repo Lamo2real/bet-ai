@@ -10,24 +10,26 @@ from types import MappingProxyType
 from .schemas import BetIntent, BetIntentHistoryEntry, BetIntentState
 
 #: Allowed next states for each state. Terminal states have none.
-BET_INTENT_TRANSITIONS: MappingProxyType[BetIntentState, tuple[BetIntentState, ...]] = MappingProxyType(
-    {
-        "CREATED": ("AWAITING_USER",),
-        "AWAITING_USER": ("ACCEPTED_BY_USER",),
-        "ACCEPTED_BY_USER": ("REVALIDATING",),
-        "REVALIDATING": ("AWAITING_USER", "FAILED", "SUBMISSION_PENDING"),
-        "SUBMISSION_PENDING": (
-            "BOOKMAKER_ACCEPTED",
-            "BOOKMAKER_REJECTED",
-            "SUBMISSION_UNKNOWN",
-        ),
-        "SUBMISSION_UNKNOWN": ("BOOKMAKER_ACCEPTED", "BOOKMAKER_REJECTED", "FAILED"),
-        "BOOKMAKER_ACCEPTED": ("SETTLED", "VOIDED"),
-        "BOOKMAKER_REJECTED": (),
-        "FAILED": (),
-        "SETTLED": (),
-        "VOIDED": (),
-    }
+BET_INTENT_TRANSITIONS: MappingProxyType[BetIntentState, tuple[BetIntentState, ...]] = (
+    MappingProxyType(
+        {
+            "CREATED": ("AWAITING_USER",),
+            "AWAITING_USER": ("ACCEPTED_BY_USER",),
+            "ACCEPTED_BY_USER": ("REVALIDATING",),
+            "REVALIDATING": ("AWAITING_USER", "FAILED", "SUBMISSION_PENDING"),
+            "SUBMISSION_PENDING": (
+                "BOOKMAKER_ACCEPTED",
+                "BOOKMAKER_REJECTED",
+                "SUBMISSION_UNKNOWN",
+            ),
+            "SUBMISSION_UNKNOWN": ("BOOKMAKER_ACCEPTED", "BOOKMAKER_REJECTED", "FAILED"),
+            "BOOKMAKER_ACCEPTED": ("SETTLED", "VOIDED"),
+            "BOOKMAKER_REJECTED": (),
+            "FAILED": (),
+            "SETTLED": (),
+            "VOIDED": (),
+        }
+    )
 )
 
 #: States from which nothing can follow.
@@ -72,7 +74,9 @@ def initial_history_entry(now_iso: str) -> BetIntentHistoryEntry:
     return BetIntentHistoryEntry(from_state=None, to="CREATED", at_utc=now_iso, reason=None)
 
 
-def transition(intent: BetIntent, to: BetIntentState, reason: str | None, now_iso: str) -> BetIntent:
+def transition(
+    intent: BetIntent, to: BetIntentState, reason: str | None, now_iso: str
+) -> BetIntent:
     """Move an intent to a new state and return a NEW intent (the input is unchanged).
 
     Sets the state, reason and updated time and appends a history entry.

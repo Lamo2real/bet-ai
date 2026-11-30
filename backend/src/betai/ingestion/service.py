@@ -230,9 +230,19 @@ class IngestionService:
     # Dead letters and provenance
     # ------------------------------------------------------------------------------------------
 
-    def dead_letter(self, item: InvalidPayload) -> None:
+    def dead_letter(self, item: InvalidPayload) -> bool:
+        """Archive and record a failed payload. Returns False when this exact payload is already recorded."""
         payload = json.dumps(item.raw, default=str, sort_keys=True)
         digest = _sha(payload)
+        known = self.session.scalar(
+            select(DeadLetter.id).where(
+                DeadLetter.provider_key == item.provider_key,
+                DeadLetter.entity == item.entity,
+                DeadLetter.payload_sha256 == digest,
+            )
+        )
+        if known is not None:
+            return False
         ref = self.archive.put(
             f"dead-letters/{item.provider_key}/{item.entity}/{digest}.json", payload.encode("utf-8")
         )
@@ -248,11 +258,13 @@ class IngestionService:
                 created_at=self._now(),
             )
         )
+        self.session.flush()
+        return True
 
     def _dead_letters(self, report: CycleReport, items: Sequence[InvalidPayload]) -> None:
         for item in items:
-            self.dead_letter(item)
-            report.dead_letters += 1
+            if self.dead_letter(item):
+                report.dead_letters += 1
         self.session.flush()
 
     def _seen(self, content_key: str) -> bool:

@@ -66,7 +66,8 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
     _meta(
         "advanced-full-back",
         "Advanced full-back",
-        "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
+        "A full-back is told to push much further forward than usual, "
+        "so he may cross, shoot or assist more.",
         ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_PASSES"],
     ),
     _meta(
@@ -123,7 +124,8 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
     _meta(
         "market-lag",
         "Market lag",
-        "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
+        "Important news (like the official lineup) is out, "
+        "but the bookmaker has not changed the price yet.",
         [
             "ANYTIME_GOALSCORER",
             "PLAYER_SHOTS",
