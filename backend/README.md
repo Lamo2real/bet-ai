@@ -1,37 +1,36 @@
 # bet-ai backend
 
-Python 3.13 backend. This package (P1) contains only `betai.core`, the pure domain logic (no I/O), ported from the TypeScript draft in `packages/core`. FastAPI, the database and adapters arrive in later packages. See `docs/MIGRATION_PYTHON_TERRAFORM.md`.
+Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-serverless.md` and `docs/MIGRATION_PYTHON_TERRAFORM.md`).
 
-Runtime dependency of core: `pydantic>=2.9`. Dev tools: `pytest`, `pytest-cov`, `ruff`, `mypy`.
+| Package | What it is |
+|---|---|
+| `betai.core` | pure domain logic (no I/O), ported from the TypeScript draft in `packages/core`. Runtime dependency: `pydantic>=2.9`. |
+| `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
+| API, services, adapters | arrive in later work packages |
 
 ## Setup
 
-With uv:
-
-```powershell
-cd backend
-uv sync --extra dev
-```
-
-Without uv (plain venv):
+With a plain virtual environment (works everywhere):
 
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pip install -e ".[db,dev]"
 ```
+
+With uv (`pip install uv`): `uv sync --extra db --extra dev`.
 
 ## Commands (run from `backend/`)
 
 ```powershell
-pytest                              # unit tests (tests/core) and parity tests (tests/parity)
+pytest                              # core unit tests, parity tests and database tests
 pytest tests/parity                 # only the TypeScript parity tests
-ruff check .                        # lint (E, F, I, B, UP; line length 100)
-ruff format .                       # formatter
-mypy --strict src/betai/core        # strict type check, must report zero errors
+pytest tests/db                     # database tests (start a real PostgreSQL)
+ruff check .                        # lint (line length 110)
+mypy --strict src/betai/core src/betai/db
 ```
 
-## Layout
+## Domain core (`betai.core`)
 
 ```
 src/betai/core/
@@ -55,7 +54,7 @@ Conventions:
 - Errors: `RangeError` (a `ValueError`) and `IllegalTransitionError` carry the same messages as the TypeScript code. Invalid settings raise pydantic `ValidationError`.
 - Pure: functions take `now` as a parameter and never read the clock.
 
-## Parity fixtures
+### Parity fixtures
 
 `tests/parity/fixtures/*.json` are generated from the TypeScript implementation and committed, so the TypeScript draft can be deleted later. To regenerate (needs `npm ci` at the repo root):
 
@@ -66,8 +65,46 @@ npx tsx scripts/export-parity-fixtures.ts
 
 Then run `pytest tests/parity` from `backend/`. Each case is `{name, fn, input, expected}` or `{name, fn, input, error}`.
 
-## Known differences from the TypeScript draft
+### Known differences from the TypeScript draft
 
 - `dec()` accepts decimal strings and ints only. decimal.js also accepts hex strings such as `"0x10"` and JavaScript numbers; Python rejects both on purpose.
 - Plain numbers in confidence and strategy inputs are `Decimal` (floats rejected), so `toFixed(1)` style notes use exact decimal half-up rounding. JavaScript rounds the binary float, so a tie such as 1.15 could print differently there.
 - `email` fields use a simple pattern instead of zod's full email check.
+
+## Database (`betai.db`)
+
+SQLAlchemy 2.0 models, Alembic migrations and a local PostgreSQL that needs no Docker and no admin rights. Design: [docs/DATA_MODEL.md](../docs/DATA_MODEL.md). Why this local database: [ADR 0014](../docs/DECISIONS/0014-local-postgres.md).
+
+### Local database commands
+
+```powershell
+.venv\Scripts\python scripts\dev_db.py start
+.venv\Scripts\python scripts\dev_db.py url
+.venv\Scripts\python scripts\dev_db.py stop
+.venv\Scripts\python scripts\dev_db.py reset
+```
+
+- `start` starts or reuses PostgreSQL 16 (data in `backend/.data/postgres`, git ignored), creates the database `betai`, runs the migrations and prints `DATABASE_URL`.
+- `url` prints the SQLAlchemy URL. `stop` stops the server. `reset` deletes all local data and starts clean.
+- With `STAGE=local` and no `DATABASE_URL`, `betai.db.session.get_engine()` starts the local server by itself. Set `DATABASE_URL` to use any other PostgreSQL 15 or newer.
+
+### Connection modes (`betai.db.session`)
+
+| Mode | When | How |
+|---|---|---|
+| URL | `DATABASE_URL` set, or `STAGE=local` | normal pooled engine |
+| Aurora IAM | `DB_HOST DB_NAME DB_USER DB_REGION` set (optional `DB_PORT`) | token from boto3 `generate_db_auth_token` for every new connection, SSL required, `NullPool`. boto3 is imported only in this mode. The token is never logged and never stored in the URL. |
+
+`get_session_factory()` returns a SQLAlchemy `sessionmaker`. Odds, probabilities and money are `decimal.Decimal`, never float.
+
+### Migrations
+
+```powershell
+$env:STAGE = "local"
+.venv\Scripts\python -m alembic -c alembic.ini upgrade head
+.venv\Scripts\python -m alembic -c alembic.ini revision --autogenerate -m "what changed"
+```
+
+The app (at local start) and the migrate Lambda call `betai.db.migrate.migrate(engine)`, which runs Alembic programmatically and is safe to repeat. `0001_initial_schema` creates all 35 tables and the immutability triggers (raw SQL). Review every autogenerated revision and add triggers by hand.
+
+The database tests run against a real PostgreSQL started in a temporary directory (never SQLite).
