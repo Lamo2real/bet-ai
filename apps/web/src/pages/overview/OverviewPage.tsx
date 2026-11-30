@@ -13,6 +13,7 @@ import { RecordChips } from '../../components/features/common/ModeChips';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features/common/labels';
 import { formatKickoff, formatMoney, formatOdds, formatPercent, formatRelative, timeAgo } from '../../lib/format';
+import { overviewRoiText } from '../../lib/performance';
 import './overview.css';
 
 function greeting(now: Date, timeZone: string): string {
@@ -91,6 +92,7 @@ export default function OverviewPage() {
   const now = useNow();
   const timeZone = useTimeZone();
   const o = overview.data;
+  const roiText = o ? overviewRoiText(o.settledBets, o.roi, (r) => formatPercent(r, { signed: true })) : undefined;
   const stopLink = settingForBlockCode('GLOBAL_STOP');
 
   return (
@@ -190,8 +192,8 @@ export default function OverviewPage() {
                 jumps around a lot.
               </InfoTip>
             }
-            value={o ? (o.roi === null ? 'Too early' : formatPercent(o.roi, { signed: true })) : ''}
-            hint={o?.roi === null ? 'No finished bets yet' : 'On finished bets'}
+            value={roiText?.value ?? ''}
+            hint={roiText?.hint}
           />
         </section>
       ) : null}
