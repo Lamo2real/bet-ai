@@ -104,9 +104,12 @@ def fixtures(
     "/v1/accounts", response_model=AccountListResponse, summary="Bookmaker accounts and what each can do"
 )
 def accounts(
-    user: AppUser = Depends(require_user), session: Session = Depends(get_session)
+    user: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+    ctx: AppContext = Depends(get_ctx),
 ) -> AccountListResponse:
-    return AccountListResponse(accounts=list_accounts(session, user.id))
+    cloudbet = ctx.adapters.for_read("Cloudbet", "BALANCE")  # optional, read-only source
+    return AccountListResponse(accounts=list_accounts(session, user.id, cloudbet, ctx.now()))
 
 
 @router.get(

@@ -53,7 +53,7 @@ Test counts (all passing at this date): core 128, API 45, web 114, infra 29, tot
 | API | PostgreSQL schema and migrations | Implemented, integration-tested | Run on PGlite. Not run against real PostgreSQL or RDS |
 | API | Lambda bundle (API and execution handlers) | Implemented | Built by `npm run build`. Not run in AWS |
 | API | Football data and odds ingestion | Designed, blocked | Needs paid provider approval. Schedules exist in CDK but are disabled |
-| API | Bookmaker adapters (real) | Designed, blocked | Needs real-money approval and account eligibility (Stage 7) |
+| API | Bookmaker adapters (real) | Designed, blocked | Needs real-money approval and account eligibility (Stage 7). Python Cloudbet adapter exists but is locked, see the Python backend table |
 | API | Reconciliation of SUBMISSION_UNKNOWN | Designed | State and blocking rule exist. The reconciliation job against a real bookmaker does not |
 | API | Notifications | Implemented (in-app only) | Email, push and chat channels are designed only |
 | Web | App shell, responsive navigation | Implemented, unit-tested | Bottom bar on phones, rail and sidebar larger |
@@ -85,8 +85,12 @@ The TypeScript rows above describe the first draft, which stays in the repo as t
 | Backend | All 19 `/v1` routes (FastAPI, pydantic response models) | Implemented, integration-tested | Same paths, methods, JSON and status codes as `apps/api`. Tested against a real embedded PostgreSQL, never SQLite. `backend/openapi.json` is generated and drift-checked |
 | Backend | Recommendation engine and DEMO seed | Implemented, integration-tested, mocked | Runs the real core strategy skill, confidence and `evaluate_opportunity` on fictional lineups and prices. No hardcoded recommendation text. Seed is idempotent and detects a half-built world |
 | Backend | ACCEPT BET and DON'T BET (paper) | Implemented, integration-tested | Intent stored and committed before the adapter call, idempotency, NEEDS_REAPPROVAL, BLOCKED, SUBMISSION_UNKNOWN, STOP BETTING, LIVE disabled. Limits and stop are re-checked under a per-user lock in the storing transaction. Concurrency tests included |
-| Backend | Reconciliation of SUBMISSION_UNKNOWN | Implemented (service), integration-tested | `reconcile_intent` sends status queries only. The scheduled job that calls it is not built |
-| Backend | Paper adapter, paper settlement | Implemented, mocked | The only adapter. LIVE has none |
+| Backend | Reconciliation of SUBMISSION_UNKNOWN | Implemented (service), integration-tested | `reconcile_intent` sends status queries only. The scheduled job that calls it is not built. The Cloudbet `get_status` (lookup by referenceId) exists but is unverified live and treats an empty answer as UNKNOWN |
+| Backend | Paper adapter, paper settlement | Implemented, mocked | The only adapter that can place a bet. LIVE has none |
+| Backend | Cloudbet adapter (`betai.adapters.cloudbet`) | Implemented, LOCKED, unit-tested with mocked HTTP, never run against Cloudbet | Typed client for Feed v2, Account v1 and Trading v4, rate limit 2 per second, deterministic UUID referenceId, no blind retry, key redacted. Not enabled: LIVE_DISABLED unchanged, no registry returns it for submit, `submit` refuses unless armed. Everything is UNVERIFIED or PENDING_CREDENTIALS. See `docs/BOOKMAKER_CLOUDBET.md` |
+| Backend | Cloudbet read access (odds, balance, history, status) | Implemented, mocked, optional | Registered for reads only. Accounts page shows a "Cloudbet (read only)" row: PENDING_CREDENTIALS without `CLOUDBET_API_KEY`. In AWS the API role cannot read the bookmaker secret, so the row stays pending there |
+| Backend | Cloudbet market mapping | Implemented, partial | Only `soccer.anytime_goalscorer` (YES) has a documented key, and its player outcome format is UNVERIFIED. All other player markets are unsupported |
+| Backend | Cloudbet live contract tests | Designed, blocked | Read-only tests exist (`pytest -m live`), skipped without `CLOUDBET_API_KEY`. Placement tests with PLAY_EUR are not written. `PLAY_EUR` does not fit the core currency code |
 | Backend | Dev auth | Implemented, integration-tested | Refused unless `STAGE=local` |
 | Backend | Cognito JWT verification | Implemented, unit-tested with real RS256 signatures from a local key | Never run against a real user pool or the real JWKS endpoint |
 | Backend | Hardening (headers, body limit, rate limit, CORS, redaction) | Implemented, integration-tested | Rate limit is in memory per Lambda instance |
