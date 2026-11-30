@@ -422,6 +422,7 @@ def test_only_the_execution_service_calls_a_bookmaker_adapter() -> None:
             "execution.py",
             "paper.py",
             "types.py",
+            "cloudbet.py",  # defines its own get_status delegation; registered for reads only
         ):
             offenders.append(path.relative_to(SRC).as_posix())
     assert offenders == []
@@ -444,6 +445,7 @@ def test_adapters_are_imported_only_by_the_execution_service_registry_and_wiring
         "seed/demo.py",
         "adapters/__init__.py",
         "adapters/paper.py",
+        "services/accounts.py",  # optional read-only Cloudbet balance row
     }
     offenders = []
     for path in _py_files():
@@ -456,9 +458,9 @@ def test_adapters_are_imported_only_by_the_execution_service_registry_and_wiring
     assert offenders == []
 
 
-def test_there_is_exactly_one_adapter_and_live_has_none() -> None:
+def test_there_is_one_registered_adapter_and_live_has_none() -> None:
     adapter_files = sorted(p.name for p in (SRC / "adapters").glob("*.py"))
-    assert adapter_files == ["__init__.py", "paper.py", "types.py"]
+    assert adapter_files == ["__init__.py", "cloudbet.py", "cloudbet_models.py", "paper.py", "types.py"]
     reg = AdapterRegistry()
     assert reg.for_mode("LIVE", "Any Bookmaker") is None
     paper = reg.for_mode("PAPER", "DemoBook Alpha")
