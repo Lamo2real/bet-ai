@@ -3,6 +3,8 @@
 .rec-card-wrap { container-type: inline-size; min-inline-size: 0; }
 .rec-card {
   display: grid;
+  /* minmax(0, 1fr), not the default auto track: a wide table inside must scroll in its own wrapper, never stretch the card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-5) var(--space-4);
   min-inline-size: 0;
@@ -120,7 +122,9 @@
 }
 
 /* ---------- Expanders and link ---------- */
-.rec-card__more { display: flex; flex-direction: column; }
+.rec-card__more { display: flex; flex-direction: column; min-inline-size: 0; }
+.rec-card__more .disclosure__panel,
+.rec-card__more .rec-section { min-inline-size: 0; max-inline-size: 100%; }
 .rec-card__more .disclosure__panel { color: var(--color-text); }
 .rec-card__detail-link {
   display: inline-flex;

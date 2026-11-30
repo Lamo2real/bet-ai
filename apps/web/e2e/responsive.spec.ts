@@ -157,3 +157,29 @@ for (const vp of VIEWPORTS) {
     }
   });
 }
+
+/** Opening every part of a pick must never widen the page or hide ACCEPT BET (phones, tablets, desktops). */
+for (const width of [320, 375, 768, 1440]) {
+  test.describe(`expanded pick card @ ${width}`, () => {
+    for (const summary of ['Why we picked this', 'What could go wrong', 'The numbers', 'Model details', 'all four']) {
+      test(`${summary} open`, async ({ page }) => {
+        await page.setViewportSize({ width, height: heightFor(width) });
+        await openPage(page, '/picks', 'Picks');
+        const card = awaitingCards(page).first();
+        await expect(card).toBeVisible();
+        const names = summary === 'all four' ? ['Why we picked this', 'What could go wrong', 'The numbers', 'Model details'] : [summary];
+        for (const name of names) {
+          const trigger = card.getByRole('button', { name: new RegExp(`^${name}`) });
+          await trigger.scrollIntoViewIfNeeded();
+          await trigger.click();
+          await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        }
+        await noSidewaysScroll(page);
+        const cardBox = (await card.boundingBox())!;
+        expect(cardBox.x + cardBox.width, 'card ends inside the window').toBeLessThanOrEqual(width + 1);
+        await checkDecisionButtons(page, width);
+        await noSidewaysScroll(page);
+      });
+    }
+  });
+}
