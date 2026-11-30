@@ -53,14 +53,7 @@ def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -
         stmt = stmt.with_for_update(read=True)
     row = session.scalars(stmt).first()
     if row is not None:
-        try:
-            return Settings.model_validate(row.settings)
-        except ValidationError:
-            # Stored settings are broken (should never happen): safe defaults with STOP BETTING on.
-            safe = default_settings()
-            return Settings.model_validate(
-                {**safe.model_dump(by_alias=True, mode="json"), "money": {**_money(safe), "globalStop": True}}
-            )
+        return _parse_stored(row.settings)
     defaults = default_settings()
     session.execute(
         pg_insert(m.UserSettings)
@@ -69,6 +62,38 @@ def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -
     )
     session.commit()
     return defaults
+
+
+def get_settings_for_update(session: Session, user_id: str) -> Settings:
+    """Load the settings under an exclusive row lock (SELECT ... FOR UPDATE), creating the row first.
+
+    Every function that reads the whole settings document and writes it back uses this, so two
+    writers (a settings change, a section reset, the STOP BETTING switch) run one after the other
+    and the second one sees the first one's result. The lock is held until the caller commits.
+    """
+    session.execute(
+        pg_insert(m.UserSettings)
+        .values(user_id=user_id, settings=default_settings().model_dump(by_alias=True, mode="json"))
+        .on_conflict_do_nothing()
+    )
+    row = session.scalars(
+        select(m.UserSettings)
+        .where(m.UserSettings.user_id == user_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    return _parse_stored(row.settings)
+
+
+def _parse_stored(stored: Any) -> Settings:
+    try:
+        return Settings.model_validate(stored)
+    except ValidationError:
+        # Stored settings are broken (should never happen): safe defaults with STOP BETTING on.
+        safe = default_settings()
+        return Settings.model_validate(
+            {**safe.model_dump(by_alias=True, mode="json"), "money": {**_money(safe), "globalStop": True}}
+        )
 
 
 def _money(s: Settings) -> dict[str, Any]:
@@ -126,9 +151,13 @@ def patch_settings(
         raise bad_request(
             'Send the settings you want to change as an object, for example {"picks": {"minConfidence": 70}}.'
         )
-    current = get_settings(session, user_id)
-    nxt = merge_settings(current, patch)  # raises ValidationError (400), nothing is saved
-    _assert_not_live(nxt)
+    current = get_settings_for_update(session, user_id)
+    try:
+        nxt = merge_settings(current, patch)  # raises ValidationError (400), nothing is saved
+        _assert_not_live(nxt)
+    except (ValidationError, ApiHttpError):
+        session.rollback()  # release the row lock
+        raise
     save_settings(session, user_id, nxt, now)
     _record_limit_changes(session, user_id, current, nxt, now)
     audit(
@@ -149,7 +178,7 @@ def patch_settings(
 def reset_settings_section(
     session: Session, user_id: str, section: SettingsSection, now: dt.datetime
 ) -> Settings:
-    current = get_settings(session, user_id)
+    current = get_settings_for_update(session, user_id)
     nxt = reset_section(current, section)
     save_settings(session, user_id, nxt, now)
     _record_limit_changes(session, user_id, current, nxt, now)
@@ -169,7 +198,7 @@ def reset_settings_section(
 
 
 def set_global_stop(session: Session, user_id: str, stopped: bool, now: dt.datetime) -> Settings:
-    current = get_settings(session, user_id)
+    current = get_settings_for_update(session, user_id)
     wire = current.model_dump(by_alias=True, mode="json")
     wire["money"]["globalStop"] = stopped
     nxt = Settings.model_validate(wire)
