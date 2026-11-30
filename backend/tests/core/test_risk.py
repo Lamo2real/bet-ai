@@ -69,6 +69,23 @@ def test_max_exposure() -> None:
 
 def test_daily_loss_counts_the_worst_case_of_this_bet_losing_too() -> None:
     assert code(make(todaysLoss=eur("21.00"))) == "DAILY_LOSS"
+
+
+def test_daily_loss_counts_open_bets_placed_today_as_possible_losses() -> None:
+    # Limit 25: 10 open + 5 stake is fine, 21 open + 5 stake is not, even with nothing settled.
+    assert code(make(openStakesToday=eur("10.00"))) == "OK"
+    r = check_risk(make(openStakesToday=eur("21.00")))
+    assert isinstance(r, RiskFail) and r.code == "DAILY_LOSS"
+    assert "EUR 21.00" in r.message and "not settled yet" in r.message and "EUR 25.00" in r.message
+
+
+def test_daily_loss_adds_settled_losses_and_open_stakes_and_the_new_stake() -> None:
+    assert code(make(todaysLoss=eur("10.00"), openStakesToday=eur("10.00"))) == "OK"  # exactly 25
+    assert code(make(todaysLoss=eur("10.00"), openStakesToday=eur("10.01"))) == "DAILY_LOSS"
+
+
+def test_open_stakes_in_another_currency_are_refused() -> None:
+    assert code(make(openStakesToday={"amount": "1.00", "currency": "USD"})) == "CURRENCY_MISMATCH"
     assert code(make(todaysLoss=eur("20.00"))) == "OK"
 
 

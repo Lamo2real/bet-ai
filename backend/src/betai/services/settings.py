@@ -26,6 +26,7 @@ from betai.core.settings import (
 )
 from betai.db import models as m
 from betai.services.basics import audit, notify
+from betai.services.bets import paper_wallet
 from betai.util import new_id
 
 LIVE_MODE_LOCKED_MESSAGE = (
@@ -144,6 +145,21 @@ def _assert_not_live(s: Settings) -> None:
         )
 
 
+def _assert_currency_change_allowed(
+    session: Session, user_id: str, before: Settings, after: Settings
+) -> None:
+    """A currency change is refused while the practice wallet is in another currency."""
+    if after.money.currency == before.money.currency:
+        return
+    wallet = paper_wallet(session, user_id)
+    if wallet is not None and wallet.currency != after.money.currency:
+        message = (
+            f"Your practice wallet is in {wallet.currency}, so the currency cannot be changed to "
+            f"{after.money.currency} while that wallet exists."
+        )
+        raise ApiHttpError(400, "VALIDATION_ERROR", message, [{"path": "money.currency", "message": message}])
+
+
 def patch_settings(
     session: Session, user_id: str, patch: Any, now: dt.datetime
 ) -> tuple[Settings, list[dict[str, str]]]:
@@ -155,6 +171,7 @@ def patch_settings(
     try:
         nxt = merge_settings(current, patch)  # raises ValidationError (400), nothing is saved
         _assert_not_live(nxt)
+        _assert_currency_change_allowed(session, user_id, current, nxt)
     except (ValidationError, ApiHttpError):
         session.rollback()  # release the row lock
         raise
@@ -180,6 +197,11 @@ def reset_settings_section(
 ) -> Settings:
     current = get_settings_for_update(session, user_id)
     nxt = reset_section(current, section)
+    try:
+        _assert_currency_change_allowed(session, user_id, current, nxt)
+    except ApiHttpError:
+        session.rollback()
+        raise
     save_settings(session, user_id, nxt, now)
     _record_limit_changes(session, user_id, current, nxt, now)
     audit(

@@ -12,6 +12,7 @@ Allowed lists:
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -72,6 +73,9 @@ class RiskInput(CamelModel):
     open_exposure: Money
     #: Money lost today so far, as a positive number ("0.00" if none).
     todays_loss: Money
+    #: Stakes of bets placed today (user's time zone) that are still open. They could all lose, so
+    #: the daily loss limit counts them as losses. ``None`` means none (older callers).
+    open_stakes_today: Money | None = None
     bets_today: int
     confidence: int
     expected_value: DecimalInput
@@ -96,7 +100,10 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
 
     if s.money.global_stop:
         return _fail("GLOBAL_STOP", "Betting is paused because the STOP BETTING switch is on.")
-    for m in (input.stake, input.open_exposure, input.todays_loss):
+    checked = [input.stake, input.open_exposure, input.todays_loss]
+    if input.open_stakes_today is not None:
+        checked.append(input.open_stakes_today)
+    for m in checked:
         if m.currency != cur:
             return _fail(
                 "CURRENCY_MISMATCH",
@@ -122,7 +129,16 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
         )
     max_loss = dec(s.money.limits.max_daily_loss)
     loss = dec(input.todays_loss.amount)
-    if loss + stake > max_loss:
+    open_today = dec(input.open_stakes_today.amount) if input.open_stakes_today is not None else Decimal(0)
+    # Worst case: everything already lost today, plus every open bet placed today losing, plus this bet.
+    if loss + open_today + stake > max_loss:
+        if open_today > 0:
+            return _fail(
+                "DAILY_LOSS",
+                f"You lost {money(loss)} today and have {money(open_today)} on bets placed today "
+                f"that are not settled yet. If those and this bet all lose, you would pass your "
+                f"daily loss limit of {money(max_loss)}.",
+            )
         return _fail(
             "DAILY_LOSS",
             f"You lost {money(loss)} today. If this bet loses too, you would pass your "

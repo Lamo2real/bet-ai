@@ -49,7 +49,7 @@ from betai.adapters.types import (
     SubmitUnknown,
 )
 from betai.api.errors import ApiHttpError, conflict, not_found
-from betai.core.decimals import dec, fmt_money
+from betai.core.decimals import RangeError, dec, fmt_money
 from betai.core.odds import expected_value, potential_return
 from betai.core.revalidate import (
     RevalidateInput,
@@ -92,6 +92,9 @@ from betai.util import iso, new_id, start_of_local_day, utc
 
 LIVE_DISABLED_MESSAGE = "Real-money betting is switched off until a real bookmaker is connected and tested."
 STOP_MESSAGE = "Betting is paused because the STOP BETTING switch is on."
+ALREADY_DECIDED_MESSAGE = "You already chose DON'T BET for this tip."
+INVALIDATED_MESSAGE = "This tip is no longer valid because the facts behind it changed."
+EXPIRED_MESSAGE = "This tip has expired. Things may have changed, so we do not bet on it."
 KEY_REUSED_MESSAGE = (
     "This request key was already used for a different bet. Please reload the page and try again."
 )
@@ -213,6 +216,8 @@ def persist_transition(
 class RiskContext:
     open_exposure: str
     todays_loss: str
+    #: Stakes of open bets created since the start of the user's local day (same mode).
+    open_stakes_today: str
     bets_today: int
 
 
@@ -226,6 +231,10 @@ def _risk_context(session: Session, user_id: str, settings: Settings, now: dt.da
     ).all()
     exposure = sum((dec(i.stake) for i in intents if i.state in OPEN_STATES), Decimal(0))
     bets_today = sum(1 for i in intents if i.state in PLACED_STATES and utc(i.created_at) >= day_start)
+    open_today = sum(
+        (dec(i.stake) for i in intents if i.state in OPEN_STATES and utc(i.created_at) >= day_start),
+        Decimal(0),
+    )
     net = sum(
         (
             dec(p)
@@ -242,7 +251,9 @@ def _risk_context(session: Session, user_id: str, settings: Settings, now: dt.da
         ),
         Decimal(0),
     )
-    return RiskContext(fmt_money(exposure), fmt_money(-net if net < 0 else Decimal(0)), bets_today)
+    return RiskContext(
+        fmt_money(exposure), fmt_money(-net if net < 0 else Decimal(0)), fmt_money(open_today), bets_today
+    )
 
 
 def _stake_for(
@@ -263,6 +274,14 @@ def _stake_for(
             probability=rec.estimated_probability,
             odds=odds,
         )
+    )
+
+
+def _currency_message(wallet_currency: str, settings_currency: str) -> str:
+    return (
+        f"Your practice wallet is in {wallet_currency}, but your settings use {settings_currency}. "
+        "Nothing was placed. Set the currency back to "
+        f"{wallet_currency} in Settings."
     )
 
 
@@ -352,14 +371,14 @@ def accept_recommendation(
 
     # 3. Is the tip still open for a decision?
     if row_status == "REJECTED":
-        return stop("ALREADY_DECIDED", "You already chose DON'T BET for this tip.")
+        return stop("ALREADY_DECIDED", ALREADY_DECIDED_MESSAGE)
     if row_status == "INVALIDATED":
-        return stop("INVALIDATED", "This tip is no longer valid because the facts behind it changed.")
+        return stop("INVALIDATED", INVALIDATED_MESSAGE)
     blocking = _blocking_intent(session, recommendation_id)
     if blocking is not None:
         return _blocked_by_earlier(stop, blocking)
     if effective_status(row_status, row_expires, now) == "EXPIRED":
-        return stop("EXPIRED", "This tip has expired. Things may have changed, so we do not bet on it.")
+        return stop("EXPIRED", EXPIRED_MESSAGE)
 
     # 4. STOP BETTING beats everything else.
     if settings.money.global_stop:
@@ -386,7 +405,12 @@ def accept_recommendation(
         wallet = paper_wallet(session, user_id)
         ws = latest_wallet_state(session, wallet.id) if wallet else None
         if rv.new_odds and ws is not None:
-            new_stake = _stake_for(settings, ws.balance, ws.available, ws.currency, rec, rv.new_odds).stake
+            try:
+                new_stake = _stake_for(
+                    settings, ws.balance, ws.available, ws.currency, rec, rv.new_odds
+                ).stake
+            except RangeError:
+                return stop("CURRENCY_MISMATCH", _currency_message(ws.currency, settings.money.currency))
         audit(
             session,
             user_id=user_id,
@@ -560,6 +584,18 @@ def _transaction_one(
             {},
         )
 
+    # The tip itself is read again under the lock: DON'T BET (which takes the same lock), a change
+    # of the facts or the clock may have decided it since the first check. One decision only.
+    fresh_rec = get_recommendation_row(s, user_id, recommendation_id)
+    if fresh_rec is None:
+        raise _Stop(_blocked("MARKET_GONE", "This tip is no longer available."), {})
+    if fresh_rec.status == "REJECTED":
+        raise _Stop(_blocked("ALREADY_DECIDED", ALREADY_DECIDED_MESSAGE), {})
+    if fresh_rec.status == "INVALIDATED":
+        raise _Stop(_blocked("INVALIDATED", INVALIDATED_MESSAGE), {})
+    if effective_status(fresh_rec.status, fresh_rec.expires_at, deps.now()) == "EXPIRED":
+        raise _Stop(_blocked("EXPIRED", EXPIRED_MESSAGE), {})
+
     # Exact terms: the market terms are read once more under the lock and must equal the terms
     # the user approved (the same fields the terms hash covers). Anything else needs a new click.
     info = selection_infos(s, [market_selection_id]).get(market_selection_id)
@@ -586,7 +622,12 @@ def _transaction_one(
         )
 
     ws = latest_wallet_state(s, wallet_id) or recompute_wallet(s, wallet_id, now, "RECALCULATED")
-    stake = _stake_for(fresh, ws.balance, ws.available, ws.currency, rec, accepted_odds)
+    try:
+        stake = _stake_for(fresh, ws.balance, ws.available, ws.currency, rec, accepted_odds)
+    except RangeError:
+        raise _Stop(
+            _blocked("CURRENCY_MISMATCH", _currency_message(ws.currency, fresh.money.currency)), {}
+        ) from None
     if stake.stake.currency != body.seen_stake.currency:
         raise _Stop(
             NeedsReapprovalOutcome(
@@ -624,6 +665,7 @@ def _transaction_one(
             stake=stake.stake,
             open_exposure=Money(amount=ctx.open_exposure, currency=cur),
             todays_loss=Money(amount=ctx.todays_loss, currency=cur),
+            open_stakes_today=Money(amount=ctx.open_stakes_today, currency=cur),
             bets_today=ctx.bets_today,
             confidence=rec.confidence,
             expected_value=expected_value(rec.estimated_probability, accepted_odds),
@@ -641,6 +683,7 @@ def _transaction_one(
                 "stake": stake.stake.model_dump(by_alias=True),
                 "openExposure": ctx.open_exposure,
                 "todaysLoss": ctx.todays_loss,
+                "openStakesToday": ctx.open_stakes_today,
                 "betsToday": ctx.bets_today,
             },
         )
@@ -972,8 +1015,20 @@ def reject_recommendation(
         raise not_found("tip")
     if row.status == "REJECTED":
         return get_recommendation(s, user_id, recommendation_id, now)
+    # Same per-user lock as ACCEPT BET: either the bet is created first (and we see it below) or
+    # this decision is stored first (and ACCEPT BET sees it under its lock).
+    _lock_user(s, user_id)
+    s.expire_all()
+    row = get_recommendation_row(s, user_id, recommendation_id)
+    if row is None:
+        s.rollback()
+        raise not_found("tip")
+    if row.status == "REJECTED":
+        s.rollback()
+        return get_recommendation(s, user_id, recommendation_id, now)
     status_before = effective_status(row.status, row.expires_at, now)
     if row.status == "ACCEPTED" or _blocking_intent(s, recommendation_id) is not None:
+        s.rollback()  # release the lock
         raise conflict(
             "ALREADY_BET",
             "You already accepted this tip and a bet exists, so it cannot be changed to DON'T BET.",
