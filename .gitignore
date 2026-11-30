@@ -238,3 +238,6 @@ apps/web/e2e/.artifacts/
 .env.*.local
 !.env.example
 .DS_Store
+
+# Local embedded PostgreSQL data (backend/scripts/dev_db.py)
+backend/.data/
