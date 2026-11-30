@@ -21,6 +21,10 @@ dev = [
   "ruff>=0.6",
   "mypy>=1.11",
 ]
+# Real-data ingestion (betai.providers, betai.ingestion). boto3 comes from the db extra.
+providers = [
+  "httpx>=0.27",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "mypy>=1.11"]
@@ -36,6 +40,7 @@ packages = ["src/betai"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
+markers = ["live: contract test against a real provider API, skipped unless the token variable is set"]
 
 [tool.ruff]
 line-length = 110
