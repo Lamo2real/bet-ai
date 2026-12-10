@@ -23,6 +23,10 @@ Safety rules:
 * Every state change goes through the core transition table and writes a bet_status_events row
   and an audit event.
 * LIVE mode is blocked: only the paper adapter exists.
+* An extra, fail-closed layer for real bookmakers (``betai.core.provider_guard``): a per-provider
+  kill switch (killed unless set to ``off``) plus a stake cap and a daily loss cap (zero when
+  unset). It runs for every non-paper adapter before the intent is stored, in addition to the
+  LIVE_DISABLED check, never instead of it. The paper adapter path is not touched.
 """
 
 from __future__ import annotations
@@ -30,7 +34,8 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
-from collections.abc import Callable
+import os
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, cast
@@ -51,6 +56,13 @@ from betai.adapters.types import (
 from betai.api.errors import ApiHttpError, conflict, not_found
 from betai.core.decimals import RangeError, dec, fmt_money
 from betai.core.odds import expected_value, potential_return
+from betai.core.provider_guard import (
+    ProviderGuardFail,
+    ProviderGuardResult,
+    check_provider_guard,
+    needs_provider_guard,
+    parse_provider_guard,
+)
 from betai.core.revalidate import (
     RevalidateInput,
     RevalidationBlocked,
@@ -100,7 +112,19 @@ KEY_REUSED_MESSAGE = (
 )
 
 #: Risk codes that also create a RISK_LIMIT notification.
-LIMIT_CODES = frozenset({"GLOBAL_STOP", "MAX_STAKE", "MAX_EXPOSURE", "DAILY_LOSS", "MAX_BETS_PER_DAY"})
+LIMIT_CODES = frozenset(
+    {
+        "GLOBAL_STOP",
+        "MAX_STAKE",
+        "MAX_EXPOSURE",
+        "DAILY_LOSS",
+        "MAX_BETS_PER_DAY",
+        "PROVIDER_KILLED",
+        "PROVIDER_CAP_CURRENCY",
+        "PROVIDER_STAKE_CAP",
+        "PROVIDER_DAILY_LOSS_CAP",
+    }
+)
 
 #: A PENDING intent older than this has no recorded answer: treat it as unclear.
 PENDING_STALE_AFTER = dt.timedelta(minutes=2)
@@ -253,6 +277,68 @@ def _risk_context(session: Session, user_id: str, settings: Settings, now: dt.da
     )
     return RiskContext(
         fmt_money(exposure), fmt_money(-net if net < 0 else Decimal(0)), fmt_money(open_today), bets_today
+    )
+
+
+def provider_guard_check(
+    session: Session,
+    *,
+    user_id: str,
+    provider_key: str,
+    provider_id: str,
+    stake: Money,
+    time_zone: str,
+    now: dt.datetime,
+    env: Mapping[str, str] | None = None,
+) -> ProviderGuardResult:
+    """Kill switch and trial caps for one real provider, read from the environment at call time.
+
+    Today's possible loss counts every bet of this user with this bookmaker in the stake currency,
+    whatever the mode: realised net loss since the start of the local day plus the stakes of ALL
+    open bets, whenever they were created. An open bet from an earlier day can still settle as a
+    loss today, so leaving it out would let the cap be exceeded. Counting more than needed only
+    makes the cap stricter.
+    """
+    config = parse_provider_guard(provider_key, os.environ if env is None else env)
+    day_start = start_of_local_day(now, time_zone)
+    currency = stake.currency
+    open_stakes = sum(
+        (
+            dec(row.stake)
+            for row in session.execute(
+                select(m.BetIntent.stake, m.BetIntent.state).where(
+                    m.BetIntent.user_id == user_id,
+                    m.BetIntent.bookmaker_provider_id == provider_id,
+                    m.BetIntent.currency == currency,
+                )
+            )
+            if row.state in OPEN_STATES
+        ),
+        Decimal(0),
+    )
+    net = sum(
+        (
+            dec(p)
+            for p in session.scalars(
+                select(m.Settlement.profit)
+                .join(m.Bet, m.Bet.id == m.Settlement.bet_id)
+                .join(m.BetIntent, m.BetIntent.id == m.Bet.bet_intent_id)
+                .where(
+                    m.BetIntent.user_id == user_id,
+                    m.BetIntent.bookmaker_provider_id == provider_id,
+                    m.Settlement.currency == currency,
+                    m.Settlement.settled_at >= day_start,
+                )
+            )
+        ),
+        Decimal(0),
+    )
+    return check_provider_guard(
+        config,
+        stake=dec(stake.amount),
+        stake_currency=currency,
+        todays_loss=-net if net < 0 else Decimal(0),
+        open_stakes=open_stakes,
     )
 
 
@@ -691,6 +777,24 @@ def _transaction_one(
     adapter = deps.adapters.for_mode(fresh.money.mode, rec.quote.bookmaker)
     if adapter is None or adapter.mode != fresh.money.mode or fresh.money.mode != "PAPER":
         raise _Stop(_blocked("LIVE_DISABLED", LIVE_DISABLED_MESSAGE), {})
+
+    # Extra layer for a real bookmaker (never for the paper adapter): kill switch and trial caps.
+    # It can only refuse. LIVE_DISABLED above stays in force whatever this says.
+    if needs_provider_guard(adapter.key, adapter.mode):
+        guard = provider_guard_check(
+            s,
+            user_id=user_id,
+            provider_key=adapter.key,
+            provider_id=provider_id,
+            stake=stake.stake,
+            time_zone=fresh.appearance.time_zone,
+            now=now,
+        )
+        if isinstance(guard, ProviderGuardFail):
+            raise _Stop(
+                _blocked(guard.code, guard.message),
+                {"provider": adapter.key, "stake": stake.stake.model_dump(by_alias=True)},
+            )
 
     ret = potential_return(stake.stake, accepted_odds)
     intent_id = new_id()

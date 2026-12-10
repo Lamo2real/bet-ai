@@ -29,6 +29,7 @@ All read on 2026-11-30. Every URL is also cited in the module docstrings.
 | Read adapter | `CloudbetReadAdapter`: odds (event, line, fixtures), balance, history, status. It has no `submit` | `cloudbet.py` |
 | Full adapter | `CloudbetAdapter` implements the `BookmakerAdapter` protocol (`submit`, `get_status`, `capabilities`). It is registered nowhere and `submit` is locked (see section 4) | `cloudbet.py` |
 | Market mapping | `map_market(MarketSpec)` returns a mapping only where the docs define a market key, otherwise `Unsupported` | `cloudbet.py` |
+| Selection resolver | `FeedSelectionResolver` maps a bet-ai selection (fixture, player, market) to a Cloudbet event id, `marketUrl` and current price from Feed v2 reads only. It returns an explicit unresolved result whenever anything does not match exactly. Not wired into any production path (see section 8) | `cloudbet_resolver.py` |
 | Reconciliation | `get_status(reference)` looks the bet up by `referenceId` and maps the answer to ACCEPTED, REJECTED, NOT_FOUND or UNKNOWN | `cloudbet.py` |
 | Registry | `AdapterRegistry.for_read(bookmaker, capability)` returns the read adapter for ODDS_FEED, PLAYER_PROPS, BALANCE, BET_HISTORY and STATUS_RECONCILIATION. `BET_PLACEMENT` always returns `None`. `for_mode("LIVE", ...)` still returns `None` | `adapters/__init__.py` |
 | Accounts | `GET /v1/accounts` appends an optional read-only "Cloudbet (read only)" row. Without a key it shows `PENDING_CREDENTIALS` and sends no request. With a key it reads one balance (cached 60 seconds) and shows `CONNECTED` or `ERROR`. The API contract is unchanged (`backend/openapi.json` is byte identical) | `services/accounts.py`, `api/routes/read.py` |
@@ -78,9 +79,9 @@ Verified only by reading the official specs (no live call has ever been made):
 
 NOT verified (marked UNVERIFIED in code comments and treated conservatively):
 
-1. **Player outcome key.** `soccer.anytime_goalscorer` has the dynamic outcomes `dynamic.player` and `dynamic.no_goal`. How a specific player is written inside `marketUrl` is not documented. The mapper therefore says the outcome must be copied from the feed's selection `marketUrl`, and the adapter needs an injected `SelectionResolver` to find the event id and market URL. Without a resolver every submit is refused as unsupported. There is no resolver in the application today.
+1. **Player outcome key.** `soccer.anytime_goalscorer` has the dynamic outcomes `dynamic.player` and `dynamic.no_goal`. How a specific player is written inside `marketUrl` is not documented. The mapper therefore says the outcome must be copied from the feed's selection `marketUrl`, and the adapter needs an injected `SelectionResolver` to find the event id and market URL. Without a resolver every submit is refused as unsupported. A feed-backed resolver now exists (`cloudbet_resolver.py`, section 8), but it still cannot identify a player on its own: it needs a player matcher the owner supplies after the read-only live tests, and nothing in the application wires it in.
 2. **No other player markets.** Shots, shots on target, assists, passes and tackles have no soccer market key in the documented list, so they map to `Unsupported`. "Anytime goalscorer NO" is unsupported too: the only documented "no" is `no_goal` (nobody scores), a different bet.
-3. **Currency code length.** The core schema accepts only 3 to 6 uppercase letters or digits for a currency, so `PLAY_EUR` (8 characters with an underscore) cannot be stored in a `Money` value. With the default allowed currency the full adapter therefore rejects every real intent. The test currency check in code is correct but cannot be exercised end to end until the core schema is changed (core is out of scope for this work package). The accounts row shows `USDT` by default (`CLOUDBET_ACCOUNT_CURRENCY` overrides it) for the same reason.
+3. **Currency code length.** Resolved in code: the core currency code now accepts either 3 to 6 uppercase letters or digits (`EUR`, `USDT`) or a play-money code of the form `PLAY_` plus three uppercase letters, so `PLAY_EUR` can be stored in a `Money` value and the database `currency` columns (unbounded `text`) need no migration. With the default allowed currency the adapter accepts a `PLAY_EUR` intent and sends `currency: "PLAY_EUR"` (covered by an offline unit test). Still NOT verified against the live service: that the account has PLAY_EUR funds (section 6, step 4) and that the service answers a PLAY_EUR placement as the schema says. The accounts row still shows `USDT` by default (`CLOUDBET_ACCOUNT_CURRENCY` overrides it).
 4. **History semantics.** The history item schema has no `referenceId`, so a status query trusts the `referenceIds` filter. The docs examples show a `status` field the schema omits; the adapter reads `rejectionCode` first and `status` second. Whether rejected bets are returned by a reference lookup is not stated. Array parameters are sent as repeated keys (`referenceIds=a&referenceIds=b`), the style is not stated (a single id is what the adapter sends).
 5. **NOT_FOUND.** Reference ids are guaranteed for one day only, so an empty answer does not prove the bet does not exist. The adapter returns UNKNOWN unless built with `not_found_is_definitive=True`. The owner must decide this after live testing and, if it stays off, an old unresolved intent needs a human decision.
 6. **Rate limits for Feed and Account**, the `X-RateLimit-Reset` header for status and history calls (the spec documents it only on place endpoints), and the real timeout behaviour of the place endpoint (how long a PENDING_ACCEPTANCE bet stays pending).
@@ -100,13 +101,74 @@ Do not skip a step. A later step does not replace an earlier one.
 3. **Store the key in Secrets Manager** under the prefix `bet-ai/<stage>/bookmaker/` (for example `bet-ai/dev/bookmaker/cloudbet`). Terraform already restricts that prefix to the execution role and a customer managed KMS key (`bookmaker_secret_prefix` output). Never put the key in the repository, `.env` files committed to git, the web app, logs or a chat. For local read-only experiments only, set `CLOUDBET_API_KEY` in your own shell.
 4. **Ask Cloudbet support to enable PLAY_EUR test funds** on the account (the docs say they are enabled on request and refillable on request).
 5. **Run the read-only live contract tests**: `$env:CLOUDBET_API_KEY = "<key>"; .venv\Scripts\python -m pytest -m live tests/adapters -s`. Read the output and compare it with section 5. Fix the adapter where reality differs.
-6. **Write and run placement contract tests with PLAY_EUR only.** First change the core currency code so `PLAY_EUR` is representable (section 5, item 3). Test accept, reject (for example a stake below the minimum), a duplicate reference, and a deliberate timeout followed by a status query. Confirm item 5 (NOT_FOUND) and decide `not_found_is_definitive`. Use tiny stakes.
+6. **Run the placement contract tests with PLAY_EUR only.** The core currency code already accepts `PLAY_EUR` (section 5, item 3). The tests are written and cover accept, reject (for example a stake below the minimum), a duplicate reference, and a deliberate timeout followed by a status query. Confirm item 5 (NOT_FOUND) and decide `not_found_is_definitive`. Use tiny stakes.
+   * Files: `backend/tests/adapters/test_cloudbet_play_placement.py` (marker `live`) and the helper `backend/tests/adapters/cloudbet_play.py`. The offline test `backend/tests/adapters/test_cloudbet_play_guard.py` runs in every normal run and proves the helper refuses any currency except `PLAY_EUR` before any request.
+   * They are skipped unless ALL THREE hold: `CLOUDBET_API_KEY` is set, `CLOUDBET_PLAY_PLACEMENT=1`, and the run selects exactly the live marker (`-m live`). A key alone runs only the read-only tests. A plain `pytest` or `npm run test:backend` run skips them even when both variables are left set in the shell.
+   * What they do: check `PLAY_EUR` before any call (and that the account lists it with enough balance for four minimum stakes), find one enabled `soccer.match_odds` selection on a soccer event at least two hours away through Feed v2 reads, then build `CloudbetAdapter` armed with `allowed_currencies={"PLAY_EUR"}` inside the test only. Stake is the feed's `minStake`. Four tests: an accepted bet; a stake below the minimum is rejected (`STAKE_BELOW_MIN` expected); the same referenceId sent again from a fresh adapter gives the same bet id, never a second bet (history by reference shows exactly one); a forced 0.01 second timeout gives SUBMISSION_UNKNOWN, the same adapter refuses to send again, and only status queries follow. Expect up to three accepted PLAY_EUR bets on the account per run.
+   * Run from `backend/` in your own shell (never commit the key): `CLOUDBET_API_KEY=<key> CLOUDBET_PLAY_PLACEMENT=1 .venv/bin/python -m pytest -m live tests/adapters/test_cloudbet_play_placement.py -s` (PowerShell: `$env:CLOUDBET_API_KEY = "<key>"; $env:CLOUDBET_PLAY_PLACEMENT = "1"; .venv\Scripts\python -m pytest -m live tests/adapters/test_cloudbet_play_placement.py -s`). Read the printed outcomes and compare them with section 5.
+   * Running them changes nothing in the application: LIVE_DISABLED stays, no registry returns `CloudbetAdapter` and no capability becomes SUPPORTED.
 7. **Safety review.** Run the `bet-execution-safety-review` skill checklist (`.claude/skills/bet-execution-safety-review/SKILL.md`) against the final change. Items 1 to 6 must all pass. Note that the skill still refers to the earlier TypeScript layout; map each item to the Python files (`backend/src/betai/services/execution.py`, `backend/src/betai/core/state_machine.py`, `backend/src/betai/adapters/`).
-8. **A separate, explicit code change** (its own branch, its own review, an ADR recording the owner's written decision as required by ADR 0015) that: adds a per-provider kill switch; provides the `SelectionResolver` backed by feed data; registers `CloudbetAdapter` for BET_PLACEMENT in the registry and sets the capability from UNVERIFIED to SUPPORTED only for what step 5 and 6 proved; and relaxes `LIVE_DISABLED` in `betai.services.execution` for Cloudbet only, with a per-provider stake cap and daily loss cap for the first live trial. Keep the rejection rate far below the abuse threshold in the Terms (about 80 percent of the last 100 bets).
+8. **A separate, explicit code change** (its own branch, its own review, an ADR recording the owner's written decision as required by ADR 0015) that: sets the per-provider kill switch and trial caps (already built and inert, section 6a) to the owner's chosen values; wires in the feed-backed `SelectionResolver` (already written, section 8) with a player matcher verified in step 5 and a way to look up the recommendation for an intent; registers `CloudbetAdapter` for BET_PLACEMENT in the registry and sets the capability from UNVERIFIED to SUPPORTED only for what step 5 and 6 proved; and relaxes `LIVE_DISABLED` in `betai.services.execution` for Cloudbet only, keeping the per-provider stake cap and daily loss cap (section 6a) for the first live trial. Keep the rejection rate far below the abuse threshold in the Terms (about 80 percent of the last 100 bets).
 9. Only then consider real funds, with the smallest stake the owner is comfortable losing.
+
+## 6a. Per-provider kill switch and first-trial caps (built, inert while LIVE is disabled)
+
+Code: `backend/src/betai/core/provider_guard.py` (pure checks) and `provider_guard_check` in `backend/src/betai/services/execution.py`. Tests: `backend/tests/core/test_provider_guard.py` and `backend/tests/api/test_provider_guard_execution.py`.
+
+These are extra safety layers. They can only refuse a bet, never allow one, and they never replace `LIVE_DISABLED`: the execution service still runs the LIVE_DISABLED check first and unchanged, so today no real-money bet can reach Cloudbet whatever these settings say.
+
+When it runs. Inside the locked transaction that stores the intent (the same one that checks the limits), after the LIVE_DISABLED check and before the intent is stored, so a refused bet leaves no intent and no adapter call. It runs for every adapter in LIVE mode and for every known real provider key (`cloudbet`) whatever mode it claims. It never runs for the paper adapter, so paper betting is unchanged.
+
+Settings (environment variables, read at call time; names in `backend/.env.example`):
+
+| Name | Meaning | When unset or invalid |
+| --- | --- | --- |
+| `BETAI_PROVIDER_CLOUDBET_KILL_SWITCH` | `off` lets the provider through. Any other value keeps it switched off | Killed (refused) |
+| `BETAI_PROVIDER_CLOUDBET_MAX_STAKE` | Largest single stake, a decimal string in the cap currency | Cap 0: every bet refused |
+| `BETAI_PROVIDER_CLOUDBET_DAILY_LOSS_CAP` | Largest possible loss per local day with this bookmaker | Cap 0: every bet refused |
+| `BETAI_PROVIDER_CLOUDBET_CAP_CURRENCY` | The one currency the caps are in (for example `PLAY_EUR`). A stake in any other currency is refused, caps are never converted | Every bet refused |
+
+Other providers use the same pattern (`BETAI_PROVIDER_<KEY>_...`).
+
+Checks, first failure wins (each is BLOCKED with this code, audited as `ACCEPT_BLOCKED` and raises a RISK_LIMIT notification):
+
+1. `PROVIDER_KILLED`: the kill switch is not `off`.
+2. `PROVIDER_CAP_CURRENCY`: no valid cap currency, or the stake is in another currency.
+3. `PROVIDER_STAKE_CAP`: the stake is above the stake cap (or not above zero).
+4. `PROVIDER_DAILY_LOSS_CAP`: worst case. Today's realised net loss (settlements since local midnight in `appearance.timeZone`) plus the stakes of ALL open bets with this bookmaker, whenever they were placed, plus this stake must not exceed the cap. An open bet from an earlier day can still settle as a loss today, so it counts too. It covers every bet of the user with this bookmaker in the cap currency, whatever the mode; counting more only makes the cap stricter.
+
+Amounts are `Decimal`, never `float`. The settings are not secrets, but they are operational controls: in AWS set them on the execution function only, and treat a change as a reviewed change.
 
 ## 7. Operating notes
 
 * A bet in SUBMISSION_UNKNOWN stays blocked until a status query resolves it. The reconciliation job calls `get_status` with the idempotency key. With `not_found_is_definitive` off, a bet Cloudbet cannot find stays UNKNOWN and needs a human decision.
 * Never resend a submission by hand with the same or a new key before checking the status in the Cloudbet account.
 * Disconnecting: delete the secret (recovery window applies) and revoke the key in the Cloudbet account first if it may be exposed (see `docs/SECURITY.md` incident steps).
+
+## 8. Selection resolver backed by feed data (LOCKED, not wired in)
+
+Code: `backend/src/betai/adapters/cloudbet_resolver.py`. Tests: `backend/tests/adapters/test_cloudbet_resolver.py` (mocked HTTP, synthetic feed payloads built from the Feed v2 schema, fictional teams and players, no network).
+
+What it does. `FeedSelectionResolver.resolve(SelectionQuery)` takes what bet-ai knows about a bet (the fixture, the player and the internal `MarketSpec`, plus the recommendation's expiry and an optional known Cloudbet event id; `SelectionQuery.from_recommendation` builds one) and returns exactly one of:
+
+* `ResolvedSelection`: Cloudbet event id, `marketUrl`, the current price from `POST /v2/odds/lines` (a `Decimal`, never the bet-ai quote), min and max stake, and the UTC time it was checked.
+* `UnresolvedSelection` with a code and a plain reason. The bet must not be sent.
+* `Unsupported` (from `map_market`) for every market except anytime goalscorer YES, with no feed call.
+
+It only uses the read methods `fixtures_on`, `event_odds` and `selection_line` of `CloudbetReadAdapter`, and only the shapes in `cloudbet_models.py`. Each resolution makes at most 1 fixtures call, 5 event calls and 1 line call, all under the shared 2 requests per second limit.
+
+How it matches, and when it refuses (never guesses):
+
+| Step | Rule | Unresolved code |
+| --- | --- | --- |
+| Market | Only `soccer.anytime_goalscorer` (anytime goalscorer YES, no line) | `Unsupported` |
+| Player matcher | The player outcome format is undocumented (section 5, item 1), so a `PlayerOutcomeMatcher` must be supplied. `ExactMarketUrlMatcher` maps a bet-ai player id to a `marketUrl` the owner copied from the live feed, compared character for character. Without a matcher nothing resolves | `NO_PLAYER_MATCHER` |
+| Freshness before reading | The fixture must be SCHEDULED, kickoff must be in the future, the recommendation must not have expired | `FIXTURE_NOT_OPEN`, `STALE` |
+| Event | With a known event id, that event is read. Otherwise the fixtures of the kickoff's UTC day are listed and only events whose `cutoffTime` equals the kickoff to the second are read (UNVERIFIED assumption: cutoff equals kickoff). The feed `home.name` and `away.name` must equal the bet-ai team names, ignoring only case and repeated spaces. Exactly one event must match, more than 5 candidates is refused, and the answer must carry the requested id | `EVENT_NOT_FOUND`, `EVENT_AMBIGUOUS`, `EVENT_MISMATCH` |
+| Event status | Only `TRADING` (the schema example value) counts as open for pre-match bets | `FIXTURE_NOT_OPEN` |
+| Market and outcome | The event must carry the goalscorer market. Exactly one selection in it must satisfy the matcher and belong to the mapped key (`market_url_from_feed`). It must be `SELECTION_ENABLED` and not a LAY side | `MARKET_NOT_FOUND`, `OUTCOME_NOT_FOUND`, `OUTCOME_AMBIGUOUS`, `OUTCOME_NOT_AVAILABLE` |
+| Price | The line answer must have a price above 1, status `SELECTION_ENABLED`, and (if it names one) the same `marketUrl`. A line answer without a price is refused | `PRICE_MISSING`, `OUTCOME_NOT_FOUND` |
+| Freshness after reading | The feed reads must finish within 30 seconds (configurable), and the event's `cutoffTime` must be present and in the future | `STALE` |
+| Errors | Any HTTP, transport or shape error, with the reason scrubbed of secrets | `FEED_ERROR` |
+
+Wiring. `as_selection_resolver(resolver, lookup)` adapts it to the adapter's `SelectionResolver` protocol: an intent becomes a `CloudbetSelection` only when `lookup(intent.recommendation_id)` finds the selection and it resolves exactly; anything else is `None`, which makes `submit` refuse. Only tests use it (with an adapter armed inside the test). No production module imports `cloudbet_resolver`, a test checks that, and the four locks of section 4 are unchanged. Wiring it in belongs to the separate change in section 6, step 8.

@@ -587,8 +587,8 @@
             "type": "string"
           },
           "currency": {
-            "description": "e.g. EUR, USDT",
-            "pattern": "^[A-Z0-9]{3,6}$",
+            "description": "e.g. EUR, USDT, or a play-money code such as PLAY_EUR",
+            "pattern": "^(?:[A-Z0-9]{3,6}|PLAY_[A-Z]{3})$",
             "title": "Currency",
             "type": "string"
           },
@@ -1270,8 +1270,8 @@
             "type": "string"
           },
           "currency": {
-            "description": "e.g. EUR, USDT",
-            "pattern": "^[A-Z0-9]{3,6}$",
+            "description": "e.g. EUR, USDT, or a play-money code such as PLAY_EUR",
+            "pattern": "^(?:[A-Z0-9]{3,6}|PLAY_[A-Z]{3})$",
             "title": "Currency",
             "type": "string"
           }
@@ -1288,7 +1288,7 @@
         "description": "Orchard 1: Money and Safety.",
         "properties": {
           "currency": {
-            "description": "e.g. EUR, USDT",
+            "description": "e.g. EUR, USDT (play-money codes are not allowed here)",
             "pattern": "^[A-Z0-9]{3,6}$",
             "title": "Currency",
             "type": "string"

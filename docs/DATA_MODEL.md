@@ -22,7 +22,7 @@ Some records can never be changed after they are written (prices, model predicti
 |---|---|
 | Ids | `text` holding a UUID created by the app. Our ids never come from a provider. Provider ids live in `provider_identifier_mappings`. Exceptions: `user_settings` uses `user_id` as its key, `strategy_definitions` uses `(key, version)`. |
 | Odds and probabilities | `numeric(18,8)`. Python `decimal.Decimal` (SQLAlchemy `Numeric(asdecimal=True)`), strings in the API. Never floats, and never compared as floats. |
-| Money | `numeric(28,8)` with an explicit `currency` column on the same row (`EUR`, `USDT`, ...). The API rounds money to 2 decimals (stakes always rounded down). |
+| Money | `numeric(28,8)` with an explicit `currency` column on the same row (`EUR`, `USDT`, ...). A currency code is 3 to 6 uppercase letters or digits, or a play-money code `PLAY_` plus three uppercase letters (`PLAY_EUR`, Cloudbet test funds). The paper practice wallet currency (`settings.money.currency`) accepts normal codes only, never `PLAY_` codes. The API rounds money to 2 decimals (stakes always rounded down). |
 | Lines | `numeric(10,2)` (for example `0.50`, `1.50`); `null` for yes/no markets. |
 | Time | Every timestamp is `timestamptz` and stored in UTC. The API sends ISO-8601 UTC strings. The UI shows the user's time zone (default `Europe/Stockholm`). "Today" for daily limits starts at local midnight in that time zone. Calendar dates without a time (season dates, date of birth) are `date`. |
 | Data source | `data_source` is `'DEMO'` or `'LIVE'` (check constraint) on every table that holds provider data. DEMO rows are made up and must show a DEMO badge. |

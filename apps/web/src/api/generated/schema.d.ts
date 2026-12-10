@@ -540,7 +540,7 @@ export interface components {
             connection: "CONNECTED" | "DISCONNECTED" | "ERROR" | "PENDING_CREDENTIALS" | "DEMO";
             /**
              * Currency
-             * @description e.g. EUR, USDT
+             * @description e.g. EUR, USDT, or a play-money code such as PLAY_EUR
              */
             currency: string;
             /**
@@ -767,7 +767,7 @@ export interface components {
             amount: string;
             /**
              * Currency
-             * @description e.g. EUR, USDT
+             * @description e.g. EUR, USDT, or a play-money code such as PLAY_EUR
              */
             currency: string;
         };
@@ -778,7 +778,7 @@ export interface components {
         MoneySettings: {
             /**
              * Currency
-             * @description e.g. EUR, USDT
+             * @description e.g. EUR, USDT (play-money codes are not allowed here)
              */
             currency: string;
             /** Globalstop */

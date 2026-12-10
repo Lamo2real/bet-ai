@@ -2,8 +2,8 @@
 
 Run only on purpose: ``CLOUDBET_API_KEY=... pytest -m live tests/adapters``.
 
-These tests are READ ONLY. They never place a bet. Placement tests with PLAY_EUR must be written and run
-by the owner as part of the enabling steps in docs/BOOKMAKER_CLOUDBET.md, after a safety review.
+These tests are READ ONLY. They never place a bet. The PLAY_EUR placement tests are in
+test_cloudbet_play_placement.py and need a separate opt in (docs/BOOKMAKER_CLOUDBET.md section 6, step 6).
 """
 
 from __future__ import annotations
