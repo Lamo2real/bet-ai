@@ -20,6 +20,14 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .expected_minutes_mismatch import (
+    EMM_THRESHOLDS,
+    EXPECTED_MINUTES_MISMATCH,
+    EXPECTED_MINUTES_MISMATCH_KEY,
+    EXPECTED_MINUTES_MISMATCH_VERSION,
+    evaluate_expected_minutes_mismatch,
+    expected_minutes_mismatch_triggers,
+)
 from .market_lag import (
     MARKET_LAG,
     MARKET_LAG_KEY,
@@ -143,6 +151,10 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_KEY",
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
+    "EMM_THRESHOLDS",
+    "EXPECTED_MINUTES_MISMATCH",
+    "EXPECTED_MINUTES_MISMATCH_KEY",
+    "EXPECTED_MINUTES_MISMATCH_VERSION",
     "IMPLEMENTED_SKILLS",
     "MARKET_LAG",
     "MARKET_LAG_KEY",
@@ -223,6 +235,8 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_expected_minutes_mismatch",
+    "expected_minutes_mismatch_triggers",
     "evaluate_market_lag",
     "evaluate_odds_comparison",
     "evaluate_position_mismatch",

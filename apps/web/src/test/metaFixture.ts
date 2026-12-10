@@ -49,9 +49,9 @@ export const META_FIXTURE: Meta = {
         "formation-change": false,
         "penalty-responsibility": true,
         "set-piece-responsibility": true,
-        "expected-minutes-mismatch": false,
+        "expected-minutes-mismatch": true,
         "substitution-tactical-change": false,
-        "opponent-weakness": false,
+        "opponent-weakness": true,
         "market-lag": true,
         "odds-comparison": true
       }
@@ -253,8 +253,8 @@ export const META_FIXTURE: Meta = {
       "key": "expected-minutes-mismatch",
       "name": "Expected-minutes mismatch",
       "plainDescription": "The player will probably play a lot more (or less) than the bookmaker seems to think.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.1.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
@@ -278,15 +278,14 @@ export const META_FIXTURE: Meta = {
     {
       "key": "opponent-weakness",
       "name": "Opponent weakness",
-      "plainDescription": "The other team is weak exactly where this player is strong, for example a slow full-back against a fast winger.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "The other team lets in a lot exactly where this player usually plays, for example down the side a winger attacks. He may get more chances than usual.",
+      "status": "IMPLEMENTED",
+      "version": "1.1.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
         "ANYTIME_GOALSCORER",
-        "PLAYER_ASSIST",
-        "PLAYER_TACKLES"
+        "PLAYER_ASSIST"
       ]
     },
     {

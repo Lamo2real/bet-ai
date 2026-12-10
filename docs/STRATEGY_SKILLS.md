@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 9 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0, set-piece-responsibility v1.0.0, substitution-tactical-change v1.0.0, in play and off by default, market-lag v1.0.1, odds-comparison v1.0.1, opponent-weakness v1.1.0), 2 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 10 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0, set-piece-responsibility v1.0.0, expected-minutes-mismatch v1.1.0, substitution-tactical-change v1.0.0, in play and off by default, market-lag v1.0.1, odds-comparison v1.0.1, opponent-weakness v1.1.0), 1 skill **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -398,19 +398,43 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 7. Expected-minutes mismatch (`expected-minutes-mismatch`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.1.0. Code: `strategies/expected_minutes_mismatch.py`. Tests: `backend/tests/core/strategies/test_expected_minutes_mismatch.py`.
 
 - **Purpose:** the player will likely play much more (or less) than the market seems to assume, for example a usual substitute who starts.
-- **Triggers:** confirmed start for a player whose average minutes in the last 5 matches are under 45, or a confirmed bench spot for a usual starter (affects UNDER markets).
-- **Required fields and freshness:** confirmed lineup (FACT only), minutes history, lineup no older than 60 minutes.
-- **Analysis steps and features:** rescale per 90 rates by new expected minutes; estimate the minutes the market price implies by inverting the Poisson model; features `minutes.expected`, `minutes.market_implied`, `minutes.gap`.
-- **Markets:** shots, shots on target, passes, tackles, goalscorer.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** depends on confirmed lineup; never fires on expected lineups.
-- **Reasons to abstain:** lineup not confirmed, minutes certainty below 0.6, injury news unclear.
-- **Tests and evaluation:** inversion accuracy tests; backtest versus market.
+- **Triggers** (both need the official lineup and the player's last 5 matches before `now`):
+  - **MORE:** the official lineup lists him as a starter and he averaged **under 45 minutes** in his last 5 matches. Affects OVER and YES markets.
+  - **LESS:** the official lineup lists him as a substitute and he **started at least 4** of his last 5 matches (a usual starter). Affects UNDER and NO markets.
+- **Required fields and freshness:**
+  - `team.lineup` with status CONFIRMED (and `lineupStatus` CONFIRMED), received no more than **60 minutes** before `now`. The player must be in `starterIds` or `substituteIds`, not both.
+  - `minutesHistory`: at least 5 past matches (kickoff before `now`, one record per fixture, newest first). The newest of the 5 records must be observed no more than **14 days** before `now`.
+  - Player statistics (`history`, `timestamps.statsAtUtc`) with a known date, no older than **14 days**, and at least **450** career minutes.
+  - Expected minutes with certainty of at least **0.6**.
+  - `oddsSnapshots`: at least one current price for a market the skill can rate. The latest snapshot per bookmaker, market, line and selection is the current offer; it is used only when it is pre-match, OPEN and no older than **10 minutes** (the confidence price limit). Every price used must carry `settlementRules`: a market and line is skipped when any of its prices has no rules, when bookmakers (or the two sides at one bookmaker) use different rules (compared after collapsing whitespace), or, in the LESS case, when the rules need him to start (the text contains "start"), because he is on the bench and the bet would be void.
+  - `team.availability` is optional. When present, the latest news about the player decides.
+- **Analysis steps:**
+  1. Leakage and lineup checks, then the trigger, then the remaining abstain rules.
+  2. Career per 90 rate per market from the history totals over all role groups: shots, shots on target, passes and tackles (only when every role group supplies them) and goals.
+  3. Market probability of the OVER (or YES) side per market and line: margin removed with `(1 / O_over) / (1 / O_over + 1 / O_under)` when a bookmaker prices both sides, otherwise a one-sided price is used only when its margin works against the signal: `1 / O_over` (OVER or YES only) in the MORE case, where the margin pushes the implied minutes up and shrinks the gap, and `1 - 1 / O_under` (UNDER or NO only) in the LESS case, where it pushes them down. A one-sided price on the other side is left out, so the margin can never create a gap. Averaged over the bookmakers used.
+  4. Market-implied minutes: find the Poisson mean `lambda` with `P(X >= floor(line) + 1) = marketProbability` by bisection (Decimal only, goalscorer uses `P(X >= 1)`), then `impliedMinutes = lambda / rate90 * 90`, capped at 0 to 90.
+  5. Gap: `expectedMinutes - impliedMinutes` for MORE, `impliedMinutes - expectedMinutes` for LESS. A market gets an estimate only when the gap is at least **15 minutes**.
+  6. Our probability: `lambda = rate90 * expectedMinutes / 90`, `P(OVER) = P(X >= floor(line) + 1)`, `P(UNDER) = 1 - P(OVER)`. Goalscorer: `P(YES) = 1 - e^(-lambda)`, `P(NO) = e^(-lambda)`. Every estimate is kept between **0.01 and 0.99**: a model estimate is never shown as a certainty.
+  7. Sensitivity: recompute the first estimate with expected minutes times 0.85 and times 1.15 (max 90). `sensitivity = |high - low| / (2 * base)`.
+- **Features (stable keys):** `lineup.status`, `lineup.squad_role` (STARTER or SUBSTITUTE), `minutes.direction` (MORE or LESS), `minutes.recent_matches`, `minutes.recent_starts`, `minutes.recent_average`, `minutes.expected`, `minutes.certainty`, `minutes.market_implied` (average over the markets with an estimate), `minutes.gap` (expected minus market implied), `minutes.market_implied.<MARKET>.<line or ANY>` per market, `history.total_minutes`, `model.career_per90.<MARKET>`, `model.assumption_sensitivity`.
+- **Markets:** PLAYER_SHOTS, PLAYER_SHOTS_ON_TARGET, PLAYER_PASSES, PLAYER_TACKLES (any priced line), ANYTIME_GOALSCORER. Selections OVER and YES for MORE, UNDER and NO for LESS.
+- **Output:** standard SIGNAL. Only markets with a current price and a big enough gap get an estimate. The headline says how many minutes he usually plays, what the prices seem to assume and what we expect.
+- **Evidence, FACT versus INFERENCE:**
+  - FACT: "The official lineup lists X among the starting eleven" (or "among the substitutes"), from the lineup source.
+  - STATISTIC: starts and average minutes in the last 5 matches; career per 90 rates.
+  - Availability news AVAILABLE: FACT when CONFIRMED, INFERENCE ("not confirmed") when INFERRED.
+  - INFERENCE: our expected minutes ("our estimate, not a confirmed fact"), and the reading that more (or less) time means more (or fewer) chances.
+  - MARKET: per estimate, the minutes the price seems to assume, the bookmakers used and whether the margin was removed.
+- **Confidence and uncertainty:** depends on the official lineup; never fires on expected lineups. The skill exposes `minutes.certainty`, `lineup.status` and `model.assumption_sensitivity` for the confidence engine.
+- **Reasons to abstain:** no lineup; lineup not official (EXPECTED or UNKNOWN); lineup older than 60 minutes; player not in the matchday squad, or listed as both starter and substitute; fewer than 5 past matches; not a mismatch (neither trigger); minutes certainty below 0.6; injury news unclear (latest news DOUBTFUL, UNKNOWN or UNCERTAIN, or INJURED or SUSPENDED while the lineup includes him); stats missing or older than 14 days; minutes history older than 14 days; fewer than 450 career minutes; expected minutes not above his recent average (MORE) or not below it (LESS); no fresh OPEN pre-match price for a market we can rate (with a plain extra reason when prices were left out for unknown or mixed settlement rules, starter-only rules in the LESS case, or a one-sided price whose margin would make the gap look bigger); every priced market less than 15 minutes from our estimate; any input dated after `now`.
+- **Known limits:** the career per 90 rate mixes minutes as a starter and as a substitute, and the inversion assumes the market prices him at that rate, so a rate difference can look like a minutes difference. Poisson is too narrow for counts such as passes, so passes probabilities can be too extreme. The context multiplier (team attack, opponent weakness) is left to other skills.
+- **Tests (implemented):** both triggers and their limits (average exactly 45, 3 of 5 starts, only the last 5 matches count); not a mismatch; every abstain reason above, including stale and suspended prices, in-play prices, a newer suspended snapshot overriding an older open one, and markets without a rate; leakage from a future lineup, price, minutes record, availability item and stats date; FACT versus INFERENCE for the lineup, availability and our minutes; MARKET evidence sources and margin wording; hand calculation; lines ordered; monotonic in expected minutes for OVER and UNDER; inversion round trip and the 90 minute cap; estimates never round to 0 or 1 (capped at 0.01 to 0.99); unknown, mixed and starter-only settlement rules; one-sided prices used only on the side whose margin works against the signal; determinism and input order; no float; registry and default toggle.
+- **Evaluation plan:** inversion accuracy against fair prices; time-aware backtest versus the market price (Brier score, log loss, closing-line value) split by MORE and LESS once the ingestion fills `minutesHistory`, `team.lineup` and `oddsSnapshots`.
 - **Input fields:** `team.lineup` (must be CONFIRMED, starter or substitute ids), `minutesHistory` (last 5 matches), `team.availability` (injury news unclear means abstain), `oddsSnapshots` (to invert the price into market-implied minutes).
-- **Change history:** 0.1.0 design.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.1.0: review fixes. Estimates are capped at 0.01 to 0.99; prices are combined only under identical, known settlement rules, and starter-only rules are skipped in the LESS case (void bet); a one-sided price is used only when its margin works against the signal.
 
 ### 8. Substitution or tactical change (`substitution-tactical-change`)
 

@@ -228,6 +228,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "advanced-full-back",
         "penalty-responsibility",
         "set-piece-responsibility",
+        "expected-minutes-mismatch",
         "substitution-tactical-change",
         "opponent-weakness",
         "market-lag",

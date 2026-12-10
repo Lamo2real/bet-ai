@@ -223,6 +223,53 @@ KNOWN_DIFFERENCES: dict[str, str] = {
 }
 
 
+#: Skills that were IMPLEMENTED when the TypeScript fixtures were frozen.
+FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
+
+#: Cases whose expected output is the strategy registry or the DEFAULT strategy toggles. Skills
+#: implemented after the freeze are IMPLEMENTED (with their version) and take their current default
+#: toggle (on, except in-play skills) there; everything else in these cases must still match the
+#: frozen fixture exactly.
+#: Key: "<module>:<case name>".
+REGISTRY_CASES = frozenset(
+    {
+        "settings:defaultSettings",
+        "settings:defaultStrategyToggles",
+        "settings:resetSection picks dirty",
+        "settings:resetSection picks default",
+        "strategies:registry",
+        "strategies:defaultStrategyToggles",
+    }
+)
+
+
+def with_current_registry(expected: Any) -> Any:
+    """The frozen expected value, updated for skills implemented since the freeze."""
+    newer = {
+        s.key: s.version
+        for s in STRATEGY_REGISTRY
+        if s.status == "IMPLEMENTED" and s.key not in FROZEN_IMPLEMENTED_SKILLS
+    }
+
+    defaults = default_strategy_toggles()
+
+    def is_toggles(value: Any) -> bool:
+        return isinstance(value, dict) and bool(value) and all(isinstance(v, bool) for v in value.values())
+
+    def walk(value: Any) -> Any:
+        if is_toggles(value):
+            return {k: (defaults[k] if k in newer else v) for k, v in value.items()}
+        if isinstance(value, dict):
+            if value.get("key") in newer and value.get("status") == "DESIGNED":
+                return {**value, "status": "IMPLEMENTED", "version": newer[value["key"]]}
+            return {k: walk(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [walk(v) for v in value]
+        return value
+
+    return walk(expected)
+
+
 @pytest.mark.parametrize(("module", "case"), CASES)
 def test_parity(module: str, case: dict[str, Any]) -> None:
     adapter = ADAPTERS[module][case["fn"]]
@@ -247,7 +294,15 @@ def test_parity(module: str, case: dict[str, Any]) -> None:
         else:
             pytest.fail(f"unmapped JavaScript error {err['name']}: {exc!r}")
         return
-    assert norm(adapter(case["input"])) == norm(case["expected"])
+    expected = case["expected"]
+    if f"{module}:{case['name']}" in REGISTRY_CASES:
+        expected = with_current_registry(expected)
+    assert norm(adapter(case["input"])) == norm(expected)
+
+
+def test_registry_default_cases_exist() -> None:
+    names = {f"{module}:{case['name']}" for module, case in (p.values for p in CASES)}
+    assert REGISTRY_CASES.issubset(names)
 
 
 def test_every_fixture_function_has_an_adapter() -> None:

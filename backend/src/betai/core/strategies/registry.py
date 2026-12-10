@@ -11,6 +11,7 @@ from types import MappingProxyType
 from ..schemas import MarketType
 from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .expected_minutes_mismatch import EXPECTED_MINUTES_MISMATCH
 from .market_lag import MARKET_LAG
 from .odds_comparison import ODDS_COMPARISON
 from .opponent_weakness import OPPONENT_WEAKNESS
@@ -97,16 +98,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=SET_PIECE_RESPONSIBILITY.version,
     ),
     _meta(
-        "expected-minutes-mismatch",
-        "Expected-minutes mismatch",
-        "The player will probably play a lot more (or less) than the bookmaker seems to think.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "PLAYER_PASSES",
-            "PLAYER_TACKLES",
-            "ANYTIME_GOALSCORER",
-        ],
+        EXPECTED_MINUTES_MISMATCH.key,
+        EXPECTED_MINUTES_MISMATCH.name,
+        EXPECTED_MINUTES_MISMATCH.plain_description,
+        list(EXPECTED_MINUTES_MISMATCH.relevant_markets),
+        status="IMPLEMENTED",
+        version=EXPECTED_MINUTES_MISMATCH.version,
     ),
     _meta(
         SUBSTITUTION_TACTICAL_CHANGE.key,
@@ -146,6 +143,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
     {
         DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        EXPECTED_MINUTES_MISMATCH.key: EXPECTED_MINUTES_MISMATCH,
         POSITION_MISMATCH.key: POSITION_MISMATCH,
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
         PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
