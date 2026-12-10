@@ -13,6 +13,7 @@ from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .market_lag import MARKET_LAG
 from .odds_comparison import ODDS_COMPARISON
+from .opponent_weakness import OPPONENT_WEAKNESS
 from .penalty_responsibility import PENALTY_RESPONSIBILITY
 from .position_mismatch import POSITION_MISMATCH
 from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
@@ -113,17 +114,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=SUBSTITUTION_TACTICAL_CHANGE.version,
     ),
     _meta(
-        "opponent-weakness",
-        "Opponent weakness",
-        "The other team is weak exactly where this player is strong, "
-        "for example a slow full-back against a fast winger.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "ANYTIME_GOALSCORER",
-            "PLAYER_ASSIST",
-            "PLAYER_TACKLES",
-        ],
+        OPPONENT_WEAKNESS.key,
+        OPPONENT_WEAKNESS.name,
+        OPPONENT_WEAKNESS.plain_description,
+        list(OPPONENT_WEAKNESS.relevant_markets),
+        status="IMPLEMENTED",
+        version=OPPONENT_WEAKNESS.version,
     ),
     _meta(
         MARKET_LAG.key,
@@ -153,6 +149,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         SUBSTITUTION_TACTICAL_CHANGE.key: SUBSTITUTION_TACTICAL_CHANGE,
         ODDS_COMPARISON.key: ODDS_COMPARISON,
         MARKET_LAG.key: MARKET_LAG,
+        OPPONENT_WEAKNESS.key: OPPONENT_WEAKNESS,
     }
 )
 

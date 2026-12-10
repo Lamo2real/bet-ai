@@ -45,7 +45,7 @@
           "set-piece-responsibility": false,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
+          "opponent-weakness": true,
           "market-lag": true,
           "odds-comparison": true
         }
@@ -100,7 +100,7 @@
       "set-piece-responsibility": false,
       "expected-minutes-mismatch": false,
       "substitution-tactical-change": false,
-      "opponent-weakness": false,
+      "opponent-weakness": true,
       "market-lag": true,
       "odds-comparison": true
     }
@@ -3753,7 +3753,7 @@
           "set-piece-responsibility": false,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
+          "opponent-weakness": true,
           "market-lag": true,
           "odds-comparison": true
         }
@@ -3926,7 +3926,7 @@
           "set-piece-responsibility": false,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
+          "opponent-weakness": true,
           "market-lag": true,
           "odds-comparison": true
         }

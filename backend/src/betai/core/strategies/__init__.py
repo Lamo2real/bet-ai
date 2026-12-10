@@ -34,6 +34,13 @@ from .odds_comparison import (
     ODDS_COMPARISON_VERSION,
     evaluate_odds_comparison,
 )
+from .opponent_weakness import (
+    OPPONENT_WEAKNESS,
+    OPPONENT_WEAKNESS_KEY,
+    OPPONENT_WEAKNESS_VERSION,
+    OW_THRESHOLDS,
+    evaluate_opponent_weakness,
+)
 from .penalty_responsibility import (
     PENALTY_RESPONSIBILITY,
     PENALTY_RESPONSIBILITY_KEY,
@@ -144,6 +151,10 @@ __all__ = [
     "POSITION_MISMATCH",
     "POSITION_MISMATCH_KEY",
     "POSITION_MISMATCH_VERSION",
+    "OPPONENT_WEAKNESS",
+    "OPPONENT_WEAKNESS_KEY",
+    "OPPONENT_WEAKNESS_VERSION",
+    "OW_THRESHOLDS",
     "POSITION_NAMES",
     "POSITION_PRIORS",
     "PR_THRESHOLDS",
@@ -200,6 +211,7 @@ __all__ = [
     "evaluate_odds_comparison",
     "evaluate_position_mismatch",
     "evaluate_penalty_responsibility",
+    "evaluate_opponent_weakness",
     "get_strategy_meta",
     "get_strategy_skill",
     "is_in_play_skill",
