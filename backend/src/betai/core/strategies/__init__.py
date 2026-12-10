@@ -20,6 +20,13 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .penalty_responsibility import (
+    PENALTY_RESPONSIBILITY,
+    PENALTY_RESPONSIBILITY_KEY,
+    PENALTY_RESPONSIBILITY_VERSION,
+    PR_THRESHOLDS,
+    evaluate_penalty_responsibility,
+)
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
@@ -87,7 +94,11 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "PENALTY_RESPONSIBILITY",
+    "PENALTY_RESPONSIBILITY_KEY",
+    "PENALTY_RESPONSIBILITY_VERSION",
     "POSITION_NAMES",
+    "PR_THRESHOLDS",
     "STRATEGY_REGISTRY",
     "ExpectedMinutes",
     "MarketEstimate",
@@ -130,6 +141,7 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_penalty_responsibility",
     "get_strategy_meta",
     "get_strategy_skill",
     "over_line_threshold",

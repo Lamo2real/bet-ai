@@ -221,6 +221,11 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         assert skill is not None and skill.version == meta.version
     for meta in STRATEGY_REGISTRY:
         assert (meta.status == "IMPLEMENTED") == (get_strategy_skill(meta.key) is not None)
+    assert [s.key for s in implemented] == [
+        "defender-to-attacker",
+        "advanced-full-back",
+        "penalty-responsibility",
+    ]
     assert get_strategy_skill("defender-to-attacker") is DEFENDER_TO_ATTACKER
     assert get_strategy_skill("market-lag") is None
     assert default_strategy_toggles()["defender-to-attacker"] is True

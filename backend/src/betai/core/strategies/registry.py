@@ -11,6 +11,7 @@ from types import MappingProxyType
 from ..schemas import MarketType
 from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .penalty_responsibility import PENALTY_RESPONSIBILITY
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -80,10 +81,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ["PLAYER_SHOTS", "PLAYER_PASSES", "PLAYER_TACKLES", "PLAYER_ASSIST"],
     ),
     _meta(
-        "penalty-responsibility",
-        "Penalty responsibility",
-        "Someone new is likely to take the penalties, which makes him more likely to score.",
-        ["ANYTIME_GOALSCORER", "PLAYER_SHOTS_ON_TARGET"],
+        PENALTY_RESPONSIBILITY.key,
+        PENALTY_RESPONSIBILITY.name,
+        PENALTY_RESPONSIBILITY.plain_description,
+        list(PENALTY_RESPONSIBILITY.relevant_markets),
+        status="IMPLEMENTED",
+        version=PENALTY_RESPONSIBILITY.version,
     ),
     _meta(
         "set-piece-responsibility",
@@ -149,6 +152,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
     {
         DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
+        PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
     }
 )
 
