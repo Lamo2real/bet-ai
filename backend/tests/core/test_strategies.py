@@ -222,6 +222,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
     for meta in STRATEGY_REGISTRY:
         assert (meta.status == "IMPLEMENTED") == (get_strategy_skill(meta.key) is not None)
     assert [s.key for s in implemented] == [
+        "position-mismatch",
         "defender-to-attacker",
         "advanced-full-back",
         "penalty-responsibility",

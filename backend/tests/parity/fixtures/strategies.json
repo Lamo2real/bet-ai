@@ -11241,8 +11241,8 @@
         "key": "position-mismatch",
         "name": "Position mismatch",
         "plainDescription": "A player is picked to play somewhere different from his usual position, which can change what he does on the pitch.",
-        "status": "DESIGNED",
-        "version": "0.1.0",
+        "status": "IMPLEMENTED",
+        "version": "1.0.0",
         "relevantMarkets": [
           "PLAYER_SHOTS",
           "PLAYER_SHOTS_ON_TARGET",
@@ -11390,7 +11390,7 @@
     "fn": "defaultStrategyToggles",
     "input": null,
     "expected": {
-      "position-mismatch": false,
+      "position-mismatch": true,
       "defender-to-attacker": true,
       "advanced-full-back": true,
       "formation-change": false,

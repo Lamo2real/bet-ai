@@ -12,6 +12,7 @@ from ..schemas import MarketType
 from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .penalty_responsibility import PENALTY_RESPONSIBILITY
+from .position_mismatch import POSITION_MISMATCH
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -44,18 +45,12 @@ def _meta(
 
 STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
     _meta(
-        "position-mismatch",
-        "Position mismatch",
-        "A player is picked to play somewhere different from his usual position, "
-        "which can change what he does on the pitch.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "ANYTIME_GOALSCORER",
-            "PLAYER_ASSIST",
-            "PLAYER_PASSES",
-            "PLAYER_TACKLES",
-        ],
+        POSITION_MISMATCH.key,
+        POSITION_MISMATCH.name,
+        POSITION_MISMATCH.plain_description,
+        list(POSITION_MISMATCH.relevant_markets),
+        status="IMPLEMENTED",
+        version=POSITION_MISMATCH.version,
     ),
     _meta(
         DEFENDER_TO_ATTACKER.key,
@@ -151,6 +146,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
     {
         DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        POSITION_MISMATCH.key: POSITION_MISMATCH,
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
         PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
     }

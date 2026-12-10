@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 3 skills **implemented** (defender-to-attacker v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0), 8 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 4 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0), 7 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -148,20 +148,50 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 1. Position mismatch (`position-mismatch`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/position_mismatch.py`. Tests: `backend/tests/core/strategies/test_position_mismatch.py`.
 
 - **Purpose:** detect a player picked in a different position group from his usual one (any direction), because his responsibilities and statistics change with the role.
-- **Triggers:** usual position group differs from match position group (GK, DEF, MID, FWD), for example DM playing CB, or a winger playing full-back.
-- **Required fields and freshness:** usual position, match role with certainty and source, lineup status, history by role group. Lineup no older than 120 minutes, stats no older than 14 days.
-- **Analysis steps and features:** map positions to groups; compute per 90 rates in the new role group from the player's history blended with a positional prior for the new role (same shrinkage method as defender-to-attacker); features `role.usual_group`, `role.match_position`, `role.position_change`, `model.*_per90`.
-- **Markets:** shots, shots on target, goalscorer, assist, passes, tackles (direction decides which ones move).
-- **Output:** standard SIGNAL with estimates for markets whose rate changes by more than 15%.
-- **Confidence and uncertainty:** role certainty and lineup status dominate; sensitivity computed by nudging minutes and priors.
-- **Reasons to abstain:** role UNCERTAIN with unconfirmed lineup, stale data, fewer than 450 career minutes, change within the same group (for example CB to LB), data dated after `now`.
-- **Tests and evaluation:** trigger matrix over all position pairs; abstain cases; historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline.
-- **Implementation note:** defender-to-attacker is the highest-value special case of this skill and already shares its position helpers (`strategies/positions.py`). The general version will reuse its blending code.
-- **Input fields:** existing fields (usual position, match role, lineup status, history by role group, timestamps). For passes and tackles markets: `history[group].passes` and `history[group].tackles`.
-- **Change history:** 0.1.0 design.
+- **Triggers:** usual position group differs from match position group (GK, DEF, MID, FWD; AM counts as MID), for example DM playing CB, a winger playing full-back or a striker dropping into midfield. **Not** the defender-to-attacker case (usual CB, LB, RB, LWB or RWB in AM, SS, CF, ST, LW or RW) and **not** the advanced-full-back case (usual LB or RB in LM or RM): see "No double counting" below.
+- **No double counting with defender-to-attacker and advanced-full-back:** defender-to-attacker is the highest-value special case of this one. `position-mismatch` calls `defender_to_attacker_triggers` first and abstains on exactly that case ("A defender playing in attack is the defender-to-attacker skill's case..."), so for one player at most one of the two skills gives a signal. A defender moved into midfield other than AM (for example CB to DM, LWB to CM) is this skill's case. The same rule applies to advanced-full-back: a usual LB or RB picked as LM or RM is that skill's case (`advanced_full_back_triggers`), so this skill abstains there too ("A full-back pushed up into wide midfield is the advanced-full-back skill's case..."). A test runs every pair of the 16 positions and checks that this skill never gives a signal together with either of them. If defender-to-attacker or advanced-full-back is switched off in Settings (or abstains for missing data), nobody covers that case; this skill does not step in.
+- **Required fields and freshness:** usual position, match role with certainty, source and time observed, lineup status, history by role group, expected minutes with certainty. Lineup time (when given) and the role observation time both no older than **120 minutes**, stats with a known date no older than **14 days**.
+- **Analysis steps:**
+  1. Check the trigger (group change, not the defender-to-attacker case), then the abstain rules.
+  2. Baseline (usual role) per 90 for shots, shots on target, assists, passes and tackles, with the defender-to-attacker shrinkage (`blend_rate`, `history_weight`): `usual90 = w0 * ownRate90(usual role group) + (1 - w0) * prior(usual position)`, `w0 = minutes / (minutes + 900)`.
+  3. Personal prior for the new position: `prior(new position) * factor`, where `factor = usual90 / prior(usual position)`, kept between 0.5 and 2. This keeps the player's own level (a quiet winger moved to midfield is not lifted to an average midfielder's numbers) and caps the effect of one unusual history.
+  4. New role per 90: `rate90 = w * ownRate90(new role group) + (1 - w) * personalPrior`, `w = minutes / (minutes + 900)` over the new role group. When the two positions share a role group (for example AM to LW, both ATTACKING), that history is his usual-role history, so `w = 0`. Shots on target are capped at the shots rate.
+  5. Goals per shot blends career conversion with the new position's prior: `c = v * own + (1 - v) * prior`, `v = shots / (shots + 30)` (shared helper `blended_conversion`). Goals per 90 = shots per 90 times `c`.
+  6. Change per metric: `rate90 / usual90 - 1`. Only metrics whose change is **more than 15%** get estimates. Rising rate: OVER (or YES). Falling rate: UNDER (or NO). Direction decides which markets move.
+  7. Expected count `lambda = rate90 * expectedMinutes / 90`, times the context multiplier (team attack index times opponent defence weakness, clamped to 0.6 to 1.6) for shots, shots on target, goals and assists only. Passes and tackles use no context. Poisson as in defender-to-attacker. Every emitted probability is then kept between **0.01 and 0.99**, so no outcome is ever shown as certain or impossible (Poisson is only a rough fit, see Known limits).
+  8. Sensitivity: recompute every emitted probability with minutes times 0.85 and personal priors times 0.8, and with minutes times 1.15 (max 90) and priors times 1.2. `sensitivity = max |high - low| / (2 * base)` over the emitted estimates.
+- **Positional priors per 90 (illustrative starting values, not yet fitted on licensed data):**
+
+  | Position | Shots | Shots on target | Assists | Goals per shot | Passes | Tackles |
+  |---|---|---|---|---|---|---|
+  | GK | 0.02 | 0.01 | 0.01 | 0.02 | 28 | 0.1 |
+  | CB | 0.6 | 0.2 | 0.03 | 0.08 | 55 | 1.3 |
+  | LB, RB | 0.5 | 0.15 | 0.08 | 0.05 | 45 | 1.9 |
+  | LWB, RWB | 0.7 | 0.22 | 0.12 | 0.06 | 42 | 1.7 |
+  | DM | 0.7 | 0.2 | 0.07 | 0.05 | 58 | 2.3 |
+  | CM | 1.0 | 0.33 | 0.1 | 0.07 | 50 | 1.8 |
+  | LM, RM | 1.2 | 0.4 | 0.15 | 0.08 | 35 | 1.5 |
+  | AM | 1.7 | 0.6 | 0.2 | 0.09 | 40 | 1.1 |
+  | LW, RW | 1.9 | 0.65 | 0.17 | 0.10 | 28 | 0.9 |
+  | SS | 2.1 | 0.75 | 0.15 | 0.12 | 25 | 0.7 |
+  | CF | 2.5 | 0.9 | 0.11 | 0.13 | 22 | 0.6 |
+  | ST | 2.6 | 0.95 | 0.10 | 0.13 | 20 | 0.5 |
+
+  Attacking rows reuse the defender-to-attacker priors (`ATTACKING_ROLE_PRIORS`) without its 0.75 and 0.85 "converted defender" adjustments. All numbers must be re-fitted and validated on licensed historical data (Stage 4) before LIVE use.
+- **Features (stable keys):** `role.usual_group`, `role.match_group`, `role.match_position`, `role.position_change`, `role.certainty`, `lineup.status`, `history.total_minutes`, `history.total_appearances`, `history.match_group_minutes`, `model.history_weight`, and per metric (shots, shots_on_target, goals, assists, passes, tackles) `model.<metric>_per90`, `model.usual_<metric>_per90`, `change.<metric>`; then `model.conversion`, `minutes.expected`, `minutes.certainty`, `context.multiplier`, `model.lambda_shots`, `model.lambda_goals`, `model.assumption_sensitivity`. Keys shared with defender-to-attacker (`role.*`, `model.shots_per90` and so on) mean the same thing, so the combiner counts them once.
+- **Markets:** PLAYER_SHOTS (0.5, 1.5, 2.5), PLAYER_SHOTS_ON_TARGET (0.5, 1.5), ANYTIME_GOALSCORER, PLAYER_ASSIST, PLAYER_PASSES (29.5, 39.5, 49.5), PLAYER_TACKLES (0.5, 1.5, 2.5). Passes and tackles only when every history group used supplies `passes` and `tackles`. If the usual role group has no recorded minutes, there is no player data for them, so passes and tackles get no estimate (a bare positional prior never stands in for missing data).
+- **Output:** standard SIGNAL with headline "X, usually a central midfielder, is set to play as striker." ("an" before a vowel, for example "usually an attacking midfielder"), estimates as 4 decimal place strings for the markets whose rate moves more than 15%.
+- **Evidence, FACT versus INFERENCE:** STATISTIC for the usual role and minutes; lineup evidence from the shared helper `lineup_role_evidence` (official lineup with confirmed position is a FACT; official lineup without a stated position is a FACT that he starts plus an INFERENCE about the position; an expected lineup is INFERENCE only); an INFERENCE that the new job means more or fewer of each moved number ("our reading of the tactics, not a confirmed fact"); a STATISTIC with the new and usual per 90 rates.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. Role certainty and lineup status dominate; it exposes `role.certainty`, `lineup.status`, `minutes.certainty`, `history.total_appearances` and `model.assumption_sensitivity`.
+- **Reasons to abstain:** same position group (for example CB to LB); the defender-to-attacker case; the advanced-full-back case (LB or RB playing LM or RM); any input dated after `now` (every time from `input_observation_times`, optional fields included); lineup time or role observation older than 120 minutes (each is checked); stats missing or older than 14 days; no lineup at all; role UNCERTAIN while the lineup is not official; fewer than 450 career minutes; no metric moves more than 15%. Like defender-to-attacker it also abstains on minutes certainty below 0.5 and fewer than 30 expected minutes, so a missing minutes estimate never produces near-certain UNDER prices.
+- **Known limits:** Poisson for passes is a rough baseline (real pass counts are less spread out than Poisson). The player factor assumes his usual-role level carries over to the new role. Role groups (GOALKEEPER, DEFENSIVE, MIDFIELD, ATTACKING) count AM as attacking, while position groups count it as midfield.
+- **Tests (implemented):** trigger matrix over all 256 position pairs (same group, defender-to-attacker case, group change, never both skills firing); CB to DM fires while defender-to-attacker abstains; direction (midfielder to striker raises attacking numbers, striker to centre-back lowers them); 15% threshold per market; formula check against a hand calculation; blending with new role group history; passes and tackles skipped without the optional history fields; ordering of lines; monotonic in minutes; context only on attacking numbers; determinism; no floats in the output; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; every abstain reason; future-dated core and optional fields; registry and default toggle.
+- **Evaluation plan:** historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline; Brier score and log loss per market, calibration buckets, closing-line value, Wilson intervals; no edge claimed below 200 settled paper bets.
+- **Input fields:** existing fields (usual position, match role, lineup status, history by role group, expected minutes, team and opponent indices, timestamps). For passes and tackles markets: `history[group].passes` and `history[group].tackles`. All other optional fields are read only by the leakage check.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation (on by default in Settings, like every implemented skill), with review fixes before release: leaves usual LB or RB in LM or RM to advanced-full-back, probabilities kept between 0.01 and 0.99, no passes or tackles estimates without player data, both lineup and role times checked for freshness, "an" before vowel position names.
 
 ### 2. Defender to attacker (`defender-to-attacker`)
 

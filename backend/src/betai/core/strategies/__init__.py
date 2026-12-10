@@ -28,6 +28,15 @@ from .penalty_responsibility import (
     evaluate_penalty_responsibility,
 )
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
+from .position_mismatch import (
+    PM_THRESHOLDS,
+    POSITION_MISMATCH,
+    POSITION_MISMATCH_KEY,
+    POSITION_MISMATCH_VERSION,
+    POSITION_PRIORS,
+    evaluate_position_mismatch,
+    position_mismatch_triggers,
+)
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
@@ -97,7 +106,12 @@ __all__ = [
     "PENALTY_RESPONSIBILITY",
     "PENALTY_RESPONSIBILITY_KEY",
     "PENALTY_RESPONSIBILITY_VERSION",
+    "PM_THRESHOLDS",
+    "POSITION_MISMATCH",
+    "POSITION_MISMATCH_KEY",
+    "POSITION_MISMATCH_VERSION",
     "POSITION_NAMES",
+    "POSITION_PRIORS",
     "PR_THRESHOLDS",
     "STRATEGY_REGISTRY",
     "ExpectedMinutes",
@@ -141,6 +155,7 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_position_mismatch",
     "evaluate_penalty_responsibility",
     "get_strategy_meta",
     "get_strategy_skill",
@@ -148,5 +163,6 @@ __all__ = [
     "poisson_at_least",
     "poisson_pmf",
     "position_group_of",
+    "position_mismatch_triggers",
     "role_group_of",
 ]
