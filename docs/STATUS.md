@@ -105,7 +105,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Area | Feature | Status | Notes |
 |---|---|---|---|
 | CI | Backend CI (ruff, mypy on core, pytest, OpenAPI drift) | Implemented | `backend-ci.yml`. Lints clean with actionlint. Needs a first run on GitHub to confirm |
-| CI | Web CI (type drift, typecheck, vitest, build) | Implemented | `web-ci.yml`, plus a non-blocking Playwright job |
+| CI | Web CI (type drift, typecheck, vitest, build) | Implemented | `web-ci.yml`, plus a non-blocking Playwright job. `@types/node` (major 22, matching `.nvmrc`) is a declared dev dependency of `apps/web`, so typecheck and build also pass locally. Only `vite.config.ts` and `src/lib/audit.test.ts` reference the Node types; app code stays browser only |
 | CI | Terraform CI (fmt, validate, test, optional tflint) | Implemented | `terraform-ci.yml` |
 | CI | Deploy pipeline (plan on pull request, apply from main) | Implemented, pending credentials | `deploy.yml`, GitHub OIDC, never run. Setup in `docs/CICD.md` |
 | MCP | Project MCP servers | Designed | `docs/MCP_INTEGRATIONS.md`, `docs/DECISIONS/0015`. None built |
