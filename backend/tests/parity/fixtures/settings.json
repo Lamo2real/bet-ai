@@ -37,17 +37,17 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": true,
-          "penalty-responsibility": false,
-          "set-piece-responsibility": false,
+          "penalty-responsibility": true,
+          "set-piece-responsibility": true,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
-          "market-lag": false,
-          "odds-comparison": false
+          "opponent-weakness": true,
+          "market-lag": true,
+          "odds-comparison": true
         }
       },
       "alerts": {
@@ -92,17 +92,17 @@
     "fn": "defaultStrategyToggles",
     "input": null,
     "expected": {
-      "position-mismatch": false,
+      "position-mismatch": true,
       "defender-to-attacker": true,
-      "advanced-full-back": false,
+      "advanced-full-back": true,
       "formation-change": true,
-      "penalty-responsibility": false,
-      "set-piece-responsibility": false,
+      "penalty-responsibility": true,
+      "set-piece-responsibility": true,
       "expected-minutes-mismatch": false,
       "substitution-tactical-change": false,
-      "opponent-weakness": false,
-      "market-lag": false,
-      "odds-comparison": false
+      "opponent-weakness": true,
+      "market-lag": true,
+      "odds-comparison": true
     }
   },
   {
@@ -3745,17 +3745,17 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": true,
-          "penalty-responsibility": false,
-          "set-piece-responsibility": false,
+          "penalty-responsibility": true,
+          "set-piece-responsibility": true,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
-          "market-lag": false,
-          "odds-comparison": false
+          "opponent-weakness": true,
+          "market-lag": true,
+          "odds-comparison": true
         }
       },
       "alerts": {
@@ -3918,17 +3918,17 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": true,
-          "penalty-responsibility": false,
-          "set-piece-responsibility": false,
+          "penalty-responsibility": true,
+          "set-piece-responsibility": true,
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
-          "opponent-weakness": false,
-          "market-lag": false,
-          "odds-comparison": false
+          "opponent-weakness": true,
+          "market-lag": true,
+          "odds-comparison": true
         }
       },
       "alerts": {

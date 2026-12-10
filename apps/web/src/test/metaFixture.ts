@@ -43,17 +43,17 @@ export const META_FIXTURE: Meta = {
       ],
       "bookmakers": [],
       "strategies": {
-        "position-mismatch": false,
+        "position-mismatch": true,
         "defender-to-attacker": true,
-        "advanced-full-back": false,
-        "formation-change": false,
-        "penalty-responsibility": false,
-        "set-piece-responsibility": false,
-        "expected-minutes-mismatch": false,
+        "advanced-full-back": true,
+        "formation-change": true,
+        "penalty-responsibility": true,
+        "set-piece-responsibility": true,
+        "expected-minutes-mismatch": true,
         "substitution-tactical-change": false,
-        "opponent-weakness": false,
-        "market-lag": false,
-        "odds-comparison": false
+        "opponent-weakness": true,
+        "market-lag": true,
+        "odds-comparison": true
       }
     },
     "alerts": {
@@ -177,8 +177,8 @@ export const META_FIXTURE: Meta = {
       "key": "position-mismatch",
       "name": "Position mismatch",
       "plainDescription": "A player is picked to play somewhere different from his usual position, which can change what he does on the pitch.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
@@ -205,8 +205,8 @@ export const META_FIXTURE: Meta = {
       "key": "advanced-full-back",
       "name": "Advanced full-back",
       "plainDescription": "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_ASSIST",
         "PLAYER_SHOTS",
@@ -217,8 +217,8 @@ export const META_FIXTURE: Meta = {
       "key": "formation-change",
       "name": "Formation change",
       "plainDescription": "The team changes its shape (for example from four defenders to three), which changes the jobs of several players.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.1",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_PASSES",
@@ -229,9 +229,9 @@ export const META_FIXTURE: Meta = {
     {
       "key": "penalty-responsibility",
       "name": "Penalty responsibility",
-      "plainDescription": "Someone new is likely to take the penalties, which makes him more likely to score.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "The player who usually takes the penalties is missing, so someone else will take them. If that is this player, he has a better chance to score than usual.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS_ON_TARGET"
@@ -241,8 +241,8 @@ export const META_FIXTURE: Meta = {
       "key": "set-piece-responsibility",
       "name": "Set-piece responsibility",
       "plainDescription": "Someone new takes the corners and free kicks, so he may get more assists and shots.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_ASSIST",
         "PLAYER_SHOTS",
@@ -253,8 +253,8 @@ export const META_FIXTURE: Meta = {
       "key": "expected-minutes-mismatch",
       "name": "Expected-minutes mismatch",
       "plainDescription": "The player will probably play a lot more (or less) than the bookmaker seems to think.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.1.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
@@ -266,9 +266,9 @@ export const META_FIXTURE: Meta = {
     {
       "key": "substitution-tactical-change",
       "name": "Substitution or tactical change",
-      "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it comes later.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it stays quiet until a live feed is connected.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
@@ -278,23 +278,22 @@ export const META_FIXTURE: Meta = {
     {
       "key": "opponent-weakness",
       "name": "Opponent weakness",
-      "plainDescription": "The other team is weak exactly where this player is strong, for example a slow full-back against a fast winger.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "The other team lets in a lot exactly where this player usually plays, for example down the side a winger attacks. He may get more chances than usual.",
+      "status": "IMPLEMENTED",
+      "version": "1.1.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
         "ANYTIME_GOALSCORER",
-        "PLAYER_ASSIST",
-        "PLAYER_TACKLES"
+        "PLAYER_ASSIST"
       ]
     },
     {
       "key": "market-lag",
       "name": "Market lag",
       "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.1",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
@@ -308,8 +307,8 @@ export const META_FIXTURE: Meta = {
       "key": "odds-comparison",
       "name": "Odds comparison",
       "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.1",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",

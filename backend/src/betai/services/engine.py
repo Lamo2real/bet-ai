@@ -12,6 +12,7 @@ commits: the caller owns the transaction.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, cast
@@ -52,6 +53,7 @@ from betai.core.strategies import (
     StrategyTimestamps,
     TeamContext,
     get_strategy_skill,
+    is_in_play_skill,
     role_group_of,
 )
 from betai.db import models as m
@@ -280,6 +282,28 @@ class _Candidate:
     comparable: list[OddsQuote]
     opp: OpportunityRecommend
     factors: Any
+    #: The skill and result that produced this estimate, and its run recorder.
+    skill: StrategySkill | None = None
+    result: StrategySignalResult | None = None
+    record: Callable[[MarketEstimate, str, str, str, list[str]], None] | None = None
+
+
+def _bet_key(e: MarketEstimate) -> tuple[str, str | None, str]:
+    """One bet: market, normalised line ("0.50" equals "0.5") and selection."""
+    line = None if e.line is None else dec_to_string(dec(e.line))
+    return (e.market, line, e.selection)
+
+
+#: Reason recorded when another skill already estimates the same bet for the same player.
+SAME_BET_REASON = (
+    "Another strategy also estimates this exact bet. We keep only the more careful estimate, "
+    "so the same bet is never suggested twice."
+)
+#: Reason recorded when a skill finds a signal but has no probability to check against the price.
+SIGNAL_WITHOUT_ESTIMATE_REASON = (
+    "The strategy found a signal but could not estimate a fair chance, so there is nothing to "
+    "compare with the price and no tip is made."
+)
 
 
 def _dump(items: list[Any]) -> list[dict[str, Any]]:
@@ -307,7 +331,9 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
     skills: list[StrategySkill] = []
     for key, on in settings.picks.strategies.items():
         skill = get_strategy_skill(key) if on else None
-        if skill is not None:
+        # In-play skills need a live feed and fresh in-play prices. This engine decides before
+        # kickoff and prices with any OPEN quote, so it never runs them (see IN_PLAY_SKILL_KEYS).
+        if skill is not None and not is_in_play_skill(key):
             skills.append(skill)
 
     fx = fixture_infos(session, opts.fixture_ids)
@@ -328,6 +354,8 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
         people = player_infos(session, [lp.player_id for lp, _ in starters])
 
         for lp, lineup in starters:
+            # Candidates from every skill for this player: one estimate per bet, one shared cap.
+            player_candidates: list[_Candidate] = []
             person = people.get(lp.player_id)
             if person is None:
                 continue
@@ -411,7 +439,6 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     if feat.key == "model.assumption_sensitivity":
                         sensitivity = Decimal(str(feat.value))
                 features_json = _dump(list(result.features))
-                candidates: list[_Candidate] = []
 
                 def record(
                     estimate: MarketEstimate,
@@ -453,6 +480,23 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                             data_source=opts.data_source,
                         )
                     )
+
+                if not result.estimates:
+                    # A signal without an estimate never becomes a tip, but it stays auditable.
+                    session.add(
+                        m.StrategyRun(
+                            id=new_id(),
+                            **base,
+                            outcome="INSUFFICIENT_DATA",
+                            market_type=None,
+                            line=None,
+                            selection=None,
+                            reasons=[*(g.headline for g in result.signals), SIGNAL_WITHOUT_ESTIMATE_REASON],
+                            features=features_json,
+                        )
+                    )
+                    summary.insufficient += 1
+                    continue
 
                 for estimate in result.estimates:
                     summary.evaluations += 1
@@ -524,45 +568,78 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         summary.insufficient += 1
                         continue
                     assert isinstance(opp, OpportunityRecommend) and isinstance(confidence, ConfidenceOk)
-                    candidates.append(
-                        _Candidate(estimate, run_id, prediction_id, best, comparable, opp, confidence.factors)
+                    player_candidates.append(
+                        _Candidate(
+                            estimate,
+                            run_id,
+                            prediction_id,
+                            best,
+                            comparable,
+                            opp,
+                            confidence.factors,
+                            skill=skill,
+                            result=result,
+                            record=record,
+                        )
                     )
 
-                # Correlated bets on the same player: keep the strongest few, record the rest as NO_BET.
-                candidates.sort(key=lambda c: dec(c.opp.expected_value), reverse=True)
-                for i, c in enumerate(candidates):
-                    if i >= MAX_RECS_PER_PLAYER:
-                        record(
-                            c.estimate,
-                            c.run_id,
-                            c.prediction_id,
-                            "NO_BET",
-                            [
-                                "We already suggest a closely related bet on this player. "
-                                "Taking both would double the same risk."
-                            ],
-                        )
-                        summary.no_bet += 1
-                        continue
-                    record(c.estimate, c.run_id, c.prediction_id, "RECOMMENDED", list(c.opp.reasons))
-                    _write_recommendation(
-                        session,
-                        opts=opts,
-                        settings=settings,
-                        wallet_state=wallet_state,
-                        now=now,
-                        fixture=f.summary,
-                        player_id=player.id,
-                        player_name=player.name,
-                        match_role=match_role,
-                        lineup=lineup,
-                        stats_at=stats_at,
-                        skill=skill,
-                        signals_headline=" ".join(s.headline for s in result.signals),
-                        extra_evidence=list(result.evidence),
-                        c=c,
+            # Several skills can estimate the same bet. Keep one estimate per bet: the most careful
+            # one (lowest expected value), until a calibrated combiner exists (docs/STRATEGY_SKILLS.md,
+            # "Combining skills"). The others are recorded as NO_BET.
+            kept: dict[tuple[str, str | None, str], _Candidate] = {}
+            duplicates: list[_Candidate] = []
+            ordered = sorted(
+                player_candidates,
+                key=lambda c: (dec(c.opp.expected_value), c.skill.key if c.skill else ""),
+            )
+            for c in ordered:
+                bet = _bet_key(c.estimate)
+                if bet in kept:
+                    duplicates.append(c)
+                else:
+                    kept[bet] = c
+            for c in duplicates:
+                assert c.record is not None
+                c.record(c.estimate, c.run_id, c.prediction_id, "NO_BET", [SAME_BET_REASON])
+                summary.no_bet += 1
+
+            # Correlated bets on the same player, across all skills: keep the strongest few,
+            # record the rest as NO_BET.
+            finalists = sorted(kept.values(), key=lambda c: dec(c.opp.expected_value), reverse=True)
+            for i, c in enumerate(finalists):
+                assert c.record is not None and c.skill is not None and c.result is not None
+                if i >= MAX_RECS_PER_PLAYER:
+                    c.record(
+                        c.estimate,
+                        c.run_id,
+                        c.prediction_id,
+                        "NO_BET",
+                        [
+                            "We already suggest a closely related bet on this player. "
+                            "Taking both would double the same risk."
+                        ],
                     )
-                    summary.recommended += 1
+                    summary.no_bet += 1
+                    continue
+                c.record(c.estimate, c.run_id, c.prediction_id, "RECOMMENDED", list(c.opp.reasons))
+                _write_recommendation(
+                    session,
+                    opts=opts,
+                    settings=settings,
+                    wallet_state=wallet_state,
+                    now=now,
+                    fixture=f.summary,
+                    player_id=player.id,
+                    player_name=player.name,
+                    match_role=match_role,
+                    lineup=lineup,
+                    stats_at=stats_at,
+                    skill=c.skill,
+                    signals_headline=" ".join(s.headline for s in c.result.signals),
+                    extra_evidence=list(c.result.evidence),
+                    c=c,
+                )
+                summary.recommended += 1
     return summary
 
 
