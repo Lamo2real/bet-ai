@@ -1,4 +1,4 @@
-"""Strategy skill: market-lag, v1.0.0.
+"""Strategy skill: market-lag, v1.0.1.
 
 Plain idea: the official lineup is out, most bookmakers have changed a player's
 price, but one bookmaker still shows the old price. That old price may be
@@ -15,8 +15,11 @@ Rule per (market, line, selection), pre-match prices only::
     pre[b]    = bookmaker b's last OPEN price at or before the news
     change[b] = current[b] / pre[b] - 1
     lagging   = b's price stayed exactly pre[b] (and OPEN) for MORE than 3 minutes after the news
-    peers     = other bookmakers with the same settlement rules and a usable price path
-    trigger   = mean(change[peers]) <= -tolerance and no peer moved up by tolerance or more
+    peers     = other bookmakers with the same, known settlement rules and a usable price path
+    trigger   = mean(change[peers]) < -tolerance and no peer moved up by tolerance or more
+
+Missing settlement rules are never treated as the same rules: without the rules
+text on both sides we cannot tell that two prices are the same bet.
 
 Only a price drop elsewhere counts: then the unchanged price pays more than the
 market now thinks is fair. The estimate is the consensus fair probability: the
@@ -50,13 +53,13 @@ from .types import (
 )
 
 MARKET_LAG_KEY = "market-lag"
-MARKET_LAG_VERSION = "1.0.0"
+MARKET_LAG_VERSION = "1.0.1"
 
 
 class _Thresholds(NamedTuple):
     #: The lagging price must stay unchanged for MORE than this many minutes after the news.
     min_lag_minutes: Decimal
-    #: Comparable prices elsewhere must drop by at least this fraction on average (0.03 = 3%).
+    #: Comparable prices elsewhere must drop by MORE than this fraction on average (0.03 = 3%).
     #: Same as the default allowed odds movement in Settings.
     move_tolerance: Decimal
     #: Snapshots of one price must be at most this many seconds apart ("every minute or faster").
@@ -108,14 +111,22 @@ _SPARSE = "SPARSE"
 _STALE = "STALE"
 _NOT_OPEN = "NOT_OPEN"
 _PROBLEM_TEXT: dict[str, str] = {
-    _NO_PRE_NEWS: "We have no open price from before the lineup news to compare with.",
+    _NO_PRE_NEWS: "For some prices we have no open price from before the lineup news to compare with.",
     _SPARSE: (
-        f"The price snapshots are too far apart (we need one at least every "
-        f"{ML_THRESHOLDS.max_snapshot_gap_seconds} seconds) to see when prices moved."
+        f"For some prices the snapshots are too far apart (we need one at least every "
+        f"{ML_THRESHOLDS.max_snapshot_gap_seconds} seconds) to see when they moved."
     ),
-    _STALE: (f"The latest prices are too old (older than {ML_THRESHOLDS.max_price_age_seconds} seconds)."),
-    _NOT_OPEN: "The market is suspended or closed, so there is no price to compare.",
+    _STALE: (
+        f"For some prices the latest snapshot is too old (older than "
+        f"{ML_THRESHOLDS.max_price_age_seconds} seconds)."
+    ),
+    _NOT_OPEN: "For some prices the market is suspended or closed, so there is no price to compare.",
 }
+_PROBLEM_ORDER = (_NO_PRE_NEWS, _SPARSE, _STALE, _NOT_OPEN)
+_RULES_UNKNOWN_TEXT = (
+    "Some bookmakers did not tell us their settlement rules, so we cannot be sure their prices are "
+    "for the same bet. Prices with unknown rules are never compared."
+)
 
 
 class _Key(NamedTuple):
@@ -200,6 +211,11 @@ def _track(bookmaker: str, snaps: Sequence[OddsSnapshot], news_ms: int, now_ms: 
     )
 
 
+def _same_rules(a: str | None, b: str | None) -> bool:
+    """Known and equal settlement rules. A missing rules text is never comparable."""
+    return a is not None and b is not None and a == b
+
+
 def _latest(snaps: Sequence[OddsSnapshot]) -> OddsSnapshot:
     return _sorted_snaps(snaps)[-1]
 
@@ -220,7 +236,9 @@ def _fair_probability(
         if not snaps:
             continue
         opp = _latest(snaps)
-        if opp.market_status != "OPEN" or opp.settlement_rules != peer.current.settlement_rules:
+        if opp.market_status != "OPEN":
+            continue
+        if not _same_rules(opp.settlement_rules, peer.current.settlement_rules):
             continue
         if now_ms - _ms(opp.captured_at_utc) > ML_THRESHOLDS.max_price_age_seconds * 1000:
             continue
@@ -261,8 +279,20 @@ def _gate_reasons(inp: StrategyInput, lineup: TeamLineup | None, now_ms: int | N
     return reasons
 
 
-def _find_lags(inp: StrategyInput, news_ms: int, now_ms: int) -> tuple[list[_Lag], set[str], bool]:
-    """Lagging prices, the path problems seen, and whether any key had two usable paths."""
+class _Scan(NamedTuple):
+    lags: list[_Lag]
+    #: Path problem codes seen for any bookmaker and bet.
+    problems: set[str]
+    #: Some bet had usable price paths from two or more bookmakers.
+    comparable_seen: bool
+    #: An unchanged price could not be compared because settlement rules were missing.
+    rules_unknown: bool
+    #: Some unchanged price had at least one comparable price to be checked against.
+    candidate_compared: bool
+
+
+def _find_lags(inp: StrategyInput, news_ms: int, now_ms: int) -> _Scan:
+    """Lagging prices plus what stopped the other comparisons."""
     t = ML_THRESHOLDS
     paths: dict[_Key, dict[str, list[OddsSnapshot]]] = defaultdict(lambda: defaultdict(list))
     for s in inp.odds_snapshots:
@@ -276,6 +306,8 @@ def _find_lags(inp: StrategyInput, news_ms: int, now_ms: int) -> tuple[list[_Lag
     lags: list[_Lag] = []
     problems: set[str] = set()
     comparable_seen = False
+    rules_unknown = False
+    candidate_compared = False
     for key in sorted(paths, key=order):
         tracks: list[_Track] = []
         for bookmaker in sorted(paths[key]):
@@ -290,20 +322,24 @@ def _find_lags(inp: StrategyInput, news_ms: int, now_ms: int) -> tuple[list[_Lag
         for lagging in tracks:
             if not lagging.unchanged or lagging.minutes_after_news <= t.min_lag_minutes:
                 continue
+            others = [p for p in tracks if p.bookmaker != lagging.bookmaker]
+            if lagging.current.settlement_rules is None or any(
+                p.current.settlement_rules is None for p in others
+            ):
+                rules_unknown = True
             peers = tuple(
-                p
-                for p in tracks
-                if p.bookmaker != lagging.bookmaker
-                and p.current.settlement_rules == lagging.current.settlement_rules
+                p for p in others if _same_rules(p.current.settlement_rules, lagging.current.settlement_rules)
             )
             if not peers:
                 continue
+            candidate_compared = True
             move = sum((p.change for p in peers), Decimal(0)) / len(peers)
-            if move > -t.move_tolerance or any(p.change >= t.move_tolerance for p in peers):
+            # Prices elsewhere must drop by MORE than the tolerance; exactly the tolerance is noise.
+            if move >= -t.move_tolerance or any(p.change >= t.move_tolerance for p in peers):
                 continue
             fair, used = _fair_probability(key, peers, paths, now_ms)
             lags.append(_Lag(key, lagging, peers, move, fair, used))
-    return lags, problems, comparable_seen
+    return _Scan(lags, problems, comparable_seen, rules_unknown, candidate_compared)
 
 
 def _describe(key: _Key) -> str:
@@ -393,6 +429,24 @@ def _build_evidence(
     return evidence
 
 
+def _no_lag_reasons(scan: _Scan) -> list[str]:
+    """Why nothing was flagged. Prices we could not check are named, never called "reacted"."""
+    reasons = [_PROBLEM_TEXT[c] for c in _PROBLEM_ORDER if c in scan.problems]
+    if scan.rules_unknown:
+        reasons.append(_RULES_UNKNOWN_TEXT)
+    # With unknown rules and nothing else compared, there is no checked price to talk about.
+    if scan.comparable_seen and (scan.candidate_compared or not scan.rules_unknown):
+        checked = "the prices we could check" if reasons else "the prices"
+        reasons.append(
+            f"No bookmaker is lagging among {checked}: each one reacted to the news within "
+            f"{dec_to_string(ML_THRESHOLDS.min_lag_minutes)} minutes, or prices elsewhere did not drop "
+            f"by more than {_pct(ML_THRESHOLDS.move_tolerance)}%, or the settlement rules differ."
+        )
+    elif not reasons and not scan.comparable_seen:
+        reasons.append("No two bookmakers price the same bet, so there is nothing to compare.")
+    return reasons
+
+
 @core_context
 def evaluate_market_lag(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     lineup = inp.team.lineup
@@ -405,24 +459,10 @@ def evaluate_market_lag(inp: StrategyInput) -> StrategyAbstain | StrategySignalR
     news = lineup.published_at_utc
     news_ms = _ms(news)
 
-    lags, problems, comparable_seen = _find_lags(inp, news_ms, now_ms)
+    scan = _find_lags(inp, news_ms, now_ms)
+    lags = scan.lags
     if not lags:
-        if not comparable_seen and problems:
-            order = (_NO_PRE_NEWS, _SPARSE, _STALE, _NOT_OPEN)
-            return StrategyAbstain(kind="ABSTAIN", reasons=[_PROBLEM_TEXT[c] for c in order if c in problems])
-        if not comparable_seen:
-            return StrategyAbstain(
-                kind="ABSTAIN",
-                reasons=["No two bookmakers price the same bet, so there is nothing to compare."],
-            )
-        return StrategyAbstain(
-            kind="ABSTAIN",
-            reasons=[
-                "No bookmaker is lagging: every price reacted to the news within "
-                f"{dec_to_string(ML_THRESHOLDS.min_lag_minutes)} minutes, or prices elsewhere did not drop "
-                f"by {_pct(ML_THRESHOLDS.move_tolerance)}% or more."
-            ],
-        )
+        return StrategyAbstain(kind="ABSTAIN", reasons=_no_lag_reasons(scan))
 
     estimates: list[MarketEstimate] = []
     seen: set[_Key] = set()
@@ -482,8 +522,9 @@ MARKET_LAG = StrategySkill(
     description=(
         "After the official lineup is published, flags a bookmaker whose pre-match player price stayed "
         "unchanged for more than 3 minutes while comparable prices (same market, line, selection and "
-        "settlement rules) at other bookmakers dropped by at least 3% on average. Needs snapshots at least "
-        "every 60 seconds. Estimates are the margin-free consensus of the bookmakers that moved."
+        "settlement rules, never unknown rules) at other bookmakers dropped by more than 3% on average. "
+        "Needs snapshots at least every 60 seconds. "
+        "Estimates are the margin-free consensus of the bookmakers that moved."
     ),
     plain_description=(
         "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet."

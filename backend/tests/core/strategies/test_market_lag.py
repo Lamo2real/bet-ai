@@ -196,11 +196,11 @@ def test_evidence_separates_fact_market_statistic_and_inference() -> None:
     inferences = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(inferences) == 1
     assert "not a confirmed fact" in inferences[0].text
-    assert inferences[0].source == "market-lag v1.0.0"
+    assert inferences[0].source == "market-lag v1.0.1"
     stats = [e for e in r.evidence if e.kind == "STATISTIC"]
     assert len(stats) == 1 and "margin removed" in stats[0].text
     # Nothing our skill concludes is labelled as a fact.
-    assert all(e.source != "market-lag v1.0.0" for e in facts + market)
+    assert all(e.source != "market-lag v1.0.1" for e in facts + market)
 
 
 def test_substitute_and_unlisted_players_are_described_as_the_lineup_says() -> None:
@@ -414,8 +414,14 @@ def test_no_lag_when_prices_elsewhere_moved_less_than_the_tolerance() -> None:
     assert _has(abstain(make(snaps)), "No bookmaker is lagging")
 
 
-def test_a_drop_of_exactly_the_tolerance_counts() -> None:
+def test_a_drop_of_exactly_the_tolerance_does_not_count() -> None:
+    # 5.00 to 4.85 is exactly -3%: the spec needs a move of MORE than the tolerance.
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.85")]
+    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+
+
+def test_a_drop_just_beyond_the_tolerance_counts() -> None:
+    snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.84")]
     signal(make(snaps))
 
 
@@ -446,6 +452,60 @@ def test_different_settlement_rules_are_never_compared() -> None:
         *path(BETA, "5.00", "4.50", rules="DEMO rules B"),
     ]
     assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+
+
+def test_missing_settlement_rules_are_never_treated_as_the_same_rules() -> None:
+    snaps = [*path(ALPHA, "5.00", "5.00", rules=None), *path(BETA, "5.00", "4.50", rules=None)]
+    r = abstain(make(snaps))
+    assert _has(r, "did not tell us their settlement rules")
+    assert not _has(r, "each one reacted")
+
+
+@pytest.mark.parametrize("missing", [ALPHA, BETA])
+def test_missing_rules_on_one_side_are_not_compared(missing: str) -> None:
+    snaps = [
+        *path(ALPHA, "5.00", "5.00", rules=None if missing == ALPHA else "DEMO rules A"),
+        *path(BETA, "5.00", "4.50", rules=None if missing == BETA else "DEMO rules A"),
+    ]
+    assert _has(abstain(make(snaps)), "did not tell us their settlement rules")
+
+
+def test_peer_with_missing_rules_is_left_out_of_the_move_and_the_estimate() -> None:
+    snaps = [
+        *path(ALPHA, "5.00", "5.00"),
+        *path(BETA, "5.00", "4.50"),
+        *path(BETA, "1.16", "1.18", selection="NO"),
+        *path(GAMMA, "5.20", "3.00", rules=None),
+        *path(GAMMA, "1.15", "1.40", selection="NO", rules=None),
+    ]
+    r = signal(make(snaps))
+    assert feature(r, "market.bookmakers_compared") == 2
+    assert feature(r, "market.move_elsewhere") == "-0.1000"
+    assert r.estimates[0].probability == f"{fair(['4.50'], ['1.18']):.4f}"
+    assert not any(GAMMA in e.text for e in r.evidence)
+
+
+def test_no_estimate_when_the_other_side_has_unknown_rules() -> None:
+    snaps = [
+        *path(ALPHA, "5.00", "5.00"),
+        *path(BETA, "5.00", "4.50"),
+        *path(BETA, "1.16", "1.18", selection="NO", rules=None),
+    ]
+    r = signal(make(snaps))
+    assert r.estimates == []
+    assert feature(r, "market.has_fair_estimate") is False
+
+
+def test_a_lagging_bookmaker_with_unusable_data_is_named_not_called_reacted() -> None:
+    # Alpha holds 5.00 but its snapshots are 90 seconds apart, so we cannot verify it.
+    snaps = [
+        *path(ALPHA, "5.00", "5.00", step_seconds=90),
+        *path(BETA, "5.00", "4.50"),
+        *path(GAMMA, "5.20", "4.70"),
+    ]
+    r = abstain(make(snaps))
+    assert _has(r, "too far apart")
+    assert _has(r, "among the prices we could check")
 
 
 def test_bookmakers_on_different_bets_are_not_compared() -> None:
@@ -492,7 +552,7 @@ def test_abstains_on_an_invalid_decision_time() -> None:
 def test_registered_as_implemented_and_switched_on_by_default() -> None:
     meta = get_strategy_meta("market-lag")
     assert meta is not None
-    assert meta.status == "IMPLEMENTED" and meta.version == "1.0.0" == MARKET_LAG.version
+    assert meta.status == "IMPLEMENTED" and meta.version == "1.0.1" == MARKET_LAG.version
     assert list(meta.relevant_markets) == list(MARKET_LAG.relevant_markets)
     assert IMPLEMENTED_SKILLS["market-lag"] is MARKET_LAG
     assert get_strategy_skill("market-lag") is MARKET_LAG

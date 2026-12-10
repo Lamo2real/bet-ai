@@ -294,7 +294,7 @@ export const META_FIXTURE: Meta = {
       "name": "Market lag",
       "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
       "status": "IMPLEMENTED",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
