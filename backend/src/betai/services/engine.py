@@ -52,6 +52,7 @@ from betai.core.strategies import (
     StrategyTimestamps,
     TeamContext,
     get_strategy_skill,
+    is_in_play_skill,
     role_group_of,
 )
 from betai.db import models as m
@@ -307,7 +308,9 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
     skills: list[StrategySkill] = []
     for key, on in settings.picks.strategies.items():
         skill = get_strategy_skill(key) if on else None
-        if skill is not None:
+        # In-play skills need a live feed and fresh in-play prices. This engine decides before
+        # kickoff and prices with any OPEN quote, so it never runs them (see IN_PLAY_SKILL_KEYS).
+        if skill is not None and not is_in_play_skill(key):
             skills.append(skill)
 
     fx = fixture_infos(session, opts.fixture_ids)

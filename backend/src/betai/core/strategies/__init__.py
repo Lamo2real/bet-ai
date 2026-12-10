@@ -40,10 +40,21 @@ from .position_mismatch import (
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
+    IN_PLAY_SKILL_KEYS,
     STRATEGY_REGISTRY,
     default_strategy_toggles,
     get_strategy_meta,
     get_strategy_skill,
+    is_in_play_skill,
+)
+from .substitution_tactical_change import (
+    OUTFIELD_ROLE_PRIORS,
+    STC_THRESHOLDS,
+    SUBSTITUTION_TACTICAL_CHANGE,
+    SUBSTITUTION_TACTICAL_CHANGE_KEY,
+    SUBSTITUTION_TACTICAL_CHANGE_VERSION,
+    evaluate_substitution_tactical_change,
+    substitution_tactical_change_triggers,
 )
 from .types import (
     AvailabilityStatus,
@@ -103,6 +114,7 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "IN_PLAY_SKILL_KEYS",
     "PENALTY_RESPONSIBILITY",
     "PENALTY_RESPONSIBILITY_KEY",
     "PENALTY_RESPONSIBILITY_VERSION",
@@ -114,6 +126,13 @@ __all__ = [
     "POSITION_PRIORS",
     "PR_THRESHOLDS",
     "STRATEGY_REGISTRY",
+    "OUTFIELD_ROLE_PRIORS",
+    "STC_THRESHOLDS",
+    "SUBSTITUTION_TACTICAL_CHANGE",
+    "SUBSTITUTION_TACTICAL_CHANGE_KEY",
+    "SUBSTITUTION_TACTICAL_CHANGE_VERSION",
+    "evaluate_substitution_tactical_change",
+    "substitution_tactical_change_triggers",
     "ExpectedMinutes",
     "MarketEstimate",
     "OpponentContext",
@@ -159,6 +178,7 @@ __all__ = [
     "evaluate_penalty_responsibility",
     "get_strategy_meta",
     "get_strategy_skill",
+    "is_in_play_skill",
     "over_line_threshold",
     "poisson_at_least",
     "poisson_pmf",

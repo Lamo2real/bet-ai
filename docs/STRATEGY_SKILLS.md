@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 4 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0), 7 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 5 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0, substitution-tactical-change v1.0.0, in play and off by default), 6 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -386,19 +386,36 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 8. Substitution or tactical change (`substitution-tactical-change`)
 
-**Status:** DESIGNED, v0.1.0. Needs live in-play data with low latency; not before Stage 8.
+**Status:** IMPLEMENTED, v1.0.0 (in play). Code: `strategies/substitution_tactical_change.py`. Tests: `backend/tests/core/strategies/test_substitution_tactical_change.py`. There is no live feed yet, so it would always abstain ("no live match data"). That is the correct answer until a low-latency feed exists (Stage 8). It is an **in-play skill** (`IN_PLAY_SKILL_KEYS` in the registry): it is **off by default** in Settings, and the recommendation engine and the backtest never run it, even when switched on, because they decide before kickoff and their pricing has no in-play gate (fresh, OPEN, `inPlay` quotes only). This keeps no-live abstains out of the evaluation statistics and the strategy run log, and stops an in-play probability from ever being compared with a pre-match or stale quote. An in-play decision path with its own price gate is needed before the skill can run in the app.
 
 - **Purpose:** during a match, a substitution or tactical switch changes a player's role and creates an in-play opportunity.
-- **Triggers:** live event feed reports a substitution or position change affecting the player.
-- **Required fields and freshness:** live events with under 10 seconds delay, live odds with timestamps, remaining minutes.
-- **Analysis steps and features:** same rate method as position mismatch, scaled by remaining minutes; features `live.role_change`, `live.minutes_remaining`.
-- **Markets:** shots, shots on target, goalscorer (in-play).
-- **Output:** standard SIGNAL with a short expiry.
-- **Confidence and uncertainty:** latency is a hard gate; any delay above the threshold means abstain.
-- **Reasons to abstain:** no live feed, delay too high, market suspended, bookmaker does not offer in-play props.
-- **Tests and evaluation:** latency gate tests; replay of recorded live data.
-- **Input fields:** `live` (match minute, `feedDelaySeconds` for the latency gate, events with `occurredAtUtc` and `observedAtUtc`), `oddsSnapshots` with `inPlay` true and `marketStatus` (SUSPENDED means abstain).
-- **Change history:** 0.1.0 design.
+- **Triggers:** the live feed reports, for this player, either a SUBSTITUTION where he comes on (`playerInId`) with a `newPosition`, or a POSITION_CHANGE (`playerId`) with a `newPosition`, AND the new position is in a different role group (DEFENSIVE, MIDFIELD, ATTACKING) from the one before. Before means his usual position for a substitute, and his position on the pitch just before the move for a position change (the pre-match match role until the feed says otherwise). Events are read in match order and the latest move counts. Moves within one group (CB to LB, ST to CF), goalkeeper moves, FORMATION_CHANGE events and events without a new position do not trigger.
+- **Required fields and freshness (hard gates):**
+  - `live` must be present. Feed delay (`feedDelaySeconds`) must be **under 10 seconds**; 10 or more abstains.
+  - The live state (`live.observedAtUtc`) no older than **10 seconds**.
+  - The triggering event delivered within **10 seconds** of happening (`observedAtUtc` minus `occurredAtUtc`).
+  - The change happened at most **120 seconds** ago. This is the signal's short expiry, exposed as `live.expires_at_utc`.
+  - In-play prices (`oddsSnapshots` with `inPlay` true): the latest snapshot per bookmaker, market, line and selection, no older than **10 seconds** and OPEN. When two snapshots of one slot share a capture time, a non-OPEN status wins (the safe choice), then the higher odds, so the result never depends on snapshot order.
+  - Player statistics with a known date, no older than **14 days**; at least **450** career minutes.
+  - At least **10** minutes of normal time left (remaining = 90 minus `live.matchMinute`).
+- **Analysis steps:**
+  1. Leakage check over every time in the input (`input_observation_times`), then trigger, then the gates above.
+  2. Per 90 rates for the new position with the position mismatch shrinkage: `rate90 = w * playerRate90InNewRoleGroup + (1 - w) * prior[newPosition]`, `w = roleGroupMinutes / (roleGroupMinutes + 900)`. Shots on target are capped at the shots rate. No defender adjustment.
+  3. Conversion: `c = v * ownConversion + (1 - v) * priorConversion`, `v = shots / (shots + 30)`.
+  4. `lambda = rate90 * remainingMinutes / 90 * context`, context as in defender-to-attacker (clamped 0.6 to 1.6, 1.0 when unknown). `P(over line)` from Poisson; `P(goal) = 1 - e^(-lambda * c)`.
+  5. Sensitivity of P(goal) with remaining minutes times 0.85 and 1.15 (max 90) and priors times 0.8 and 1.2.
+- **Positional priors per 90 (illustrative, not fitted on licensed data):** CB 0.55 shots, 0.18 on target, 0.09 goals per shot; LB and RB 0.45, 0.14, 0.05; LWB and RWB 0.6, 0.2, 0.06; DM 0.7, 0.22, 0.06; CM 1.0, 0.33, 0.08; LM and RM 1.2, 0.4, 0.08; attacking positions use the defender-to-attacker table (AM 1.7, 0.6, 0.09 up to ST 2.6, 0.95, 0.13).
+- **Markets:** PLAYER_SHOTS (OVER, any line), PLAYER_SHOTS_ON_TARGET (OVER, any line), ANYTIME_GOALSCORER (YES), in play. An estimate is only produced for a market, line and selection that has a fresh, open in-play price at some bookmaker. After a POSITION_CHANGE only ANYTIME_GOALSCORER is priced, because the feed does not carry his shot count so far in this match. For a substitute who has just come on the count starts at zero.
+- **Features (stable keys):** `live.role_change`, `live.event_kind`, `live.previous_position`, `live.new_position`, `live.match_minute`, `live.minutes_remaining`, `live.feed_delay_seconds`, `live.event_age_seconds`, `live.expires_at_utc`, `role.usual_group`, `history.total_minutes`, `history.total_appearances`, `live.history.role_group_minutes`, `live.model.history_weight`, `live.model.shots_per90`, `live.model.shots_on_target_per90`, `live.model.conversion`, `context.multiplier`, `live.model.lambda_shots`, `live.model.lambda_goals`, `model.assumption_sensitivity`. Model keys carry the `live.` prefix so they are never merged with pre-match model values of other skills. The one exception is `model.assumption_sensitivity`, which keeps the shared key because the engine and the backtest read exactly that key for confidence.
+- **Evidence, FACT versus INFERENCE:** FACT "The live feed reports: X came on as a substitute in minute 60 and plays as striker (ST)" (source and time of the event) and FACT for the match minute and feed delay (live state). STATISTIC for usual role, history in the new role group and the estimated rate. INFERENCE that the new role changes how often he shoots (our reading, not a confirmed fact). MARKET for the open in-play prices found.
+- **Output:** standard SIGNAL with a short expiry (`live.expires_at_utc`, 120 seconds after the change).
+- **Confidence and uncertainty:** latency is a hard gate in the skill itself. It exposes `live.feed_delay_seconds` and `live.event_age_seconds` for review, and `model.assumption_sensitivity`, the key the confidence step reads.
+- **Reasons to abstain:** no live feed; data dated after `now`; no role-changing substitution or position change for this player; feed delay 10 seconds or more; live state older than 10 seconds; event delivered 10 seconds or more after it happened; change more than 120 seconds ago; he was taken off again; any red card in the match (the model does not adjust for it); he has already scored; fewer than 10 minutes of normal time left; stats missing or older than 14 days; fewer than 450 career minutes; no in-play prices for his shots or goal markets (the bookmaker does not offer in-play props); in-play prices older than 10 seconds; markets suspended or closed.
+- **Known limits:** shots taken in the seconds between the substitution and now are not in the feed, so a substitute's shot count is assumed to be zero (the 120 second expiry keeps that window short). Stoppage time is ignored. Red cards make the skill abstain instead of adjusting.
+- **Tests (implemented):** substitution and position change triggers; every non-trigger case; latest move compared with the position just before it; every abstain reason; latency gate at exactly 10 seconds and just under; stale live state, event, prices and stats; future-dated live state, event, prices, stats and minutes history (leakage); formula check; line ordering; monotonic in remaining minutes, attacking role and context; determinism and independence from snapshot and event order, including snapshots with the same capture time; the sensitivity key the engine reads; float inputs rejected; FACT versus INFERENCE; registry status and off by default. `tests/api/test_in_play_skills_engine.py` and `tests/evaluation/test_backtest_e2e.py` check that the engine and the backtest skip it even when switched on.
+- **Evaluation plan:** replay of recorded live data once a licensed low-latency feed exists: Brier score and log loss per market versus the margin-adjusted in-play price, with sample sizes reported.
+- **Input fields:** `live` (match minute, `feedDelaySeconds` for the latency gate, events with `occurredAtUtc` and `observedAtUtc`), `oddsSnapshots` with `inPlay` true and `marketStatus` (SUSPENDED or CLOSED means abstain), plus the original fields (player, match role, history by role group, team and opponent context, stats timestamp).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation (latency gates, role group trigger, remaining-minutes Poisson baseline, order-independent price selection, off by default and skipped by the pre-match engine and backtest).
 
 ### 9. Opponent weakness (`opponent-weakness`)
 

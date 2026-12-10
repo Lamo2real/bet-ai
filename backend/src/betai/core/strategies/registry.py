@@ -13,6 +13,7 @@ from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .penalty_responsibility import PENALTY_RESPONSIBILITY
 from .position_mismatch import POSITION_MISMATCH
+from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -102,11 +103,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ],
     ),
     _meta(
-        "substitution-tactical-change",
-        "Substitution or tactical change",
-        "During a match, a substitution or tactic switch changes a player's job. "
-        "Needs fast live data, so it comes later.",
-        ["PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"],
+        SUBSTITUTION_TACTICAL_CHANGE.key,
+        SUBSTITUTION_TACTICAL_CHANGE.name,
+        SUBSTITUTION_TACTICAL_CHANGE.plain_description,
+        list(SUBSTITUTION_TACTICAL_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=SUBSTITUTION_TACTICAL_CHANGE.version,
     ),
     _meta(
         "opponent-weakness",
@@ -149,8 +151,20 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         POSITION_MISMATCH.key: POSITION_MISMATCH,
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
         PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
+        SUBSTITUTION_TACTICAL_CHANGE.key: SUBSTITUTION_TACTICAL_CHANGE,
     }
 )
+
+
+#: Implemented skills that only work in play, on a live match feed. The engine and the
+#: backtest decide before kickoff and have no in-play price gate (fresh, OPEN, in-play
+#: quotes only), so they never run these skills, and Settings keeps them off by default
+#: until a live feed and an in-play pricing path exist.
+IN_PLAY_SKILL_KEYS: frozenset[str] = frozenset({SUBSTITUTION_TACTICAL_CHANGE.key})
+
+
+def is_in_play_skill(key: str) -> bool:
+    return key in IN_PLAY_SKILL_KEYS
 
 
 def get_strategy_skill(key: str) -> StrategySkill | None:
@@ -165,5 +179,8 @@ def get_strategy_meta(key: str) -> StrategySkillMeta | None:
 
 
 def default_strategy_toggles() -> dict[str, bool]:
-    """Default on/off switch per skill for Settings: implemented skills on, designed ones off."""
-    return {s.key: s.status == "IMPLEMENTED" for s in STRATEGY_REGISTRY}
+    """Default on/off switch per skill for Settings.
+
+    Implemented pre-match skills are on. Designed skills and in-play skills are off.
+    """
+    return {s.key: s.status == "IMPLEMENTED" and not is_in_play_skill(s.key) for s in STRATEGY_REGISTRY}
