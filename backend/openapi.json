@@ -3865,7 +3865,16 @@
                 }
               }
             },
-            "description": "Too many requests."
+            "description": "Too many requests. Nothing was changed. Wait the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -3973,7 +3982,16 @@
                 }
               }
             },
-            "description": "Too many requests."
+            "description": "Too many requests. Nothing was changed. Wait the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {

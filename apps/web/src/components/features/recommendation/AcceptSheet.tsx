@@ -113,7 +113,12 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
     if (open) setStep({ kind: 'confirm', terms: initialTerms(rec) });
   }, [open]);
 
-  const submit = (terms: Terms) => {
+  /**
+   * `recheck` is true for "Check again" after an unclear answer. The earlier request may have
+   * placed the bet, so a refusal of the check (for example 429 Too many requests) says nothing
+   * about it: the sheet stays on "Not sure yet" and never claims nothing was placed.
+   */
+  const submit = (terms: Terms, recheck = false) => {
     setStep({ kind: 'submitting', terms });
     accept
       .mutateAsync({
@@ -140,7 +145,8 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
       })
       .catch((err: unknown) => {
         // Lost connection or a server crash: the bet MAY have gone through.
-        const maybeSent = !(err instanceof ApiClientError) || err.isNetwork || err.status >= 500 || err.code === 'BAD_RESPONSE';
+        const maybeSent =
+          recheck || !(err instanceof ApiClientError) || err.isNetwork || err.status >= 500 || err.code === 'BAD_RESPONSE';
         setStep({ kind: 'error', terms, message: errorMessage(err), maybeSent });
         onResultRef.current?.(maybeSent ? 'unknown' : 'error');
       });
@@ -360,7 +366,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
             <Button variant="secondary" onClick={onClose}>
               Close
             </Button>
-            <Button variant="primary" onClick={() => submit(step.terms)}>
+            <Button variant="primary" onClick={() => submit(step.terms, true)}>
               Check again
             </Button>
           </div>

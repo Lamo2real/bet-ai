@@ -67,7 +67,7 @@ Each API test clones a migrated and seeded template PostgreSQL database, builds 
 | Source scans | adapters are imported only by the execution service |
 | Seed | the DEMO seed is built through the real engine and execution flow (`test_seed_db.py`) |
 
-A per-user `/accept` rate limit is not built, so it has no test.
+Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-user limit goes through; over it answers 429 with `Retry-After` and leaves no bet intent, no audit event and the tip unchanged; refused clicks are not counted; two users have independent limits; the per-address limit still applies; signed-out attempts are 401 and do not count; DON'T BET has its own bucket in both directions; the limiter counts all buckets or none and reports the right wait.
 
 ## 4. Web component tests (`apps/web`)
 

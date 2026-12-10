@@ -72,7 +72,13 @@ def make_env(
         odds_source=odds_source,
         adapters=adapters,
         token_verifier=verifier,
-        rate_limits=rate_limits or RateLimits(global_per_minute=100_000, accept_per_minute=100_000),
+        rate_limits=rate_limits
+        or RateLimits(
+            global_per_minute=100_000,
+            accept_per_minute=100_000,
+            accept_per_user_per_minute=100_000,
+            reject_per_user_per_minute=100_000,
+        ),
     )
     return ApiEnv(TestClient(app), engine, factory, url)
 

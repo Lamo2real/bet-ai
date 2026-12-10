@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 from collections import defaultdict, deque
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable, MutableMapping, Sequence
 from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -121,15 +121,34 @@ class RateLimiter:
         self._lock = threading.Lock()
 
     def allow(self, key: str, limit: int) -> bool:
+        return self.acquire([(key, limit)]) is None
+
+    def acquire(self, checks: Sequence[tuple[str, int]]) -> float | None:
+        """Count one hit in every bucket, or in none of them.
+
+        Returns ``None`` when every bucket has room (the hit is then recorded in all of them).
+        Otherwise nothing is recorded and the answer is the number of seconds until every full
+        bucket has room again, for a ``Retry-After`` header. A refused request never uses up
+        any bucket, so a client that keeps hammering does not extend its own wait.
+        """
         now = self.clock()
         with self._lock:
-            hits = self._hits[key]
-            while hits and now - hits[0] >= self.window:
-                hits.popleft()
-            if len(hits) >= limit:
-                return False
-            hits.append(now)
-            return True
+            wait = 0.0
+            refused = False
+            for key, limit in checks:
+                hits = self._hits[key]
+                while hits and now - hits[0] >= self.window:
+                    hits.popleft()
+                if len(hits) >= limit:
+                    refused = True
+                    # The bucket has room again once its oldest counted hit leaves the window.
+                    oldest = hits[len(hits) - limit] if limit > 0 else now
+                    wait = max(wait, self.window - (now - oldest))
+            if refused:
+                return max(wait, 0.0)
+            for key, _limit in checks:
+                self._hits[key].append(now)
+            return None
 
 
 class RateLimitMiddleware:

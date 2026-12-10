@@ -136,7 +136,7 @@ def create_app(
         allow_origins=[cfg.web_origin],
         allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
-        expose_headers=["x-settings-warnings"],
+        expose_headers=["x-settings-warnings", "Retry-After"],
         allow_credentials=False,
         max_age=600,
     )

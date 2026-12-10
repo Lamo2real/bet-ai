@@ -12,7 +12,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from betai.adapters import AdapterRegistry
 from betai.api.config import AppConfig
-from betai.api.errors import ApiHttpError
 from betai.api.middleware import RateLimiter
 from betai.services.oddssource import OddsSource
 
@@ -22,8 +21,18 @@ if TYPE_CHECKING:
 
 @dataclass
 class RateLimits:
+    """Request limits per minute, kept in memory (see ``RateLimiter``: one count per Lambda instance).
+
+    ``global_per_minute`` and ``accept_per_minute`` count per client address. The per-user limits
+    count per signed-in user id, so one account cannot click through many tips from many
+    addresses, and one busy address (a shared network) does not use up another user's clicks.
+    ACCEPT BET and DON'T BET have separate buckets, so declining tips never blocks accepting one.
+    """
+
     global_per_minute: int = 300
     accept_per_minute: int = 10
+    accept_per_user_per_minute: int = 5
+    reject_per_user_per_minute: int = 30
 
 
 @dataclass
@@ -50,10 +59,3 @@ def get_session(ctx: AppContext = Depends(get_ctx)) -> Iterator[Session]:
         yield session
     finally:
         session.close()
-
-
-def accept_rate_limit(request: Request, ctx: AppContext = Depends(get_ctx)) -> None:
-    """Extra limit for ACCEPT BET clicks (per client address)."""
-    host = request.client.host if request.client else "unknown"
-    if not ctx.limiter.allow(f"accept:{host}", ctx.rate_limits.accept_per_minute):
-        raise ApiHttpError(429, "RATE_LIMITED", "Too many requests. Please wait a minute and try again.")

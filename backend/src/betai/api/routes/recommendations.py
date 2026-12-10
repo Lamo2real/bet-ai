@@ -9,10 +9,12 @@ from sqlalchemy.orm import Session
 
 from betai.api.auth import require_user
 from betai.api.contracts import RecommendationListResponse
-from betai.api.deps import AppContext, accept_rate_limit, get_ctx, get_session
+from betai.api.deps import AppContext, get_ctx, get_session
+from betai.api.limits import RATE_LIMITED_RESPONSE, accept_rate_limit, reject_rate_limit
 from betai.core.schemas import (
     AcceptOutcome,
     AcceptRecommendationRequest,
+    ApiError,
     MarketType,
     Recommendation,
     RecommendationFilter,
@@ -79,6 +81,7 @@ def recommendation(
         "SUBMITTED (with the intent and its state), NEEDS_REAPPROVAL (nothing placed) or BLOCKED."
     ),
     dependencies=[Depends(accept_rate_limit)],
+    responses={429: {"model": ApiError, **RATE_LIMITED_RESPONSE}},
 )
 def accept(
     id: IdPath,
@@ -95,6 +98,8 @@ def accept(
     "/v1/recommendations/{id}/reject",
     response_model=Recommendation,
     summary="DON'T BET",
+    dependencies=[Depends(reject_rate_limit)],
+    responses={429: {"model": ApiError, **RATE_LIMITED_RESPONSE}},
 )
 def reject(
     id: IdPath,
