@@ -18,6 +18,15 @@ from .registry import (
     get_strategy_meta,
     get_strategy_skill,
 )
+from .set_piece_responsibility import (
+    SET_PIECE_ASSIST_PRIORS,
+    SET_PIECE_RESPONSIBILITY,
+    SET_PIECE_RESPONSIBILITY_KEY,
+    SET_PIECE_RESPONSIBILITY_VERSION,
+    SPR_THRESHOLDS,
+    evaluate_set_piece_responsibility,
+    set_piece_responsibility_triggers,
+)
 from .types import (
     AvailabilityStatus,
     ExpectedMinutes,
@@ -107,6 +116,13 @@ __all__ = [
     "ZoneUsage",
     "ZoneWeakness",
     "input_observation_times",
+    "SET_PIECE_ASSIST_PRIORS",
+    "SET_PIECE_RESPONSIBILITY",
+    "SET_PIECE_RESPONSIBILITY_KEY",
+    "SET_PIECE_RESPONSIBILITY_VERSION",
+    "SPR_THRESHOLDS",
+    "evaluate_set_piece_responsibility",
+    "set_piece_responsibility_triggers",
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",

@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 2 skills **implemented** (defender-to-attacker v1.0.0, set-piece-responsibility v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -259,19 +259,46 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 6. Set-piece responsibility (`set-piece-responsibility`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/set_piece_responsibility.py`. Tests: `backend/tests/core/strategies/test_set_piece_responsibility.py`.
 
-- **Purpose:** someone new takes corners and free kicks, raising his assist and shot chances.
-- **Triggers:** usual corner or free-kick taker absent; player has set-piece history or is the likely replacement.
-- **Required fields and freshness:** set-piece taker counts per team (last 10 matches), lineup.
-- **Analysis steps and features:** expected set pieces per match times assist rate per set piece; features `setpiece.corner_taker_change`, `setpiece.freekick_taker_change`.
-- **Markets:** assists, shots, shots on target.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** taker assignment is INFERENCE unless announced.
-- **Reasons to abstain:** no set-piece data, taker shared among several players, stale lineup.
-- **Tests and evaluation:** trigger cases; backtest assist calibration.
-- **Input fields:** `team.lineup`, `team.availability`, `team.setPieceTakers` and `team.setPieceOrders` with kinds CORNER and FREE_KICK (taken, assists, scored), `team.setPieceVolume.cornersWon` and `.freeKicksWon`.
-- **Change history:** 0.1.0 design.
+- **Purpose:** the player who usually takes the team's corners or free kicks is not starting, and this player is the likely stand-in. Taking set pieces gives him extra chances to assist (corners and free kicks) and to shoot (direct free kicks).
+- **Triggers (checked per kind, CORNER and FREE_KICK; one kind is enough):**
+  1. The usual taker is the player with the most takes of that kind in the window, and he took at least **50%** of them.
+  2. The usual taker is not in `team.lineup.starterIds`, and this player is.
+  3. This player is the stand-in: either the latest taker order (CONFIRMED or INFERRED) names him as the first starter after the usual taker, or, without a usable order (none, UNCERTAIN, or it names nobody in the lineup), he has the most takes among the other starters and the next starter has fewer than **75%** of his takes.
+- **Required fields and freshness:**
+  - `team.lineup` with status CONFIRMED or EXPECTED, no older than **120 minutes**.
+  - `team.setPieceTakers` for CORNER or FREE_KICK: observed no more than **14 days** ago, window ending no more than **30 days** ago, at least **5** team matches and at least **10** set pieces of that kind.
+  - `team.setPieceOrders` (optional): no older than **14 days**.
+  - `team.setPieceVolume` (optional): no older than **14 days**, at least **5** matches. Without it, set pieces per match are read from the taker counts.
+  - Player statistics with a known date, no older than **14 days**, at least **450** career minutes. Expected minutes at least **30** with certainty at least **0.5**.
+- **Analysis steps:**
+  1. Per kind, find the usual taker, check the triggers and pick the stand-in (above).
+  2. Take share (how many of the team's set pieces of that kind he takes): **0.85** with a CONFIRMED club order; with an INFERRED order, his share among the starters who took them before, at least **0.6** and at most **0.8**; from history alone, that share capped at **0.8**.
+  3. Set pieces per 90: `cornersWon` or `freeKicksWon` divided by `setPieceVolume.minutes`, times 90. Without team totals: takes of that kind divided by window matches.
+  4. His takes: `per90 * expectedMinutes / 90 * takeShare`.
+  5. Assists per take: `a = v * ownAssistsPerTake + (1 - v) * prior`, `v = ownTakes / (ownTakes + 100)`. Priors: **0.025** per corner, **0.02** per free kick (illustrative, to be re-fitted on licensed data).
+  6. Open-play rates per 90 from the player's history (all role groups), after removing his past set-piece assists for the kinds that changed and, for free kicks, his estimated past direct free-kick shots (`ownFreeKickTakes * 0.30`, 35% of them on target).
+  7. `lambdaAssists = openPlayAssists90 * minutes / 90 + sum(takes * a)`, `P(assist) = 1 - e^(-lambdaAssists)`.
+  8. When the free-kick duty changed: direct shots `takesFreeKick * 0.30` (35% on target) are added to the open-play shots and shots on target, and `P(over line)` comes from a Poisson distribution.
+  9. For comparison, the same model with his previous share (`model.assist_probability_before`).
+  10. Sensitivity: recompute `P(assist)` with take share and priors times 0.8 and minutes times 0.85, and with them times 1.2 (share at most 1) and minutes times 1.15 (at most 90). `sensitivity = (high - low) / (2 * base)`.
+- **Features (stable keys):** per kind (`corner`, `freekick`): `setpiece.<kind>_taker_change`, `setpiece.<kind>_assignment` (CONFIRMED_ORDER, INFERRED_ORDER, HISTORY or NONE), `setpiece.<kind>_take_share`, `setpiece.<kind>_previous_share`, `setpiece.<kind>s_per90`, `model.<kind>_takes`, `model.<kind>_assist_per_take`. Shared: `lineup.status`, `history.total_minutes`, `history.total_appearances`, `minutes.expected`, `minutes.certainty`, `model.open_play_assists_per90`, `model.open_play_shots_per90`, `model.lambda_setpiece_assists`, `model.lambda_assists`, `model.lambda_shots`, `model.assist_probability_before`, `model.assumption_sensitivity`.
+- **Markets:** PLAYER_ASSIST (yes) always; PLAYER_SHOTS (over 0.5, 1.5) and PLAYER_SHOTS_ON_TARGET (over 0.5) only when the free-kick duty changed. Corners add no shots for the taker.
+- **Output:** standard SIGNAL with a plain headline ("X is likely to take the corners and free kicks while Y is not starting.").
+- **Evidence, FACT versus INFERENCE:**
+  - Official lineup: FACT that he starts and FACT that the usual taker is not in it. Expected lineup: INFERENCE only ("not official yet").
+  - Taker counts: STATISTIC.
+  - CONFIRMED club order: FACT "The club has named X as the next choice". INFERRED order: INFERENCE ("read from past matches, not announced"). History only: STATISTIC of his takes plus INFERENCE "This is our reading, not a confirmed fact".
+  - Injury or suspension news on the usual taker: FACT when CONFIRMED, otherwise INFERENCE.
+  - Always a STATISTIC with the estimated takes and the assist chance before and after, "an estimate, not a guarantee".
+- **Confidence and uncertainty:** the skill does not compute confidence itself. It exposes the assignment (a CONFIRMED order is strongest), `lineup.status`, `minutes.certainty`, `history.total_appearances` and `model.assumption_sensitivity`.
+- **Reasons to abstain:** any input dated after `now`; no team lineup, lineup UNKNOWN or older than 120 minutes; he is not starting; role UNCERTAIN while the lineup is not official; no corner or free-kick taker data; taker data, order or team totals older than 14 days; taker window ending more than 30 days ago or covering fewer than 5 matches; fewer than 10 set pieces of a kind; no clear usual taker (under 50%); he already is the usual taker; the usual taker starts; the order names someone else; another starter is the more likely stand-in; takes shared between candidates; nobody in the lineup took them before; stats missing or older than 14 days; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 career minutes. Reasons for a single kind are listed only when neither kind fires.
+- **Known limits:** corners and free kicks are treated as independent chances at a steady rate (Poisson). The taker window (recent matches) and the career history cover different periods, so removing past set-piece output from open-play rates is approximate. Priors are illustrative and not fitted yet.
+- **Tests (implemented):** fires for corners and free kicks, corners only, free kicks only, one kind while the other does not; formula check against a hand calculation; fallback to taker counts without team totals; CONFIRMED order is FACT with share 0.85 (also with no past takes); INFERRED order is INFERENCE; UNCERTAIN order ignored; history stand-in is STATISTIC plus INFERENCE; expected lineup has no FACT; injury news FACT versus INFERENCE; no dashes or guarantees in text; assist chance higher than before; monotonic in minutes, corners won and order certainty; line ordering; determinism; no floats; input not mutated; every abstain reason above; future-dated taker record, lineup, order, team totals and unrelated input (leakage); registry status.
+- **Evaluation plan:** time-aware backtest on licensed history of matches where the usual taker was missing: Brier score and log loss for assists versus the player's usual assist rate and the margin-adjusted market price; calibration buckets; sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `team.lineup`, `team.availability`, `team.setPieceTakers` and `team.setPieceOrders` with kinds CORNER and FREE_KICK (taken, assists), `team.setPieceVolume.cornersWon`, `.freeKicksWon` and `.minutes`, plus the original player history, expected minutes, match role certainty and stats timestamp.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 7. Expected-minutes mismatch (`expected-minutes-mismatch`)
 

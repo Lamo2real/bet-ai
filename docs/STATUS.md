@@ -42,7 +42,8 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Core | Metrics (Brier, log loss, calibration, ROI, CLV, Wilson) | Implemented, unit-tested | Known-value tests. Not fed by real outcomes |
 | Core | Parity with the removed TypeScript draft | Unit-tested | 938 cases from committed JSON fixtures |
 | Strategy | Defender-to-attacker skill (v1.0.0) | Implemented, unit-tested | Poisson baseline with documented priors. Not validated on real matches |
-| Strategy | Ten other skills | Designed | Registered as designed in the registry, specified in `docs/STRATEGY_SKILLS.md` |
+| Strategy | Set-piece responsibility skill (v1.0.0) | Implemented, unit-tested | Corner and free-kick stand-in when the usual taker is not starting. Reads the optional set-piece and lineup fields, which nothing fills yet, so it abstains on the DEMO seed. Priors not validated on real matches |
+| Strategy | Nine other skills | Designed | Registered as designed in the registry, specified in `docs/STRATEGY_SKILLS.md` |
 | Strategy | Optional input fields for the designed skills | Implemented, unit-tested | Formation, lineup, availability, set-piece takers, zone weakness and usage, role instructions, minutes history, odds snapshots, live state. Nothing fills them yet: the engine, backtest and seed leave them empty |
 | Model | Probability model | Implemented (baseline), unit-tested | Transparent Poisson baseline, no learned model, not calibrated on real data |
 | API | 20 routes under `/v1` (FastAPI) | Implemented, integration-tested | Run against a real embedded PostgreSQL, never SQLite. List in `docs/ARCHITECTURE.md` section 6 |

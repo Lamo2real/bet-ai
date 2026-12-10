@@ -115,7 +115,7 @@ src/betai/core/
   settings.py       DEFAULT_SETTINGS, merge, reset, SAFE_LIMIT_WARNINGS
   state_machine.py  transition table, IllegalTransitionError
   opportunity.py metrics.py
-  strategies/       types, positions, poisson, defender_to_attacker, registry (11 skills)
+  strategies/       types, positions, poisson, defender_to_attacker, set_piece_responsibility, registry (11 skills)
 tests/core/         unit tests of the pure core (plus the no-float guard)
 tests/parity/       fixtures/*.json (frozen expected outputs) and test_parity.py
 ```
@@ -138,6 +138,7 @@ Conventions:
 - `email` fields use a simple pattern instead of zod's full email check.
 - Deliberate difference (hardening, not historical): settings models reject unknown keys (`extra="forbid"`) and negative or huge limits and stakes. The TypeScript draft silently dropped unknown keys. The parity case `mergeSettings unknown key stripped` stays in the frozen fixture file; `tests/parity/test_parity.py` lists it in `KNOWN_DIFFERENCES` and expects a validation error instead. Regression tests: `tests/api/test_f1_currency_validation.py`.
 - Deliberate difference: `check_risk` has an optional `openStakesToday` input and the daily loss limit counts it (settled loss plus open stakes placed today plus this stake). Without that input (every frozen parity case) the result is identical to the draft. Tests: `tests/core/test_risk.py`, `tests/api/test_f1_daily_loss.py`.
+- Deliberate difference: skills implemented after the fixtures were frozen (for example `set-piece-responsibility`) change the strategy registry and the default strategy toggles. `tests/parity/test_parity.py` patches the expected value of those cases only (`REGISTRY_CASES`): the new skill's toggle is on and its registry entry is IMPLEMENTED with its current version. Everything else must still match the frozen fixture.
 
 ## Database (`betai.db`)
 

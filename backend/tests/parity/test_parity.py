@@ -57,6 +57,7 @@ from betai.core.state_machine import (
     transition,
 )
 from betai.core.strategies import (
+    IMPLEMENTED_SKILLS,
     STRATEGY_REGISTRY,
     StrategyInput,
     default_strategy_toggles,
@@ -223,6 +224,40 @@ KNOWN_DIFFERENCES: dict[str, str] = {
 }
 
 
+#: Skills that were IMPLEMENTED when the TypeScript fixtures were frozen.
+FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
+
+#: Cases whose expected output holds the strategy registry or the default strategy toggles.
+#: Skills implemented after the freeze change these on purpose: the expected value is patched
+#: (toggle on, registry status IMPLEMENTED with the current version) and the rest must match.
+REGISTRY_CASES = frozenset(
+    {
+        "settings:defaultSettings",
+        "settings:defaultStrategyToggles",
+        "settings:resetSection picks dirty",
+        "settings:resetSection picks default",
+        "strategies:registry",
+        "strategies:defaultStrategyToggles",
+    }
+)
+
+
+def with_skills_implemented_after_freeze(value: Any) -> Any:
+    new = {k: s for k, s in IMPLEMENTED_SKILLS.items() if k not in FROZEN_IMPLEMENTED_SKILLS}
+    if isinstance(value, list):
+        return [with_skills_implemented_after_freeze(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    out = {
+        k: True if k in new and isinstance(v, bool) else with_skills_implemented_after_freeze(v)
+        for k, v in value.items()
+    }
+    if out.get("key") in new and "status" in out:
+        out["status"] = "IMPLEMENTED"
+        out["version"] = new[out["key"]].version
+    return out
+
+
 @pytest.mark.parametrize(("module", "case"), CASES)
 def test_parity(module: str, case: dict[str, Any]) -> None:
     adapter = ADAPTERS[module][case["fn"]]
@@ -247,7 +282,10 @@ def test_parity(module: str, case: dict[str, Any]) -> None:
         else:
             pytest.fail(f"unmapped JavaScript error {err['name']}: {exc!r}")
         return
-    assert norm(adapter(case["input"])) == norm(case["expected"])
+    expected = case["expected"]
+    if f"{module}:{case['name']}" in REGISTRY_CASES:
+        expected = with_skills_implemented_after_freeze(expected)
+    assert norm(adapter(case["input"])) == norm(expected)
 
 
 def test_every_fixture_function_has_an_adapter() -> None:
