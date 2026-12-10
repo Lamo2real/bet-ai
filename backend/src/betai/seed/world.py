@@ -6,6 +6,7 @@ None of it is a real team, person or price. Mirrors apps/api/src/seed/world.ts.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 from betai.core.schemas import MarketType, Position, Selection
 
@@ -210,3 +211,169 @@ PRICES_PARTLY_ADJUSTED: tuple[PriceLine, ...] = (
     PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("4.75", "1.17"), ("4.60", "1.18")),
     PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("11.00", "1.03"), ("10.00", None)),
 )
+
+#: Price tables for the other strategy scenarios. Each one is made up so that the scenario's
+#: strategy finds a price worth showing; every other line is priced close to our estimate.
+
+#: Rhys Calder (expected-minutes-mismatch): priced as if he would only play about an hour.
+PRICES_BENCH_PLAYER_STARTS: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.38", "2.90"), ("1.36", "2.95")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("1.95", "1.85"), ("1.92", "1.88")),
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("4.60", "1.18"), ("4.50", "1.19")),
+)
+
+#: Pavel Novak (penalty-responsibility): priced as if he were not on penalties.
+PRICES_STAND_IN_PENALTY_TAKER: tuple[PriceLine, ...] = (
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("8.50", "1.06"), ("8.00", "1.07")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("4.60", "1.18"), ("4.40", "1.20")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("26.00", "1.01"), ("25.00", "1.01")),
+)
+
+#: Hugo Ferrant (position-mismatch): tackles priced as if he still played in midfield.
+PRICES_MIDFIELDER_AT_CENTRE_BACK: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_TACKLES", "0.5", ("OVER", "UNDER"), ("1.30", "3.40"), ("1.28", "3.50")),
+    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("2.10", "1.70"), ("2.05", "1.74")),
+    PriceLine("PLAYER_TACKLES", "2.5", ("OVER", "UNDER"), ("4.00", "1.22"), ("3.90", "1.23")),
+)
+
+#: Ricky Shaw (odds-comparison): DemoBook Alpha is far more generous than DemoBook Beta on one line.
+PRICES_ONE_GENEROUS_BOOKMAKER: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.36", "2.95"), ("1.35", "3.00")),
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("2.70", "1.47"), ("2.10", "1.70")),
+)
+
+#: Andre Lucas (advanced-full-back): priced like a full-back who stays back.
+PRICES_FULL_BACK_IN_MIDFIELD: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("9.00", "1.04"), ("8.50", "1.05")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("2.10", "1.70"), ("2.05", "1.74")),
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("5.50", "1.14"), ("5.25", "1.15")),
+    PriceLine("PLAYER_PASSES", "29.5", ("OVER", "UNDER"), ("1.80", "1.95"), ("1.78", "1.98")),
+)
+
+#: Felix Marsh (formation-change): priced for the usual back four, not the new back three.
+PRICES_NEW_SHAPE: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_PASSES", "39.5", ("OVER", "UNDER"), ("1.55", "2.35"), ("1.52", "2.40")),
+    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("2.45", "1.52"), ("2.40", "1.55")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.45", "2.65"), ("1.44", "2.70")),
+)
+
+#: Eli Brook (opponent-weakness): priced against an average defence.
+PRICES_WEAK_SIDE: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("1.36", "3.10"), ("1.35", "3.20")),
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("2.25", "1.62"), ("2.20", "1.66")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("3.90", "1.26"), ("3.80", "1.27")),
+)
+
+#: Danny Pryce: only DemoBook Alpha prices him, so odds-comparison has nothing to compare and abstains.
+PRICES_ONE_BOOKMAKER_ONLY: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.50", "2.50"), None),
+)
+
+#: Stefan Ilic (set-piece-responsibility): priced as if he did not take the corners and free kicks.
+PRICES_STAND_IN_SET_PIECE_TAKER: tuple[PriceLine, ...] = (
+    PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("5.40", "1.14"), ("5.20", "1.15")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.75", "2.00"), ("1.72", "2.05")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("4.80", "1.17"), ("4.60", "1.18")),
+)
+
+#: Market lag: both made-up bookmakers price this before the official lineup. After it, DemoBook Beta
+#: moves to LAG_AFTER_NEWS while DemoBook Alpha keeps its old price.
+LAG_PRICES = PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("2.40", "1.55"), None)
+LAG_AFTER_NEWS: tuple[str, str] = ("2.05", "1.75")
+
+
+# ---------------------------------------------------------------------------
+# Squad depth, shapes and set-piece duties (all made up)
+# ---------------------------------------------------------------------------
+
+#: One squad player per club who usually starts on the bench.
+DEMO_BENCH: dict[str, tuple[str, Position]] = {
+    "NBR": ("Rhys Calder", "CM"),
+    "EVR": ("Milo Tanner", "ST"),
+    "HCA": ("Lewin Okafor", "ST"),
+    "MBU": ("Gus Pemberton", "CM"),
+    "RCT": ("Abe Sorrell", "LW"),
+    "SGW": ("Vince Harrow", "AM"),
+}
+
+#: The shape each club usually starts in.
+USUAL_FORMATIONS: dict[str, str] = {
+    "NBR": "4-4-2",
+    "EVR": "3-4-3",
+    "HCA": "4-3-3",
+    "MBU": "4-2-3-1",
+    "RCT": "4-3-3",
+    "SGW": "4-3-3",
+}
+
+SetPieceDuty = Literal["PENALTY", "CORNER", "FREE_KICK"]
+
+#: First and second choice taker per set-piece kind.
+SET_PIECE_TAKERS: dict[str, dict[SetPieceDuty, tuple[str, str]]] = {
+    "NBR": {
+        "PENALTY": ("Marco Bellini", "Theo Varga"),
+        "CORNER": ("Kieran Doyle", "Isaac Penrose"),
+        "FREE_KICK": ("Theo Varga", "Kieran Doyle"),
+    },
+    "EVR": {
+        "PENALTY": ("Lewis Garnet", "Finn Oakley"),
+        "CORNER": ("Yusuf Demir", "Aaron Collis"),
+        "FREE_KICK": ("Finn Oakley", "Ciaran Holt"),
+    },
+    "HCA": {
+        "PENALTY": ("Dario Conti", "Pavel Novak"),
+        "CORNER": ("Ben Ashcroft", "Ollie Strand"),
+        "FREE_KICK": ("Ollie Strand", "Ben Ashcroft"),
+    },
+    "MBU": {
+        "PENALTY": ("Nico Strauss", "Zak Hollis"),
+        "CORNER": ("Luis Prado", "Tyrone Wells"),
+        "FREE_KICK": ("Zak Hollis", "Luis Prado"),
+    },
+    "RCT": {
+        "PENALTY": ("Ash Kerr", "Sami Haddad"),
+        "CORNER": ("Will Archer", "Jamal Reid"),
+        "FREE_KICK": ("Sami Haddad", "Noah Fenwick"),
+    },
+    "SGW": {
+        "PENALTY": ("Ross McAvoy", "Kai Fletcher"),
+        "CORNER": ("Joe Barnaby", "Stefan Ilic"),
+        "FREE_KICK": ("Joe Barnaby", "Stefan Ilic"),
+    },
+}
+
+#: Past rounds (0 = oldest) with a penalty for every club, and which choice took it (0 first, 1 second).
+PENALTY_ROUNDS: dict[int, int] = {1: 0, 4: 0, 6: 1, 8: 0}
+
+#: Per-90 crosses and key passes used to invent DEMO statistics (plain numbers, not money).
+CROSS_RATES: dict[Position, tuple[float, float]] = {  # float-ok: DEMO statistics
+    "GK": (0, 0),
+    "CB": (0.1, 0.2),
+    "LB": (3.5, 0.8),
+    "RB": (3.5, 0.8),
+    "LWB": (4.5, 1.0),
+    "RWB": (4.5, 1.0),
+    "DM": (0.4, 0.6),
+    "CM": (1.0, 1.2),
+    "LM": (3.5, 1.2),
+    "RM": (3.5, 1.2),
+    "AM": (1.5, 2.0),
+    "LW": (3.0, 1.5),
+    "RW": (3.0, 1.5),
+    "SS": (0.8, 1.2),
+    "CF": (0.5, 0.9),
+    "ST": (0.5, 0.8),
+}
+
+#: Pitch zones from the attacking player's point of view, in the database's order.
+ZONES: tuple[str, ...] = ("LEFT_WING", "LEFT_HALF_SPACE", "CENTRE", "RIGHT_HALF_SPACE", "RIGHT_WING")
+
+#: Where a player's shots come from (weights per zone, same order as ZONES), by side of the pitch.
+SHOT_ZONE_WEIGHTS: dict[str, tuple[int, int, int, int, int]] = {
+    "LEFT": (75, 15, 10, 0, 0),
+    "RIGHT": (0, 0, 10, 15, 75),
+    "CENTRAL": (0, 20, 60, 20, 0),
+}
+
+#: The club whose left side is leaky: half of the opponents' shots against it come down their right wing.
+LEAKY_LEFT_SIDE_TEAM = "RCT"

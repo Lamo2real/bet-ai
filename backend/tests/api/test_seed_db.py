@@ -146,7 +146,7 @@ def test_reset_keeps_users_and_the_audit_trail(env_factory: Make) -> None:
         assert s.scalars(select(func.count()).select_from(m.AuditEvent)).one() == before + 1
         again = seed_demo(s, at(3))
         assert again.paper_bets_placed >= 3
-        assert again.upcoming_fixtures == 5 and again.teams == 6 and again.players == 66
+        assert again.upcoming_fixtures == 5 and again.teams == 6 and again.players == 72
 
 
 def test_the_seed_places_paper_bets_only_through_the_real_flow(env_factory: Make) -> None:

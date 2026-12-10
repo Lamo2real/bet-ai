@@ -21,6 +21,7 @@ from betai.core.schemas import (
     Recommendation,
     Settings,
 )
+from betai.core.strategies import get_strategy_skill
 from betai.db import models as m
 from betai.seed.demo import demo_is_stale, ensure_demo_data, is_demo_seeded, seed_demo
 
@@ -279,7 +280,9 @@ def test_lists_engine_made_tips_all_labelled_demo(env_factory: Make) -> None:
     assert all(r.data_source == "DEMO" for r in recs)
     waiting = [r for r in recs if r.status == "AWAITING_USER"]
     assert len(waiting) >= 2
-    assert all(any(s.key == "defender-to-attacker" for s in r.strategies) for r in waiting)
+    # Every tip names the strategy whose estimate was checked first, then any others on the same bet.
+    assert all(r.strategies and get_strategy_skill(r.strategies[0].key) for r in waiting)
+    assert any(r.strategies[0].key == "defender-to-attacker" for r in waiting)
     assert any(r.status == "ACCEPTED" for r in recs)
     assert any(r.status == "REJECTED" for r in recs)
 
@@ -295,7 +298,8 @@ def test_filters_by_status_market_bookmaker_and_confidence(env_factory: Make) ->
     env = env_factory(seeded=True)
     waiting = _recs(env, "status=AWAITING_USER")
     assert waiting and all(r.status == "AWAITING_USER" for r in waiting)
-    assert _recs(env, "market=PLAYER_TACKLES") == []
+    tackles = _recs(env, "market=PLAYER_TACKLES")
+    assert tackles and all(r.market.type == "PLAYER_TACKLES" for r in tackles)
     alpha = _recs(env, "bookmaker=DemoBook%20Alpha")
     assert all(r.quote.bookmaker == "DemoBook Alpha" for r in alpha)
     assert _recs(env, "minConfidence=100") == []
@@ -427,7 +431,7 @@ def test_seed_uses_only_fictional_demo_data(env_factory: Make) -> None:
             rows = s.scalars(select(model.data_source)).all()  # type: ignore[attr-defined]
             assert rows and set(rows) == {"DEMO"}, model
         assert s.scalars(select(func.count()).select_from(m.Team)).one() == 6
-        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 66
+        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 72
         names = " ".join(s.scalars(select(m.Team.name)).all())
         assert "Northbridge" in names
         assert SEED_NOW is not None
@@ -442,7 +446,8 @@ def test_seeded_recommendations_come_from_the_engine_not_from_hardcoded_text(env
         assert rec is not None
         run = s.get(m.StrategyRun, rec.strategy_run_id)
         pred = s.get(m.ModelPrediction, rec.model_prediction_id)
-        assert run is not None and run.outcome == "RECOMMENDED" and run.strategy_key == "defender-to-attacker"
+        assert run is not None and run.outcome == "RECOMMENDED"
+        assert run.strategy_key == rec.strategies[0]["key"]
         assert pred is not None and pred.probability == rec.estimated_probability
         assert rec.model_version == "demo-baseline-0.1.0"
 

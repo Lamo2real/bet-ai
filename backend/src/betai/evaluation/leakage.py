@@ -29,9 +29,13 @@ from .splits import SplitPlan
 
 #: Feature key prefixes that exist before kickoff. Anything else is rejected.
 #: ``setpiece.`` holds set-piece taker shares and team set-piece rates from windows that end
-#: before the decision time (set-piece-responsibility).
+#: before the decision time (set-piece-responsibility). ``formation.``, ``opponent.``, ``team.``,
+#: ``player.`` and ``market.`` hold lineups, opponent zone rates, team instructions and price
+#: snapshots that the pre-match skills read, all observed before the decision time.
+#: ``live.`` (in-play) is not on the list: a pre-match backtest never sees in-play data.
 ALLOWED_FEATURE_PREFIXES = (
     "role.", "lineup.", "history.", "model.", "minutes.", "context.", "setpiece.",
+    "formation.", "opponent.", "team.", "player.", "market.",
 )  # fmt: skip
 #: Words that betray post-match data in a feature name.
 FORBIDDEN_FEATURE_WORDS = (
