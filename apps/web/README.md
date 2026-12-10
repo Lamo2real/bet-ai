@@ -29,8 +29,8 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run dev -w @bet-ai/web` | Vite dev server on port 5173 (strict port) |
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
-| `npm run typecheck -w @bet-ai/web` | Type checks only |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (187 tests) |
+| `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (190 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Sign-in (Cognito)
