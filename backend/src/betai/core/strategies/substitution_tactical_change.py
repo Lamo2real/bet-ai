@@ -261,6 +261,24 @@ class _Prices(NamedTuple):
     reason: str | None
 
 
+def _newer_or_safer(candidate: OddsSnapshot, current: OddsSnapshot) -> bool:
+    """True when ``candidate`` should replace ``current`` as the latest snapshot of a slot.
+
+    The later capture time wins. On the same capture time a non-OPEN status wins (the safe
+    choice), and after that the higher odds, so the result never depends on
+    the order of the snapshots.
+    """
+    c_ms = parse_ms(candidate.captured_at_utc) or 0
+    p_ms = parse_ms(current.captured_at_utc) or 0
+    if c_ms != p_ms:
+        return c_ms > p_ms
+    c_open = candidate.market_status == "OPEN"
+    p_open = current.market_status == "OPEN"
+    if c_open != p_open:
+        return not c_open
+    return (candidate.market_status, dec(candidate.odds)) > (current.market_status, dec(current.odds))
+
+
 def _in_play_prices(inp: StrategyInput, allowed: tuple[MarketType, ...]) -> _Prices:
     """Fresh, open in-play prices this skill can estimate, or the reason there are none."""
     t = STC_THRESHOLDS
@@ -271,7 +289,7 @@ def _in_play_prices(inp: StrategyInput, allowed: tuple[MarketType, ...]) -> _Pri
             continue
         slot = (s.bookmaker, key)
         prev = latest.get(slot)
-        if prev is None or (parse_ms(s.captured_at_utc) or 0) > (parse_ms(prev.captured_at_utc) or 0):
+        if prev is None or _newer_or_safer(s, prev):
             latest[slot] = s
     if not latest:
         return _Prices(
@@ -570,7 +588,8 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
         StrategyFeature(key="context.multiplier", value=fmt4(ctx)),
         StrategyFeature(key="live.model.lambda_shots", value=fmt4(lambda_shots)),
         StrategyFeature(key="live.model.lambda_goals", value=fmt4(lambda_goals)),
-        StrategyFeature(key="live.model.assumption_sensitivity", value=fmt4(sensitivity)),
+        # Unprefixed on purpose: the engine and the backtest read this exact key for confidence.
+        StrategyFeature(key="model.assumption_sensitivity", value=fmt4(sensitivity)),
     ]
 
     return StrategySignalResult(

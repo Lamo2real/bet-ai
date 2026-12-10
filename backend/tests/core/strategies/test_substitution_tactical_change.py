@@ -24,6 +24,7 @@ from betai.core.strategies import (
     default_strategy_toggles,
     get_strategy_meta,
     get_strategy_skill,
+    is_in_play_skill,
     substitution_tactical_change_triggers,
 )
 from demo import demo_strategy_input_data
@@ -345,6 +346,33 @@ def test_only_the_latest_price_per_bookmaker_counts() -> None:
     assert has_reason(abstain(oddsSnapshots=snaps), "suspended or closed")
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_same_capture_time_prefers_the_suspended_snapshot_in_any_order(reverse: bool) -> None:
+    snaps = [
+        price("ANYTIME_GOALSCORER", None, "YES"),
+        price("ANYTIME_GOALSCORER", None, "YES", marketStatus="SUSPENDED"),
+    ]
+    if reverse:
+        snaps.reverse()
+    assert has_reason(abstain(oddsSnapshots=snaps), "suspended or closed")
+
+
+def test_same_capture_time_and_status_is_independent_of_order() -> None:
+    snaps = [
+        price("ANYTIME_GOALSCORER", None, "YES", odds="3.10"),
+        price("ANYTIME_GOALSCORER", None, "YES", odds="2.90"),
+    ]
+    a = signal(oddsSnapshots=snaps)
+    b = signal(oddsSnapshots=list(reversed(snaps)))
+    assert a == b
+
+
+def test_exposes_the_sensitivity_key_the_engine_and_backtest_read() -> None:
+    keys = [f.key for f in signal().features]
+    assert "model.assumption_sensitivity" in keys
+    assert "live.model.assumption_sensitivity" not in keys
+
+
 def test_only_open_fresh_markets_get_estimates() -> None:
     snaps = [
         price("PLAYER_SHOTS", "0.5", "OVER", marketStatus="SUSPENDED"),
@@ -483,12 +511,13 @@ def test_feed_report_is_a_fact_and_the_tactical_reading_is_an_inference() -> Non
 # Registry ---------------------------------------------------------------------
 
 
-def test_registered_as_implemented_and_on_by_default() -> None:
+def test_registered_as_implemented_and_off_by_default_as_an_in_play_skill() -> None:
     meta = get_strategy_meta("substitution-tactical-change")
     assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.0.0"
     assert get_strategy_skill("substitution-tactical-change") is SUBSTITUTION_TACTICAL_CHANGE
     assert IMPLEMENTED_SKILLS["substitution-tactical-change"] is SUBSTITUTION_TACTICAL_CHANGE
-    assert default_strategy_toggles()["substitution-tactical-change"] is True
+    assert default_strategy_toggles()["substitution-tactical-change"] is False
+    assert is_in_play_skill("substitution-tactical-change")
     assert len(STRATEGY_REGISTRY) == 11
     assert re.search("[–—]|--", SUBSTITUTION_TACTICAL_CHANGE.plain_description) is None
     assert list(meta.relevant_markets) == ["PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"]

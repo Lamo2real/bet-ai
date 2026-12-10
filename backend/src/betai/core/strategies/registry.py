@@ -152,6 +152,17 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
 )
 
 
+#: Implemented skills that only work in play, on a live match feed. The engine and the
+#: backtest decide before kickoff and have no in-play price gate (fresh, OPEN, in-play
+#: quotes only), so they never run these skills, and Settings keeps them off by default
+#: until a live feed and an in-play pricing path exist.
+IN_PLAY_SKILL_KEYS: frozenset[str] = frozenset({SUBSTITUTION_TACTICAL_CHANGE.key})
+
+
+def is_in_play_skill(key: str) -> bool:
+    return key in IN_PLAY_SKILL_KEYS
+
+
 def get_strategy_skill(key: str) -> StrategySkill | None:
     return IMPLEMENTED_SKILLS.get(key)
 
@@ -164,5 +175,8 @@ def get_strategy_meta(key: str) -> StrategySkillMeta | None:
 
 
 def default_strategy_toggles() -> dict[str, bool]:
-    """Default on/off switch per skill for Settings: implemented skills on, designed ones off."""
-    return {s.key: s.status == "IMPLEMENTED" for s in STRATEGY_REGISTRY}
+    """Default on/off switch per skill for Settings.
+
+    Implemented pre-match skills are on. Designed skills and in-play skills are off.
+    """
+    return {s.key: s.status == "IMPLEMENTED" and not is_in_play_skill(s.key) for s in STRATEGY_REGISTRY}

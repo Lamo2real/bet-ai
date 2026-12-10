@@ -13,10 +13,12 @@ from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
+    IN_PLAY_SKILL_KEYS,
     STRATEGY_REGISTRY,
     default_strategy_toggles,
     get_strategy_meta,
     get_strategy_skill,
+    is_in_play_skill,
 )
 from .substitution_tactical_change import (
     OUTFIELD_ROLE_PRIORS,
@@ -76,6 +78,7 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "IN_PLAY_SKILL_KEYS",
     "POSITION_NAMES",
     "STRATEGY_REGISTRY",
     "OUTFIELD_ROLE_PRIORS",
@@ -128,6 +131,7 @@ __all__ = [
     "evaluate_defender_to_attacker",
     "get_strategy_meta",
     "get_strategy_skill",
+    "is_in_play_skill",
     "over_line_threshold",
     "poisson_at_least",
     "poisson_pmf",
