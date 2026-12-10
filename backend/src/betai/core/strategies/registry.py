@@ -9,6 +9,7 @@ from __future__ import annotations
 from types import MappingProxyType
 
 from ..schemas import MarketType
+from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
@@ -64,10 +65,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=DEFENDER_TO_ATTACKER.version,
     ),
     _meta(
-        "advanced-full-back",
-        "Advanced full-back",
-        "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
-        ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_PASSES"],
+        ADVANCED_FULL_BACK.key,
+        ADVANCED_FULL_BACK.name,
+        ADVANCED_FULL_BACK.plain_description,
+        list(ADVANCED_FULL_BACK.relevant_markets),
+        status="IMPLEMENTED",
+        version=ADVANCED_FULL_BACK.version,
     ),
     _meta(
         "formation-change",
@@ -143,7 +146,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
+    }
 )
 
 

@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 2 skills **implemented** (defender-to-attacker v1.0.0, advanced-full-back v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -211,19 +211,55 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 3. Advanced full-back (`advanced-full-back`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/advanced_full_back.py`. Tests: `backend/tests/core/strategies/test_advanced_full_back.py`.
 
-- **Purpose:** a full-back is told to play much higher than usual (as a wing-back or inverted into midfield), increasing crosses, key passes and shots.
-- **Triggers:** usual LB or RB, match role LWB, RWB, LM, RM, or a formation where the full-back is the only wide player on his side.
-- **Required fields and freshness:** match role and formation, lineup status, history by role group including crosses and key passes (`RoleHistory.crosses` and `keyPasses`, optional), lineup no older than 120 minutes.
-- **Analysis steps and features:** blend player rates in advanced roles with a wing-back prior; features `role.advanced_full_back`, `model.assists_per90`, `model.passes_per90`.
-- **Markets:** assists, shots, passes.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** formation inference is usually INFERENCE, so expect lower ROLE_CERTAINTY.
-- **Reasons to abstain:** formation unknown, role UNCERTAIN with unconfirmed lineup, no cross and key pass data, stale data.
-- **Tests and evaluation:** trigger cases per formation; backtest assist rate error versus usual-role baseline.
-- **Input fields:** `history[group].crosses`, `history[group].keyPasses`, `team.formation`, `roleInstructions` (OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK), optionally `team.lineup` to see who else is wide.
-- **Change history:** 0.1.0 design.
+- **Purpose:** a full-back is told to play much higher than usual (as a wing-back, as a wide midfielder, or inverted into midfield), increasing crosses, key passes and shots. Bookmakers may still price him like a normal full-back.
+- **Triggers:** usual position LB or RB, AND one of:
+  - match position LWB, RWB, LM or RM (trigger `POSITION`);
+  - match position LB or RB with a role instruction OVERLAPPING, INVERTED or ONLY_WIDE_PLAYER_ON_SIDE (trigger `INSTRUCTION`). ONLY_WIDE_PLAYER_ON_SIDE is how the formation case ("the full-back is the only wide player on his side") reaches the skill.
+  - Instructions with certainty UNCERTAIN are ignored. Any other match position (CB, CM, attacking roles) does not trigger; attacking roles belong to defender-to-attacker.
+- **Role profile:** INVERTED instruction gives `INVERTED`; otherwise LM or RM gives `WIDE_MIDFIELD`; otherwise `WING_BACK`. The profile picks the prior and the uplift.
+- **Required fields and freshness:**
+  - Match role with certainty, source and time observed; lineup status.
+  - Lineup or role information no older than **120 minutes**.
+  - `team.formation` with certainty CONFIRMED or INFERRED, observed no more than **120 minutes** before `now`.
+  - Every role instruction observed no more than **120 minutes** before `now`.
+  - Player statistics with a known date, no older than **14 days**.
+  - `history[group].crosses` and `keyPasses` for every role group with minutes. `passes` is optional: without it the passes estimates are left out.
+  - Expected minutes with certainty.
+- **Analysis steps:**
+  1. Check trigger, then abstain rules.
+  2. The player's own per 90 rates over his whole history (mostly as a full-back): shots, key passes, crosses, passes. Assists are chance based: `ownAssists90 = (assists90 + keyPasses90 * 0.12) / 2`, so key passes count as much as the noisy assist count.
+  3. Blend with the role prior: `rate90 = w * own90 * uplift[profile] + (1 - w) * prior[profile]`, `w = historyMinutes / (historyMinutes + 900)`.
+  4. Expected count `lambda = rate90 * expectedMinutes / 90 * context` for shots and assists, where `context = teamAttackIndex * opponentDefenceWeaknessIndex`, clamped to 0.6 to 1.6 (1.0 when unknown). Passes use no context (they follow possession more than the opponent's defence).
+  5. `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution. Assist: `1 - e^(-lambdaAssists)`.
+  6. Sensitivity: recompute P(assist) with minutes times 0.85 and uplift and prior times 0.8, and with minutes times 1.15 (max 90) and both times 1.2. `sensitivity = (high - low) / (2 * base)`.
+- **Priors per 90 and uplifts (illustrative starting values, not yet fitted on licensed data):**
+
+  | Profile | Shots | Assists | Key passes | Crosses | Passes |
+  |---|---|---|---|---|---|
+  | WING_BACK prior | 0.9 | 0.16 | 1.2 | 3.2 | 38 |
+  | WIDE_MIDFIELD prior | 1.3 | 0.18 | 1.4 | 3.0 | 32 |
+  | INVERTED prior | 0.8 | 0.12 | 1.1 | 1.0 | 52 |
+  | WING_BACK uplift | x1.4 | x1.3 | x1.3 | x1.35 | x0.95 |
+  | WIDE_MIDFIELD uplift | x1.7 | x1.4 | x1.4 | x1.25 | x0.85 |
+  | INVERTED uplift | x1.2 | x1.1 | x1.2 | x0.6 | x1.2 |
+
+  These numbers must be re-fitted and validated on licensed historical data (Stage 4) before LIVE use.
+- **Features (stable keys):** `role.usual_group`, `role.match_position`, `role.position_change`, `role.advanced_full_back`, `role.advanced_profile`, `role.advanced_trigger`, `role.certainty`, `lineup.status`, `formation.shape`, `formation.certainty`, `history.total_minutes`, `history.total_appearances`, `model.history_weight`, `model.shots_per90`, `model.assists_per90`, `model.key_passes_per90`, `model.crosses_per90`, `model.passes_per90` (when pass data exists), `minutes.expected`, `minutes.certainty`, `context.multiplier`, `model.lambda_shots`, `model.lambda_assists`, `model.lambda_passes` (when pass data exists), `model.assumption_sensitivity`.
+- **Markets:** PLAYER_ASSIST (yes), PLAYER_SHOTS (over 0.5, 1.5), PLAYER_PASSES (over 29.5, 39.5, 49.5, only with pass data).
+- **Evidence, FACT versus INFERENCE:**
+  - Lineup and role: same rules as defender-to-attacker (official lineup with confirmed position is a FACT; official lineup with inferred position is a FACT for the selection plus an INFERENCE for the position; expected lineup is INFERENCE only).
+  - Formation CONFIRMED: FACT "announced in a 3-5-2 formation". Formation INFERRED: INFERENCE "This formation has not been announced".
+  - Role instruction CONFIRMED: FACT (stated by the source). INFERRED: INFERENCE (our reading).
+  - Always: INFERENCE that the advanced role means more time in the opponent's half (our tactical reading), and STATISTIC items for his usual crosses and key passes and for the estimated rates.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. Formation inference is usually INFERENCE, so expect lower ROLE_CERTAINTY. It exposes `role.certainty`, `formation.certainty`, `lineup.status`, `minutes.certainty`, `history.total_appearances` and `model.assumption_sensitivity` for the confidence engine.
+- **Reasons to abstain:** not a full-back set to play higher up; formation unknown (missing or UNCERTAIN); formation older than 120 minutes; a role instruction older than 120 minutes; told to stay back (STAYS_BACK); lineup or role older than 120 minutes; stats missing or older than 14 days; no lineup at all; role UNCERTAIN while the lineup is not official; no complete cross and key pass numbers; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 minutes in the history; any input dated after `now` (every time from `input_observation_times`).
+- **Known limits:** Poisson assumes independent events at a steady rate. Pass counts are less spread out than Poisson, so pass probabilities far from the line are overstated toward 0 or 1. The uplift is the same for every player of a profile. Nothing in the engine, backtest or seed fills `team.formation` or cross and key pass numbers yet, so the skill abstains on every engine run until a provider supplies them.
+- **Tests (implemented):** trigger per advanced position (LB to LWB, RB to RWB, LB to LM, RB to RM) and per instruction (OVERLAPPING, ONLY_WIDE_PLAYER_ON_SIDE, INVERTED); non-trigger cases (stays LB, moves to CB, attacking role, not a usual full-back, uncertain instruction, STAYS_BACK only); assist formula against a hand calculation; line ordering; monotonic in minutes and key passes; profile effects (wide midfield shoots more, inverted passes more and crosses less); context moves shots and assists but not passes; FACT versus INFERENCE for lineup, formation and instructions; every abstain reason; future-dated lineup, role, formation, instruction and odds snapshot; determinism; no float in or out; registry status.
+- **Evaluation plan:** time-aware backtest on licensed history: assist and shot rate error in the advanced role versus a usual-role baseline (the player's own full-back rates), Brier score and log loss per market, calibration buckets, closing-line value, sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `history[group].crosses`, `history[group].keyPasses`, optionally `history[group].passes`, `team.formation`, `roleInstructions` (OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK). `team.lineup` is not read in v1.0.0.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 4. Formation change (`formation-change`)
 
