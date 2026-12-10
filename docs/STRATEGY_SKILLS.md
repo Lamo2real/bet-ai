@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 2 skills **implemented** (defender-to-attacker v1.0.0, penalty-responsibility v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -243,19 +243,47 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/penalty_responsibility.py`. Tests: `backend/tests/core/strategies/test_penalty_responsibility.py`.
 
 - **Purpose:** the usual penalty taker is absent, so someone else is likely to take penalties, raising his goal chances.
-- **Triggers:** the player who took the team's most recent penalties is not in the lineup, and this player is next in the team's taker history or was announced as taker.
-- **Required fields and freshness:** team penalty taker history (last 2 seasons), lineup, team penalties won per 90 (for the chance of a penalty at all), lineup no older than 120 minutes.
-- **Analysis steps and features:** `P(penalty awarded) * P(he takes it) * P(scores)` added to his open-play goal rate; features `setpiece.penalty_taker_change`, `setpiece.penalty_take_share`.
-- **Markets:** anytime goalscorer, shots on target.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** an official club statement is FACT; taker order from history is INFERENCE and must be labelled as such.
-- **Reasons to abstain:** no taker history, two or more equally likely candidates, usual taker status unknown.
-- **Tests and evaluation:** FACT versus INFERENCE labelling; backtest goal probability calibration for stand-in takers.
-- **Input fields:** `team.lineup` (is the usual taker in it), `team.availability`, `team.setPieceTakers` with kind PENALTY (taken, scored, last taken at), `team.setPieceOrders` with kind PENALTY (CONFIRMED order is FACT, INFERRED is INFERENCE), `team.setPieceVolume.penaltiesWon` and `.minutes` for the chance of a penalty.
-- **Change history:** 0.1.0 design.
+- **Triggers:** all of these:
+  1. The usual taker is the player with the team's most recent penalty (latest `lastTakenAtUtc` among PENALTY records with `taken > 0`, more penalties taken breaks a tie).
+  2. The usual taker is not in the lineup: not a starter and not a substitute in an official (CONFIRMED) lineup, or, with an EXPECTED lineup, not in it and reported INJURED or SUSPENDED (CONFIRMED or INFERRED news, no older than 24 hours).
+  3. This player is in the starting lineup.
+  4. This player is next in line: first starter after the usual taker on the latest PENALTY taker list (`team.setPieceOrders`), or, without a list, the starter (other than the usual taker) with the most penalties taken in the history.
+- **Required fields and freshness:**
+  - `team.lineup` (CONFIRMED or EXPECTED), no older than **120 minutes**.
+  - `team.setPieceTakers` with kind PENALTY (window of up to 2 seasons): records observed no older than **14 days**, window ending no more than **120 days** before `now`.
+  - `team.setPieceOrders` with kind PENALTY, when present: no older than **14 days**.
+  - `team.setPieceVolume` (penalties won, minutes) over at least **10** team matches, observed no older than 14 days, window ending no more than 120 days before `now`.
+  - Player statistics (`timestamps.statsAtUtc`) no older than **14 days**, at least **450** career minutes; expected minutes at least **30** with certainty at least **0.5**.
+  - `team.availability` for the usual taker when the lineup is only expected.
+- **Analysis steps:**
+  1. Check every input time against `now` (`input_observation_times`), then the trigger, then the data gates.
+  2. Take share (chance he takes a penalty awarded while he plays): **0.90** with an official (CONFIRMED) list. Otherwise, from history, smoothed over the starters who took at least one penalty (usual taker excluded, this player always counted; records with `taken = 0` do not count as candidates): `share = (hisTaken + 1) / (startersTaken + candidates)`, capped at **0.80**.
+  3. Team penalties per 90, blended with a league prior: `pens90 = (penaltiesWon + 0.15 * 10) / (teamMinutes / 90 + 10)`.
+  4. Conversion, blended with a prior: `conversion = (scored + 0.76 * 10) / (taken + 10)`. When `scored` is unknown the prior is used.
+  5. Open play: his history totals (all role groups) per 90, with penalties taken out. Goals: minus the penalties he scored in the window (`openGoals90`). Shots on target: minus his estimated on-target penalties, `max(scored, taken * 0.92)`, because saved penalties were on target too (`openShotsOnTarget90`).
+  6. `exposure = expectedMinutes / 90 * context`, context as in defender-to-attacker (`teamAttackIndex * opponentDefenceWeaknessIndex`, clamped 0.6 to 1.6, 1.0 when unknown).
+  7. `lambdaPenaltiesTaken = pens90 * exposure * share`; `lambdaGoals = openGoals90 * exposure + lambdaPenaltiesTaken * conversion`; `P(goal) = 1 - e^(-lambdaGoals)`.
+  8. Shots on target: `lambda = openShotsOnTarget90 * exposure + lambdaPenaltiesTaken * 0.92` (share of penalties on target, scored or saved), `P(over line)` from a Poisson distribution.
+  9. Sensitivity: recompute P(goal) with minutes times 0.85, share and penalty rate times 0.8, and with minutes times 1.15 (max 90), share times 1.2 (max 1) and penalty rate times 1.2. `sensitivity = (high - low) / (2 * base)`.
+- **Priors (illustrative starting values, not yet fitted on licensed data):** 0.15 penalties won per team per 90 (strength 10 matches), conversion 0.76 (strength 10 attempts), 0.92 of penalties on target, take share 0.90 for an official list and at most 0.80 otherwise. They must be re-fitted and validated on licensed history before LIVE use.
+- **Features (stable keys):** `setpiece.penalty_taker_change`, `setpiece.penalty_take_share`, `setpiece.usual_penalty_taker`, `setpiece.usual_penalty_taker_absence` (LINEUP or AVAILABILITY), `setpiece.penalty_order_basis` (CONFIRMED_ORDER, INFERRED_ORDER or HISTORY), `setpiece.penalty_candidates`, `lineup.status`, `history.total_minutes`, `history.total_appearances`, `minutes.expected`, `minutes.certainty`, `context.multiplier`, `team.penalties_per90`, `model.penalty_conversion`, `model.open_play_goals_per90`, `model.lambda_penalties_taken`, `model.lambda_penalty_goals`, `model.penalty_goal_uplift` (P(goal) minus the open-play only P(goal)), `model.penalty_assumption_sensitivity`.
+- **Markets:** ANYTIME_GOALSCORER (yes), PLAYER_SHOTS_ON_TARGET (over 0.5, 1.5).
+- **Output:** standard SIGNAL. Headline: "X usually takes the penalties but is missing, so Y is likely to take them."
+- **Evidence, FACT versus INFERENCE:**
+  - Official lineup without the usual taker: FACT "X is not in the official matchday squad". Expected lineup: the usual taker's absence comes from injury or suspension news, FACT when that news is CONFIRMED, INFERENCE when it is INFERRED.
+  - This player in an official lineup: FACT. In an expected lineup: INFERENCE ("not official yet").
+  - Official (CONFIRMED) taker list: FACT "The club's official penalty taker list has Y next in line". Inferred list: INFERENCE ("the club has not confirmed this"). History only: STATISTIC with his penalties taken plus INFERENCE "This is our reading, not a confirmed fact".
+  - Always: STATISTIC for the usual taker's record and for team penalties won with the estimated rate and conversion.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. It exposes `lineup.status`, `minutes.certainty`, `setpiece.penalty_order_basis`, `history.total_appearances` and `model.penalty_assumption_sensitivity` for the confidence engine. Expect lower trust when the order is only read from history.
+- **Reasons to abstain:** any input dated after `now`; no team lineup (or status UNKNOWN); no penalty taker history; the usual taker cannot be told apart; this player is the usual taker; the usual taker starts or is on the bench; usual taker status unknown (expected lineup without recent INJURED or SUSPENDED news); this player does not start; nobody else on the taker list starts; someone else is ahead of him on the list; the list is marked UNCERTAIN; no other starter has taken a penalty; two or more equally likely candidates (equal penalties taken); someone else has taken more; take share below **0.40**; stale lineup, statistics, taker history, taker list or team penalty count; fewer than 10 team matches in the count; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 career minutes.
+- **Known limits:** penalties in the window are assumed to be spread evenly; the taker history window and the player history window may differ, so subtracting his penalty goals and on-target penalties is approximate. The feed has no saved count, so on-target penalties are estimated with the 0.92 on-target share (at least the ones he scored). A penalty awarded while he is off the pitch is ignored, which the expected minutes already handle. Poisson assumes independent events.
+- **Tests (implemented):** signal with history, confirmed list and inferred list; FACT versus INFERENCE for official and expected lineups, confirmed and inferred injury or suspension news, and each taker-list basis; formula check against a hand calculation; monotonic in minutes, take share and penalties won; penalty duty raises P(goal) above open play; ordering of lines; prior conversion when scored is unknown; determinism; no float in output and float input rejected; every non-trigger and abstain reason above; leakage on lineup, published time, taker records, last taken time, volume window, statistics and taker list; registry and default toggle.
+- **Evaluation plan:** time-aware backtest on licensed history of matches where the usual taker was missing: calibration of goal probability for stand-in takers, Brier score versus the open-play only estimate and the margin-adjusted market price, with sample sizes and Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `team.lineup` (is the usual taker in it), `team.availability`, `team.setPieceTakers` with kind PENALTY (taken, scored, last taken at), `team.setPieceOrders` with kind PENALTY (CONFIRMED order is FACT, INFERRED is INFERENCE), `team.setPieceVolume.penaltiesWon` and `.minutes` for the chance of a penalty. Also the original fields for open play (history, expected minutes, team and opponent indices, timestamps).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 6. Set-piece responsibility (`set-piece-responsibility`)
 

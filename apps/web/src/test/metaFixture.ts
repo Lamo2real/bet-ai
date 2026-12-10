@@ -47,7 +47,7 @@ export const META_FIXTURE: Meta = {
         "defender-to-attacker": true,
         "advanced-full-back": false,
         "formation-change": false,
-        "penalty-responsibility": false,
+        "penalty-responsibility": true,
         "set-piece-responsibility": false,
         "expected-minutes-mismatch": false,
         "substitution-tactical-change": false,
@@ -229,9 +229,9 @@ export const META_FIXTURE: Meta = {
     {
       "key": "penalty-responsibility",
       "name": "Penalty responsibility",
-      "plainDescription": "Someone new is likely to take the penalties, which makes him more likely to score.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "The player who usually takes the penalties is missing, so someone else will take them. If that is this player, he has a better chance to score than usual.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS_ON_TARGET"
