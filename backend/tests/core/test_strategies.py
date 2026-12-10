@@ -227,6 +227,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "advanced-full-back",
         "penalty-responsibility",
         "substitution-tactical-change",
+        "odds-comparison",
     ]
     assert get_strategy_skill("defender-to-attacker") is DEFENDER_TO_ATTACKER
     assert get_strategy_skill("market-lag") is None

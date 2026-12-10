@@ -20,6 +20,13 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .odds_comparison import (
+    OC_THRESHOLDS,
+    ODDS_COMPARISON,
+    ODDS_COMPARISON_KEY,
+    ODDS_COMPARISON_VERSION,
+    evaluate_odds_comparison,
+)
 from .penalty_responsibility import (
     PENALTY_RESPONSIBILITY,
     PENALTY_RESPONSIBILITY_KEY,
@@ -114,6 +121,10 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "OC_THRESHOLDS",
+    "ODDS_COMPARISON",
+    "ODDS_COMPARISON_KEY",
+    "ODDS_COMPARISON_VERSION",
     "IN_PLAY_SKILL_KEYS",
     "PENALTY_RESPONSIBILITY",
     "PENALTY_RESPONSIBILITY_KEY",
@@ -174,6 +185,7 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_odds_comparison",
     "evaluate_position_mismatch",
     "evaluate_penalty_responsibility",
     "get_strategy_meta",

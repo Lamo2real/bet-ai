@@ -53,7 +53,7 @@ export const META_FIXTURE: Meta = {
         "substitution-tactical-change": false,
         "opponent-weakness": false,
         "market-lag": false,
-        "odds-comparison": false
+        "odds-comparison": true
       }
     },
     "alerts": {
@@ -308,8 +308,8 @@ export const META_FIXTURE: Meta = {
       "key": "odds-comparison",
       "name": "Odds comparison",
       "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.1",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",

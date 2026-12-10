@@ -11,6 +11,7 @@ from types import MappingProxyType
 from ..schemas import MarketType
 from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .odds_comparison import ODDS_COMPARISON
 from .penalty_responsibility import PENALTY_RESPONSIBILITY
 from .position_mismatch import POSITION_MISMATCH
 from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
@@ -137,10 +138,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ],
     ),
     _meta(
-        "odds-comparison",
-        "Odds comparison",
-        "Finds which connected bookmaker pays the most for the exact same bet.",
-        list(_ALL_MARKETS),
+        ODDS_COMPARISON.key,
+        ODDS_COMPARISON.name,
+        ODDS_COMPARISON.plain_description,
+        list(ODDS_COMPARISON.relevant_markets),
+        status="IMPLEMENTED",
+        version=ODDS_COMPARISON.version,
     ),
 )
 
@@ -152,6 +155,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
         PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
         SUBSTITUTION_TACTICAL_CHANGE.key: SUBSTITUTION_TACTICAL_CHANGE,
+        ODDS_COMPARISON.key: ODDS_COMPARISON,
     }
 )
 
