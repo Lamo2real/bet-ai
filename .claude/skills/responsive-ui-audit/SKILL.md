@@ -31,6 +31,10 @@ description: Audit and test the bet-ai web app (apps/web) for responsive layout,
 9. Glass: Full in Chromium, blur fallback in WebKit and Firefox, Off mode readable; contrast at least 4.5:1 for text.
 10. Wording passes the 12-year-old test: plain words first, jargon second with a "What does this mean?" help.
 
+## Dimensional drawings
+
+Spacing, grid, sizes, radii and type are measured against the sheets in `docs/design/dimensional/` (one per main screen). Run `node docs/design/dimensional/tools/measure.mjs <web url>` with the app running, compare with the sheet tables, fix in shared tokens (`apps/web/src/styles/tokens.css`), then rebuild the sheets and films (see the README there).
+
 ## Commands
 
 ```

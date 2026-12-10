@@ -24,13 +24,16 @@ All tokens are CSS custom properties in `src/styles/tokens.css`.
 | Glass | `--glass-tint-clear`, `--glass-tint`, `--glass-tint-strong`, `--glass-solid`, `--glass-rim`, `--glass-glow` | Tints sit between the bent backdrop and the content. |
 | Type | `--text-2xs` to `--text-4xl` | Large sizes use `clamp()` so they scale with the screen. |
 | Space | `--space-1` (4 px) to `--space-16`, `--gutter` (fluid) | 4 px grid. |
-| Radius | `--radius-xs` 8 to `--radius-xl` 28, `--radius-pill` | Glass panels 28, cards 22, inputs 12, pills 999. |
+| Card padding | `--card-pad-block`, `--card-pad-inline` | Every glass card and feature panel: 20 / 16 under 480 px, 20 / 20 from 480, 24 / 24 from 768. Tiles (stat tiles, help steps) keep 20, toolbars 16, table panels 8 / 12. |
+| Radius | `--radius-xs` 8 to `--radius-xl` 28, `--radius-pill`, `--radius-navbar` 26, `--tile-ratio` 0.3 | Glass panels 28, cards 22, inputs 12, pills `--radius-pill` (never a raw 999). Nested corners share one centre: inner radius = outer radius minus the padding between them (bar tab 26 − 6 = 20, rail tab 26 − 8 = 18, sidebar item 28 − 12 = 16). Icon tiles: radius = size × `--tile-ratio`. |
 | Shadow | `--shadow-1` to `--shadow-3`, `--shadow-accent` | Always an offset plus a soft blur. |
 | Layers | `--z-background` 0 up to `--z-skip` 100 | Background, content, top bar, nav, popover, sheet, dialog, toast, tooltip, skip link. |
 | Motion | `--dur-instant` 80 ms, `--dur-fast` 140, `--dur-base` 220, `--dur-slow` 380, `--ease-out` | See section 8. |
-| Sizes | `--touch-min` 44 px, `--touch-comfy` 48 px, `--bottom-nav-h`, `--rail-w`, `--sidebar-w` | |
+| Sizes | `--touch-min` 44 px, `--touch-comfy` 48 px, `--bottom-nav-h`, `--rail-w`, `--sidebar-w`, `--nav-inset` 16, `--nav-tab-h` 56, `--nav-tab-icon` 24 | One inset between the window edge and the bottom bar, rail, sidebar and phone sheets, equal to the phone gutter. |
 
 **Text size setting.** `html[data-text-scale]` is `100`, `115` or `130`. It sets the root font size, and every size in the app is in `rem`, so the whole interface grows. `prefers-contrast: more` thickens tints and lines.
+
+**Dimensional drawings.** `docs/design/dimensional/` holds a measured drawing of every main screen and a motion film of each. Design new UI on those sheets first and check changes against them; after a layout change, re-measure and rebuild the sheets (see the README there).
 
 ## 3. Typography
 

@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>App shell and navigation · motion</title>
+<style>
+:root{color-scheme:light}
+html,body{margin:0;background:#fff;overflow:hidden}
+svg{display:block;width:100vw;height:100vh}
+
+.dw{font-family:Arimo,Helvetica,Arial,sans-serif}
+.dw .obj{fill:none;stroke:#111111;stroke-width:1.6}
+.dw .obj2{fill:#f4f4f4;stroke:#111111;stroke-width:1.2}
+.dw .hug{fill:#e9e9e9;stroke:#111111;stroke-width:0.9}
+.dw .inset{fill:#f4f4f4;stroke:#5c5c5c;stroke-width:0.8}
+.dw .slot{fill:none;stroke:#5c5c5c;stroke-width:0.8;stroke-dasharray:4 3}
+.dw .phantom{fill:none;stroke:#9a9a9a;stroke-width:0.8;stroke-dasharray:14 4}
+.dw .env{fill:none;stroke:#111111;stroke-width:0.8;stroke-dasharray:12 3 2 3}
+.dw .cl{fill:none;stroke:#9a9a9a;stroke-width:0.6;stroke-dasharray:12 3 2 3}
+.dw .hatchf{stroke:#5c5c5c;stroke-width:0.6}
+.dw .dim{fill:none;stroke:#111111;stroke-width:0.7}
+.dw .ext{fill:none;stroke:#111111;stroke-width:0.55}
+.dw .lead{fill:none;stroke:#111111;stroke-width:0.6}
+.dw .arw{fill:#111111}
+.dw .dot{fill:#111111}
+.dw .det{fill:none;stroke:#111111;stroke-width:0.8;stroke-dasharray:5 3}
+.dw .nbox{fill:#fff;stroke:#111111;stroke-width:0.8}
+.dw .tbl{fill:#fff;stroke:#111111;stroke-width:1}
+.dw .tblr{stroke:#111111;stroke-width:0.5}
+.dw .frame{fill:none;stroke:#111111;stroke-width:1.2}
+.dw .brk{fill:none;stroke:#111111;stroke-width:0.8}
+.dw text{fill:#111111;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.dw .dimt{font-size:11px}
+.dw .callt{font-size:9.5px;letter-spacing:.04em}
+.dw .slott{font-size:8px;letter-spacing:.08em;fill:#5c5c5c}
+.dw .nbt{font-size:9px;font-weight:700}
+.dw .vt{font-size:12px;letter-spacing:.14em;font-weight:700}
+.dw .vst{font-size:9.5px;letter-spacing:.06em;fill:#5c5c5c}
+.dw .tblh{font-size:10px;letter-spacing:.12em;font-weight:700}
+.dw .tblc{font-size:9.5px;font-weight:700}
+.dw .tblv{font-size:9.5px}
+.dw .notet{font-size:9.5px}
+.dw .ff{vector-effect:non-scaling-stroke}
+
+</style></head><body>
+<svg class="dw" viewBox="0 0 1900 1060" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<rect width="1900" height="1060" fill="#fff"/>
+<g id="cam"><g transform="translate(100 0)">
+
+<rect x="0" y="0" width="1700" height="1060" fill="#fff"/>
+<path data-k="d" data-o="0" data-g="frame" class="frame" pathLength="1" d="M24 10H1676A14 14 0 0 1 1690 24V1036A14 14 0 0 1 1676 1050H24A14 14 0 0 1 10 1036V24A14 14 0 0 1 24 10Z"/>
+<text data-k="f" data-o="1" data-g="notes" class="vt" x="30" y="44" text-anchor="start">NOTES</text>
+<path data-k="d" data-o="2" data-g="notes" class="nbox" pathLength="1" d="M30 51.5H44V65.5H30Z"/>
+<text data-k="f" data-o="3" data-g="notes" class="nbt" x="37" y="62" text-anchor="middle">1</text>
+<text data-k="f" data-o="4" data-g="notes" class="notet" x="52" y="62" text-anchor="start">Navigation by width: bottom bar under 768, rail</text>
+<text data-k="f" data-o="5" data-g="notes" class="notet" x="52" y="74" text-anchor="start">768 to 1179, sidebar 1180 and up.</text>
+<path data-k="d" data-o="6" data-g="notes" class="nbox" pathLength="1" d="M30 81.5H44V95.5H30Z"/>
+<text data-k="f" data-o="7" data-g="notes" class="nbt" x="37" y="92" text-anchor="middle">2</text>
+<text data-k="f" data-o="8" data-g="notes" class="notet" x="52" y="92" text-anchor="start">FIXED: one nav inset NI = 16 for bar, rail and</text>
+<text data-k="f" data-o="9" data-g="notes" class="notet" x="52" y="104" text-anchor="start">sidebar (was 10, 12 and 16). The bar now lines</text>
+<text data-k="f" data-o="10" data-g="notes" class="notet" x="52" y="116" text-anchor="start">up with the phone gutter GP and the rail top</text>
+<text data-k="f" data-o="11" data-g="notes" class="notet" x="52" y="128" text-anchor="start">lines up with the title.</text>
+<path data-k="d" data-o="12" data-g="notes" class="nbox" pathLength="1" d="M30 135.5H44V149.5H30Z"/>
+<text data-k="f" data-o="13" data-g="notes" class="nbt" x="37" y="146" text-anchor="middle">3</text>
+<text data-k="f" data-o="14" data-g="notes" class="notet" x="52" y="146" text-anchor="start">FIXED: nested corners. Bar tab R2 = R1 − 6 =</text>
+<text data-k="f" data-o="15" data-g="notes" class="notet" x="52" y="158" text-anchor="start">20, rail tab R1 − 8 = 18, sidebar item RP − S3</text>
+<text data-k="f" data-o="16" data-g="notes" class="notet" x="52" y="170" text-anchor="start">= 28 − 12 = 16 (was 14).</text>
+<path data-k="d" data-o="17" data-g="notes" class="nbox" pathLength="1" d="M30 177.5H44V191.5H30Z"/>
+<text data-k="f" data-o="18" data-g="notes" class="nbt" x="37" y="188" text-anchor="middle">4</text>
+<text data-k="f" data-o="19" data-g="notes" class="notet" x="52" y="188" text-anchor="start">FIXED: rail tabs match bar tabs: NT 56 tall,</text>
+<text data-k="f" data-o="20" data-g="notes" class="notet" x="52" y="200" text-anchor="start">icon I1 24 (rail was 58 and 22).</text>
+<path data-k="d" data-o="21" data-g="notes" class="nbox" pathLength="1" d="M30 207.5H44V221.5H30Z"/>
+<text data-k="f" data-o="22" data-g="notes" class="nbt" x="37" y="218" text-anchor="middle">5</text>
+<text data-k="f" data-o="23" data-g="notes" class="notet" x="52" y="218" text-anchor="start">FIXED: tablet content has GT = 24 on both sides</text>
+<text data-k="f" data-o="24" data-g="notes" class="notet" x="52" y="230" text-anchor="start">(the right side used the fluid gutter, about</text>
+<text data-k="f" data-o="25" data-g="notes" class="notet" x="52" y="242" text-anchor="start">23).</text>
+<path data-k="d" data-o="26" data-g="notes" class="nbox" pathLength="1" d="M30 249.5H44V263.5H30Z"/>
+<text data-k="f" data-o="27" data-g="notes" class="nbt" x="37" y="260" text-anchor="middle">6</text>
+<text data-k="f" data-o="28" data-g="notes" class="notet" x="52" y="260" text-anchor="start">Every tab and item is at least T1 = 44 × 44.</text>
+<text data-k="f" data-o="29" data-g="notes" class="notet" x="52" y="278" text-anchor="start">Phone content clears the bar: bottom pad = NB +</text>
+<text data-k="f" data-o="30" data-g="notes" class="notet" x="52" y="290" text-anchor="start">NI + 16 = 100.</text>
+<path data-k="d" data-o="31" data-g="plan-phone" class="obj" pathLength="1" d="M360 92H547.2V497.1H360Z"/>
+<path data-k="d" data-o="32" data-g="plan-phone" class="obj2" pathLength="1" d="M380.2 456.8H527A12.5 12.5 0 0 1 539.5 469.3V477A12.5 12.5 0 0 1 527 489.4H380.2A12.5 12.5 0 0 1 367.7 477V469.3A12.5 12.5 0 0 1 380.2 456.8Z"/>
+<path data-k="d" data-o="33" data-g="plan-phone" class="hug" pathLength="1" d="M380.2 459.7H393.6A9.6 9.6 0 0 1 403.2 469.3V477A9.6 9.6 0 0 1 393.6 486.6H380.2A9.6 9.6 0 0 1 370.6 477V469.3A9.6 9.6 0 0 1 380.2 459.7Z"/>
+<path data-k="d" data-o="34" data-g="plan-phone" class="hug" pathLength="1" d="M413.8 459.7H427.2A9.6 9.6 0 0 1 436.8 469.3V477A9.6 9.6 0 0 1 427.2 486.6H413.8A9.6 9.6 0 0 1 404.2 477V469.3A9.6 9.6 0 0 1 413.8 459.7Z"/>
+<path data-k="d" data-o="35" data-g="plan-phone" class="hug" pathLength="1" d="M446.9 459.7H460.3A9.6 9.6 0 0 1 469.9 469.3V477A9.6 9.6 0 0 1 460.3 486.6H446.9A9.6 9.6 0 0 1 437.3 477V469.3A9.6 9.6 0 0 1 446.9 459.7Z"/>
+<path data-k="d" data-o="36" data-g="plan-phone" class="hug" pathLength="1" d="M480.5 459.7H493.9A9.6 9.6 0 0 1 503.5 469.3V477A9.6 9.6 0 0 1 493.9 486.6H480.5A9.6 9.6 0 0 1 470.9 477V469.3A9.6 9.6 0 0 1 480.5 459.7Z"/>
+<path data-k="d" data-o="37" data-g="plan-phone" class="hug" pathLength="1" d="M513.6 459.7H527A9.6 9.6 0 0 1 536.6 469.3V477A9.6 9.6 0 0 1 527 486.6H513.6A9.6 9.6 0 0 1 504 477V469.3A9.6 9.6 0 0 1 513.6 459.7Z"/>
+<path data-k="f" data-o="38" data-g="plan-phone" class="slot" pathLength="1" d="M367.7 99.7H539.5V183.2H367.7Z"/>
+<text data-k="f" data-o="39" data-g="plan-phone" class="slott" x="371.7" y="109.7" text-anchor="start">TITLE SLOT · H1 · HUG</text>
+<path data-k="f" data-o="40" data-g="plan-phone" class="slot" pathLength="1" d="M367.7 183.2H539.5V279.2H367.7Z"/>
+<text data-k="f" data-o="41" data-g="plan-phone" class="slott" x="371.7" y="192.2" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="42" data-g="plan-phone" class="slot" pathLength="1" d="M367.7 294.1H539.5V410.2H367.7Z"/>
+<text data-k="f" data-o="43" data-g="plan-phone" class="slott" x="371.7" y="303.1" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="44" data-g="plan-phone" class="slot" pathLength="1" d="M367.7 425.6H539.5V496.2H367.7Z"/>
+<text data-k="f" data-o="45" data-g="plan-phone" class="slott" x="371.7" y="434.6" text-anchor="start">LEAD</text>
+<path data-k="d" data-o="46" data-g="plan-phone" class="inset" pathLength="1" d="M378.2 425.6H529A10.6 10.6 0 0 1 539.5 436.2V476A10.6 10.6 0 0 1 529 486.6H378.2A10.6 10.6 0 0 1 367.7 476V436.2A10.6 10.6 0 0 1 378.2 425.6Z"/>
+<path data-k="d" data-o="47" data-g="plan-phone" class="inset" pathLength="1" d="M368.6 494.2H538.6A1 1 0 0 1 539.5 495.2V495.2A1 1 0 0 1 538.6 496.2H368.6A1 1 0 0 1 367.7 495.2V495.2A1 1 0 0 1 368.6 494.2Z"/>
+<path data-k="f" data-o="48" data-g="plan-phone" class="brk" pathLength="1" d="M354 491.12l93.6 0l4 -6l6 12l4 -6l85.6 0"/>
+<path data-k="d" data-o="49" data-g="plan-phone" class="ext" pathLength="1" d="M360 89L360 73"/>
+<path data-k="d" data-o="50" data-g="plan-phone" class="ext" pathLength="1" d="M367.7 89L367.7 73"/>
+<path data-k="d" data-o="51" data-g="plan-phone" class="dim" pathLength="1" d="M346 78L381.7 78"/>
+<path data-k="f" data-o="52" data-g="plan-phone" class="arw" d="M360 78L353 80.4L353 75.6Z"/>
+<path data-k="f" data-o="53" data-g="plan-phone" class="arw" d="M367.7 78L374.7 75.6L374.7 80.4Z"/>
+<text data-k="f" data-o="54" data-g="plan-phone" class="dimt" x="381.7" y="74" text-anchor="start">GP</text>
+<path data-k="d" data-o="55" data-g="plan-phone" class="ext" pathLength="1" d="M367.7 89L367.7 73"/>
+<path data-k="d" data-o="56" data-g="plan-phone" class="ext" pathLength="1" d="M539.5 89L539.5 73"/>
+<path data-k="d" data-o="57" data-g="plan-phone" class="dim" pathLength="1" d="M367.7 78L539.5 78"/>
+<path data-k="f" data-o="58" data-g="plan-phone" class="arw" d="M367.7 78L374.7 75.6L374.7 80.4Z"/>
+<path data-k="f" data-o="59" data-g="plan-phone" class="arw" d="M539.5 78L532.5 80.4L532.5 75.6Z"/>
+<text data-k="f" data-o="60" data-g="plan-phone" class="dimt" x="453.6" y="74" text-anchor="middle">W · FILL</text>
+<path data-k="d" data-o="61" data-g="plan-phone" class="ext" pathLength="1" d="M539.5 89L539.5 73"/>
+<path data-k="d" data-o="62" data-g="plan-phone" class="ext" pathLength="1" d="M547.2 89L547.2 73"/>
+<path data-k="d" data-o="63" data-g="plan-phone" class="dim" pathLength="1" d="M525.5 78L561.2 78"/>
+<path data-k="f" data-o="64" data-g="plan-phone" class="arw" d="M539.5 78L532.5 80.4L532.5 75.6Z"/>
+<path data-k="f" data-o="65" data-g="plan-phone" class="arw" d="M547.2 78L554.2 75.6L554.2 80.4Z"/>
+<text data-k="f" data-o="66" data-g="plan-phone" class="dimt" x="563.2" y="74" text-anchor="start">GP</text>
+<path data-k="d" data-o="67" data-g="plan-phone" class="ext" pathLength="1" d="M542.5 456.8L566.2 456.8"/>
+<path data-k="d" data-o="68" data-g="plan-phone" class="ext" pathLength="1" d="M542.5 489.4L566.2 489.4"/>
+<path data-k="d" data-o="69" data-g="plan-phone" class="dim" pathLength="1" d="M561.2 456.8L561.2 489.4"/>
+<path data-k="f" data-o="70" data-g="plan-phone" class="arw" d="M561.2 456.8L563.6 463.8L558.8 463.8Z"/>
+<path data-k="f" data-o="71" data-g="plan-phone" class="arw" d="M561.2 489.4L558.8 482.4L563.6 482.4Z"/>
+<text data-k="f" data-o="72" data-g="plan-phone" class="dimt" x="566.2" y="477.1" text-anchor="start">NB</text>
+<path data-k="d" data-o="73" data-g="plan-phone" class="ext" pathLength="1" d="M542.5 489.4L566.2 489.4"/>
+<path data-k="d" data-o="74" data-g="plan-phone" class="dim" pathLength="1" d="M561.2 475.4L561.2 511.1"/>
+<path data-k="f" data-o="75" data-g="plan-phone" class="arw" d="M561.2 489.4L558.8 482.4L563.6 482.4Z"/>
+<path data-k="f" data-o="76" data-g="plan-phone" class="arw" d="M561.2 497.1L563.6 504.1L558.8 504.1Z"/>
+<text data-k="f" data-o="77" data-g="plan-phone" class="dimt" x="566.2" y="505.3" text-anchor="start">NI</text>
+<path data-k="d" data-o="78" data-g="plan-phone" class="ext" pathLength="1" d="M364.7 99.7L343 99.7"/>
+<path data-k="d" data-o="79" data-g="plan-phone" class="ext" pathLength="1" d="M364.7 183.2L343 183.2"/>
+<path data-k="d" data-o="80" data-g="plan-phone" class="dim" pathLength="1" d="M348 99.7L348 183.2"/>
+<path data-k="f" data-o="81" data-g="plan-phone" class="arw" d="M348 99.7L350.4 106.7L345.6 106.7Z"/>
+<path data-k="f" data-o="82" data-g="plan-phone" class="arw" d="M348 183.2L345.6 176.2L350.4 176.2Z"/>
+<text data-k="f" data-o="83" data-g="plan-phone" class="dimt" x="343" y="145.4" text-anchor="end">H1p</text>
+<path data-k="d" data-o="84" data-g="plan-phone" class="ext" pathLength="1" d="M364.7 99.7L343 99.7"/>
+<path data-k="d" data-o="85" data-g="plan-phone" class="dim" pathLength="1" d="M348 78L348 113.7"/>
+<path data-k="f" data-o="86" data-g="plan-phone" class="arw" d="M348 92L345.6 85L350.4 85Z"/>
+<path data-k="f" data-o="87" data-g="plan-phone" class="arw" d="M348 99.7L350.4 106.7L345.6 106.7Z"/>
+<text data-k="f" data-o="88" data-g="plan-phone" class="dimt" x="343" y="93.8" text-anchor="end">S0</text>
+<path data-k="d" data-o="89" data-g="plan-phone" class="ext" pathLength="1" d="M542.5 279.2L554.5 279.2"/>
+<path data-k="d" data-o="90" data-g="plan-phone" class="ext" pathLength="1" d="M542.5 294.1L554.5 294.1"/>
+<path data-k="d" data-o="91" data-g="plan-phone" class="dim" pathLength="1" d="M549.5 265.2L549.5 308.1"/>
+<path data-k="f" data-o="92" data-g="plan-phone" class="arw" d="M549.5 279.2L547.1 272.2L551.9 272.2Z"/>
+<path data-k="f" data-o="93" data-g="plan-phone" class="arw" d="M549.5 294.1L551.9 301.1L547.1 301.1Z"/>
+<text data-k="f" data-o="94" data-g="plan-phone" class="dimt" x="554.5" y="290.6" text-anchor="start">S1</text>
+<text data-k="f" data-o="95" data-g="plan-phone" class="vt" x="453.6" y="519.1" text-anchor="middle">PLAN · PHONE 390×844</text>
+<text data-k="f" data-o="96" data-g="plan-phone" class="vst" x="453.6" y="533.1" text-anchor="middle">SCALE 0.5:1 · FIRST SCREEN</text>
+<path data-k="d" data-o="97" data-g="plan-tablet" class="obj" pathLength="1" d="M612 92H920.6V503.4H612Z"/>
+<path data-k="d" data-o="98" data-g="plan-tablet" class="obj2" pathLength="1" d="M627.5 97.9H643.8A9.6 9.6 0 0 1 653.4 107.5V487.9A9.6 9.6 0 0 1 643.8 497.5H627.5A9.6 9.6 0 0 1 617.9 487.9V107.5A9.6 9.6 0 0 1 627.5 97.9Z"/>
+<path data-k="d" data-o="99" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 127.5H643.8A6.7 6.7 0 0 1 650.5 134.2V141.6A6.7 6.7 0 0 1 643.8 148.2H627.5A6.7 6.7 0 0 1 620.9 141.6V134.2A6.7 6.7 0 0 1 627.5 127.5Z"/>
+<path data-k="d" data-o="100" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 149.7H643.8A6.7 6.7 0 0 1 650.5 156.4V163.8A6.7 6.7 0 0 1 643.8 170.4H627.5A6.7 6.7 0 0 1 620.9 163.8V156.4A6.7 6.7 0 0 1 627.5 149.7Z"/>
+<path data-k="d" data-o="101" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 171.9H643.8A6.7 6.7 0 0 1 650.5 178.6V186A6.7 6.7 0 0 1 643.8 192.6H627.5A6.7 6.7 0 0 1 620.9 186V178.6A6.7 6.7 0 0 1 627.5 171.9Z"/>
+<path data-k="d" data-o="102" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 194.1H643.8A6.7 6.7 0 0 1 650.5 200.8V208.2A6.7 6.7 0 0 1 643.8 214.8H627.5A6.7 6.7 0 0 1 620.9 208.2V200.8A6.7 6.7 0 0 1 627.5 194.1Z"/>
+<path data-k="d" data-o="103" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 216.3H643.8A6.7 6.7 0 0 1 650.5 223V230.4A6.7 6.7 0 0 1 643.8 237H627.5A6.7 6.7 0 0 1 620.9 230.4V223A6.7 6.7 0 0 1 627.5 216.3Z"/>
+<path data-k="d" data-o="104" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 238.5H643.8A6.7 6.7 0 0 1 650.5 245.2V252.6A6.7 6.7 0 0 1 643.8 259.2H627.5A6.7 6.7 0 0 1 620.9 252.6V245.2A6.7 6.7 0 0 1 627.5 238.5Z"/>
+<path data-k="d" data-o="105" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 260.7H643.8A6.7 6.7 0 0 1 650.5 267.4V274.8A6.7 6.7 0 0 1 643.8 281.4H627.5A6.7 6.7 0 0 1 620.9 274.8V267.4A6.7 6.7 0 0 1 627.5 260.7Z"/>
+<path data-k="d" data-o="106" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 282.9H643.8A6.7 6.7 0 0 1 650.5 289.6V300.7A6.7 6.7 0 0 1 643.8 307.3H627.5A6.7 6.7 0 0 1 620.9 300.7V289.6A6.7 6.7 0 0 1 627.5 282.9Z"/>
+<path data-k="d" data-o="107" data-g="plan-tablet" class="hug" pathLength="1" d="M627.5 308.8H643.8A6.7 6.7 0 0 1 650.5 315.5V322.9A6.7 6.7 0 0 1 643.8 329.5H627.5A6.7 6.7 0 0 1 620.9 322.9V315.5A6.7 6.7 0 0 1 627.5 308.8Z"/>
+<path data-k="f" data-o="108" data-g="plan-tablet" class="slot" pathLength="1" d="M662.3 97.9H911.7V151.2H662.3Z"/>
+<text data-k="f" data-o="109" data-g="plan-tablet" class="slott" x="666.3" y="107.9" text-anchor="start">TITLE SLOT · H1 · HUG</text>
+<path data-k="f" data-o="110" data-g="plan-tablet" class="slot" pathLength="1" d="M662.3 151.2H903.2V229.6H662.3Z"/>
+<text data-k="f" data-o="111" data-g="plan-tablet" class="slott" x="666.3" y="160.2" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="112" data-g="plan-tablet" class="slot" pathLength="1" d="M662.3 241.1H911.7V306.6H662.3Z"/>
+<text data-k="f" data-o="113" data-g="plan-tablet" class="slott" x="666.3" y="250.1" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="114" data-g="plan-tablet" class="slot" pathLength="1" d="M662.3 318.4H911.7V440.2H662.3Z"/>
+<text data-k="f" data-o="115" data-g="plan-tablet" class="slott" x="666.3" y="327.4" text-anchor="start">LEAD</text>
+<path data-k="d" data-o="116" data-g="plan-tablet" class="inset" pathLength="1" d="M670.5 318.4H733.4A8.1 8.1 0 0 1 741.5 326.6V371.4A8.1 8.1 0 0 1 733.4 379.5H670.5A8.1 8.1 0 0 1 662.3 371.4V326.6A8.1 8.1 0 0 1 670.5 318.4Z"/>
+<path data-k="d" data-o="117" data-g="plan-tablet" class="inset" pathLength="1" d="M755.6 318.4H818.5A8.1 8.1 0 0 1 826.6 326.6V371.4A8.1 8.1 0 0 1 818.5 379.5H755.6A8.1 8.1 0 0 1 747.4 371.4V326.6A8.1 8.1 0 0 1 755.6 318.4Z"/>
+<path data-k="d" data-o="118" data-g="plan-tablet" class="inset" pathLength="1" d="M840.7 318.4H903.6A8.1 8.1 0 0 1 911.7 326.6V371.4A8.1 8.1 0 0 1 903.6 379.5H840.7A8.1 8.1 0 0 1 832.5 371.4V326.6A8.1 8.1 0 0 1 840.7 318.4Z"/>
+<path data-k="d" data-o="119" data-g="plan-tablet" class="inset" pathLength="1" d="M670.5 385.4H733.4A8.1 8.1 0 0 1 741.5 393.5V432A8.1 8.1 0 0 1 733.4 440.2H670.5A8.1 8.1 0 0 1 662.3 432V393.5A8.1 8.1 0 0 1 670.5 385.4Z"/>
+<path data-k="f" data-o="120" data-g="plan-tablet" class="slot" pathLength="1" d="M662.3 452H911.7V502.7H662.3Z"/>
+<text data-k="f" data-o="121" data-g="plan-tablet" class="slott" x="666.3" y="461" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="d" data-o="122" data-g="plan-tablet" class="inset" pathLength="1" d="M670.5 477.9H903.6A8.1 8.1 0 0 1 911.7 486.1V494.6A8.1 8.1 0 0 1 903.6 502.7H670.5A8.1 8.1 0 0 1 662.3 494.6V486.1A8.1 8.1 0 0 1 670.5 477.9Z"/>
+<path data-k="f" data-o="123" data-g="plan-tablet" class="brk" pathLength="1" d="M606 497.44l154.29 0l4 -6l6 12l4 -6l146.29 0"/>
+<path data-k="d" data-o="124" data-g="plan-tablet" class="ext" pathLength="1" d="M612 89L612 73"/>
+<path data-k="d" data-o="125" data-g="plan-tablet" class="ext" pathLength="1" d="M617.9 89L617.9 73"/>
+<path data-k="d" data-o="126" data-g="plan-tablet" class="dim" pathLength="1" d="M598 78L631.9 78"/>
+<path data-k="f" data-o="127" data-g="plan-tablet" class="arw" d="M612 78L605 80.4L605 75.6Z"/>
+<path data-k="f" data-o="128" data-g="plan-tablet" class="arw" d="M617.9 78L624.9 75.6L624.9 80.4Z"/>
+<text data-k="f" data-o="129" data-g="plan-tablet" class="dimt" x="629.9" y="64" text-anchor="start">NI</text>
+<path data-k="d" data-o="130" data-g="plan-tablet" class="ext" pathLength="1" d="M617.9 89L617.9 73"/>
+<path data-k="d" data-o="131" data-g="plan-tablet" class="ext" pathLength="1" d="M653.4 89L653.4 73"/>
+<path data-k="d" data-o="132" data-g="plan-tablet" class="dim" pathLength="1" d="M617.9 78L653.4 78"/>
+<path data-k="f" data-o="133" data-g="plan-tablet" class="arw" d="M617.9 78L624.9 75.6L624.9 80.4Z"/>
+<path data-k="f" data-o="134" data-g="plan-tablet" class="arw" d="M653.4 78L646.4 80.4L646.4 75.6Z"/>
+<text data-k="f" data-o="135" data-g="plan-tablet" class="dimt" x="635.7" y="74" text-anchor="middle">RW</text>
+<path data-k="d" data-o="136" data-g="plan-tablet" class="ext" pathLength="1" d="M653.4 89L653.4 73"/>
+<path data-k="d" data-o="137" data-g="plan-tablet" class="ext" pathLength="1" d="M662.3 89L662.3 73"/>
+<path data-k="d" data-o="138" data-g="plan-tablet" class="dim" pathLength="1" d="M639.4 78L676.3 78"/>
+<path data-k="f" data-o="139" data-g="plan-tablet" class="arw" d="M653.4 78L646.4 80.4L646.4 75.6Z"/>
+<path data-k="f" data-o="140" data-g="plan-tablet" class="arw" d="M662.3 78L669.3 75.6L669.3 80.4Z"/>
+<text data-k="f" data-o="141" data-g="plan-tablet" class="dimt" x="678.3" y="74" text-anchor="start">GT</text>
+<path data-k="d" data-o="142" data-g="plan-tablet" class="ext" pathLength="1" d="M662.3 89L662.3 55"/>
+<path data-k="d" data-o="143" data-g="plan-tablet" class="ext" pathLength="1" d="M911.7 89L911.7 55"/>
+<path data-k="d" data-o="144" data-g="plan-tablet" class="dim" pathLength="1" d="M662.3 60L911.7 60"/>
+<path data-k="f" data-o="145" data-g="plan-tablet" class="arw" d="M662.3 60L669.3 57.6L669.3 62.4Z"/>
+<path data-k="f" data-o="146" data-g="plan-tablet" class="arw" d="M911.7 60L904.7 62.4L904.7 57.6Z"/>
+<text data-k="f" data-o="147" data-g="plan-tablet" class="dimt" x="787" y="56" text-anchor="middle">W · FILL</text>
+<path data-k="d" data-o="148" data-g="plan-tablet" class="ext" pathLength="1" d="M911.7 89L911.7 73"/>
+<path data-k="d" data-o="149" data-g="plan-tablet" class="ext" pathLength="1" d="M920.6 89L920.6 73"/>
+<path data-k="d" data-o="150" data-g="plan-tablet" class="dim" pathLength="1" d="M897.7 78L934.6 78"/>
+<path data-k="f" data-o="151" data-g="plan-tablet" class="arw" d="M911.7 78L904.7 80.4L904.7 75.6Z"/>
+<path data-k="f" data-o="152" data-g="plan-tablet" class="arw" d="M920.6 78L927.6 75.6L927.6 80.4Z"/>
+<text data-k="f" data-o="153" data-g="plan-tablet" class="dimt" x="936.6" y="74" text-anchor="start">GT</text>
+<path data-k="d" data-o="154" data-g="plan-tablet" class="ext" pathLength="1" d="M659.3 97.9L595 97.9"/>
+<path data-k="d" data-o="155" data-g="plan-tablet" class="ext" pathLength="1" d="M659.3 151.2L595 151.2"/>
+<path data-k="d" data-o="156" data-g="plan-tablet" class="dim" pathLength="1" d="M600 97.9L600 151.2"/>
+<path data-k="f" data-o="157" data-g="plan-tablet" class="arw" d="M600 97.9L602.4 104.9L597.6 104.9Z"/>
+<path data-k="f" data-o="158" data-g="plan-tablet" class="arw" d="M600 151.2L597.6 144.2L602.4 144.2Z"/>
+<text data-k="f" data-o="159" data-g="plan-tablet" class="dimt" x="595" y="128.6" text-anchor="end">H1t</text>
+<path data-k="d" data-o="160" data-g="plan-tablet" class="ext" pathLength="1" d="M659.3 97.9L595 97.9"/>
+<path data-k="d" data-o="161" data-g="plan-tablet" class="dim" pathLength="1" d="M600 78L600 111.9"/>
+<path data-k="f" data-o="162" data-g="plan-tablet" class="arw" d="M600 92L597.6 85L602.4 85Z"/>
+<path data-k="f" data-o="163" data-g="plan-tablet" class="arw" d="M600 97.9L602.4 104.9L597.6 104.9Z"/>
+<text data-k="f" data-o="164" data-g="plan-tablet" class="dimt" x="595" y="93" text-anchor="end">S0</text>
+<path data-k="d" data-o="165" data-g="plan-tablet" class="ext" pathLength="1" d="M906.2 229.6L918.2 229.6"/>
+<path data-k="d" data-o="166" data-g="plan-tablet" class="ext" pathLength="1" d="M914.7 241.1L918.2 241.1"/>
+<path data-k="d" data-o="167" data-g="plan-tablet" class="dim" pathLength="1" d="M913.2 215.6L913.2 255.1"/>
+<path data-k="f" data-o="168" data-g="plan-tablet" class="arw" d="M913.2 229.6L910.8 222.6L915.6 222.6Z"/>
+<path data-k="f" data-o="169" data-g="plan-tablet" class="arw" d="M913.2 241.1L915.6 248.1L910.8 248.1Z"/>
+<text data-k="f" data-o="170" data-g="plan-tablet" class="dimt" x="918.2" y="239.4" text-anchor="start">S1</text>
+<text data-k="f" data-o="171" data-g="plan-tablet" class="vt" x="766.3" y="525.4" text-anchor="middle">PLAN · TABLET 834×1112</text>
+<text data-k="f" data-o="172" data-g="plan-tablet" class="vst" x="766.3" y="539.4" text-anchor="middle">SCALE 0.4:1 · FIRST SCREEN</text>
+<path data-k="d" data-o="173" data-g="plan-desktop" class="obj" pathLength="1" d="M966 92H1383.6V353H966Z"/>
+<path data-k="d" data-o="174" data-g="plan-desktop" class="obj2" pathLength="1" d="M978.8 96.6H1039.1A8.1 8.1 0 0 1 1047.2 104.8V340.2A8.1 8.1 0 0 1 1039.1 348.4H978.8A8.1 8.1 0 0 1 970.6 340.2V104.8A8.1 8.1 0 0 1 978.8 96.6Z"/>
+<path data-k="d" data-o="175" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 127.1H1039.1A4.6 4.6 0 0 1 1043.7 131.7V135.2A4.6 4.6 0 0 1 1039.1 139.9H978.8A4.6 4.6 0 0 1 974.1 135.2V131.7A4.6 4.6 0 0 1 978.8 127.1Z"/>
+<path data-k="d" data-o="176" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 140.4H1039.1A4.6 4.6 0 0 1 1043.7 145.1V148.6A4.6 4.6 0 0 1 1039.1 153.2H978.8A4.6 4.6 0 0 1 974.1 148.6V145.1A4.6 4.6 0 0 1 978.8 140.4Z"/>
+<path data-k="d" data-o="177" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 153.8H1039.1A4.6 4.6 0 0 1 1043.7 158.4V161.9A4.6 4.6 0 0 1 1039.1 166.5H978.8A4.6 4.6 0 0 1 974.1 161.9V158.4A4.6 4.6 0 0 1 978.8 153.8Z"/>
+<path data-k="d" data-o="178" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 179.6H1039.1A4.6 4.6 0 0 1 1043.7 184.2V187.7A4.6 4.6 0 0 1 1039.1 192.3H978.8A4.6 4.6 0 0 1 974.1 187.7V184.2A4.6 4.6 0 0 1 978.8 179.6Z"/>
+<path data-k="d" data-o="179" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 192.9H1039.1A4.6 4.6 0 0 1 1043.7 197.6V201A4.6 4.6 0 0 1 1039.1 205.7H978.8A4.6 4.6 0 0 1 974.1 201V197.6A4.6 4.6 0 0 1 978.8 192.9Z"/>
+<path data-k="d" data-o="180" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 206.3H1039.1A4.6 4.6 0 0 1 1043.7 210.9V214.4A4.6 4.6 0 0 1 1039.1 219H978.8A4.6 4.6 0 0 1 974.1 214.4V210.9A4.6 4.6 0 0 1 978.8 206.3Z"/>
+<path data-k="d" data-o="181" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 232.1H1039.1A4.6 4.6 0 0 1 1043.7 236.7V240.2A4.6 4.6 0 0 1 1039.1 244.8H978.8A4.6 4.6 0 0 1 974.1 240.2V236.7A4.6 4.6 0 0 1 978.8 232.1Z"/>
+<path data-k="d" data-o="182" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 245.4H1039.1A4.6 4.6 0 0 1 1043.7 250.1V253.5A4.6 4.6 0 0 1 1039.1 258.2H978.8A4.6 4.6 0 0 1 974.1 253.5V250.1A4.6 4.6 0 0 1 978.8 245.4Z"/>
+<path data-k="d" data-o="183" data-g="plan-desktop" class="hug" pathLength="1" d="M978.8 258.8H1039.1A4.6 4.6 0 0 1 1043.7 263.4V266.9A4.6 4.6 0 0 1 1039.1 271.5H978.8A4.6 4.6 0 0 1 974.1 266.9V263.4A4.6 4.6 0 0 1 978.8 258.8Z"/>
+<path data-k="f" data-o="184" data-g="plan-desktop" class="slot" pathLength="1" d="M1056.5 96.6H1374.3V141H1056.5Z"/>
+<text data-k="f" data-o="185" data-g="plan-desktop" class="slott" x="1060.5" y="106.6" text-anchor="start">TITLE SLOT · H1 · HUG</text>
+<path data-k="f" data-o="186" data-g="plan-desktop" class="slot" pathLength="1" d="M1056.5 141H1262.7V204.5H1056.5Z"/>
+<text data-k="f" data-o="187" data-g="plan-desktop" class="slott" x="1060.5" y="150" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="188" data-g="plan-desktop" class="slot" pathLength="1" d="M1056.5 213.8H1374.3V244H1056.5Z"/>
+<text data-k="f" data-o="189" data-g="plan-desktop" class="slott" x="1060.5" y="222.8" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="f" data-o="190" data-g="plan-desktop" class="slot" pathLength="1" d="M1056.5 253.2H1374.3V305.2H1056.5Z"/>
+<text data-k="f" data-o="191" data-g="plan-desktop" class="slott" x="1060.5" y="262.2" text-anchor="start">LEAD</text>
+<path data-k="d" data-o="192" data-g="plan-desktop" class="inset" pathLength="1" d="M1062.9 253.2H1126.1A6.4 6.4 0 0 1 1132.5 259.6V298.8A6.4 6.4 0 0 1 1126.1 305.2H1062.9A6.4 6.4 0 0 1 1056.5 298.8V259.6A6.4 6.4 0 0 1 1062.9 253.2Z"/>
+<path data-k="d" data-o="193" data-g="plan-desktop" class="inset" pathLength="1" d="M1143.5 253.2H1206.7A6.4 6.4 0 0 1 1213.1 259.6V298.8A6.4 6.4 0 0 1 1206.7 305.2H1143.5A6.4 6.4 0 0 1 1137.1 298.8V259.6A6.4 6.4 0 0 1 1143.5 253.2Z"/>
+<path data-k="d" data-o="194" data-g="plan-desktop" class="inset" pathLength="1" d="M1224.1 253.2H1287.3A6.4 6.4 0 0 1 1293.7 259.6V298.8A6.4 6.4 0 0 1 1287.3 305.2H1224.1A6.4 6.4 0 0 1 1217.7 298.8V259.6A6.4 6.4 0 0 1 1224.1 253.2Z"/>
+<path data-k="d" data-o="195" data-g="plan-desktop" class="inset" pathLength="1" d="M1304.7 253.2H1367.9A6.4 6.4 0 0 1 1374.3 259.6V298.8A6.4 6.4 0 0 1 1367.9 305.2H1304.7A6.4 6.4 0 0 1 1298.3 298.8V259.6A6.4 6.4 0 0 1 1304.7 253.2Z"/>
+<path data-k="f" data-o="196" data-g="plan-desktop" class="slot" pathLength="1" d="M1056.5 314.4H1374.3V352.4H1056.5Z"/>
+<text data-k="f" data-o="197" data-g="plan-desktop" class="slott" x="1060.5" y="323.4" text-anchor="start">CONTENT SLOT · FILL</text>
+<path data-k="d" data-o="198" data-g="plan-desktop" class="inset" pathLength="1" d="M1062.9 335.3H1235.1A6.4 6.4 0 0 1 1241.5 341.7V346A6.4 6.4 0 0 1 1235.1 352.4H1062.9A6.4 6.4 0 0 1 1056.5 346V341.7A6.4 6.4 0 0 1 1062.9 335.3Z"/>
+<path data-k="f" data-o="199" data-g="plan-desktop" class="brk" pathLength="1" d="M960 347l208.79999999999998 0l4 -6l6 12l4 -6l200.79999999999998 0"/>
+<path data-k="d" data-o="200" data-g="plan-desktop" class="ext" pathLength="1" d="M966 89L966 73"/>
+<path data-k="d" data-o="201" data-g="plan-desktop" class="ext" pathLength="1" d="M970.6 89L970.6 73"/>
+<path data-k="d" data-o="202" data-g="plan-desktop" class="dim" pathLength="1" d="M952 78L984.6 78"/>
+<path data-k="f" data-o="203" data-g="plan-desktop" class="arw" d="M966 78L959 80.4L959 75.6Z"/>
+<path data-k="f" data-o="204" data-g="plan-desktop" class="arw" d="M970.6 78L977.6 75.6L977.6 80.4Z"/>
+<text data-k="f" data-o="205" data-g="plan-desktop" class="dimt" x="982.6" y="64" text-anchor="start">NI</text>
+<path data-k="d" data-o="206" data-g="plan-desktop" class="ext" pathLength="1" d="M970.6 89L970.6 73"/>
+<path data-k="d" data-o="207" data-g="plan-desktop" class="ext" pathLength="1" d="M1047.2 89L1047.2 73"/>
+<path data-k="d" data-o="208" data-g="plan-desktop" class="dim" pathLength="1" d="M970.6 78L1047.2 78"/>
+<path data-k="f" data-o="209" data-g="plan-desktop" class="arw" d="M970.6 78L977.6 75.6L977.6 80.4Z"/>
+<path data-k="f" data-o="210" data-g="plan-desktop" class="arw" d="M1047.2 78L1040.2 80.4L1040.2 75.6Z"/>
+<text data-k="f" data-o="211" data-g="plan-desktop" class="dimt" x="1008.9" y="74" text-anchor="middle">SW</text>
+<path data-k="d" data-o="212" data-g="plan-desktop" class="ext" pathLength="1" d="M1047.2 89L1047.2 73"/>
+<path data-k="d" data-o="213" data-g="plan-desktop" class="ext" pathLength="1" d="M1056.5 89L1056.5 73"/>
+<path data-k="d" data-o="214" data-g="plan-desktop" class="dim" pathLength="1" d="M1033.2 78L1070.5 78"/>
+<path data-k="f" data-o="215" data-g="plan-desktop" class="arw" d="M1047.2 78L1040.2 80.4L1040.2 75.6Z"/>
+<path data-k="f" data-o="216" data-g="plan-desktop" class="arw" d="M1056.5 78L1063.5 75.6L1063.5 80.4Z"/>
+<text data-k="f" data-o="217" data-g="plan-desktop" class="dimt" x="1072.5" y="74" text-anchor="start">GD</text>
+<path data-k="d" data-o="218" data-g="plan-desktop" class="ext" pathLength="1" d="M1056.5 89L1056.5 55"/>
+<path data-k="d" data-o="219" data-g="plan-desktop" class="ext" pathLength="1" d="M1374.3 89L1374.3 55"/>
+<path data-k="d" data-o="220" data-g="plan-desktop" class="dim" pathLength="1" d="M1056.5 60L1374.3 60"/>
+<path data-k="f" data-o="221" data-g="plan-desktop" class="arw" d="M1056.5 60L1063.5 57.6L1063.5 62.4Z"/>
+<path data-k="f" data-o="222" data-g="plan-desktop" class="arw" d="M1374.3 60L1367.3 62.4L1367.3 57.6Z"/>
+<text data-k="f" data-o="223" data-g="plan-desktop" class="dimt" x="1215.4" y="56" text-anchor="middle">W · FILL ≤ CM</text>
+<path data-k="d" data-o="224" data-g="plan-desktop" class="ext" pathLength="1" d="M1374.3 89L1374.3 73"/>
+<path data-k="d" data-o="225" data-g="plan-desktop" class="ext" pathLength="1" d="M1383.6 89L1383.6 73"/>
+<path data-k="d" data-o="226" data-g="plan-desktop" class="dim" pathLength="1" d="M1360.3 78L1397.6 78"/>
+<path data-k="f" data-o="227" data-g="plan-desktop" class="arw" d="M1374.3 78L1367.3 80.4L1367.3 75.6Z"/>
+<path data-k="f" data-o="228" data-g="plan-desktop" class="arw" d="M1383.6 78L1390.6 75.6L1390.6 80.4Z"/>
+<text data-k="f" data-o="229" data-g="plan-desktop" class="dimt" x="1399.6" y="74" text-anchor="start">GD</text>
+<path data-k="d" data-o="230" data-g="plan-desktop" class="ext" pathLength="1" d="M1053.5 96.6L949 96.6"/>
+<path data-k="d" data-o="231" data-g="plan-desktop" class="ext" pathLength="1" d="M1053.5 141L949 141"/>
+<path data-k="d" data-o="232" data-g="plan-desktop" class="dim" pathLength="1" d="M954 96.6L954 141"/>
+<path data-k="f" data-o="233" data-g="plan-desktop" class="arw" d="M954 96.6L956.4 103.6L951.6 103.6Z"/>
+<path data-k="f" data-o="234" data-g="plan-desktop" class="arw" d="M954 141L951.6 134L956.4 134Z"/>
+<text data-k="f" data-o="235" data-g="plan-desktop" class="dimt" x="949" y="122.8" text-anchor="end">H1d</text>
+<path data-k="d" data-o="236" data-g="plan-desktop" class="ext" pathLength="1" d="M1053.5 96.6L949 96.6"/>
+<path data-k="d" data-o="237" data-g="plan-desktop" class="dim" pathLength="1" d="M954 78L954 110.6"/>
+<path data-k="f" data-o="238" data-g="plan-desktop" class="arw" d="M954 92L951.6 85L956.4 85Z"/>
+<path data-k="f" data-o="239" data-g="plan-desktop" class="arw" d="M954 96.6L956.4 103.6L951.6 103.6Z"/>
+<text data-k="f" data-o="240" data-g="plan-desktop" class="dimt" x="949" y="92.3" text-anchor="end">S0</text>
+<path data-k="d" data-o="241" data-g="plan-desktop" class="ext" pathLength="1" d="M1265.7 204.5L1277.7 204.5"/>
+<path data-k="d" data-o="242" data-g="plan-desktop" class="ext" pathLength="1" d="M1371.3 213.8L1267.7 213.8"/>
+<path data-k="d" data-o="243" data-g="plan-desktop" class="dim" pathLength="1" d="M1272.7 190.5L1272.7 227.8"/>
+<path data-k="f" data-o="244" data-g="plan-desktop" class="arw" d="M1272.7 204.5L1270.3 197.5L1275.1 197.5Z"/>
+<path data-k="f" data-o="245" data-g="plan-desktop" class="arw" d="M1272.7 213.8L1275.1 220.8L1270.3 220.8Z"/>
+<text data-k="f" data-o="246" data-g="plan-desktop" class="dimt" x="1277.7" y="213.2" text-anchor="start">S1</text>
+<text data-k="f" data-o="247" data-g="plan-desktop" class="vt" x="1174.8" y="375" text-anchor="middle">PLAN · DESKTOP 1440×900</text>
+<text data-k="f" data-o="248" data-g="plan-desktop" class="vst" x="1174.8" y="389" text-anchor="middle">SCALE 0.3:1 · FIRST SCREEN</text>
+<path data-k="d" data-o="249" data-g="notes" class="nbox" pathLength="1" d="M527.7 455.6H541.7V469.6H527.7Z"/>
+<text data-k="f" data-o="250" data-g="notes" class="nbt" x="534.7" y="466.1" text-anchor="middle">1</text>
+<path data-k="d" data-o="251" data-g="notes" class="nbox" pathLength="1" d="M642.7 95.4H656.7V109.4H642.7Z"/>
+<text data-k="f" data-o="252" data-g="notes" class="nbt" x="649.7" y="105.9" text-anchor="middle">2</text>
+<path data-k="d" data-o="253" data-g="notes" class="nbox" pathLength="1" d="M900.3 149.4H914.3V163.4H900.3Z"/>
+<text data-k="f" data-o="254" data-g="notes" class="nbt" x="907.3" y="159.9" text-anchor="middle">5</text>
+<path data-k="d" data-o="255" data-g="notes" class="nbox" pathLength="1" d="M1037.3 93.1H1051.3V107.1H1037.3Z"/>
+<text data-k="f" data-o="256" data-g="notes" class="nbt" x="1044.3" y="103.6" text-anchor="middle">6</text>
+<text data-k="f" data-o="257" data-g="exploded" class="vt" x="176" y="392" text-anchor="middle">EXPLODED · LAYER STACK</text>
+<text data-k="f" data-o="258" data-g="exploded" class="vst" x="176" y="406" text-anchor="middle">AXONOMETRIC · NOT TO SCALE</text>
+<g class="layer" data-z="0" transform="matrix(0.6768 0.12240000000000001 -0.24480000000000002 0.3384 176 700)">
+<path data-k="d" data-o="259" data-g="exploded" class="inset" pathLength="1" d="M0 0H200V140H0Z"/>
+</g>
+<text data-k="f" data-o="260" data-g="exploded" class="callt" x="30" y="713" text-anchor="start">CANVAS</text>
+<path data-k="d" data-o="261" data-g="exploded" class="lead" pathLength="1" d="M30 716L147.2 716"/>
+<g class="layer" data-z="58" transform="matrix(0.6768 0.12240000000000001 -0.24480000000000002 0.3384 176 642)">
+<path data-k="f" data-o="262" data-g="exploded" class="phantom" pathLength="1" d="M0 0H200V140H0Z"/>
+<path data-k="d" data-o="263" data-g="exploded" class="hug" pathLength="1" d="M18 8H28A10 10 0 0 1 38 18V122A10 10 0 0 1 28 132H18A10 10 0 0 1 8 122V18A10 10 0 0 1 18 8Z"/>
+</g>
+<text data-k="f" data-o="264" data-g="exploded" class="callt" x="30" y="655" text-anchor="start">SHELL · NAV</text>
+<path data-k="d" data-o="265" data-g="exploded" class="lead" pathLength="1" d="M30 658L147.2 658"/>
+<g class="layer" data-z="116" transform="matrix(0.6768 0.12240000000000001 -0.24480000000000002 0.3384 176 584)">
+<path data-k="d" data-o="266" data-g="exploded" class="obj2" pathLength="1" d="M18 0H182A18 18 0 0 1 200 18V122A18 18 0 0 1 182 140H18A18 18 0 0 1 0 122V18A18 18 0 0 1 18 0Z"/>
+</g>
+<text data-k="f" data-o="267" data-g="exploded" class="callt" x="30" y="597" text-anchor="start">GLASS · R1</text>
+<path data-k="d" data-o="268" data-g="exploded" class="lead" pathLength="1" d="M30 600L147.2 600"/>
+<g class="layer" data-z="174" transform="matrix(0.6768 0.12240000000000001 -0.24480000000000002 0.3384 176 526)">
+<path data-k="f" data-o="269" data-g="exploded" class="phantom" pathLength="1" d="M18 0H182A18 18 0 0 1 200 18V122A18 18 0 0 1 182 140H18A18 18 0 0 1 0 122V18A18 18 0 0 1 18 0Z"/>
+<path data-k="f" data-o="270" data-g="exploded" class="slot" pathLength="1" d="M14 14H134V28H14Z"/>
+<path data-k="f" data-o="271" data-g="exploded" class="slot" pathLength="1" d="M14 36H186V76H14Z"/>
+<path data-k="f" data-o="272" data-g="exploded" class="slot" pathLength="1" d="M14 84H186V104H14Z"/>
+</g>
+<text data-k="f" data-o="273" data-g="exploded" class="callt" x="30" y="539" text-anchor="start">SLOTS</text>
+<path data-k="d" data-o="274" data-g="exploded" class="lead" pathLength="1" d="M30 542L147.2 542"/>
+<g class="layer" data-z="232" transform="matrix(0.6768 0.12240000000000001 -0.24480000000000002 0.3384 176 468)">
+<path data-k="f" data-o="275" data-g="exploded" class="phantom" pathLength="1" d="M18 0H182A18 18 0 0 1 200 18V122A18 18 0 0 1 182 140H18A18 18 0 0 1 0 122V18A18 18 0 0 1 18 0Z"/>
+<path data-k="d" data-o="276" data-g="exploded" class="hug" pathLength="1" d="M22 112H90A8 8 0 0 1 98 120V124A8 8 0 0 1 90 132H22A8 8 0 0 1 14 124V120A8 8 0 0 1 22 112Z"/>
+<path data-k="d" data-o="277" data-g="exploded" class="hug" pathLength="1" d="M112 112H180A8 8 0 0 1 188 120V124A8 8 0 0 1 180 132H112A8 8 0 0 1 104 124V120A8 8 0 0 1 112 112Z"/>
+</g>
+<text data-k="f" data-o="278" data-g="exploded" class="callt" x="30" y="481" text-anchor="start">CONTROLS</text>
+<path data-k="d" data-o="279" data-g="exploded" class="lead" pathLength="1" d="M30 484L147.2 484"/>
+<path data-k="d" data-o="280" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="obj" pathLength="1" d="M398.9 668H621.1A18.9 18.9 0 0 1 640 686.9V698.5A18.9 18.9 0 0 1 621.1 717.4H398.9A18.9 18.9 0 0 1 380 698.5V686.9A18.9 18.9 0 0 1 398.9 668Z"/>
+<path data-k="f" data-o="281" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="slot" pathLength="1" d="M398.9 672.4H419.2A14.5 14.5 0 0 1 433.7 686.9V698.5A14.5 14.5 0 0 1 419.2 713H398.9A14.5 14.5 0 0 1 384.4 698.5V686.9A14.5 14.5 0 0 1 398.9 672.4Z"/>
+<path data-k="f" data-o="282" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="slot" pathLength="1" d="M449.7 672.4H470.1A14.5 14.5 0 0 1 484.6 686.9V698.5A14.5 14.5 0 0 1 470.1 713H449.7A14.5 14.5 0 0 1 435.2 698.5V686.9A14.5 14.5 0 0 1 449.7 672.4Z"/>
+<path data-k="f" data-o="283" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="slot" pathLength="1" d="M499.8 672.4H520.2A14.5 14.5 0 0 1 534.7 686.9V698.5A14.5 14.5 0 0 1 520.2 713H499.8A14.5 14.5 0 0 1 485.3 698.5V686.9A14.5 14.5 0 0 1 499.8 672.4Z"/>
+<path data-k="f" data-o="284" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="slot" pathLength="1" d="M550.7 672.4H571A14.5 14.5 0 0 1 585.5 686.9V698.5A14.5 14.5 0 0 1 571 713H550.7A14.5 14.5 0 0 1 536.1 698.5V686.9A14.5 14.5 0 0 1 550.7 672.4Z"/>
+<path data-k="f" data-o="285" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="slot" pathLength="1" d="M600.8 672.4H621.1A14.5 14.5 0 0 1 635.6 686.9V698.5A14.5 14.5 0 0 1 621.1 713H600.8A14.5 14.5 0 0 1 586.3 698.5V686.9A14.5 14.5 0 0 1 600.8 672.4Z"/>
+<path data-k="d" data-o="286" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M377 668L363 668"/>
+<path data-k="d" data-o="287" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M381.4 672.4L363 672.4"/>
+<path data-k="d" data-o="288" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dim" pathLength="1" d="M368 654L368 686.4"/>
+<path data-k="f" data-o="289" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M368 668L365.6 661L370.4 661Z"/>
+<path data-k="f" data-o="290" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M368 672.4L370.4 679.4L365.6 679.4Z"/>
+<text data-k="f" data-o="291" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dimt" x="363" y="674.2" text-anchor="end">P1</text>
+<path data-k="d" data-o="292" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M380 665L380 651"/>
+<path data-k="d" data-o="293" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M384.4 669.4L384.4 651"/>
+<path data-k="d" data-o="294" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dim" pathLength="1" d="M366 656L398.4 656"/>
+<path data-k="f" data-o="295" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M380 656L373 658.4L373 653.6Z"/>
+<path data-k="f" data-o="296" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M384.4 656L391.4 653.6L391.4 658.4Z"/>
+<text data-k="f" data-o="297" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dimt" x="398.4" y="652" text-anchor="start">P2</text>
+<path data-k="d" data-o="298" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M635.6 665L635.6 651"/>
+<path data-k="d" data-o="299" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M640 665L640 651"/>
+<path data-k="d" data-o="300" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dim" pathLength="1" d="M621.6 656L654 656"/>
+<path data-k="f" data-o="301" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M635.6 656L628.6 658.4L628.6 653.6Z"/>
+<path data-k="f" data-o="302" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M640 656L647 653.6L647 658.4Z"/>
+<text data-k="f" data-o="303" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dimt" x="656" y="652" text-anchor="start">P2</text>
+<path data-k="d" data-o="304" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M380 720.4L380 736.4"/>
+<path data-k="d" data-o="305" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="ext" pathLength="1" d="M640 720.4L640 736.4"/>
+<path data-k="d" data-o="306" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dim" pathLength="1" d="M380 731.4L640 731.4"/>
+<path data-k="f" data-o="307" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M380 731.4L387 729L387 733.8Z"/>
+<path data-k="f" data-o="308" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="arw" d="M640 731.4L633 733.8L633 729Z"/>
+<text data-k="f" data-o="309" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dimt" x="510" y="744.4" text-anchor="middle">W (REF 358)</text>
+<circle data-k="f" data-o="310" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="dot" cx="385.5" cy="673.5" r="1.8"/>
+<path data-k="d" data-o="311" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="lead" pathLength="1" d="M385.5 673.5L363.5 651.5"/>
+<path data-k="d" data-o="312" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="lead" pathLength="1" d="M363.5 651.5L349.5 651.5"/>
+<text data-k="f" data-o="313" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="callt" x="345.5" y="655" text-anchor="end">R1</text>
+<text data-k="f" data-o="314" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="vt" x="510" y="761.4" text-anchor="middle">DETAIL A · BOTTOM BAR (PHONE)</text>
+<text data-k="f" data-o="315" data-g="detail-DETAIL A · BOTTOM BAR (PHONE)" class="vst" x="510" y="775.4" text-anchor="middle">SCALE 0.7:1 · MEASURED</text>
+<path data-k="d" data-o="316" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="obj" pathLength="1" d="M776.7 668H843.3A9 9 0 0 1 852.2 677V936.8A9 9 0 0 1 843.3 945.8H776.7A9 9 0 0 1 767.8 936.8V677A9 9 0 0 1 776.7 668Z"/>
+<path data-k="f" data-o="317" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 701.6H843.3A5.1 5.1 0 0 1 848.4 706.7V710.6A5.1 5.1 0 0 1 843.3 715.7H776.7A5.1 5.1 0 0 1 771.6 710.6V706.7A5.1 5.1 0 0 1 776.7 701.6Z"/>
+<text data-k="f" data-o="318" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="710.6" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="319" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 716.3H843.3A5.1 5.1 0 0 1 848.4 721.4V725.3A5.1 5.1 0 0 1 843.3 730.4H776.7A5.1 5.1 0 0 1 771.6 725.3V721.4A5.1 5.1 0 0 1 776.7 716.3Z"/>
+<text data-k="f" data-o="320" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="725.3" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="321" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 731H843.3A5.1 5.1 0 0 1 848.4 736.2V740A5.1 5.1 0 0 1 843.3 745.1H776.7A5.1 5.1 0 0 1 771.6 740V736.2A5.1 5.1 0 0 1 776.7 731Z"/>
+<text data-k="f" data-o="322" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="740" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="323" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 759.5H843.3A5.1 5.1 0 0 1 848.4 764.6V768.5A5.1 5.1 0 0 1 843.3 773.6H776.7A5.1 5.1 0 0 1 771.6 768.5V764.6A5.1 5.1 0 0 1 776.7 759.5Z"/>
+<text data-k="f" data-o="324" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="768.5" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="325" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 774.2H843.3A5.1 5.1 0 0 1 848.4 779.4V783.2A5.1 5.1 0 0 1 843.3 788.3H776.7A5.1 5.1 0 0 1 771.6 783.2V779.4A5.1 5.1 0 0 1 776.7 774.2Z"/>
+<text data-k="f" data-o="326" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="783.2" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="327" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 789H843.3A5.1 5.1 0 0 1 848.4 794.1V797.9A5.1 5.1 0 0 1 843.3 803H776.7A5.1 5.1 0 0 1 771.6 797.9V794.1A5.1 5.1 0 0 1 776.7 789Z"/>
+<text data-k="f" data-o="328" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="798" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="329" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 817.4H843.3A5.1 5.1 0 0 1 848.4 822.6V826.4A5.1 5.1 0 0 1 843.3 831.5H776.7A5.1 5.1 0 0 1 771.6 826.4V822.6A5.1 5.1 0 0 1 776.7 817.4Z"/>
+<text data-k="f" data-o="330" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="826.4" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="331" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 832.2H843.3A5.1 5.1 0 0 1 848.4 837.3V841.1A5.1 5.1 0 0 1 843.3 846.2H776.7A5.1 5.1 0 0 1 771.6 841.1V837.3A5.1 5.1 0 0 1 776.7 832.2Z"/>
+<text data-k="f" data-o="332" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="841.2" text-anchor="start">ACTION · HUG</text>
+<path data-k="f" data-o="333" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slot" pathLength="1" d="M776.7 846.9H843.3A5.1 5.1 0 0 1 848.4 852V855.8A5.1 5.1 0 0 1 843.3 861H776.7A5.1 5.1 0 0 1 771.6 855.8V852A5.1 5.1 0 0 1 776.7 846.9Z"/>
+<text data-k="f" data-o="334" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="slott" x="775.6" y="855.9" text-anchor="start">ACTION · HUG</text>
+<path data-k="d" data-o="335" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M764.8 668L750.8 668"/>
+<path data-k="d" data-o="336" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M768.6 701.6L750.8 701.6"/>
+<path data-k="d" data-o="337" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dim" pathLength="1" d="M755.8 668L755.8 701.6"/>
+<path data-k="f" data-o="338" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M755.8 668L758.2 675L753.4 675Z"/>
+<path data-k="f" data-o="339" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M755.8 701.6L753.4 694.6L758.2 694.6Z"/>
+<text data-k="f" data-o="340" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dimt" x="750.8" y="688.8" text-anchor="end">P1</text>
+<path data-k="d" data-o="341" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M767.8 665L767.8 651"/>
+<path data-k="d" data-o="342" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M771.6 698.6L771.6 651"/>
+<path data-k="d" data-o="343" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dim" pathLength="1" d="M753.8 656L785.6 656"/>
+<path data-k="f" data-o="344" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M767.8 656L760.8 658.4L760.8 653.6Z"/>
+<path data-k="f" data-o="345" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M771.6 656L778.6 653.6L778.6 658.4Z"/>
+<text data-k="f" data-o="346" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dimt" x="785.6" y="652" text-anchor="start">P2</text>
+<path data-k="d" data-o="347" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M848.4 665L848.4 651"/>
+<path data-k="d" data-o="348" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M852.2 665L852.2 651"/>
+<path data-k="d" data-o="349" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dim" pathLength="1" d="M834.4 656L866.2 656"/>
+<path data-k="f" data-o="350" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M848.4 656L841.4 658.4L841.4 653.6Z"/>
+<path data-k="f" data-o="351" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M852.2 656L859.2 653.6L859.2 658.4Z"/>
+<text data-k="f" data-o="352" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dimt" x="868.2" y="652" text-anchor="start">P2</text>
+<path data-k="d" data-o="353" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M851.4 715.7L871.2 715.7"/>
+<path data-k="d" data-o="354" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M851.4 716.3L871.2 716.3"/>
+<path data-k="d" data-o="355" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dim" pathLength="1" d="M866.2 701.7L866.2 730.3"/>
+<path data-k="f" data-o="356" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M866.2 715.7L863.8 708.7L868.6 708.7Z"/>
+<path data-k="f" data-o="357" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M866.2 716.3L868.6 723.3L863.8 723.3Z"/>
+<text data-k="f" data-o="358" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dimt" x="871.2" y="720" text-anchor="start">S3</text>
+<path data-k="d" data-o="359" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M767.8 948.8L767.8 964.8"/>
+<path data-k="d" data-o="360" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="ext" pathLength="1" d="M852.2 948.8L852.2 964.8"/>
+<path data-k="d" data-o="361" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dim" pathLength="1" d="M767.8 959.8L852.2 959.8"/>
+<path data-k="f" data-o="362" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M767.8 959.8L774.8 957.4L774.8 962.2Z"/>
+<path data-k="f" data-o="363" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="arw" d="M852.2 959.8L845.2 962.2L845.2 957.4Z"/>
+<text data-k="f" data-o="364" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dimt" x="810" y="972.8" text-anchor="middle">W (REF 264)</text>
+<circle data-k="f" data-o="365" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="dot" cx="770.4" cy="670.6" r="1.8"/>
+<path data-k="d" data-o="366" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="lead" pathLength="1" d="M770.4 670.6L748.4 648.6"/>
+<path data-k="d" data-o="367" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="lead" pathLength="1" d="M748.4 648.6L734.4 648.6"/>
+<text data-k="f" data-o="368" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="callt" x="730.4" y="652.1" text-anchor="end">R1</text>
+<text data-k="f" data-o="369" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="vt" x="810" y="989.8" text-anchor="middle">DETAIL B · SIDEBAR (DESKTOP)</text>
+<text data-k="f" data-o="370" data-g="detail-DETAIL B · SIDEBAR (DESKTOP)" class="vst" x="810" y="1003.8" text-anchor="middle">SCALE 0.3:1 · MEASURED</text>
+<path data-k="d" data-o="371" data-g="nested" class="obj" pathLength="1" d="M1000 818V778A78 78 0 0 1 1078 700H1128"/>
+<path data-k="d" data-o="372" data-g="nested" class="obj" pathLength="1" d="M1018 818V778A60 60 0 0 1 1078 718H1128"/>
+<path data-k="f" data-o="373" data-g="nested" class="cl" pathLength="1" d="M1078 778L1138 778"/>
+<path data-k="f" data-o="374" data-g="nested" class="cl" pathLength="1" d="M1078 778L1078 824"/>
+<path data-k="d" data-o="375" data-g="nested" class="ext" pathLength="1" d="M1000 821L1000 835"/>
+<path data-k="d" data-o="376" data-g="nested" class="ext" pathLength="1" d="M1018 821L1018 835"/>
+<path data-k="d" data-o="377" data-g="nested" class="dim" pathLength="1" d="M986 830L1032 830"/>
+<path data-k="f" data-o="378" data-g="nested" class="arw" d="M1000 830L993 832.4L993 827.6Z"/>
+<path data-k="f" data-o="379" data-g="nested" class="arw" d="M1018 830L1025 827.6L1025 832.4Z"/>
+<text data-k="f" data-o="380" data-g="nested" class="dimt" x="1034" y="843" text-anchor="start">BP</text>
+<circle data-k="f" data-o="381" data-g="nested" class="dot" cx="1022.8" cy="722.8" r="1.8"/>
+<path data-k="d" data-o="382" data-g="nested" class="lead" pathLength="1" d="M1022.8 722.8L994 690"/>
+<path data-k="d" data-o="383" data-g="nested" class="lead" pathLength="1" d="M994 690L980 690"/>
+<text data-k="f" data-o="384" data-g="nested" class="callt" x="976" y="693.5" text-anchor="end">R1</text>
+<circle data-k="f" data-o="385" data-g="nested" class="dot" cx="1035.6" cy="735.6" r="1.8"/>
+<path data-k="d" data-o="386" data-g="nested" class="lead" pathLength="1" d="M1035.6 735.6L1118 730"/>
+<path data-k="d" data-o="387" data-g="nested" class="lead" pathLength="1" d="M1118 730L1132 730"/>
+<text data-k="f" data-o="388" data-g="nested" class="callt" x="1136" y="733.5" text-anchor="start">R2</text>
+<text data-k="f" data-o="389" data-g="nested" class="vt" x="1080" y="862" text-anchor="middle">DETAIL N · NESTED CORNER</text>
+<text data-k="f" data-o="390" data-g="nested" class="vst" x="1080" y="876" text-anchor="middle">SCALE 3:1 · R2 = R1 − BP = 26 − 6 = 20</text>
+<path data-k="d" data-o="391" data-g="radii" class="obj" pathLength="1" d="M975 946.2V936.2A31.2 31.2 0 0 1 1006.2 905H1016.2"/>
+<path data-k="f" data-o="392" data-g="radii" class="cl" pathLength="1" d="M1006.2 936.2L1006.2 950.2"/>
+<text data-k="f" data-o="393" data-g="radii" class="dimt" x="996.6" y="964.2" text-anchor="middle">R1</text>
+<path data-k="d" data-o="394" data-g="radii" class="obj" pathLength="1" d="M1040.2 955V945A40 40 0 0 1 1080.2 905H1090.2"/>
+<path data-k="f" data-o="395" data-g="radii" class="cl" pathLength="1" d="M1080.2 945L1080.2 959"/>
+<text data-k="f" data-o="396" data-g="radii" class="dimt" x="1066.2" y="973" text-anchor="middle">R2</text>
+<path data-k="d" data-o="397" data-g="radii" class="obj" pathLength="1" d="M1114.2 951V941A36 36 0 0 1 1150.2 905H1160.2"/>
+<path data-k="f" data-o="398" data-g="radii" class="cl" pathLength="1" d="M1150.2 941L1150.2 955"/>
+<text data-k="f" data-o="399" data-g="radii" class="dimt" x="1138.2" y="969" text-anchor="middle">RS</text>
+<path data-k="d" data-o="400" data-g="radii" class="obj" pathLength="1" d="M1184.2 947V937A32 32 0 0 1 1216.2 905H1226.2"/>
+<path data-k="f" data-o="401" data-g="radii" class="cl" pathLength="1" d="M1216.2 937L1216.2 951"/>
+<text data-k="f" data-o="402" data-g="radii" class="dimt" x="1206.2" y="965" text-anchor="middle">RT</text>
+<text data-k="f" data-o="403" data-g="radii" class="vt" x="1075" y="1009" text-anchor="middle">DETAIL R · RADII</text>
+<text data-k="f" data-o="404" data-g="radii" class="vst" x="1075" y="1023" text-anchor="middle">QUARTER ARCS · 2:1 AND 1.2:1</text>
+<path data-k="d" data-o="405" data-g="envelope" class="obj2" pathLength="1" d="M1094 485H1186A14 14 0 0 1 1200 499V537A14 14 0 0 1 1186 551H1094A14 14 0 0 1 1080 537V499A14 14 0 0 1 1094 485Z"/>
+<path data-k="f" data-o="406" data-g="envelope" class="env" pathLength="1" d="M1079 470H1201A29 29 0 0 1 1230 499V567A29 29 0 0 1 1201 596H1079A29 29 0 0 1 1050 567V499A29 29 0 0 1 1079 470Z"/>
+<path data-k="d" data-o="407" data-g="envelope" class="ext" pathLength="1" d="M1203 470L1247 470"/>
+<path data-k="d" data-o="408" data-g="envelope" class="ext" pathLength="1" d="M1203 485L1247 485"/>
+<path data-k="d" data-o="409" data-g="envelope" class="dim" pathLength="1" d="M1242 456L1242 499"/>
+<path data-k="f" data-o="410" data-g="envelope" class="arw" d="M1242 470L1239.6 463L1244.4 463Z"/>
+<path data-k="f" data-o="411" data-g="envelope" class="arw" d="M1242 485L1244.4 492L1239.6 492Z"/>
+<text data-k="f" data-o="412" data-g="envelope" class="dimt" x="1247" y="481.5" text-anchor="start">E1</text>
+<path data-k="d" data-o="413" data-g="envelope" class="ext" pathLength="1" d="M1203 551L1247 551"/>
+<path data-k="d" data-o="414" data-g="envelope" class="ext" pathLength="1" d="M1203 596L1247 596"/>
+<path data-k="d" data-o="415" data-g="envelope" class="dim" pathLength="1" d="M1242 551L1242 596"/>
+<path data-k="f" data-o="416" data-g="envelope" class="arw" d="M1242 551L1244.4 558L1239.6 558Z"/>
+<path data-k="f" data-o="417" data-g="envelope" class="arw" d="M1242 596L1239.6 589L1244.4 589Z"/>
+<text data-k="f" data-o="418" data-g="envelope" class="dimt" x="1247" y="577.5" text-anchor="start">E3</text>
+<path data-k="d" data-o="419" data-g="envelope" class="ext" pathLength="1" d="M1050 599L1050 615"/>
+<path data-k="d" data-o="420" data-g="envelope" class="ext" pathLength="1" d="M1080 554L1080 615"/>
+<path data-k="d" data-o="421" data-g="envelope" class="dim" pathLength="1" d="M1050 610L1080 610"/>
+<path data-k="f" data-o="422" data-g="envelope" class="arw" d="M1050 610L1057 607.6L1057 612.4Z"/>
+<path data-k="f" data-o="423" data-g="envelope" class="arw" d="M1080 610L1073 612.4L1073 607.6Z"/>
+<text data-k="f" data-o="424" data-g="envelope" class="dimt" x="1065" y="623" text-anchor="middle">E2</text>
+<text data-k="f" data-o="425" data-g="envelope" class="vt" x="1140" y="642" text-anchor="middle">ENVELOPE · SHADOW-3 (BAR, RAIL)</text>
+<text data-k="f" data-o="426" data-g="envelope" class="vst" x="1140" y="656" text-anchor="middle">SCALE 0.63:1 · E = BL+SP±Y</text>
+<path data-k="d" data-o="427" data-g="type" class="ext" pathLength="1" d="M1232 741.6L1382 741.6"/>
+<path data-k="d" data-o="428" data-g="type" class="hug" pathLength="1" d="M1262 720H1352V741.6H1262Z"/>
+<text data-k="f" data-o="429" data-g="type" class="tblc" x="1232" y="739.6" text-anchor="start">T1</text>
+<text data-k="f" data-o="430" data-g="type" class="tblv" x="1388" y="740.6" text-anchor="start">60</text>
+<path data-k="d" data-o="431" data-g="type" class="ext" pathLength="1" d="M1232 760.2L1382 760.2"/>
+<path data-k="d" data-o="432" data-g="type" class="hug" pathLength="1" d="M1262 751.6H1352V760.2H1262Z"/>
+<text data-k="f" data-o="433" data-g="type" class="tblc" x="1232" y="758.2" text-anchor="start">T2</text>
+<text data-k="f" data-o="434" data-g="type" class="tblv" x="1388" y="759.2" text-anchor="start">24</text>
+<path data-k="d" data-o="435" data-g="type" class="ext" pathLength="1" d="M1232 777.1L1382 777.1"/>
+<path data-k="d" data-o="436" data-g="type" class="hug" pathLength="1" d="M1262 770.2H1352V777.1H1262Z"/>
+<text data-k="f" data-o="437" data-g="type" class="tblc" x="1232" y="775.1" text-anchor="start">T3</text>
+<text data-k="f" data-o="438" data-g="type" class="tblv" x="1388" y="776.1" text-anchor="start">19</text>
+<path data-k="d" data-o="439" data-g="type" class="ext" pathLength="1" d="M1232 792.8L1382 792.8"/>
+<path data-k="d" data-o="440" data-g="type" class="hug" pathLength="1" d="M1262 787.1H1352V792.8H1262Z"/>
+<text data-k="f" data-o="441" data-g="type" class="tblc" x="1232" y="790.8" text-anchor="start">T4</text>
+<text data-k="f" data-o="442" data-g="type" class="tblv" x="1388" y="791.8" text-anchor="start">16</text>
+<path data-k="d" data-o="443" data-g="type" class="ext" pathLength="1" d="M1232 807.2L1382 807.2"/>
+<path data-k="d" data-o="444" data-g="type" class="hug" pathLength="1" d="M1262 802.8H1352V807.2H1262Z"/>
+<text data-k="f" data-o="445" data-g="type" class="tblc" x="1232" y="805.2" text-anchor="start">T5</text>
+<text data-k="f" data-o="446" data-g="type" class="tblv" x="1388" y="806.2" text-anchor="start">12</text>
+<text data-k="f" data-o="447" data-g="type" class="vt" x="1322" y="833.2" text-anchor="middle">TYPE SCALE · CAP HEIGHT</text>
+<text data-k="f" data-o="448" data-g="type" class="vst" x="1322" y="847.2" text-anchor="middle">SCALE 0.5:1 · DESKTOP</text>
+<path data-k="d" data-o="449" data-g="tables" class="tbl" pathLength="1" d="M1442 30H1680V254H1442Z"/>
+<text data-k="f" data-o="450" data-g="tables" class="tblh" x="1448" y="44" text-anchor="start">SHELL</text>
+<path data-k="f" data-o="451" data-g="tables" class="tblr" pathLength="1" d="M1442 50L1680 50"/>
+<text data-k="f" data-o="452" data-g="tables" class="tblc" x="1447" y="62" text-anchor="start">NI</text>
+<text data-k="f" data-o="453" data-g="tables" class="tblv" x="1481" y="62" text-anchor="start">nav-inset</text>
+<text data-k="f" data-o="454" data-g="tables" class="tblv" x="1597" y="62" text-anchor="start">16 = space-4</text>
+<path data-k="f" data-o="455" data-g="tables" class="tblr" pathLength="1" d="M1442 67L1680 67"/>
+<text data-k="f" data-o="456" data-g="tables" class="tblc" x="1447" y="79" text-anchor="start">GP</text>
+<text data-k="f" data-o="457" data-g="tables" class="tblv" x="1481" y="79" text-anchor="start">gutter (phone)</text>
+<text data-k="f" data-o="458" data-g="tables" class="tblv" x="1597" y="79" text-anchor="start">16 · fluid</text>
+<path data-k="f" data-o="459" data-g="tables" class="tblr" pathLength="1" d="M1442 84L1680 84"/>
+<text data-k="f" data-o="460" data-g="tables" class="tblc" x="1447" y="96" text-anchor="start">GT</text>
+<text data-k="f" data-o="461" data-g="tables" class="tblv" x="1481" y="96" text-anchor="start">gap (tablet)</text>
+<text data-k="f" data-o="462" data-g="tables" class="tblv" x="1597" y="96" text-anchor="start">24 = space-6</text>
+<path data-k="f" data-o="463" data-g="tables" class="tblr" pathLength="1" d="M1442 101L1680 101"/>
+<text data-k="f" data-o="464" data-g="tables" class="tblc" x="1447" y="113" text-anchor="start">GD</text>
+<text data-k="f" data-o="465" data-g="tables" class="tblv" x="1481" y="113" text-anchor="start">gap (desktop)</text>
+<text data-k="f" data-o="466" data-g="tables" class="tblv" x="1597" y="113" text-anchor="start">32 = space-8</text>
+<path data-k="f" data-o="467" data-g="tables" class="tblr" pathLength="1" d="M1442 118L1680 118"/>
+<text data-k="f" data-o="468" data-g="tables" class="tblc" x="1447" y="130" text-anchor="start">RW</text>
+<text data-k="f" data-o="469" data-g="tables" class="tblv" x="1481" y="130" text-anchor="start">rail-w</text>
+<text data-k="f" data-o="470" data-g="tables" class="tblv" x="1597" y="130" text-anchor="start">96</text>
+<path data-k="f" data-o="471" data-g="tables" class="tblr" pathLength="1" d="M1442 135L1680 135"/>
+<text data-k="f" data-o="472" data-g="tables" class="tblc" x="1447" y="147" text-anchor="start">SW</text>
+<text data-k="f" data-o="473" data-g="tables" class="tblv" x="1481" y="147" text-anchor="start">sidebar-w</text>
+<text data-k="f" data-o="474" data-g="tables" class="tblv" x="1597" y="147" text-anchor="start">264</text>
+<path data-k="f" data-o="475" data-g="tables" class="tblr" pathLength="1" d="M1442 152L1680 152"/>
+<text data-k="f" data-o="476" data-g="tables" class="tblc" x="1447" y="164" text-anchor="start">NB</text>
+<text data-k="f" data-o="477" data-g="tables" class="tblv" x="1481" y="164" text-anchor="start">bottom-nav-h</text>
+<text data-k="f" data-o="478" data-g="tables" class="tblv" x="1597" y="164" text-anchor="start">68</text>
+<path data-k="f" data-o="479" data-g="tables" class="tblr" pathLength="1" d="M1442 169L1680 169"/>
+<text data-k="f" data-o="480" data-g="tables" class="tblc" x="1447" y="181" text-anchor="start">CM</text>
+<text data-k="f" data-o="481" data-g="tables" class="tblv" x="1481" y="181" text-anchor="start">content-max</text>
+<text data-k="f" data-o="482" data-g="tables" class="tblv" x="1597" y="181" text-anchor="start">1240</text>
+<path data-k="f" data-o="483" data-g="tables" class="tblr" pathLength="1" d="M1442 186L1680 186"/>
+<text data-k="f" data-o="484" data-g="tables" class="tblc" x="1447" y="198" text-anchor="start">W</text>
+<text data-k="f" data-o="485" data-g="tables" class="tblv" x="1481" y="198" text-anchor="start">content w p/t/d</text>
+<text data-k="f" data-o="486" data-g="tables" class="tblv" x="1597" y="198" text-anchor="start">358 / 674 / 1096</text>
+<path data-k="f" data-o="487" data-g="tables" class="tblr" pathLength="1" d="M1442 203L1680 203"/>
+<text data-k="f" data-o="488" data-g="tables" class="tblc" x="1447" y="215" text-anchor="start">S0</text>
+<text data-k="f" data-o="489" data-g="tables" class="tblv" x="1481" y="215" text-anchor="start">column top pad</text>
+<text data-k="f" data-o="490" data-g="tables" class="tblv" x="1597" y="215" text-anchor="start">16 = space-4</text>
+<path data-k="f" data-o="491" data-g="tables" class="tblr" pathLength="1" d="M1442 220L1680 220"/>
+<text data-k="f" data-o="492" data-g="tables" class="tblc" x="1447" y="232" text-anchor="start">H1</text>
+<text data-k="f" data-o="493" data-g="tables" class="tblv" x="1481" y="232" text-anchor="start">topbar h p/t/d HUG</text>
+<text data-k="f" data-o="494" data-g="tables" class="tblv" x="1597" y="232" text-anchor="start">174 / 144 / 153</text>
+<path data-k="f" data-o="495" data-g="tables" class="tblr" pathLength="1" d="M1442 237L1680 237"/>
+<text data-k="f" data-o="496" data-g="tables" class="tblc" x="1447" y="249" text-anchor="start">T1</text>
+<text data-k="f" data-o="497" data-g="tables" class="tblv" x="1481" y="249" text-anchor="start">touch-min</text>
+<text data-k="f" data-o="498" data-g="tables" class="tblv" x="1597" y="249" text-anchor="start">44</text>
+<path data-k="d" data-o="499" data-g="tables" class="tbl" pathLength="1" d="M1442 268H1680V390H1442Z"/>
+<text data-k="f" data-o="500" data-g="tables" class="tblh" x="1448" y="282" text-anchor="start">NAV</text>
+<path data-k="f" data-o="501" data-g="tables" class="tblr" pathLength="1" d="M1442 288L1680 288"/>
+<text data-k="f" data-o="502" data-g="tables" class="tblc" x="1447" y="300" text-anchor="start">NT</text>
+<text data-k="f" data-o="503" data-g="tables" class="tblv" x="1481" y="300" text-anchor="start">nav-tab-h</text>
+<text data-k="f" data-o="504" data-g="tables" class="tblv" x="1597" y="300" text-anchor="start">56</text>
+<path data-k="f" data-o="505" data-g="tables" class="tblr" pathLength="1" d="M1442 305L1680 305"/>
+<text data-k="f" data-o="506" data-g="tables" class="tblc" x="1447" y="317" text-anchor="start">I1</text>
+<text data-k="f" data-o="507" data-g="tables" class="tblv" x="1481" y="317" text-anchor="start">nav-tab-icon</text>
+<text data-k="f" data-o="508" data-g="tables" class="tblv" x="1597" y="317" text-anchor="start">24</text>
+<path data-k="f" data-o="509" data-g="tables" class="tblr" pathLength="1" d="M1442 322L1680 322"/>
+<text data-k="f" data-o="510" data-g="tables" class="tblc" x="1447" y="334" text-anchor="start">BP</text>
+<text data-k="f" data-o="511" data-g="tables" class="tblv" x="1481" y="334" text-anchor="start">bar pad</text>
+<text data-k="f" data-o="512" data-g="tables" class="tblv" x="1597" y="334" text-anchor="start">6</text>
+<path data-k="f" data-o="513" data-g="tables" class="tblr" pathLength="1" d="M1442 339L1680 339"/>
+<text data-k="f" data-o="514" data-g="tables" class="tblc" x="1447" y="351" text-anchor="start">RP2</text>
+<text data-k="f" data-o="515" data-g="tables" class="tblv" x="1481" y="351" text-anchor="start">rail pad x</text>
+<text data-k="f" data-o="516" data-g="tables" class="tblv" x="1597" y="351" text-anchor="start">8</text>
+<path data-k="f" data-o="517" data-g="tables" class="tblr" pathLength="1" d="M1442 356L1680 356"/>
+<text data-k="f" data-o="518" data-g="tables" class="tblc" x="1447" y="368" text-anchor="start">SI</text>
+<text data-k="f" data-o="519" data-g="tables" class="tblv" x="1481" y="368" text-anchor="start">sidebar item h</text>
+<text data-k="f" data-o="520" data-g="tables" class="tblv" x="1597" y="368" text-anchor="start">44 = T1</text>
+<path data-k="f" data-o="521" data-g="tables" class="tblr" pathLength="1" d="M1442 373L1680 373"/>
+<text data-k="f" data-o="522" data-g="tables" class="tblc" x="1447" y="385" text-anchor="start">S3</text>
+<text data-k="f" data-o="523" data-g="tables" class="tblv" x="1481" y="385" text-anchor="start">sidebar pad x</text>
+<text data-k="f" data-o="524" data-g="tables" class="tblv" x="1597" y="385" text-anchor="start">12 = space-3</text>
+<path data-k="d" data-o="525" data-g="tables" class="tbl" pathLength="1" d="M1442 404H1680V509H1442Z"/>
+<text data-k="f" data-o="526" data-g="tables" class="tblh" x="1448" y="418" text-anchor="start">RADIUS</text>
+<path data-k="f" data-o="527" data-g="tables" class="tblr" pathLength="1" d="M1442 424L1680 424"/>
+<text data-k="f" data-o="528" data-g="tables" class="tblc" x="1447" y="436" text-anchor="start">R1</text>
+<text data-k="f" data-o="529" data-g="tables" class="tblv" x="1481" y="436" text-anchor="start">radius-navbar</text>
+<text data-k="f" data-o="530" data-g="tables" class="tblv" x="1597" y="436" text-anchor="start">26</text>
+<path data-k="f" data-o="531" data-g="tables" class="tblr" pathLength="1" d="M1442 441L1680 441"/>
+<text data-k="f" data-o="532" data-g="tables" class="tblc" x="1447" y="453" text-anchor="start">RP</text>
+<text data-k="f" data-o="533" data-g="tables" class="tblv" x="1481" y="453" text-anchor="start">radius-xl (sidebar)</text>
+<text data-k="f" data-o="534" data-g="tables" class="tblv" x="1597" y="453" text-anchor="start">28</text>
+<path data-k="f" data-o="535" data-g="tables" class="tblr" pathLength="1" d="M1442 458L1680 458"/>
+<text data-k="f" data-o="536" data-g="tables" class="tblc" x="1447" y="470" text-anchor="start">R2</text>
+<text data-k="f" data-o="537" data-g="tables" class="tblv" x="1481" y="470" text-anchor="start">bar tab = R1 − BP</text>
+<text data-k="f" data-o="538" data-g="tables" class="tblv" x="1597" y="470" text-anchor="start">20</text>
+<path data-k="f" data-o="539" data-g="tables" class="tblr" pathLength="1" d="M1442 475L1680 475"/>
+<text data-k="f" data-o="540" data-g="tables" class="tblc" x="1447" y="487" text-anchor="start">RS</text>
+<text data-k="f" data-o="541" data-g="tables" class="tblv" x="1481" y="487" text-anchor="start">rail tab = R1 − RP2</text>
+<text data-k="f" data-o="542" data-g="tables" class="tblv" x="1597" y="487" text-anchor="start">18</text>
+<path data-k="f" data-o="543" data-g="tables" class="tblr" pathLength="1" d="M1442 492L1680 492"/>
+<text data-k="f" data-o="544" data-g="tables" class="tblc" x="1447" y="504" text-anchor="start">RT</text>
+<text data-k="f" data-o="545" data-g="tables" class="tblv" x="1481" y="504" text-anchor="start">sidebar item = RP − S3</text>
+<text data-k="f" data-o="546" data-g="tables" class="tblv" x="1597" y="504" text-anchor="start">16</text>
+<path data-k="d" data-o="547" data-g="tables" class="tbl" pathLength="1" d="M1442 523H1680V662H1442Z"/>
+<text data-k="f" data-o="548" data-g="tables" class="tblh" x="1448" y="537" text-anchor="start">SHADOW</text>
+<path data-k="f" data-o="549" data-g="tables" class="tblr" pathLength="1" d="M1442 543L1680 543"/>
+<text data-k="f" data-o="550" data-g="tables" class="tblc" x="1447" y="555" text-anchor="start"></text>
+<text data-k="f" data-o="551" data-g="tables" class="tblv" x="1481" y="555" text-anchor="start">SHADOW-3</text>
+<text data-k="f" data-o="552" data-g="tables" class="tblv" x="1597" y="555" text-anchor="start"></text>
+<path data-k="f" data-o="553" data-g="tables" class="tblr" pathLength="1" d="M1442 560L1680 560"/>
+<text data-k="f" data-o="554" data-g="tables" class="tblc" x="1447" y="572" text-anchor="start">Y</text>
+<text data-k="f" data-o="555" data-g="tables" class="tblv" x="1481" y="572" text-anchor="start">offset y</text>
+<text data-k="f" data-o="556" data-g="tables" class="tblv" x="1597" y="572" text-anchor="start">24</text>
+<path data-k="f" data-o="557" data-g="tables" class="tblr" pathLength="1" d="M1442 577L1680 577"/>
+<text data-k="f" data-o="558" data-g="tables" class="tblc" x="1447" y="589" text-anchor="start">BL</text>
+<text data-k="f" data-o="559" data-g="tables" class="tblv" x="1481" y="589" text-anchor="start">blur</text>
+<text data-k="f" data-o="560" data-g="tables" class="tblv" x="1597" y="589" text-anchor="start">60</text>
+<path data-k="f" data-o="561" data-g="tables" class="tblr" pathLength="1" d="M1442 594L1680 594"/>
+<text data-k="f" data-o="562" data-g="tables" class="tblc" x="1447" y="606" text-anchor="start">SP</text>
+<text data-k="f" data-o="563" data-g="tables" class="tblv" x="1481" y="606" text-anchor="start">spread</text>
+<text data-k="f" data-o="564" data-g="tables" class="tblv" x="1597" y="606" text-anchor="start">-12</text>
+<path data-k="f" data-o="565" data-g="tables" class="tblr" pathLength="1" d="M1442 611L1680 611"/>
+<text data-k="f" data-o="566" data-g="tables" class="tblc" x="1447" y="623" text-anchor="start">E1</text>
+<text data-k="f" data-o="567" data-g="tables" class="tblv" x="1481" y="623" text-anchor="start">top = BL+SP−Y</text>
+<text data-k="f" data-o="568" data-g="tables" class="tblv" x="1597" y="623" text-anchor="start">24</text>
+<path data-k="f" data-o="569" data-g="tables" class="tblr" pathLength="1" d="M1442 628L1680 628"/>
+<text data-k="f" data-o="570" data-g="tables" class="tblc" x="1447" y="640" text-anchor="start">E2</text>
+<text data-k="f" data-o="571" data-g="tables" class="tblv" x="1481" y="640" text-anchor="start">side = BL+SP</text>
+<text data-k="f" data-o="572" data-g="tables" class="tblv" x="1597" y="640" text-anchor="start">48</text>
+<path data-k="f" data-o="573" data-g="tables" class="tblr" pathLength="1" d="M1442 645L1680 645"/>
+<text data-k="f" data-o="574" data-g="tables" class="tblc" x="1447" y="657" text-anchor="start">E3</text>
+<text data-k="f" data-o="575" data-g="tables" class="tblv" x="1481" y="657" text-anchor="start">bottom = BL+SP+Y</text>
+<text data-k="f" data-o="576" data-g="tables" class="tblv" x="1597" y="657" text-anchor="start">72</text>
+<path data-k="d" data-o="577" data-g="tables" class="tbl" pathLength="1" d="M1442 676H1680V781H1442Z"/>
+<text data-k="f" data-o="578" data-g="tables" class="tblh" x="1448" y="690" text-anchor="start">TYPE</text>
+<path data-k="f" data-o="579" data-g="tables" class="tblr" pathLength="1" d="M1442 696L1680 696"/>
+<text data-k="f" data-o="580" data-g="tables" class="tblc" x="1447" y="708" text-anchor="start">T1</text>
+<text data-k="f" data-o="581" data-g="tables" class="tblv" x="1481" y="708" text-anchor="start">h1 p/t/d</text>
+<text data-k="f" data-o="582" data-g="tables" class="tblv" x="1597" y="708" text-anchor="start">37.3 / 50.62 / 60</text>
+<path data-k="f" data-o="583" data-g="tables" class="tblr" pathLength="1" d="M1442 713L1680 713"/>
+<text data-k="f" data-o="584" data-g="tables" class="tblc" x="1447" y="725" text-anchor="start">T2</text>
+<text data-k="f" data-o="585" data-g="tables" class="tblv" x="1481" y="725" text-anchor="start">h2 text-xl</text>
+<text data-k="f" data-o="586" data-g="tables" class="tblv" x="1597" y="725" text-anchor="start">20 to 24</text>
+<path data-k="f" data-o="587" data-g="tables" class="tblr" pathLength="1" d="M1442 730L1680 730"/>
+<text data-k="f" data-o="588" data-g="tables" class="tblc" x="1447" y="742" text-anchor="start">T3</text>
+<text data-k="f" data-o="589" data-g="tables" class="tblv" x="1481" y="742" text-anchor="start">h3 text-lg</text>
+<text data-k="f" data-o="590" data-g="tables" class="tblv" x="1597" y="742" text-anchor="start">17 to 19</text>
+<path data-k="f" data-o="591" data-g="tables" class="tblr" pathLength="1" d="M1442 747L1680 747"/>
+<text data-k="f" data-o="592" data-g="tables" class="tblc" x="1447" y="759" text-anchor="start">T4</text>
+<text data-k="f" data-o="593" data-g="tables" class="tblv" x="1481" y="759" text-anchor="start">body text-md</text>
+<text data-k="f" data-o="594" data-g="tables" class="tblv" x="1597" y="759" text-anchor="start">16</text>
+<path data-k="f" data-o="595" data-g="tables" class="tblr" pathLength="1" d="M1442 764L1680 764"/>
+<text data-k="f" data-o="596" data-g="tables" class="tblc" x="1447" y="776" text-anchor="start">T5</text>
+<text data-k="f" data-o="597" data-g="tables" class="tblv" x="1481" y="776" text-anchor="start">small text-xs</text>
+<text data-k="f" data-o="598" data-g="tables" class="tblv" x="1597" y="776" text-anchor="start">12</text>
+
+</g></g>
+</svg>
+<script>
+const TL = [["plan-phone",0.1,2.2],["plan-tablet",2.3,1],["plan-desktop",2.9,1.2],["exploded",4.3,1.6],["detail-",5.2,1.9],["frame",7.2,0.6],["notes",7.4,0.8],["tables",7.7,1],["nested",8,0.5],["radii",8.2,0.5],["envelope",8.4,0.5],["type",8.6,0.5]];
+const CAM = [{"t":0,"cx":560,"cy":300,"z":2.5},{"t":1.9,"cx":560,"cy":330,"z":2.35},{"t":3.9,"cx":1000,"cy":360,"z":1.45},{"t":4.6,"cx":1000,"cy":380,"z":1.4},{"t":6.6,"cx":650,"cy":740,"z":1.45},{"t":7.4,"cx":650,"cy":740,"z":1.4},{"t":9.2,"cx":950,"cy":530,"z":1},{"t":13,"cx":950,"cy":530,"z":0.988}];
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const eio = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const eo = (p) => 1 - Math.pow(1 - p, 3);
+const lerp = (a, b, p) => a + (b - a) * p;
+const q = (v) => Math.round(v * 400) / 400;
+const cam = document.getElementById('cam');
+const els = [...document.querySelectorAll('[data-o]')];
+// windows: each element gets [start, dur] from its group's slot and its order inside the group
+const groups = {};
+for (const el of els) (groups[el.dataset.g] ??= []).push(el);
+for (const [g, list] of Object.entries(groups)) {
+  const slot = TL.find(([p]) => g.startsWith(p)) ?? ['', 7.4, 1];
+  const n = list.length;
+  list.forEach((el, i) => { el._s = slot[1] + (n > 1 ? (i / (n - 1)) * slot[2] * 0.75 : 0); el._d = Math.min(0.45, 0.12 + slot[2] * 0.25); });
+}
+for (const el of els) {
+  if (el.dataset.k === 'd') { el.style.strokeDasharray = '1 2'; }
+  el._last = '';
+}
+const layers = [...document.querySelectorAll('g.layer')].map((g, i) => ({ g, z: +g.dataset.z, m: g.getAttribute('transform').match(/[-\d.]+/g).map(Number), i }));
+function camAt(t) {
+  let a = CAM[0], b = CAM[CAM.length - 1];
+  for (let i = 0; i < CAM.length - 1; i++) if (t >= CAM[i].t && t <= CAM[i + 1].t) { a = CAM[i]; b = CAM[i + 1]; break; }
+  if (t > CAM[CAM.length - 1].t) a = b;
+  const p = a === b ? 1 : eio(clamp01((t - a.t) / (b.t - a.t)));
+  return { cx: lerp(a.cx, b.cx, p), cy: lerp(a.cy, b.cy, p), z: Math.exp(lerp(Math.log(a.z), Math.log(b.z), p)) };
+}
+window.render = function (tScreen) {
+  const t = tScreen / 0.85;
+  const c = camAt(t);
+  cam.setAttribute('transform', 'translate(' + q(950 - c.cx * c.z) + ' ' + q(530 - c.cy * c.z) + ') scale(' + q(c.z) + ')');
+  for (const el of els) {
+    const p = clamp01((t - el._s) / el._d);
+    let v;
+    if (el.dataset.k === 'd') {
+      const pe = eio(p);
+      const fill = clamp01((p - 0.55) / 0.45);
+      v = q(1 - pe) + '|' + q(fill) + '|' + (p > 0 ? 1 : 0);
+      if (v !== el._last) { el.style.strokeDashoffset = q(1 - pe); el.style.fillOpacity = q(fill); el.style.opacity = p > 0 ? 1 : 0; }
+    } else {
+      v = q(eo(p));
+      if (v !== el._last) el.style.opacity = v;
+    }
+    el._last = v;
+  }
+  // layers lift: from flat (z = 0) to their height, one after another
+  for (const L of layers) {
+    const p = eio(clamp01((t - 4.4 - L.i * 0.12) / 1.1));
+    const m = L.m.slice();
+    m[5] = m[5] + L.z * (1 - p);
+    L.g.setAttribute('transform', 'matrix(' + m.map((v) => q(v)).join(' ') + ')');
+  }
+};
+window.LENGTH = 11;
+if (!new URLSearchParams(location.search).has('still')) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % (window.LENGTH + 1.5); window.render(Math.min(t, window.LENGTH)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else window.render(0);
+</script>
+</body></html>

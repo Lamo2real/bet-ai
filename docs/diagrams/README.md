@@ -27,4 +27,6 @@ Most diagrams are Mermaid code blocks that GitHub renders in place. They live ne
 | `recommendation-card-design-intent.png` | The same drawing as an image |
 | `recommendation-card-design-intent-motion/` | An animated version of the drawing (about 11 s, monochrome, unbranded) with its own `README.md` describing the files and how to render a video |
 
+The measured drawings of every main screen (UI-SCR-001 to 011), with their motion films, are in `docs/design/dimensional/` (see its `README.md`).
+
 These drawings describe design intent. The implemented card is in `apps/web/src`, and the rules are in `docs/DESIGN_SYSTEM.md`.

@@ -1,0 +1,341 @@
+// Per-screen content for the dimensional sheets: notes (FIXED / RECORDED), codes and tables.
+// Values in tables come from measurements.json (measured) or tokens.css (token), never guessed.
+
+const sh = (Y, BL, SP) => ({ Y, BL, SP, E1: BL + SP - Y, E2: BL + SP, E3: BL + SP + Y });
+export const TOKENS = {
+  shadow2: sh(10, 30, -6), // --shadow-2, cards and panels
+  shadow3: sh(24, 60, -12), // --shadow-3, the floating bottom bar and rail
+};
+
+const px = (v) => `${Math.round(v * 10) / 10}`;
+import { stackedPair } from './kit.mjs';
+const firstGap = (d) => {
+  const p = stackedPair(d);
+  return p ? px(p[1].y - (p[0].y + p[0].h)) : '[TBD]';
+};
+
+function shellTable(data) {
+  const { phone: P, tablet: T, desktop: D } = data;
+  return ['SHELL', [
+    ['NI', 'nav-inset', '16 = space-4'],
+    ['GP', 'gutter (phone)', `${px(P.main.x)} · fluid`],
+    ['GT', 'gap (tablet)', '24 = space-6'],
+    ['GD', 'gap (desktop)', '32 = space-8'],
+    ['RW', 'rail-w', '96'],
+    ['SW', 'sidebar-w', '264'],
+    ['NB', 'bottom-nav-h', '68'],
+    ['CM', 'content-max', '1240'],
+    ['W', 'content w p/t/d', `${P.main.w} / ${T.main.w} / ${D.main.w}`],
+    ['S0', 'column top pad', '16 = space-4'],
+    ['H1', 'topbar h p/t/d HUG', `${P.topbar.h} / ${T.topbar.h} / ${D.topbar.h}`],
+    ['T1', 'touch-min', '44'],
+  ]];
+}
+
+function spacingTable(data, rows = []) {
+  const { phone: P, tablet: T, desktop: D } = data;
+  return ['SPACING', [
+    ['S1', 'page gap p/t/d', `${firstGap(P)} / ${firstGap(T)} / ${firstGap(D)}`],
+    ['S2', 'section / grid gap', '16 = space-4'],
+    ['P1', 'card-pad-block', '20 p · 24 t/d'],
+    ['P2', 'card-pad-inline', '16 · 20 ≥480 · 24 ≥768'],
+    ...rows,
+  ]];
+}
+
+const radiusTable = (rows) => ['RADIUS', rows];
+const shadowTable = (code, s) => ['SHADOW', [
+  ['', code, ''],
+  ['Y', 'offset y', `${s.Y}`],
+  ['BL', 'blur', `${s.BL}`],
+  ['SP', 'spread', `${s.SP}`],
+  ['E1', 'top = BL+SP−Y', `${s.E1}`],
+  ['E2', 'side = BL+SP', `${s.E2}`],
+  ['E3', 'bottom = BL+SP+Y', `${s.E3}`],
+]];
+function typeTable(data) {
+  const { phone: P, tablet: T, desktop: D } = data;
+  return ['TYPE', [
+    ['T1', 'h1 p/t/d', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
+    ['T2', 'h2 text-xl', '20 to 24'],
+    ['T3', 'h3 text-lg', '17 to 19'],
+    ['T4', 'body text-md', '16'],
+    ['T5', 'small text-xs', '12'],
+  ]];
+}
+
+const CARD_RADII = [['R1', 22], ['R3', 16], ['RP', 28], ['R4', 14]];
+const cardRadius = (extra = []) => radiusTable([
+  ['R1', 'radius-lg (card)', '22'],
+  ['RP', 'radius-xl (panel)', '28'],
+  ['R3', 'radius-md (control)', '16'],
+  ['R4', 'pill = h ÷ 2', 'radius-pill'],
+  ...extra,
+]);
+const std = (extraSpacing = [], extraRadius = [], shadow = ['SHADOW-2', TOKENS.shadow2]) => (data) => [
+  shellTable(data),
+  spacingTable(data, extraSpacing),
+  cardRadius(extraRadius),
+  shadowTable(...shadow),
+  typeTable(data),
+];
+const KV = [
+  ['NI', 'nav-inset 16'],
+  ['GP', 'gutter clamp(16..32)'],
+  ['P1 · P2', 'card-pad 20·16 → 24·24'],
+  ['S1', 'page gap 32'],
+  ['R1', 'card 22 · panel 28'],
+  ['R2', 'inner = r1 − p'],
+  ['T1', 'touch 44'],
+];
+
+const navDetail = (vp) => (data) => {
+  const d = data[vp];
+  return { ...d.nav, kids: d.navItems.filter((k) => k.h >= 20).map((k) => ({ depth: 1, ...k })) };
+};
+
+export const SHEETS = [
+  {
+    key: 'shell', dwg: 'UI-SCR-001', measure: 'overview', title: 'App shell and navigation',
+    scope: 'Column, top bar and the three navigation forms: bottom bar (phone), rail (tablet), sidebar (desktop).',
+    notes: [
+      [1, 'Navigation by width: bottom bar under 768, rail 768 to 1179, sidebar 1180 and up.'],
+      [2, 'FIXED: one nav inset NI = 16 for bar, rail and sidebar (was 10, 12 and 16). The bar now lines up with the phone gutter GP and the rail top lines up with the title.'],
+      [3, 'FIXED: nested corners. Bar tab R2 = R1 − 6 = 20, rail tab R1 − 8 = 18, sidebar item RP − S3 = 28 − 12 = 16 (was 14).'],
+      [4, 'FIXED: rail tabs match bar tabs: NT 56 tall, icon I1 24 (rail was 58 and 22).'],
+      [5, 'FIXED: tablet content has GT = 24 on both sides (the right side used the fluid gutter, about 23).'],
+      [6, 'Every tab and item is at least T1 = 44 × 44.'],
+      [0, 'Phone content clears the bar: bottom pad = NB + NI + 16 = 100.'],
+    ],
+    marks: [[1, 'phone', 'nav'], [2, 'tablet', 'nav'], [5, 'tablet', 'main'], [6, 'desktop', 'nav']],
+    details: [
+      { label: 'DETAIL A · BOTTOM BAR (PHONE)', el: navDetail('phone') },
+      { label: 'DETAIL B · SIDEBAR (DESKTOP)', el: navDetail('desktop'), opts: { maxScale: 0.32 } },
+    ],
+    nest: { R1: 26, P: 6, pCode: 'BP', formula: 'R2 = R1 − BP = 26 − 6 = 20' },
+    radii: [['R1', 26], ['R2', 20], ['RS', 18], ['RT', 16]],
+    shadow: TOKENS.shadow3, shadowCode: 'SHADOW-3 (BAR, RAIL)',
+    keyVars: [['NI', 'nav-inset 16'], ['NB', 'bar h 68'], ['NT', 'tab h 56'], ['RW · SW', 'rail 96 · sidebar 264'], ['GT · GD', 'side gap 24 · 32'], ['R2', 'tab = r1 − bp'], ['T1', 'touch 44']],
+    tables: (data) => [
+      shellTable(data),
+      ['NAV', [
+        ['NT', 'nav-tab-h', '56'],
+        ['I1', 'nav-tab-icon', '24'],
+        ['BP', 'bar pad', '6'],
+        ['RP2', 'rail pad x', '8'],
+        ['SI', 'sidebar item h', '44 = T1'],
+        ['S3', 'sidebar pad x', '12 = space-3'],
+      ]],
+      radiusTable([
+        ['R1', 'radius-navbar', '26'],
+        ['RP', 'radius-xl (sidebar)', '28'],
+        ['R2', 'bar tab = R1 − BP', '20'],
+        ['RS', 'rail tab = R1 − RP2', '18'],
+        ['RT', 'sidebar item = RP − S3', '16'],
+      ]),
+      shadowTable('SHADOW-3', TOKENS.shadow3),
+      typeTable(data),
+    ],
+  },
+  {
+    key: 'overview', dwg: 'UI-SCR-002', measure: 'overview', title: 'Overview',
+    scope: 'Home: greeting, notices, four stat tiles, pick and data columns.',
+    notes: [
+      [1, 'Page rhythm S1 = 32 between sections at every width.'],
+      [2, 'RECORDED: stat tiles are the TILE variant, pad 20 at every width: small cards, four across on desktop, so they keep the tighter pad.'],
+      [3, 'FIXED: cards and panels share P1 / P2: 20 / 16 under 480, 20 / 20 from 480, 24 / 24 from 768.'],
+      [4, 'Tile grid: one column on phones, three on tablet, four on desktop, gap S2 = 16.'],
+      [5, 'Title is fluid: T1 = clamp(36, 1.6rem + 3vw, 60).'],
+    ],
+    marks: [[1, 'phone', 'gap'], [3, 'desktop', 'panel'], [5, 'tablet', 'topbar']],
+    details: [{ label: 'DETAIL A · STAT TILE (DESKTOP)', vp: 'desktop' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['ST', 'stat tile pad', '20 TILE'], ['S3', 'tile stack gap', '8 = space-2']]),
+  },
+  {
+    key: 'picks', dwg: 'UI-SCR-003', measure: 'picks', title: 'Picks',
+    scope: 'Recommendation inbox: head, filters and the pick cards with ACCEPT BET and DON\'T BET.',
+    notes: [
+      [1, 'RECORDED: Picks use S1 = 24 between head and list and between cards (one continuous list). Other pages use 32 between sections.'],
+      [2, 'FIXED: pick card pad uses P1 / P2. From 480 to 767 it is now 20 / 20 (was 24), the same as every other card.'],
+      [3, 'Wide cards (container 720 and up): two columns, column gap 32.'],
+      [4, 'ACCEPT BET and DON\'T BET: H 56, R3 = 16, equal width FILL, word plus icon.'],
+      [5, 'Phones: the decide bar sticks above the bottom bar at NB + NI + 8. Nested corner 24 / 8 / 16.'],
+      [0, 'RECORDED: the filter bar is the TOOLBAR variant, pad 16 at every width.'],
+    ],
+    marks: [[1, 'phone', 'gap'], [2, 'tablet', 'panel'], [3, 'desktop', 'panel']],
+    details: [{ label: 'DETAIL A · PICK CARD (DESKTOP)', vp: 'desktop' }],
+    nest: { R1: 24, P: 8, pCode: 'S2', formula: 'R3 = RB − S2 = 24 − 8 = 16' },
+    radii: [['R1', 22], ['RB', 24], ['R3', 16], ['R4', 14]],
+    keyVars: [['S1', 'list gap 24'], ['P1 · P2', 'card pad 20·16 → 24·24'], ['HA', 'decide h 56'], ['R3', 'decide 16'], ['RB', 'bar = r3 + s2'], ['CQ', 'two columns ≥ 720'], ['T1', 'touch 44']],
+    tables: std([['HA', 'accept / decline h', '56 (btn-lg)'], ['S3', 'card stack gap', '20 = space-5'], ['CG', 'wide column gap', '32'], ['TB', 'toolbar pad', '16']], [['RB', 'decide bar = R3 + S2', '24']]),
+  },
+  {
+    key: 'accept-decline', dwg: 'UI-SCR-004', measure: 'accept', title: 'Accept sheet and decline',
+    scope: 'ACCEPT BET sheet (paper mode) over Picks, and the skipped card DON\'T BET leaves behind.',
+    overlay: true,
+    notes: [
+      [1, 'ACCEPT BET opens a sheet: bottom sheet on phones, centred 560 wide from 768.'],
+      [2, 'FIXED: phone sheet edges at NI = 16, the same as the content column and bottom bar (was 8).'],
+      [3, 'Sheet pad 8 / 20 / 20 (handle row on top), RP = 28.'],
+      [4, 'Close is an icon action Z = 44 × 44.'],
+      [5, 'DON\'T BET turns the card into a skipped card with Undo for 10 s. Nothing is sent during the undo window.'],
+      [6, 'FIXED: the skipped card uses P1 / P2 (was 16 all round), so its content lines up with the cards around it.'],
+      [0, 'Paper mode only. Nothing here submits or implies real money.'],
+    ],
+    marks: [[1, 'phone', 'main'], [2, 'tablet', 'main']],
+    details: [
+      { label: 'DETAIL A · ACCEPT SHEET (PHONE)', vp: 'phone' },
+      { label: 'DETAIL B · SKIPPED CARD (PHONE)', el: (_d, M) => M.screens.decline.phone.detail },
+    ],
+    radii: [['RP', 28], ['R1', 22], ['R3', 16], ['R4', 22]],
+    keyVars: [['NI', 'sheet edge 16'], ['SW', 'sheet w 560 ≥768'], ['SP', 'pad 8·20·20'], ['RP', 'sheet 28'], ['Z', 'close 44'], ['UN', 'undo 10 s'], ['P1 · P2', 'skipped pad = card']],
+    tables: (data) => [
+      shellTable(data),
+      ['SHEET', [
+        ['SW', 'sheet w p/t/d', `${data.phone.detail.w} / ${data.tablet.detail.w} / ${data.desktop.detail.w}`],
+        ['SH', 'sheet h max', 'min(80dvh, 640)'],
+        ['SP', 'sheet pad', '8 / 20 / 20'],
+        ['Z', 'close action', '44 × 44'],
+        ['HD', 'handle', '40 × 5'],
+        ['P1', 'skipped pad block', '= card P1'],
+        ['P2', 'skipped pad inline', '= card P2'],
+        ['UN', 'undo window', '10 s'],
+      ]],
+      cardRadius(),
+      shadowTable('SHADOW-2', TOKENS.shadow2),
+      typeTable(data),
+    ],
+  },
+  {
+    key: 'bets', dwg: 'UI-SCR-005', measure: 'bets', title: 'My bets',
+    scope: 'Bet history: filter, tabs, cards on phones, one table panel from 768.',
+    notes: [
+      [1, 'Under 768 the history is cards. From 768 it is a table inside one glass panel.'],
+      [2, 'RECORDED: the table panel is the TABLE variant, pad 8 / 12: the cells carry their own padding.'],
+      [3, 'FIXED: bet title links are at least 24 tall (were 22) to meet the 24 × 24 target size.'],
+      [4, 'Segmented filter and tabs: H 50.'],
+      [5, 'FIXED: bet cards use P1 / P2.'],
+    ],
+    marks: [[1, 'phone', 'gap'], [2, 'tablet', 'panel'], [3, 'desktop', 'panel']],
+    details: [{ label: 'DETAIL A · BET CARD (PHONE)', vp: 'phone' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['TP', 'table panel pad', '8 / 12 TABLE'], ['HS', 'segmented h', '50'], ['LK', 'title link h min', '24']]),
+  },
+  {
+    key: 'accounts', dwg: 'UI-SCR-006', measure: 'accounts', title: 'Accounts',
+    scope: 'Bookmaker accounts: notice, section head and account cards (paper accounts, DEMO data).',
+    notes: [
+      [1, 'Account grid: one column under 1180, two columns on desktop, gap S2 = 16.'],
+      [2, 'Account cards use P1 / P2 and R1 = 22.'],
+      [3, 'Notices are inline panels: lead tile 36, pad 16, gap 12.'],
+      [0, 'LIVE mode is locked. No real-money control is drawn.'],
+    ],
+    marks: [[1, 'desktop', 'panel'], [3, 'phone', 'gap']],
+    details: [{ label: 'DETAIL A · ACCOUNT CARD (DESKTOP)', vp: 'desktop' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['S3', 'card stack gap', '16 = space-4'], ['NL', 'notice lead', '36']]),
+  },
+  {
+    key: 'performance', dwg: 'UI-SCR-007', measure: 'performance', title: 'Performance',
+    scope: 'Results: notice, strategy cards (phones) or table (768 and up), chart panel.',
+    notes: [
+      [1, 'Strategy results: cards under 768, table panel from 768 (TABLE variant pad 8 / 12, RECORDED).'],
+      [2, 'FIXED: result cards use P1 / P2.'],
+      [3, 'Chart panel uses P1 / P2; the plot FILLs the panel width.'],
+      [0, 'Past results only. Nothing here promises profit.'],
+    ],
+    marks: [[1, 'tablet', 'panel'], [2, 'phone', 'gap']],
+    details: [{ label: 'DETAIL A · RESULT CARD (PHONE)', vp: 'phone' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['TP', 'table panel pad', '8 / 12 TABLE']]),
+  },
+  {
+    key: 'live', dwg: 'UI-SCR-008', measure: 'live', title: 'Live',
+    scope: 'Matches being watched: intro, section head and match cards with lineups.',
+    notes: [
+      [1, 'Match grid: one column under 1180, two on desktop, gap S2 = 16.'],
+      [2, 'FIXED: match cards use P1 / P2. They were 20 / 16, then 20 from 480 and never 24, unlike the other cards.'],
+      [3, 'Card stack gap S3 = 16.'],
+    ],
+    marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'panel']],
+    details: [{ label: 'DETAIL A · MATCH CARD (DESKTOP)', vp: 'desktop' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['S3', 'card stack gap', '16 = space-4']]),
+  },
+  {
+    key: 'health', dwg: 'UI-SCR-009', measure: 'health', title: 'Health',
+    scope: 'System health: status hero, provider and job sections, log panel.',
+    notes: [
+      [1, 'Hero is the PANEL variant: RP = 28, pad 20 on phones, 24 / 32 from 768, lead tile 56.'],
+      [2, 'RECORDED: on tablet the long title plus the status chips do not fit 674 px, so the top bar wraps and H1t grows to about 200. Content-driven, not a spacing error.'],
+      [3, 'Provider cards use P1 / P2, two columns from 768.'],
+      [4, 'FIXED: the empty and error state tile follows radius = size × 0.3 (56 → 17).'],
+    ],
+    marks: [[1, 'phone', 'gap'], [2, 'tablet', 'topbar']],
+    details: [{ label: 'DETAIL A · STATUS HERO (DESKTOP)', vp: 'desktop' }],
+    radii: [['RP', 28], ['R1', 22], ['RL', 17], ['R3', 16]],
+    keyVars: KV,
+    tables: std([['HP', 'hero pad p / t+d', '20 / 24·32'], ['HL', 'hero lead tile', '56']], [['RL', 'lead tile = 56 × 0.3', '17']]),
+  },
+  {
+    key: 'help', dwg: 'UI-SCR-010', measure: 'help', title: 'Help',
+    scope: 'How it works (four steps), questions, safety note and the plain-words glossary.',
+    notes: [
+      [1, 'RECORDED: the four steps are the TILE variant, pad 20 at every width (like stat tiles).'],
+      [2, 'Steps: one column on phones, two on tablet, four on desktop, gap S2 = 16.'],
+      [3, 'Questions, safety and glossary panels use P1 / P2.'],
+      [0, 'Plain words first, the trade word second.'],
+    ],
+    marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'gap']],
+    details: [{ label: 'DETAIL A · STEP TILE (DESKTOP)', vp: 'desktop' }],
+    radii: CARD_RADII,
+    keyVars: KV,
+    tables: std([['ST', 'step tile pad', '20 TILE'], ['S3', 'tile stack gap', '12 = space-3']]),
+  },
+  {
+    key: 'settings', dwg: 'UI-SCR-011', measure: 'settings', title: 'Settings orchard',
+    scope: 'Search, the orchard list (phones) or two panes (tablet, desktop), and a leaf page.',
+    notes: [
+      [1, 'Phones: search, then the orchard list panel (pad 8, RP = 28). Tablet and desktop: two panes, list up to 16rem plus detail, gap 20.'],
+      [2, 'RECORDED: settings rhythm is 20 (search, panel, panes). The orchard is a two-level tool, not a stack of sections.'],
+      [3, 'FIXED: every icon tile uses radius = size × 0.3. Tiles of 34 to 60 had 10 to 18 with mixed ratios (44 tiles had 12 and 14, 56 tiles 16 and 18).'],
+      [4, 'FIXED: pill shapes use the pill token (four raw 999 values).'],
+      [5, 'RECORDED: the leaf title is 32, larger than section titles (24): it is the heading of the leaf page.'],
+      [6, 'RECORDED: branch titles are 19 at weight 640: they label groups, not cards.'],
+    ],
+    marks: [[1, 'phone', 'panel'], [2, 'tablet', 'gap']],
+    details: [
+      { label: 'DETAIL A · ORCHARD LIST (PHONE)', vp: 'phone', opts: { maxScale: 0.5 } },
+      { label: 'DETAIL B · LEAF (DESKTOP)', el: (_d, M) => M.screens['settings-leaf'].desktop.detail },
+    ],
+    radii: [['RP', 28], ['RT', 14], ['RS', 11], ['R4', 14]],
+    keyVars: [['SG', 'settings gap 20'], ['LW', 'list ≤ 16rem'], ['RP', 'panel 28'], ['TR', 'tile r = size × 0.3'], ['LT', 'row tile 48'], ['R4', 'pill = h ÷ 2'], ['T1', 'touch 44']],
+    tables: (data) => [
+      shellTable(data),
+      ['ORCHARD', [
+        ['SG', 'settings gap', '20 = space-5'],
+        ['LW', 'list pane w', '14rem to 16rem'],
+        ['LP', 'list pad p / t+d', '8 / 12'],
+        ['LT', 'row tile', '48'],
+        ['NT', 'nav tile', '34'],
+        ['ST', 'search tile', '36'],
+        ['TR', 'tile-ratio', '0.3'],
+      ]],
+      radiusTable([
+        ['RP', 'radius-xl (panel)', '28'],
+        ['RT', 'row tile = 48 × TR', '14'],
+        ['RS', 'search tile = 36 × TR', '11'],
+        ['RN', 'nav tile = 34 × TR', '10'],
+        ['R4', 'pill = h ÷ 2', 'radius-pill'],
+      ]),
+      shadowTable('SHADOW-2', TOKENS.shadow2),
+      typeTable(data),
+    ],
+  },
+];

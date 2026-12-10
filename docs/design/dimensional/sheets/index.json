@@ -1,0 +1,57 @@
+[
+ {
+  "file": "001-shell.html",
+  "title": "App shell and navigation",
+  "dwg": "UI-SCR-001"
+ },
+ {
+  "file": "002-overview.html",
+  "title": "Overview",
+  "dwg": "UI-SCR-002"
+ },
+ {
+  "file": "003-picks.html",
+  "title": "Picks",
+  "dwg": "UI-SCR-003"
+ },
+ {
+  "file": "004-accept-decline.html",
+  "title": "Accept sheet and decline",
+  "dwg": "UI-SCR-004"
+ },
+ {
+  "file": "005-bets.html",
+  "title": "My bets",
+  "dwg": "UI-SCR-005"
+ },
+ {
+  "file": "006-accounts.html",
+  "title": "Accounts",
+  "dwg": "UI-SCR-006"
+ },
+ {
+  "file": "007-performance.html",
+  "title": "Performance",
+  "dwg": "UI-SCR-007"
+ },
+ {
+  "file": "008-live.html",
+  "title": "Live",
+  "dwg": "UI-SCR-008"
+ },
+ {
+  "file": "009-health.html",
+  "title": "Health",
+  "dwg": "UI-SCR-009"
+ },
+ {
+  "file": "010-help.html",
+  "title": "Help",
+  "dwg": "UI-SCR-010"
+ },
+ {
+  "file": "011-settings.html",
+  "title": "Settings orchard",
+  "dwg": "UI-SCR-011"
+ }
+]

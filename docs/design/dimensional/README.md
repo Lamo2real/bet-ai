@@ -1,0 +1,55 @@
+# Dimensional drawings and motion films
+
+One monochrome dimensional drawing per main screen of the web app, measured from the running app, plus a motion film of each sheet. They are the reference for designing and checking the UI: layout, spacing, grid, sizes, radii, type scale and touch targets. Made with the `dimensional-drawing` and `dimensional-drawing-motion` skills.
+
+Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title block, general notes and key variables, then one drawing: plan views at phone 390×844, tablet 834×1112 and desktop 1440×900 (first screen), an exploded layer stack, measured component details, a nested-corner detail, radius details, the shadow envelope, the type scale and the variable tables. Every dimension is a code; the tables give the variable and value.
+
+| Dwg | Screen | Sheet | Film |
+|---|---|---|---|
+| UI-SCR-001 | App shell and navigation (bottom bar, rail, sidebar) | `sheets/001-shell.html` | `films/001-shell.mp4` |
+| UI-SCR-002 | Overview | `sheets/002-overview.html` | `films/002-overview.mp4` |
+| UI-SCR-003 | Picks (pick card, ACCEPT BET and DON'T BET) | `sheets/003-picks.html` | `films/003-picks.mp4` |
+| UI-SCR-004 | Accept sheet and decline (skipped card) | `sheets/004-accept-decline.html` | `films/004-accept-decline.mp4` |
+| UI-SCR-005 | My bets | `sheets/005-bets.html` | `films/005-bets.mp4` |
+| UI-SCR-006 | Accounts | `sheets/006-accounts.html` | `films/006-accounts.mp4` |
+| UI-SCR-007 | Performance (Results) | `sheets/007-performance.html` | `films/007-performance.mp4` |
+| UI-SCR-008 | Live | `sheets/008-live.html` | `films/008-live.mp4` |
+| UI-SCR-009 | Health | `sheets/009-health.html` | `films/009-health.mp4` |
+| UI-SCR-010 | Help | `sheets/010-help.html` | `films/010-help.mp4` |
+| UI-SCR-011 | Settings orchard (list, two panes, leaf) | `sheets/011-settings.html` | `films/011-settings.mp4` |
+
+`films/*.html` are the same films as live pages (they loop in a browser). Each film is 11 s at 1920×1080, 30 fps: close-up on the phone plan while it draws, pull back to all three plan views, the layer stack lifts while the component details draw, then the whole sheet resolves and holds.
+
+## Rebuild
+
+With the API and the web dev server running (`npm run dev`), from the repo root:
+
+```
+node docs/design/dimensional/tools/measure.mjs http://localhost:5173 > docs/design/dimensional/measurements.json
+node docs/design/dimensional/tools/build-sheets.mjs
+node docs/design/dimensional/tools/build-films.mjs --render
+```
+
+`measure.mjs` opens every screen in Chromium at the three widths and records boxes and computed styles. It opens the ACCEPT BET sheet and closes it, and presses DON'T BET then Undo inside the undo window, so nothing is sent and no bet is placed. `build-sheets.mjs` draws the sheets from `measurements.json` and `tools/sheets.config.mjs` (notes and tables). `build-films.mjs --render` needs `ffmpeg`.
+
+## Audit (2026-12-10)
+
+Everything the drawings showed out of line, and what happened to it. FIXED items are in the source; RECORDED items are kept on purpose.
+
+| # | Finding | Result |
+|---|---|---|
+| 1 | Card padding differed per card: pick card 20/16 then 24 from 480, match card 20/16 then 20 from 480, feature panels 20 then 24 from 768, bet and result cards 20/16 always, skipped card 16 | FIXED: `--card-pad-block` / `--card-pad-inline` tokens (20/16, 20/20 from 480, 24/24 from 768) used by every card and panel |
+| 2 | Navigation insets 10 (bar), 12 (rail) and 16 (sidebar); phone sheet 8 | FIXED: one `--nav-inset` 16 (= phone gutter). The bar and phone sheets line up with the content column, the rail top with the title |
+| 3 | Sidebar item radius 14 inside a 28 panel with 12 padding (nested corner should be 16) | FIXED: `calc(var(--radius-xl) - var(--space-3))` |
+| 4 | Bar and rail tab radii 20 and 18 were right but hard-coded, navbar radius a raw 26 | FIXED: `--radius-navbar` with derived tab radii |
+| 5 | Rail tabs 58 tall with 22 px icons, bar tabs 56 with 24 | FIXED: `--nav-tab-h` 56 and `--nav-tab-icon` 24 for both |
+| 6 | Tablet content: 24 px gap after the rail but the fluid gutter (about 23) on the right | FIXED: 24 on both sides |
+| 7 | Icon tiles 34 to 60 px with radii 10 to 18 in mixed ratios (44 px tiles 12 and 14, 56 px tiles 16 and 18) | FIXED: radius = size × `--tile-ratio` (0.3) |
+| 8 | Raw `999px` pill radii (settings, scrollbar) | FIXED: `--radius-pill` |
+| 9 | Bet title links in the table 22 px tall (under the 24 × 24 target size) | FIXED: min height 24 |
+| 10 | Picks use 24 between head, list and cards; other pages 32 between sections | RECORDED: Picks is one continuous list of tall cards |
+| 11 | Stat tiles and help steps keep pad 20 at every width; filter bar 16; table panels 8/12 | RECORDED: tile, toolbar and table variants (small cards, a toolbar, cells with their own padding) |
+| 12 | Settings rhythm 20, leaf title 32, branch titles 19 at weight 640 | RECORDED: the orchard is a two-level tool; the leaf title is that page's heading; branch titles label groups |
+| 13 | Health top bar wraps on tablet (about 200 tall, others 144) | RECORDED: the long title plus status chips do not fit 674 px; content-driven |
+
+No values were invented: anything the source does not define would be marked `[TBD]` on a sheet. The sheets are unbranded and carry no copy, only slot names. All data in the app is DEMO data in paper mode; nothing on the sheets implies real-money betting.

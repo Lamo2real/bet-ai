@@ -84,4 +84,6 @@ In code comments, docs, commit messages and chat: **no em dashes, no en dashes a
 
 ## Docs to keep in sync
 
+UI layout is designed and checked with the dimensional drawings in `docs/design/dimensional/` (skills `dimensional-drawing` and `dimensional-drawing-motion`). A change to spacing, sizes, radii, type or navigation re-runs `tools/measure.mjs` and `tools/build-sheets.mjs` (films with `tools/build-films.mjs --render`) in the same branch.
+
 When behaviour changes, update the matching doc in the same branch: `docs/STATUS.md` (honest feature status), `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/SECURITY.md`, the README of the area, and for infrastructure `docs/AWS_ARCHITECTURE.md`, `docs/DEPLOYMENT.md` and `docs/COST_ESTIMATE.md`. Add new documents to `docs/INDEX.md`.
