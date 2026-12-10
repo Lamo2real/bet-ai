@@ -115,7 +115,7 @@ src/betai/core/
   settings.py       DEFAULT_SETTINGS, merge, reset, SAFE_LIMIT_WARNINGS
   state_machine.py  transition table, IllegalTransitionError
   opportunity.py metrics.py
-  strategies/       types, positions, poisson, defender_to_attacker, registry (11 skills)
+  strategies/       types, positions, poisson, defender_to_attacker, position_mismatch, registry (11 skills)
 tests/core/         unit tests of the pure core (plus the no-float guard)
 tests/parity/       fixtures/*.json (frozen expected outputs) and test_parity.py
 ```
@@ -137,7 +137,6 @@ Conventions:
 - Plain numbers in confidence and strategy inputs are `Decimal` (floats rejected), so `toFixed(1)` style notes use exact decimal half-up rounding. JavaScript rounds the binary float, so a tie such as 1.15 could print differently there.
 - `email` fields use a simple pattern instead of zod's full email check.
 - Deliberate difference (hardening, not historical): settings models reject unknown keys (`extra="forbid"`) and negative or huge limits and stakes. The TypeScript draft silently dropped unknown keys. The parity case `mergeSettings unknown key stripped` stays in the frozen fixture file; `tests/parity/test_parity.py` lists it in `KNOWN_DIFFERENCES` and expects a validation error instead. Regression tests: `tests/api/test_f1_currency_validation.py`.
-- Deliberate difference: skills implemented after the port (for example `opponent-weakness`) are IMPLEMENTED in the registry and on in the default toggles, while the frozen fixtures still list them as DESIGNED and off. `tests/parity/test_parity.py` replaces only those skills' registry entries and default toggles in the expected values of the registry, default settings and picks reset cases; everything else is still compared exactly.
 - Deliberate difference: `check_risk` has an optional `openStakesToday` input and the daily loss limit counts it (settled loss plus open stakes placed today plus this stake). Without that input (every frozen parity case) the result is identical to the draft. Tests: `tests/core/test_risk.py`, `tests/api/test_f1_daily_loss.py`.
 
 ## Database (`betai.db`)
