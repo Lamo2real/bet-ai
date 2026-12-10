@@ -120,11 +120,13 @@ class _Rates(NamedTuple):
     conversion: Decimal
 
 
-def _empty_history() -> RoleHistory:
+def empty_role_history() -> RoleHistory:
+    """A role history with no matches (used when a role group is missing)."""
     return RoleHistory(appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0)
 
 
-def _sum_history(inp: StrategyInput) -> RoleHistory:
+def sum_role_history(inp: StrategyInput) -> RoleHistory:
+    """Totals over every role group in the player's history."""
     histories = list(inp.history.values())
     return RoleHistory(
         appearances=sum(h.appearances for h in histories),
@@ -188,6 +190,29 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     return reasons
 
 
+def per90(count: int, minutes: Decimal) -> Decimal:
+    """Per 90 rate of a total over ``minutes`` (0 when there are no minutes)."""
+    return dec(count) / minutes * 90 if minutes > 0 else Decimal(0)
+
+
+def history_weight(minutes: Decimal) -> Decimal:
+    """Shrinkage weight of the player's own history: minutes / (minutes + prior strength)."""
+    return minutes / (minutes + DTA_THRESHOLDS.prior_strength_minutes)
+
+
+def blend_rate(own_rate90: Decimal, prior_rate90: Decimal, weight: Decimal) -> Decimal:
+    """Blend the player's own per 90 rate with a positional prior: w * own + (1 - w) * prior."""
+    return weight * own_rate90 + (1 - weight) * prior_rate90
+
+
+def blended_conversion(total: RoleHistory, prior_conversion: Decimal) -> Decimal:
+    """Goals per shot: career conversion blended with a prior, v = shots / (shots + 30)."""
+    s = dec(total.shots)
+    cw = s / (s + DTA_THRESHOLDS.conversion_prior_strength_shots)
+    own_conversion = dec(total.goals) / s if s > 0 else Decimal(0)
+    return cw * own_conversion + (1 - cw) * prior_conversion
+
+
 def _blended_rates(
     inp: StrategyInput,
     position: str,
@@ -196,30 +221,23 @@ def _blended_rates(
 ) -> tuple[_Rates, Decimal]:
     t = DTA_THRESHOLDS
     prior = ATTACKING_ROLE_PRIORS[position]
-    att = inp.history.get("ATTACKING") or _empty_history()
+    att = inp.history.get("ATTACKING") or empty_role_history()
     m = att.minutes
-    weight = m / (m + t.prior_strength_minutes)
+    weight = history_weight(m)
 
-    def per90(count: int) -> Decimal:
-        return dec(count) / m * 90 if m > 0 else Decimal(0)
+    def blend(count: int, prior_rate: Decimal) -> Decimal:
+        return blend_rate(per90(count, m), prior_rate * t.defender_volume_adjustment * scale, weight)
 
-    def blend(hist: Decimal, prior_rate: Decimal) -> Decimal:
-        return weight * hist + (1 - weight) * (prior_rate * t.defender_volume_adjustment * scale)
+    shots = blend(att.shots, prior.shots)
+    shots_on_target = min_dec(blend(att.shots_on_target, prior.shots_on_target), shots)
+    assists = blend(att.assists, prior.assists)
 
-    shots = blend(per90(att.shots), prior.shots)
-    shots_on_target = min_dec(blend(per90(att.shots_on_target), prior.shots_on_target), shots)
-    assists = blend(per90(att.assists), prior.assists)
-
-    s = dec(total.shots)
-    cw = s / (s + t.conversion_prior_strength_shots)
-    own_conversion = dec(total.goals) / s if s > 0 else Decimal(0)
-    conversion = cw * own_conversion + (1 - cw) * (
-        prior.conversion * t.defender_conversion_adjustment * scale
-    )
+    conversion = blended_conversion(total, prior.conversion * t.defender_conversion_adjustment * scale)
     return _Rates(shots, shots_on_target, assists, conversion), weight
 
 
-def _context_multiplier(inp: StrategyInput) -> Decimal:
+def context_multiplier(inp: StrategyInput) -> Decimal:
+    """Team attack index times opponent defence weakness, clamped to 0.6 to 1.6 (1.0 if unknown)."""
     t = DTA_THRESHOLDS
     attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
     weakness = (
@@ -233,25 +251,16 @@ def _goal_probability(rates: _Rates, minutes: Decimal, ctx: Decimal) -> Decimal:
     return poisson_at_least(lambda_goals, 1)
 
 
-def _build_evidence(inp: StrategyInput, total: RoleHistory, rates: _Rates) -> list[Evidence]:
+def lineup_role_evidence(inp: StrategyInput) -> list[Evidence]:
+    """Lineup evidence, FACT versus INFERENCE.
+
+    Official lineup with a confirmed position: one FACT. Official lineup without a stated position:
+    a FACT that he starts plus an INFERENCE about the position. Expected lineup: INFERENCE only.
+    """
     p = inp.player
     pos = inp.match_role.position
     role = inp.match_role
-    stats_at = inp.timestamps.stats_at_utc or inp.now
-    defence = inp.history.get("DEFENSIVE") or _empty_history()
-    skill_source = f"{DEFENDER_TO_ATTACKER_KEY} v{DEFENDER_TO_ATTACKER_VERSION}"
-    evidence: list[Evidence] = [
-        Evidence(
-            kind="STATISTIC",
-            text=(
-                f"{p.name} usually plays as a {POSITION_NAMES[p.usual_position]}. "
-                f"{dec_to_string(defence.minutes)} of his {dec_to_string(total.minutes)} "
-                "recorded minutes were in defence."
-            ),
-            source="player history",
-            observed_at_utc=stats_at,
-        )
-    ]
+    evidence: list[Evidence] = []
     if inp.lineup_status == "CONFIRMED" and role.certainty == "CONFIRMED":
         evidence.append(
             Evidence(
@@ -293,6 +302,28 @@ def _build_evidence(inp: StrategyInput, total: RoleHistory, rates: _Rates) -> li
                 observed_at_utc=role.observed_at_utc,
             )
         )
+    return evidence
+
+
+def _build_evidence(inp: StrategyInput, total: RoleHistory, rates: _Rates) -> list[Evidence]:
+    p = inp.player
+    pos = inp.match_role.position
+    stats_at = inp.timestamps.stats_at_utc or inp.now
+    defence = inp.history.get("DEFENSIVE") or empty_role_history()
+    skill_source = f"{DEFENDER_TO_ATTACKER_KEY} v{DEFENDER_TO_ATTACKER_VERSION}"
+    evidence: list[Evidence] = [
+        Evidence(
+            kind="STATISTIC",
+            text=(
+                f"{p.name} usually plays as a {POSITION_NAMES[p.usual_position]}. "
+                f"{dec_to_string(defence.minutes)} of his {dec_to_string(total.minutes)} "
+                "recorded minutes were in defence."
+            ),
+            source="player history",
+            observed_at_utc=stats_at,
+        )
+    ]
+    evidence.extend(lineup_role_evidence(inp))
     evidence.append(
         Evidence(
             kind="INFERENCE",
@@ -333,14 +364,14 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
             kind="ABSTAIN",
             reasons=["This player is not a defender playing in an attacking role."],
         )
-    total = _sum_history(inp)
+    total = sum_role_history(inp)
     reasons = _abstain_reasons(inp, total)
     if reasons:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 
     pos = inp.match_role.position
     rates, weight = _blended_rates(inp, pos, total)
-    ctx = _context_multiplier(inp)
+    ctx = context_multiplier(inp)
     minutes = inp.expected_minutes.minutes
     exposure = minutes / 90 * ctx
     lambda_shots = rates.shots * exposure

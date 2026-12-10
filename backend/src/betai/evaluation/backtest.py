@@ -50,7 +50,12 @@ from betai.core.schemas import (
 )
 from betai.core.settings import default_settings
 from betai.core.stake import StakeInput, compute_stake
-from betai.core.strategies import IMPLEMENTED_SKILLS, StrategyAbstain, StrategyInput
+from betai.core.strategies import (
+    IMPLEMENTED_SKILLS,
+    StrategyAbstain,
+    StrategyInput,
+    is_in_play_skill,
+)
 from betai.core.strategies.positions import role_group_of
 from betai.core.strategies.types import (
     ExpectedMinutes,
@@ -379,6 +384,10 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
 def _select_skills(cfg: BacktestConfig) -> list[StrategySkill]:
     chosen: list[StrategySkill] = []
     for key, skill in IMPLEMENTED_SKILLS.items():
+        # The backtest decides before kickoff with no live feed, so in-play skills would only
+        # abstain and inflate the abstention statistics.
+        if is_in_play_skill(key):
+            continue
         wanted = (
             key in cfg.strategies
             if cfg.strategies is not None

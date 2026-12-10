@@ -229,3 +229,15 @@ def test_cli_backtest_writes_markdown_and_json(tmp_path: Path, capsys: pytest.Ca
     assert main(["report", "--input", str(tmp_path / "t.json")]) == 0
     assert DEMO_BANNER in capsys.readouterr().out
     assert main(["backtest", "--dataset", "real", "--out", str(tmp_path)]) == 2
+
+
+def test_backtest_never_selects_in_play_skills() -> None:
+    from betai.evaluation.backtest import _select_skills
+
+    key = "substitution-tactical-change"
+    settings = default_settings()
+    settings.picks.strategies[key] = True
+    chosen = {s.key for s in _select_skills(BacktestConfig(settings=settings))}
+    assert key not in chosen and "defender-to-attacker" in chosen
+    chosen = {s.key for s in _select_skills(BacktestConfig(strategies=(key, "defender-to-attacker")))}
+    assert chosen == {"defender-to-attacker"}

@@ -137,8 +137,16 @@ describe('danger rules', () => {
   });
 
   it('asks before turning off the last working strategy', () => {
+    const implemented = META_FIXTURE.strategies.filter((m) => m.status === 'IMPLEMENTED').map((m) => m.key);
+    expect(implemented.length).toBeGreaterThan(1);
     const leaf = leafById('picks-strategies-defender-to-attacker');
-    expect(dangerFor(leaf, false, S)?.title).toBe('Turn off every strategy?');
+    // Another working strategy is still on: no prompt.
+    expect(dangerFor(leaf, false, S)).toBeNull();
+    // Every other working strategy already off: turning this one off asks first.
+    const othersOff = implemented
+      .filter((k) => k !== 'defender-to-attacker')
+      .reduce<Settings>((acc, k) => setAt(acc, `picks.strategies.${k}`, false), S);
+    expect(dangerFor(leaf, false, othersOff)?.title).toBe('Turn off every strategy?');
   });
 
   it('designed strategies are visible but locked as "coming later"', () => {

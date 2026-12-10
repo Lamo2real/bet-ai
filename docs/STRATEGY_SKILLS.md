@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 2 skills **implemented** (defender-to-attacker v1.0.0, set-piece-responsibility v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 9 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, penalty-responsibility v1.0.0, set-piece-responsibility v1.0.0, substitution-tactical-change v1.0.0, in play and off by default, market-lag v1.0.1, odds-comparison v1.0.1, opponent-weakness v1.1.0), 2 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -148,20 +148,50 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 1. Position mismatch (`position-mismatch`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/position_mismatch.py`. Tests: `backend/tests/core/strategies/test_position_mismatch.py`.
 
 - **Purpose:** detect a player picked in a different position group from his usual one (any direction), because his responsibilities and statistics change with the role.
-- **Triggers:** usual position group differs from match position group (GK, DEF, MID, FWD), for example DM playing CB, or a winger playing full-back.
-- **Required fields and freshness:** usual position, match role with certainty and source, lineup status, history by role group. Lineup no older than 120 minutes, stats no older than 14 days.
-- **Analysis steps and features:** map positions to groups; compute per 90 rates in the new role group from the player's history blended with a positional prior for the new role (same shrinkage method as defender-to-attacker); features `role.usual_group`, `role.match_position`, `role.position_change`, `model.*_per90`.
-- **Markets:** shots, shots on target, goalscorer, assist, passes, tackles (direction decides which ones move).
-- **Output:** standard SIGNAL with estimates for markets whose rate changes by more than 15%.
-- **Confidence and uncertainty:** role certainty and lineup status dominate; sensitivity computed by nudging minutes and priors.
-- **Reasons to abstain:** role UNCERTAIN with unconfirmed lineup, stale data, fewer than 450 career minutes, change within the same group (for example CB to LB), data dated after `now`.
-- **Tests and evaluation:** trigger matrix over all position pairs; abstain cases; historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline.
-- **Implementation note:** defender-to-attacker is the highest-value special case of this skill and already shares its position helpers (`strategies/positions.py`). The general version will reuse its blending code.
-- **Input fields:** existing fields (usual position, match role, lineup status, history by role group, timestamps). For passes and tackles markets: `history[group].passes` and `history[group].tackles`.
-- **Change history:** 0.1.0 design.
+- **Triggers:** usual position group differs from match position group (GK, DEF, MID, FWD; AM counts as MID), for example DM playing CB, a winger playing full-back or a striker dropping into midfield. **Not** the defender-to-attacker case (usual CB, LB, RB, LWB or RWB in AM, SS, CF, ST, LW or RW) and **not** the advanced-full-back case (usual LB or RB in LM or RM): see "No double counting" below.
+- **No double counting with defender-to-attacker and advanced-full-back:** defender-to-attacker is the highest-value special case of this one. `position-mismatch` calls `defender_to_attacker_triggers` first and abstains on exactly that case ("A defender playing in attack is the defender-to-attacker skill's case..."), so for one player at most one of the two skills gives a signal. A defender moved into midfield other than AM (for example CB to DM, LWB to CM) is this skill's case. The same rule applies to advanced-full-back: a usual LB or RB picked as LM or RM is that skill's case (`advanced_full_back_triggers`), so this skill abstains there too ("A full-back pushed up into wide midfield is the advanced-full-back skill's case..."). A test runs every pair of the 16 positions and checks that this skill never gives a signal together with either of them. If defender-to-attacker or advanced-full-back is switched off in Settings (or abstains for missing data), nobody covers that case; this skill does not step in.
+- **Required fields and freshness:** usual position, match role with certainty, source and time observed, lineup status, history by role group, expected minutes with certainty. Lineup time (when given) and the role observation time both no older than **120 minutes**, stats with a known date no older than **14 days**.
+- **Analysis steps:**
+  1. Check the trigger (group change, not the defender-to-attacker case), then the abstain rules.
+  2. Baseline (usual role) per 90 for shots, shots on target, assists, passes and tackles, with the defender-to-attacker shrinkage (`blend_rate`, `history_weight`): `usual90 = w0 * ownRate90(usual role group) + (1 - w0) * prior(usual position)`, `w0 = minutes / (minutes + 900)`.
+  3. Personal prior for the new position: `prior(new position) * factor`, where `factor = usual90 / prior(usual position)`, kept between 0.5 and 2. This keeps the player's own level (a quiet winger moved to midfield is not lifted to an average midfielder's numbers) and caps the effect of one unusual history.
+  4. New role per 90: `rate90 = w * ownRate90(new role group) + (1 - w) * personalPrior`, `w = minutes / (minutes + 900)` over the new role group. When the two positions share a role group (for example AM to LW, both ATTACKING), that history is his usual-role history, so `w = 0`. Shots on target are capped at the shots rate.
+  5. Goals per shot blends career conversion with the new position's prior: `c = v * own + (1 - v) * prior`, `v = shots / (shots + 30)` (shared helper `blended_conversion`). Goals per 90 = shots per 90 times `c`.
+  6. Change per metric: `rate90 / usual90 - 1`. Only metrics whose change is **more than 15%** get estimates. Rising rate: OVER (or YES). Falling rate: UNDER (or NO). Direction decides which markets move.
+  7. Expected count `lambda = rate90 * expectedMinutes / 90`, times the context multiplier (team attack index times opponent defence weakness, clamped to 0.6 to 1.6) for shots, shots on target, goals and assists only. Passes and tackles use no context. Poisson as in defender-to-attacker. Every emitted probability is then kept between **0.01 and 0.99**, so no outcome is ever shown as certain or impossible (Poisson is only a rough fit, see Known limits).
+  8. Sensitivity: recompute every emitted probability with minutes times 0.85 and personal priors times 0.8, and with minutes times 1.15 (max 90) and priors times 1.2. `sensitivity = max |high - low| / (2 * base)` over the emitted estimates.
+- **Positional priors per 90 (illustrative starting values, not yet fitted on licensed data):**
+
+  | Position | Shots | Shots on target | Assists | Goals per shot | Passes | Tackles |
+  |---|---|---|---|---|---|---|
+  | GK | 0.02 | 0.01 | 0.01 | 0.02 | 28 | 0.1 |
+  | CB | 0.6 | 0.2 | 0.03 | 0.08 | 55 | 1.3 |
+  | LB, RB | 0.5 | 0.15 | 0.08 | 0.05 | 45 | 1.9 |
+  | LWB, RWB | 0.7 | 0.22 | 0.12 | 0.06 | 42 | 1.7 |
+  | DM | 0.7 | 0.2 | 0.07 | 0.05 | 58 | 2.3 |
+  | CM | 1.0 | 0.33 | 0.1 | 0.07 | 50 | 1.8 |
+  | LM, RM | 1.2 | 0.4 | 0.15 | 0.08 | 35 | 1.5 |
+  | AM | 1.7 | 0.6 | 0.2 | 0.09 | 40 | 1.1 |
+  | LW, RW | 1.9 | 0.65 | 0.17 | 0.10 | 28 | 0.9 |
+  | SS | 2.1 | 0.75 | 0.15 | 0.12 | 25 | 0.7 |
+  | CF | 2.5 | 0.9 | 0.11 | 0.13 | 22 | 0.6 |
+  | ST | 2.6 | 0.95 | 0.10 | 0.13 | 20 | 0.5 |
+
+  Attacking rows reuse the defender-to-attacker priors (`ATTACKING_ROLE_PRIORS`) without its 0.75 and 0.85 "converted defender" adjustments. All numbers must be re-fitted and validated on licensed historical data (Stage 4) before LIVE use.
+- **Features (stable keys):** `role.usual_group`, `role.match_group`, `role.match_position`, `role.position_change`, `role.certainty`, `lineup.status`, `history.total_minutes`, `history.total_appearances`, `history.match_group_minutes`, `model.history_weight`, and per metric (shots, shots_on_target, goals, assists, passes, tackles) `model.<metric>_per90`, `model.usual_<metric>_per90`, `change.<metric>`; then `model.conversion`, `minutes.expected`, `minutes.certainty`, `context.multiplier`, `model.lambda_shots`, `model.lambda_goals`, `model.assumption_sensitivity`. Keys shared with defender-to-attacker (`role.*`, `model.shots_per90` and so on) mean the same thing, so the combiner counts them once.
+- **Markets:** PLAYER_SHOTS (0.5, 1.5, 2.5), PLAYER_SHOTS_ON_TARGET (0.5, 1.5), ANYTIME_GOALSCORER, PLAYER_ASSIST, PLAYER_PASSES (29.5, 39.5, 49.5), PLAYER_TACKLES (0.5, 1.5, 2.5). Passes and tackles only when every history group used supplies `passes` and `tackles`. If the usual role group has no recorded minutes, there is no player data for them, so passes and tackles get no estimate (a bare positional prior never stands in for missing data).
+- **Output:** standard SIGNAL with headline "X, usually a central midfielder, is set to play as striker." ("an" before a vowel, for example "usually an attacking midfielder"), estimates as 4 decimal place strings for the markets whose rate moves more than 15%.
+- **Evidence, FACT versus INFERENCE:** STATISTIC for the usual role and minutes; lineup evidence from the shared helper `lineup_role_evidence` (official lineup with confirmed position is a FACT; official lineup without a stated position is a FACT that he starts plus an INFERENCE about the position; an expected lineup is INFERENCE only); an INFERENCE that the new job means more or fewer of each moved number ("our reading of the tactics, not a confirmed fact"); a STATISTIC with the new and usual per 90 rates.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. Role certainty and lineup status dominate; it exposes `role.certainty`, `lineup.status`, `minutes.certainty`, `history.total_appearances` and `model.assumption_sensitivity`.
+- **Reasons to abstain:** same position group (for example CB to LB); the defender-to-attacker case; the advanced-full-back case (LB or RB playing LM or RM); any input dated after `now` (every time from `input_observation_times`, optional fields included); lineup time or role observation older than 120 minutes (each is checked); stats missing or older than 14 days; no lineup at all; role UNCERTAIN while the lineup is not official; fewer than 450 career minutes; no metric moves more than 15%. Like defender-to-attacker it also abstains on minutes certainty below 0.5 and fewer than 30 expected minutes, so a missing minutes estimate never produces near-certain UNDER prices.
+- **Known limits:** Poisson for passes is a rough baseline (real pass counts are less spread out than Poisson). The player factor assumes his usual-role level carries over to the new role. Role groups (GOALKEEPER, DEFENSIVE, MIDFIELD, ATTACKING) count AM as attacking, while position groups count it as midfield.
+- **Tests (implemented):** trigger matrix over all 256 position pairs (same group, defender-to-attacker case, group change, never both skills firing); CB to DM fires while defender-to-attacker abstains; direction (midfielder to striker raises attacking numbers, striker to centre-back lowers them); 15% threshold per market; formula check against a hand calculation; blending with new role group history; passes and tackles skipped without the optional history fields; ordering of lines; monotonic in minutes; context only on attacking numbers; determinism; no floats in the output; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; every abstain reason; future-dated core and optional fields; registry and default toggle.
+- **Evaluation plan:** historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline; Brier score and log loss per market, calibration buckets, closing-line value, Wilson intervals; no edge claimed below 200 settled paper bets.
+- **Input fields:** existing fields (usual position, match role, lineup status, history by role group, expected minutes, team and opponent indices, timestamps). For passes and tackles markets: `history[group].passes` and `history[group].tackles`. All other optional fields are read only by the leakage check.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation (on by default in Settings, like every implemented skill), with review fixes before release: leaves usual LB or RB in LM or RM to advanced-full-back, probabilities kept between 0.01 and 0.99, no passes or tackles estimates without player data, both lineup and role times checked for freshness, "an" before vowel position names.
 
 ### 2. Defender to attacker (`defender-to-attacker`)
 
@@ -211,19 +241,56 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 3. Advanced full-back (`advanced-full-back`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/advanced_full_back.py`. Tests: `backend/tests/core/strategies/test_advanced_full_back.py`.
 
-- **Purpose:** a full-back is told to play much higher than usual (as a wing-back or inverted into midfield), increasing crosses, key passes and shots.
-- **Triggers:** usual LB or RB, match role LWB, RWB, LM, RM, or a formation where the full-back is the only wide player on his side.
-- **Required fields and freshness:** match role and formation, lineup status, history by role group including crosses and key passes (`RoleHistory.crosses` and `keyPasses`, optional), lineup no older than 120 minutes.
-- **Analysis steps and features:** blend player rates in advanced roles with a wing-back prior; features `role.advanced_full_back`, `model.assists_per90`, `model.passes_per90`.
-- **Markets:** assists, shots, passes.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** formation inference is usually INFERENCE, so expect lower ROLE_CERTAINTY.
-- **Reasons to abstain:** formation unknown, role UNCERTAIN with unconfirmed lineup, no cross and key pass data, stale data.
-- **Tests and evaluation:** trigger cases per formation; backtest assist rate error versus usual-role baseline.
-- **Input fields:** `history[group].crosses`, `history[group].keyPasses`, `team.formation`, `roleInstructions` (OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK), optionally `team.lineup` to see who else is wide.
-- **Change history:** 0.1.0 design.
+- **Purpose:** a full-back is told to play much higher than usual (as a wing-back, as a wide midfielder, or inverted into midfield), increasing crosses, key passes and shots. Bookmakers may still price him like a normal full-back.
+- **Triggers:** usual position LB or RB, AND one of:
+  - match position LWB, RWB, LM or RM (trigger `POSITION`);
+  - match position LB or RB with a role instruction OVERLAPPING, INVERTED or ONLY_WIDE_PLAYER_ON_SIDE (trigger `INSTRUCTION`). ONLY_WIDE_PLAYER_ON_SIDE is how the formation case ("the full-back is the only wide player on his side") reaches the skill.
+  - Instructions with certainty UNCERTAIN are ignored. Any other match position (CB, CM, attacking roles) does not trigger; attacking roles belong to defender-to-attacker.
+- **Role profile:** INVERTED instruction gives `INVERTED`; otherwise LM or RM gives `WIDE_MIDFIELD`; otherwise `WING_BACK`. The profile picks the prior and the uplift.
+- **Required fields and freshness:**
+  - Match role with certainty, source and time observed; lineup status.
+  - Lineup or role information no older than **120 minutes**. Both times are checked: the lineup time (`timestamps.lineupAtUtc`, or the role time when it is missing) and the role time (`matchRole.observedAtUtc`), because the role is the trigger itself.
+  - `team.formation` with certainty CONFIRMED or INFERRED, observed no more than **120 minutes** before `now`.
+  - Every role instruction observed no more than **120 minutes** before `now`.
+  - Player statistics with a known date, no older than **14 days**.
+  - `history[group].crosses` and `keyPasses` for every role group with minutes. `passes` is optional: without it the passes estimates are left out.
+  - Expected minutes with certainty.
+- **Analysis steps:**
+  1. Check trigger, then abstain rules.
+  2. The player's own per 90 rates over his whole history (mostly as a full-back): shots, key passes, crosses, passes. Assists are chance based: `ownAssists90 = (assists90 + keyPasses90 * 0.12) / 2`, so key passes count as much as the noisy assist count.
+  3. Blend with the role prior: `rate90 = w * own90 * uplift[profile] + (1 - w) * prior[profile]`, `w = historyMinutes / (historyMinutes + 900)`.
+  4. Expected count `lambda = rate90 * expectedMinutes / 90 * context` for shots and assists, where `context = teamAttackIndex * opponentDefenceWeaknessIndex`, clamped to 0.6 to 1.6 (1.0 when unknown). Passes use no context (they follow possession more than the opponent's defence).
+  5. `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution. Assist: `1 - e^(-lambdaAssists)`.
+  6. Guard against false certainty: every estimate is capped at **0.95**, and a passes line is left out when its probability is below 0.05 or above 0.95 (pass counts are less spread out than Poisson, so those tails are not trusted). No estimate ever reads as a sure thing.
+  7. Sensitivity: recompute P(assist) with minutes times 0.85 and uplift and prior times 0.8, and with minutes times 1.15 (max 90) and both times 1.2. `sensitivity = (high - low) / (2 * base)`.
+- **Priors per 90 and uplifts (illustrative starting values, not yet fitted on licensed data):**
+
+  | Profile | Shots | Assists | Key passes | Crosses | Passes |
+  |---|---|---|---|---|---|
+  | WING_BACK prior | 0.9 | 0.16 | 1.2 | 3.2 | 38 |
+  | WIDE_MIDFIELD prior | 1.3 | 0.18 | 1.4 | 3.0 | 32 |
+  | INVERTED prior | 0.8 | 0.12 | 1.1 | 1.0 | 52 |
+  | WING_BACK uplift | x1.4 | x1.3 | x1.3 | x1.35 | x0.95 |
+  | WIDE_MIDFIELD uplift | x1.7 | x1.4 | x1.4 | x1.25 | x0.85 |
+  | INVERTED uplift | x1.2 | x1.1 | x1.2 | x0.6 | x1.2 |
+
+  These numbers must be re-fitted and validated on licensed historical data (Stage 4) before LIVE use.
+- **Features (stable keys):** `role.usual_group`, `role.match_position`, `role.position_change`, `role.advanced_full_back`, `role.advanced_profile`, `role.advanced_trigger`, `role.certainty`, `lineup.status`, `formation.shape`, `formation.certainty`, `history.total_minutes`, `history.total_appearances`, `model.history_weight`, `model.shots_per90`, `model.assists_per90`, `model.key_passes_per90`, `model.crosses_per90`, `model.passes_per90` (when pass data exists), `minutes.expected`, `minutes.certainty`, `context.multiplier`, `model.lambda_shots`, `model.lambda_assists`, `model.lambda_passes` (when pass data exists), `model.assumption_sensitivity`.
+- **Markets:** PLAYER_ASSIST (yes), PLAYER_SHOTS (over 0.5, 1.5), PLAYER_PASSES (over 29.5, 39.5, 49.5, only with pass data and only lines whose probability is between 0.05 and 0.95).
+- **Evidence, FACT versus INFERENCE:**
+  - Lineup and role: same rules as defender-to-attacker (official lineup with confirmed position is a FACT; official lineup with inferred position is a FACT for the selection plus an INFERENCE for the position; expected lineup is INFERENCE only).
+  - Formation CONFIRMED: FACT "announced in a 3-5-2 formation". Formation INFERRED: INFERENCE "This formation has not been announced".
+  - Role instruction CONFIRMED: FACT (stated by the source). INFERRED: INFERENCE (our reading).
+  - Always: INFERENCE that the advanced role means more time in the opponent's half (our tactical reading), and STATISTIC items for his usual crosses and key passes and for the estimated rates.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. Formation inference is usually INFERENCE, so expect lower ROLE_CERTAINTY. It exposes `role.certainty`, `formation.certainty`, `lineup.status`, `minutes.certainty`, `history.total_appearances` and `model.assumption_sensitivity` for the confidence engine.
+- **Reasons to abstain:** not a full-back set to play higher up; formation unknown (missing or UNCERTAIN); formation older than 120 minutes; a role instruction older than 120 minutes; told to stay back (STAYS_BACK); lineup older than 120 minutes; role observation older than 120 minutes (even when the lineup time is fresh); stats missing or older than 14 days; no lineup at all; role UNCERTAIN while the lineup is not official; no complete cross and key pass numbers; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 minutes in the history; any input dated after `now` (every time from `input_observation_times`).
+- **Known limits:** Poisson assumes independent events at a steady rate. Pass counts are less spread out than Poisson, so pass probabilities far from the line are overstated toward 0 or 1. The skill handles this by leaving out pass lines outside 0.05 to 0.95 and capping every estimate at 0.95. The uplift is the same for every player of a profile. Nothing in the engine, backtest or seed fills `team.formation` or cross and key pass numbers yet, so the skill abstains on every engine run until a provider supplies them.
+- **Tests (implemented):** trigger per advanced position (LB to LWB, RB to RWB, LB to LM, RB to RM) and per instruction (OVERLAPPING, ONLY_WIDE_PLAYER_ON_SIDE, INVERTED); non-trigger cases (stays LB, moves to CB, attacking role, not a usual full-back, uncertain instruction, STAYS_BACK only); assist formula against a hand calculation; line ordering; monotonic in minutes and key passes; profile effects (wide midfield shoots more, inverted passes more and crosses less); context moves shots and assists but not passes; FACT versus INFERENCE for lineup, formation and instructions; every abstain reason, including a stale role with a fresh lineup time; no estimate above 0.95 and no pass line outside the band for a ball-playing full-back (80 passes per 90); future-dated lineup, role, formation, instruction and odds snapshot; determinism; no float in or out; registry status.
+- **Evaluation plan:** time-aware backtest on licensed history: assist and shot rate error in the advanced role versus a usual-role baseline (the player's own full-back rates), Brier score and log loss per market, calibration buckets, closing-line value, sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `history[group].crosses`, `history[group].keyPasses`, optionally `history[group].passes`, `team.formation`, `roleInstructions` (OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK). `team.lineup` is not read in v1.0.0.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 4. Formation change (`formation-change`)
 
@@ -243,19 +310,47 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/penalty_responsibility.py`. Tests: `backend/tests/core/strategies/test_penalty_responsibility.py`.
 
 - **Purpose:** the usual penalty taker is absent, so someone else is likely to take penalties, raising his goal chances.
-- **Triggers:** the player who took the team's most recent penalties is not in the lineup, and this player is next in the team's taker history or was announced as taker.
-- **Required fields and freshness:** team penalty taker history (last 2 seasons), lineup, team penalties won per 90 (for the chance of a penalty at all), lineup no older than 120 minutes.
-- **Analysis steps and features:** `P(penalty awarded) * P(he takes it) * P(scores)` added to his open-play goal rate; features `setpiece.penalty_taker_change`, `setpiece.penalty_take_share`.
-- **Markets:** anytime goalscorer, shots on target.
-- **Output:** standard SIGNAL.
-- **Confidence and uncertainty:** an official club statement is FACT; taker order from history is INFERENCE and must be labelled as such.
-- **Reasons to abstain:** no taker history, two or more equally likely candidates, usual taker status unknown.
-- **Tests and evaluation:** FACT versus INFERENCE labelling; backtest goal probability calibration for stand-in takers.
-- **Input fields:** `team.lineup` (is the usual taker in it), `team.availability`, `team.setPieceTakers` with kind PENALTY (taken, scored, last taken at), `team.setPieceOrders` with kind PENALTY (CONFIRMED order is FACT, INFERRED is INFERENCE), `team.setPieceVolume.penaltiesWon` and `.minutes` for the chance of a penalty.
-- **Change history:** 0.1.0 design.
+- **Triggers:** all of these:
+  1. The usual taker is the player with the team's most recent penalty (latest `lastTakenAtUtc` among PENALTY records with `taken > 0`, more penalties taken breaks a tie).
+  2. The usual taker is not in the lineup: not a starter and not a substitute in an official (CONFIRMED) lineup, or, with an EXPECTED lineup, not in it and reported INJURED or SUSPENDED (CONFIRMED or INFERRED news, no older than 24 hours).
+  3. This player is in the starting lineup.
+  4. This player is next in line: first starter after the usual taker on the latest PENALTY taker list (`team.setPieceOrders`), or, without a list, the starter (other than the usual taker) with the most penalties taken in the history.
+- **Required fields and freshness:**
+  - `team.lineup` (CONFIRMED or EXPECTED), no older than **120 minutes**.
+  - `team.setPieceTakers` with kind PENALTY (window of up to 2 seasons): records observed no older than **14 days**, window ending no more than **120 days** before `now`.
+  - `team.setPieceOrders` with kind PENALTY, when present: no older than **14 days**.
+  - `team.setPieceVolume` (penalties won, minutes) over at least **10** team matches, observed no older than 14 days, window ending no more than 120 days before `now`.
+  - Player statistics (`timestamps.statsAtUtc`) no older than **14 days**, at least **450** career minutes; expected minutes at least **30** with certainty at least **0.5**.
+  - `team.availability` for the usual taker when the lineup is only expected.
+- **Analysis steps:**
+  1. Check every input time against `now` (`input_observation_times`), then the trigger, then the data gates.
+  2. Take share (chance he takes a penalty awarded while he plays): **0.90** with an official (CONFIRMED) list. Otherwise, from history, smoothed over the starters who took at least one penalty (usual taker excluded, this player always counted; records with `taken = 0` do not count as candidates): `share = (hisTaken + 1) / (startersTaken + candidates)`, capped at **0.80**.
+  3. Team penalties per 90, blended with a league prior: `pens90 = (penaltiesWon + 0.15 * 10) / (teamMinutes / 90 + 10)`.
+  4. Conversion, blended with a prior: `conversion = (scored + 0.76 * 10) / (taken + 10)`. When `scored` is unknown the prior is used.
+  5. Open play: his history totals (all role groups) per 90, with penalties taken out. Goals: minus the penalties he scored in the window (`openGoals90`). Shots on target: minus his estimated on-target penalties, `max(scored, taken * 0.92)`, because saved penalties were on target too (`openShotsOnTarget90`).
+  6. `exposure = expectedMinutes / 90 * context`, context as in defender-to-attacker (`teamAttackIndex * opponentDefenceWeaknessIndex`, clamped 0.6 to 1.6, 1.0 when unknown).
+  7. `lambdaPenaltiesTaken = pens90 * exposure * share`; `lambdaGoals = openGoals90 * exposure + lambdaPenaltiesTaken * conversion`; `P(goal) = 1 - e^(-lambdaGoals)`.
+  8. Shots on target: `lambda = openShotsOnTarget90 * exposure + lambdaPenaltiesTaken * 0.92` (share of penalties on target, scored or saved), `P(over line)` from a Poisson distribution.
+  9. Sensitivity: recompute P(goal) with minutes times 0.85, share and penalty rate times 0.8, and with minutes times 1.15 (max 90), share times 1.2 (max 1) and penalty rate times 1.2. `sensitivity = (high - low) / (2 * base)`.
+- **Priors (illustrative starting values, not yet fitted on licensed data):** 0.15 penalties won per team per 90 (strength 10 matches), conversion 0.76 (strength 10 attempts), 0.92 of penalties on target, take share 0.90 for an official list and at most 0.80 otherwise. They must be re-fitted and validated on licensed history before LIVE use.
+- **Features (stable keys):** `setpiece.penalty_taker_change`, `setpiece.penalty_take_share`, `setpiece.usual_penalty_taker`, `setpiece.usual_penalty_taker_absence` (LINEUP or AVAILABILITY), `setpiece.penalty_order_basis` (CONFIRMED_ORDER, INFERRED_ORDER or HISTORY), `setpiece.penalty_candidates`, `lineup.status`, `history.total_minutes`, `history.total_appearances`, `minutes.expected`, `minutes.certainty`, `context.multiplier`, `team.penalties_per90`, `model.penalty_conversion`, `model.open_play_goals_per90`, `model.lambda_penalties_taken`, `model.lambda_penalty_goals`, `model.penalty_goal_uplift` (P(goal) minus the open-play only P(goal)), `model.penalty_assumption_sensitivity`.
+- **Markets:** ANYTIME_GOALSCORER (yes), PLAYER_SHOTS_ON_TARGET (over 0.5, 1.5).
+- **Output:** standard SIGNAL. Headline: "X usually takes the penalties but is missing, so Y is likely to take them."
+- **Evidence, FACT versus INFERENCE:**
+  - Official lineup without the usual taker: FACT "X is not in the official matchday squad". Expected lineup: the usual taker's absence comes from injury or suspension news, FACT when that news is CONFIRMED, INFERENCE when it is INFERRED.
+  - This player in an official lineup: FACT. In an expected lineup: INFERENCE ("not official yet").
+  - Official (CONFIRMED) taker list: FACT "The club's official penalty taker list has Y next in line". Inferred list: INFERENCE ("the club has not confirmed this"). History only: STATISTIC with his penalties taken plus INFERENCE "This is our reading, not a confirmed fact".
+  - Always: STATISTIC for the usual taker's record and for team penalties won with the estimated rate and conversion.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. It exposes `lineup.status`, `minutes.certainty`, `setpiece.penalty_order_basis`, `history.total_appearances` and `model.penalty_assumption_sensitivity` for the confidence engine. Expect lower trust when the order is only read from history.
+- **Reasons to abstain:** any input dated after `now`; no team lineup (or status UNKNOWN); no penalty taker history; the usual taker cannot be told apart; this player is the usual taker; the usual taker starts or is on the bench; usual taker status unknown (expected lineup without recent INJURED or SUSPENDED news); this player does not start; nobody else on the taker list starts; someone else is ahead of him on the list; the list is marked UNCERTAIN; no other starter has taken a penalty; two or more equally likely candidates (equal penalties taken); someone else has taken more; take share below **0.40**; stale lineup, statistics, taker history, taker list or team penalty count; fewer than 10 team matches in the count; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 career minutes.
+- **Known limits:** penalties in the window are assumed to be spread evenly; the taker history window and the player history window may differ, so subtracting his penalty goals and on-target penalties is approximate. The feed has no saved count, so on-target penalties are estimated with the 0.92 on-target share (at least the ones he scored). A penalty awarded while he is off the pitch is ignored, which the expected minutes already handle. Poisson assumes independent events.
+- **Tests (implemented):** signal with history, confirmed list and inferred list; FACT versus INFERENCE for official and expected lineups, confirmed and inferred injury or suspension news, and each taker-list basis; formula check against a hand calculation; monotonic in minutes, take share and penalties won; penalty duty raises P(goal) above open play; ordering of lines; prior conversion when scored is unknown; determinism; no float in output and float input rejected; every non-trigger and abstain reason above; leakage on lineup, published time, taker records, last taken time, volume window, statistics and taker list; registry and default toggle.
+- **Evaluation plan:** time-aware backtest on licensed history of matches where the usual taker was missing: calibration of goal probability for stand-in takers, Brier score versus the open-play only estimate and the margin-adjusted market price, with sample sizes and Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `team.lineup` (is the usual taker in it), `team.availability`, `team.setPieceTakers` with kind PENALTY (taken, scored, last taken at), `team.setPieceOrders` with kind PENALTY (CONFIRMED order is FACT, INFERRED is INFERENCE), `team.setPieceVolume.penaltiesWon` and `.minutes` for the chance of a penalty. Also the original fields for open play (history, expected minutes, team and opponent indices, timestamps).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 6. Set-piece responsibility (`set-piece-responsibility`)
 
@@ -319,73 +414,137 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 8. Substitution or tactical change (`substitution-tactical-change`)
 
-**Status:** DESIGNED, v0.1.0. Needs live in-play data with low latency; not before Stage 8.
+**Status:** IMPLEMENTED, v1.0.0 (in play). Code: `strategies/substitution_tactical_change.py`. Tests: `backend/tests/core/strategies/test_substitution_tactical_change.py`. There is no live feed yet, so it would always abstain ("no live match data"). That is the correct answer until a low-latency feed exists (Stage 8). It is an **in-play skill** (`IN_PLAY_SKILL_KEYS` in the registry): it is **off by default** in Settings, and the recommendation engine and the backtest never run it, even when switched on, because they decide before kickoff and their pricing has no in-play gate (fresh, OPEN, `inPlay` quotes only). This keeps no-live abstains out of the evaluation statistics and the strategy run log, and stops an in-play probability from ever being compared with a pre-match or stale quote. An in-play decision path with its own price gate is needed before the skill can run in the app.
 
 - **Purpose:** during a match, a substitution or tactical switch changes a player's role and creates an in-play opportunity.
-- **Triggers:** live event feed reports a substitution or position change affecting the player.
-- **Required fields and freshness:** live events with under 10 seconds delay, live odds with timestamps, remaining minutes.
-- **Analysis steps and features:** same rate method as position mismatch, scaled by remaining minutes; features `live.role_change`, `live.minutes_remaining`.
-- **Markets:** shots, shots on target, goalscorer (in-play).
-- **Output:** standard SIGNAL with a short expiry.
-- **Confidence and uncertainty:** latency is a hard gate; any delay above the threshold means abstain.
-- **Reasons to abstain:** no live feed, delay too high, market suspended, bookmaker does not offer in-play props.
-- **Tests and evaluation:** latency gate tests; replay of recorded live data.
-- **Input fields:** `live` (match minute, `feedDelaySeconds` for the latency gate, events with `occurredAtUtc` and `observedAtUtc`), `oddsSnapshots` with `inPlay` true and `marketStatus` (SUSPENDED means abstain).
-- **Change history:** 0.1.0 design.
+- **Triggers:** the live feed reports, for this player, either a SUBSTITUTION where he comes on (`playerInId`) with a `newPosition`, or a POSITION_CHANGE (`playerId`) with a `newPosition`, AND the new position is in a different role group (DEFENSIVE, MIDFIELD, ATTACKING) from the one before. Before means his usual position for a substitute, and his position on the pitch just before the move for a position change (the pre-match match role until the feed says otherwise). Events are read in match order and the latest move counts. Moves within one group (CB to LB, ST to CF), goalkeeper moves, FORMATION_CHANGE events and events without a new position do not trigger.
+- **Required fields and freshness (hard gates):**
+  - `live` must be present. Feed delay (`feedDelaySeconds`) must be **under 10 seconds**; 10 or more abstains.
+  - The live state (`live.observedAtUtc`) no older than **10 seconds**.
+  - The triggering event delivered within **10 seconds** of happening (`observedAtUtc` minus `occurredAtUtc`).
+  - The change happened at most **120 seconds** ago. This is the signal's short expiry, exposed as `live.expires_at_utc`.
+  - In-play prices (`oddsSnapshots` with `inPlay` true): the latest snapshot per bookmaker, market, line and selection, no older than **10 seconds** and OPEN. When two snapshots of one slot share a capture time, a non-OPEN status wins (the safe choice), then the higher odds, so the result never depends on snapshot order.
+  - Player statistics with a known date, no older than **14 days**; at least **450** career minutes.
+  - At least **10** minutes of normal time left (remaining = 90 minus `live.matchMinute`).
+- **Analysis steps:**
+  1. Leakage check over every time in the input (`input_observation_times`), then trigger, then the gates above.
+  2. Per 90 rates for the new position with the position mismatch shrinkage: `rate90 = w * playerRate90InNewRoleGroup + (1 - w) * prior[newPosition]`, `w = roleGroupMinutes / (roleGroupMinutes + 900)`. Shots on target are capped at the shots rate. No defender adjustment.
+  3. Conversion: `c = v * ownConversion + (1 - v) * priorConversion`, `v = shots / (shots + 30)`.
+  4. `lambda = rate90 * remainingMinutes / 90 * context`, context as in defender-to-attacker (clamped 0.6 to 1.6, 1.0 when unknown). `P(over line)` from Poisson; `P(goal) = 1 - e^(-lambda * c)`.
+  5. Sensitivity of P(goal) with remaining minutes times 0.85 and 1.15 (max 90) and priors times 0.8 and 1.2.
+- **Positional priors per 90 (illustrative, not fitted on licensed data):** CB 0.55 shots, 0.18 on target, 0.09 goals per shot; LB and RB 0.45, 0.14, 0.05; LWB and RWB 0.6, 0.2, 0.06; DM 0.7, 0.22, 0.06; CM 1.0, 0.33, 0.08; LM and RM 1.2, 0.4, 0.08; attacking positions use the defender-to-attacker table (AM 1.7, 0.6, 0.09 up to ST 2.6, 0.95, 0.13).
+- **Markets:** PLAYER_SHOTS (OVER, any line), PLAYER_SHOTS_ON_TARGET (OVER, any line), ANYTIME_GOALSCORER (YES), in play. An estimate is only produced for a market, line and selection that has a fresh, open in-play price at some bookmaker. After a POSITION_CHANGE only ANYTIME_GOALSCORER is priced, because the feed does not carry his shot count so far in this match. For a substitute who has just come on the count starts at zero.
+- **Features (stable keys):** `live.role_change`, `live.event_kind`, `live.previous_position`, `live.new_position`, `live.match_minute`, `live.minutes_remaining`, `live.feed_delay_seconds`, `live.event_age_seconds`, `live.expires_at_utc`, `role.usual_group`, `history.total_minutes`, `history.total_appearances`, `live.history.role_group_minutes`, `live.model.history_weight`, `live.model.shots_per90`, `live.model.shots_on_target_per90`, `live.model.conversion`, `context.multiplier`, `live.model.lambda_shots`, `live.model.lambda_goals`, `model.assumption_sensitivity`. Model keys carry the `live.` prefix so they are never merged with pre-match model values of other skills. The one exception is `model.assumption_sensitivity`, which keeps the shared key because the engine and the backtest read exactly that key for confidence.
+- **Evidence, FACT versus INFERENCE:** FACT "The live feed reports: X came on as a substitute in minute 60 and plays as striker (ST)" (source and time of the event) and FACT for the match minute and feed delay (live state). STATISTIC for usual role, history in the new role group and the estimated rate. INFERENCE that the new role changes how often he shoots (our reading, not a confirmed fact). MARKET for the open in-play prices found.
+- **Output:** standard SIGNAL with a short expiry (`live.expires_at_utc`, 120 seconds after the change).
+- **Confidence and uncertainty:** latency is a hard gate in the skill itself. It exposes `live.feed_delay_seconds` and `live.event_age_seconds` for review, and `model.assumption_sensitivity`, the key the confidence step reads.
+- **Reasons to abstain:** no live feed; data dated after `now`; no role-changing substitution or position change for this player; feed delay 10 seconds or more; live state older than 10 seconds; event delivered 10 seconds or more after it happened; change more than 120 seconds ago; he was taken off again; any red card in the match (the model does not adjust for it); he has already scored; fewer than 10 minutes of normal time left; stats missing or older than 14 days; fewer than 450 career minutes; no in-play prices for his shots or goal markets (the bookmaker does not offer in-play props); in-play prices older than 10 seconds; markets suspended or closed.
+- **Known limits:** shots taken in the seconds between the substitution and now are not in the feed, so a substitute's shot count is assumed to be zero (the 120 second expiry keeps that window short). Stoppage time is ignored. Red cards make the skill abstain instead of adjusting.
+- **Tests (implemented):** substitution and position change triggers; every non-trigger case; latest move compared with the position just before it; every abstain reason; latency gate at exactly 10 seconds and just under; stale live state, event, prices and stats; future-dated live state, event, prices, stats and minutes history (leakage); formula check; line ordering; monotonic in remaining minutes, attacking role and context; determinism and independence from snapshot and event order, including snapshots with the same capture time; the sensitivity key the engine reads; float inputs rejected; FACT versus INFERENCE; registry status and off by default. `tests/api/test_in_play_skills_engine.py` and `tests/evaluation/test_backtest_e2e.py` check that the engine and the backtest skip it even when switched on.
+- **Evaluation plan:** replay of recorded live data once a licensed low-latency feed exists: Brier score and log loss per market versus the margin-adjusted in-play price, with sample sizes reported.
+- **Input fields:** `live` (match minute, `feedDelaySeconds` for the latency gate, events with `occurredAtUtc` and `observedAtUtc`), `oddsSnapshots` with `inPlay` true and `marketStatus` (SUSPENDED or CLOSED means abstain), plus the original fields (player, match role, history by role group, team and opponent context, stats timestamp).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation (latency gates, role group trigger, remaining-minutes Poisson baseline, order-independent price selection, off by default and skipped by the pre-match engine and backtest).
 
 ### 9. Opponent weakness (`opponent-weakness`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.1.0. Code: `strategies/opponent_weakness.py`. Tests: `backend/tests/core/strategies/test_opponent_weakness.py`.
 
 - **Purpose:** the opponent is weak exactly where this player is strong (for example concedes many shots down its left side, facing a right winger).
-- **Triggers:** opponent's conceded rate in the player's zone is at least 25% above league average over the last 10 matches.
-- **Required fields and freshness:** opponent conceded events by zone (last 10 matches), player zone usage, stats no older than 7 days.
-- **Analysis steps and features:** zone matchup multiplier applied to player rates; features `opponent.zone_weakness`, `opponent.zone`.
-- **Markets:** shots, shots on target, goalscorer, assists, tackles.
-- **Output:** standard SIGNAL. Its context multiplier must not be stacked with the generic `context.multiplier` (the combiner keeps one).
-- **Confidence and uncertainty:** zone data is STATISTIC; small samples lower SAMPLE_SIZE.
-- **Reasons to abstain:** fewer than 6 opponent matches, no zone data, player zone unknown.
-- **Tests and evaluation:** multiplier tests; backtest with and without the multiplier.
-- **Input fields:** `opponent.zoneWeakness` (index per zone and metric, with matches for the 6 match minimum), `zoneUsage` (the player's zones).
-- **Change history:** 0.1.0 design.
+- **Triggers:** opponent's conceded rate in the player's zone is at least 25% above league average over the last 10 matches. In code: the player's main zone (largest share in `zoneUsage`, at least 0.25, and a unique top) has at least one `opponent.zoneWeakness` entry with `weaknessIndex >= 1.25` based on 6 to 10 opponent matches. Any metric can trigger.
+- **Required fields and freshness:**
+  - Opponent zone weakness (`opponent.zoneWeakness`), 6 to 10 matches behind each index used.
+  - Player zone usage (`zoneUsage`).
+  - Player statistics with a known date (`timestamps.statsAtUtc`), history in the role group of the match position.
+  - Stats no older than **7 days**: this applies to the player statistics date and to every zone weakness and zone usage entry read. When the same zone and metric (or zone) appears twice, the latest entry is used and older ones are ignored.
+  - Shared gates, as in defender-to-attacker: lineup or role no older than 120 minutes, a lineup (official or expected), expected minutes with certainty.
+- **Analysis steps:**
+  1. Pick the main zone, then check the trigger and every abstain rule (all reasons are reported together).
+  2. Rates per 90 in the role group of the match position (for example ATTACKING for a winger): shots, shots on target (capped at shots), goals and assists. Own rates are blended with a role-group prior: `w = roleMinutes / (roleMinutes + 900)`, `rate90 = w * own + (1 - w) * prior`. Priors per 90 (shots, shots on target, goals, assists): ATTACKING 2.2, 0.8, 0.3, 0.15; MIDFIELD 1.1, 0.35, 0.08, 0.12; DEFENSIVE 0.6, 0.18, 0.04, 0.06. So 450 minutes count for one third and a zero count never gives a zero rate.
+  3. A metric is **weak** when its main-zone index is usable (6 to 10 matches, not negative) and at least 1.25. The trigger metric is the strongest weak metric. The market the trigger speaks to (SHOTS to shots, SHOTS_ON_TARGET to shots on target, GOALS to goalscorer, CHANCES_CREATED or CROSSES to assists) always reads the trigger metric, so the headline, the evidence and the estimate are about the same weakness. Every other market reads its first weak metric: shots on target from SHOTS_ON_TARGET, else SHOTS; goals from GOALS, else SHOTS_ON_TARGET, else SHOTS; assists from CHANCES_CREATED, else CROSSES. A market without a weak metric gets no estimate, even when its metric has data (an opponent that is average or strong there is not this skill's reason to bet).
+  4. Shrink each index towards league average for small samples: `shrunk = 1 + (index - 1) * matches / (matches + 10)`.
+  5. Zone multiplier: `mult = sum(share_z * shrunk_z) + (1 - sum(share_z)) * 1`, shares normalised when they add up to more than 1, zones without usable data count as 1.0, clamped to 0.6 to 1.6.
+  6. A market whose `mult` is not above 1 (strong zones elsewhere cancel the weakness) gets no estimate. When that happens to the trigger's market, the skill abstains.
+  7. `lambda = rate90 * expectedMinutes / 90 * mult` and `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution; yes/no markets use `P(X >= 1)`. Probabilities are kept within 0.0001 to 0.9999, so an estimate is never exactly 0 or 1 (log loss stays finite).
+  8. Sensitivity on the market the trigger metric speaks to, using the trigger metric: minutes times 0.85 with half the zone effect, and minutes times 1.15 (max 90) with one and a half times the zone effect. `sensitivity = (high - low) / (2 * base)`, exposed as `model.assumption_sensitivity`.
+- **Features (stable keys):** `opponent.zone`, `opponent.zone_weakness` (raw index of the trigger metric), `opponent.zone_metric`, `opponent.zone_matches`, `player.zone_share`, `player.zone_matches`, `role.match_position`, `role.certainty`, `lineup.status`, `history.role_group`, `history.role_minutes`, `history.role_appearances`, `history.shots_per90`, `history.shots_on_target_per90`, `history.goals_per90`, `history.assists_per90`, `model.history_weight`, `minutes.expected`, `minutes.certainty`, `opponent.zone_metric_<market>`, `opponent.zone_multiplier_<market>` and `opponent.lambda_<market>` for each estimated market (`shots`, `shots_on_target`, `goals`, `assists`), `model.assumption_sensitivity`.
+- **Markets:** PLAYER_SHOTS (over 0.5, 1.5, 2.5), PLAYER_SHOTS_ON_TARGET (over 0.5, 1.5), ANYTIME_GOALSCORER (yes), PLAYER_ASSIST (yes). Tackles are in the design but not in v1.0.0 or v1.1.0: no zone metric in the input contract describes tackles, so the skill does not guess. They come back when such a metric exists.
+- **Output:** standard SIGNAL. Its zone multiplier replaces the generic `context.multiplier` (team attack index and opponent defence weakness index are not read), so the two are never stacked. It does not emit `context.multiplier`.
+- **Evidence, FACT versus INFERENCE:** the opponent's zone figure and the player's zone share are STATISTIC items with the provider source and observed time. The lineup is FACT only when official (role FACT only when the role is confirmed too; otherwise an INFERENCE about the role). An expected lineup is INFERENCE only. The tactical reading ("the weakness will give him more chances") is always INFERENCE.
+- **Confidence and uncertainty:** zone data is STATISTIC; small samples lower SAMPLE_SIZE. The skill does not compute confidence itself; it exposes `opponent.zone_matches`, `role.certainty`, `lineup.status`, `minutes.certainty` and `model.assumption_sensitivity`.
+- **Reasons to abstain:** fewer than 6 opponent matches behind the zone index; zone index over more than the last 10 matches; negative index; no zone data at all; no zone data for the player's main zone; player zone unknown (no usage, top share below 0.25, a tie at the top, or a share outside 0 to 1); main zone not at least 25% above average; the zone multiplier of the trigger's market not above 1 (he spends a lot of time where the opponent is strong); player statistics, zone weakness or zone usage older than 7 days or without a date; lineup or role older than 120 minutes; no lineup; role UNCERTAIN while the lineup is not official; goalkeeper; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 minutes in the role group of the match position; any input dated after `now` (checked over every time in the input with `input_observation_times`).
+- **Known limits:** Poisson assumes steady, independent events. The shrinkage strengths (10 matches for the index, 900 minutes for own rates), the role-group priors, the 0.25 main zone share and the 0.6 to 1.6 clamp are starting values, not fitted on licensed data. Zone indices are taken as given by the provider.
+- **Tests (implemented):** hand calculation (with the prior blend); trigger at exactly 1.25 and not at 1.24; each metric triggers and moves only its markets; mixed metrics (trigger metric drives its own market, a below-average preferred metric is ignored, markets without a weakness get no estimate, a second weak metric adds its markets); strong zones elsewhere cancelling the weakness; a short history pulled towards the prior and never 0 or 1; weakness outside the main zone; main zone choice; every abstain reason above; freshness edge at exactly 7 days; a newer entry supersedes an older stale one; future-dated zone weakness, zone usage, odds snapshot and lineup (leakage); probabilities in 0 to 1 with 4 decimal places, ordered across lines, rising with the index, the sample size, the zone share and expected minutes; multiplier cap; not stacked with the generic context; deterministic and independent of list order; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; no floats in or out; registry status and default toggle.
+- **Evaluation plan:** backtest with and without the multiplier (the same player rates with `mult = 1`), Brier score and log loss per market, calibration buckets, closing-line value, sample sizes with Wilson intervals. Needs licensed zone data first.
+- **Input fields:** `opponent.zoneWeakness` (index per zone and metric, with matches for the 6 match minimum), `zoneUsage` (the player's zones). It does not read `team.attackIndex` or `opponent.defenceWeaknessIndex`.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.1.0: estimates only for markets whose own metric is weak, the trigger's market always reads the trigger metric (also for the sensitivity), markets with a zone multiplier not above 1 are dropped (abstain when that is the trigger's market), own rates blended with role-group priors, probabilities kept within 0.0001 to 0.9999.
 
 ### 10. Market lag (`market-lag`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.1. Code: `strategies/market_lag.py`. Tests: `backend/tests/core/strategies/test_market_lag.py`.
 
-- **Purpose:** important confirmed news (such as the official lineup) is out, but a bookmaker's price has not moved yet.
-- **Triggers:** confirmed lineup published, and the player's price at one bookmaker is unchanged for more than 3 minutes while comparable prices elsewhere moved by more than the tolerance.
-- **Required fields and freshness:** lineup publication time (FACT), odds snapshots per bookmaker with timestamps every minute or faster.
-- **Analysis steps and features:** compare price paths before and after the news; features `market.minutes_since_news`, `market.lagging_bookmaker`, `market.move_elsewhere`.
-- **Markets:** all player markets.
-- **Output:** SIGNAL with MARKET evidence; estimates come from other skills or the consensus fair price.
-- **Confidence and uncertainty:** MARKET_STABILITY will be low by design; this is expected and shown to the user.
-- **Reasons to abstain:** snapshots too sparse, news time unknown, only one bookmaker connected.
-- **Tests and evaluation:** synthetic price path tests; closing-line value is the main evaluation metric.
-- **Input fields:** `team.lineup.publishedAtUtc` (news time, FACT), `oddsSnapshots` from two or more bookmakers over time (`capturedAtUtc` for each price).
-- **Change history:** 0.1.0 design.
+- **Purpose:** important confirmed news (the official lineup) is out, other bookmakers have changed a player's price, but one bookmaker still shows the old price. For a short while that old price may pay more than the market now thinks is fair.
+- **Triggers:** the official lineup (status CONFIRMED) has a known publication time (the news time). For one bet (same market, line and selection, pre-match prices only), one bookmaker's price stayed exactly the same and OPEN for **more than 3 minutes** after the news, while comparable prices at the other bookmakers (same settlement rules, known on both sides) **dropped by more than 3% on average** (`mean(current / beforeNews - 1) < -0.03`; exactly 3% does not count) and none of them rose by 3% or more. Only a drop elsewhere counts: then the unchanged price is the generous one. A price whose settlement rules are missing is never compared with anything (a missing rules text is not the same rules, as in `providers/mapping.py`). A bookmaker that suspended the market after the news reacted, so it is not lagging. Other bookmakers that also kept the old price stay in the average, which makes the skill more careful.
+- **Required fields and freshness:**
+  - `team.lineup` with `status`, `publishedAtUtc` (news time, FACT) and `observedAtUtc`. News no older than **30 minutes** at decision time (later the market has had time to react).
+  - `oddsSnapshots` from **two or more bookmakers**. For each price used: an OPEN price at or before the news, then snapshots **at most 60 seconds apart** up to the latest one, and the latest one **no older than 120 seconds** and OPEN. In-play prices are ignored.
+  - Thresholds are in `ML_THRESHOLDS`: 3 minutes, 3% (the same as the default allowed odds movement in Settings), 60 seconds, 120 seconds, 30 minutes, 2 bookmakers.
+- **Analysis steps:**
+  1. Leakage check over every time in the input (`input_observation_times`), then the gates above.
+  2. Group pre-match snapshots by market, line (normalised, so "0.50" equals "0.5") and selection, then by bookmaker. Build each bookmaker's price path: price before the news, current price, relative change, whether it stayed unchanged, minutes from the news to the latest snapshot.
+  3. Find lagging bookmakers with the trigger rule.
+  4. Estimate: the consensus fair probability, the mean margin-free probability `(1 / O_sel) / (1 / O_sel + 1 / O_other)` of the comparable bookmakers that price both sides of the market now (fresh and OPEN, same known settlement rules on both sides). Without a complete market elsewhere there is no estimate. The engine then records the signal as an INSUFFICIENT_DATA strategy run with its headline and features, so it stays auditable; it never becomes a recommendation on its own.
+- **Features (stable keys):** `lineup.status`, `market.minutes_since_news`, `market.lagging_bookmaker` (comma separated if several), `market.move_elsewhere` (most negative mean relative change, 4 dp), `market.lag_minutes` (longest unchanged time after the news), `market.lagging_selections`, `market.bookmakers_compared`, `market.has_fair_estimate`.
+- **Markets:** all player markets (ANYTIME_GOALSCORER, PLAYER_SHOTS, PLAYER_SHOTS_ON_TARGET, PLAYER_ASSIST, PLAYER_PASSES, PLAYER_TACKLES), any line and selection.
+- **Output:** SIGNAL with a plain headline ("The official lineup is out and other bookmakers changed X's price, but Y has not moved yet."), estimates as above (4 dp strings).
+- **Evidence, FACT versus INFERENCE:**
+  - FACT: the official lineup was published at the news time, and whether it lists the player as a starter, a substitute or not at all (source: the lineup feed).
+  - MARKET: the lagging bookmaker's unchanged price and how long after the news, and every other bookmaker's move (source: that bookmaker's prices and the data source).
+  - STATISTIC: the consensus fair probability, when there is one.
+  - INFERENCE: "the unchanged price has not caught up with the news yet" is our reading of the price history, not a fact. The price can change at any moment.
+- **Confidence and uncertainty:** MARKET_STABILITY will be low by design (prices just moved); this is expected and shown to the user. The skill does not compute confidence itself.
+- **Reasons to abstain:** any input dated after `now` or an invalid `now`; no lineup; lineup not official; news time unknown; news older than 30 minutes; no pre-match price history; only one bookmaker connected; snapshots too sparse, prices stale, no open price from before the news, or market suspended or closed (named whenever any price could not be checked, so an unverified price is never described as one that reacted); settlement rules unknown; no two bookmakers price the same bet; no bookmaker lagging among the prices we could check (every checked price reacted within 3 minutes, prices elsewhere did not drop by more than 3%, rose instead, disagree, or have different settlement rules).
+- **Known limits:** the 3% and 3 minute thresholds are starting values, not fitted on licensed data. The skill cannot tell a slow bookmaker from one that disagrees on purpose. The value check still decides with the live price, which can move before a bet is placed.
+- **Tests (implemented):** fires on a lagging price with the exact consensus formula; line markets and line normalisation; FACT, MARKET, STATISTIC and INFERENCE labels and sources; starter, substitute and unlisted wording; no estimate without a complete market; several lagging bookmakers; unique feature keys and no float values; float odds rejected; a bigger drop elsewhere gives a higher fair probability; determinism and snapshot order independence; every abstain reason, including the edges (exactly 3 minutes is not a lag, exactly 3% does not count, exactly 60 seconds apart is dense enough, news exactly 30 minutes old is usable); missing settlement rules on either side are never compared (trigger and estimate); a lagging bookmaker with sparse snapshots is named in the abstain reasons; leakage on prices, the lineup and other inputs; registry entry and default toggle.
+- **Evaluation plan:** synthetic price path tests now; on licensed data, closing-line value is the main metric, with Brier score of the consensus estimate versus the lagging price.
+- **Input fields:** `team.lineup.publishedAtUtc` (news time, FACT), `team.lineup.status`, `oddsSnapshots` from two or more bookmakers over time (`capturedAtUtc` for each price, `settlementRules`, `marketStatus`, `inPlay`).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.0.1: missing settlement rules are never treated as the same rules; the trigger needs a drop of more than 3% (as specified), not exactly 3%; abstain reasons name prices that could not be checked instead of saying every price reacted.
 
 ### 11. Odds comparison (`odds-comparison`)
 
-**Status:** DESIGNED, v0.1.0. Partly available already: `evaluateOpportunity` flags a better price elsewhere as a risk note.
+**Status:** IMPLEMENTED, v1.0.1. Code: `strategies/odds_comparison.py`. Tests: `backend/tests/core/strategies/test_odds_comparison.py`. `evaluateOpportunity` also flags a better price elsewhere as a risk note.
 
-- **Purpose:** find the best price for the exact same bet across connected bookmakers.
-- **Triggers:** at least two bookmakers price the same market, line, selection and settlement rules.
-- **Required fields and freshness:** quotes with timestamps no older than 2 minutes, settlement rules text per bookmaker.
-- **Analysis steps and features:** equivalence check (same line, selection, settlement); best price; consensus fair probability from margin-adjusted complete markets; features `market.best_price`, `market.consensus_probability`.
-- **Markets:** all player markets.
-- **Output:** SIGNAL with MARKET evidence and the best bookmaker; can supply a consensus probability estimate.
-- **Confidence and uncertainty:** settlement differences are a hard stop; never compare bets with different rules.
-- **Reasons to abstain:** only one bookmaker, rules differ, quotes stale.
-- **Tests and evaluation:** equivalence tests; measure price improvement versus the default bookmaker.
-- **Input fields:** `oddsSnapshots` (latest per bookmaker, market, line and selection; `settlementRules` must match; `capturedAtUtc` no older than 2 minutes; both sides of a market for margin removal).
-- **Change history:** 0.1.0 design.
+- **Purpose:** find the best price for the exact same bet across connected bookmakers. It only compares prices already in the input; it never fetches prices. With only the paper bookmaker there is one price, so it abstains.
+- **Triggers:** at least two bookmakers price the same market, line, selection and settlement rules with fresh, open, pre-match prices.
+- **Required fields and freshness:** `oddsSnapshots` with `capturedAtUtc` no older than **2 minutes** at decision time (exactly 2 minutes is still fresh), and a settlement rules text per quote.
+- **Analysis steps:**
+  1. Leakage check: abstain if any time in the input (`input_observation_times`) is after `now`, or `now` is not a valid time.
+  2. Abstain if there are no snapshots, or if DEMO and LIVE prices are mixed.
+  3. Take the latest snapshot per bookmaker, market, line and selection as the offer now, whether it is pre-match or in play. A newer in-play snapshot replaces an older pre-match one, because the pre-match price is no longer on offer. Ties on capture time prefer the in-play snapshot, then the lower price (then a fixed order), so input order never matters.
+  4. Leave out quotes that are in play, not OPEN, older than 2 minutes, or without settlement rules (we cannot check those are the same bet).
+  5. Equivalence: two quotes are the same bet when market, selection, line (compared as numbers, so "1.5" equals "1.50") and the settlement rules text (whitespace normalised) all match. Different rules are never compared.
+  6. If one bet has two or more comparable groups (each with at least 2 bookmakers) under different rules texts, we cannot tell which group to compare, so that bet is left out. Each bet gives at most one comparison, one set of feature keys and one estimate.
+7. For each bet priced by at least 2 bookmakers: best price (all bookmakers tied at the best price are named), lowest price, and the improvement `(best - lowest) / lowest` (`relative_odds_change`).
+  8. Consensus fair probability: for each bookmaker that prices both sides (YES and NO, or OVER and UNDER at the same line, same rules, both usable), remove the margin with `margin_adjusted_probabilities`. The consensus is the plain average over those bookmakers, given only when at least 2 have a complete market.
+- **Features (stable keys):** `market.comparable_bets`, `market.bookmakers_compared`, `market.quotes_left_out`, and per bet (suffix `MARKET:SELECTION` or `MARKET:SELECTION:LINE`, for example `market.best_price:PLAYER_SHOTS:OVER:1.5`): `market.best_price`, `market.best_bookmaker`, `market.lowest_price`, `market.price_improvement`, `market.bookmaker_count`, and `market.consensus_probability` when there is a consensus.
+- **Markets:** all player markets (goalscorer, shots, shots on target, assist, passes, tackles).
+- **Output:** SIGNAL with one signal per comparable bet (headline such as "Best price for X over 1.5 shots: 2.6 at DemoBook Beta (2 bookmakers compared).") and an estimate equal to the consensus probability (4 dp) where there is one. Without a consensus the signal has no estimate.
+- **Evidence, FACT versus INFERENCE:** each bookmaker's price is MARKET evidence (source the bookmaker, time `capturedAtUtc`). That the quotes are the same bet is INFERENCE (our check of the rules text, not a bookmaker statement). The best price and improvement are MARKET evidence; the consensus and margins are STATISTIC, worked out by us and not a promise of any result. Prices are never shown as FACT.
+- **Confidence and uncertainty:** settlement differences are a hard stop; never compare bets with different rules. The skill does not compute confidence itself.
+- **Reasons to abstain:** no prices; only one bookmaker; settlement rules differ; the same bet priced in more than one comparable rules group; rules missing; quotes older than 2 minutes; market suspended or closed; in-play prices only (a newer in-play price also replaces that bookmaker's older pre-match price); no two bookmakers offer exactly the same bet; DEMO and LIVE prices mixed; any input dated after `now`; invalid decision time.
+- **Known limits:** the consensus is an unweighted average and does not account for sharper or softer bookmakers. Rules are matched as text, so two bookmakers with the same rules worded differently are not compared (safe, but conservative).
+- **Tests (implemented):** best price and improvement; every player market; line and rules normalisation; ties; several bets in a stable order; latest snapshot wins; a newer in-play snapshot replaces the pre-match one; same-time duplicates; one comparison per bet when several rules groups exist; consensus equals the average margin-adjusted probability; consensus needs two complete markets and ignores the other side under different rules; consensus probability falls as an over price rises; over and under consensus sum to 1; evidence kinds, sources and times; output validates; unique feature keys; every abstain reason; freshness limit; leakage; order independence; no float; registry status.
+- **Evaluation plan:** measure price improvement versus the default bookmaker; Brier score of the consensus probability; closing-line value of the best price.
+- **Input fields:** `oddsSnapshots` (latest per bookmaker, market, line and selection; `settlementRules` must match; `capturedAtUtc` no older than 2 minutes; both sides of a market for margin removal). It ignores the player, role, lineup and history fields.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.0.1: a newer in-play snapshot replaces the bookmaker's older pre-match one; a bet with more than one comparable rules group is left out, so feature keys and estimates stay unique per bet.
 
 ## Combining skills
 
-When several skills fire on the same bet, the recommendation service (Stage 4) will:
+What the engine (`services/engine.py`) does today, per player:
 
-1. Keep every skill's evidence, labelled with the skill key and version.
-2. Merge features by key, counting each key once.
-3. Combine estimates conservatively (initially: use the estimate of the skill with the most specific trigger; averaging comes after calibration data exists).
-4. Run confidence and the value check once on the combined result.
+1. Every enabled skill runs and is evaluated on its own (confidence and value check per estimate).
+2. **One estimate per bet.** When two or more skills estimate the same bet (market, normalised line, selection), only the most careful candidate goes on: the one with the lowest expected value (ties: skill key order). The others are stored as NO_BET strategy runs with the reason "Another strategy also estimates this exact bet". So the same bet is never recommended twice.
+3. **One cap per player across all skills.** At most `MAX_RECS_PER_PLAYER` (2) recommendations per player, strongest expected value first, whichever skill made them. The rest are stored as NO_BET.
+4. **A signal without an estimate** (for example market-lag with no complete market elsewhere) never becomes a tip. It is stored as an INSUFFICIENT_DATA strategy run with no market, the signal headline and a plain reason as reasons, and the skill's features, so it stays auditable.
+5. Every recommendation keeps the evidence of the skill whose estimate was kept.
+
+Planned for later (needs calibration data): merge evidence and features from all skills that fired on the bet (each feature key counted once), combine the estimates (most specific trigger first, averaging after calibration), and run confidence and the value check once on the combined result.
