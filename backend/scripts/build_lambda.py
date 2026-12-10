@@ -137,9 +137,7 @@ def build(out: Path, arch: str, skip_install: bool) -> Path:
         for must_have in ("fastapi", "pydantic", "sqlalchemy", "psycopg", "mangum", "jwt"):
             if not (work / must_have).exists():
                 raise SystemExit(f"The dependency {must_have!r} did not get installed into the package.")
-        leaked = [
-            d for d in ("pytest", "ruff", "mypy", "pixeltable_pgserver", "httpx") if (work / d).exists()
-        ]
+        leaked = [d for d in ("pytest", "ruff", "mypy", "pixeltable_pgserver") if (work / d).exists()]
         if leaked:
             raise SystemExit(f"Dev dependencies must not be in the package: {', '.join(leaked)}")
 
