@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .expected_minutes_mismatch import EXPECTED_MINUTES_MISMATCH
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -89,16 +90,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET"],
     ),
     _meta(
-        "expected-minutes-mismatch",
-        "Expected-minutes mismatch",
-        "The player will probably play a lot more (or less) than the bookmaker seems to think.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "PLAYER_PASSES",
-            "PLAYER_TACKLES",
-            "ANYTIME_GOALSCORER",
-        ],
+        EXPECTED_MINUTES_MISMATCH.key,
+        EXPECTED_MINUTES_MISMATCH.name,
+        EXPECTED_MINUTES_MISMATCH.plain_description,
+        list(EXPECTED_MINUTES_MISMATCH.relevant_markets),
+        status="IMPLEMENTED",
+        version=EXPECTED_MINUTES_MISMATCH.version,
     ),
     _meta(
         "substitution-tactical-change",
@@ -143,7 +140,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        EXPECTED_MINUTES_MISMATCH.key: EXPECTED_MINUTES_MISMATCH,
+    }
 )
 
 

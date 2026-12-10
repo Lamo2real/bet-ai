@@ -138,6 +138,7 @@ Conventions:
 - `email` fields use a simple pattern instead of zod's full email check.
 - Deliberate difference (hardening, not historical): settings models reject unknown keys (`extra="forbid"`) and negative or huge limits and stakes. The TypeScript draft silently dropped unknown keys. The parity case `mergeSettings unknown key stripped` stays in the frozen fixture file; `tests/parity/test_parity.py` lists it in `KNOWN_DIFFERENCES` and expects a validation error instead. Regression tests: `tests/api/test_f1_currency_validation.py`.
 - Deliberate difference: `check_risk` has an optional `openStakesToday` input and the daily loss limit counts it (settled loss plus open stakes placed today plus this stake). Without that input (every frozen parity case) the result is identical to the draft. Tests: `tests/core/test_risk.py`, `tests/api/test_f1_daily_loss.py`.
+- Deliberate difference: skills implemented after the freeze. The fixtures record the strategy registry and default toggles with only `defender-to-attacker` implemented. For the registry and default-settings cases listed in `REGISTRY_DEFAULT_CASES`, `tests/parity/test_parity.py` marks later skills (for example `expected-minutes-mismatch`) as IMPLEMENTED with their version and switched on by default before comparing; every other value must still match the frozen fixture.
 
 ## Database (`betai.db`)
 
