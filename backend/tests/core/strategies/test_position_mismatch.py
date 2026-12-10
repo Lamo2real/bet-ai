@@ -14,6 +14,7 @@ import pytest
 from betai.core.opportunity import OpportunityEstimate
 from betai.core.schemas import POSITIONS, Evidence, Position
 from betai.core.strategies import (
+    ADVANCED_FULL_BACK,
     DEFENDER_TO_ATTACKER,
     IMPLEMENTED_SKILLS,
     PM_THRESHOLDS,
@@ -162,12 +163,19 @@ def test_trigger_matrix_over_all_position_pairs() -> None:
             inp = make(usual, position, history=history)
             same_group = position_group_of(usual) == position_group_of(position)
             dta_case = position_group_of(usual) == "DEF" and position in ("AM", "SS", "CF", "ST", "LW", "RW")
+            afb_case = usual in ("LB", "RB") and position in ("LM", "RM")
             assert defender_to_attacker_triggers(inp) is dta_case
-            assert position_mismatch_triggers(inp) is (not same_group and not dta_case), (usual, position)
+            assert position_mismatch_triggers(inp) is (not same_group and not dta_case and not afb_case), (
+                usual,
+                position,
+            )
             r = POSITION_MISMATCH.evaluate(inp)
             if dta_case:
                 assert isinstance(r, StrategyAbstain)
                 assert "defender-to-attacker" in r.reasons[0]
+            elif afb_case:
+                assert isinstance(r, StrategyAbstain)
+                assert "advanced-full-back" in r.reasons[0]
             elif same_group:
                 assert isinstance(r, StrategyAbstain)
                 assert "same group" in r.reasons[0]
@@ -177,6 +185,11 @@ def test_trigger_matrix_over_all_position_pairs() -> None:
             # No double firing with defender-to-attacker.
             both = isinstance(r, StrategySignalResult) and isinstance(
                 DEFENDER_TO_ATTACKER.evaluate(inp), StrategySignalResult
+            )
+            assert not both, (usual, position)
+            # No double firing with advanced-full-back either.
+            both = isinstance(r, StrategySignalResult) and isinstance(
+                ADVANCED_FULL_BACK.evaluate(inp), StrategySignalResult
             )
             assert not both, (usual, position)
 
@@ -201,6 +214,18 @@ def test_defender_to_attacker_case_is_left_to_that_skill(usual: Position, positi
     assert isinstance(r, StrategyAbstain)
     assert r.reasons == [
         "A defender playing in attack is the defender-to-attacker skill's case, "
+        "so this skill stays out to avoid counting it twice."
+    ]
+
+
+@pytest.mark.parametrize(("usual", "position"), [("LB", "LM"), ("RB", "RM"), ("LB", "RM")])
+def test_full_back_in_wide_midfield_is_left_to_advanced_full_back(
+    usual: Position, position: Position
+) -> None:
+    r = POSITION_MISMATCH.evaluate(make(usual, position, history={"DEFENSIVE": dict(DEF_HISTORY)}))
+    assert isinstance(r, StrategyAbstain)
+    assert r.reasons == [
+        "A full-back pushed up into wide midfield is the advanced-full-back skill's case, "
         "so this skill stays out to avoid counting it twice."
     ]
 

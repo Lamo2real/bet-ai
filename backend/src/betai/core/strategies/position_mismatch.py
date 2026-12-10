@@ -27,6 +27,8 @@ OVER or YES estimates, a rate that goes down gives UNDER or NO estimates (the di
 No double counting with defender-to-attacker: a usual defender (CB, LB, RB, LWB, RWB) picked in
 an attacking role (AM, SS, CF, ST, LW, RW) is that skill's case. This skill abstains on exactly
 that case (``defender_to_attacker_triggers``), so the two skills never both fire for one player.
+The same holds for advanced-full-back: a usual LB or RB picked as LM or RM is that skill's case
+(``advanced_full_back_triggers``).
 
 The priors are illustrative starting values, NOT fitted on licensed data yet. They must be
 re-fitted and validated (Stage 4) before LIVE use.
@@ -41,6 +43,7 @@ from typing import NamedTuple
 from ..decimals import core_context, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position, Selection
 from ..timeutil import minutes_between, parse_ms
+from .advanced_full_back import advanced_full_back_triggers
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
     blend_rate,
@@ -198,9 +201,10 @@ class _Pick(NamedTuple):
 
 
 def position_mismatch_triggers(inp: StrategyInput) -> bool:
-    """True when the position group changes and it is not the defender-to-attacker case."""
+    """True when the position group changes and it is not the defender-to-attacker or the
+    advanced-full-back case (usual LB or RB playing LM or RM)."""
     changed = position_group_of(inp.player.usual_position) != position_group_of(inp.match_role.position)
-    return changed and not defender_to_attacker_triggers(inp)
+    return changed and not defender_to_attacker_triggers(inp) and not advanced_full_back_triggers(inp)
 
 
 #: Metrics counted in the history (goals come from shots times conversion).
@@ -456,6 +460,14 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
             kind="ABSTAIN",
             reasons=[
                 "A defender playing in attack is the defender-to-attacker skill's case, "
+                "so this skill stays out to avoid counting it twice."
+            ],
+        )
+    if position_group_of(usual_pos) != position_group_of(pos) and advanced_full_back_triggers(inp):
+        return StrategyAbstain(
+            kind="ABSTAIN",
+            reasons=[
+                "A full-back pushed up into wide midfield is the advanced-full-back skill's case, "
                 "so this skill stays out to avoid counting it twice."
             ],
         )
