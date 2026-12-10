@@ -1,4 +1,4 @@
-"""Strategy skill: formation-change, v1.0.0.
+"""Strategy skill: formation-change, v1.0.1.
 
 Plain idea: the team switches shape for this match (for example from 4-3-3 to
 3-5-2). That changes the job of several players at once: a full-back may become
@@ -48,7 +48,7 @@ from .types import (
 )
 
 FORMATION_CHANGE_KEY = "formation-change"
-FORMATION_CHANGE_VERSION = "1.0.0"
+FORMATION_CHANGE_VERSION = "1.0.1"
 
 
 class _Thresholds(NamedTuple):
@@ -289,18 +289,25 @@ def slot_of(formation: str, position: Position) -> str | None:
 
 
 def _latest_history(inp: StrategyInput) -> list[FormationRecord]:
-    """Past matches with a known shape, newest first, one per fixture, at most 10."""
+    """Past matches with a known shape, newest first, one per fixture, at most 10.
+
+    When a fixture appears more than once (for example a provider correction), the record
+    observed last wins, so the result never depends on the order of the input list. Exact
+    ties on the observation time fall back to the formation and source text.
+    """
     now_ms = parse_ms(inp.now)
-    seen: set[str] = set()
-    dated: list[tuple[int, str, FormationRecord]] = []
+    best: dict[str, tuple[int, int, str, str, FormationRecord]] = {}
     for rec in inp.team.formation_history:
         ms = parse_ms(rec.kickoff_utc)
-        if ms is None or now_ms is None or ms > now_ms or rec.fixture_id in seen:
+        if ms is None or now_ms is None or ms > now_ms:
             continue
-        seen.add(rec.fixture_id)
-        dated.append((ms, rec.fixture_id, rec))
-    dated.sort(key=lambda t: (t[0], t[1]), reverse=True)
-    return [rec for _, _, rec in dated][: FC_THRESHOLDS.max_formation_history]
+        observed = parse_ms(rec.observed_at_utc) or 0
+        candidate = (ms, observed, rec.formation, rec.source, rec)
+        current = best.get(rec.fixture_id)
+        if current is None or candidate[1:4] > current[1:4]:
+            best[rec.fixture_id] = candidate
+    dated = sorted(best.items(), key=lambda kv: (kv[1][0], kv[0]), reverse=True)
+    return [entry[4] for _, entry in dated][: FC_THRESHOLDS.max_formation_history]
 
 
 def usual_formation(inp: StrategyInput) -> tuple[str, int] | None:
@@ -681,15 +688,18 @@ def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategyS
                 )
             )
 
-    # Sensitivity on the biggest change: nudge minutes by 15% and the slot effect by 20% both ways.
+    # Sensitivity on the biggest change: nudge minutes by 15% and the slot effect by 20% both
+    # ways and take the spread over all four combinations. Whether a weaker slot effect pushes
+    # lambda up or down depends on the direction of the change, so we never assume it.
     main = max(affected, key=lambda r: abs(r.ratio - 1))
     k = _threshold(main.lines[0])
     base = poisson_at_least(_lambda(main, minutes, ctx), k)
-    low = poisson_at_least(_lambda(main, minutes * Decimal("0.85"), ctx, Decimal("0.8")), k)
-    high = poisson_at_least(
-        _lambda(main, min(Decimal(90), minutes * Decimal("1.15")), ctx, Decimal("1.2")), k
-    )
-    sensitivity = abs(high - low) / (base * 2) if base > 0 else Decimal(1)
+    scenarios = [
+        poisson_at_least(_lambda(main, m, ctx, scale), k)
+        for m in (minutes * Decimal("0.85"), min(Decimal(90), minutes * Decimal("1.15")))
+        for scale in (Decimal("0.8"), Decimal("1.2"))
+    ]
+    sensitivity = (max(scenarios) - min(scenarios)) / (base * 2) if base > 0 else Decimal(1)
 
     features = [
         StrategyFeature(key="team.formation_change", value=True),

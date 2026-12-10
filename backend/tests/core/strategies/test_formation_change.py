@@ -241,6 +241,40 @@ def test_usual_formation_counts_each_fixture_once_and_ignores_order() -> None:
     assert usual_formation(make(dupes_short)) is None
 
 
+def test_usual_formation_with_a_corrected_record_does_not_depend_on_order() -> None:
+    # fx-past-5 appears twice: first as 4-3-3, then corrected to 4-2-3-1 (observed later).
+    base = [
+        _record(1, "4-3-3", 1),
+        _record(2, "4-3-3", 5),
+        _record(3, "4-2-3-1", 9),
+        _record(4, "4-2-3-1", 13),
+        _record(5, "4-3-3", 17),
+    ]
+    correction = {**_record(5, "4-2-3-1", 17), "observedAtUtc": "2026-11-18T09:00:00Z"}
+
+    def last(d: dict[str, Any]) -> None:
+        d["team"]["formationHistory"] = [*copy.deepcopy(base), dict(correction)]
+        d["team"]["formation"]["formation"] = "4-3-3"
+
+    def first(d: dict[str, Any]) -> None:
+        d["team"]["formationHistory"] = [dict(correction), *copy.deepcopy(base)]
+        d["team"]["formation"]["formation"] = "4-3-3"
+
+    assert usual_formation(make(last)) == ("4-2-3-1", 3)
+    assert usual_formation(make(first)) == ("4-2-3-1", 3)
+    assert run(last).model_dump() == run(first).model_dump()
+
+    def same_time_other_shape(d: dict[str, Any]) -> None:
+        d["team"]["formationHistory"] = [_record(5, "4-2-3-1", 17), *copy.deepcopy(base)]
+
+    def same_time_other_shape_reversed(d: dict[str, Any]) -> None:
+        d["team"]["formationHistory"] = [*copy.deepcopy(base), _record(5, "4-2-3-1", 17)]
+
+    assert usual_formation(make(same_time_other_shape)) == usual_formation(
+        make(same_time_other_shape_reversed)
+    )
+
+
 @pytest.mark.parametrize(
     ("formation", "position", "slot"),
     [
@@ -492,7 +526,7 @@ def test_announced_shape_is_a_fact_and_the_slot_is_an_inference() -> None:
     assert shape.source == "DEMO lineup feed"
     slot = next(e for e in r.evidence if "our reading of the shape" in e.text)
     assert slot.kind == "INFERENCE"
-    assert slot.source == "formation-change v1.0.0"
+    assert slot.source == "formation-change v1.0.1"
     assert slot.observed_at_utc == NOW
     for e in r.evidence:
         assert e.source
@@ -564,6 +598,27 @@ def test_direction_follows_the_slot_change() -> None:
 
     deep = signal(to_back_five)
     assert prob(deep, "PLAYER_SHOTS", "0.5") < prob(r, "PLAYER_SHOTS", "0.5")
+
+
+def test_sensitivity_does_not_depend_on_the_direction_of_the_change() -> None:
+    up = signal()
+
+    def mirror(d: dict[str, Any]) -> None:
+        # Usual shape 3-5-2 with him at RWB, now 4-3-3 with him at RB: shots fall.
+        d["player"]["usualPosition"] = "RWB"
+        d["matchRole"]["position"] = "RB"
+        d["team"]["formation"]["formation"] = "4-3-3"
+        for rec in d["team"]["formationHistory"]:
+            rec["formation"] = "3-5-2"
+
+    down = signal(mirror)
+    assert Decimal(feature(down, "formation.shots_ratio")) < 1
+    s_up = Decimal(feature(up, "model.assumption_sensitivity"))
+    s_down = Decimal(feature(down, "model.assumption_sensitivity"))
+    assert s_down > 0
+    # A fall is as uncertain as a rise: the two must be of the same size, not 5 times apart.
+    assert s_down * 2 > s_up
+    assert s_up * 2 > s_down
 
 
 def test_ratio_is_clamped() -> None:
@@ -666,7 +721,7 @@ def test_registered_as_implemented() -> None:
     meta = get_strategy_meta("formation-change")
     assert meta is not None
     assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.0" == FORMATION_CHANGE.version
+    assert meta.version == "1.0.1" == FORMATION_CHANGE.version
     assert list(meta.relevant_markets) == list(FORMATION_CHANGE.relevant_markets)
     assert IMPLEMENTED_SKILLS["formation-change"] is FORMATION_CHANGE
     assert get_strategy_skill("formation-change") is FORMATION_CHANGE

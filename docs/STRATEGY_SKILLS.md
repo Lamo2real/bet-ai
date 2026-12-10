@@ -227,10 +227,10 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 4. Formation change (`formation-change`)
 
-**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/formation_change.py`. Tests: `backend/tests/core/strategies/test_formation_change.py`.
+**Status:** IMPLEMENTED, v1.0.1. Code: `strategies/formation_change.py`. Tests: `backend/tests/core/strategies/test_formation_change.py`.
 
 - **Purpose:** the team switches shape (for example 4-3-3 to 3-5-2), changing several players' jobs at once. Bookmakers may still price each player for his old job.
-- **Triggers:** the shape for this match (`team.formation`, CONFIRMED or INFERRED) differs from the team's usual shape. The usual shape is the most common one in the last 5 matches of `team.formationHistory` (newest first by kickoff, one record per fixture, at most 10 read). A tie goes to the shape used most recently.
+- **Triggers:** the shape for this match (`team.formation`, CONFIRMED or INFERRED) differs from the team's usual shape. The usual shape is the most common one in the last 5 matches of `team.formationHistory` (newest first by kickoff, one record per fixture, at most 10 read; when a fixture appears twice, for example after a provider correction, the record observed last wins, so input order never matters). A tie goes to the shape used most recently.
 - **Required fields and freshness:**
   - `team.formation` with a non-empty source and certainty CONFIRMED or INFERRED, observed no more than **120 minutes** before `now`.
   - `team.formationHistory` with at least **5** past matches (kickoff before `now`).
@@ -244,7 +244,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
   5. `rate90 = playerRate90 * ratio`. The player rate is his career per 90 over all role groups (shots, assists). Passes and tackles use only the groups that report them and need at least 450 such minutes; otherwise those markets are skipped.
   6. Only markets whose rate moves by at least **10%** get an estimate. If none moves that much, the skill abstains.
   7. `lambda = rate90 * expectedMinutes / 90`, times `context = teamAttackIndex * opponentDefenceWeaknessIndex` (clamped 0.6 to 1.6) for shots and assists only. `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution; assist `1 - e^(-lambda)`.
-  8. Sensitivity on the market with the biggest change: recompute its lowest line with minutes times 0.85 and the slot effect times 0.8, and with minutes times 1.15 (max 90) and the slot effect times 1.2. `sensitivity = |high - low| / (2 * base)`.
+  8. Sensitivity on the market with the biggest change: recompute its lowest line for all four combinations of minutes times 0.85 or 1.15 (max 90) and the slot effect times 0.8 or 1.2. `sensitivity = (highest - lowest) / (2 * base)`. All four are used because a weaker slot effect raises the rate when the change is a fall and lowers it when the change is a rise.
 - **Slot loads (relative per market, illustrative starting values, not fitted on licensed data):**
 
   | Slot | Shots | Passes | Tackles | Assists |
@@ -281,7 +281,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Tests (implemented):** positive case (RB in 4-3-3 to RWB in 3-5-2); trigger function; usual shape from the last 5 only, ties to the most recent, duplicates counted once, order independent; slot mapping for common formations and unmapped shapes and positions; every abstain reason; freshness edge (exactly 120 minutes passes); leakage via shape, history kickoff and observed time, lineup published time, odds snapshot and role time; FACT versus INFERENCE for announced and inferred shapes and expected lineups; formula check against a hand calculation; ordered lines; monotonic in minutes; direction follows the slot change; ratio clamp; skipped pass and tackle markets without counts; only moving markets estimated; determinism; no floats; no dashes as punctuation; registry status.
 - **Evaluation plan:** time-aware backtest on licensed history: per-player rate error after a shape change versus a "same as usual job" baseline; Brier score and log loss per market versus the margin-adjusted market price; sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
 - **Input fields:** `team.formation` (now, with certainty and source), `team.formationHistory` (usual shape from the last 5 to 10 matches), `team.lineup` (starter check, lineup time), `team.availability` (injured or suspended); `history[group].passes` and `.tackles` for those markets.
-- **Change history:** 0.1.0 design. 1.0.0: first implementation.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.0.1: sensitivity uses all four minutes and slot effect combinations (before, a falling rate understated it about 5 times); duplicate fixture records keep the one observed last, so the usual shape no longer depends on input order.
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
 
