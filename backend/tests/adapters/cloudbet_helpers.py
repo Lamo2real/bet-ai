@@ -82,8 +82,8 @@ def json_response(status: int, body: Any) -> httpx.Response:
 def make_intent(
     *, key: str | None = None, odds: str = "2.76", stake: str = "5.00", currency: str = "EUR"
 ) -> BetIntent:
-    """A bet intent. Currency is EUR because the core currency code (3 to 6 letters or digits) cannot hold
-    PLAY_EUR; tests build the adapter with ``allowed_currencies={"EUR"}``."""
+    """A bet intent. Most tests use EUR and build the adapter with ``allowed_currencies={"EUR"}``;
+    pass ``currency="PLAY_EUR"`` to test the default test-currency path end to end."""
     return BetIntent.model_validate(
         {
             "id": str(uuid.uuid4()),

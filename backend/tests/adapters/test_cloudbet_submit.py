@@ -237,6 +237,16 @@ def test_only_the_test_currency_is_allowed_by_default() -> None:
     assert rec.requests == []
 
 
+def test_the_default_test_currency_play_eur_passes_end_to_end() -> None:
+    intent = make_intent(currency="PLAY_EUR")
+    client, rec, _ = make_client(lambda r: json_response(200, place_answer(intent, currency="PLAY_EUR")))
+    adapter = CloudbetAdapter(client, resolver, submit_armed=True)  # default allowed: PLAY_EUR only
+    result = adapter.submit(intent)
+    assert isinstance(result, SubmitAccepted)
+    (req,) = rec.requests
+    assert sent_body(req)["currency"] == "PLAY_EUR"
+
+
 @pytest.mark.parametrize("stake", ["0", "0.000000001", "12345678901234567.00"])
 def test_an_invalid_stake_is_rejected_locally(stake: str) -> None:
     adapter, rec = armed(lambda r: json_response(200, {}))

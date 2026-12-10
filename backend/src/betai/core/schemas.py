@@ -85,7 +85,12 @@ WireNumber = Annotated[
 
 _DECIMAL_RE = re.compile(r"^-?\d+(\.\d{1,8})?$")
 _ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})$")
-_CURRENCY_RE = re.compile(r"^[A-Z0-9]{3,6}$")
+#: Normal codes (EUR, USDT) or a bookmaker play-money code of the form PLAY_ plus three
+#: uppercase letters (Cloudbet test funds are PLAY_EUR).
+_CURRENCY_RE = re.compile(r"^(?:[A-Z0-9]{3,6}|PLAY_[A-Z]{3})$")
+#: The paper practice wallet currency: normal codes only. A play-money code means something only to
+#: a bookmaker adapter, so paper settings never accept one.
+_SETTINGS_CURRENCY_RE = re.compile(r"^[A-Z0-9]{3,6}$")
 _UUID_RE = re.compile(
     r"^([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
     r"|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
@@ -167,7 +172,15 @@ DecimalOdds = Annotated[str, AfterValidator(_check_odds)]
 Probability = Annotated[str, AfterValidator(_check_probability)]
 IsoUtc = Annotated[str, AfterValidator(_check_iso)]
 CurrencyCode = Annotated[
-    str, StringConstraints(pattern=_CURRENCY_RE.pattern), Field(description="e.g. EUR, USDT")
+    str,
+    StringConstraints(pattern=_CURRENCY_RE.pattern),
+    Field(description="e.g. EUR, USDT, or a play-money code such as PLAY_EUR"),
+]
+#: Currency of the paper practice wallet (settings): normal codes only, never PLAY_ codes.
+SettingsCurrencyCode = Annotated[
+    str,
+    StringConstraints(pattern=_SETTINGS_CURRENCY_RE.pattern),
+    Field(description="e.g. EUR, USDT (play-money codes are not allowed here)"),
 ]
 UuidString = Annotated[str, AfterValidator(_check_uuid)]
 EmailString = Annotated[str, AfterValidator(_check_email)]
@@ -630,7 +643,7 @@ class MoneySettings(SettingsModel):
     """Orchard 1: Money and Safety."""
 
     mode: ExecutionMode
-    currency: CurrencyCode
+    currency: SettingsCurrencyCode
     stake: StakeSettings
     limits: LimitSettings
     global_stop: bool

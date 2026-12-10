@@ -460,7 +460,15 @@ def test_adapters_are_imported_only_by_the_execution_service_registry_and_wiring
 
 def test_there_is_one_registered_adapter_and_live_has_none() -> None:
     adapter_files = sorted(p.name for p in (SRC / "adapters").glob("*.py"))
-    assert adapter_files == ["__init__.py", "cloudbet.py", "cloudbet_models.py", "paper.py", "types.py"]
+    # cloudbet_resolver.py is a read-only feed lookup, not an adapter; it has its own not-wired-in tests.
+    assert adapter_files == [
+        "__init__.py",
+        "cloudbet.py",
+        "cloudbet_models.py",
+        "cloudbet_resolver.py",
+        "paper.py",
+        "types.py",
+    ]
     reg = AdapterRegistry()
     assert reg.for_mode("LIVE", "Any Bookmaker") is None
     paper = reg.for_mode("PAPER", "DemoBook Alpha")
