@@ -54,7 +54,8 @@ def test_defaults_are_valid_and_safe() -> None:
     }
     assert len(s.picks.strategies) == len(STRATEGY_REGISTRY)
     assert s.picks.strategies["defender-to-attacker"] is True
-    assert s.picks.strategies["market-lag"] is False
+    for meta in STRATEGY_REGISTRY:
+        assert s.picks.strategies[meta.key] is (meta.status == "IMPLEMENTED")
     assert settings_warnings(s) == []
 
 

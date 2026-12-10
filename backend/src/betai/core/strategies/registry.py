@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .market_lag import MARKET_LAG
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -121,17 +122,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ],
     ),
     _meta(
-        "market-lag",
-        "Market lag",
-        "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
-        [
-            "ANYTIME_GOALSCORER",
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "PLAYER_ASSIST",
-            "PLAYER_PASSES",
-            "PLAYER_TACKLES",
-        ],
+        MARKET_LAG.key,
+        MARKET_LAG.name,
+        MARKET_LAG.plain_description,
+        list(MARKET_LAG.relevant_markets),
+        status="IMPLEMENTED",
+        version=MARKET_LAG.version,
     ),
     _meta(
         "odds-comparison",
@@ -143,7 +139,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        MARKET_LAG.key: MARKET_LAG,
+    }
 )
 
 

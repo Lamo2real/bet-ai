@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 2 skills **implemented** (defender-to-attacker v1.0.0, market-lag v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -323,19 +323,34 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 10. Market lag (`market-lag`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/market_lag.py`. Tests: `backend/tests/core/strategies/test_market_lag.py`.
 
-- **Purpose:** important confirmed news (such as the official lineup) is out, but a bookmaker's price has not moved yet.
-- **Triggers:** confirmed lineup published, and the player's price at one bookmaker is unchanged for more than 3 minutes while comparable prices elsewhere moved by more than the tolerance.
-- **Required fields and freshness:** lineup publication time (FACT), odds snapshots per bookmaker with timestamps every minute or faster.
-- **Analysis steps and features:** compare price paths before and after the news; features `market.minutes_since_news`, `market.lagging_bookmaker`, `market.move_elsewhere`.
-- **Markets:** all player markets.
-- **Output:** SIGNAL with MARKET evidence; estimates come from other skills or the consensus fair price.
-- **Confidence and uncertainty:** MARKET_STABILITY will be low by design; this is expected and shown to the user.
-- **Reasons to abstain:** snapshots too sparse, news time unknown, only one bookmaker connected.
-- **Tests and evaluation:** synthetic price path tests; closing-line value is the main evaluation metric.
-- **Input fields:** `team.lineup.publishedAtUtc` (news time, FACT), `oddsSnapshots` from two or more bookmakers over time (`capturedAtUtc` for each price).
-- **Change history:** 0.1.0 design.
+- **Purpose:** important confirmed news (the official lineup) is out, other bookmakers have changed a player's price, but one bookmaker still shows the old price. For a short while that old price may pay more than the market now thinks is fair.
+- **Triggers:** the official lineup (status CONFIRMED) has a known publication time (the news time). For one bet (same market, line and selection, pre-match prices only), one bookmaker's price stayed exactly the same and OPEN for **more than 3 minutes** after the news, while comparable prices at the other bookmakers (same settlement rules) **dropped by 3% or more on average** (`mean(current / beforeNews - 1) <= -0.03`) and none of them rose by 3% or more. Only a drop elsewhere counts: then the unchanged price is the generous one. A bookmaker that suspended the market after the news reacted, so it is not lagging. Other bookmakers that also kept the old price stay in the average, which makes the skill more careful.
+- **Required fields and freshness:**
+  - `team.lineup` with `status`, `publishedAtUtc` (news time, FACT) and `observedAtUtc`. News no older than **30 minutes** at decision time (later the market has had time to react).
+  - `oddsSnapshots` from **two or more bookmakers**. For each price used: an OPEN price at or before the news, then snapshots **at most 60 seconds apart** up to the latest one, and the latest one **no older than 120 seconds** and OPEN. In-play prices are ignored.
+  - Thresholds are in `ML_THRESHOLDS`: 3 minutes, 3% (the same as the default allowed odds movement in Settings), 60 seconds, 120 seconds, 30 minutes, 2 bookmakers.
+- **Analysis steps:**
+  1. Leakage check over every time in the input (`input_observation_times`), then the gates above.
+  2. Group pre-match snapshots by market, line (normalised, so "0.50" equals "0.5") and selection, then by bookmaker. Build each bookmaker's price path: price before the news, current price, relative change, whether it stayed unchanged, minutes from the news to the latest snapshot.
+  3. Find lagging bookmakers with the trigger rule.
+  4. Estimate: the consensus fair probability, the mean margin-free probability `(1 / O_sel) / (1 / O_sel + 1 / O_other)` of the comparable bookmakers that price both sides of the market now (fresh and OPEN, same settlement rules). Without a complete market elsewhere there is no estimate; other skills can supply one.
+- **Features (stable keys):** `lineup.status`, `market.minutes_since_news`, `market.lagging_bookmaker` (comma separated if several), `market.move_elsewhere` (most negative mean relative change, 4 dp), `market.lag_minutes` (longest unchanged time after the news), `market.lagging_selections`, `market.bookmakers_compared`, `market.has_fair_estimate`.
+- **Markets:** all player markets (ANYTIME_GOALSCORER, PLAYER_SHOTS, PLAYER_SHOTS_ON_TARGET, PLAYER_ASSIST, PLAYER_PASSES, PLAYER_TACKLES), any line and selection.
+- **Output:** SIGNAL with a plain headline ("The official lineup is out and other bookmakers changed X's price, but Y has not moved yet."), estimates as above (4 dp strings).
+- **Evidence, FACT versus INFERENCE:**
+  - FACT: the official lineup was published at the news time, and whether it lists the player as a starter, a substitute or not at all (source: the lineup feed).
+  - MARKET: the lagging bookmaker's unchanged price and how long after the news, and every other bookmaker's move (source: that bookmaker's prices and the data source).
+  - STATISTIC: the consensus fair probability, when there is one.
+  - INFERENCE: "the unchanged price has not caught up with the news yet" is our reading of the price history, not a fact. The price can change at any moment.
+- **Confidence and uncertainty:** MARKET_STABILITY will be low by design (prices just moved); this is expected and shown to the user. The skill does not compute confidence itself.
+- **Reasons to abstain:** any input dated after `now` or an invalid `now`; no lineup; lineup not official; news time unknown; news older than 30 minutes; no pre-match price history; only one bookmaker connected; snapshots too sparse, prices stale, no open price from before the news, or market suspended or closed (when no bet has two usable price paths); no two bookmakers price the same bet; no bookmaker lagging (every price reacted within 3 minutes, prices elsewhere did not drop by 3% or more, rose instead, disagree, or have different settlement rules).
+- **Known limits:** the 3% and 3 minute thresholds are starting values, not fitted on licensed data. The skill cannot tell a slow bookmaker from one that disagrees on purpose. The value check still decides with the live price, which can move before a bet is placed.
+- **Tests (implemented):** fires on a lagging price with the exact consensus formula; line markets and line normalisation; FACT, MARKET, STATISTIC and INFERENCE labels and sources; starter, substitute and unlisted wording; no estimate without a complete market; several lagging bookmakers; unique feature keys and no float values; float odds rejected; a bigger drop elsewhere gives a higher fair probability; determinism and snapshot order independence; every abstain reason, including the edges (exactly 3 minutes is not a lag, exactly 3% counts, exactly 60 seconds apart is dense enough, news exactly 30 minutes old is usable); leakage on prices, the lineup and other inputs; registry entry and default toggle.
+- **Evaluation plan:** synthetic price path tests now; on licensed data, closing-line value is the main metric, with Brier score of the consensus estimate versus the lagging price.
+- **Input fields:** `team.lineup.publishedAtUtc` (news time, FACT), `team.lineup.status`, `oddsSnapshots` from two or more bookmakers over time (`capturedAtUtc` for each price, `settlementRules`, `marketStatus`, `inPlay`).
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 11. Odds comparison (`odds-comparison`)
 
