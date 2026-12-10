@@ -40,6 +40,11 @@ LINEUP_AT = "2026-11-29T17:40:00Z"
 PRICE_AT = "2026-11-29T17:55:00Z"
 BOOK_A = "DemoBook Alpha"
 BOOK_B = "DemoBook Beta"
+#: Fictional DEMO settlement rules that do not need him to start.
+RULES = (
+    "DEMO rules: counts if he plays. Only the 90 minutes plus stoppage time count. Void if he does not play."
+)
+STARTER_RULES = "DEMO rules: the player must start the match. If he does not start, the bet is void."
 
 #: Career totals: 2.25 shots, 0.9 shots on target, 0.4 goals, 30 passes, 1.5 tackles per 90.
 HISTORY = {
@@ -81,8 +86,10 @@ def _price(
     at: str = PRICE_AT,
     status: str = "OPEN",
     in_play: bool = False,
+    rules: str | None = RULES,
 ) -> dict[str, Any]:
     return {
+        "settlementRules": rules,
         "bookmaker": book,
         "market": market,
         "line": line,
@@ -651,7 +658,7 @@ def test_registry_marks_it_implemented() -> None:
     meta = get_strategy_meta("expected-minutes-mismatch")
     assert meta is not None
     assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.0" == EXPECTED_MINUTES_MISMATCH.version
+    assert meta.version == "1.1.0" == EXPECTED_MINUTES_MISMATCH.version
     assert list(meta.relevant_markets) == list(EXPECTED_MINUTES_MISMATCH.relevant_markets)
     assert IMPLEMENTED_SKILLS["expected-minutes-mismatch"] is EXPECTED_MINUTES_MISMATCH
     assert get_strategy_skill("expected-minutes-mismatch") is EXPECTED_MINUTES_MISMATCH
@@ -664,3 +671,67 @@ def test_abstains_on_the_plain_demo_input_without_the_new_fields() -> None:
     r = EXPECTED_MINUTES_MISMATCH.evaluate(StrategyInput.model_validate(demo_strategy_input_data()))
     assert isinstance(r, StrategyAbstain)
     assert any("no official lineup" in x for x in r.reasons)
+
+
+# ---------------------------------------------------------------------------
+# Review fixes (v1.1.0): no certainty, settlement rules, one-sided margin
+# ---------------------------------------------------------------------------
+
+
+def test_estimates_never_round_to_certainty() -> None:
+    # A usual starter on the bench, 20 expected minutes, 45 passes per 90, line 29.5 at 1.90 / 1.90.
+    history = dict(HISTORY, passes=900)
+    prices = [
+        _price("PLAYER_PASSES", "29.5", "OVER", "1.90"),
+        _price("PLAYER_PASSES", "29.5", "UNDER", "1.90"),
+    ]
+    r = signal(build("LESS", history={"ATTACKING": history}, oddsSnapshots=prices))
+    assert prob(r, "PLAYER_PASSES", "29.5") == Decimal("0.9900")
+    # A high-volume OVER in the MORE case is capped the same way.
+    prices = [
+        _price("PLAYER_PASSES", "0.5", "OVER", "3.00"),
+        _price("PLAYER_PASSES", "0.5", "UNDER", "1.36"),
+    ]
+    r = signal(build(oddsSnapshots=prices))
+    assert prob(r, "PLAYER_PASSES", "0.5") == Decimal("0.9900")
+
+
+def test_prices_with_unknown_settlement_rules_are_not_used() -> None:
+    prices = [dict(p, settlementRules=None) for p in SUB_PRICES]
+    assert has_reason(build(oddsSnapshots=prices), "do not say how the bet is settled")
+
+
+def test_prices_under_different_settlement_rules_are_not_mixed() -> None:
+    prices = [
+        *(p for p in STARTER_PRICES if p["market"] == "PLAYER_SHOTS"),
+        _price("PLAYER_SHOTS", "0.5", "OVER", "1.20", book=BOOK_B, rules="DEMO rules: other wording."),
+        _price("PLAYER_SHOTS", "0.5", "UNDER", "4.50", book=BOOK_B, rules="DEMO rules: other wording."),
+    ]
+    assert has_reason(build("LESS", oddsSnapshots=prices), "different rules")
+    # The same rules at both bookmakers are fine.
+    same = [dict(p, settlementRules=RULES) for p in prices]
+    r = signal(build("LESS", oddsSnapshots=same))
+    shots = next(e for e in r.evidence if e.kind == "MARKET" and "under 0.5 shots" in e.text)
+    assert shots.source == f"{BOOK_A}, {BOOK_B}"
+
+
+def test_starter_only_rules_are_void_for_a_benched_player() -> None:
+    prices = [dict(p, settlementRules=STARTER_RULES) for p in STARTER_PRICES]
+    assert has_reason(build("LESS", oddsSnapshots=prices), "would be void")
+    # He starts in the MORE case, so the same rules are fine there.
+    more = [dict(p, settlementRules=STARTER_RULES) for p in SUB_PRICES]
+    assert signal(build(oddsSnapshots=more)).estimates
+
+
+def test_a_one_sided_price_never_creates_the_gap() -> None:
+    # LESS case: a YES only goalscorer price carries the margin, which would push the implied
+    # minutes up and make the gap look bigger. It is left out.
+    yes_only = [_price("ANYTIME_GOALSCORER", None, "YES", "3.20")]
+    assert has_reason(build("LESS", oddsSnapshots=yes_only), "priced only one side")
+    # MORE case: an UNDER only price would push the implied minutes down. It is left out too.
+    under_only = [_price("PLAYER_SHOTS", "0.5", "UNDER", "1.80")]
+    assert has_reason(build(oddsSnapshots=under_only), "priced only one side")
+    # The side whose margin works against the signal is still used.
+    no_only = [_price("ANYTIME_GOALSCORER", None, "NO", "1.30")]
+    r = signal(build("LESS", oddsSnapshots=no_only))
+    assert [(e.market, e.selection) for e in r.estimates] == [("ANYTIME_GOALSCORER", "NO")]

@@ -1,4 +1,4 @@
-"""Strategy skill: expected-minutes mismatch, v1.0.0.
+"""Strategy skill: expected-minutes mismatch, v1.1.0.
 
 Plain idea: a player who usually comes off the bench is in the official starting
 eleven (or a regular starter is on the bench). He will probably play far more (or
@@ -18,12 +18,20 @@ Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
     impliedMinutes = impliedLambda / rate90 * 90                (capped at 0 to 90)
 
 The market probability of the OVER (or YES) side is margin-free when both sides
-are priced at a bookmaker, and averaged over bookmakers. Only the official lineup
-is used: the skill never fires on an expected lineup.
+are priced at a bookmaker, and averaged over bookmakers. A bookmaker that prices
+only one side is used only when its margin works against the signal (an OVER or
+YES only price in the MORE case, an UNDER or NO only price in the LESS case), so
+the margin can never create a gap. Prices are only combined when every bookmaker
+publishes the same settlement rules, and a price with unknown rules is not used.
+In the LESS case (he is on the bench) a price whose rules require him to start is
+not used, because that bet would be void. Estimates are kept between 0.01 and
+0.99: the skill never claims certainty. Only the official lineup is used: the
+skill never fires on an expected lineup.
 """
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 from typing import Literal, NamedTuple
 
@@ -46,7 +54,7 @@ from .types import (
 )
 
 EXPECTED_MINUTES_MISMATCH_KEY = "expected-minutes-mismatch"
-EXPECTED_MINUTES_MISMATCH_VERSION = "1.0.0"
+EXPECTED_MINUTES_MISMATCH_VERSION = "1.1.0"
 
 #: MORE = a usual substitute starts (OVER and YES markets). LESS = a usual starter is on the bench
 #: (UNDER and NO markets).
@@ -76,6 +84,9 @@ class _Thresholds(NamedTuple):
     min_history_minutes: int
     #: Our expected minutes must differ from the market-implied minutes by at least this much.
     min_gap_minutes: int
+    #: Estimates are kept between these bounds: the skill never claims certainty.
+    min_probability: Decimal
+    max_probability: Decimal
 
 
 EMM_THRESHOLDS = _Thresholds(
@@ -89,6 +100,8 @@ EMM_THRESHOLDS = _Thresholds(
     usual_starter_min_starts=4,
     min_history_minutes=450,
     min_gap_minutes=15,
+    min_probability=Decimal("0.01"),
+    max_probability=Decimal("0.99"),
 )
 
 #: Markets this skill reads, in output order.
@@ -107,6 +120,9 @@ _MARKET_WORDS: dict[MarketType, str] = {
     "PLAYER_TACKLES": "tackles",
     "ANYTIME_GOALSCORER": "goals",
 }
+
+#: Settlement rules that need him in the starting eleven. In the LESS case such a bet is void.
+_STARTER_RULE = re.compile(r"\bstart", re.IGNORECASE)
 
 _LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
 _NINETY = Decimal(90)
@@ -129,6 +145,15 @@ class _Priced(NamedTuple):
     margin_free: bool
     bookmakers: tuple[str, ...]
     latest_captured_at_utc: str
+
+
+class _PriceSkips(NamedTuple):
+    """How many fresh (market, line) prices were left out, and why."""
+
+    no_rules: int
+    mixed_rules: int
+    void_rules: int
+    one_sided: int
 
 
 class _Row(NamedTuple):
@@ -258,11 +283,23 @@ def _fits_market(s: OddsSnapshot) -> bool:
     return s.line is not None and s.selection in ("OVER", "UNDER")
 
 
-def _current_prices(inp: StrategyInput) -> list[_Priced]:
-    """Usable current prices per (market, line), averaged over bookmakers.
+def _normalise_rules(rules: str | None) -> str | None:
+    if rules is None:
+        return None
+    text = " ".join(rules.split())
+    return text or None
+
+
+def _current_prices(inp: StrategyInput, direction: MinutesDirection) -> tuple[list[_Priced], _PriceSkips]:
+    """Usable current prices per (market, line), averaged over bookmakers, and what was skipped.
 
     The latest snapshot per (bookmaker, market, line, selection) is the current offer. It is
     used only when it is pre-match, OPEN, not after ``now`` and no older than the price limit.
+    A (market, line) is skipped when any of its prices has unknown settlement rules, when the
+    bookmakers (or the two sides at one bookmaker) use different rules, or, in the LESS case,
+    when the rules need him to start (he is on the bench, so the bet would be void). A bookmaker
+    that prices only one side is used only when its margin works against the signal; otherwise
+    it is left out.
     """
     t = EMM_THRESHOLDS
     now_ms = _ms(inp.now)
@@ -281,37 +318,59 @@ def _current_prices(inp: StrategyInput) -> list[_Priced]:
         if s.in_play or s.market_status != "OPEN" or age is None or age > t.max_price_age_minutes:
             continue
         usable.setdefault((market, line), {}).setdefault(book, {})[_is_over_side(selection)] = s
+    # The one-sided price whose margin works against the signal: OVER or YES only when we expect
+    # more minutes (the margin pushes the implied minutes up), UNDER or NO only when we expect fewer.
+    safe_side = direction == "MORE"
     out: list[_Priced] = []
+    no_rules = mixed_rules = void_rules = one_sided = 0
     for (market, line), books in usable.items():
+        rules = {_normalise_rules(s.settlement_rules) for sides in books.values() for s in sides.values()}
+        if None in rules:
+            no_rules += 1
+            continue
+        if len(rules) != 1:
+            mixed_rules += 1
+            continue
+        (rule_text,) = rules
+        if direction == "LESS" and rule_text is not None and _STARTER_RULE.search(rule_text):
+            void_rules += 1
+            continue
         probabilities: list[Decimal] = []
         margin_free = True
         captured: list[str] = []
+        used: list[str] = []
         for book in sorted(books):
             sides = books[book]
             over, under = sides.get(True), sides.get(False)
             if over is not None and under is not None:
                 inv_over, inv_under = 1 / dec(over.odds), 1 / dec(under.odds)
                 probabilities.append(inv_over / (inv_over + inv_under))
-            elif over is not None:
+            elif over is not None and safe_side:
                 probabilities.append(1 / dec(over.odds))
                 margin_free = False
-            elif under is not None:
+            elif under is not None and not safe_side:
                 probabilities.append(1 - 1 / dec(under.odds))
                 margin_free = False
+            else:
+                continue
+            used.append(book)
             captured += [s.captured_at_utc for s in sides.values()]
+        if not probabilities:
+            one_sided += 1
+            continue
         out.append(
             _Priced(
                 market=market,
                 line=line,
                 over_probability=sum(probabilities, Decimal(0)) / len(probabilities),
                 margin_free=margin_free,
-                bookmakers=tuple(sorted(books)),
+                bookmakers=tuple(used),
                 latest_captured_at_utc=max(captured, key=_ms),
             )
         )
     order = {m: i for i, m in enumerate(_MARKETS)}
     out.sort(key=lambda p: (order[p.market], Decimal(0) if p.line is None else dec(p.line)))
-    return out
+    return out, _PriceSkips(no_rules, mixed_rules, void_rules, one_sided)
 
 
 def _threshold(priced: _Priced) -> int:
@@ -357,6 +416,12 @@ def market_implied_minutes(over_probability: Decimal, k: int, rate90: Decimal) -
 def _probability(rate90: Decimal, minutes: Decimal, k: int, over_side: bool) -> Decimal:
     p_over = poisson_tail(rate90 * minutes / _NINETY, k)
     return p_over if over_side else 1 - p_over
+
+
+def _clamp_probability(p: Decimal) -> Decimal:
+    """Keep an estimate between 0.01 and 0.99: a model estimate is never a certainty."""
+    t = EMM_THRESHOLDS
+    return max_dec(t.min_probability, min_dec(t.max_probability, p))
 
 
 # ---------------------------------------------------------------------------
@@ -584,12 +649,27 @@ def evaluate_expected_minutes_mismatch(inp: StrategyInput) -> StrategyAbstain | 
         )
     rates = _career_rates(inp)
     reasons = _data_reasons(inp, direction, rates)
-    priced = [p for p in _current_prices(inp) if (rates.by_market[p.market] or 0) > 0]
+    all_priced, skips = _current_prices(inp, direction)
+    priced = [p for p in all_priced if (rates.by_market[p.market] or 0) > 0]
     if not priced:
         reasons.append(
             f"There is no fresh price (newer than {t.max_price_age_minutes} minutes) for a market "
             "we can rate, so we cannot tell what the bookmaker assumes."
         )
+        if skips.no_rules:
+            reasons.append("Some prices do not say how the bet is settled, so we cannot compare them.")
+        if skips.mixed_rules:
+            reasons.append(
+                "The bookmakers settle the same bet under different rules, so we do not mix their prices."
+            )
+        if skips.void_rules:
+            reasons.append(
+                "The bet would be void: the bookmaker's rules need him to start, and he is on the bench."
+            )
+        if skips.one_sided:
+            reasons.append(
+                "A bookmaker priced only one side, and its margin would make the gap look bigger than it is."
+            )
     if reasons:
         return _abstain(reasons)
 
@@ -608,7 +688,8 @@ def evaluate_expected_minutes_mismatch(inp: StrategyInput) -> StrategyAbstain | 
             selection: Selection = "YES" if over_side else "NO"
         else:
             selection = "OVER" if over_side else "UNDER"
-        rows.append(_Row(pr, selection, _probability(rate, expected, k, over_side), implied, gap))
+        probability = _clamp_probability(_probability(rate, expected, k, over_side))
+        rows.append(_Row(pr, selection, probability, implied, gap))
     if not rows:
         return _abstain(
             [
