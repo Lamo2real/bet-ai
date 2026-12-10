@@ -146,12 +146,8 @@ def test_full_back_in_a_switch_to_a_back_three_fires_with_valid_estimates() -> N
     assert [f"{e.market}:{e.line}" for e in r.estimates] == [
         "PLAYER_SHOTS:0.5",
         "PLAYER_SHOTS:1.5",
-        "PLAYER_SHOTS:2.5",
-        "PLAYER_PASSES:19.5",
         "PLAYER_PASSES:29.5",
         "PLAYER_PASSES:39.5",
-        "PLAYER_PASSES:49.5",
-        "PLAYER_PASSES:59.5",
         "PLAYER_TACKLES:0.5",
         "PLAYER_TACKLES:1.5",
         "PLAYER_TACKLES:2.5",
@@ -526,7 +522,7 @@ def test_announced_shape_is_a_fact_and_the_slot_is_an_inference() -> None:
     assert shape.source == "DEMO lineup feed"
     slot = next(e for e in r.evidence if "our reading of the shape" in e.text)
     assert slot.kind == "INFERENCE"
-    assert slot.source == "formation-change v1.0.1"
+    assert slot.source == "formation-change v1.0.2"
     assert slot.observed_at_utc == NOW
     for e in r.evidence:
         assert e.source
@@ -572,7 +568,9 @@ def test_lines_are_ordered() -> None:
         ("PLAYER_PASSES", ("19.5", "29.5", "39.5", "49.5", "59.5")),
         ("PLAYER_TACKLES", ("0.5", "1.5", "2.5")),
     ):
-        ps = [prob(r, market, line) for line in lines]
+        present = {e.line for e in r.estimates if e.market == market}
+        ps = [prob(r, market, line) for line in lines if line in present]
+        assert len(ps) >= 2
         assert ps == sorted(ps, reverse=True)
 
 
@@ -581,8 +579,13 @@ def test_more_minutes_means_higher_probabilities() -> None:
         d["expectedMinutes"] = {"minutes": 45, "certainty": "0.8"}
 
     a, b = signal(short), signal()
-    for e_short, e_long in zip(a.estimates, b.estimates, strict=True):
-        assert Decimal(e_long.probability) >= Decimal(e_short.probability)
+    # Lines outside the 0.05 to 0.95 band are left out, so compare the lines both runs kept.
+    short_p = {(e.market, e.line): Decimal(e.probability) for e in a.estimates}
+    long_p = {(e.market, e.line): Decimal(e.probability) for e in b.estimates}
+    shared = short_p.keys() & long_p.keys()
+    assert len(shared) >= 5
+    for k in shared:
+        assert long_p[k] >= short_p[k]
     assert prob(b, "PLAYER_SHOTS", "0.5") > prob(a, "PLAYER_SHOTS", "0.5")
 
 
@@ -721,7 +724,7 @@ def test_registered_as_implemented() -> None:
     meta = get_strategy_meta("formation-change")
     assert meta is not None
     assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.1" == FORMATION_CHANGE.version
+    assert meta.version == "1.0.2" == FORMATION_CHANGE.version
     assert list(meta.relevant_markets) == list(FORMATION_CHANGE.relevant_markets)
     assert IMPLEMENTED_SKILLS["formation-change"] is FORMATION_CHANGE
     assert get_strategy_skill("formation-change") is FORMATION_CHANGE
@@ -734,3 +737,19 @@ def test_old_inputs_without_formation_data_simply_abstain() -> None:
 
     r = FORMATION_CHANGE.evaluate(demo_strategy_input())
     assert isinstance(r, StrategyAbstain)
+
+
+# Probability limits ---------------------------------------------------------------------------
+
+
+def test_no_estimate_is_ever_near_certain() -> None:
+    def heavy_passer(d: dict[str, Any]) -> None:
+        d["history"]["DEFENSIVE"]["passes"] = 4800  # about 123 per 90: every low line is a lock
+
+    r = signal(heavy_passer)
+    cap = FC_THRESHOLDS.max_estimate_probability
+    for e in r.estimates:
+        assert Decimal(e.probability) <= cap
+        if e.line is not None:
+            assert FC_THRESHOLDS.line_band_min <= Decimal(e.probability) <= FC_THRESHOLDS.line_band_max
+    assert not any(e.market == "PLAYER_PASSES" and e.line == "19.5" for e in r.estimates)
