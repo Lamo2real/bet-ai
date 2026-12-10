@@ -335,6 +335,32 @@ def test_passes_and_tackles_need_the_optional_history_fields() -> None:
     assert "model.shots_per90" in keys
 
 
+def test_no_passes_or_tackles_estimates_without_any_player_data_for_them() -> None:
+    # Usual CM, but no MIDFIELD history at all; the only group lacks passes and tackles.
+    history = {k: v for k, v in ATT_HISTORY.items() if k not in ("passes", "tackles")}
+    r = signal("CM", "CB", history={"ATTACKING": history})
+    assert any(e.market == "PLAYER_SHOTS" for e in r.estimates)
+    assert not any(e.market in ("PLAYER_PASSES", "PLAYER_TACKLES") for e in r.estimates)
+    keys = {f.key for f in r.features}
+    assert not any(k.endswith(("passes_per90", "tackles_per90")) for k in keys)
+    assert "change.passes" not in keys and "change.tackles" not in keys
+
+
+def test_every_estimate_is_strictly_between_0_and_1() -> None:
+    cases = [
+        signal("CM", "ST"),
+        signal("DM", "ST", history={"MIDFIELD": dict(MID_HISTORY)}),
+        signal("DM", "ST", expected_minutes={"minutes": 90, "certainty": "0.9"}),
+        signal("ST", "CB", history={"ATTACKING": dict(ATT_HISTORY)}),
+    ]
+    for r in cases:
+        for e in r.estimates:
+            p = Decimal(e.probability)
+            assert Decimal("0.01") <= p <= Decimal("0.99"), e
+    capped = prob(cases[0], "PLAYER_PASSES", "49.5", "UNDER")
+    assert capped == Decimal("0.9900")
+
+
 def test_over_lines_fall_and_under_lines_rise() -> None:
     up = signal("CM", "ST")
     assert prob(up, "PLAYER_SHOTS", "0.5", "OVER") > prob(up, "PLAYER_SHOTS", "1.5", "OVER")
@@ -417,6 +443,16 @@ def test_confirmed_lineup_and_role_is_a_fact_tactics_are_inference() -> None:
     assert "per 90 minutes in the new role" in stats[1].text
 
 
+def test_uses_an_before_a_vowel_position_name() -> None:
+    r = signal("AM", "LB", history={"ATTACKING": dict(ATT_HISTORY)})
+    assert (
+        r.signals[0].headline == "Ben Corlow, usually an attacking midfielder, is set to play as left-back."
+    )
+    assert r.evidence[0].text.startswith("Ben Corlow usually plays as an attacking midfielder.")
+    texts = [r.signals[0].headline] + [e.text for e in r.evidence]
+    assert not any(" a attacking" in t for t in texts)
+
+
 def test_inferred_role_in_official_lineup_only_the_selection_is_a_fact() -> None:
     r = signal(match_role=role("ST", "INFERRED"))
     facts = [e for e in r.evidence if e.kind == "FACT"]
@@ -443,6 +479,20 @@ def test_uncertain_role_is_fine_when_the_lineup_is_official() -> None:
 def test_abstains_on_stale_lineup() -> None:
     old = "2026-11-29T15:30:00Z"  # 150 minutes before NOW
     r = abstain(match_role=role("ST", observed=old), timestamps={"lineupAtUtc": old, "statsAtUtc": NOW})
+    assert r.reasons == ["The lineup information is too old (older than 120 minutes)."]
+
+
+def test_abstains_on_stale_role_even_with_a_fresh_lineup_time() -> None:
+    old = "2026-11-29T12:00:00Z"  # 6 hours before NOW
+    r = abstain(
+        match_role=role("ST", observed=old),
+        timestamps={"lineupAtUtc": "2026-11-29T17:50:00Z", "statsAtUtc": NOW},
+    )
+    assert r.reasons == ["The lineup information is too old (older than 120 minutes)."]
+
+
+def test_abstains_on_stale_lineup_time_even_with_a_fresh_role() -> None:
+    r = abstain(timestamps={"lineupAtUtc": "2026-11-29T12:00:00Z", "statsAtUtc": NOW})
     assert r.reasons == ["The lineup information is too old (older than 120 minutes)."]
 
 

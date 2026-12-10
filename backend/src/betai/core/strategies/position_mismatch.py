@@ -88,6 +88,10 @@ class _Thresholds(NamedTuple):
     #: Limits for the player factor (his usual rate / the usual position prior).
     player_factor_min: Decimal
     player_factor_max: Decimal
+    #: Emitted probabilities are kept between these limits. A Poisson count model is only a rough
+    #: fit (especially for passes), so we never present an outcome as certain or impossible.
+    min_probability: Decimal
+    max_probability: Decimal
 
 
 PM_THRESHOLDS = _Thresholds(
@@ -99,6 +103,8 @@ PM_THRESHOLDS = _Thresholds(
     min_expected_minutes=30,
     player_factor_min=Decimal("0.5"),
     player_factor_max=Decimal("2"),
+    min_probability=Decimal("0.01"),
+    max_probability=Decimal("0.99"),
 )
 
 
@@ -201,6 +207,10 @@ def position_mismatch_triggers(inp: StrategyInput) -> bool:
 _COUNTED: tuple[str, ...] = ("shots", "shots_on_target", "assists", "passes", "tackles")
 
 
+#: Optional metrics: only estimated when the history supplies them.
+_OPTIONAL: tuple[str, ...] = ("passes", "tackles")
+
+
 def _counts(hist: RoleHistory) -> dict[str, int | None]:
     """Totals per counted metric. An empty group counts as 0 (its weight is 0 anyway)."""
     if hist.minutes <= 0:
@@ -244,6 +254,11 @@ def _usual_rates(inp: StrategyInput, total: RoleHistory) -> _Rates:
     weight = history_weight(hist.minutes)
     conversion = blended_conversion(total, prior.conversion)
     priors: dict[str, Decimal | None] = {n: _prior_rate(prior, n) for n in _COUNTED}
+    if hist.minutes <= 0:
+        # No usual role history at all: there is no player data for passes or tackles, so a
+        # bare positional prior must not stand in for it (spec: every group used supplies them).
+        for name in _OPTIONAL:
+            priors[name] = None
     return _Rates(_blend_all(hist, weight, priors, conversion), conversion, weight, hist.minutes)
 
 
@@ -290,9 +305,12 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
                     "Some data is dated after the decision time. We never use information from the future."
                 )
                 break
-    lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    lineup_age = minutes_between(lineup_at, inp.now)
-    if lineup_age is None or lineup_age > t.max_lineup_age_minutes:
+    # Both the lineup time (when known) and the role observation must be fresh.
+    stamps = [inp.match_role.observed_at_utc]
+    if inp.timestamps.lineup_at_utc:
+        stamps.append(inp.timestamps.lineup_at_utc)
+    ages = [minutes_between(stamp, inp.now) for stamp in stamps]
+    if any(age is None or age > t.max_lineup_age_minutes for age in ages):
         reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
     if not inp.timestamps.stats_at_utc:
         reasons.append("We have no player statistics with a known date.")
@@ -326,6 +344,16 @@ def _change(new: Decimal | None, usual: Decimal | None) -> Decimal | None:
 def _probability(lam: Decimal, line: str | None, selection: Selection) -> Decimal:
     p_over = poisson_at_least(lam, 1 if line is None else over_line_threshold(line))
     return p_over if selection in ("OVER", "YES") else Decimal(1) - p_over
+
+
+def _clamp_probability(p: Decimal) -> Decimal:
+    t = PM_THRESHOLDS
+    return max_dec(t.min_probability, min_dec(t.max_probability, p))
+
+
+def _with_article(words: str) -> str:
+    """ "a striker", "an attacking midfielder"."""
+    return f"{'an' if words[:1].lower() in 'aeiou' else 'a'} {words}"
 
 
 def _probabilities(picks: list[_Pick], rates: _Rates, minutes: Decimal, ctx: Decimal) -> list[Decimal]:
@@ -373,7 +401,7 @@ def _build_evidence(
         Evidence(
             kind="STATISTIC",
             text=(
-                f"{p.name} usually plays as a {POSITION_NAMES[p.usual_position]}. "
+                f"{p.name} usually plays as {_with_article(POSITION_NAMES[p.usual_position])}. "
                 f"{dec_to_string(usual_hist.minutes)} of his {dec_to_string(total.minutes)} "
                 f"recorded minutes were {_GROUP_WORDS[usual_group]}."
             ),
@@ -461,7 +489,12 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
     minutes = inp.expected_minutes.minutes
     base = _probabilities(picks, new, minutes, ctx)
     estimates = [
-        MarketEstimate(market=pk.metric.market, line=pk.line, selection=pk.selection, probability=fmt4(p))
+        MarketEstimate(
+            market=pk.metric.market,
+            line=pk.line,
+            selection=pk.selection,
+            probability=fmt4(_clamp_probability(p)),
+        )
         for pk, p in zip(picks, base, strict=True)
     ]
 
@@ -515,7 +548,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
             StrategySignal(
                 key=POSITION_MISMATCH_KEY,
                 headline=(
-                    f"{inp.player.name}, usually a {POSITION_NAMES[usual_pos]}, "
+                    f"{inp.player.name}, usually {_with_article(POSITION_NAMES[usual_pos])}, "
                     f"is set to play as {POSITION_NAMES[pos]}."
                 ),
             )
