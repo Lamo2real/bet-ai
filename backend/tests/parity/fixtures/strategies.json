@@ -11282,7 +11282,7 @@
         "name": "Formation change",
         "plainDescription": "The team changes its shape (for example from four defenders to three), which changes the jobs of several players.",
         "status": "IMPLEMENTED",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "relevantMarkets": [
           "PLAYER_SHOTS",
           "PLAYER_PASSES",

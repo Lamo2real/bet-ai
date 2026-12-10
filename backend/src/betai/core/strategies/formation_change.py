@@ -1,4 +1,4 @@
-"""Strategy skill: formation-change, v1.0.1.
+"""Strategy skill: formation-change, v1.0.2.
 
 Plain idea: the team switches shape for this match (for example from 4-3-3 to
 3-5-2). That changes the job of several players at once: a full-back may become
@@ -48,7 +48,7 @@ from .types import (
 )
 
 FORMATION_CHANGE_KEY = "formation-change"
-FORMATION_CHANGE_VERSION = "1.0.1"
+FORMATION_CHANGE_VERSION = "1.0.2"
 
 
 class _Thresholds(NamedTuple):
@@ -80,6 +80,12 @@ class _Thresholds(NamedTuple):
     #: Limits for the team and opponent context multiplier.
     context_min: Decimal
     context_max: Decimal
+    #: No estimate is ever more certain than this (the model is not that sure of anything).
+    max_estimate_probability: Decimal
+    #: Over/under lines whose estimate falls outside this band are left out: they are
+    #: near-certain lines where a small model error decides everything.
+    line_band_min: Decimal
+    line_band_max: Decimal
 
 
 FC_THRESHOLDS = _Thresholds(
@@ -98,6 +104,9 @@ FC_THRESHOLDS = _Thresholds(
     ratio_max=Decimal("2.0"),
     context_min=Decimal("0.6"),
     context_max=Decimal("1.6"),
+    max_estimate_probability=Decimal("0.95"),
+    line_band_min=Decimal("0.05"),
+    line_band_max=Decimal("0.95"),
 )
 
 
@@ -679,12 +688,15 @@ def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategyS
     for r in affected:
         lam = _lambda(r, minutes, ctx)
         for line in r.lines:
+            p = poisson_at_least(lam, _threshold(line))
+            if line is not None and not (FC_THRESHOLDS.line_band_min <= p <= FC_THRESHOLDS.line_band_max):
+                continue
             estimates.append(
                 MarketEstimate(
                     market=r.market,
                     line=line,
                     selection="YES" if line is None else "OVER",
-                    probability=fmt4(poisson_at_least(lam, _threshold(line))),
+                    probability=fmt4(min_dec(p, FC_THRESHOLDS.max_estimate_probability)),
                 )
             )
 

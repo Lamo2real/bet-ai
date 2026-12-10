@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: all 11 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, formation-change v1.0.1, penalty-responsibility v1.0.0, set-piece-responsibility v1.0.0, expected-minutes-mismatch v1.1.0, substitution-tactical-change v1.0.0, in play and off by default, market-lag v1.0.1, odds-comparison v1.0.1, opponent-weakness v1.1.0). Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: all 11 skills **implemented** (defender-to-attacker v1.0.0, position-mismatch v1.0.0, advanced-full-back v1.0.0, formation-change v1.0.2, penalty-responsibility v1.0.0, set-piece-responsibility v1.0.0, expected-minutes-mismatch v1.1.0, substitution-tactical-change v1.0.0, in play and off by default, market-lag v1.0.1, odds-comparison v1.0.1, opponent-weakness v1.1.0). Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -294,7 +294,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 4. Formation change (`formation-change`)
 
-**Status:** IMPLEMENTED, v1.0.1. Code: `strategies/formation_change.py`. Tests: `backend/tests/core/strategies/test_formation_change.py`.
+**Status:** IMPLEMENTED, v1.0.2. Code: `strategies/formation_change.py`. Tests: `backend/tests/core/strategies/test_formation_change.py`.
 
 - **Purpose:** the team switches shape (for example 4-3-3 to 3-5-2), changing several players' jobs at once. Bookmakers may still price each player for his old job.
 - **Triggers:** the shape for this match (`team.formation`, CONFIRMED or INFERRED) differs from the team's usual shape. The usual shape is the most common one in the last 5 matches of `team.formationHistory` (newest first by kickoff, one record per fixture, at most 10 read; when a fixture appears twice, for example after a provider correction, the record observed last wins, so input order never matters). A tie goes to the shape used most recently.
@@ -348,7 +348,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Tests (implemented):** positive case (RB in 4-3-3 to RWB in 3-5-2); trigger function; usual shape from the last 5 only, ties to the most recent, duplicates counted once, order independent; slot mapping for common formations and unmapped shapes and positions; every abstain reason; freshness edge (exactly 120 minutes passes); leakage via shape, history kickoff and observed time, lineup published time, odds snapshot and role time; FACT versus INFERENCE for announced and inferred shapes and expected lineups; formula check against a hand calculation; ordered lines; monotonic in minutes; direction follows the slot change; ratio clamp; skipped pass and tackle markets without counts; only moving markets estimated; determinism; no floats; no dashes as punctuation; registry status.
 - **Evaluation plan:** time-aware backtest on licensed history: per-player rate error after a shape change versus a "same as usual job" baseline; Brier score and log loss per market versus the margin-adjusted market price; sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
 - **Input fields:** `team.formation` (now, with certainty and source), `team.formationHistory` (usual shape from the last 5 to 10 matches), `team.lineup` (starter check, lineup time), `team.availability` (injured or suspended); `history[group].passes` and `.tackles` for those markets.
-- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.0.1: sensitivity uses all four minutes and slot effect combinations (before, a falling rate understated it about 5 times); duplicate fixture records keep the one observed last, so the usual shape no longer depends on input order.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation. 1.0.1: sensitivity uses all four minutes and slot effect combinations (before, a falling rate understated it about 5 times); duplicate fixture records keep the one observed last, so the usual shape no longer depends on input order. 1.0.2: no estimate above 0.95, and over lines whose estimate is below 0.05 or above 0.95 are left out (near-certain lines where a small model error decides everything), like advanced-full-back.
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
 
