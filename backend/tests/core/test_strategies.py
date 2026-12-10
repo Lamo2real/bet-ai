@@ -18,6 +18,7 @@ from betai.core.strategies import (
     default_strategy_toggles,
     defender_to_attacker_triggers,
     get_strategy_skill,
+    is_in_play_skill,
     over_line_threshold,
     poisson_at_least,
     poisson_pmf,
@@ -227,11 +228,20 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "advanced-full-back",
         "penalty-responsibility",
         "substitution-tactical-change",
+        "market-lag",
         "odds-comparison",
     ]
     assert get_strategy_skill("defender-to-attacker") is DEFENDER_TO_ATTACKER
-    assert get_strategy_skill("market-lag") is None
     assert default_strategy_toggles()["defender-to-attacker"] is True
+    for s in STRATEGY_REGISTRY:
+        skill = get_strategy_skill(s.key)
+        if s.status == "IMPLEMENTED":
+            assert skill is not None and skill.version == s.version
+        else:
+            assert skill is None
+        assert default_strategy_toggles()[s.key] is (
+            s.status == "IMPLEMENTED" and not is_in_play_skill(s.key)
+        )
     for s in STRATEGY_REGISTRY:
         assert len(s.plain_description) > 10
         assert re.search("[–—]|--", s.plain_description) is None

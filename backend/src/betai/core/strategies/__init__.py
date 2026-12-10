@@ -20,6 +20,13 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .market_lag import (
+    MARKET_LAG,
+    MARKET_LAG_KEY,
+    MARKET_LAG_VERSION,
+    ML_THRESHOLDS,
+    evaluate_market_lag,
+)
 from .odds_comparison import (
     OC_THRESHOLDS,
     ODDS_COMPARISON,
@@ -121,6 +128,10 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "MARKET_LAG",
+    "MARKET_LAG_KEY",
+    "MARKET_LAG_VERSION",
+    "ML_THRESHOLDS",
     "OC_THRESHOLDS",
     "ODDS_COMPARISON",
     "ODDS_COMPARISON_KEY",
@@ -185,6 +196,7 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_market_lag",
     "evaluate_odds_comparison",
     "evaluate_position_mismatch",
     "evaluate_penalty_responsibility",

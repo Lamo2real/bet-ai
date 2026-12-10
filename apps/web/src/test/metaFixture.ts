@@ -52,7 +52,7 @@ export const META_FIXTURE: Meta = {
         "expected-minutes-mismatch": false,
         "substitution-tactical-change": false,
         "opponent-weakness": false,
-        "market-lag": false,
+        "market-lag": true,
         "odds-comparison": true
       }
     },
@@ -293,8 +293,8 @@ export const META_FIXTURE: Meta = {
       "key": "market-lag",
       "name": "Market lag",
       "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.1",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
