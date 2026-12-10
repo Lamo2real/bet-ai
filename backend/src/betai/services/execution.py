@@ -34,6 +34,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import logging
 import os
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -77,6 +78,8 @@ from betai.core.schemas import (
     BetIntent,
     BetIntentState,
     BlockedOutcome,
+    Capability,
+    ExecutionMode,
     Money,
     NeedsReapprovalOutcome,
     Recommendation,
@@ -101,6 +104,8 @@ from betai.services.oddssource import OddsSource
 from betai.services.recommendations import effective_status, get_recommendation, get_recommendation_row
 from betai.services.settings import get_settings
 from betai.util import iso, new_id, start_of_local_day, utc
+
+log = logging.getLogger("betai.execution")
 
 LIVE_DISABLED_MESSAGE = "Real-money betting is switched off until a real bookmaker is connected and tested."
 STOP_MESSAGE = "Betting is paused because the STOP BETTING switch is on."
@@ -985,7 +990,30 @@ def _transaction_two(
 ) -> AcceptOutcome:
     s = deps.session
     after = deps.now()
+    # Serialise with scheduled reconciliation (same per-user lock) and read the state again. The job
+    # only touches an intent after PENDING_STALE_AFTER, far longer than any submit can take (the API
+    # Lambda times out at 29 seconds), so this guard is a second line of defence, not the main one.
+    _lock_user(s, user_id)
+    s.expire_all()
+    current = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent.id)).one()
     bi = intent
+    if current.state != "SUBMISSION_PENDING":
+        bi = assemble_intents(s, [current])[0]
+        if current.state != "SUBMISSION_UNKNOWN" or not isinstance(result, (SubmitAccepted, SubmitRejected)):
+            # Reconciliation already decided. Keep its decision and record the late answer for review.
+            audit(
+                s,
+                user_id=user_id,
+                actor=adapter.key,
+                action="BET_LATE_ANSWER",
+                entity_type="bet_intent",
+                entity_id=bi.id,
+                detail="The bookmaker answered after reconciliation had started. The recorded state stays.",
+                data={"state": current.state, "answer": type(result).__name__},
+                at=after,
+            )
+            s.commit()
+            return _submitted(s, current)
     if isinstance(result, SubmitAccepted):
         accepted_stake = Money(amount=fmt_money(dec(result.accepted_stake)), currency=bi.stake.currency)
         accepted_return = potential_return(accepted_stake, result.accepted_odds)
@@ -1188,16 +1216,23 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
     """
     s = deps.session
     now = deps.now()
-    row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).first()
-    if row is None:
+    found = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).first()
+    if found is None:
         raise not_found("bet")
+    user_id = found.user_id
+    # The same per-user lock as ACCEPT BET and DON'T BET: two reconciliation runs (or a run and a
+    # late submit answer) can never both act on one intent. Read the state again under the lock.
+    _lock_user(s, user_id)
+    s.expire_all()
+    row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
     intent = assemble_intents(s, [row])[0]
     if intent.state not in ("SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"):
+        s.commit()  # nothing written: ends the transaction and releases the lock
         return intent
-    user_id = row.user_id
     if row.state == "SUBMISSION_PENDING":
         if utc(now) - utc(row.updated_at) < PENDING_STALE_AFTER:
-            return intent  # an answer may still be on its way
+            s.commit()  # nothing written: an answer may still be on its way
+            return intent
         intent = persist_transition(
             s,
             intent,
@@ -1284,16 +1319,130 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
     return intent
 
 
-def reconcile_unresolved(deps: ExecutionDeps) -> int:
-    """Reconcile every unresolved intent (for a scheduled job). Returns how many were looked at."""
-    ids = list(
-        deps.session.scalars(
-            select(m.BetIntent.id).where(m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"]))
-        )
+class SubmitForbiddenError(RuntimeError):
+    """Raised if anything tries to submit through a status-only adapter (the scheduled job)."""
+
+
+class _StatusOnlyAdapter:
+    """Wraps an adapter so only status queries pass. ``submit`` raises and never reaches the inner adapter."""
+
+    def __init__(self, inner: BookmakerAdapter) -> None:
+        self._inner = inner
+        self.key = inner.key
+        self.mode = inner.mode
+        self.capabilities = dict(inner.capabilities)
+
+    def submit(self, intent: BetIntent) -> SubmitResult:
+        raise SubmitForbiddenError("Reconciliation may only ask for a status. It never submits a bet.")
+
+    def get_status(self, client_reference: str) -> StatusResult:
+        return self._inner.get_status(client_reference)
+
+
+class StatusOnlyRegistry(AdapterRegistry):
+    """The registry the scheduled job uses: same lookups as ``inner``, but every adapter is status only."""
+
+    def __init__(self, inner: AdapterRegistry) -> None:
+        super().__init__()
+        self._inner = inner
+
+    def for_mode(self, mode: ExecutionMode, bookmaker: str) -> BookmakerAdapter | None:
+        adapter = self._inner.for_mode(mode, bookmaker)
+        return None if adapter is None else _StatusOnlyAdapter(adapter)
+
+    def for_read(self, bookmaker: str, capability: Capability) -> None:
+        return None  # the job never needs read-only bookmaker access
+
+
+def reconcile_job_deps(
+    session: Session,
+    now: Callable[[], dt.datetime],
+    adapters: AdapterRegistry | None = None,
+) -> ExecutionDeps:
+    """Dependencies for the scheduled reconciliation job.
+
+    The default registry holds only the paper adapter (no read-only bookmaker access, so no secrets are
+    needed) and is wrapped in :class:`StatusOnlyRegistry`, so the job cannot submit even by mistake.
+    The odds source is never used by reconciliation; the DEMO one is passed to fill the slot.
+    """
+    from betai.adapters.paper import PaperAdapter
+    from betai.services.oddssource import DemoOddsSource
+
+    inner = adapters if adapters is not None else AdapterRegistry(PaperAdapter())
+    return ExecutionDeps(
+        session=session, odds_source=DemoOddsSource(), adapters=StatusOnlyRegistry(inner), now=now
     )
+
+
+#: Final states a reconciliation run can reach.
+RESOLVED_STATES: frozenset[str] = frozenset({"BOOKMAKER_ACCEPTED", "BOOKMAKER_REJECTED", "FAILED"})
+
+
+@dataclass
+class ReconcileSummary:
+    """Counts from one reconciliation run. Only numbers: no ids, keys, references or amounts."""
+
+    looked_at: int = 0
+    accepted: int = 0
+    rejected: int = 0
+    failed: int = 0
+    still_unknown: int = 0
+    waiting: int = 0
+    already_resolved: int = 0
+    errors: int = 0
+
+    def as_dict(self) -> dict[str, int]:
+        return {
+            "lookedAt": self.looked_at,
+            "accepted": self.accepted,
+            "rejected": self.rejected,
+            "failed": self.failed,
+            "stillUnknown": self.still_unknown,
+            "waiting": self.waiting,
+            "alreadyResolved": self.already_resolved,
+            "errors": self.errors,
+        }
+
+
+def reconcile_unresolved(deps: ExecutionDeps, *, limit: int | None = None) -> ReconcileSummary:
+    """Reconcile every unresolved intent (the scheduled job). Only status queries, never a submit.
+
+    Oldest first, at most ``limit`` intents. One intent that fails does not stop the others: its
+    transaction is rolled back, it stays as it was (resubmission stays blocked) and it is counted
+    in ``errors``. Safe to run twice at the same time: ``reconcile_intent`` takes the per-user lock
+    and reads the state again, so the second run sees the first run's answer.
+    """
+    stmt = (
+        select(m.BetIntent.id)
+        .where(m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"]))
+        .order_by(m.BetIntent.updated_at, m.BetIntent.id)
+    )
+    if limit is not None:
+        stmt = stmt.limit(limit)
+    ids = list(deps.session.scalars(stmt))
+    deps.session.commit()  # end the read before taking any per-user lock
+    summary = ReconcileSummary(looked_at=len(ids))
     for i in ids:
-        reconcile_intent(deps, i)
-    return len(ids)
+        try:
+            state = reconcile_intent(deps, i).state
+        except Exception as err:  # one bad intent must not block the rest
+            deps.session.rollback()
+            summary.errors += 1
+            log.warning("reconciliation failed for one intent: %s", type(err).__name__)
+            continue
+        if state == "BOOKMAKER_ACCEPTED":
+            summary.accepted += 1
+        elif state == "BOOKMAKER_REJECTED":
+            summary.rejected += 1
+        elif state == "FAILED":
+            summary.failed += 1
+        elif state == "SUBMISSION_UNKNOWN":
+            summary.still_unknown += 1
+        elif state == "SUBMISSION_PENDING":
+            summary.waiting += 1
+        else:
+            summary.already_resolved += 1  # moved on since the read (for example settled)
+    return summary
 
 
 def count_intents(session: Session, recommendation_id: str) -> int:

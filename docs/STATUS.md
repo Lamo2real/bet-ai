@@ -48,7 +48,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | API | Recommendation engine and DEMO seed | Implemented, integration-tested, mocked | Runs the real skill, confidence and opportunity evaluation on fictional lineups and prices. Stores every run, including abstains. Seed is idempotent |
 | API | ACCEPT BET and DON'T BET (paper) | Implemented, integration-tested | Intent stored and committed before the adapter call, idempotency key, NEEDS_REAPPROVAL, BLOCKED, SUBMISSION_UNKNOWN, STOP BETTING, LIVE refused, limits re-checked under a per-user lock. Concurrency tests included |
 | API | Paper adapter and paper settlement | Implemented, mocked | The only adapter. Simulated bookmaker, fictional results |
-| API | Reconciliation of SUBMISSION_UNKNOWN | Implemented (service), integration-tested | `reconcile_intent` and `reconcile_unresolved` send status queries only. No scheduled job calls them |
+| API | Reconciliation of SUBMISSION_UNKNOWN | Implemented (service and scheduled job), integration-tested; never deployed | `reconcile_intent` and `reconcile_unresolved` send status queries only, under the same per-user lock as ACCEPT BET. Lambda entry point `betai.services.reconcile_job.handler` wraps every adapter status-only (submit raises), logs counts only, is idempotent and safe under concurrent runs. Terraform creates the Lambda and an EventBridge Scheduler schedule (every 5 minutes) that is DISABLED by default (`reconcile_schedule_enabled`). With the paper adapter a fresh job process finds no simulated bet, so a stuck paper intent becomes FAILED (nothing placed) |
 | API | Execution queue handoff (API to SQS to execution Lambda) | Designed | Queue and Lambda exist in Terraform. The backend places paper bets in process and never sends to the queue. The execution worker refuses every message |
 | API | Settings, reset, STOP BETTING | Implemented, integration-tested | LIVE cannot be switched on |
 | API | Audit log, immutability triggers | Implemented, integration-tested | Database triggers on audit and snapshot tables |
@@ -120,4 +120,4 @@ See `docs/ROADMAP.md` section 4 for the full list: paid football data and odds p
 - No claim about real-world profitability can be made. There is no real data and no backtest on real data.
 - Cognito, Aurora, Lambda, API Gateway, CloudFront, SQS and the provider APIs are unproven until the first deploy and the first real call.
 - The DEMO world rebuilds when its tips expire (about 30 minutes), so a long-open browser tab can show expired tips.
-- The scheduled reconciliation job for SUBMISSION_UNKNOWN is not built.
+- The scheduled reconciliation job for SUBMISSION_UNKNOWN is built but its schedule is DISABLED by default and has never run on AWS. There is no `UnknownIntents` metric yet: the job logs a warning and the Lambda errors alarm fires when an intent cannot be checked.

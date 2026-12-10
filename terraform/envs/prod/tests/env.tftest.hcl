@@ -115,6 +115,14 @@ run "ingestion_is_disabled_a_budget_exists_and_outputs_hold_no_secrets" {
     error_message = "Ingestion schedules are created DISABLED."
   }
   assert {
+    condition     = module.execution.reconcile_schedule_state == "DISABLED"
+    error_message = "The reconciliation schedule is created DISABLED."
+  }
+  assert {
+    condition     = module.execution.reconcile_function_name == "bet-ai-prod-reconcile"
+    error_message = "The reconciliation Lambda exists (and is alarmed on through monitoring)."
+  }
+  assert {
     condition     = module.monitoring.budget_name == "bet-ai-prod-monthly"
     error_message = "The monthly budget must exist."
   }

@@ -89,7 +89,8 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
 4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
 5. **Confirm the SNS email subscription** and check the budget in the Billing console.
 6. **Smoke test:** open `web_url`, check `GET <api_url>/v1/health` answers, and that another `/v1/` route answers 401 without a token.
-7. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
+7. **Reconciliation schedule** (optional): the `bet-ai-<stage>-reconcile` schedule is created DISABLED. To switch it on, set `reconcile_schedule_enabled = true` for the stage and apply in a reviewed change. In dev and test it keeps Aurora from pausing (`docs/COST_ESTIMATE.md`). It only sends status queries.
+8. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
 
 The Aurora database pauses after 300 seconds idle in dev and test. The first request after a pause can take several seconds.
 

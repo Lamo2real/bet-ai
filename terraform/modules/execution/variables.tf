@@ -90,3 +90,43 @@ variable "log_level" {
   type        = string
   default     = "INFO"
 }
+
+variable "reconcile_handler" {
+  description = "Python handler of the scheduled reconciliation job inside the zip."
+  type        = string
+  default     = "betai.services.reconcile_job.handler"
+}
+
+variable "reconcile_schedule_enabled" {
+  description = "Switch for the reconciliation schedule. The schedule is created DISABLED; the owner enables it."
+  type        = bool
+  default     = false
+}
+
+variable "reconcile_schedule_expression" {
+  description = "EventBridge Scheduler expression for the reconciliation job."
+  type        = string
+  default     = "rate(5 minutes)"
+
+  validation {
+    condition     = can(regex("^(rate|cron)\\(.+\\)$", var.reconcile_schedule_expression))
+    error_message = "Use a rate(...) or cron(...) expression."
+  }
+}
+
+variable "reconcile_timeout_seconds" {
+  description = "Reconciliation Lambda timeout."
+  type        = number
+  default     = 120
+}
+
+variable "reconcile_batch_limit" {
+  description = "At most this many unclear intents are checked per run (oldest first)."
+  type        = number
+  default     = 200
+
+  validation {
+    condition     = var.reconcile_batch_limit >= 1 && var.reconcile_batch_limit <= 1000
+    error_message = "reconcile_batch_limit must be between 1 and 1000."
+  }
+}

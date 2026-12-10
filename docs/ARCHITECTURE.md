@@ -192,7 +192,7 @@ sequenceDiagram
   end
 ```
 
-Every state change goes through the core transition table and writes a status event and an audit event. An exception or a nonsensical adapter answer becomes `SUBMISSION_UNKNOWN`. There are no blind retries: the only call after an unclear answer is a status query (`reconcile_intent`). `reconcile_unresolved` exists as a service function, but no scheduled job calls it yet. Only `BOOKMAKER_ACCEPTED` is shown as a placed bet (in paper mode: **PAPER BET PLACED**). Safety rules in `docs/SECURITY.md` section 5a.
+Every state change goes through the core transition table and writes a status event and an audit event. An exception or a nonsensical adapter answer becomes `SUBMISSION_UNKNOWN`. There are no blind retries: the only call after an unclear answer is a status query (`reconcile_intent`). `reconcile_unresolved` is called by the scheduled job `betai.services.reconcile_job.handler` (EventBridge Scheduler, created DISABLED). The job gets every adapter wrapped status-only (`StatusOnlyRegistry`, `submit` raises), takes the per-user advisory lock for each intent and reads its state again under the lock, so two runs, or a run and a late submit answer, never both act on one intent. A submit answer that arrives after reconciliation already decided is kept as a `BET_LATE_ANSWER` audit event and never overrides the decision. Only `BOOKMAKER_ACCEPTED` is shown as a placed bet (in paper mode: **PAPER BET PLACED**). Safety rules in `docs/SECURITY.md` section 5a.
 
 ## 8. Bet intent state machine
 

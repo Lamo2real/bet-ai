@@ -62,14 +62,15 @@ Each runbook: **symptom, check, act, verify, follow up.** Commands assume the re
   1. Bet History > filter "Checking": note intent id, provider, reference id (intent id is used as the provider reference where supported).
   2. Execution logs for the correlation id: was the request sent? what came back?
 - **Act:**
-  1. The reconciliation job runs automatically every 30 s. Wait up to 3 cycles.
-  2. If still unknown, look up the bet on the provider by reference id (for Cloudbet, `GET /pub/v4/bets` filtered by `referenceId`; reference ids are only guaranteed for one day, so act the same day).
-  3. Found and accepted: the job (or a manual admin action, audited) moves the intent to `BOOKMAKER_ACCEPTED` with the provider bet id and accepted odds.
-  4. Found and rejected: `BOOKMAKER_REJECTED` with the reason.
-  5. Not found after the provider confirms no record: `FAILED` with reason "Reconciled: never placed".
-  6. If the provider cannot be reached: keep STOP BETTING on until it can.
+  1. The reconciliation job (`bet-ai-<stage>-reconcile`, handler `betai.services.reconcile_job.handler`) runs every 5 minutes once the owner has enabled its schedule (`reconcile_schedule_enabled = true`; it is created DISABLED). Wait up to 3 cycles. It only asks for the status, never submits, and leaves an intent with an unclear answer as it is. Its log line `reconciliation run finished` shows counts only (`lookedAt`, `accepted`, `rejected`, `failed`, `stillUnknown`, `waiting`, `errors`). To run it once by hand: `aws lambda invoke --function-name bet-ai-<stage>-reconcile --payload '{"job":"reconcile"}' --cli-binary-format raw-in-base64-out out.json` (safe to repeat, safe while the schedule runs).
+  2. If the run failed (`errors` above 0, Lambda errors alarm), the failed intents are unchanged and still block resubmission. Read the log for the error class, fix the cause, run it again.
+  3. If still unknown, look up the bet on the provider by reference id (for Cloudbet, `GET /pub/v4/bets` filtered by `referenceId`; reference ids are only guaranteed for one day, so act the same day).
+  4. Found and accepted: the job (or a manual admin action, audited) moves the intent to `BOOKMAKER_ACCEPTED` with the provider bet id and accepted odds.
+  5. Found and rejected: `BOOKMAKER_REJECTED` with the reason.
+  6. Not found after the provider confirms no record: `FAILED` ("The bookmaker confirmed there is no such bet").
+  7. If the provider cannot be reached: keep STOP BETTING on until it can.
 - **Verify:** no non-terminal intents older than 2 min; Overview exposure matches the provider balance view.
-- **Paper mode:** the paper adapter can simulate unknown responses in tests only; it resolves on the next reconciliation cycle.
+- **Paper mode:** the paper adapter keeps its simulated bets in memory, so the job (a separate process) answers NOT_FOUND and a stuck paper intent becomes `FAILED`: nothing was placed and the paper stake is released. A submit answer that arrives after the job decided is recorded as a `BET_LATE_ANSWER` audit event and does not change the decision.
 
 ### 2.4 Global stop
 
