@@ -43,6 +43,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Core | Parity with the removed TypeScript draft | Unit-tested | 938 cases from committed JSON fixtures |
 | Strategy | Defender-to-attacker skill (v1.0.0) | Implemented, unit-tested | Poisson baseline with documented priors. Not validated on real matches |
 | Strategy | Ten other skills | Designed | Registered as designed in the registry, specified in `docs/STRATEGY_SKILLS.md` |
+| Strategy | Optional input fields for the designed skills | Implemented, unit-tested | Formation, lineup, availability, set-piece takers, zone weakness and usage, role instructions, minutes history, odds snapshots, live state. Nothing fills them yet: the engine, backtest and seed leave them empty |
 | Model | Probability model | Implemented (baseline), unit-tested | Transparent Poisson baseline, no learned model, not calibrated on real data |
 | API | 20 routes under `/v1` (FastAPI) | Implemented, integration-tested | Run against a real embedded PostgreSQL, never SQLite. List in `docs/ARCHITECTURE.md` section 6 |
 | API | Recommendation engine and DEMO seed | Implemented, integration-tested, mocked | Runs the real skill, confidence and opportunity evaluation on fictional lineups and prices. Stores every run, including abstains. Seed is idempotent |

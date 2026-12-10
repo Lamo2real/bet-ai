@@ -52,6 +52,29 @@ type StrategyResult =
 
 `StrategyInput` (see `strategies/types.py`) holds: fixture, player (with usual position), match role (position, certainty, source, time observed), lineup status (CONFIRMED, EXPECTED or UNKNOWN), player history split by role group (GOALKEEPER, DEFENSIVE, MIDFIELD, ATTACKING) as totals of appearances, minutes, shots, shots on target, goals and assists, expected minutes with certainty (0 to 1), team attack index and opponent defence weakness index (1.0 = league average), data timestamps, and `now` (the decision time).
 
+### Optional input fields for the designed skills
+
+These were added so the designed skills below can be built. Every one is optional (None or an empty list by default), so the engine, backtest, seed and `defender-to-attacker` work unchanged when they are left out. Numbers are `Decimal` (`Num`, never float), prices are decimal strings, times are ISO UTC. Every time-sensitive item carries its own observed-at time, so a skill can check freshness per item. `input_observation_times(inp)` in `strategies/types.py` returns every such time in the input; a skill abstains if any time it reads is after `now`.
+
+| Field | Model | Meaning |
+|---|---|---|
+| `history[group].passes`, `.tackles`, `.crosses`, `.keyPasses` | `RoleHistory` | Extra totals per role group (None = not supplied). |
+| `team.formation` | `FormationObservation` | Shape for this match (`"4-3-3"`), certainty (CONFIRMED = announced, FACT; INFERRED = read from the lineup, INFERENCE), source, observed at. |
+| `team.formationHistory` | `FormationRecord[]` | Shape in past matches: fixture id, kickoff, formation, source, observed at. The usual formation is derived from it. |
+| `team.lineup` | `TeamLineup` | Matchday squad: status, starter ids, substitute ids, source, `publishedAtUtc` (news time) and `observedAtUtc`. |
+| `team.availability` | `PlayerAvailability[]` | Injury or suspension news per player: AVAILABLE, DOUBTFUL, INJURED, SUSPENDED or UNKNOWN, with certainty, source, observed at. |
+| `team.setPieceTakers` | `SetPieceTakerRecord[]` | Per player and kind (PENALTY, CORNER, FREE_KICK): taken, scored, assists, window (matches, start, end), last taken at, source, observed at. |
+| `team.setPieceOrders` | `SetPieceTakerOrder[]` | Ranked taker ids per kind. CONFIRMED = official club statement (FACT), INFERRED = from history (INFERENCE). |
+| `team.setPieceVolume` | `TeamSetPieceVolume` | Team totals over a window: matches, minutes, penalties, corners and free kicks won. |
+| `opponent.zoneWeakness` | `ZoneWeakness[]` | Per zone and metric (SHOTS, SHOTS_ON_TARGET, GOALS, CHANCES_CREATED, CROSSES): weakness index (1.0 = league average) and the number of matches behind it. |
+| `zoneUsage` | `ZoneUsage[]` | Share (0 to 1) of the player's actions per zone, with matches. |
+| `roleInstructions` | `RoleInstruction[]` | Tactical flags for this match: OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK, with certainty, source, observed at. |
+| `minutesHistory` | `MatchMinutes[]` | Minutes per past match: fixture id, kickoff, started, minutes. |
+| `oddsSnapshots` | `OddsSnapshot[]` | Prices over time: bookmaker, market, line, selection, odds, market status, settlement rules, in play, data source, captured at. The latest per bookmaker, market, line and selection is the current offer; older ones form the price path. Market-implied numbers (such as implied minutes) are derived by the skill. |
+| `live` | `LiveMatchState` | In play only: match minute, feed delay in seconds, events (SUBSTITUTION, POSITION_CHANGE, FORMATION_CHANGE, RED_CARD, GOAL with minute, team, players, new position or formation, occurred at, observed at). |
+
+Pitch zones (LEFT_WING, LEFT_HALF_SPACE, CENTRE, RIGHT_HALF_SPACE, RIGHT_WING) are named from the attacking player's point of view: a right winger attacks RIGHT_WING, which is the opponent's left side. `StrategyInput` is internal and is not part of the HTTP API.
+
 Shared rules for every skill:
 
 - **No leakage:** any input dated after `now` makes the skill abstain.
@@ -137,6 +160,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Reasons to abstain:** role UNCERTAIN with unconfirmed lineup, stale data, fewer than 450 career minutes, change within the same group (for example CB to LB), data dated after `now`.
 - **Tests and evaluation:** trigger matrix over all position pairs; abstain cases; historical evaluation of rate prediction error in new roles versus a "same as usual role" baseline.
 - **Implementation note:** defender-to-attacker is the highest-value special case of this skill and already shares its position helpers (`strategies/positions.py`). The general version will reuse its blending code.
+- **Input fields:** existing fields (usual position, match role, lineup status, history by role group, timestamps). For passes and tackles markets: `history[group].passes` and `history[group].tackles`.
 - **Change history:** 0.1.0 design.
 
 ### 2. Defender to attacker (`defender-to-attacker`)
@@ -182,6 +206,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Known limits:** Poisson assumes shots happen independently at a steady rate. Real shot counts are a bit more spread out than Poisson, so high lines may be slightly underestimated. Shots on target is modelled with its own rate rather than as a share of shots.
 - **Tests (implemented):** trigger positive case (CB to ST); non-trigger cases (CB stays CB, natural striker, CB to CM); RWB to RW triggers; formula check against a hand calculation; monotonic in minutes; ordering of lines; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; abstain on stale lineup, stale and missing stats, uncertain or few minutes, uncertain role, unknown lineup, short history, future-dated data; output validates against the pydantic models; unique feature keys.
 - **Evaluation plan:** time-aware backtest on licensed history: Brier score and log loss per market versus two baselines (the player's own usual-role rates, and the margin-adjusted market price); calibration buckets; closing-line value; report sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** only the original fields. It ignores the optional fields added for the designed skills.
 - **Change history:** 1.0.0 (Stage 3 foundation): first implementation.
 
 ### 3. Advanced full-back (`advanced-full-back`)
@@ -190,13 +215,14 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 - **Purpose:** a full-back is told to play much higher than usual (as a wing-back or inverted into midfield), increasing crosses, key passes and shots.
 - **Triggers:** usual LB or RB, match role LWB, RWB, LM, RM, or a formation where the full-back is the only wide player on his side.
-- **Required fields and freshness:** match role and formation, lineup status, history by role group including crosses and key passes (to be added to `RoleHistory`), lineup no older than 120 minutes.
+- **Required fields and freshness:** match role and formation, lineup status, history by role group including crosses and key passes (`RoleHistory.crosses` and `keyPasses`, optional), lineup no older than 120 minutes.
 - **Analysis steps and features:** blend player rates in advanced roles with a wing-back prior; features `role.advanced_full_back`, `model.assists_per90`, `model.passes_per90`.
 - **Markets:** assists, shots, passes.
 - **Output:** standard SIGNAL.
 - **Confidence and uncertainty:** formation inference is usually INFERENCE, so expect lower ROLE_CERTAINTY.
 - **Reasons to abstain:** formation unknown, role UNCERTAIN with unconfirmed lineup, no cross and key pass data, stale data.
 - **Tests and evaluation:** trigger cases per formation; backtest assist rate error versus usual-role baseline.
+- **Input fields:** `history[group].crosses`, `history[group].keyPasses`, `team.formation`, `roleInstructions` (OVERLAPPING, INVERTED, ONLY_WIDE_PLAYER_ON_SIDE, STAYS_BACK), optionally `team.lineup` to see who else is wide.
 - **Change history:** 0.1.0 design.
 
 ### 4. Formation change (`formation-change`)
@@ -212,6 +238,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** formations announced by providers are FACT; slot assignments are INFERENCE.
 - **Reasons to abstain:** formation history shorter than 5 matches, formation source unknown, stale lineup.
 - **Tests and evaluation:** slot mapping tests for common formations; backtest per-player rate error.
+- **Input fields:** `team.formation` (now, with certainty and source), `team.formationHistory` (usual shape from the last 5 to 10 matches), `team.lineup`; `history[group].passes` and `.tackles` for those markets.
 - **Change history:** 0.1.0 design.
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
@@ -227,6 +254,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** an official club statement is FACT; taker order from history is INFERENCE and must be labelled as such.
 - **Reasons to abstain:** no taker history, two or more equally likely candidates, usual taker status unknown.
 - **Tests and evaluation:** FACT versus INFERENCE labelling; backtest goal probability calibration for stand-in takers.
+- **Input fields:** `team.lineup` (is the usual taker in it), `team.availability`, `team.setPieceTakers` with kind PENALTY (taken, scored, last taken at), `team.setPieceOrders` with kind PENALTY (CONFIRMED order is FACT, INFERRED is INFERENCE), `team.setPieceVolume.penaltiesWon` and `.minutes` for the chance of a penalty.
 - **Change history:** 0.1.0 design.
 
 ### 6. Set-piece responsibility (`set-piece-responsibility`)
@@ -242,6 +270,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** taker assignment is INFERENCE unless announced.
 - **Reasons to abstain:** no set-piece data, taker shared among several players, stale lineup.
 - **Tests and evaluation:** trigger cases; backtest assist calibration.
+- **Input fields:** `team.lineup`, `team.availability`, `team.setPieceTakers` and `team.setPieceOrders` with kinds CORNER and FREE_KICK (taken, assists, scored), `team.setPieceVolume.cornersWon` and `.freeKicksWon`.
 - **Change history:** 0.1.0 design.
 
 ### 7. Expected-minutes mismatch (`expected-minutes-mismatch`)
@@ -257,6 +286,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** depends on confirmed lineup; never fires on expected lineups.
 - **Reasons to abstain:** lineup not confirmed, minutes certainty below 0.6, injury news unclear.
 - **Tests and evaluation:** inversion accuracy tests; backtest versus market.
+- **Input fields:** `team.lineup` (must be CONFIRMED, starter or substitute ids), `minutesHistory` (last 5 matches), `team.availability` (injury news unclear means abstain), `oddsSnapshots` (to invert the price into market-implied minutes).
 - **Change history:** 0.1.0 design.
 
 ### 8. Substitution or tactical change (`substitution-tactical-change`)
@@ -272,6 +302,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** latency is a hard gate; any delay above the threshold means abstain.
 - **Reasons to abstain:** no live feed, delay too high, market suspended, bookmaker does not offer in-play props.
 - **Tests and evaluation:** latency gate tests; replay of recorded live data.
+- **Input fields:** `live` (match minute, `feedDelaySeconds` for the latency gate, events with `occurredAtUtc` and `observedAtUtc`), `oddsSnapshots` with `inPlay` true and `marketStatus` (SUSPENDED means abstain).
 - **Change history:** 0.1.0 design.
 
 ### 9. Opponent weakness (`opponent-weakness`)
@@ -287,6 +318,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** zone data is STATISTIC; small samples lower SAMPLE_SIZE.
 - **Reasons to abstain:** fewer than 6 opponent matches, no zone data, player zone unknown.
 - **Tests and evaluation:** multiplier tests; backtest with and without the multiplier.
+- **Input fields:** `opponent.zoneWeakness` (index per zone and metric, with matches for the 6 match minimum), `zoneUsage` (the player's zones).
 - **Change history:** 0.1.0 design.
 
 ### 10. Market lag (`market-lag`)
@@ -302,6 +334,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** MARKET_STABILITY will be low by design; this is expected and shown to the user.
 - **Reasons to abstain:** snapshots too sparse, news time unknown, only one bookmaker connected.
 - **Tests and evaluation:** synthetic price path tests; closing-line value is the main evaluation metric.
+- **Input fields:** `team.lineup.publishedAtUtc` (news time, FACT), `oddsSnapshots` from two or more bookmakers over time (`capturedAtUtc` for each price).
 - **Change history:** 0.1.0 design.
 
 ### 11. Odds comparison (`odds-comparison`)
@@ -317,6 +350,7 @@ Every skill below follows the same template: purpose, triggers, required fields 
 - **Confidence and uncertainty:** settlement differences are a hard stop; never compare bets with different rules.
 - **Reasons to abstain:** only one bookmaker, rules differ, quotes stale.
 - **Tests and evaluation:** equivalence tests; measure price improvement versus the default bookmaker.
+- **Input fields:** `oddsSnapshots` (latest per bookmaker, market, line and selection; `settlementRules` must match; `capturedAtUtc` no older than 2 minutes; both sides of a market for margin removal).
 - **Change history:** 0.1.0 design.
 
 ## Combining skills
