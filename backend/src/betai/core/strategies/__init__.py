@@ -1,5 +1,16 @@
 """Strategy skills (pure tactical signal modules)."""
 
+from .advanced_full_back import (
+    ADVANCED_FULL_BACK,
+    ADVANCED_FULL_BACK_KEY,
+    ADVANCED_FULL_BACK_VERSION,
+    ADVANCED_ROLE_PRIORS,
+    ADVANCED_ROLE_UPLIFT,
+    AFB_THRESHOLDS,
+    advanced_full_back_triggers,
+    advanced_profile,
+    evaluate_advanced_full_back,
+)
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
     DEFENDER_TO_ATTACKER,
@@ -17,14 +28,71 @@ from .expected_minutes_mismatch import (
     evaluate_expected_minutes_mismatch,
     expected_minutes_mismatch_triggers,
 )
+from .market_lag import (
+    MARKET_LAG,
+    MARKET_LAG_KEY,
+    MARKET_LAG_VERSION,
+    ML_THRESHOLDS,
+    evaluate_market_lag,
+)
+from .odds_comparison import (
+    OC_THRESHOLDS,
+    ODDS_COMPARISON,
+    ODDS_COMPARISON_KEY,
+    ODDS_COMPARISON_VERSION,
+    evaluate_odds_comparison,
+)
+from .opponent_weakness import (
+    OPPONENT_WEAKNESS,
+    OPPONENT_WEAKNESS_KEY,
+    OPPONENT_WEAKNESS_VERSION,
+    OW_THRESHOLDS,
+    evaluate_opponent_weakness,
+)
+from .penalty_responsibility import (
+    PENALTY_RESPONSIBILITY,
+    PENALTY_RESPONSIBILITY_KEY,
+    PENALTY_RESPONSIBILITY_VERSION,
+    PR_THRESHOLDS,
+    evaluate_penalty_responsibility,
+)
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
+from .position_mismatch import (
+    PM_THRESHOLDS,
+    POSITION_MISMATCH,
+    POSITION_MISMATCH_KEY,
+    POSITION_MISMATCH_VERSION,
+    POSITION_PRIORS,
+    evaluate_position_mismatch,
+    position_mismatch_triggers,
+)
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
+    IN_PLAY_SKILL_KEYS,
     STRATEGY_REGISTRY,
     default_strategy_toggles,
     get_strategy_meta,
     get_strategy_skill,
+    is_in_play_skill,
+)
+from .set_piece_responsibility import (
+    SET_PIECE_ASSIST_PRIORS,
+    SET_PIECE_RESPONSIBILITY,
+    SET_PIECE_RESPONSIBILITY_KEY,
+    SET_PIECE_RESPONSIBILITY_VERSION,
+    SPR_THRESHOLDS,
+    evaluate_set_piece_responsibility,
+    set_piece_responsibility_triggers,
+)
+from .substitution_tactical_change import (
+    OUTFIELD_ROLE_PRIORS,
+    STC_THRESHOLDS,
+    SUBSTITUTION_TACTICAL_CHANGE,
+    SUBSTITUTION_TACTICAL_CHANGE_KEY,
+    SUBSTITUTION_TACTICAL_CHANGE_VERSION,
+    evaluate_substitution_tactical_change,
+    substitution_tactical_change_triggers,
 )
 from .types import (
     AvailabilityStatus,
@@ -68,6 +136,15 @@ from .types import (
 )
 
 __all__ = [
+    "ADVANCED_FULL_BACK",
+    "ADVANCED_FULL_BACK_KEY",
+    "ADVANCED_FULL_BACK_VERSION",
+    "ADVANCED_ROLE_PRIORS",
+    "ADVANCED_ROLE_UPLIFT",
+    "AFB_THRESHOLDS",
+    "advanced_full_back_triggers",
+    "advanced_profile",
+    "evaluate_advanced_full_back",
     "ATTACKING_POSITIONS",
     "ATTACKING_ROLE_PRIORS",
     "DEFENDER_TO_ATTACKER",
@@ -79,8 +156,37 @@ __all__ = [
     "EXPECTED_MINUTES_MISMATCH_KEY",
     "EXPECTED_MINUTES_MISMATCH_VERSION",
     "IMPLEMENTED_SKILLS",
+    "MARKET_LAG",
+    "MARKET_LAG_KEY",
+    "MARKET_LAG_VERSION",
+    "ML_THRESHOLDS",
+    "OC_THRESHOLDS",
+    "ODDS_COMPARISON",
+    "ODDS_COMPARISON_KEY",
+    "ODDS_COMPARISON_VERSION",
+    "IN_PLAY_SKILL_KEYS",
+    "PENALTY_RESPONSIBILITY",
+    "PENALTY_RESPONSIBILITY_KEY",
+    "PENALTY_RESPONSIBILITY_VERSION",
+    "PM_THRESHOLDS",
+    "POSITION_MISMATCH",
+    "POSITION_MISMATCH_KEY",
+    "POSITION_MISMATCH_VERSION",
+    "OPPONENT_WEAKNESS",
+    "OPPONENT_WEAKNESS_KEY",
+    "OPPONENT_WEAKNESS_VERSION",
+    "OW_THRESHOLDS",
     "POSITION_NAMES",
+    "POSITION_PRIORS",
+    "PR_THRESHOLDS",
     "STRATEGY_REGISTRY",
+    "OUTFIELD_ROLE_PRIORS",
+    "STC_THRESHOLDS",
+    "SUBSTITUTION_TACTICAL_CHANGE",
+    "SUBSTITUTION_TACTICAL_CHANGE_KEY",
+    "SUBSTITUTION_TACTICAL_CHANGE_VERSION",
+    "evaluate_substitution_tactical_change",
+    "substitution_tactical_change_triggers",
     "ExpectedMinutes",
     "MarketEstimate",
     "OpponentContext",
@@ -119,16 +225,30 @@ __all__ = [
     "ZoneUsage",
     "ZoneWeakness",
     "input_observation_times",
+    "SET_PIECE_ASSIST_PRIORS",
+    "SET_PIECE_RESPONSIBILITY",
+    "SET_PIECE_RESPONSIBILITY_KEY",
+    "SET_PIECE_RESPONSIBILITY_VERSION",
+    "SPR_THRESHOLDS",
+    "evaluate_set_piece_responsibility",
+    "set_piece_responsibility_triggers",
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
     "evaluate_expected_minutes_mismatch",
     "expected_minutes_mismatch_triggers",
+    "evaluate_market_lag",
+    "evaluate_odds_comparison",
+    "evaluate_position_mismatch",
+    "evaluate_penalty_responsibility",
+    "evaluate_opponent_weakness",
     "get_strategy_meta",
     "get_strategy_skill",
+    "is_in_play_skill",
     "over_line_threshold",
     "poisson_at_least",
     "poisson_pmf",
     "position_group_of",
+    "position_mismatch_triggers",
     "role_group_of",
 ]

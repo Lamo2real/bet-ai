@@ -227,10 +227,11 @@ KNOWN_DIFFERENCES: dict[str, str] = {
 FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
 
 #: Cases whose expected output is the strategy registry or the DEFAULT strategy toggles. Skills
-#: implemented after the freeze are IMPLEMENTED (with their version) and switched on by default
-#: there; everything else in these cases must still match the frozen fixture exactly.
+#: implemented after the freeze are IMPLEMENTED (with their version) and take their current default
+#: toggle (on, except in-play skills) there; everything else in these cases must still match the
+#: frozen fixture exactly.
 #: Key: "<module>:<case name>".
-REGISTRY_DEFAULT_CASES = frozenset(
+REGISTRY_CASES = frozenset(
     {
         "settings:defaultSettings",
         "settings:defaultStrategyToggles",
@@ -250,12 +251,14 @@ def with_current_registry(expected: Any) -> Any:
         if s.status == "IMPLEMENTED" and s.key not in FROZEN_IMPLEMENTED_SKILLS
     }
 
+    defaults = default_strategy_toggles()
+
     def is_toggles(value: Any) -> bool:
         return isinstance(value, dict) and bool(value) and all(isinstance(v, bool) for v in value.values())
 
     def walk(value: Any) -> Any:
         if is_toggles(value):
-            return {k: (True if k in newer else v) for k, v in value.items()}
+            return {k: (defaults[k] if k in newer else v) for k, v in value.items()}
         if isinstance(value, dict):
             if value.get("key") in newer and value.get("status") == "DESIGNED":
                 return {**value, "status": "IMPLEMENTED", "version": newer[value["key"]]}
@@ -292,14 +295,14 @@ def test_parity(module: str, case: dict[str, Any]) -> None:
             pytest.fail(f"unmapped JavaScript error {err['name']}: {exc!r}")
         return
     expected = case["expected"]
-    if f"{module}:{case['name']}" in REGISTRY_DEFAULT_CASES:
+    if f"{module}:{case['name']}" in REGISTRY_CASES:
         expected = with_current_registry(expected)
     assert norm(adapter(case["input"])) == norm(expected)
 
 
 def test_registry_default_cases_exist() -> None:
     names = {f"{module}:{case['name']}" for module, case in (p.values for p in CASES)}
-    assert REGISTRY_DEFAULT_CASES.issubset(names)
+    assert REGISTRY_CASES.issubset(names)
 
 
 def test_every_fixture_function_has_an_adapter() -> None:
