@@ -157,7 +157,7 @@ describe('UpdatePrompt', () => {
     expect(onReload).not.toHaveBeenCalled();
   });
 
-  it('waits while any change is still being saved, even with no sheet open', async () => {
+  it('stays on screen while a change is being saved, but Update now waits until it is done', async () => {
     let finish: () => void = () => {};
     function Saving() {
       const save = useMutation({
@@ -173,19 +173,98 @@ describe('UpdatePrompt', () => {
       );
     }
     const user = userEvent.setup();
+    const onReload = vi.fn();
     const { fetchBuildId } = deployed('build-b');
     renderWithProviders(
       <>
         <Saving />
+        <UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} onReload={onReload} />
+      </>,
+    );
+    await tabShown();
+    const prompt = await screen.findByRole('dialog', { name: TITLE });
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    // The same card: not removed and added again (no flash, no second announcement).
+    expect(screen.getByRole('dialog', { name: TITLE })).toBe(prompt);
+    const update = within(prompt).getByRole('button', { name: 'Update now' });
+    await waitFor(() => expect(update).toHaveAttribute('aria-busy', 'true'));
+    await user.click(update);
+    expect(onReload).not.toHaveBeenCalled();
+
+    await act(async () => finish());
+    await waitFor(() => expect(update).not.toHaveAttribute('aria-busy'));
+    expect(screen.getByRole('dialog', { name: TITLE })).toBe(prompt);
+    await user.click(update);
+    expect(onReload).toHaveBeenCalledTimes(1);
+  });
+
+  it("DON'T BET: Update now waits for the 10 second Undo window, so a reload never takes Undo away", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      mockApi({
+        'GET /v1/overview': () => ({ body: demoOverview() }),
+        'POST /v1/recommendations/rec-demo-1/reject': () => ({ body: { ok: true } }),
+      });
+      const onReload = vi.fn();
+      const { fetchBuildId } = deployed('build-b');
+      renderWithProviders(
+        <>
+          <RecommendationCard rec={demoRecommendation()} />
+          <UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} onReload={onReload} />
+        </>,
+      );
+      await tabShown();
+      const prompt = await screen.findByRole('dialog', { name: TITLE });
+      await user.click(screen.getByRole('button', { name: /don't bet/i }));
+
+      const update = within(prompt).getByRole('button', { name: 'Update now' });
+      await waitFor(() => expect(update).toHaveAttribute('aria-busy', 'true'));
+      await user.click(update);
+      expect(onReload).not.toHaveBeenCalled();
+
+      await act(async () => {
+        vi.advanceTimersByTime(10_500);
+      });
+      await waitFor(() => expect(update).not.toHaveAttribute('aria-busy'));
+      await user.click(update);
+      expect(onReload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Later gives the focus back without scrolling the page', async () => {
+    const user = userEvent.setup();
+    const { fetchBuildId } = deployed('build-b');
+    renderWithProviders(
+      <>
+        <button type="button">Far up the page</button>
         <UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} />
       </>,
     );
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const far = screen.getByRole('button', { name: 'Far up the page' });
+    const focus = vi.spyOn(far, 'focus');
     await tabShown();
-    expect(fetchBuildId).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('dialog', { name: TITLE })).not.toBeInTheDocument();
+    await screen.findByRole('dialog', { name: TITLE });
+    far.focus();
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(far).toHaveFocus();
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
 
-    await act(async () => finish());
-    await waitFor(() => expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument());
+  it('tells the toasts how much room it takes at the bottom, and clears it when gone', async () => {
+    const user = userEvent.setup();
+    const { fetchBuildId } = deployed('build-b');
+    renderWithProviders(<UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} />);
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--update-lift')).toBe('');
+    await tabShown();
+    await screen.findByRole('dialog', { name: TITLE });
+    expect(root.style.getPropertyValue('--update-lift')).toMatch(/^\d+px$/);
+    await user.click(screen.getByRole('button', { name: 'Later' }));
+    expect(root.style.getPropertyValue('--update-lift')).toBe('');
   });
 });

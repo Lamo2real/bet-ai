@@ -12,9 +12,6 @@ interface ImportMetaEnv {
   readonly VITE_UPDATE_CHECK?: string;
 }
 
-/** Build id from vite.config.ts, the same value as /version.json of this build. */
-declare const __BUILD_ID__: string;
-
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

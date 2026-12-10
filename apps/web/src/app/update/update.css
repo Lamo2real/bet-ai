@@ -1,6 +1,7 @@
 /* "A new version is ready" (UpdatePrompt). Non-modal glass card, portaled to <body>. */
 /* The right edge lines up with the content column: 32 on desktops (GD), 24 on tablets (GT), the
-   phone gutter on phones. The bottom gap is the same as the side gap. */
+   phone gutter on phones. The bottom gap is the same as the side gap. Toasts share the bottom
+   edge: UpdatePrompt sets --update-lift on <html> and the toast region (ui.css) stacks above it. */
 .update-region {
   --update-edge: var(--space-8);
   position: fixed;
@@ -52,8 +53,12 @@
     inset-block-end: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
   }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 100px); }
-  .update-prompt__actions > .btn { flex: 1 1 0; }
+  /* Narrower sides, so "Update now" still fits next to its spinner while a change is saving. */
+  .update-prompt__actions > .btn { flex: 1 1 0; padding-inline: var(--space-3); }
 }
 @media (max-width: 359.98px) {
+  /* No room for the spinner here: the waiting button is dimmed instead (aria-busy stays). */
+  .update-prompt__actions > .btn[data-loading] .btn__spinner { display: none; }
+  .update-prompt__actions > .btn[data-loading] { opacity: 0.6; }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 168px); }
 }

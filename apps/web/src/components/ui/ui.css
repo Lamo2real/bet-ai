@@ -348,7 +348,12 @@ button.chip { min-block-size: 32px; }
   position: fixed;
   z-index: var(--z-toast);
   inset-inline: var(--gutter);
-  inset-block-end: calc(var(--toast-offset, 0px) + max(var(--space-4), var(--safe-bottom)));
+  /* --update-lift is set on <html> while "A new version is ready" is on screen (app/update):
+     toasts then sit above that card instead of on top of its buttons. */
+  inset-block-end: max(
+    calc(var(--toast-offset, 0px) + max(var(--space-4), var(--safe-bottom))),
+    calc(var(--update-lift, 0px) + var(--space-3))
+  );
   display: flex;
   flex-direction: column;
   align-items: center;

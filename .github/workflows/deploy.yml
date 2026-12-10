@@ -336,10 +336,15 @@ jobs:
           # Hashed assets are immutable. index.html and version.json must be revalidated on every load:
           # the open app polls version.json to offer "Update now" (apps/web/src/app/update).
           # Order matters: assets first, then index.html, version.json last, so a tab that sees the new
-          # build id always reloads into a complete new build. config.json is written by Terraform
+          # build id reloads into a complete new build. config.json is written by Terraform
           # (module api), so the sync must never delete it.
+          # Old hashed files under assets/ are never deleted here: a tab still on the previous build
+          # (before it sees the new id, or after the person picked Later) loads its routes lazily and
+          # must still find its own chunks. They are small; prune them by hand if ever needed.
+          aws s3 sync apps/web/dist/assets "s3://$WEB_BUCKET/assets" \
+            --cache-control "public,max-age=31536000,immutable"
           aws s3 sync apps/web/dist "s3://$WEB_BUCKET" --delete \
-            --exclude "index.html" --exclude "version.json" --exclude "config.json" \
+            --exclude "assets/*" --exclude "index.html" --exclude "version.json" --exclude "config.json" \
             --cache-control "public,max-age=31536000,immutable"
           aws s3 cp apps/web/dist/index.html "s3://$WEB_BUCKET/index.html" \
             --cache-control "no-cache"

@@ -99,6 +99,58 @@ test.describe('new version pop-up', () => {
     await expect(prompt).toBeVisible();
   });
 
+  test("phone 390x844: Update now waits while a DON'T BET can still be undone, and still reads in full", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, '/picks', 'Picks');
+    await deploy(page, 'e2e-new-build-skip-phone');
+    await tabShown(page);
+    const prompt = page.getByRole('dialog', { name: TITLE });
+    await expect(prompt).toBeVisible();
+    await settled(prompt);
+
+    await page.getByRole('button', { name: /don.?t bet/i }).first().click();
+    const update = prompt.getByRole('button', { name: 'Update now' });
+    await expect(update).toHaveAttribute('aria-busy', 'true');
+    // The label is not cut off next to the spinner.
+    expect(await update.locator('.btn__label').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.screenshot({ path: 'e2e/.artifacts/update-prompt-busy-phone.png' });
+
+    // Undo, so nothing is sent and the DEMO world stays as it was.
+    await page.getByRole('article', { name: /^Skipped:/ }).first().getByRole('button', { name: 'Undo' }).click();
+    await expect(update).not.toHaveAttribute('aria-busy', 'true');
+  });
+
+  for (const size of [
+    { width: 1024, height: 768 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`${size.width}x${size.height}: a DON'T BET toast stacks above the pop-up, and Update now waits for the Undo window`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await openPage(page, '/picks', 'Picks');
+      await deploy(page, `e2e-new-build-toast-${size.width}`);
+      await tabShown(page);
+      const prompt = page.getByRole('dialog', { name: TITLE });
+      await expect(prompt).toBeVisible();
+      await settled(prompt);
+
+      await page.getByRole('button', { name: /don.?t bet/i }).first().click();
+      const toast = page.locator('.toast').filter({ hasText: 'Skipped' });
+      await expect(toast).toBeVisible();
+      await toast.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+
+      const t = (await toast.boundingBox())!;
+      const p = (await prompt.boundingBox())!;
+      expect(overlaps(t, p), 'the toast must not cover the pop-up').toBe(false);
+      expect(t.y + t.height).toBeLessThanOrEqual(p.y);
+      await expect(prompt.getByRole('button', { name: 'Update now' })).toHaveAttribute('aria-busy', 'true');
+      await page.screenshot({ path: `e2e/.artifacts/update-prompt-toast-${size.width}.png` });
+
+      // Undo, so nothing is sent and the DEMO world stays as it was.
+      await toast.getByRole('button', { name: 'Undo' }).click();
+      await expect(prompt.getByRole('button', { name: 'Update now' })).not.toHaveAttribute('aria-busy', 'true');
+    });
+  }
+
   test('desktop 1440x900: bottom right corner, Escape means Later', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, '/');

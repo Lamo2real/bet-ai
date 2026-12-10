@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (210 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (213 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Sign-in (Cognito)
@@ -80,13 +80,14 @@ Tests: `src/auth/*.test.ts(x)` (PKCE test vector from RFC 7636, state mismatch, 
 
 When a new build is deployed while someone has the app open, a small card says **"A new version is ready"** with **Update now** (reloads the page) and **Later**. Code: `src/app/update/`.
 
-- **Build id.** `vite.config.ts` picks one id per build (`BETAI_BUILD_ID`, else the CI commit `GITHUB_SHA`, else the local commit, else the build time), embeds it as `__BUILD_ID__` and writes `dist/version.json` (`{"buildId": "..."}`). The dev server serves the same file.
+- **Build id.** `vite.config.ts` hashes the built files (code, CSS, `index.html`; `BETAI_BUILD_ID` overrides it), writes the id into `<meta name="betai-build">` in `index.html` and into `dist/version.json` (`{"buildId": "..."}`). A commit that does not change the web app (backend, Terraform or docs only) gives the same id, so open tabs are not told about a new version that is not new. The dev server reports `dev` in both places.
 - **Checking.** A visible tab fetches `/version.json?t=<now>` with `cache: 'no-store'` every 5 minutes and once each time the tab becomes visible again. Nothing runs while the tab is hidden. Network errors, a missing file or the HTML fallback page are ignored silently. A rollback to the running build hides the offer.
 - **Later** hides it for that build id. A newer build, or the next full load, shows it again.
-- **Never in the way.** It is non-modal (`role="dialog"`, `aria-modal="false"`, in a polite live region) and never takes the focus. Escape inside it means Later. It waits while any modal is open (the ACCEPT BET sheet, confirmations, the More sheet) and while any change is still being saved, and Update now checks again at the click, so a reload never cuts off an accept. A pending DON'T BET is sent on `pagehide` as before.
+- **Never in the way.** It is non-modal (`role="dialog"`, `aria-modal="false"`, in a polite live region) and never takes the focus. Escape inside it means Later. It waits while any modal is open (the ACCEPT BET sheet, confirmations, the More sheet). While any change is still being saved, or a DON'T BET is still in its 10 second Undo window, the card stays put but Update now shows a spinner and waits (checked again at the click), so a reload never cuts off an accept or takes away Undo.
 - **Where.** Phones: the content column edges, above the bottom bar (and above the sticky decide bar on Picks). Tablets and desktops: bottom right, lined up with the content column (24 and 32 px). Drawing: `docs/design/dimensional/sheets/012-update.html`.
 - **Development.** Off with `npm run dev`. `VITE_UPDATE_CHECK=on` turns it on (the Playwright suite does, and serves a newer id through `page.route` in `e2e/update-prompt.spec.ts`).
-- **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`).
+- **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`). Old hashed files under `assets/` are kept, so a tab still on the previous build can load its lazy routes.
+- **Toasts.** While the card is on screen it sets `--update-lift` on `<html>` and toasts stack above it, so neither covers the other's buttons.
 
 ## Structure
 

@@ -91,6 +91,12 @@ export function undoDecline(id: string): boolean {
   return true;
 }
 
+/** True while any skip is still in its undo window (not sent yet). */
+export function hasUnsentDeclines(): boolean {
+  for (const item of pending.values()) if (!item.sent) return true;
+  return false;
+}
+
 /** Optional reason chip. Sent together with the decline when the window ends. */
 export function setDeclineReason(id: string, reason: RejectReason | undefined): void {
   const item = pending.get(id);
