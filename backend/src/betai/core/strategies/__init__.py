@@ -68,6 +68,15 @@ from .registry import (
     get_strategy_skill,
     is_in_play_skill,
 )
+from .set_piece_responsibility import (
+    SET_PIECE_ASSIST_PRIORS,
+    SET_PIECE_RESPONSIBILITY,
+    SET_PIECE_RESPONSIBILITY_KEY,
+    SET_PIECE_RESPONSIBILITY_VERSION,
+    SPR_THRESHOLDS,
+    evaluate_set_piece_responsibility,
+    set_piece_responsibility_triggers,
+)
 from .substitution_tactical_change import (
     OUTFIELD_ROLE_PRIORS,
     STC_THRESHOLDS,
@@ -204,6 +213,13 @@ __all__ = [
     "ZoneUsage",
     "ZoneWeakness",
     "input_observation_times",
+    "SET_PIECE_ASSIST_PRIORS",
+    "SET_PIECE_RESPONSIBILITY",
+    "SET_PIECE_RESPONSIBILITY_KEY",
+    "SET_PIECE_RESPONSIBILITY_VERSION",
+    "SPR_THRESHOLDS",
+    "evaluate_set_piece_responsibility",
+    "set_piece_responsibility_triggers",
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",

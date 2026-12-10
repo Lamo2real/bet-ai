@@ -227,6 +227,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "defender-to-attacker",
         "advanced-full-back",
         "penalty-responsibility",
+        "set-piece-responsibility",
         "substitution-tactical-change",
         "opponent-weakness",
         "market-lag",

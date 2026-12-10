@@ -28,7 +28,11 @@ from .pit import LeakageError
 from .splits import SplitPlan
 
 #: Feature key prefixes that exist before kickoff. Anything else is rejected.
-ALLOWED_FEATURE_PREFIXES = ("role.", "lineup.", "history.", "model.", "minutes.", "context.")
+#: ``setpiece.`` holds set-piece taker shares and team set-piece rates from windows that end
+#: before the decision time (set-piece-responsibility).
+ALLOWED_FEATURE_PREFIXES = (
+    "role.", "lineup.", "history.", "model.", "minutes.", "context.", "setpiece.",
+)  # fmt: skip
 #: Words that betray post-match data in a feature name.
 FORBIDDEN_FEATURE_WORDS = (
     "result", "final", "post_match", "postmatch", "actual", "outcome", "closing", "full_time",

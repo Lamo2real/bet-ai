@@ -16,6 +16,7 @@ from .odds_comparison import ODDS_COMPARISON
 from .opponent_weakness import OPPONENT_WEAKNESS
 from .penalty_responsibility import PENALTY_RESPONSIBILITY
 from .position_mismatch import POSITION_MISMATCH
+from .set_piece_responsibility import SET_PIECE_RESPONSIBILITY
 from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
@@ -88,10 +89,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=PENALTY_RESPONSIBILITY.version,
     ),
     _meta(
-        "set-piece-responsibility",
-        "Set-piece responsibility",
-        "Someone new takes the corners and free kicks, so he may get more assists and shots.",
-        ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET"],
+        SET_PIECE_RESPONSIBILITY.key,
+        SET_PIECE_RESPONSIBILITY.name,
+        SET_PIECE_RESPONSIBILITY.plain_description,
+        list(SET_PIECE_RESPONSIBILITY.relevant_markets),
+        status="IMPLEMENTED",
+        version=SET_PIECE_RESPONSIBILITY.version,
     ),
     _meta(
         "expected-minutes-mismatch",
@@ -150,6 +153,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         ODDS_COMPARISON.key: ODDS_COMPARISON,
         MARKET_LAG.key: MARKET_LAG,
         OPPONENT_WEAKNESS.key: OPPONENT_WEAKNESS,
+        SET_PIECE_RESPONSIBILITY.key: SET_PIECE_RESPONSIBILITY,
     }
 )
 
