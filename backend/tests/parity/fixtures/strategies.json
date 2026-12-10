@@ -11373,7 +11373,7 @@
         "name": "Odds comparison",
         "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
         "status": "IMPLEMENTED",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "relevantMarkets": [
           "ANYTIME_GOALSCORER",
           "PLAYER_SHOTS",

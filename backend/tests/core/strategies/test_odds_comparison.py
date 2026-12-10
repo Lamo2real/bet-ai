@@ -181,6 +181,38 @@ def test_latest_snapshot_per_bookmaker_is_the_offer_now() -> None:
     assert feature(r, "market.lowest_price:PLAYER_SHOTS:OVER:1.5") == "2.4"
 
 
+def test_newer_in_play_quote_replaces_the_pre_match_quote() -> None:
+    pre = "2026-11-29T17:59:00Z"
+    live = "2026-11-29T17:59:50Z"
+    r = abstain(
+        [
+            quote(ALPHA, "2.40", at=pre),
+            quote(ALPHA, "1.50", at=live, in_play=True),
+            quote(BETA, "2.60", at=pre),
+            quote(BETA, "1.40", at=live, in_play=True),
+        ]
+    )
+    assert "In-play" in reasons_text(r)
+
+
+def test_one_in_play_bookmaker_leaves_too_few_to_compare() -> None:
+    pre = "2026-11-29T17:59:00Z"
+    live = "2026-11-29T17:59:50Z"
+    r = abstain(
+        [
+            quote(ALPHA, "2.40", at=pre),
+            quote(BETA, "2.60", at=pre),
+            quote(BETA, "1.40", at=live, in_play=True),
+        ]
+    )
+    assert "In-play" in reasons_text(r)
+
+
+def test_same_time_in_play_quote_wins_over_pre_match() -> None:
+    r = abstain([quote(ALPHA, "2.40"), quote(ALPHA, "1.50", in_play=True), quote(BETA, "2.60")])
+    assert "In-play" in reasons_text(r)
+
+
 def test_same_time_duplicate_keeps_the_lower_price() -> None:
     r = signal([quote(ALPHA, "3.00"), quote(ALPHA, "2.40"), quote(BETA, "2.50")])
     assert feature(r, "market.lowest_price:PLAYER_SHOTS:OVER:1.5") == "2.4"
@@ -259,7 +291,7 @@ def test_evidence_kinds_sources_and_times() -> None:
     assert all(e.observed_at_utc == FRESH for e in per_book)
     inference = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(inference) == 1 and "our check" in inference[0].text
-    assert inference[0].source == "odds-comparison v1.0.0"
+    assert inference[0].source == "odds-comparison v1.0.1"
     # Prices are market data, never presented as FACT.
     assert not [e for e in r.evidence if e.kind == "FACT"]
     for e in r.evidence:
@@ -272,6 +304,39 @@ def test_output_validates_and_feature_keys_are_unique() -> None:
     assert again == r
     keys = [f.key for f in r.features]
     assert len(keys) == len(set(keys))
+
+
+OTHER_RULES = "DEMO rules: other wording."
+
+
+def test_bet_with_two_comparable_rules_groups_is_left_out() -> None:
+    r = abstain(
+        [
+            quote(ALPHA, "2.40"),
+            quote(BETA, "2.60"),
+            quote(GAMMA, "2.50", rules=OTHER_RULES),
+            quote("DemoBook Delta", "2.70", rules=OTHER_RULES),
+        ]
+    )
+    assert "more than one set of settlement rules" in reasons_text(r)
+
+
+def test_two_rules_groups_on_both_sides_give_no_conflicting_estimates() -> None:
+    snaps = [
+        *two_sided(ALPHA, "2.00", "1.80"),
+        *two_sided(BETA, "2.10", "1.70"),
+        *two_sided(GAMMA, "1.90", "1.90", rules=OTHER_RULES),
+        *two_sided("DemoBook Delta", "2.00", "1.80", rules=OTHER_RULES),
+    ]
+    abstain(snaps)
+    # With another, unambiguous bet present, that bet still compares and keys stay unique.
+    r = signal([*snaps, quote(ALPHA, "3.00", line="2.5"), quote(BETA, "3.20", line="2.5")])
+    keys = [f.key for f in r.features]
+    assert len(keys) == len(set(keys))
+    assert feature(r, "market.comparable_bets") == 1
+    assert has_feature(r, "market.best_price:PLAYER_SHOTS:OVER:2.5")
+    assert not has_feature(r, "market.best_price:PLAYER_SHOTS:OVER:1.5")
+    assert r.estimates == []
 
 
 def test_no_dashes_or_guarantee_claims_in_text() -> None:
@@ -415,9 +480,9 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     assert IMPLEMENTED_SKILLS["odds-comparison"] is ODDS_COMPARISON
     assert get_strategy_skill("odds-comparison") is ODDS_COMPARISON
     meta = get_strategy_meta("odds-comparison")
-    assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.0.0"
+    assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.0.1"
     assert meta.relevant_markets == list(ODDS_COMPARISON.relevant_markets)
     assert default_strategy_toggles()["odds-comparison"] is True
     assert sum(1 for s in STRATEGY_REGISTRY if s.key == "odds-comparison") == 1
-    assert ODDS_COMPARISON.version == "1.0.0"
+    assert ODDS_COMPARISON.version == "1.0.1"
     assert NOW == "2026-11-29T18:00:00Z"

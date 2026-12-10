@@ -13,6 +13,13 @@ Equivalence (two quotes are the same bet only when all of these match):
   cannot check, so the quote is left out. Different rules are a hard stop;
 * the quote is pre-match, OPEN, and no older than ``max_quote_age_minutes``.
 
+Only each bookmaker's latest snapshot of a bet is its offer now. A newer in-play
+snapshot replaces an older pre-match one, so that bookmaker is then left out as
+in play. When one bet has two or more comparable groups under different rules
+texts, we cannot tell which group is the offer to compare, so that bet is left
+out (each bet gives at most one comparison, one set of feature keys and one
+estimate).
+
 Consensus fair probability: for every bookmaker that prices BOTH sides of the
 bet (YES and NO, or OVER and UNDER at the same line, same rules, both usable),
 the margin is removed with :func:`betai.core.odds.margin_adjusted_probabilities`.
@@ -45,7 +52,7 @@ from .types import (
 )
 
 ODDS_COMPARISON_KEY = "odds-comparison"
-ODDS_COMPARISON_VERSION = "1.0.0"
+ODDS_COMPARISON_VERSION = "1.0.1"
 
 
 class _Thresholds(NamedTuple):
@@ -121,13 +128,16 @@ class _Pool(NamedTuple):
     bookmakers: frozenset[str]
 
 
-def _rank(q: _Quote, s: OddsSnapshot) -> tuple[int, Decimal, str, str]:
-    return (q.captured_ms, -q.odds, q.rules or "", s.market_status)
+def _rank(q: _Quote, s: OddsSnapshot) -> tuple[int, bool, Decimal, str, str]:
+    # In play ranks above pre-match at the same capture time: the safer reading.
+    return (q.captured_ms, s.in_play, -q.odds, q.rules or "", s.market_status)
 
 
 def _pool(inp: StrategyInput) -> _Pool:
     t = OC_THRESHOLDS
-    latest: dict[tuple[str, MarketType, str | None, Selection, bool], tuple[_Quote, OddsSnapshot]] = {}
+    # Keyed without in_play: a newer in-play quote replaces the bookmaker's older pre-match one,
+    # because that pre-match price is no longer on offer.
+    latest: dict[tuple[str, MarketType, str | None, Selection], tuple[_Quote, OddsSnapshot]] = {}
     for s in inp.odds_snapshots:
         ms = parse_ms(s.captured_at_utc)
         if ms is None:  # pragma: no cover - IsoUtc validation guards this
@@ -143,7 +153,7 @@ def _pool(inp: StrategyInput) -> _Pool:
             captured_at_utc=s.captured_at_utc,
             captured_ms=ms,
         )
-        key = (q.bookmaker, q.market, q.line, q.selection, s.in_play)
+        key = (q.bookmaker, q.market, q.line, q.selection)
         current = latest.get(key)
         # Latest capture wins. Same capture time: keep the lower price, then a fixed order on
         # rules and status, so the result never depends on the order of the input.
@@ -189,8 +199,16 @@ def _bet_sort_key(bet: _BetKey) -> tuple[str, str, str]:
     return (market, "" if line is None else line, selection)
 
 
-def _compare(usable: list[_Quote]) -> tuple[list[_Comparison], bool]:
-    """Comparable bets, and whether some bet was priced by enough bookmakers under different rules."""
+class _Compared(NamedTuple):
+    comparisons: list[_Comparison]
+    #: Some bet was priced by enough bookmakers, but under different rules texts.
+    rules_differ: bool
+    #: Some bet had two or more comparable groups under different rules texts.
+    ambiguous: bool
+
+
+def _compare(usable: list[_Quote]) -> _Compared:
+    """Comparable bets (at most one per bet), with the reasons other bets were left out."""
     t = OC_THRESHOLDS
     by_bet_rules: dict[tuple[_BetKey, str], dict[str, _Quote]] = defaultdict(dict)
     bookmakers_per_bet: dict[_BetKey, set[str]] = defaultdict(set)
@@ -239,7 +257,12 @@ def _compare(usable: list[_Quote]) -> tuple[list[_Comparison], bool]:
         len(books) >= t.min_bookmakers and bet not in compared_bets
         for bet, books in bookmakers_per_bet.items()
     )
-    return comparisons, rules_differ
+    groups_per_bet: dict[_BetKey, int] = defaultdict(int)
+    for c in comparisons:
+        groups_per_bet[c.bet] += 1
+    ambiguous_bets = {bet for bet, n in groups_per_bet.items() if n > 1}
+    kept = [c for c in comparisons if c.bet not in ambiguous_bets]
+    return _Compared(kept, rules_differ, bool(ambiguous_bets))
 
 
 def _bet_words(bet: _BetKey) -> str:
@@ -287,10 +310,16 @@ def evaluate_odds_comparison(inp: StrategyInput) -> StrategyAbstain | StrategySi
             kind="ABSTAIN",
             reasons=["Only one bookmaker has prices for this player, so there is nothing to compare."],
         )
-    comparisons, rules_differ = _compare(pool.usable)
+    compared = _compare(pool.usable)
+    comparisons = compared.comparisons
     if not comparisons:
         why: list[str] = []
-        if rules_differ:
+        if compared.ambiguous:
+            why.append(
+                "The same bet is priced by several bookmakers under more than one set of "
+                "settlement rules, so we cannot tell which prices to compare."
+            )
+        if compared.rules_differ:
             why.append(
                 "The bookmakers use different settlement rules for the same bet, "
                 "so their prices cannot be compared."
