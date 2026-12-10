@@ -8,6 +8,7 @@ import type { AuthConfig } from '../auth/config';
 import { ToastProvider } from '../components/ui/Toast';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
+import { UpdatePrompt } from './update/UpdatePrompt';
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -40,6 +41,7 @@ export function App({ auth = DEV_AUTH }: { auth?: AuthConfig }) {
           <AppearanceProvider>
             <ToastProvider>
               <RouterProvider router={router} />
+              <UpdatePrompt />
             </ToastProvider>
           </AppearanceProvider>
         </MetaProvider>

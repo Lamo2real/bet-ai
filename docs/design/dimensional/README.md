@@ -1,6 +1,6 @@
 # Dimensional drawings and motion films
 
-One monochrome dimensional drawing per main screen of the web app, measured from the running app, plus a motion film of each sheet. They are the reference for designing and checking the UI: layout, spacing, grid, sizes, radii, type scale and touch targets. Made with the `dimensional-drawing` and `dimensional-drawing-motion` skills.
+One monochrome dimensional drawing per main screen (and the new version pop-up) of the web app, measured from the running app, plus a motion film of each sheet. They are the reference for designing and checking the UI: layout, spacing, grid, sizes, radii, type scale and touch targets. Made with the `dimensional-drawing` and `dimensional-drawing-motion` skills.
 
 Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title block, general notes and key variables, then one drawing: plan views at phone 390×844, tablet 834×1112 and desktop 1440×900 (first screen), an exploded layer stack, measured component details, a nested-corner detail, radius details, the shadow envelope, the type scale and the variable tables. Every dimension is a code; the tables give the variable and value.
 
@@ -17,12 +17,13 @@ Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title 
 | UI-SCR-009 | Health | `sheets/009-health.html` | `films/009-health.mp4` |
 | UI-SCR-010 | Help | `sheets/010-help.html` | `films/010-help.mp4` |
 | UI-SCR-011 | Settings orchard (list, two panes, leaf) | `sheets/011-settings.html` | `films/011-settings.mp4` |
+| UI-SCR-012 | New version pop-up ("A new version is ready", Later and Update now) over Home | `sheets/012-update.html` | `films/012-update.mp4` |
 
 `films/*.html` are the same films as live pages (they loop in a browser). Each film is 11 s at 1920×1080, 30 fps: close-up on the phone plan while it draws, pull back to all three plan views, the layer stack lifts while the component details draw, then the whole sheet resolves and holds.
 
 ## Rebuild
 
-With the API and the web dev server running (`npm run dev`), from the repo root:
+With the API and the web dev server running (`npm run dev`, with `VITE_UPDATE_CHECK=on` in the environment so the new version pop-up can appear in development), from the repo root:
 
 ```
 node docs/design/dimensional/tools/measure.mjs http://localhost:5173 > docs/design/dimensional/measurements.json
@@ -30,7 +31,7 @@ node docs/design/dimensional/tools/build-sheets.mjs
 node docs/design/dimensional/tools/build-films.mjs --render
 ```
 
-`measure.mjs` opens every screen in Chromium at the three widths and records boxes and computed styles. It opens the ACCEPT BET sheet and closes it, and presses DON'T BET then Undo inside the undo window, so nothing is sent and no bet is placed. `build-sheets.mjs` draws the sheets from `measurements.json` and `tools/sheets.config.mjs` (notes and tables). `build-films.mjs --render` needs `ffmpeg`.
+`measure.mjs` opens every screen in Chromium at the three widths and records boxes and computed styles. It opens the ACCEPT BET sheet and closes it, and presses DON'T BET then Undo inside the undo window, so nothing is sent and no bet is placed. For the `update` screen it answers `/version.json` with a newer build id through `page.route` and makes the tab visible again, so the pop-up opens without waiting 5 minutes; `ONLY=update` measures one screen (merge it into `measurements.json` by key). `build-sheets.mjs` draws the sheets from `measurements.json` and `tools/sheets.config.mjs` (notes and tables). `build-films.mjs --render` needs `ffmpeg`.
 
 ## Audit (2026-12-10)
 
@@ -51,5 +52,7 @@ Everything the drawings showed out of line, and what happened to it. FIXED items
 | 11 | Stat tiles and help steps keep pad 20 at every width; filter bar 16; table panels 8/12 | RECORDED: tile, toolbar and table variants (small cards, a toolbar, cells with their own padding) |
 | 12 | Settings rhythm 20, leaf title 32, branch titles 19 at weight 640 | RECORDED: the orchard is a two-level tool; the leaf title is that page's heading; branch titles label groups |
 | 13 | Health top bar wraps on tablet (about 200 tall, others 144) | RECORDED: the long title plus status chips do not fit 674 px; content-driven |
+| 14 | New version pop-up: tablet right and bottom edge on the fluid gutter (about 23) while the content column ends 24 from the edge | FIXED: edge 24 on tablets (GT), 32 on desktops (GD), the phone gutter and NB + NI + 16 above the bottom bar on phones |
+| 15 | New version pop-up: lead tile aligned to the top of the text block, not centred on the title line | RECORDED: the same as the notice panels |
 
 No values were invented: anything the source does not define would be marked `[TBD]` on a sheet. The sheets are unbranded and carry no copy, only slot names. All data in the app is DEMO data in paper mode; nothing on the sheets implies real-money betting.

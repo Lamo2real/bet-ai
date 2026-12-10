@@ -48,6 +48,12 @@ const CAM = [
   { t: 13, cx: 950, cy: 530, z: 0.988 },
 ];
 
+// Per-film camera: the opening close-up goes to the most telling part of that sheet.
+// 012: the phone pop-up and the bottom bar it must clear (KO, UO), not the top bar.
+const CAMS = {
+  '012-update.html': [{ t: 0, cx: 555, cy: 420, z: 2.5 }, { t: 1.9, cx: 555, cy: 400, z: 2.35 }, ...CAM.slice(2)],
+};
+
 const PLAYER = (timeline, cam) => `
 const TL = ${JSON.stringify(timeline)};
 const CAM = ${JSON.stringify(cam)};
@@ -112,7 +118,7 @@ if (!new URLSearchParams(location.search).has('still')) {
 } else window.render(0);
 `;
 
-function film(sheetHtml, title) {
+function film(sheetHtml, title, cam = CAM) {
   const svgInner = sheetHtml.match(/<svg class="dw"[^>]*>([\s\S]*?)<\/svg>/)[1];
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>${title} · motion</title>
@@ -128,14 +134,14 @@ ${SHEET_CSS}
 ${svgInner}
 </g></g>
 </svg>
-<script>${PLAYER(TIMELINE, CAM)}</script>
+<script>${PLAYER(TIMELINE, cam)}</script>
 </body></html>`;
 }
 
 const index = JSON.parse(readFileSync(join(ROOT, 'sheets', 'index.json'), 'utf8'));
 const todo = index.filter((s) => !only.length || only.some((k) => s.file.includes(k)));
 for (const s of todo) {
-  const html = film(readFileSync(join(ROOT, 'sheets', s.file), 'utf8'), s.title);
+  const html = film(readFileSync(join(ROOT, 'sheets', s.file), 'utf8'), s.title, CAMS[s.file]);
   writeFileSync(join(ROOT, 'films', s.file), html);
 }
 console.log(`wrote ${todo.length} film pages`);
