@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: 2 skills **implemented** (defender-to-attacker v1.0.0, odds-comparison v1.0.0), 9 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -339,19 +339,30 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 11. Odds comparison (`odds-comparison`)
 
-**Status:** DESIGNED, v0.1.0. Partly available already: `evaluateOpportunity` flags a better price elsewhere as a risk note.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/odds_comparison.py`. Tests: `backend/tests/core/strategies/test_odds_comparison.py`. `evaluateOpportunity` also flags a better price elsewhere as a risk note.
 
-- **Purpose:** find the best price for the exact same bet across connected bookmakers.
-- **Triggers:** at least two bookmakers price the same market, line, selection and settlement rules.
-- **Required fields and freshness:** quotes with timestamps no older than 2 minutes, settlement rules text per bookmaker.
-- **Analysis steps and features:** equivalence check (same line, selection, settlement); best price; consensus fair probability from margin-adjusted complete markets; features `market.best_price`, `market.consensus_probability`.
-- **Markets:** all player markets.
-- **Output:** SIGNAL with MARKET evidence and the best bookmaker; can supply a consensus probability estimate.
-- **Confidence and uncertainty:** settlement differences are a hard stop; never compare bets with different rules.
-- **Reasons to abstain:** only one bookmaker, rules differ, quotes stale.
-- **Tests and evaluation:** equivalence tests; measure price improvement versus the default bookmaker.
-- **Input fields:** `oddsSnapshots` (latest per bookmaker, market, line and selection; `settlementRules` must match; `capturedAtUtc` no older than 2 minutes; both sides of a market for margin removal).
-- **Change history:** 0.1.0 design.
+- **Purpose:** find the best price for the exact same bet across connected bookmakers. It only compares prices already in the input; it never fetches prices. With only the paper bookmaker there is one price, so it abstains.
+- **Triggers:** at least two bookmakers price the same market, line, selection and settlement rules with fresh, open, pre-match prices.
+- **Required fields and freshness:** `oddsSnapshots` with `capturedAtUtc` no older than **2 minutes** at decision time (exactly 2 minutes is still fresh), and a settlement rules text per quote.
+- **Analysis steps:**
+  1. Leakage check: abstain if any time in the input (`input_observation_times`) is after `now`, or `now` is not a valid time.
+  2. Abstain if there are no snapshots, or if DEMO and LIVE prices are mixed.
+  3. Take the latest snapshot per bookmaker, market, line, selection and in-play flag as the offer now. Ties on capture time keep the lower price (then a fixed order), so input order never matters.
+  4. Leave out quotes that are in play, not OPEN, older than 2 minutes, or without settlement rules (we cannot check those are the same bet).
+  5. Equivalence: two quotes are the same bet when market, selection, line (compared as numbers, so "1.5" equals "1.50") and the settlement rules text (whitespace normalised) all match. Different rules are never compared.
+  6. For each bet priced by at least 2 bookmakers: best price (all bookmakers tied at the best price are named), lowest price, and the improvement `(best - lowest) / lowest` (`relative_odds_change`).
+  7. Consensus fair probability: for each bookmaker that prices both sides (YES and NO, or OVER and UNDER at the same line, same rules, both usable), remove the margin with `margin_adjusted_probabilities`. The consensus is the plain average over those bookmakers, given only when at least 2 have a complete market.
+- **Features (stable keys):** `market.comparable_bets`, `market.bookmakers_compared`, `market.quotes_left_out`, and per bet (suffix `MARKET:SELECTION` or `MARKET:SELECTION:LINE`, for example `market.best_price:PLAYER_SHOTS:OVER:1.5`): `market.best_price`, `market.best_bookmaker`, `market.lowest_price`, `market.price_improvement`, `market.bookmaker_count`, and `market.consensus_probability` when there is a consensus.
+- **Markets:** all player markets (goalscorer, shots, shots on target, assist, passes, tackles).
+- **Output:** SIGNAL with one signal per comparable bet (headline such as "Best price for X over 1.5 shots: 2.6 at DemoBook Beta (2 bookmakers compared).") and an estimate equal to the consensus probability (4 dp) where there is one. Without a consensus the signal has no estimate.
+- **Evidence, FACT versus INFERENCE:** each bookmaker's price is MARKET evidence (source the bookmaker, time `capturedAtUtc`). That the quotes are the same bet is INFERENCE (our check of the rules text, not a bookmaker statement). The best price and improvement are MARKET evidence; the consensus and margins are STATISTIC, worked out by us and not a promise of any result. Prices are never shown as FACT.
+- **Confidence and uncertainty:** settlement differences are a hard stop; never compare bets with different rules. The skill does not compute confidence itself.
+- **Reasons to abstain:** no prices; only one bookmaker; settlement rules differ; rules missing; quotes older than 2 minutes; market suspended or closed; in-play prices only; no two bookmakers offer exactly the same bet; DEMO and LIVE prices mixed; any input dated after `now`; invalid decision time.
+- **Known limits:** the consensus is an unweighted average and does not account for sharper or softer bookmakers. Rules are matched as text, so two bookmakers with the same rules worded differently are not compared (safe, but conservative).
+- **Tests (implemented):** best price and improvement; every player market; line and rules normalisation; ties; several bets in a stable order; latest snapshot wins; same-time duplicates; consensus equals the average margin-adjusted probability; consensus needs two complete markets and ignores the other side under different rules; consensus probability falls as an over price rises; over and under consensus sum to 1; evidence kinds, sources and times; output validates; unique feature keys; every abstain reason; freshness limit; leakage; order independence; no float; registry status.
+- **Evaluation plan:** measure price improvement versus the default bookmaker; Brier score of the consensus probability; closing-line value of the best price.
+- **Input fields:** `oddsSnapshots` (latest per bookmaker, market, line and selection; `settlementRules` must match; `capturedAtUtc` no older than 2 minutes; both sides of a market for margin removal). It ignores the player, role, lineup and history fields.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ## Combining skills
 

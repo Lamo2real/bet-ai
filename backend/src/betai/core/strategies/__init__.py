@@ -9,6 +9,13 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .odds_comparison import (
+    OC_THRESHOLDS,
+    ODDS_COMPARISON,
+    ODDS_COMPARISON_KEY,
+    ODDS_COMPARISON_VERSION,
+    evaluate_odds_comparison,
+)
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
@@ -67,6 +74,10 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "OC_THRESHOLDS",
+    "ODDS_COMPARISON",
+    "ODDS_COMPARISON_KEY",
+    "ODDS_COMPARISON_VERSION",
     "POSITION_NAMES",
     "STRATEGY_REGISTRY",
     "ExpectedMinutes",
@@ -110,6 +121,7 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_odds_comparison",
     "get_strategy_meta",
     "get_strategy_skill",
     "over_line_threshold",

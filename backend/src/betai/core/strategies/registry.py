@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .odds_comparison import ODDS_COMPARISON
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -134,16 +135,21 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ],
     ),
     _meta(
-        "odds-comparison",
-        "Odds comparison",
-        "Finds which connected bookmaker pays the most for the exact same bet.",
-        list(_ALL_MARKETS),
+        ODDS_COMPARISON.key,
+        ODDS_COMPARISON.name,
+        ODDS_COMPARISON.plain_description,
+        list(ODDS_COMPARISON.relevant_markets),
+        status="IMPLEMENTED",
+        version=ODDS_COMPARISON.version,
     ),
 )
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        ODDS_COMPARISON.key: ODDS_COMPARISON,
+    }
 )
 
 
