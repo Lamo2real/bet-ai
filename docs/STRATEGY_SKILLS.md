@@ -494,9 +494,12 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ## Combining skills
 
-When several skills fire on the same bet, the recommendation service (Stage 4) will:
+What the engine (`services/engine.py`) does today, per player:
 
-1. Keep every skill's evidence, labelled with the skill key and version.
-2. Merge features by key, counting each key once.
-3. Combine estimates conservatively (initially: use the estimate of the skill with the most specific trigger; averaging comes after calibration data exists).
-4. Run confidence and the value check once on the combined result.
+1. Every enabled skill runs and is evaluated on its own (confidence and value check per estimate).
+2. **One estimate per bet.** When two or more skills estimate the same bet (market, normalised line, selection), only the most careful candidate goes on: the one with the lowest expected value (ties: skill key order). The others are stored as NO_BET strategy runs with the reason "Another strategy also estimates this exact bet". So the same bet is never recommended twice.
+3. **One cap per player across all skills.** At most `MAX_RECS_PER_PLAYER` (2) recommendations per player, strongest expected value first, whichever skill made them. The rest are stored as NO_BET.
+4. **A signal without an estimate** (for example market-lag with no complete market elsewhere) never becomes a tip. It is stored as an INSUFFICIENT_DATA strategy run with no market, the signal headline and a plain reason as reasons, and the skill's features, so it stays auditable.
+5. Every recommendation keeps the evidence of the skill whose estimate was kept.
+
+Planned for later (needs calibration data): merge evidence and features from all skills that fired on the bet (each feature key counted once), combine the estimates (most specific trigger first, averaging after calibration), and run confidence and the value check once on the combined result.
