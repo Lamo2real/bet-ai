@@ -268,3 +268,166 @@ resource "aws_lambda_event_source_mapping" "this" {
   batch_size              = 1
   function_response_types = ["ReportBatchItemFailures"]
 }
+
+# ---------- Scheduled reconciliation (status queries only, never a submit) ----------
+# A separate, small Lambda that runs betai.services.reconcile_job.handler: it asks the adapter for
+# the STATUS of every stale SUBMISSION_PENDING and every SUBMISSION_UNKNOWN intent. Its role has
+# no secrets, no queue and no KMS rights: only the database login of the execution user.
+resource "aws_iam_role" "reconcile" {
+  name        = "${local.name}-reconcile"
+  description = "bet-ai ${var.stage} reconciliation job: database login only, no secrets, no queues"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "reconcile_vpc_access" {
+  role       = aws_iam_role.reconcile.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
+}
+
+resource "aws_iam_role_policy" "reconcile" {
+  name = "reconcile"
+  role = aws_iam_role.reconcile.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "ConnectToDatabaseAsExecutionUser"
+      Effect   = "Allow"
+      Action   = ["rds-db:connect"]
+      Resource = "arn:aws:rds-db:${var.region}:${local.account_id}:dbuser:${var.db_cluster_resource_id}/${var.db_user}"
+    }]
+  })
+}
+
+resource "aws_cloudwatch_log_group" "reconcile" {
+  name              = "/aws/lambda/${local.name}-reconcile"
+  retention_in_days = var.log_retention_days
+}
+
+# Does nothing until the real package is deployed. Never calls a bookmaker.
+data "archive_file" "reconcile_placeholder" {
+  type        = "zip"
+  output_path = "${path.module}/.build/reconcile-placeholder.zip"
+
+  source {
+    filename = "index.py"
+    content  = <<-PY
+      import json
+
+
+      def handler(event, context):
+          print(json.dumps({"msg": "Reconciliation job not installed yet. Nothing was checked."}))
+          return {"ok": True, "job": "reconcile", "lookedAt": 0}
+    PY
+  }
+}
+
+resource "aws_lambda_function" "reconcile" {
+  function_name = "${local.name}-reconcile"
+  description   = "bet-ai ${var.stage} reconciliation of unclear bets (status queries only)"
+  role          = aws_iam_role.reconcile.arn
+  runtime       = "python3.13"
+  architectures = ["arm64"]
+  handler       = local.use_placeholder ? "index.handler" : var.reconcile_handler
+  memory_size   = 256
+  timeout       = var.reconcile_timeout_seconds
+
+  filename         = local.use_placeholder ? data.archive_file.reconcile_placeholder.output_path : var.zip_path
+  source_code_hash = local.use_placeholder ? data.archive_file.reconcile_placeholder.output_base64sha256 : filebase64sha256(var.zip_path)
+
+  # One run at a time. The code is also safe under concurrent runs (per-user lock), this is belt and braces.
+  reserved_concurrent_executions = 1
+
+  vpc_config {
+    subnet_ids         = var.subnet_ids
+    security_group_ids = [var.security_group_id]
+  }
+
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.reconcile.name
+  }
+
+  environment {
+    variables = {
+      STAGE                 = var.stage
+      DB_HOST               = var.db_host
+      DB_NAME               = var.db_name
+      DB_USER               = var.db_user
+      DB_REGION             = var.region
+      RECONCILE_BATCH_LIMIT = tostring(var.reconcile_batch_limit)
+      LOG_LEVEL             = var.log_level
+    }
+  }
+
+  depends_on = [aws_iam_role_policy_attachment.reconcile_vpc_access, aws_iam_role_policy.reconcile]
+}
+
+# EventBridge Scheduler invokes Lambda asynchronously, and Lambda retries a failed asynchronous run
+# twice by default. Switch that off: a failed run alarms and the next scheduled run is the retry.
+resource "aws_lambda_function_event_invoke_config" "reconcile" {
+  function_name                = aws_lambda_function.reconcile.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 300
+}
+
+resource "aws_iam_role" "reconcile_scheduler" {
+  name        = "${local.name}-reconcile-scheduler"
+  description = "bet-ai ${var.stage}: EventBridge Scheduler may invoke the reconciliation job and nothing else"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "scheduler.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = local.account_id } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "reconcile_scheduler" {
+  name = "invoke-reconcile"
+  role = aws_iam_role.reconcile_scheduler.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "InvokeReconcileOnly"
+      Effect   = "Allow"
+      Action   = ["lambda:InvokeFunction"]
+      Resource = aws_lambda_function.reconcile.arn
+    }]
+  })
+}
+
+# Created DISABLED. The owner switches it on with reconcile_schedule_enabled = true. While it runs,
+# Aurora in dev and test cannot pause, so it costs money even when nothing is unclear.
+resource "aws_scheduler_schedule" "reconcile" {
+  name        = "${local.name}-reconcile"
+  description = "Check the status of unclear bets (SUBMISSION_UNKNOWN). Never submits."
+  state       = var.reconcile_schedule_enabled ? "ENABLED" : "DISABLED"
+
+  schedule_expression = var.reconcile_schedule_expression
+
+  flexible_time_window {
+    mode = "OFF"
+  }
+
+  target {
+    arn      = aws_lambda_function.reconcile.arn
+    role_arn = aws_iam_role.reconcile_scheduler.arn
+    input    = jsonencode({ job = "reconcile" })
+
+    # No scheduler retries (delivery) and no Lambda async retries (aws_lambda_function_event_invoke_config
+    # above): the next scheduled run is the retry, and a failed run alarms.
+    retry_policy {
+      maximum_retry_attempts       = 0
+      maximum_event_age_in_seconds = 300
+    }
+  }
+}

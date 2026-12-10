@@ -63,3 +63,9 @@ variable "ingestion_schedules_enabled" {
   type        = bool
   default     = false
 }
+
+variable "reconcile_schedule_enabled" {
+  description = "Switch for the scheduled reconciliation of unclear bets. Created DISABLED; the owner enables it."
+  type        = bool
+  default     = false
+}

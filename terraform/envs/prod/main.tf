@@ -125,6 +125,8 @@ module "execution" {
   db_cluster_resource_id = module.database.cluster_resource_id
   log_retention_days     = local.config.log_retention_days
   protect_data           = local.config.database.protect_data
+
+  reconcile_schedule_enabled = var.reconcile_schedule_enabled
 }
 
 module "api" {
@@ -177,6 +179,7 @@ module "monitoring" {
   lambda_function_names = {
     api       = module.api.function_name
     execution = module.execution.function_name
+    reconcile = module.execution.reconcile_function_name
     worker    = module.ingestion.worker_function_name
   }
   dead_letter_queue_names = {

@@ -25,9 +25,9 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 | Public IPv4 address | NAT Elastic IP | 0.00 | 3.65 | 0.005 per hour. |
 | KMS | 3 customer keys (data, queues, bookmaker) | 3.00 | 3.00 | 1.00 per key per month. |
 | Secrets Manager | RDS-managed admin secret (dev), plus bookmaker secrets later (prod) | 0.40 | 1.20 | 0.40 per secret per month. |
-| Lambda | API, execution and worker, arm64 | 0.10 | 0.50 | Mostly inside the always-free tier. |
+| Lambda | API, execution, reconciliation and worker, arm64 | 0.10 | 0.50 | Mostly inside the always-free tier. |
 | API Gateway HTTP API | under 1 million requests | 0.10 | 0.50 | About 1.00 to 1.30 per million. |
-| SQS, EventBridge Scheduler | 3 queues, disabled schedules | 0.00 | 0.10 | Free at this volume. |
+| SQS, EventBridge Scheduler | 3 queues, disabled schedules (ingestion and reconciliation) | 0.00 | 0.10 | Free at this volume. Enabling the 5-minute reconciliation schedule is about 8,600 invocations a month (free tier), but in dev and test it keeps Aurora from pausing (see the table below). |
 | CloudFront | under 10 GiB out | 0.50 | 1.00 | Always-free tier covers 1 TB out. |
 | S3 | site, data buckets | 0.20 | 1.00 | Grows with raw data. |
 | Cognito | 1 active user | 0.00 | 0.02 | Essentials is free to 10,000 users. Prod Plus tier about 0.02 per active user. |
@@ -72,6 +72,7 @@ Dev gets cheaper, prod gets dearer. The trade is explained in `docs/AWS_ARCHITEC
 | 2 | NAT gateway in dev or test so workers reach data providers | about 38 per stage |
 | 2 | Licensed football data and odds feeds | **not AWS: provider subscription, often the biggest cost** |
 | 2 to 6 | Ingestion keeps Aurora awake (it will no longer pause) | up to about 50 |
+| any | Reconciliation schedule enabled in dev or test (`reconcile_schedule_enabled`): a run every 5 minutes keeps Aurora awake | up to about 50 (same cause as ingestion, not on top of it) |
 | 2 to 6 | Raw data in S3 | about 0.023 per GiB-month before tiering |
 | 7 | AWS WAF | about 10 to 20 |
 | any | Second Aurora instance in prod for failover | about 50 |

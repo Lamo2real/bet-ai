@@ -47,3 +47,13 @@ output "role_policy_json" {
   description = "Inline policy of the execution role (not secret). Used by tests to prove who may read bookmaker secrets."
   value       = aws_iam_role_policy.this.policy
 }
+
+output "reconcile_function_name" {
+  description = "Reconciliation job Lambda name."
+  value       = aws_lambda_function.reconcile.function_name
+}
+
+output "reconcile_schedule_state" {
+  description = "ENABLED or DISABLED."
+  value       = aws_scheduler_schedule.reconcile.state
+}
