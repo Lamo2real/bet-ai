@@ -105,6 +105,10 @@
   --radius-lg: 22px;
   --radius-xl: 28px;
   --radius-pill: 999px;
+  /* Floating navigation surfaces (bottom bar, rail). Items inside use R - inset (nested corners share one centre). */
+  --radius-navbar: 26px;
+  /* Icon tiles (square icon backgrounds): radius = size x ratio, so every tile has the same corner shape. */
+  --tile-ratio: 0.3;
 
   /* Shadows: always offset + soft blur */
   --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
@@ -120,6 +124,14 @@
   --rail-w: 96px;
   --sidebar-w: 264px;
   --content-max: 1240px;
+  /* Gap between the window edge and the floating bottom bar, rail and sidebar (one value for every layout). */
+  --nav-inset: var(--space-4);
+  /* Stacked nav tabs (icon over word): bottom bar and rail. */
+  --nav-tab-h: 56px;
+  --nav-tab-icon: 24px;
+  /* Card padding (glass cards and feature panels). Phones under 480 px keep more line width. */
+  --card-pad-block: var(--space-5);
+  --card-pad-inline: var(--space-4);
 
   /* Safe areas */
   --safe-top: env(safe-area-inset-top, 0px);
@@ -146,6 +158,16 @@
   --dur-fast: 140ms;
   --dur-base: 220ms;
   --dur-slow: 380ms;
+}
+
+@media (min-width: 480px) {
+  :root { --card-pad-inline: var(--space-5); }
+}
+@media (min-width: 768px) {
+  :root {
+    --card-pad-block: var(--space-6);
+    --card-pad-inline: var(--space-6);
+  }
 }
 
 /* Text scale (Settings: Look & Feel > Text size). Everything is in rem. */

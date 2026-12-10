@@ -62,7 +62,7 @@
 /* Variants */
 .lg--panel { --lg-radius: var(--radius-xl); }
 .lg--card { --lg-radius: var(--radius-lg); }
-.lg--navbar { --lg-radius: 26px; --lg-shadow: var(--shadow-3); }
+.lg--navbar { --lg-radius: var(--radius-navbar); --lg-shadow: var(--shadow-3); }
 .lg--pill { --lg-radius: var(--radius-pill); --lg-shadow: var(--shadow-1); }
 
 /* Tints: stronger behind body text (WCAG AA), clear for chrome. */

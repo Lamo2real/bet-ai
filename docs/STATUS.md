@@ -81,6 +81,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Web | Overview, Picks, My bets, Accounts, Performance, Live, Health, Help pages | Implemented | Run against the DEMO API. Several have component tests, not all |
 | Web | Accept sheet and decline flow | Implemented, unit-tested | Component tests |
 | Web | Settings orchard | Implemented, unit-tested | Tree, search and editors tested |
+| Web | Dimensional drawings and motion films of every main screen (`docs/design/dimensional/`) | Implemented | Measured from the running app at 390, 834 and 1440 px with `tools/measure.mjs`, rebuilt by script. They are the reference for UI layout and spacing. Films are rendered headless (Playwright frames, ffmpeg) |
 | Web | Liquid-glass renderer with fallbacks | Implemented, unit-tested | Displacement math tested. Visual quality checked by eye only |
 | Web | Cognito sign-in in the browser (`apps/web/src/auth`) | Implemented, unit-tested, mocked | Hosted UI, authorization code flow with PKCE, public client. Reads `/config.json` (written by Terraform) or `VITE_*`. Access token in memory, refresh token in `sessionStorage`, one refresh and retry on a 401. Local dev mode has no sign-in. **Never verified against a real user pool** |
 | Web | Sign-in browser tests (`apps/web/e2e/auth.spec.ts`) | Implemented, mocked | Playwright with a fake `/config.json` and a fake Cognito answered by `page.route`. No real AWS |

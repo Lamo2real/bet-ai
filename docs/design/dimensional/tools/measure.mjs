@@ -1,0 +1,126 @@
+// Measures the rendered bet-ai web UI for the dimensional drawings.
+// Usage (from the repo root, with the API and web dev server running):
+//   node docs/design/dimensional/tools/measure.mjs http://localhost:5173 > docs/design/dimensional/measurements.json
+// Read only: it opens the ACCEPT BET sheet and closes it again, and it never confirms a bet.
+import { chromium } from 'playwright';
+
+const BASE = process.argv[2] ?? 'http://localhost:5173';
+const VIEWPORTS = { phone: [390, 844], tablet: [834, 1112], desktop: [1440, 900] };
+
+const SCREENS = [
+  { key: 'overview', path: '/', detail: '.f-grid--tiles > .lg' },
+  { key: 'picks', path: '/picks', detail: 'article.rec-card' },
+  { key: 'accept', path: '/picks', action: 'accept', detail: '.accept-sheet' },
+  { key: 'decline', path: '/picks', action: 'decline', detail: 'article[aria-label^="Skipped"]' },
+  { key: 'bets', path: '/bets', detail: '.bet-card, .tabs__panel .lg' },
+  { key: 'accounts', path: '/accounts', detail: '.acct-grid > *' },
+  { key: 'performance', path: '/performance', detail: '.perf-card, .perf-table-panel' },
+  { key: 'live', path: '/live', detail: '.live-card' },
+  { key: 'health', path: '/health', detail: 'main .lg--panel' },
+  { key: 'help', path: '/help', detail: '.help-steps > li > *' },
+  { key: 'settings', path: '/settings', detail: 'main nav.lg--panel' },
+  { key: 'settings-leaf', path: '/settings/money/stop', detail: '.st-tree' },
+];
+
+function collect([scopeSel, detailSel]) {
+  const px = (v) => (v === 'normal' || v === 'auto' || v === '' ? v : Math.round(parseFloat(v) * 100) / 100);
+  const name = (el) => {
+    const cls = [...el.classList].filter((c) => !c.startsWith('is-')).slice(0, 2).join('.');
+    return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
+  };
+  const info = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return {
+      name: name(el),
+      text: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+      x: Math.round(r.x), y: Math.round(r.y + scrollY), w: Math.round(r.width), h: Math.round(r.height),
+      pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(px),
+      gap: [px(s.rowGap), px(s.columnGap)],
+      radius: px(s.borderTopLeftRadius),
+      border: px(s.borderTopWidth),
+      font: px(s.fontSize), weight: s.fontWeight, lh: px(s.lineHeight),
+      minH: px(s.minHeight), display: s.display, gtc: s.gridTemplateColumns,
+    };
+  };
+  const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  const all = (sel, root = document) => [...root.querySelectorAll(sel)].filter(vis).map(info);
+  const scope = document.querySelector(scopeSel) ?? document.querySelector('main');
+  const nav = document.querySelector('nav.bottom-nav, nav.nav-rail, nav.sidebar');
+  // Structure: the page root and its children two levels down.
+  const root = scope.firstElementChild ?? scope;
+  const blocks = [];
+  const walk = (el, depth) => {
+    if (!vis(el)) return;
+    blocks.push({ depth, ...info(el) });
+    if (depth < 4) [...el.children].forEach((c) => walk(c, depth + 1));
+  };
+  walk(root, 0);
+  const interactive = all('button, a[href], input, select, textarea, [role="switch"], summary', scope)
+    .concat(nav ? all('a, button', nav) : []);
+  let detail = null;
+  const dEl = detailSel ? [...document.querySelectorAll(detailSel)].find(vis) : null;
+  if (dEl) {
+    const kids = [];
+    const walkD = (el, depth) => {
+      [...el.children].forEach((c) => {
+        if (!vis(c)) return;
+        const i = info(c);
+        if (i.w >= 8 && i.h >= 8) kids.push({ depth, ...i });
+        if (depth < 2) walkD(c, depth + 1);
+      });
+    };
+    walkD(dEl, 1);
+    detail = { ...info(dEl), kids };
+  }
+  return {
+    detail,
+    viewport: [innerWidth, innerHeight],
+    doc: [document.scrollingElement.scrollWidth, document.scrollingElement.scrollHeight],
+    nav: nav ? info(nav) : null,
+    navItems: nav ? all('a, button', nav) : [],
+    topbar: document.querySelector('.topbar') ? info(document.querySelector('.topbar')) : null,
+    h1: document.querySelector('h1') ? info(document.querySelector('h1')) : null,
+    column: document.querySelector('.shell__column') ? info(document.querySelector('.shell__column')) : null,
+    main: info(document.querySelector('main')),
+    scope: info(scope),
+    blocks,
+    panels: all('.lg, .f-panel', scope),
+    headings: all('h2, h3', scope),
+    buttons: all('.btn, .icon-button, .chip', scope),
+    smallTargets: interactive.filter((t) => t.w < 24 || t.h < 24),
+    under44: interactive.filter((t) => (t.w < 44 || t.h < 44) && /btn|nav|item/.test(t.name)),
+  };
+}
+
+const browser = await chromium.launch();
+const out = { measuredAt: new Date().toISOString(), base: BASE, screens: {} };
+for (const s of SCREENS) {
+  out.screens[s.key] = {};
+  for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
+    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    await page.goto(BASE + s.path);
+    await page.locator('h1').first().waitFor();
+    await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"], main .skeleton'), null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(() => document.fonts.ready);
+    let scope = 'main';
+    if (s.action === 'accept') {
+      await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /accept bet/i }).click();
+      await page.locator('.accept-sheet').waitFor();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(500);
+      scope = '.accept-sheet';
+    }
+    if (s.action === 'decline') {
+      await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
+      await page.getByRole('button', { name: 'Undo' }).first().waitFor();
+      scope = 'article[aria-label^="Skipped"]';
+    }
+    out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null]);
+    if (s.action === 'decline') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${s.key}-${vp}.png` });
+    await page.close();
+  }
+}
+await browser.close();
+process.stdout.write(JSON.stringify(out, null, 1));

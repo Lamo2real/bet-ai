@@ -18,6 +18,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | `docs/PRD.md` | Product requirements, functional requirements and acceptance criteria |
 | `docs/USER_JOURNEYS.md` | User journeys, sitemap and wireframes |
 | `docs/DESIGN_SYSTEM.md` | Liquid-glass design system and UI rules |
+| `docs/design/dimensional/README.md` | Dimensional drawings (one sheet per main screen) and motion films, measured from the running app: the reference for UI layout, spacing and the alignment audit |
 | `docs/ROADMAP.md` | Stages and the decisions waiting for the owner |
 
 ## Data, models and strategies
@@ -83,3 +84,4 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | Stages | `docs/ROADMAP.md` |
 | MCP servers | `docs/MCP_INTEGRATIONS.md` |
 | Recommendation card design-intent drawing and animation | `docs/diagrams/` (see `docs/diagrams/README.md`) |
+| Screen dimensional drawings (UI-SCR-001 to 011) and motion films | `docs/design/dimensional/sheets/` and `docs/design/dimensional/films/` (see `docs/design/dimensional/README.md`) |

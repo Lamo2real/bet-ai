@@ -71,7 +71,7 @@
   place-items: center;
   inline-size: 36px;
   block-size: 36px;
-  border-radius: 11px;
+  border-radius: calc(36px * var(--tile-ratio));
   color: var(--orchard);
   background: color-mix(in srgb, var(--orchard) 14%, transparent);
 }
@@ -120,7 +120,7 @@
   place-items: center;
   inline-size: 34px;
   block-size: 34px;
-  border-radius: 10px;
+  border-radius: calc(34px * var(--tile-ratio));
   color: var(--orchard);
   background: color-mix(in srgb, var(--orchard) 15%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orchard) 30%, transparent);
@@ -174,7 +174,7 @@
   flex: none;
   inline-size: 52px;
   block-size: 52px;
-  border-radius: 16px;
+  border-radius: calc(52px * var(--tile-ratio));
   color: var(--orchard);
   background: color-mix(in srgb, var(--orchard) 14%, var(--glass-solid));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), var(--shadow-1);
@@ -187,7 +187,7 @@
   min-inline-size: 1.4rem;
   block-size: 1.4rem;
   padding-inline: 0.3rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-base);
@@ -338,7 +338,7 @@
   place-items: center;
   inline-size: 22px;
   block-size: 22px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1.5px solid currentColor;
   opacity: 0.7;
 }
@@ -418,7 +418,7 @@
   place-items: center;
   inline-size: 56px;
   block-size: 56px;
-  border-radius: 16px;
+  border-radius: calc(56px * var(--tile-ratio));
   color: var(--color-negative);
   background: var(--color-negative-soft);
 }
@@ -440,7 +440,7 @@
   inset-inline-start: 3px;
   inline-size: 32px;
   block-size: 32px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-text);
   box-shadow: var(--shadow-1);
   transition: transform var(--dur-base) var(--ease-out);
@@ -517,7 +517,7 @@
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 .st-drop.is-dragging { border-color: var(--orchard); background: color-mix(in srgb, var(--orchard) 10%, rgb(0 0 0 / 0.2)); }
-.st-drop__icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 12px; color: var(--orchard); background: color-mix(in srgb, var(--orchard) 14%, transparent); }
+.st-drop__icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: calc(44px * var(--tile-ratio)); color: var(--orchard); background: color-mix(in srgb, var(--orchard) 14%, transparent); }
 .st-drop__icon svg { inline-size: 22px; block-size: 22px; }
 .st-drop__text { display: grid; gap: 2px; }
 .st-drop__text > span { color: var(--color-text-muted); font-size: var(--text-sm); }
@@ -618,13 +618,13 @@
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
-  border-radius: 14px;
+  border-radius: calc(44px * var(--tile-ratio));
   color: var(--orchard);
   background: color-mix(in srgb, var(--orchard) 15%, var(--glass-solid));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orchard) 35%, transparent), var(--shadow-1);
 }
 .st-badge__tile svg { inline-size: 24px; block-size: 24px; }
-.st-badge--lg .st-badge__tile { inline-size: 60px; block-size: 60px; border-radius: 18px; }
+.st-badge--lg .st-badge__tile { inline-size: 60px; block-size: 60px; border-radius: calc(60px * var(--tile-ratio)); }
 .st-badge--lg .st-badge__tile svg { inline-size: 32px; block-size: 32px; }
 .st-badge__num,
 .st-row__num {
@@ -636,7 +636,7 @@
   min-inline-size: 20px;
   block-size: 20px;
   padding-inline: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--orchard);
   color: var(--color-base);
   font-family: var(--font-mono);
@@ -694,7 +694,7 @@
   place-items: center;
   inline-size: 48px;
   block-size: 48px;
-  border-radius: 14px;
+  border-radius: calc(48px * var(--tile-ratio));
   color: var(--orchard);
   background: color-mix(in srgb, var(--orchard) 14%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orchard) 30%, transparent);

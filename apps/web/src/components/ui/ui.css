@@ -324,8 +324,9 @@ button.chip { min-block-size: 32px; }
 .sheet {
   position: fixed;
   z-index: var(--z-sheet);
-  inset-inline: max(8px, var(--safe-left)) max(8px, var(--safe-right));
-  inset-block-end: max(8px, var(--safe-bottom));
+  /* Same edges as the bottom bar and the content column (nav inset = phone gutter). */
+  inset-inline: max(var(--nav-inset), var(--safe-left)) max(var(--nav-inset), var(--safe-right));
+  inset-block-end: max(var(--nav-inset), var(--safe-bottom));
   max-block-size: min(80dvh, 640px);
   display: flex;
   flex-direction: column;
@@ -356,7 +357,7 @@ button.chip { min-block-size: 32px; }
 }
 /* Toasts are portaled to <body>, outside .shell--phone, so the phone offset is set here too. */
 @media (max-width: 767.98px) {
-  .toast-region { --toast-offset: calc(var(--bottom-nav-h) + 12px); }
+  .toast-region { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
   /* The sticky ACCEPT BET and DON'T BET bar (Picks) sits right above the navbar: toasts go above that bar, never over the buttons. */
   :root:has(.rec-card__decide) .toast-region { --toast-offset: calc(var(--bottom-nav-h) + 100px); }
 }
@@ -412,7 +413,7 @@ button.chip { min-block-size: 32px; }
   place-items: center;
   inline-size: 56px;
   block-size: 56px;
-  border-radius: 18px;
+  border-radius: calc(56px * var(--tile-ratio));
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
