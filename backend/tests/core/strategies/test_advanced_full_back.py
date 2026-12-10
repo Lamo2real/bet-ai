@@ -213,7 +213,6 @@ def test_outputs_valid_estimates_evidence_and_unique_features() -> None:
         "PLAYER_SHOTS:1.5",
         "PLAYER_PASSES:29.5",
         "PLAYER_PASSES:39.5",
-        "PLAYER_PASSES:49.5",
     ]
     for e in r.estimates:
         assert re.fullmatch(r"\d\.\d{4}", e.probability)
@@ -234,7 +233,6 @@ def test_probabilities_are_ordered_sensibly() -> None:
     r = signal()
     assert prob(r, "PLAYER_SHOTS", "0.5") > prob(r, "PLAYER_SHOTS", "1.5")
     assert prob(r, "PLAYER_PASSES", "29.5") > prob(r, "PLAYER_PASSES", "39.5")
-    assert prob(r, "PLAYER_PASSES", "39.5") > prob(r, "PLAYER_PASSES", "49.5")
 
 
 def test_matches_the_documented_formula_for_an_assist() -> None:
@@ -255,8 +253,10 @@ def test_matches_the_documented_formula_for_an_assist() -> None:
 def test_more_expected_minutes_means_higher_probabilities() -> None:
     a = signal(expectedMinutes={"minutes": 45, "certainty": "0.8"})
     b = signal(expectedMinutes={"minutes": 90, "certainty": "0.8"})
-    for e_a, e_b in zip(a.estimates, b.estimates, strict=True):
-        assert Decimal(e_b.probability) >= Decimal(e_a.probability)
+    probs_b = {(e.market, e.line): Decimal(e.probability) for e in b.estimates}
+    for e_a in a.estimates:
+        if (e_a.market, e_a.line) in probs_b:
+            assert probs_b[(e_a.market, e_a.line)] >= Decimal(e_a.probability)
     assert prob(b, "PLAYER_ASSIST", None) > prob(a, "PLAYER_ASSIST", None)
 
 
@@ -275,7 +275,10 @@ def test_a_wide_midfield_role_means_more_shots_than_a_wing_back_role() -> None:
 def test_an_inverted_role_means_more_passes_and_fewer_crosses() -> None:
     wing_back = signal()
     inverted = signal(roleInstructions=[_instruction("INVERTED")])
-    assert prob(inverted, "PLAYER_PASSES", "49.5") > prob(wing_back, "PLAYER_PASSES", "49.5")
+    assert prob(inverted, "PLAYER_PASSES", "39.5") > prob(wing_back, "PLAYER_PASSES", "39.5")
+    assert Decimal(feature(inverted, "model.passes_per90")) > Decimal(
+        feature(wing_back, "model.passes_per90")
+    )
     assert Decimal(feature(inverted, "model.crosses_per90")) < Decimal(
         feature(wing_back, "model.crosses_per90")
     )
@@ -287,6 +290,23 @@ def test_a_stronger_context_raises_assist_and_shot_probabilities_but_not_passes(
     assert prob(strong, "PLAYER_ASSIST", None) > prob(base, "PLAYER_ASSIST", None)
     assert prob(strong, "PLAYER_SHOTS", "0.5") > prob(base, "PLAYER_SHOTS", "0.5")
     assert prob(strong, "PLAYER_PASSES", "39.5") == prob(base, "PLAYER_PASSES", "39.5")
+
+
+def test_pass_estimates_never_claim_certainty() -> None:
+    # A ball-playing full-back (80 passes per 90) set to invert would saturate a plain Poisson
+    # model to "1.0000" on every line. Lines outside the trusted band are left out instead.
+    busy = {**FB_HISTORY, "passes": 4800}
+    r = signal(
+        history={"DEFENSIVE": busy},
+        roleInstructions=[_instruction("INVERTED")],
+        expectedMinutes={"minutes": 90, "certainty": "0.9"},
+    )
+    band_min, band_max = AFB_THRESHOLDS.pass_band_min, AFB_THRESHOLDS.pass_band_max
+    for e in r.estimates:
+        assert Decimal(e.probability) <= AFB_THRESHOLDS.max_estimate_probability
+        if e.market == "PLAYER_PASSES":
+            assert band_min <= Decimal(e.probability) <= band_max
+    assert all(e.market != "PLAYER_PASSES" for e in r.estimates)
 
 
 def test_without_pass_numbers_there_are_no_pass_estimates() -> None:
@@ -405,6 +425,14 @@ def test_abstains_without_cross_and_key_pass_data() -> None:
 
 def test_abstains_on_stale_lineup() -> None:
     assert "lineup information is too old" in reasons(now="2026-11-29T20:00:00Z")
+
+
+def test_abstains_on_a_stale_role_even_with_a_fresh_lineup_time() -> None:
+    old_role = {**_role("LWB"), "observedAtUtc": "2026-11-29T12:00:00Z"}
+    fresh = {"lineupAtUtc": OBS, "statsAtUtc": OBS}
+    text = reasons(matchRole=old_role, timestamps=fresh)
+    assert "role in this match is too old" in text
+    assert "lineup information is too old" not in text
 
 
 def test_abstains_on_stale_formation() -> None:

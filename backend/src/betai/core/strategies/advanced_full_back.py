@@ -83,6 +83,12 @@ class _Thresholds(NamedTuple):
     #: Limits for the team and opponent context multiplier.
     context_min: Decimal
     context_max: Decimal
+    #: Highest probability any estimate may carry. Poisson tails are not a certainty.
+    max_estimate_probability: Decimal
+    #: Pass lines are left out when their probability falls outside this band, because pass
+    #: counts are less spread out than Poisson and the tails would overstate the chance.
+    pass_band_min: Decimal
+    pass_band_max: Decimal
 
 
 AFB_THRESHOLDS = _Thresholds(
@@ -96,6 +102,9 @@ AFB_THRESHOLDS = _Thresholds(
     key_pass_assist_rate=Decimal("0.12"),
     context_min=Decimal("0.6"),
     context_max=Decimal("1.6"),
+    max_estimate_probability=Decimal("0.95"),
+    pass_band_min=Decimal("0.05"),
+    pass_band_max=Decimal("0.95"),
 )
 
 
@@ -238,9 +247,16 @@ def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
                 break
     if any(i.flag == "STAYS_BACK" for i in _usable_instructions(inp)):
         reasons.append("He is told to stay back and defend in this match, so he will not push forward.")
+    # The role is the trigger itself, so the role time is always checked. The lineup time is
+    # checked too when the provider gives one (without it the role time stands in for it).
     lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
     if _too_old(lineup_at, inp.now, t.max_lineup_age_minutes):
         reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
+    if _too_old(inp.match_role.observed_at_utc, inp.now, t.max_lineup_age_minutes):
+        reasons.append(
+            "The information about his role in this match is too old "
+            f"(older than {t.max_lineup_age_minutes} minutes)."
+        )
     formation = inp.team.formation
     if formation is None or formation.certainty == "UNCERTAIN":
         reasons.append("We do not know the team's formation for this match.")
@@ -470,7 +486,8 @@ def _build_evidence(
 def _estimate(
     market: MarketType, line: str | None, selection: Literal["OVER", "YES"], p: Decimal
 ) -> MarketEstimate:
-    return MarketEstimate(market=market, line=line, selection=selection, probability=fmt4(p))
+    capped = min_dec(p, AFB_THRESHOLDS.max_estimate_probability)
+    return MarketEstimate(market=market, line=line, selection=selection, probability=fmt4(capped))
 
 
 def _headline(inp: StrategyInput, profile: AdvancedProfile) -> str:
@@ -524,15 +541,11 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
         ),
     ]
     if has_passes:
-        estimates.extend(
-            _estimate(
-                "PLAYER_PASSES",
-                line,
-                "OVER",
-                poisson_at_least(lambda_passes, over_line_threshold(line)),
-            )
-            for line in _PASS_LINES
-        )
+        for line in _PASS_LINES:
+            p_pass = poisson_at_least(lambda_passes, over_line_threshold(line))
+            # Outside the band the Poisson tail is not trustworthy for passes: leave the line out.
+            if AFB_THRESHOLDS.pass_band_min <= p_pass <= AFB_THRESHOLDS.pass_band_max:
+                estimates.append(_estimate("PLAYER_PASSES", line, "OVER", p_pass))
 
     # Sensitivity: nudge minutes by 15% and uplift and priors by 20% both ways, see how P(assist) moves.
     base = poisson_at_least(lambda_assists, 1)
