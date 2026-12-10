@@ -18,6 +18,15 @@ from .registry import (
     get_strategy_meta,
     get_strategy_skill,
 )
+from .substitution_tactical_change import (
+    OUTFIELD_ROLE_PRIORS,
+    STC_THRESHOLDS,
+    SUBSTITUTION_TACTICAL_CHANGE,
+    SUBSTITUTION_TACTICAL_CHANGE_KEY,
+    SUBSTITUTION_TACTICAL_CHANGE_VERSION,
+    evaluate_substitution_tactical_change,
+    substitution_tactical_change_triggers,
+)
 from .types import (
     AvailabilityStatus,
     ExpectedMinutes,
@@ -69,6 +78,13 @@ __all__ = [
     "IMPLEMENTED_SKILLS",
     "POSITION_NAMES",
     "STRATEGY_REGISTRY",
+    "OUTFIELD_ROLE_PRIORS",
+    "STC_THRESHOLDS",
+    "SUBSTITUTION_TACTICAL_CHANGE",
+    "SUBSTITUTION_TACTICAL_CHANGE_KEY",
+    "SUBSTITUTION_TACTICAL_CHANGE_VERSION",
+    "evaluate_substitution_tactical_change",
+    "substitution_tactical_change_triggers",
     "ExpectedMinutes",
     "MarketEstimate",
     "OpponentContext",

@@ -11330,9 +11330,9 @@
       {
         "key": "substitution-tactical-change",
         "name": "Substitution or tactical change",
-        "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it comes later.",
-        "status": "DESIGNED",
-        "version": "0.1.0",
+        "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it stays quiet until a live feed is connected.",
+        "status": "IMPLEMENTED",
+        "version": "1.0.0",
         "relevantMarkets": [
           "PLAYER_SHOTS",
           "PLAYER_SHOTS_ON_TARGET",
@@ -11397,7 +11397,7 @@
       "penalty-responsibility": false,
       "set-piece-responsibility": false,
       "expected-minutes-mismatch": false,
-      "substitution-tactical-change": false,
+      "substitution-tactical-change": true,
       "opponent-weakness": false,
       "market-lag": false,
       "odds-comparison": false

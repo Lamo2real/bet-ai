@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -101,11 +102,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ],
     ),
     _meta(
-        "substitution-tactical-change",
-        "Substitution or tactical change",
-        "During a match, a substitution or tactic switch changes a player's job. "
-        "Needs fast live data, so it comes later.",
-        ["PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"],
+        SUBSTITUTION_TACTICAL_CHANGE.key,
+        SUBSTITUTION_TACTICAL_CHANGE.name,
+        SUBSTITUTION_TACTICAL_CHANGE.plain_description,
+        list(SUBSTITUTION_TACTICAL_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=SUBSTITUTION_TACTICAL_CHANGE.version,
     ),
     _meta(
         "opponent-weakness",
@@ -143,7 +145,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        SUBSTITUTION_TACTICAL_CHANGE.key: SUBSTITUTION_TACTICAL_CHANGE,
+    }
 )
 
 
