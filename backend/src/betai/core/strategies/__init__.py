@@ -10,6 +10,15 @@ from .defender_to_attacker import (
     evaluate_defender_to_attacker,
 )
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
+from .position_mismatch import (
+    PM_THRESHOLDS,
+    POSITION_MISMATCH,
+    POSITION_MISMATCH_KEY,
+    POSITION_MISMATCH_VERSION,
+    POSITION_PRIORS,
+    evaluate_position_mismatch,
+    position_mismatch_triggers,
+)
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
@@ -67,7 +76,12 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
+    "PM_THRESHOLDS",
+    "POSITION_MISMATCH",
+    "POSITION_MISMATCH_KEY",
+    "POSITION_MISMATCH_VERSION",
     "POSITION_NAMES",
+    "POSITION_PRIORS",
     "STRATEGY_REGISTRY",
     "ExpectedMinutes",
     "MarketEstimate",
@@ -110,11 +124,13 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_position_mismatch",
     "get_strategy_meta",
     "get_strategy_skill",
     "over_line_threshold",
     "poisson_at_least",
     "poisson_pmf",
     "position_group_of",
+    "position_mismatch_triggers",
     "role_group_of",
 ]

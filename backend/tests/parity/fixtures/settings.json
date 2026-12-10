@@ -37,7 +37,7 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
           "advanced-full-back": false,
           "formation-change": false,
@@ -92,7 +92,7 @@
     "fn": "defaultStrategyToggles",
     "input": null,
     "expected": {
-      "position-mismatch": false,
+      "position-mismatch": true,
       "defender-to-attacker": true,
       "advanced-full-back": false,
       "formation-change": false,
@@ -3745,7 +3745,7 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
           "advanced-full-back": false,
           "formation-change": false,
@@ -3918,7 +3918,7 @@
         ],
         "bookmakers": [],
         "strategies": {
-          "position-mismatch": false,
+          "position-mismatch": true,
           "defender-to-attacker": true,
           "advanced-full-back": false,
           "formation-change": false,
