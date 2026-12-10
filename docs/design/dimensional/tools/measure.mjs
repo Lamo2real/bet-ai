@@ -2,6 +2,9 @@
 // Usage (from the repo root, with the API and web dev server running):
 //   node docs/design/dimensional/tools/measure.mjs http://localhost:5173 > docs/design/dimensional/measurements.json
 // Read only: it opens the ACCEPT BET sheet and closes it again, and it never confirms a bet.
+// The "update" screen needs the dev server started with VITE_UPDATE_CHECK=on (the new-version pop-up is
+// off in development otherwise); it answers /version.json with a newer build id through page.route.
+// ONLY=update,picks measures only those screens (merge the result into measurements.json by key).
 import { chromium } from 'playwright';
 
 const BASE = process.argv[2] ?? 'http://localhost:5173';
@@ -20,7 +23,9 @@ const SCREENS = [
   { key: 'help', path: '/help', detail: '.help-steps > li > *' },
   { key: 'settings', path: '/settings', detail: 'main nav.lg--panel' },
   { key: 'settings-leaf', path: '/settings/money/stop', detail: '.st-tree' },
+  { key: 'update', path: '/', action: 'update', detail: '.update-prompt' },
 ];
+const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
 function collect([scopeSel, detailSel]) {
   const px = (v) => (v === 'normal' || v === 'auto' || v === '' ? v : Math.round(parseFloat(v) * 100) / 100);
@@ -96,6 +101,7 @@ function collect([scopeSel, detailSel]) {
 const browser = await chromium.launch();
 const out = { measuredAt: new Date().toISOString(), base: BASE, screens: {} };
 for (const s of SCREENS) {
+  if (ONLY && !ONLY.has(s.key)) continue;
   out.screens[s.key] = {};
   for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
@@ -115,6 +121,19 @@ for (const s of SCREENS) {
       await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
       await page.getByRole('button', { name: 'Undo' }).first().waitFor();
       scope = 'article[aria-label^="Skipped"]';
+    }
+    if (s.action === 'update') {
+      await page.route('**/version.json*', (route) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ buildId: 'measure-newer-build' }) }),
+      );
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      const prompt = page.locator('.update-prompt');
+      try {
+        await prompt.waitFor({ timeout: 5000 });
+        await prompt.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      } catch {
+        process.stderr.write('update: no pop-up. Start the dev server with VITE_UPDATE_CHECK=on.\n');
+      }
     }
     out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null]);
     if (s.action === 'decline') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent

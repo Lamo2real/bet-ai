@@ -1,0 +1,59 @@
+/* "A new version is ready" (UpdatePrompt). Non-modal glass card, portaled to <body>. */
+/* The right edge lines up with the content column: 32 on desktops (GD), 24 on tablets (GT), the
+   phone gutter on phones. The bottom gap is the same as the side gap. */
+.update-region {
+  --update-edge: var(--space-8);
+  position: fixed;
+  z-index: var(--z-toast);
+  inset-inline-end: max(var(--update-edge), var(--safe-right));
+  inset-block-end: max(var(--update-edge), var(--safe-bottom));
+  inline-size: min(440px, calc(100% - 2 * var(--update-edge)));
+  pointer-events: none;
+}
+@media (max-width: 1179.98px) {
+  .update-region { --update-edge: var(--space-6); }
+}
+.update-prompt {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-3);
+  padding: var(--card-pad-block) var(--card-pad-inline);
+  animation: rise-in var(--dur-slow) var(--ease-out);
+}
+.update-prompt__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: calc(44px * var(--tile-ratio));
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+}
+.update-prompt__icon svg { inline-size: 22px; block-size: 22px; }
+.update-prompt__body { min-inline-size: 0; align-self: center; }
+.update-prompt__title { font-weight: var(--weight-semibold); }
+.update-prompt__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
+.update-prompt__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* Phones: same edges as the content column and the bottom bar, and always above the bar
+   (and above the sticky ACCEPT BET bar on Picks), never under it. */
+@media (max-width: 767.98px) {
+  .update-region {
+    --update-offset: calc(var(--bottom-nav-h) + var(--nav-inset));
+    inset-inline: max(var(--nav-inset), var(--safe-left)) max(var(--nav-inset), var(--safe-right));
+    inline-size: auto;
+    inset-block-end: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
+  }
+  :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 100px); }
+  .update-prompt__actions > .btn { flex: 1 1 0; }
+}
+@media (max-width: 359.98px) {
+  :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 168px); }
+}

@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (190 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (210 tests) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Sign-in (Cognito)
@@ -75,6 +75,18 @@ The access token is refreshed quietly about a minute before it expires. After a 
 `apiBaseUrl` replaces `VITE_API_BASE_URL` when present. The callback URL (`<origin>/auth/callback`) and logout URL (`<origin>/`) must be registered on the app client; the Terraform `auth` module already does that for each allowed origin. The environment variable fallback uses `VITE_AUTH_MODE`, `VITE_COGNITO_REGION`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID`, `VITE_COGNITO_DOMAIN` and optionally `VITE_COGNITO_REDIRECT_URI`.
 
 Tests: `src/auth/*.test.ts(x)` (PKCE test vector from RFC 7636, state mismatch, token exchange, refresh once, screens) and `e2e/auth.spec.ts` (fake config and fake Cognito through `page.route`). This has **never been run against a real user pool**.
+
+## New version pop-up
+
+When a new build is deployed while someone has the app open, a small card says **"A new version is ready"** with **Update now** (reloads the page) and **Later**. Code: `src/app/update/`.
+
+- **Build id.** `vite.config.ts` picks one id per build (`BETAI_BUILD_ID`, else the CI commit `GITHUB_SHA`, else the local commit, else the build time), embeds it as `__BUILD_ID__` and writes `dist/version.json` (`{"buildId": "..."}`). The dev server serves the same file.
+- **Checking.** A visible tab fetches `/version.json?t=<now>` with `cache: 'no-store'` every 5 minutes and once each time the tab becomes visible again. Nothing runs while the tab is hidden. Network errors, a missing file or the HTML fallback page are ignored silently. A rollback to the running build hides the offer.
+- **Later** hides it for that build id. A newer build, or the next full load, shows it again.
+- **Never in the way.** It is non-modal (`role="dialog"`, `aria-modal="false"`, in a polite live region) and never takes the focus. Escape inside it means Later. It waits while any modal is open (the ACCEPT BET sheet, confirmations, the More sheet) and while any change is still being saved, and Update now checks again at the click, so a reload never cuts off an accept. A pending DON'T BET is sent on `pagehide` as before.
+- **Where.** Phones: the content column edges, above the bottom bar (and above the sticky decide bar on Picks). Tablets and desktops: bottom right, lined up with the content column (24 and 32 px). Drawing: `docs/design/dimensional/sheets/012-update.html`.
+- **Development.** Off with `npm run dev`. `VITE_UPDATE_CHECK=on` turns it on (the Playwright suite does, and serves a newer id through `page.route` in `e2e/update-prompt.spec.ts`).
+- **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`).
 
 ## Structure
 

@@ -67691,6 +67691,7833 @@
     "smallTargets": [],
     "under44": []
    }
+  },
+  "update": {
+   "phone": {
+    "detail": {
+     "name": "div.lg.lg--card",
+     "text": "A new version is readyUpdate now to star",
+     "x": 16,
+     "y": 580,
+     "w": 358,
+     "h": 164,
+     "pad": [
+      20,
+      16,
+      20,
+      16
+     ],
+     "gap": [
+      12,
+      12
+     ],
+     "radius": 22,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "grid",
+     "gtc": "44px 270px",
+     "kids": [
+      {
+       "depth": 1,
+       "name": "span.update-prompt__icon",
+       "text": "",
+       "x": 32,
+       "y": 600,
+       "w": 44,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 13.2,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "grid",
+       "gtc": "44px"
+      },
+      {
+       "depth": 2,
+       "name": "svg.lucide.lucide-refresh-cw",
+       "text": "",
+       "x": 43,
+       "y": 611,
+       "w": 22,
+       "h": 22,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__body",
+       "text": "A new version is readyUpdate now to star",
+       "x": 88,
+       "y": 600,
+       "w": 270,
+       "h": 68,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__title",
+       "text": "A new version is ready",
+       "x": 88,
+       "y": 600,
+       "w": 270,
+       "h": 25,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "640",
+       "lh": 24.8,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__desc",
+       "text": "Update now to start using it. The page r",
+       "x": 88,
+       "y": 625,
+       "w": 270,
+       "h": 43,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 14,
+       "weight": "420",
+       "lh": 21.7,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__actions",
+       "text": "LaterUpdate now",
+       "x": 32,
+       "y": 680,
+       "w": 326,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        12,
+        12
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--secondary",
+       "text": "Later",
+       "x": 32,
+       "y": 680,
+       "w": 157,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--primary",
+       "text": "Update now",
+       "x": 201,
+       "y": 680,
+       "w": 157,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      }
+     ]
+    },
+    "viewport": [
+     390,
+     844
+    ],
+    "doc": [
+     390,
+     2729
+    ],
+    "nav": {
+     "name": "nav.lg.lg--navbar",
+     "text": "Main",
+     "x": 16,
+     "y": 760,
+     "w": 358,
+     "h": 68,
+     "pad": [
+      6,
+      6,
+      6,
+      6
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 26,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "navItems": [
+     {
+      "name": "a.bottom-nav__item.active",
+      "text": "Home",
+      "x": 22,
+      "y": 766,
+      "w": 68,
+      "h": 56,
+      "pad": [
+       6,
+       2,
+       6,
+       2
+      ],
+      "gap": [
+       3,
+       3
+      ],
+      "radius": 20,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.bottom-nav__item",
+      "text": "44 picks waiting for youPicks",
+      "x": 92,
+      "y": 766,
+      "w": 68,
+      "h": 56,
+      "pad": [
+       6,
+       2,
+       6,
+       2
+      ],
+      "gap": [
+       3,
+       3
+      ],
+      "radius": 20,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.bottom-nav__item",
+      "text": "Bets",
+      "x": 161,
+      "y": 766,
+      "w": 68,
+      "h": 56,
+      "pad": [
+       6,
+       2,
+       6,
+       2
+      ],
+      "gap": [
+       3,
+       3
+      ],
+      "radius": 20,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.bottom-nav__item",
+      "text": "Live",
+      "x": 231,
+      "y": 766,
+      "w": 68,
+      "h": 56,
+      "pad": [
+       6,
+       2,
+       6,
+       2
+      ],
+      "gap": [
+       3,
+       3
+      ],
+      "radius": 20,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "button.bottom-nav__item",
+      "text": "More",
+      "x": 300,
+      "y": 766,
+      "w": 68,
+      "h": 56,
+      "pad": [
+       6,
+       2,
+       6,
+       2
+      ],
+      "gap": [
+       3,
+       3
+      ],
+      "radius": 20,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "topbar": {
+     "name": "header.topbar.topbar--phone",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 16,
+     "y": 16,
+     "w": 358,
+     "h": 174,
+     "pad": [
+      8,
+      0,
+      20,
+      0
+     ],
+     "gap": [
+      12,
+      20
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "flex",
+     "gtc": "none"
+    },
+    "h1": {
+     "name": "h1.topbar__title",
+     "text": "Home",
+     "x": 33,
+     "y": 118,
+     "w": 101,
+     "h": 39,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 37.3,
+     "weight": "820",
+     "lh": 38.79,
+     "minH": "auto",
+     "display": "block",
+     "gtc": "none"
+    },
+    "column": {
+     "name": "div.shell__column",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 0,
+     "y": 0,
+     "w": 390,
+     "h": 2729,
+     "pad": [
+      16,
+      16,
+      100,
+      16
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "main": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 16,
+     "y": 190,
+     "w": 358,
+     "h": 2439,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "scope": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 16,
+     "y": 190,
+     "w": 358,
+     "h": 2439,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "blocks": [
+     {
+      "depth": 0,
+      "name": "div.f-page.ov-page",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 16,
+      "y": 190,
+      "w": 358,
+      "h": 2391,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-hello",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 16,
+      "y": 190,
+      "w": 358,
+      "h": 200,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__greeting",
+      "text": "Good afternoon.",
+      "x": 33,
+      "y": 203,
+      "w": 122,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__summary",
+      "text": "You have 4 picks waiting. Nothing is at ",
+      "x": 33,
+      "y": 240,
+      "w": 324,
+      "h": 61,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24.29,
+      "weight": "820",
+      "lh": 30.36,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 33,
+      "y": 320,
+      "w": 324,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 17,
+      "weight": "640",
+      "lh": 18.7,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 115,
+      "y": 339,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 17,
+      "weight": "640",
+      "lh": 18.7,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-inbox",
+      "text": "",
+      "x": 115,
+      "y": 339,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 17,
+      "weight": "640",
+      "lh": 18.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__label",
+      "text": "Review picks (4)",
+      "x": 142,
+      "y": 339,
+      "w": 133,
+      "h": 19,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 17,
+      "weight": "640",
+      "lh": 18.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-notices",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 16,
+      "y": 421,
+      "w": 358,
+      "h": 242,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--info",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 16,
+      "y": 421,
+      "w": 358,
+      "h": 104,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 33,
+      "y": 438,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-flask-conical",
+      "text": "",
+      "x": 41,
+      "y": 446,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 81,
+      "y": 438,
+      "w": 276,
+      "h": 70,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "You are in paper mode",
+      "x": 81,
+      "y": 438,
+      "w": 276,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Every bet is practice. No real money is ",
+      "x": 81,
+      "y": 465,
+      "w": 276,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--warning",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 16,
+      "y": 538,
+      "w": 358,
+      "h": 126,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 33,
+      "y": 555,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-database",
+      "text": "",
+      "x": 41,
+      "y": 563,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 81,
+      "y": 555,
+      "w": 276,
+      "h": 92,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "This is demo data",
+      "x": 81,
+      "y": 555,
+      "w": 276,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Clubs, players, bookmakers and prices ar",
+      "x": 81,
+      "y": 581,
+      "w": 276,
+      "h": 65,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "section.f-grid.f-grid--tiles",
+      "text": "Your money",
+      "x": 16,
+      "y": 695,
+      "w": 358,
+      "h": 588,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "358px"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 16,
+      "y": 695,
+      "w": 358,
+      "h": 127,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Practice money?",
+      "x": 36,
+      "y": 715,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Practice money",
+      "x": 36,
+      "y": 717,
+      "w": 102,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 146,
+      "y": 715,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 510.50",
+      "x": 36,
+      "y": 747,
+      "w": 318,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 25.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Pretend money, for practice",
+      "x": 36,
+      "y": 781,
+      "w": 318,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 16,
+      "y": 838,
+      "w": 358,
+      "h": 127,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Money in open bets?",
+      "x": 36,
+      "y": 858,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Money in open bets",
+      "x": 36,
+      "y": 859,
+      "w": 129,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 173,
+      "y": 858,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 0.00",
+      "x": 36,
+      "y": 890,
+      "w": 318,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 25.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "0 bets not finished yet",
+      "x": 36,
+      "y": 923,
+      "w": 318,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 16,
+      "y": 981,
+      "w": 358,
+      "h": 160,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Profit or loss?",
+      "x": 36,
+      "y": 1001,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Profit or loss",
+      "x": 36,
+      "y": 1002,
+      "w": 84,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 128,
+      "y": 1001,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "+EUR 10.50",
+      "x": 36,
+      "y": 1033,
+      "w": 318,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 25.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__status",
+      "text": "Up",
+      "x": 36,
+      "y": 1066,
+      "w": 318,
+      "h": 26,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.status-chip.status-chip--positive",
+      "text": "Up",
+      "x": 36,
+      "y": 1066,
+      "w": 50,
+      "h": 22,
+      "pad": [
+       2.4,
+       8.4,
+       2.4,
+       6
+      ],
+      "gap": [
+       4.8,
+       4.8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 12,
+      "weight": "640",
+      "lh": 15.6,
+      "minH": 0,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "From 4 finished bets",
+      "x": 36,
+      "y": 1100,
+      "w": 318,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 16,
+      "y": 1158,
+      "w": 358,
+      "h": 126,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Return on money bet (ROI)?",
+      "x": 36,
+      "y": 1178,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Return on money bet (ROI)",
+      "x": 36,
+      "y": 1179,
+      "w": 173,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 217,
+      "y": 1178,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "Too early to tell",
+      "x": 36,
+      "y": 1210,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 25.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__early",
+      "text": "Too early to tell",
+      "x": 36,
+      "y": 1210,
+      "w": 318,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "820",
+      "lh": 24,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Only 4 finished",
+      "x": 36,
+      "y": 1242,
+      "w": 318,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-columns",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 16,
+      "y": 1315,
+      "w": 358,
+      "h": 1265,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "358px"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 16,
+      "y": 1315,
+      "w": 358,
+      "h": 702,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Picks waiting for youAll picks",
+      "x": 16,
+      "y": 1315,
+      "w": 358,
+      "h": 107,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Picks waiting for you",
+      "x": 16,
+      "y": 1315,
+      "w": 234,
+      "h": 51,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "All picks",
+      "x": 16,
+      "y": 1378,
+      "w": 122,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 16,
+      "y": 1438,
+      "w": 358,
+      "h": 579,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.ov-picks",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 32,
+      "y": 1458,
+      "w": 326,
+      "h": 495,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.f-chips",
+      "text": "PaperDemo",
+      "x": 32,
+      "y": 1969,
+      "w": 326,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 16,
+      "y": 2049,
+      "w": 358,
+      "h": 531,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 16,
+      "y": 2049,
+      "w": 358,
+      "h": 133,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 16,
+      "y": 2049,
+      "w": 283,
+      "h": 77,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "System health",
+      "x": 16,
+      "y": 2138,
+      "w": 167,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 16,
+      "y": 2198,
+      "w": 358,
+      "h": 383,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.f-rows",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 32,
+      "y": 2218,
+      "w": 326,
+      "h": 343,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "panels": [
+     {
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 16,
+      "y": 695,
+      "w": 358,
+      "h": 127,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 16,
+      "y": 838,
+      "w": 358,
+      "h": 127,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 16,
+      "y": 981,
+      "w": 358,
+      "h": 160,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 16,
+      "y": 1158,
+      "w": 358,
+      "h": 126,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 16,
+      "y": 1438,
+      "w": 358,
+      "h": 579,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 16,
+      "y": 2198,
+      "w": 358,
+      "h": 383,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "headings": [
+     {
+      "name": "h2.f-section__title",
+      "text": "Picks waiting for you",
+      "x": 33,
+      "y": 1328,
+      "w": 200,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "820",
+      "lh": 25,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "name": "h2.f-section__title",
+      "text": "Data feeds",
+      "x": 33,
+      "y": 2062,
+      "w": 249,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "820",
+      "lh": 25,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
+    "buttons": [
+     {
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 33,
+      "y": 320,
+      "w": 324,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 17,
+      "weight": "640",
+      "lh": 18.7,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--glass",
+      "text": "Paper",
+      "x": 32,
+      "y": 1969,
+      "w": 79,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--outline",
+      "text": "Demo",
+      "x": 119,
+      "y": 1969,
+      "w": 71,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "smallTargets": [],
+    "under44": []
+   },
+   "tablet": {
+    "detail": {
+     "name": "div.lg.lg--card",
+     "text": "A new version is readyUpdate now to star",
+     "x": 370,
+     "y": 916,
+     "w": 440,
+     "h": 172,
+     "pad": [
+      24,
+      24,
+      24,
+      24
+     ],
+     "gap": [
+      12,
+      12
+     ],
+     "radius": 22,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "grid",
+     "gtc": "44px 336px",
+     "kids": [
+      {
+       "depth": 1,
+       "name": "span.update-prompt__icon",
+       "text": "",
+       "x": 394,
+       "y": 940,
+       "w": 44,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 13.2,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "grid",
+       "gtc": "44px"
+      },
+      {
+       "depth": 2,
+       "name": "svg.lucide.lucide-refresh-cw",
+       "text": "",
+       "x": 405,
+       "y": 951,
+       "w": 22,
+       "h": 22,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__body",
+       "text": "A new version is readyUpdate now to star",
+       "x": 450,
+       "y": 940,
+       "w": 336,
+       "h": 68,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__title",
+       "text": "A new version is ready",
+       "x": 450,
+       "y": 940,
+       "w": 336,
+       "h": 25,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "640",
+       "lh": 24.8,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__desc",
+       "text": "Update now to start using it. The page r",
+       "x": 450,
+       "y": 965,
+       "w": 336,
+       "h": 43,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 14,
+       "weight": "420",
+       "lh": 21.7,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__actions",
+       "text": "LaterUpdate now",
+       "x": 394,
+       "y": 1020,
+       "w": 392,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        12,
+        12
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--secondary",
+       "text": "Later",
+       "x": 557,
+       "y": 1020,
+       "w": 83,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--primary",
+       "text": "Update now",
+       "x": 652,
+       "y": 1020,
+       "w": 134,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      }
+     ]
+    },
+    "viewport": [
+     834,
+     1112
+    ],
+    "doc": [
+     834,
+     1943
+    ],
+    "nav": {
+     "name": "nav.lg.lg--navbar",
+     "text": "Main",
+     "x": 16,
+     "y": 16,
+     "w": 96,
+     "h": 1080,
+     "pad": [
+      16,
+      8,
+      16,
+      8
+     ],
+     "gap": [
+      12,
+      12
+     ],
+     "radius": 26,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "flex",
+     "gtc": "none"
+    },
+    "navItems": [
+     {
+      "name": "a.nav-rail__item.active",
+      "text": "Home",
+      "x": 24,
+      "y": 96,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "44 picks waiting for youPicks",
+      "x": 24,
+      "y": 156,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Live",
+      "x": 24,
+      "y": 216,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Bets",
+      "x": 24,
+      "y": 276,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Accounts",
+      "x": 24,
+      "y": 336,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Results",
+      "x": 24,
+      "y": 396,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Settings",
+      "x": 24,
+      "y": 456,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "System health",
+      "x": 24,
+      "y": 516,
+      "w": 80,
+      "h": 66,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.nav-rail__item",
+      "text": "Help",
+      "x": 24,
+      "y": 586,
+      "w": 80,
+      "h": 56,
+      "pad": [
+       6,
+       4,
+       6,
+       4
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 18,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "topbar": {
+     "name": "header.topbar.topbar--tablet",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 136,
+     "y": 16,
+     "w": 674,
+     "h": 144,
+     "pad": [
+      16,
+      0,
+      24,
+      0
+     ],
+     "gap": [
+      12,
+      20
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "flex",
+     "gtc": "none"
+    },
+    "h1": {
+     "name": "h1.topbar__title",
+     "text": "Home",
+     "x": 153,
+     "y": 70,
+     "w": 138,
+     "h": 53,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 50.62,
+     "weight": "820",
+     "lh": 52.64,
+     "minH": "auto",
+     "display": "block",
+     "gtc": "none"
+    },
+    "column": {
+     "name": "div.shell__column",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 0,
+     "y": 0,
+     "w": 834,
+     "h": 1943,
+     "pad": [
+      16,
+      24,
+      0,
+      136
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "main": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 136,
+     "y": 160,
+     "w": 674,
+     "h": 1783,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "scope": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 136,
+     "y": 160,
+     "w": 674,
+     "h": 1783,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "blocks": [
+     {
+      "depth": 0,
+      "name": "div.f-page.ov-page",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 136,
+      "y": 160,
+      "w": 674,
+      "h": 1735,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-hello",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 136,
+      "y": 160,
+      "w": 651,
+      "h": 212,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__greeting",
+      "text": "Good afternoon.",
+      "x": 153,
+      "y": 173,
+      "w": 122,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__summary",
+      "text": "You have 4 picks waiting. Nothing is at ",
+      "x": 153,
+      "y": 209,
+      "w": 617,
+      "h": 73,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 29.17,
+      "weight": "820",
+      "lh": 36.47,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 153,
+      "y": 302,
+      "w": 221,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 18.18,
+      "weight": "640",
+      "lh": 20,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 178,
+      "y": 320,
+      "w": 21,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 18.18,
+      "weight": "640",
+      "lh": 20,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-inbox",
+      "text": "",
+      "x": 178,
+      "y": 320,
+      "w": 21,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 18.18,
+      "weight": "640",
+      "lh": 20,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__label",
+      "text": "Review picks (4)",
+      "x": 207,
+      "y": 320,
+      "w": 142,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 18.18,
+      "weight": "640",
+      "lh": 20,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-notices",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 136,
+      "y": 403,
+      "w": 674,
+      "h": 177,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--info",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 136,
+      "y": 403,
+      "w": 674,
+      "h": 82,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 153,
+      "y": 420,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-flask-conical",
+      "text": "",
+      "x": 161,
+      "y": 428,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 201,
+      "y": 420,
+      "w": 592,
+      "h": 48,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "You are in paper mode",
+      "x": 201,
+      "y": 420,
+      "w": 592,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Every bet is practice. No real money is ",
+      "x": 201,
+      "y": 447,
+      "w": 592,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--warning",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 136,
+      "y": 498,
+      "w": 674,
+      "h": 82,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 153,
+      "y": 515,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-database",
+      "text": "",
+      "x": 161,
+      "y": 523,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 201,
+      "y": 515,
+      "w": 592,
+      "h": 48,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "This is demo data",
+      "x": 201,
+      "y": 515,
+      "w": 592,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Clubs, players, bookmakers and prices ar",
+      "x": 201,
+      "y": 542,
+      "w": 592,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "section.f-grid.f-grid--tiles",
+      "text": "Your money",
+      "x": 136,
+      "y": 612,
+      "w": 674,
+      "h": 329,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "214px 214px 214px"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 136,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Practice money?",
+      "x": 156,
+      "y": 632,
+      "w": 174,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Practice money",
+      "x": 156,
+      "y": 634,
+      "w": 102,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 266,
+      "y": 632,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 510.50",
+      "x": 156,
+      "y": 664,
+      "w": 174,
+      "h": 29,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 27.95,
+      "weight": "820",
+      "lh": 29.35,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Pretend money, for practice",
+      "x": 156,
+      "y": 702,
+      "w": 174,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 366,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Money in open bets?",
+      "x": 386,
+      "y": 632,
+      "w": 174,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Money in open bets",
+      "x": 386,
+      "y": 634,
+      "w": 129,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 523,
+      "y": 632,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 0.00",
+      "x": 386,
+      "y": 664,
+      "w": 174,
+      "h": 29,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 27.95,
+      "weight": "820",
+      "lh": 29.35,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "0 bets not finished yet",
+      "x": 386,
+      "y": 702,
+      "w": 174,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 596,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Profit or loss?",
+      "x": 616,
+      "y": 632,
+      "w": 174,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Profit or loss",
+      "x": 616,
+      "y": 634,
+      "w": 84,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 708,
+      "y": 632,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "+EUR 10.50",
+      "x": 616,
+      "y": 664,
+      "w": 174,
+      "h": 29,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 27.95,
+      "weight": "820",
+      "lh": 29.35,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__status",
+      "text": "Up",
+      "x": 616,
+      "y": 702,
+      "w": 174,
+      "h": 26,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.status-chip.status-chip--positive",
+      "text": "Up",
+      "x": 616,
+      "y": 702,
+      "w": 50,
+      "h": 22,
+      "pad": [
+       2.4,
+       8.4,
+       2.4,
+       6
+      ],
+      "gap": [
+       4.8,
+       4.8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 12,
+      "weight": "640",
+      "lh": 15.6,
+      "minH": 0,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "From 4 finished bets",
+      "x": 616,
+      "y": 735,
+      "w": 174,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 136,
+      "y": 793,
+      "w": 214,
+      "h": 148,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Return on money bet (ROI)?",
+      "x": 156,
+      "y": 813,
+      "w": 174,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Return on money bet (ROI)",
+      "x": 156,
+      "y": 813,
+      "w": 142,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 306,
+      "y": 823,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "Too early to tell",
+      "x": 156,
+      "y": 864,
+      "w": 174,
+      "h": 27,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 27.95,
+      "weight": "820",
+      "lh": 29.35,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__early",
+      "text": "Too early to tell",
+      "x": 156,
+      "y": 864,
+      "w": 174,
+      "h": 27,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 22.6,
+      "weight": "820",
+      "lh": 27.12,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Only 4 finished",
+      "x": 156,
+      "y": 899,
+      "w": 174,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-columns",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 136,
+      "y": 973,
+      "w": 674,
+      "h": 922,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "674px"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 136,
+      "y": 973,
+      "w": 674,
+      "h": 453,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Picks waiting for youAll picks",
+      "x": 136,
+      "y": 973,
+      "w": 674,
+      "h": 54,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Picks waiting for you",
+      "x": 136,
+      "y": 973,
+      "w": 259,
+      "h": 54,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "All picks",
+      "x": 688,
+      "y": 983,
+      "w": 122,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 136,
+      "y": 1043,
+      "w": 674,
+      "h": 383,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.ov-picks",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 160,
+      "y": 1067,
+      "w": 626,
+      "h": 291,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.f-chips",
+      "text": "PaperDemo",
+      "x": 160,
+      "y": 1374,
+      "w": 626,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 136,
+      "y": 1458,
+      "w": 674,
+      "h": 437,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 136,
+      "y": 1458,
+      "w": 674,
+      "h": 80,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 136,
+      "y": 1458,
+      "w": 283,
+      "h": 80,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "System health",
+      "x": 643,
+      "y": 1494,
+      "w": 167,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 136,
+      "y": 1554,
+      "w": 674,
+      "h": 341,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.f-rows",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 160,
+      "y": 1578,
+      "w": 626,
+      "h": 293,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "panels": [
+     {
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 136,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 366,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 596,
+      "y": 612,
+      "w": 214,
+      "h": 165,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 136,
+      "y": 793,
+      "w": 214,
+      "h": 148,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 136,
+      "y": 1043,
+      "w": 674,
+      "h": 383,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 136,
+      "y": 1554,
+      "w": 674,
+      "h": 341,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "headings": [
+     {
+      "name": "h2.f-section__title",
+      "text": "Picks waiting for you",
+      "x": 153,
+      "y": 986,
+      "w": 225,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 22.6,
+      "weight": "820",
+      "lh": 28.26,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "name": "h2.f-section__title",
+      "text": "Data feeds",
+      "x": 153,
+      "y": 1471,
+      "w": 249,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 22.6,
+      "weight": "820",
+      "lh": 28.26,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
+    "buttons": [
+     {
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 153,
+      "y": 302,
+      "w": 221,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 18.18,
+      "weight": "640",
+      "lh": 20,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--glass",
+      "text": "Paper",
+      "x": 160,
+      "y": 1374,
+      "w": 79,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--outline",
+      "text": "Demo",
+      "x": 247,
+      "y": 1374,
+      "w": 71,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "smallTargets": [],
+    "under44": []
+   },
+   "desktop": {
+    "detail": {
+     "name": "div.lg.lg--card",
+     "text": "A new version is readyUpdate now to star",
+     "x": 968,
+     "y": 696,
+     "w": 440,
+     "h": 172,
+     "pad": [
+      24,
+      24,
+      24,
+      24
+     ],
+     "gap": [
+      12,
+      12
+     ],
+     "radius": 22,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "grid",
+     "gtc": "44px 336px",
+     "kids": [
+      {
+       "depth": 1,
+       "name": "span.update-prompt__icon",
+       "text": "",
+       "x": 992,
+       "y": 720,
+       "w": 44,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 13.2,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "grid",
+       "gtc": "44px"
+      },
+      {
+       "depth": 2,
+       "name": "svg.lucide.lucide-refresh-cw",
+       "text": "",
+       "x": 1003,
+       "y": 731,
+       "w": 22,
+       "h": 22,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__body",
+       "text": "A new version is readyUpdate now to star",
+       "x": 1048,
+       "y": 720,
+       "w": 336,
+       "h": 68,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__title",
+       "text": "A new version is ready",
+       "x": 1048,
+       "y": 720,
+       "w": 336,
+       "h": 25,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "640",
+       "lh": 24.8,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.update-prompt__desc",
+       "text": "Update now to start using it. The page r",
+       "x": 1048,
+       "y": 745,
+       "w": 336,
+       "h": 43,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 14,
+       "weight": "420",
+       "lh": 21.7,
+       "minH": 0,
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "div.update-prompt__actions",
+       "text": "LaterUpdate now",
+       "x": 992,
+       "y": 800,
+       "w": 392,
+       "h": 44,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        12,
+        12
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--secondary",
+       "text": "Later",
+       "x": 1155,
+       "y": 800,
+       "w": 83,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "button.btn.btn--primary",
+       "text": "Update now",
+       "x": 1250,
+       "y": 800,
+       "w": 134,
+       "h": 44,
+       "pad": [
+        0,
+        20,
+        0,
+        20
+       ],
+       "gap": [
+        8,
+        8
+       ],
+       "radius": 999,
+       "border": 1,
+       "font": 16,
+       "weight": "640",
+       "lh": 17.6,
+       "minH": 44,
+       "display": "flex",
+       "gtc": "none"
+      }
+     ]
+    },
+    "viewport": [
+     1440,
+     900
+    ],
+    "doc": [
+     1440,
+     1334
+    ],
+    "nav": {
+     "name": "nav.lg.lg--panel",
+     "text": "Main",
+     "x": 16,
+     "y": 16,
+     "w": 264,
+     "h": 868,
+     "pad": [
+      20,
+      12,
+      20,
+      12
+     ],
+     "gap": [
+      20,
+      20
+     ],
+     "radius": 28,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "flex",
+     "gtc": "none"
+    },
+    "navItems": [
+     {
+      "name": "a.sidebar__item.active",
+      "text": "Home",
+      "x": 28,
+      "y": 121,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Picks44 picks waiting for you",
+      "x": 28,
+      "y": 167,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Live matches",
+      "x": 28,
+      "y": 213,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "My bets",
+      "x": 28,
+      "y": 302,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Accounts",
+      "x": 28,
+      "y": 348,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Results",
+      "x": 28,
+      "y": 394,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Settings",
+      "x": 28,
+      "y": 483,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "System health",
+      "x": 28,
+      "y": 529,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "a.sidebar__item",
+      "text": "Help",
+      "x": 28,
+      "y": 575,
+      "w": 240,
+      "h": 44,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": 44,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "topbar": {
+     "name": "header.topbar.topbar--desktop",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 312,
+     "y": 16,
+     "w": 1096,
+     "h": 153,
+     "pad": [
+      16,
+      0,
+      24,
+      0
+     ],
+     "gap": [
+      12,
+      20
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "flex",
+     "gtc": "none"
+    },
+    "h1": {
+     "name": "h1.topbar__title",
+     "text": "Home",
+     "x": 329,
+     "y": 70,
+     "w": 163,
+     "h": 62,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 60,
+     "weight": "820",
+     "lh": 62.4,
+     "minH": "auto",
+     "display": "block",
+     "gtc": "none"
+    },
+    "column": {
+     "name": "div.shell__column",
+     "text": "OverviewHomePaper modeDemo data66 unread",
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 1334,
+     "pad": [
+      16,
+      32,
+      0,
+      312
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "main": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 312,
+     "y": 169,
+     "w": 1096,
+     "h": 1165,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "scope": {
+     "name": "main.shell__main",
+     "text": "Good afternoon.You have 4 picks waiting.",
+     "x": 312,
+     "y": 169,
+     "w": 1096,
+     "h": 1165,
+     "pad": [
+      0,
+      0,
+      48,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 0,
+     "display": "block",
+     "gtc": "none"
+    },
+    "blocks": [
+     {
+      "depth": 0,
+      "name": "div.f-page.ov-page",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 312,
+      "y": 169,
+      "w": 1096,
+      "h": 1117,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-hello",
+      "text": "Good afternoon.You have 4 picks waiting.",
+      "x": 312,
+      "y": 169,
+      "w": 711,
+      "h": 219,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__greeting",
+      "text": "Good afternoon.",
+      "x": 329,
+      "y": 182,
+      "w": 122,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "540",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.ov-hello__summary",
+      "text": "You have 4 picks waiting. Nothing is at ",
+      "x": 329,
+      "y": 219,
+      "w": 677,
+      "h": 80,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 32,
+      "weight": "820",
+      "lh": 40,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 329,
+      "y": 319,
+      "w": 228,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 19,
+      "weight": "640",
+      "lh": 20.9,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 354,
+      "y": 336,
+      "w": 22,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 19,
+      "weight": "640",
+      "lh": 20.9,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-inbox",
+      "text": "",
+      "x": 354,
+      "y": 336,
+      "w": 22,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 19,
+      "weight": "640",
+      "lh": 20.9,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.btn__label",
+      "text": "Review picks (4)",
+      "x": 384,
+      "y": 337,
+      "w": 148,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 19,
+      "weight": "640",
+      "lh": 20.9,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-notices",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 312,
+      "y": 420,
+      "w": 1096,
+      "h": 104,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "542px 542px 0px"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--info",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 312,
+      "y": 420,
+      "w": 542,
+      "h": 104,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 329,
+      "y": 437,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-flask-conical",
+      "text": "",
+      "x": 337,
+      "y": 445,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "You are in paper modeEvery bet is practi",
+      "x": 377,
+      "y": 437,
+      "w": 460,
+      "h": 48,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "You are in paper mode",
+      "x": 377,
+      "y": 437,
+      "w": 460,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Every bet is practice. No real money is ",
+      "x": 377,
+      "y": 464,
+      "w": 460,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.f-notice.f-notice--warning",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 866,
+      "y": 420,
+      "w": 542,
+      "h": 104,
+      "pad": [
+       16,
+       16,
+       16,
+       16
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 16,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.f-notice__icon",
+      "text": "",
+      "x": 883,
+      "y": 437,
+      "w": 36,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 50,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "36px"
+     },
+     {
+      "depth": 4,
+      "name": "svg.lucide.lucide-database",
+      "text": "",
+      "x": 891,
+      "y": 445,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-notice__body",
+      "text": "This is demo dataClubs, players, bookmak",
+      "x": 931,
+      "y": 437,
+      "w": 460,
+      "h": 70,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "p.f-notice__title",
+      "text": "This is demo data",
+      "x": 931,
+      "y": 437,
+      "w": 460,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "640",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-notice__text",
+      "text": "Clubs, players, bookmakers and prices ar",
+      "x": 931,
+      "y": 464,
+      "w": 460,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "section.f-grid.f-grid--tiles",
+      "text": "Your money",
+      "x": 312,
+      "y": 556,
+      "w": 1096,
+      "h": 179,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "262px 262px 262px 262px"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 312,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Practice money?",
+      "x": 332,
+      "y": 576,
+      "w": 222,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Practice money",
+      "x": 332,
+      "y": 578,
+      "w": 102,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 442,
+      "y": 576,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 510.50",
+      "x": 332,
+      "y": 608,
+      "w": 222,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 41.28,
+      "weight": "820",
+      "lh": 43.34,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Pretend money, for practice",
+      "x": 332,
+      "y": 660,
+      "w": 222,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 590,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Money in open bets?",
+      "x": 610,
+      "y": 576,
+      "w": 222,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Money in open bets",
+      "x": 610,
+      "y": 578,
+      "w": 129,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 747,
+      "y": 576,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "EUR 0.00",
+      "x": 610,
+      "y": 608,
+      "w": 222,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 41.28,
+      "weight": "820",
+      "lh": 43.34,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "0 bets not finished yet",
+      "x": 610,
+      "y": 660,
+      "w": 222,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 868,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Profit or loss?",
+      "x": 888,
+      "y": 576,
+      "w": 222,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Profit or loss",
+      "x": 888,
+      "y": 578,
+      "w": 84,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 980,
+      "y": 576,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "+EUR 10.50",
+      "x": 888,
+      "y": 608,
+      "w": 222,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 41.28,
+      "weight": "820",
+      "lh": 43.34,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__status",
+      "text": "Up",
+      "x": 888,
+      "y": 660,
+      "w": 222,
+      "h": 26,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.status-chip.status-chip--positive",
+      "text": "Up",
+      "x": 888,
+      "y": 660,
+      "w": 50,
+      "h": 22,
+      "pad": [
+       2.4,
+       8.4,
+       2.4,
+       6
+      ],
+      "gap": [
+       4.8,
+       4.8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 12,
+      "weight": "640",
+      "lh": 15.6,
+      "minH": 0,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "From 4 finished bets",
+      "x": 888,
+      "y": 693,
+      "w": 222,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 1146,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__head",
+      "text": "Return on money bet (ROI)?",
+      "x": 1166,
+      "y": 576,
+      "w": 222,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__label",
+      "text": "Return on money bet (ROI)",
+      "x": 1166,
+      "y": 578,
+      "w": 173,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "540",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.infotip",
+      "text": "?",
+      "x": 1347,
+      "y": 576,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.stat-tile__value.tabular",
+      "text": "Too early to tell",
+      "x": 1166,
+      "y": 608,
+      "w": 222,
+      "h": 29,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 41.28,
+      "weight": "820",
+      "lh": 43.34,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.stat-tile__early",
+      "text": "Too early to tell",
+      "x": 1166,
+      "y": 608,
+      "w": 222,
+      "h": 29,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 28.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "p.stat-tile__hint",
+      "text": "Only 4 finished",
+      "x": 1166,
+      "y": 645,
+      "w": 222,
+      "h": 22,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.ov-columns",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 312,
+      "y": 767,
+      "w": 1096,
+      "h": 519,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       32,
+       32
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "638.391px 425.609px"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Picks waiting for youAll picksCallum Rea",
+      "x": 312,
+      "y": 767,
+      "w": 638,
+      "h": 455,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Picks waiting for youAll picks",
+      "x": 312,
+      "y": 767,
+      "w": 638,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Picks waiting for you",
+      "x": 312,
+      "y": 767,
+      "w": 273,
+      "h": 56,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "All picks",
+      "x": 829,
+      "y": 779,
+      "w": 122,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 312,
+      "y": 839,
+      "w": 638,
+      "h": 383,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.ov-picks",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 336,
+      "y": 863,
+      "w": 590,
+      "h": 291,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.f-chips",
+      "text": "PaperDemo",
+      "x": 336,
+      "y": 1170,
+      "w": 590,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "section.f-section",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 982,
+      "y": 767,
+      "w": 426,
+      "h": 519,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.f-section__head",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 982,
+      "y": 767,
+      "w": 426,
+      "h": 138,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__titles",
+      "text": "Data feedsWhere the app gets lineups and",
+      "x": 982,
+      "y": 767,
+      "w": 283,
+      "h": 82,
+      "pad": [
+       12,
+       16,
+       12,
+       16
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 22,
+      "border": 1,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div.f-section__action",
+      "text": "System health",
+      "x": 982,
+      "y": 861,
+      "w": 167,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 982,
+      "y": 921,
+      "w": 426,
+      "h": 366,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "ul.f-rows",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 1006,
+      "y": 945,
+      "w": 378,
+      "h": 318,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "panels": [
+     {
+      "name": "div.lg.lg--card",
+      "text": "Practice money?EUR 510.50Pretend money, ",
+      "x": 312,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Money in open bets?EUR 0.000 bets not fi",
+      "x": 590,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Profit or loss?+EUR 10.50UpFrom 4 finish",
+      "x": 868,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Return on money bet (ROI)?Too early to t",
+      "x": 1146,
+      "y": 556,
+      "w": 262,
+      "h": 179,
+      "pad": [
+       20,
+       20,
+       20,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "Callum Reade: Over 2.5 shotsNorthbridge ",
+      "x": 312,
+      "y": 839,
+      "w": 638,
+      "h": 383,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "div.lg.lg--card",
+      "text": "DEMO football data (made-up matches and ",
+      "x": 982,
+      "y": 921,
+      "w": 426,
+      "h": 366,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "headings": [
+     {
+      "name": "h2.f-section__title",
+      "text": "Picks waiting for you",
+      "x": 329,
+      "y": 780,
+      "w": 239,
+      "h": 30,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 30,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "name": "h2.f-section__title",
+      "text": "Data feeds",
+      "x": 999,
+      "y": 780,
+      "w": 249,
+      "h": 30,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "820",
+      "lh": 30,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
+    "buttons": [
+     {
+      "name": "a.btn.btn--secondary",
+      "text": "Review picks (4)",
+      "x": 329,
+      "y": 319,
+      "w": 228,
+      "h": 56,
+      "pad": [
+       0,
+       24,
+       0,
+       24
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 19,
+      "weight": "640",
+      "lh": 20.9,
+      "minH": 56,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--glass",
+      "text": "Paper",
+      "x": 336,
+      "y": 1170,
+      "w": 79,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "span.chip.chip--outline",
+      "text": "Demo",
+      "x": 423,
+      "y": 1170,
+      "w": 71,
+      "h": 28,
+      "pad": [
+       0,
+       9.35,
+       0,
+       9.35
+      ],
+      "gap": [
+       4.95,
+       4.95
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 11,
+      "weight": "640",
+      "lh": 17.05,
+      "minH": 28,
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "smallTargets": [],
+    "under44": []
+   }
   }
  }
 }

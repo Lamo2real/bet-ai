@@ -73,9 +73,10 @@ function planView(S, d, ox, oy, sc, vp, cfg) {
       S.rect(X(b.x), Y(b.y), b.w * sc, hBox * sc, b.radius * sc, 'inset');
     }
   }
-  if (scrim && d.detail) {
+  // overlay: modal over a scrim. float: non-modal card drawn over the page structure.
+  if ((scrim || cfg.float) && d.detail) {
     const s = d.detail;
-    S.rect(X(s.x), Y(s.y), s.w * sc, Math.min(s.h, vh - s.y) * sc, s.radius * sc, 'obj2');
+    S.rect(X(s.x), Y(s.y), s.w * sc, Math.min(s.h, vh - s.y) * sc, s.radius * sc, cfg.float ? 'tbl' : 'obj2');
     for (const k of s.kids.filter((k) => k.depth === 1)) S.rect(X(k.x), Y(k.y), k.w * sc, Math.min(k.h, vh - k.y) * sc, 0, 'slot');
   }
   // break line: the page continues below the first screen
@@ -108,11 +109,12 @@ function planView(S, d, ox, oy, sc, vp, cfg) {
   }
   // gap between the first two stacked page blocks
   const pair = stackedPair(d);
-  if (pair && !scrim && pair[1].y < vh) {
+  if (pair && !scrim && !cfg.float && pair[1].y < vh) {
     const [a, b] = pair;
     const gap = b.y - (a.y + a.h);
     if (gap > 0) S.dimV(Y(a.y + a.h), Y(b.y), X(a.x + a.w) + 10, X(a.x + a.w), X(b.x + b.w), 'S1', { side: 'r' });
   }
+  cfg.planExtra?.(S, d, { X, Y, ox, oy, W, H, vp });
   S.title(ox + W / 2, oy + H + 22, `PLAN · ${vp.toUpperCase()} ${vw}×${vh}`, `SCALE ${r1(sc)}:1 · FIRST SCREEN`);
   return { X, Y };
 }
@@ -248,6 +250,7 @@ function buildSheet(cfg) {
     if (what === 'nav') pt = at(d.nav.x + d.nav.w - 10, d.nav.y + 12);
     else if (what === 'topbar') pt = at(d.topbar.x + d.topbar.w - 12, d.topbar.y + 14);
     else if (what === 'gap') { const b = d.blocks.filter((q) => q.depth === 1)[1] ?? d.blocks[0]; pt = at(b.x + b.w - 14, b.y - 6); }
+    else if (what === 'detail') pt = at(d.detail.x + d.detail.w - 14, d.detail.y + 14);
     else if (what === 'panel') { const b = d.blocks.find((q) => /\.lg\b/.test(q.name) && q.y < d.viewport[1] - 30) ?? d.blocks[1]; pt = at(b.x + b.w - 14, b.y + 14); }
     else pt = at(d.main.x + d.main.w - 12, d.main.y + 14);
     S.g('notes');

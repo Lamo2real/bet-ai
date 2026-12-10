@@ -49,7 +49,9 @@ export default defineConfig({
       url: WEB_URL,
       reuseExistingServer: !!process.env.E2E_REUSE,
       timeout: 120_000,
-      env: { API_PROXY_TARGET: API_URL },
+      // VITE_UPDATE_CHECK=on: the new-version check runs in dev too, so update-prompt.spec.ts can test it.
+      // Other specs never see the prompt: the dev server serves this build's own id at /version.json.
+      env: { API_PROXY_TARGET: API_URL, VITE_UPDATE_CHECK: 'on' },
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     },
   ],

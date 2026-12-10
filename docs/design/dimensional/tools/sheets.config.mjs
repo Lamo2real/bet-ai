@@ -338,4 +338,73 @@ export const SHEETS = [
       typeTable(data),
     ],
   },
+  {
+    key: 'update', dwg: 'UI-SCR-012', measure: 'update', title: 'New version pop-up',
+    scope: 'Non-modal card that offers a newly deployed version: lead tile, title, one sentence, Later and Update now.',
+    float: true,
+    notes: [
+      [1, 'Non-modal dialog in a polite live region. Never takes the focus. Escape = Later.'],
+      [2, 'Phones: edges NI = 16. UO = NB + NI + 16 = 100, so KO = 16 clears the bar (Picks: above the decide bar).'],
+      [3, 'FIXED: tablet edge UE = GT = 24 (was the fluid gutter, about 23). Desktop UE = GD = 32.'],
+      [4, 'Card pad P1 / P2. Gap S3 = 12 between lead, text and actions.'],
+      [5, 'Lead tile Z1 = 44, radius Z1 × TR = 13.2, icon I1 = 22 centred: (Z1 − I1) ÷ 2 = 11.'],
+      [6, 'Actions H = T1 = 44, R4 = 22, gap BG = 12. Phones FILL, from 768 HUG at the end.'],
+      [0, 'Waits while a modal is open or a change is being saved. RECORDED: lead tile top-aligned, like notices.'],
+    ],
+    marks: [[2, 'phone', 'detail'], [3, 'tablet', 'detail'], [1, 'desktop', 'detail']],
+    planExtra: (S, d, { X, Y, ox, oy, W, H, vp }) => {
+      const u = d.detail;
+      if (!u) return;
+      const right = X(u.x + u.w), bottom = Y(u.y + u.h);
+      if (vp === 'phone') {
+        S.dimV(bottom, Y(d.nav.y), ox - 12, X(u.x), X(d.nav.x), 'KO', { side: 'l' });
+        S.dimV(bottom, oy + H, ox - 34, X(u.x), null, 'UO', { side: 'l' });
+      } else {
+        const mid = Y(u.y + u.h / 2);
+        S.dimH(right, ox + W, mid, mid, mid, 'UE', { dy: -4 });
+        S.dimV(bottom, oy + H, ox + W + 14, right, null, 'UE', { side: 'r' });
+        S.dimH(X(u.x), right, Y(u.y) - 10, Y(u.y), Y(u.y), 'UW');
+      }
+    },
+    details: [
+      { label: 'DETAIL A · POP-UP (PHONE)', vp: 'phone' },
+      { label: 'DETAIL B · POP-UP (DESKTOP)', vp: 'desktop' },
+    ],
+    layers: [
+      { name: 'CANVAS', cls: 'inset', r: 0 },
+      { name: 'PAGE · NO SCRIM', cls: 'phantom', r: 0, kids: [[14, 14, 172, 40], [14, 62, 172, 40]] },
+      { name: 'GLASS CARD · R1', cls: 'obj2', r: 18 },
+      { name: 'LEAD · TEXT SLOTS', cls: 'phantom', r: 18, kids: [[14, 14, 30, 30, 9, 'hug'], [52, 14, 134, 12], [52, 32, 134, 26]] },
+      { name: 'ACTIONS · T1', cls: 'phantom', r: 18, kids: [[14, 104, 84, 24, 12, 'hug'], [104, 104, 84, 24, 12, 'hug']] },
+    ],
+    radii: [['R1', 22], ['R4', 22], ['RL', 13.2]],
+    keyVars: [['UW', 'w min(440, 100% − 2·ue)'], ['UE', 'edge 32 d · 24 t'], ['UO', 'phone = nb + ni + 16'], ['P1 · P2', 'card pad'], ['Z1', 'lead 44'], ['T1', 'actions 44'], ['S3', 'gap 12']],
+    tables: (data) => {
+      const { phone: P, tablet: T, desktop: D } = data;
+      return [
+        shellTable(data),
+        ['POP-UP', [
+          ['UW', 'w p/t/d', `${P.detail.w} / ${T.detail.w} / ${D.detail.w}`],
+          ['UH', 'h p/t/d HUG', `${P.detail.h} / ${T.detail.h} / ${D.detail.h}`],
+          ['UE', 'edge t / d', `${T.viewport[0] - T.detail.x - T.detail.w} / ${D.viewport[0] - D.detail.x - D.detail.w}`],
+          ['UO', 'phone bottom = NB+NI+16', `${P.viewport[1] - P.detail.y - P.detail.h}`],
+          ['KO', 'clear of bar', `${P.nav.y - P.detail.y - P.detail.h}`],
+          ['P1', 'pad block p / t+d', `${P.detail.pad[0]} / ${D.detail.pad[0]}`],
+          ['P2', 'pad inline p / t+d', `${P.detail.pad[1]} / ${D.detail.pad[1]}`],
+          ['S3', 'row + column gap', `${P.detail.gap[0]} = space-3`],
+          ['Z1', 'lead tile', '44'],
+          ['I1', 'icon', '22'],
+          ['T1', 'action h', '44 = touch-min'],
+          ['BG', 'action gap', '12 = space-3'],
+        ]],
+        radiusTable([
+          ['R1', 'radius-lg (card)', '22'],
+          ['RL', 'lead = Z1 × TR', '13.2'],
+          ['R4', 'pill = T1 ÷ 2', '22'],
+        ]),
+        shadowTable('SHADOW-2', TOKENS.shadow2),
+        typeTable(data),
+      ];
+    },
+  },
 ];

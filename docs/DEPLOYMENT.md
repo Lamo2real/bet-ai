@@ -71,11 +71,13 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
 
    ```powershell
    $bucket = terraform output -raw site_bucket_name
-   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude config.json
+   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude config.json --exclude index.html --exclude version.json --cache-control "public,max-age=31536000,immutable"
+   aws s3 cp ../../../apps/web/dist/index.html "s3://$bucket/index.html" --cache-control "no-cache"
+   aws s3 cp ../../../apps/web/dist/version.json "s3://$bucket/version.json" --cache-control "no-cache" --content-type "application/json"
    aws cloudfront create-invalidation --distribution-id (terraform output -raw distribution_id) --paths "/*"
    ```
 
-   `config.json` is written by Terraform (API URL and Cognito ids), so it is excluded from the sync.
+   `config.json` is written by Terraform (API URL and Cognito ids), so it is excluded from the sync. Hashed files under `assets/` never change, so they are cached for a year. `index.html` and `version.json` are uploaded last with `Cache-Control: no-cache`, so browsers and CloudFront ask again on every load (CloudFront's managed CachingOptimized policy then keeps them at most its 1 second minimum). `version.json` holds the build id; an open app polls it every 5 minutes and offers "A new version is ready" with Update now and Later (`apps/web/src/app/update`). The `deploy.yml` workflow uploads the same way.
 
 2. **Create the database users** (IAM authentication). Read the admin secret value with the AWS CLI using the ARN from `terraform output db_admin_secret_arn`, connect once from a place that can reach the private database (for example a temporary Session Manager host in the VPC, or an AWS CloudShell VPC environment), and run:
 

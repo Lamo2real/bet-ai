@@ -53,5 +53,10 @@
   "file": "011-settings.html",
   "title": "Settings orchard",
   "dwg": "UI-SCR-011"
+ },
+ {
+  "file": "012-update.html",
+  "title": "New version pop-up",
+  "dwg": "UI-SCR-012"
  }
 ]
