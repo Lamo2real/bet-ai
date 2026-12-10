@@ -19,7 +19,9 @@ Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
 
 Shots on target add ``lambdaPenaltiesTaken * PENALTY_ON_TARGET_RATE`` to the
 open-play rate. Penalties he scored in the taker window are removed from his
-history totals, so open play is not counted twice.
+goal total, and his estimated on-target penalties (``max(scored, taken * 0.92)``,
+saved ones included) from his shots on target total, so penalties are not
+counted twice.
 
 The priors are illustrative starting values, NOT fitted on licensed data yet.
 They must be re-fitted and validated (Stage 4) before LIVE use.
@@ -221,8 +223,12 @@ def _usual_absence(
 def _history_share(
     records: list[SetPieceTakerRecord], player_id: str, starters: set[str], usual_id: str
 ) -> tuple[Decimal, int]:
-    """Smoothed share of the remaining starters' penalties that this player took."""
-    pool = [r for r in records if r.player_id != usual_id and r.player_id in starters]
+    """Smoothed share of the remaining starters' penalties that this player took.
+
+    Only starters who actually took a penalty count as candidates (plus this player),
+    so rows with ``taken == 0`` from the feed do not change the share.
+    """
+    pool = [r for r in records if r.player_id != usual_id and r.player_id in starters and r.taken > 0]
     ids = {r.player_id for r in pool}
     n = len(ids | {player_id})
     total = sum(r.taken for r in pool)
@@ -343,8 +349,12 @@ def _model(inp: StrategyInput, volume: TeamSetPieceVolume, own: SetPieceTakerRec
     histories = list(inp.history.values())
     minutes = sum((h.minutes for h in histories), Decimal(0))
     pen_goals = dec(own.scored) if own is not None and own.scored is not None else Decimal(0)
+    # Saved penalties were on target too, so take out his estimated on-target penalties
+    # (at least the ones he scored), not only the goals.
+    pen_taken = dec(own.taken) if own is not None else Decimal(0)
+    pen_sot = max_dec(pen_goals, pen_taken * t.penalty_on_target_rate)
     open_goals = max_dec(Decimal(0), dec(sum(h.goals for h in histories)) - pen_goals)
-    open_sot = max_dec(Decimal(0), dec(sum(h.shots_on_target for h in histories)) - pen_goals)
+    open_sot = max_dec(Decimal(0), dec(sum(h.shots_on_target for h in histories)) - pen_sot)
     attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
     weakness = (
         inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)

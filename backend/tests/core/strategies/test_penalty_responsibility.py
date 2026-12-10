@@ -272,6 +272,34 @@ def test_matches_the_documented_formula() -> None:
     assert feature(r, "model.penalty_conversion") == "0.8000"
 
 
+def test_shots_on_target_formula_takes_out_saved_penalties_too() -> None:
+    def m(d: dict[str, Any]) -> None:
+        d["team"]["setPieceTakers"][1].update(taken=4, scored=2)
+
+    r = signal(m)
+    t = PR_THRESHOLDS
+    pens90 = (Decimal(12) + t.prior_penalties_per90 * 10) / (Decimal(6840) / 90 + 10)
+    share = Decimal(5) / Decimal(7)  # (4 + 1) / (5 penalties by starters + 2 candidates)
+    exposure = Decimal(80) / 90
+    # 2 scored and 2 saved: about 4 * 0.92 of his shots on target were penalties.
+    open_sot90 = (Decimal(30) - Decimal(4) * t.penalty_on_target_rate) / 4000 * 90
+    lam = open_sot90 * exposure + pens90 * exposure * share * t.penalty_on_target_rate
+    assert prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5") == to_places(1 - (-lam).exp(), 4)
+
+
+def test_zero_count_taker_rows_do_not_change_the_take_share() -> None:
+    def m(d: dict[str, Any]) -> None:
+        for pid in ("pl-demo-4", "pl-demo-5", "pl-demo-6"):
+            d["team"]["setPieceTakers"].append(_taker(pid, "Demo Player", 0, 0, None))
+        d["team"]["lineup"]["starterIds"].append("pl-demo-6")
+
+    base = signal()
+    r = signal(m)
+    assert feature(r, "setpiece.penalty_take_share") == "0.6000"
+    assert feature(r, "setpiece.penalty_candidates") == feature(base, "setpiece.penalty_candidates")
+    assert prob(r, "ANYTIME_GOALSCORER") == prob(base, "ANYTIME_GOALSCORER")
+
+
 def test_penalty_duty_adds_to_the_open_play_goal_chance() -> None:
     r = signal()
     assert Decimal(feature(r, "model.penalty_goal_uplift")) > 0
