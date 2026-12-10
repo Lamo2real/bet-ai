@@ -223,6 +223,52 @@ KNOWN_DIFFERENCES: dict[str, str] = {
 }
 
 
+#: Skills that were IMPLEMENTED when the fixtures were frozen.
+IMPLEMENTED_AT_PORT = frozenset({"defender-to-attacker"})
+
+#: Fixture functions whose expected output contains the default registry or default toggles.
+_REGISTRY_DEFAULT_FNS = frozenset({"defaultSettings", "defaultStrategyToggles", "registry"})
+
+
+def _implemented_since_port() -> dict[str, dict[str, Any]]:
+    """Live registry entries of skills built after the port (status IMPLEMENTED, version 1.x or later)."""
+    out: dict[str, dict[str, Any]] = {}
+    for meta in STRATEGY_REGISTRY:
+        if meta.status == "IMPLEMENTED" and meta.key not in IMPLEMENTED_AT_PORT:
+            assert int(meta.version.split(".")[0]) >= 1, meta.key
+            out[meta.key] = meta.model_dump(by_alias=True, mode="json")
+    return out
+
+
+def _with_post_port_skills(value: Any, later: dict[str, dict[str, Any]]) -> Any:
+    """Expected value with registry entries and default toggles of skills implemented later.
+
+    Deliberate difference (backend/README.md): the frozen fixtures list those skills as DESIGNED
+    and off by default. Only their own registry entry and toggle change; everything else in the
+    case is still compared exactly.
+    """
+    if isinstance(value, list):
+        return [
+            later[v["key"]]
+            if isinstance(v, dict) and "status" in v and v.get("key") in later
+            else _with_post_port_skills(v, later)
+            for v in value
+        ]
+    if isinstance(value, dict):
+        if later.keys() <= value.keys() and all(isinstance(v, bool) for v in value.values()):
+            return {k: (True if k in later else v) for k, v in value.items()}
+        return {k: _with_post_port_skills(v, later) for k, v in value.items()}
+    return value
+
+
+def _expected(case: dict[str, Any]) -> Any:
+    expected = case["expected"]
+    resets_picks = case["fn"] == "resetSection" and case["input"].get("section") == "picks"
+    if case["fn"] in _REGISTRY_DEFAULT_FNS or resets_picks:
+        return _with_post_port_skills(expected, _implemented_since_port())
+    return expected
+
+
 @pytest.mark.parametrize(("module", "case"), CASES)
 def test_parity(module: str, case: dict[str, Any]) -> None:
     adapter = ADAPTERS[module][case["fn"]]
@@ -247,7 +293,7 @@ def test_parity(module: str, case: dict[str, Any]) -> None:
         else:
             pytest.fail(f"unmapped JavaScript error {err['name']}: {exc!r}")
         return
-    assert norm(adapter(case["input"])) == norm(case["expected"])
+    assert norm(adapter(case["input"])) == norm(_expected(case))
 
 
 def test_every_fixture_function_has_an_adapter() -> None:

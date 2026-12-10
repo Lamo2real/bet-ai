@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: **implemented** skills: defender-to-attacker v1.0.0 and opponent-weakness v1.0.0. The rest are **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -307,19 +307,35 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 9. Opponent weakness (`opponent-weakness`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/opponent_weakness.py`. Tests: `backend/tests/core/strategies/test_opponent_weakness.py`.
 
 - **Purpose:** the opponent is weak exactly where this player is strong (for example concedes many shots down its left side, facing a right winger).
-- **Triggers:** opponent's conceded rate in the player's zone is at least 25% above league average over the last 10 matches.
-- **Required fields and freshness:** opponent conceded events by zone (last 10 matches), player zone usage, stats no older than 7 days.
-- **Analysis steps and features:** zone matchup multiplier applied to player rates; features `opponent.zone_weakness`, `opponent.zone`.
-- **Markets:** shots, shots on target, goalscorer, assists, tackles.
-- **Output:** standard SIGNAL. Its context multiplier must not be stacked with the generic `context.multiplier` (the combiner keeps one).
-- **Confidence and uncertainty:** zone data is STATISTIC; small samples lower SAMPLE_SIZE.
-- **Reasons to abstain:** fewer than 6 opponent matches, no zone data, player zone unknown.
-- **Tests and evaluation:** multiplier tests; backtest with and without the multiplier.
-- **Input fields:** `opponent.zoneWeakness` (index per zone and metric, with matches for the 6 match minimum), `zoneUsage` (the player's zones).
-- **Change history:** 0.1.0 design.
+- **Triggers:** opponent's conceded rate in the player's zone is at least 25% above league average over the last 10 matches. In code: the player's main zone (largest share in `zoneUsage`, at least 0.25, and a unique top) has at least one `opponent.zoneWeakness` entry with `weaknessIndex >= 1.25` based on 6 to 10 opponent matches. Any metric can trigger.
+- **Required fields and freshness:**
+  - Opponent zone weakness (`opponent.zoneWeakness`), 6 to 10 matches behind each index used.
+  - Player zone usage (`zoneUsage`).
+  - Player statistics with a known date (`timestamps.statsAtUtc`), history in the role group of the match position.
+  - Stats no older than **7 days**: this applies to the player statistics date and to every zone weakness and zone usage entry read. When the same zone and metric (or zone) appears twice, the latest entry is used and older ones are ignored.
+  - Shared gates, as in defender-to-attacker: lineup or role no older than 120 minutes, a lineup (official or expected), expected minutes with certainty.
+- **Analysis steps:**
+  1. Pick the main zone, then check the trigger and every abstain rule (all reasons are reported together).
+  2. Own rates per 90 in the role group of the match position (for example ATTACKING for a winger): shots, shots on target (capped at shots), goals and assists.
+  3. Each market reads the first metric with usable data in the main zone: shots from SHOTS; shots on target from SHOTS_ON_TARGET, else SHOTS; goals from GOALS, else SHOTS_ON_TARGET, else SHOTS; assists from CHANCES_CREATED, else CROSSES. A market without a usable metric gets no estimate.
+  4. Shrink each index towards league average for small samples: `shrunk = 1 + (index - 1) * matches / (matches + 10)`.
+  5. Zone multiplier: `mult = sum(share_z * shrunk_z) + (1 - sum(share_z)) * 1`, shares normalised when they add up to more than 1, zones without usable data count as 1.0, clamped to 0.6 to 1.6.
+  6. `lambda = rate90 * expectedMinutes / 90 * mult` and `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution; yes/no markets use `P(X >= 1)`.
+  7. Sensitivity on the market the trigger metric speaks to: minutes times 0.85 with half the zone effect, and minutes times 1.15 (max 90) with one and a half times the zone effect. `sensitivity = (high - low) / (2 * base)`, exposed as `model.assumption_sensitivity`.
+- **Features (stable keys):** `opponent.zone`, `opponent.zone_weakness` (raw index of the trigger metric), `opponent.zone_metric`, `opponent.zone_matches`, `player.zone_share`, `player.zone_matches`, `role.match_position`, `role.certainty`, `lineup.status`, `history.role_group`, `history.role_minutes`, `history.role_appearances`, `history.shots_per90`, `history.shots_on_target_per90`, `history.goals_per90`, `history.assists_per90`, `minutes.expected`, `minutes.certainty`, `opponent.zone_multiplier_<market>` and `opponent.lambda_<market>` for each estimated market (`shots`, `shots_on_target`, `goals`, `assists`), `model.assumption_sensitivity`.
+- **Markets:** PLAYER_SHOTS (over 0.5, 1.5, 2.5), PLAYER_SHOTS_ON_TARGET (over 0.5, 1.5), ANYTIME_GOALSCORER (yes), PLAYER_ASSIST (yes). Tackles are in the design but not in v1.0.0: no zone metric in the input contract describes tackles, so the skill does not guess. They come back when such a metric exists.
+- **Output:** standard SIGNAL. Its zone multiplier replaces the generic `context.multiplier` (team attack index and opponent defence weakness index are not read), so the two are never stacked. It does not emit `context.multiplier`.
+- **Evidence, FACT versus INFERENCE:** the opponent's zone figure and the player's zone share are STATISTIC items with the provider source and observed time. The lineup is FACT only when official (role FACT only when the role is confirmed too; otherwise an INFERENCE about the role). An expected lineup is INFERENCE only. The tactical reading ("the weakness will give him more chances") is always INFERENCE.
+- **Confidence and uncertainty:** zone data is STATISTIC; small samples lower SAMPLE_SIZE. The skill does not compute confidence itself; it exposes `opponent.zone_matches`, `role.certainty`, `lineup.status`, `minutes.certainty` and `model.assumption_sensitivity`.
+- **Reasons to abstain:** fewer than 6 opponent matches behind the zone index; zone index over more than the last 10 matches; negative index; no zone data at all; no zone data for the player's main zone; player zone unknown (no usage, top share below 0.25, a tie at the top, or a share outside 0 to 1); main zone not at least 25% above average; player statistics, zone weakness or zone usage older than 7 days or without a date; lineup or role older than 120 minutes; no lineup; role UNCERTAIN while the lineup is not official; goalkeeper; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 minutes in the role group of the match position; any input dated after `now` (checked over every time in the input with `input_observation_times`).
+- **Known limits:** Poisson assumes steady, independent events. The shrinkage strength (10 matches), the 0.25 main zone share and the 0.6 to 1.6 clamp are starting values, not fitted on licensed data. Zone indices are taken as given by the provider.
+- **Tests (implemented):** hand calculation; trigger at exactly 1.25 and not at 1.24; each metric triggers and moves only its markets; weakness outside the main zone; main zone choice; every abstain reason above; freshness edge at exactly 7 days; a newer entry supersedes an older stale one; future-dated zone weakness, zone usage, odds snapshot and lineup (leakage); probabilities in 0 to 1 with 4 decimal places, ordered across lines, rising with the index, the sample size, the zone share and expected minutes; multiplier cap; not stacked with the generic context; deterministic and independent of list order; FACT versus INFERENCE for confirmed, partly confirmed and expected lineups; no floats in or out; registry status and default toggle.
+- **Evaluation plan:** backtest with and without the multiplier (the same player rates with `mult = 1`), Brier score and log loss per market, calibration buckets, closing-line value, sample sizes with Wilson intervals. Needs licensed zone data first.
+- **Input fields:** `opponent.zoneWeakness` (index per zone and metric, with matches for the 6 match minimum), `zoneUsage` (the player's zones). It does not read `team.attackIndex` or `opponent.defenceWeaknessIndex`.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 10. Market lag (`market-lag`)
 

@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .opponent_weakness import OPPONENT_WEAKNESS
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -108,17 +109,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ["PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"],
     ),
     _meta(
-        "opponent-weakness",
-        "Opponent weakness",
-        "The other team is weak exactly where this player is strong, "
-        "for example a slow full-back against a fast winger.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "ANYTIME_GOALSCORER",
-            "PLAYER_ASSIST",
-            "PLAYER_TACKLES",
-        ],
+        OPPONENT_WEAKNESS.key,
+        OPPONENT_WEAKNESS.name,
+        OPPONENT_WEAKNESS.plain_description,
+        list(OPPONENT_WEAKNESS.relevant_markets),
+        status="IMPLEMENTED",
+        version=OPPONENT_WEAKNESS.version,
     ),
     _meta(
         "market-lag",
@@ -143,7 +139,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        OPPONENT_WEAKNESS.key: OPPONENT_WEAKNESS,
+    }
 )
 
 
