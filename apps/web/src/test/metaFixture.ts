@@ -43,11 +43,11 @@ export const META_FIXTURE: Meta = {
       ],
       "bookmakers": [],
       "strategies": {
-        "position-mismatch": false,
+        "position-mismatch": true,
         "defender-to-attacker": true,
-        "advanced-full-back": false,
+        "advanced-full-back": true,
         "formation-change": false,
-        "penalty-responsibility": false,
+        "penalty-responsibility": true,
         "set-piece-responsibility": false,
         "expected-minutes-mismatch": false,
         "substitution-tactical-change": false,
@@ -177,8 +177,8 @@ export const META_FIXTURE: Meta = {
       "key": "position-mismatch",
       "name": "Position mismatch",
       "plainDescription": "A player is picked to play somewhere different from his usual position, which can change what he does on the pitch.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
@@ -205,8 +205,8 @@ export const META_FIXTURE: Meta = {
       "key": "advanced-full-back",
       "name": "Advanced full-back",
       "plainDescription": "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_ASSIST",
         "PLAYER_SHOTS",
@@ -229,9 +229,9 @@ export const META_FIXTURE: Meta = {
     {
       "key": "penalty-responsibility",
       "name": "Penalty responsibility",
-      "plainDescription": "Someone new is likely to take the penalties, which makes him more likely to score.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "The player who usually takes the penalties is missing, so someone else will take them. If that is this player, he has a better chance to score than usual.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS_ON_TARGET"
@@ -266,9 +266,9 @@ export const META_FIXTURE: Meta = {
     {
       "key": "substitution-tactical-change",
       "name": "Substitution or tactical change",
-      "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it comes later.",
-      "status": "DESIGNED",
-      "version": "0.1.0",
+      "plainDescription": "During a match, a substitution or tactic switch changes a player's job. Needs fast live data, so it stays quiet until a live feed is connected.",
+      "status": "IMPLEMENTED",
+      "version": "1.0.0",
       "relevantMarkets": [
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",

@@ -9,7 +9,10 @@ from __future__ import annotations
 from types import MappingProxyType
 
 from ..schemas import MarketType
+from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .penalty_responsibility import PENALTY_RESPONSIBILITY
+from .position_mismatch import POSITION_MISMATCH
 from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
@@ -43,18 +46,12 @@ def _meta(
 
 STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
     _meta(
-        "position-mismatch",
-        "Position mismatch",
-        "A player is picked to play somewhere different from his usual position, "
-        "which can change what he does on the pitch.",
-        [
-            "PLAYER_SHOTS",
-            "PLAYER_SHOTS_ON_TARGET",
-            "ANYTIME_GOALSCORER",
-            "PLAYER_ASSIST",
-            "PLAYER_PASSES",
-            "PLAYER_TACKLES",
-        ],
+        POSITION_MISMATCH.key,
+        POSITION_MISMATCH.name,
+        POSITION_MISMATCH.plain_description,
+        list(POSITION_MISMATCH.relevant_markets),
+        status="IMPLEMENTED",
+        version=POSITION_MISMATCH.version,
     ),
     _meta(
         DEFENDER_TO_ATTACKER.key,
@@ -65,10 +62,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=DEFENDER_TO_ATTACKER.version,
     ),
     _meta(
-        "advanced-full-back",
-        "Advanced full-back",
-        "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
-        ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_PASSES"],
+        ADVANCED_FULL_BACK.key,
+        ADVANCED_FULL_BACK.name,
+        ADVANCED_FULL_BACK.plain_description,
+        list(ADVANCED_FULL_BACK.relevant_markets),
+        status="IMPLEMENTED",
+        version=ADVANCED_FULL_BACK.version,
     ),
     _meta(
         "formation-change",
@@ -78,10 +77,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ["PLAYER_SHOTS", "PLAYER_PASSES", "PLAYER_TACKLES", "PLAYER_ASSIST"],
     ),
     _meta(
-        "penalty-responsibility",
-        "Penalty responsibility",
-        "Someone new is likely to take the penalties, which makes him more likely to score.",
-        ["ANYTIME_GOALSCORER", "PLAYER_SHOTS_ON_TARGET"],
+        PENALTY_RESPONSIBILITY.key,
+        PENALTY_RESPONSIBILITY.name,
+        PENALTY_RESPONSIBILITY.plain_description,
+        list(PENALTY_RESPONSIBILITY.relevant_markets),
+        status="IMPLEMENTED",
+        version=PENALTY_RESPONSIBILITY.version,
     ),
     _meta(
         "set-piece-responsibility",
@@ -147,6 +148,9 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
     {
         DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        POSITION_MISMATCH.key: POSITION_MISMATCH,
+        ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
+        PENALTY_RESPONSIBILITY.key: PENALTY_RESPONSIBILITY,
         SUBSTITUTION_TACTICAL_CHANGE.key: SUBSTITUTION_TACTICAL_CHANGE,
     }
 )

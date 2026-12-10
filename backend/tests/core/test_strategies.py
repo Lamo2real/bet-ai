@@ -211,10 +211,23 @@ def test_works_without_any_attacking_history_prior_only() -> None:
     assert weight.value == "0.0000"
 
 
-def test_registry_lists_all_11_skills_only_defender_to_attacker_implemented() -> None:
+def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
     assert len(STRATEGY_REGISTRY) == 11
     assert len({s.key for s in STRATEGY_REGISTRY}) == 11
-    assert "defender-to-attacker" in [s.key for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"]
+    implemented = [s for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"]
+    assert "defender-to-attacker" in [s.key for s in implemented]
+    for meta in implemented:
+        skill = get_strategy_skill(meta.key)
+        assert skill is not None and skill.version == meta.version
+    for meta in STRATEGY_REGISTRY:
+        assert (meta.status == "IMPLEMENTED") == (get_strategy_skill(meta.key) is not None)
+    assert [s.key for s in implemented] == [
+        "position-mismatch",
+        "defender-to-attacker",
+        "advanced-full-back",
+        "penalty-responsibility",
+        "substitution-tactical-change",
+    ]
     assert get_strategy_skill("defender-to-attacker") is DEFENDER_TO_ATTACKER
     assert get_strategy_skill("market-lag") is None
     assert default_strategy_toggles()["defender-to-attacker"] is True

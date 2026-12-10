@@ -1,5 +1,16 @@
 """Strategy skills (pure tactical signal modules)."""
 
+from .advanced_full_back import (
+    ADVANCED_FULL_BACK,
+    ADVANCED_FULL_BACK_KEY,
+    ADVANCED_FULL_BACK_VERSION,
+    ADVANCED_ROLE_PRIORS,
+    ADVANCED_ROLE_UPLIFT,
+    AFB_THRESHOLDS,
+    advanced_full_back_triggers,
+    advanced_profile,
+    evaluate_advanced_full_back,
+)
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
     DEFENDER_TO_ATTACKER,
@@ -9,7 +20,23 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .penalty_responsibility import (
+    PENALTY_RESPONSIBILITY,
+    PENALTY_RESPONSIBILITY_KEY,
+    PENALTY_RESPONSIBILITY_VERSION,
+    PR_THRESHOLDS,
+    evaluate_penalty_responsibility,
+)
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
+from .position_mismatch import (
+    PM_THRESHOLDS,
+    POSITION_MISMATCH,
+    POSITION_MISMATCH_KEY,
+    POSITION_MISMATCH_VERSION,
+    POSITION_PRIORS,
+    evaluate_position_mismatch,
+    position_mismatch_triggers,
+)
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
     IMPLEMENTED_SKILLS,
@@ -71,6 +98,15 @@ from .types import (
 )
 
 __all__ = [
+    "ADVANCED_FULL_BACK",
+    "ADVANCED_FULL_BACK_KEY",
+    "ADVANCED_FULL_BACK_VERSION",
+    "ADVANCED_ROLE_PRIORS",
+    "ADVANCED_ROLE_UPLIFT",
+    "AFB_THRESHOLDS",
+    "advanced_full_back_triggers",
+    "advanced_profile",
+    "evaluate_advanced_full_back",
     "ATTACKING_POSITIONS",
     "ATTACKING_ROLE_PRIORS",
     "DEFENDER_TO_ATTACKER",
@@ -79,7 +115,16 @@ __all__ = [
     "DTA_THRESHOLDS",
     "IMPLEMENTED_SKILLS",
     "IN_PLAY_SKILL_KEYS",
+    "PENALTY_RESPONSIBILITY",
+    "PENALTY_RESPONSIBILITY_KEY",
+    "PENALTY_RESPONSIBILITY_VERSION",
+    "PM_THRESHOLDS",
+    "POSITION_MISMATCH",
+    "POSITION_MISMATCH_KEY",
+    "POSITION_MISMATCH_VERSION",
     "POSITION_NAMES",
+    "POSITION_PRIORS",
+    "PR_THRESHOLDS",
     "STRATEGY_REGISTRY",
     "OUTFIELD_ROLE_PRIORS",
     "STC_THRESHOLDS",
@@ -129,6 +174,8 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_position_mismatch",
+    "evaluate_penalty_responsibility",
     "get_strategy_meta",
     "get_strategy_skill",
     "is_in_play_skill",
@@ -136,5 +183,6 @@ __all__ = [
     "poisson_at_least",
     "poisson_pmf",
     "position_group_of",
+    "position_mismatch_triggers",
     "role_group_of",
 ]
