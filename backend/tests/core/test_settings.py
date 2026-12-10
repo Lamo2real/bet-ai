@@ -17,7 +17,7 @@ from betai.core.settings import (
     reset_section,
     settings_warnings,
 )
-from betai.core.strategies import STRATEGY_REGISTRY
+from betai.core.strategies import STRATEGY_REGISTRY, is_in_play_skill
 
 
 def wire(s: Settings) -> dict[str, object]:
@@ -55,7 +55,9 @@ def test_defaults_are_valid_and_safe() -> None:
     assert len(s.picks.strategies) == len(STRATEGY_REGISTRY)
     assert s.picks.strategies["defender-to-attacker"] is True
     for meta in STRATEGY_REGISTRY:
-        assert s.picks.strategies[meta.key] is (meta.status == "IMPLEMENTED")
+        assert s.picks.strategies[meta.key] is (
+            meta.status == "IMPLEMENTED" and not is_in_play_skill(meta.key)
+        )
     assert settings_warnings(s) == []
 
 
