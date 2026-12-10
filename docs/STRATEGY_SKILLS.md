@@ -1,6 +1,6 @@
 # Strategy skills
 
-Status: 1 skill **implemented** (defender-to-attacker v1.0.0), 10 skills **designed**. Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
+Status: each skill's **Status** line below says whether it is **implemented** or **designed** (implemented so far: defender-to-attacker v1.0.0, formation-change v1.0.0). Code lives in `backend/src/betai/core/strategies/`. The list of skills and their status is in `backend/src/betai/core/strategies/registry.py`.
 
 ## What is a strategy skill? (plain version)
 
@@ -227,19 +227,61 @@ Every skill below follows the same template: purpose, triggers, required fields 
 
 ### 4. Formation change (`formation-change`)
 
-**Status:** DESIGNED, v0.1.0.
+**Status:** IMPLEMENTED, v1.0.0. Code: `strategies/formation_change.py`. Tests: `backend/tests/core/strategies/test_formation_change.py`.
 
-- **Purpose:** the team switches shape (for example 4-3-3 to 3-5-2), changing several players' jobs at once.
-- **Triggers:** confirmed or expected formation differs from the team's most common formation in its last 5 matches.
-- **Required fields and freshness:** formation history per team (last 10 matches), current formation with source and certainty, lineup no older than 120 minutes.
-- **Analysis steps and features:** map each player's slot in the new shape; estimate rate changes per player with role priors; features `team.formation_change`, `team.formation_from`, `team.formation_to`.
-- **Markets:** shots, passes, tackles, assists.
-- **Output:** one SIGNAL per affected player.
-- **Confidence and uncertainty:** formations announced by providers are FACT; slot assignments are INFERENCE.
-- **Reasons to abstain:** formation history shorter than 5 matches, formation source unknown, stale lineup.
-- **Tests and evaluation:** slot mapping tests for common formations; backtest per-player rate error.
-- **Input fields:** `team.formation` (now, with certainty and source), `team.formationHistory` (usual shape from the last 5 to 10 matches), `team.lineup`; `history[group].passes` and `.tackles` for those markets.
-- **Change history:** 0.1.0 design.
+- **Purpose:** the team switches shape (for example 4-3-3 to 3-5-2), changing several players' jobs at once. Bookmakers may still price each player for his old job.
+- **Triggers:** the shape for this match (`team.formation`, CONFIRMED or INFERRED) differs from the team's usual shape. The usual shape is the most common one in the last 5 matches of `team.formationHistory` (newest first by kickoff, one record per fixture, at most 10 read). A tie goes to the shape used most recently.
+- **Required fields and freshness:**
+  - `team.formation` with a non-empty source and certainty CONFIRMED or INFERRED, observed no more than **120 minutes** before `now`.
+  - `team.formationHistory` with at least **5** past matches (kickoff before `now`).
+  - Lineup no older than **120 minutes** (`team.lineup.observedAtUtc` when present, otherwise the lineup or role time).
+  - Player statistics with a known date, no older than **14 days**. Expected minutes with certainty; history by role group.
+- **Analysis steps:**
+  1. Leakage check: any time in the input after `now` (`input_observation_times`) means abstain.
+  2. Find the usual shape and check the trigger.
+  3. Map the player to a slot in both shapes: usual position in the usual shape, match position in the new shape (`slot_of`). The back line follows the first digit (back four: centre-back pair and full-backs; back three: centre-back trio and wing-backs, LM and RM count as wing-backs; back five: centre-back trio and deep wing-backs). Midfield and attack slots come from a table for 14 supported shapes: 4-4-2, 4-4-1-1, 4-3-3, 4-1-4-1, 4-5-1, 4-2-3-1, 4-3-1-2, 4-3-2-1, 3-5-2, 3-4-3, 3-4-2-1, 3-4-1-2, 5-3-2, 5-4-1.
+  4. Per market, `ratio = load[newSlot] / load[usualSlot]`, clamped to 0.5 to 2.0.
+  5. `rate90 = playerRate90 * ratio`. The player rate is his career per 90 over all role groups (shots, assists). Passes and tackles use only the groups that report them and need at least 450 such minutes; otherwise those markets are skipped.
+  6. Only markets whose rate moves by at least **10%** get an estimate. If none moves that much, the skill abstains.
+  7. `lambda = rate90 * expectedMinutes / 90`, times `context = teamAttackIndex * opponentDefenceWeaknessIndex` (clamped 0.6 to 1.6) for shots and assists only. `P(over line) = P(X >= floor(line) + 1)` with a Poisson distribution; assist `1 - e^(-lambda)`.
+  8. Sensitivity on the market with the biggest change: recompute its lowest line with minutes times 0.85 and the slot effect times 0.8, and with minutes times 1.15 (max 90) and the slot effect times 1.2. `sensitivity = |high - low| / (2 * base)`.
+- **Slot loads (relative per market, illustrative starting values, not fitted on licensed data):**
+
+  | Slot | Shots | Passes | Tackles | Assists |
+  |---|---|---|---|---|
+  | CENTRE_BACK_PAIR | 1.0 | 1.0 | 1.0 | 1.0 |
+  | CENTRE_BACK_TRIO | 0.9 | 1.15 | 0.9 | 1.1 |
+  | FULL_BACK | 1.0 | 1.0 | 1.0 | 1.0 |
+  | WING_BACK | 1.4 | 1.1 | 0.85 | 1.4 |
+  | WING_BACK_DEEP | 1.1 | 0.95 | 1.1 | 1.15 |
+  | SINGLE_PIVOT | 0.8 | 1.2 | 1.25 | 0.85 |
+  | DOUBLE_PIVOT | 0.9 | 1.1 | 1.1 | 0.9 |
+  | CENTRAL_PAIR | 1.0 | 1.0 | 1.15 | 1.0 |
+  | NUMBER_EIGHT | 1.15 | 1.0 | 0.95 | 1.15 |
+  | NUMBER_TEN | 1.45 | 0.9 | 0.7 | 1.4 |
+  | WIDE_MIDFIELDER | 1.0 | 0.9 | 1.05 | 1.1 |
+  | WINGER | 1.4 | 0.85 | 0.7 | 1.3 |
+  | SECOND_STRIKER | 1.3 | 0.75 | 0.6 | 1.35 |
+  | STRIKE_PARTNER | 1.5 | 0.65 | 0.55 | 1.15 |
+  | LONE_STRIKER | 1.6 | 0.6 | 0.5 | 1.0 |
+
+  Only ratios between slots are used. These numbers must be re-fitted and validated on licensed historical data (Stage 4) before LIVE use.
+- **Features (stable keys):** `team.formation_change`, `team.formation_from`, `team.formation_to`, `team.formation_certainty`, `team.formation_usual_count`, `team.formation_history_matches`, `formation.usual_slot`, `formation.match_slot`, `role.match_position`, `role.certainty`, `lineup.status`, `history.total_minutes`, `formation.<market>_ratio` and `formation.<market>_per90` (shots, passes, tackles, assists), `minutes.expected`, `minutes.certainty`, `context.multiplier`, `model.assumption_sensitivity`.
+- **Markets:** PLAYER_SHOTS (over 0.5, 1.5, 2.5), PLAYER_PASSES (over 19.5, 29.5, 39.5, 49.5, 59.5), PLAYER_TACKLES (over 0.5, 1.5, 2.5), PLAYER_ASSIST (yes). Only the markets that move by at least 10%.
+- **Output:** one SIGNAL for the player in the input (the engine calls the skill once per player, so every affected player gets his own signal).
+- **Evidence, FACT versus INFERENCE:**
+  - STATISTIC: how often the usual shape was used in the last 5 matches.
+  - Formation CONFIRMED (announced by the provider): FACT "The announced shape ... is 3-5-2". Formation INFERRED: INFERENCE "From the lineup we think ... This shape has not been announced". Never a FACT.
+  - Player role: FACT or INFERENCE exactly as in defender-to-attacker (official lineup with position, official lineup without position, expected lineup).
+  - Slot assignment: always INFERENCE ("our reading of the shape, not a confirmed fact").
+  - STATISTIC: the estimated change per market in percent.
+- **Confidence and uncertainty:** the skill does not compute confidence itself. It exposes `team.formation_certainty`, `role.certainty`, `lineup.status`, `minutes.certainty` and `model.assumption_sensitivity` for the confidence engine.
+- **Reasons to abstain:** any input dated after `now`; no shape for this match; shape source unknown (empty); shape UNCERTAIN; shape older than 120 minutes; fewer than 5 past shapes; same shape as usual; lineup older than 120 minutes; no lineup at all; player not in the team's starting lineup (when `team.lineup` is given); player reported INJURED or SUSPENDED; role UNCERTAIN while the lineup is not official; stats missing or older than 14 days; minutes certainty below 0.5; fewer than 30 expected minutes; fewer than 450 career minutes; a shape outside the 14 supported ones; a position with no slot in one of the shapes; no market moves by at least 10%.
+- **Known limits:** one slot table for every team, so a coach's own instructions inside a shape are not seen (role instructions are not read in v1.0.0). Poisson is a poor fit for passes (real pass counts are less spread out), so pass lines far from the mean are less reliable. The player rate is his career rate in any shape, which assumes his usual job dominates his history.
+- **Tests (implemented):** positive case (RB in 4-3-3 to RWB in 3-5-2); trigger function; usual shape from the last 5 only, ties to the most recent, duplicates counted once, order independent; slot mapping for common formations and unmapped shapes and positions; every abstain reason; freshness edge (exactly 120 minutes passes); leakage via shape, history kickoff and observed time, lineup published time, odds snapshot and role time; FACT versus INFERENCE for announced and inferred shapes and expected lineups; formula check against a hand calculation; ordered lines; monotonic in minutes; direction follows the slot change; ratio clamp; skipped pass and tackle markets without counts; only moving markets estimated; determinism; no floats; no dashes as punctuation; registry status.
+- **Evaluation plan:** time-aware backtest on licensed history: per-player rate error after a shape change versus a "same as usual job" baseline; Brier score and log loss per market versus the margin-adjusted market price; sample sizes with Wilson intervals. Do not claim an edge below 200 settled paper bets.
+- **Input fields:** `team.formation` (now, with certainty and source), `team.formationHistory` (usual shape from the last 5 to 10 matches), `team.lineup` (starter check, lineup time), `team.availability` (injured or suspended); `history[group].passes` and `.tackles` for those markets.
+- **Change history:** 0.1.0 design. 1.0.0: first implementation.
 
 ### 5. Penalty responsibility (`penalty-responsibility`)
 

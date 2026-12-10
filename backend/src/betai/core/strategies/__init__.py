@@ -9,6 +9,18 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
 )
+from .formation_change import (
+    FC_THRESHOLDS,
+    FORMATION_CHANGE,
+    FORMATION_CHANGE_KEY,
+    FORMATION_CHANGE_VERSION,
+    SLOT_LOADS,
+    SUPPORTED_FORMATIONS,
+    evaluate_formation_change,
+    formation_change_triggers,
+    slot_of,
+    usual_formation,
+)
 from .poisson import over_line_threshold, poisson_at_least, poisson_pmf
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, role_group_of
 from .registry import (
@@ -66,6 +78,12 @@ __all__ = [
     "DEFENDER_TO_ATTACKER_KEY",
     "DEFENDER_TO_ATTACKER_VERSION",
     "DTA_THRESHOLDS",
+    "FC_THRESHOLDS",
+    "FORMATION_CHANGE",
+    "FORMATION_CHANGE_KEY",
+    "FORMATION_CHANGE_VERSION",
+    "SLOT_LOADS",
+    "SUPPORTED_FORMATIONS",
     "IMPLEMENTED_SKILLS",
     "POSITION_NAMES",
     "STRATEGY_REGISTRY",
@@ -110,6 +128,10 @@ __all__ = [
     "default_strategy_toggles",
     "defender_to_attacker_triggers",
     "evaluate_defender_to_attacker",
+    "evaluate_formation_change",
+    "formation_change_triggers",
+    "slot_of",
+    "usual_formation",
     "get_strategy_meta",
     "get_strategy_skill",
     "over_line_threshold",

@@ -10,6 +10,7 @@ from types import MappingProxyType
 
 from ..schemas import MarketType
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
+from .formation_change import FORMATION_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
 _ALL_MARKETS: list[MarketType] = [
@@ -70,11 +71,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         ["PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_PASSES"],
     ),
     _meta(
-        "formation-change",
-        "Formation change",
-        "The team changes its shape (for example from four defenders to three), "
-        "which changes the jobs of several players.",
-        ["PLAYER_SHOTS", "PLAYER_PASSES", "PLAYER_TACKLES", "PLAYER_ASSIST"],
+        FORMATION_CHANGE.key,
+        FORMATION_CHANGE.name,
+        FORMATION_CHANGE.plain_description,
+        list(FORMATION_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=FORMATION_CHANGE.version,
     ),
     _meta(
         "penalty-responsibility",
@@ -143,7 +145,10 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 
 #: Runnable skills, keyed by skill key.
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
-    {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER}
+    {
+        DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        FORMATION_CHANGE.key: FORMATION_CHANGE,
+    }
 )
 
 
