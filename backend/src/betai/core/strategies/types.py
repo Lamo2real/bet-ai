@@ -6,22 +6,29 @@ Skills are pure: they read a :class:`StrategyInput` and return a
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from ..confidence import LineupStatus
 from ..numbers import Num
 from ..schemas import (
     CamelModel,
+    Certainty,
+    DataSource,
+    DecimalOdds,
+    DecimalString,
     Evidence,
     FixtureSummary,
     IsoUtc,
+    MarketStatus,
     MarketType,
     MatchRole,
     PlayerSummary,
+    Position,
     Selection,
     WireNumber,
 )
@@ -39,6 +46,247 @@ class RoleHistory(CamelModel):
     shots_on_target: int
     goals: int
     assists: int
+    # Optional totals for the designed skills (None = the provider did not supply them).
+    #: Completed passes, for PLAYER_PASSES markets.
+    passes: int | None = None
+    #: Tackles as the provider counts them, for PLAYER_TACKLES markets.
+    tackles: int | None = None
+    #: Crosses attempted (advanced full-back).
+    crosses: int | None = None
+    #: Key passes: passes that lead directly to a shot (advanced full-back).
+    key_passes: int | None = None
+
+
+_FORMATION_RE = re.compile(r"^[1-9](-[1-9]){2,4}$")
+
+
+def _check_formation(v: str) -> str:
+    if not _FORMATION_RE.match(v):
+        raise ValueError('Formation must look like "4-3-3" or "4-2-3-1" (outfield lines only).')
+    return v
+
+
+#: Team shape written as outfield lines, e.g. "4-3-3" or "4-2-3-1".
+Formation = Annotated[str, AfterValidator(_check_formation)]
+
+#: Pitch channels, named from the ATTACKING player's point of view (facing the goal he attacks).
+#: A right winger attacks RIGHT_WING, which is the opponent's left side.
+PitchZone = Literal["LEFT_WING", "LEFT_HALF_SPACE", "CENTRE", "RIGHT_HALF_SPACE", "RIGHT_WING"]
+
+#: What a zone weakness index counts.
+ZoneMetric = Literal["SHOTS", "SHOTS_ON_TARGET", "GOALS", "CHANCES_CREATED", "CROSSES"]
+
+#: Set-piece duties a team assigns.
+SetPieceKind = Literal["PENALTY", "CORNER", "FREE_KICK"]
+
+#: Tactical instruction flags for a player in this match (mainly full-backs).
+#: OVERLAPPING: pushes high and wide past the winger (wing-back style).
+#: INVERTED: moves inside into midfield when the team has the ball.
+#: ONLY_WIDE_PLAYER_ON_SIDE: the only wide player on his side in this shape.
+#: STAYS_BACK: told to hold his defensive position.
+RoleInstructionFlag = Literal["OVERLAPPING", "INVERTED", "ONLY_WIDE_PLAYER_ON_SIDE", "STAYS_BACK"]
+
+#: Whether a player can play, as the latest news says.
+AvailabilityStatus = Literal["AVAILABLE", "DOUBTFUL", "INJURED", "SUSPENDED", "UNKNOWN"]
+
+#: In-play event types.
+LiveEventKind = Literal["SUBSTITUTION", "POSITION_CHANGE", "FORMATION_CHANGE", "RED_CARD", "GOAL"]
+
+
+class FormationObservation(CamelModel):
+    """The team's shape for this match, with where it came from."""
+
+    formation: Formation
+    #: CONFIRMED = announced by the provider (FACT). INFERRED = read from the lineup (INFERENCE).
+    certainty: Certainty
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class FormationRecord(CamelModel):
+    """The shape a team started a past match in. The usual formation is derived from these."""
+
+    fixture_id: str
+    kickoff_utc: IsoUtc
+    formation: Formation
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class TeamLineup(CamelModel):
+    """The team's matchday squad. Player ids match :class:`PlayerSummary` ids."""
+
+    status: LineupStatus
+    starter_ids: list[str] = Field(default_factory=list)
+    substitute_ids: list[str] = Field(default_factory=list)
+    source: str
+    #: When the lineup was made public (the news time for market lag). None if unknown.
+    published_at_utc: IsoUtc | None = None
+    #: When we received it.
+    observed_at_utc: IsoUtc
+
+
+class PlayerAvailability(CamelModel):
+    """Latest availability news for one player (injury, suspension, doubt)."""
+
+    player_id: str
+    status: AvailabilityStatus
+    certainty: Certainty
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class SetPieceTakerRecord(CamelModel):
+    """How often one player took one kind of set piece for the team over a window of matches."""
+
+    kind: SetPieceKind
+    player_id: str
+    player_name: str
+    #: Set pieces of this kind he took in the window.
+    taken: int
+    #: Penalties or direct free kicks he scored. None if unknown or not relevant.
+    scored: int | None = None
+    #: Assists that came straight from his set pieces. None if unknown.
+    assists: int | None = None
+    #: Team matches the window covers (for example the last 10, or two seasons for penalties).
+    window_matches: int
+    window_start_utc: IsoUtc
+    window_end_utc: IsoUtc
+    #: Kickoff of the last match in which he took one. None if he took none in the window.
+    last_taken_at_utc: IsoUtc | None = None
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class SetPieceTakerOrder(CamelModel):
+    """A ranked list of takers for one kind of set piece (first id = first choice)."""
+
+    kind: SetPieceKind
+    player_ids: list[str] = Field(default_factory=list)
+    #: CONFIRMED = official club statement (FACT). INFERRED = read from history (INFERENCE).
+    certainty: Certainty
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class TeamSetPieceVolume(CamelModel):
+    """Team totals over a window, so a skill can derive set pieces won per match or per 90."""
+
+    matches: int
+    minutes: Num
+    penalties_won: int
+    corners_won: int
+    #: Free kicks won in shooting or crossing range, as the provider counts them.
+    free_kicks_won: int
+    window_start_utc: IsoUtc
+    window_end_utc: IsoUtc
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class ZoneWeakness(CamelModel):
+    """How much the opponent concedes in one pitch zone, compared with the league average."""
+
+    zone: PitchZone
+    metric: ZoneMetric
+    #: Conceded rate in this zone divided by the league average, 1.0 = league average.
+    weakness_index: Num
+    #: Opponent matches the index is based on.
+    matches: int
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class ZoneUsage(CamelModel):
+    """Share of the player's actions that happen in one zone."""
+
+    zone: PitchZone
+    #: 0 to 1. Shares across zones for one player should add up to about 1.
+    share: Num
+    matches: int
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class RoleInstruction(CamelModel):
+    """A tactical instruction for this player in this match."""
+
+    flag: RoleInstructionFlag
+    description: str
+    #: CONFIRMED = stated by the provider or the club (FACT). INFERRED = our reading (INFERENCE).
+    certainty: Certainty
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class MatchMinutes(CamelModel):
+    """Minutes the player played in one past match (0 = unused substitute)."""
+
+    fixture_id: str
+    kickoff_utc: IsoUtc
+    started: bool
+    minutes: int
+    source: str
+    observed_at_utc: IsoUtc
+
+
+class OddsSnapshot(CamelModel):
+    """One price seen at one bookmaker at one moment.
+
+    The latest snapshot per (bookmaker, market, line, selection) is the price offered now; older
+    ones form the price path used by market lag. Market-implied numbers (for example the minutes a
+    price assumes) are derived from these by the skill, never stored.
+    """
+
+    bookmaker: str
+    market: MarketType
+    #: Line for over/under markets ("0.5", "1.5"). None for yes/no markets.
+    line: DecimalString | None = None
+    selection: Selection
+    odds: DecimalOdds
+    market_status: MarketStatus
+    #: The bookmaker's settlement rules text. Bets are only comparable when these match.
+    settlement_rules: str | None = None
+    #: True for an in-play price.
+    in_play: bool = False
+    data_source: DataSource
+    captured_at_utc: IsoUtc
+
+
+class LiveEvent(CamelModel):
+    """One in-play event from the live feed."""
+
+    kind: LiveEventKind
+    #: Match minute the event happened in.
+    match_minute: int
+    #: Team the event belongs to (team name as in :class:`TeamContext`).
+    team: str
+    #: Player concerned (position change, red card, goal). None for team events.
+    player_id: str | None = None
+    #: Substitution only: who came on and who went off.
+    player_in_id: str | None = None
+    player_out_id: str | None = None
+    #: Position change, or the position of the player coming on.
+    new_position: Position | None = None
+    #: Formation change only.
+    new_formation: Formation | None = None
+    source: str
+    #: When it happened on the pitch.
+    occurred_at_utc: IsoUtc
+    #: When our feed delivered it.
+    observed_at_utc: IsoUtc
+
+
+class LiveMatchState(CamelModel):
+    """The state of the match in play."""
+
+    #: Current match minute.
+    match_minute: int
+    #: Delay between the pitch and our feed, in seconds. The latency hard gate reads this.
+    feed_delay_seconds: Num
+    events: list[LiveEvent] = Field(default_factory=list)
+    source: str
+    observed_at_utc: IsoUtc
 
 
 class ExpectedMinutes(CamelModel):
@@ -51,12 +299,28 @@ class TeamContext(CamelModel):
     name: str
     #: Team attacking strength, 1.0 = league average. None if unknown.
     attack_index: Num | None = None
+    #: Shape for this match. None if unknown.
+    formation: FormationObservation | None = None
+    #: Shapes of recent past matches, any order (skills sort by kickoff).
+    formation_history: list[FormationRecord] = Field(default_factory=list)
+    #: The team's matchday squad. None if not known yet.
+    lineup: TeamLineup | None = None
+    #: Availability news for squad players (this player included).
+    availability: list[PlayerAvailability] = Field(default_factory=list)
+    #: Who took the team's set pieces, and how often.
+    set_piece_takers: list[SetPieceTakerRecord] = Field(default_factory=list)
+    #: Announced or inferred taker order per set-piece kind.
+    set_piece_orders: list[SetPieceTakerOrder] = Field(default_factory=list)
+    #: Team set-piece totals (penalties, corners, free kicks won).
+    set_piece_volume: TeamSetPieceVolume | None = None
 
 
 class OpponentContext(CamelModel):
     name: str
     #: How leaky the opponent's defence is, 1.0 = league average. None if unknown.
     defence_weakness_index: Num | None = None
+    #: Per-zone weakness indices over recent matches.
+    zone_weakness: list[ZoneWeakness] = Field(default_factory=list)
 
 
 class StrategyTimestamps(CamelModel):
@@ -79,6 +343,55 @@ class StrategyInput(CamelModel):
     timestamps: StrategyTimestamps
     #: "Now" for freshness checks, ISO UTC. Passed in so skills stay pure.
     now: str
+    # Optional extras for the designed skills (docs/STRATEGY_SKILLS.md, "Input fields").
+    # Every one defaults to empty, so older callers keep working unchanged.
+    #: Tactical instructions for this player in this match.
+    role_instructions: list[RoleInstruction] = Field(default_factory=list)
+    #: Minutes in recent past matches.
+    minutes_history: list[MatchMinutes] = Field(default_factory=list)
+    #: Where on the pitch the player usually acts.
+    zone_usage: list[ZoneUsage] = Field(default_factory=list)
+    #: Prices for this player's markets at one or more bookmakers, possibly over time.
+    odds_snapshots: list[OddsSnapshot] = Field(default_factory=list)
+    #: In-play state. None before kickoff or without a live feed.
+    live: LiveMatchState | None = None
+
+
+def input_observation_times(inp: StrategyInput) -> list[str]:
+    """Every timestamp in the input that must not be later than ``inp.now`` (leakage check).
+
+    Covers observed-at, captured-at, published-at, window-end and past kickoff times. A skill
+    abstains when any time it reads is after ``now``.
+    """
+    times: list[str | None] = [
+        inp.timestamps.lineup_at_utc,
+        inp.timestamps.stats_at_utc,
+        inp.match_role.observed_at_utc,
+    ]
+    team = inp.team
+    if team.formation is not None:
+        times.append(team.formation.observed_at_utc)
+    for f in team.formation_history:
+        times += [f.kickoff_utc, f.observed_at_utc]
+    if team.lineup is not None:
+        times += [team.lineup.published_at_utc, team.lineup.observed_at_utc]
+    times += [a.observed_at_utc for a in team.availability]
+    for r in team.set_piece_takers:
+        times += [r.window_end_utc, r.last_taken_at_utc, r.observed_at_utc]
+    times += [o.observed_at_utc for o in team.set_piece_orders]
+    if team.set_piece_volume is not None:
+        times += [team.set_piece_volume.window_end_utc, team.set_piece_volume.observed_at_utc]
+    times += [z.observed_at_utc for z in inp.opponent.zone_weakness]
+    times += [i.observed_at_utc for i in inp.role_instructions]
+    for m in inp.minutes_history:
+        times += [m.kickoff_utc, m.observed_at_utc]
+    times += [z.observed_at_utc for z in inp.zone_usage]
+    times += [o.captured_at_utc for o in inp.odds_snapshots]
+    if inp.live is not None:
+        times.append(inp.live.observed_at_utc)
+        for e in inp.live.events:
+            times += [e.occurred_at_utc, e.observed_at_utc]
+    return [t for t in times if t is not None]
 
 
 class StrategySignal(CamelModel):
