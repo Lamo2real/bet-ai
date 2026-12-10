@@ -10,7 +10,7 @@ The bet execution service. A SEPARATE Lambda with its own role. Nothing else may
 | DLQ | 14 days retention, KMS encrypted, redrive only from the execution queue. Monitoring alarms on depth greater than 0. |
 | Lambda | Python 3.13, arm64, in the VPC, reserved concurrency 1, batch size 1 with partial batch failure reporting. |
 | Reconciliation Lambda | `bet-ai-<stage>-reconcile`, handler `betai.services.reconcile_job.handler`. Own role with `rds-db:connect` as the execution user only (no secrets, no queues, no KMS). Reserved concurrency 1, in the VPC. Only sends status queries; it never submits. |
-| Reconciliation schedule | EventBridge Scheduler, `rate(5 minutes)` by default, created **DISABLED** (`reconcile_schedule_enabled = false`). Its role may only invoke the reconciliation Lambda. No scheduler retries. |
+| Reconciliation schedule | EventBridge Scheduler, `rate(5 minutes)` by default, created **DISABLED** (`reconcile_schedule_enabled = false`). Its role may only invoke the reconciliation Lambda. No scheduler retries, and no Lambda asynchronous retries (`aws_lambda_function_event_invoke_config`, `maximum_retry_attempts = 0`). |
 | Placeholder | When the zip does not exist yet, a placeholder that fails every message (they land in the DLQ) is deployed. It never calls a bookmaker. |
 
 Note on throttling: with reserved concurrency 1 and `maxReceiveCount = 1`, a message that is throttled counts as received and moves to the DLQ. That is the safe direction (a human reconciles), but see `docs/AWS_ARCHITECTURE.md` for the FIFO alternative.

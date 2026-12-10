@@ -189,6 +189,10 @@ run "reconcile_schedule_is_created_disabled_by_default" {
     error_message = "No scheduler retries: the next scheduled run is the retry."
   }
   assert {
+    condition     = aws_lambda_function_event_invoke_config.reconcile.maximum_retry_attempts == 0 && aws_lambda_function_event_invoke_config.reconcile.function_name == aws_lambda_function.reconcile.function_name
+    error_message = "No Lambda asynchronous retries either: a failed run alarms and the next scheduled run is the retry."
+  }
+  assert {
     condition     = aws_scheduler_schedule.reconcile.schedule_expression == "rate(5 minutes)"
     error_message = "Default cadence is every 5 minutes."
   }

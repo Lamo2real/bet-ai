@@ -369,6 +369,14 @@ resource "aws_lambda_function" "reconcile" {
   depends_on = [aws_iam_role_policy_attachment.reconcile_vpc_access, aws_iam_role_policy.reconcile]
 }
 
+# EventBridge Scheduler invokes Lambda asynchronously, and Lambda retries a failed asynchronous run
+# twice by default. Switch that off: a failed run alarms and the next scheduled run is the retry.
+resource "aws_lambda_function_event_invoke_config" "reconcile" {
+  function_name                = aws_lambda_function.reconcile.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 300
+}
+
 resource "aws_iam_role" "reconcile_scheduler" {
   name        = "${local.name}-reconcile-scheduler"
   description = "bet-ai ${var.stage}: EventBridge Scheduler may invoke the reconciliation job and nothing else"
@@ -415,7 +423,8 @@ resource "aws_scheduler_schedule" "reconcile" {
     role_arn = aws_iam_role.reconcile_scheduler.arn
     input    = jsonencode({ job = "reconcile" })
 
-    # No scheduler retries: the next scheduled run is the retry, and a failed run alarms.
+    # No scheduler retries (delivery) and no Lambda async retries (aws_lambda_function_event_invoke_config
+    # above): the next scheduled run is the retry, and a failed run alarms.
     retry_policy {
       maximum_retry_attempts       = 0
       maximum_event_age_in_seconds = 300

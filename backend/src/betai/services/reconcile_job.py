@@ -12,8 +12,12 @@ never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry
   ACCEPT BET and DON'T BET, and its state is read again under that lock.
 * Logs and returns counts only. No user ids, idempotency keys, references, amounts or error text.
 * Only the paper adapter exists, so LIVE intents (there are none) would be left untouched.
-* The paper adapter keeps its simulated bets in memory, so in a fresh process it answers NOT_FOUND
-  and a stuck paper intent becomes FAILED (nothing was placed, the stake is released).
+* NOT_FOUND is trusted only from an adapter that declares ``not_found_is_definitive = True``. Any other
+  NOT_FOUND counts as unclear. The paper adapter keeps its simulated bets in the memory of the process
+  that placed them, so in this process it always answers NOT_FOUND, which proves nothing: a stuck
+  paper intent stays SUBMISSION_UNKNOWN (still blocking) and is resolved by hand (docs/OPERATIONS.md).
+* An intent that stays unclear is marked as checked (``updated_at``), so it moves to the back of the
+  queue and a full batch of unclear intents can never starve newer ones.
 
 Environment variables:
 

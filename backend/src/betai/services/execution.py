@@ -607,14 +607,38 @@ def accept_recommendation(
 
 
 def _blocking_intent(session: Session, recommendation_id: str) -> m.BetIntent | None:
+    """The intent that forbids a new ACCEPT BET on this tip, if any.
+
+    Either its state blocks resubmission, or it is a closed intent with an unresolved late-accept
+    conflict (``LATE_ACCEPT_CONFLICT``): the bookmaker may hold that bet, so never place another.
+    """
     rows = session.scalars(
         select(m.BetIntent).where(m.BetIntent.recommendation_id == recommendation_id)
     ).all()
-    return next((i for i in rows if blocks_resubmission(cast(BetIntentState, i.state))), None)
+    blocking = next((i for i in rows if blocks_resubmission(cast(BetIntentState, i.state))), None)
+    if blocking is not None or not rows:
+        return blocking
+    conflicted = set(
+        session.scalars(
+            select(m.AuditEvent.entity_id).where(
+                m.AuditEvent.action == LATE_ACCEPT_CONFLICT,
+                m.AuditEvent.entity_type == "bet_intent",
+                m.AuditEvent.entity_id.in_([i.id for i in rows]),
+            )
+        )
+    )
+    return next((i for i in rows if i.id in conflicted), None)
+
+
+def _still_checking(blocking: m.BetIntent) -> bool:
+    """True when the blocking intent is not a known bet: unclear, pending, or a late-accept conflict."""
+    return blocking.state in ("SUBMISSION_UNKNOWN", "SUBMISSION_PENDING") or not blocks_resubmission(
+        cast(BetIntentState, blocking.state)
+    )
 
 
 def _blocked_by_earlier(stop: Callable[[str, str], BlockedOutcome], blocking: m.BetIntent) -> BlockedOutcome:
-    if blocking.state in ("SUBMISSION_UNKNOWN", "SUBMISSION_PENDING"):
+    if _still_checking(blocking):
         return stop(
             "CHECKING_EARLIER_BET",
             "We are still checking whether your earlier bet on this tip went through. "
@@ -661,7 +685,7 @@ def _transaction_one(
         raise _ReturnExisting(same_key.id)
     earlier = _blocking_intent(s, recommendation_id)
     if earlier is not None:
-        if earlier.state in ("SUBMISSION_UNKNOWN", "SUBMISSION_PENDING"):
+        if _still_checking(earlier):
             raise _Stop(
                 _blocked(
                     "CHECKING_EARLIER_BET",
@@ -979,6 +1003,61 @@ def _sane(result: object, intent: BetIntent) -> SubmitResult:
     return result
 
 
+#: Final states that say "no bet". A late SubmitAccepted against one of them is a conflict.
+LATE_ACCEPT_CONFLICT_STATES: frozenset[str] = frozenset({"FAILED", "BOOKMAKER_REJECTED"})
+
+#: Audit action for that conflict. Its presence blocks a new ACCEPT BET on the same tip.
+LATE_ACCEPT_CONFLICT = "BET_LATE_ACCEPT_CONFLICT"
+
+
+def _record_late_accept_conflict(
+    s: Session,
+    user_id: str,
+    rec: Recommendation,
+    bi: BetIntent,
+    state: str,
+    actor: str,
+    at: dt.datetime,
+) -> None:
+    """The bookmaker said it TOOK the bet after reconciliation had closed the intent as "no bet".
+
+    The final state cannot change (the core transition table has no way out of FAILED or
+    BOOKMAKER_REJECTED), so this is escalated instead of being dropped quietly: an audit event a person
+    must review, an error log line for the alarm (no ids, keys or amounts), a notification to the user,
+    and the tip stays blocked for a new ACCEPT BET (see ``_blocking_intent``), so the bookmaker can never
+    end up holding two bets for it. A person reconciles the bet with the bookmaker by hand
+    (docs/OPERATIONS.md section 2.3).
+    """
+    audit(
+        s,
+        user_id=user_id,
+        actor=actor,
+        action=LATE_ACCEPT_CONFLICT,
+        entity_type="bet_intent",
+        entity_id=bi.id,
+        detail=(
+            "The bookmaker accepted the bet after reconciliation had recorded that no bet was placed. "
+            "The recorded state stays. A person must check this bet with the bookmaker."
+        ),
+        data={"state": state, "answer": "SubmitAccepted"},
+        at=at,
+    )
+    log.error("a bookmaker accepted a bet after reconciliation closed it as no bet: manual review needed")
+    notify(
+        s,
+        user_id=user_id,
+        kind="BET_FAILED",
+        title="Please check this bet",
+        body=(
+            f"{rec.player.name}: {rec.market.label}. The bookmaker answered late that it took this bet, "
+            "after we had recorded it as not placed. We are checking it by hand. "
+            "No new bet can be placed on this tip."
+        ),
+        link=f"/bets/{bi.id}",
+        at=at,
+    )
+
+
 def _transaction_two(
     deps: ExecutionDeps,
     *,
@@ -1001,17 +1080,22 @@ def _transaction_two(
         bi = assemble_intents(s, [current])[0]
         if current.state != "SUBMISSION_UNKNOWN" or not isinstance(result, (SubmitAccepted, SubmitRejected)):
             # Reconciliation already decided. Keep its decision and record the late answer for review.
-            audit(
-                s,
-                user_id=user_id,
-                actor=adapter.key,
-                action="BET_LATE_ANSWER",
-                entity_type="bet_intent",
-                entity_id=bi.id,
-                detail="The bookmaker answered after reconciliation had started. The recorded state stays.",
-                data={"state": current.state, "answer": type(result).__name__},
-                at=after,
-            )
+            if isinstance(result, SubmitAccepted) and current.state in LATE_ACCEPT_CONFLICT_STATES:
+                _record_late_accept_conflict(s, user_id, rec, bi, current.state, adapter.key, after)
+            else:
+                audit(
+                    s,
+                    user_id=user_id,
+                    actor=adapter.key,
+                    action="BET_LATE_ANSWER",
+                    entity_type="bet_intent",
+                    entity_id=bi.id,
+                    detail=(
+                        "The bookmaker answered after reconciliation had started. The recorded state stays."
+                    ),
+                    data={"state": current.state, "answer": type(result).__name__},
+                    at=after,
+                )
             s.commit()
             return _submitted(s, current)
     if isinstance(result, SubmitAccepted):
@@ -1229,7 +1313,8 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
     if intent.state not in ("SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"):
         s.commit()  # nothing written: ends the transaction and releases the lock
         return intent
-    if row.state == "SUBMISSION_PENDING":
+    was_pending = row.state == "SUBMISSION_PENDING"
+    if was_pending:
         if utc(now) - utc(row.updated_at) < PENDING_STALE_AFTER:
             s.commit()  # nothing written: an answer may still be on its way
             return intent
@@ -1244,6 +1329,7 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
         )
     adapter = deps.adapters.for_mode(intent.mode, intent.bookmaker)
     if adapter is None or adapter.capabilities.get("STATUS_RECONCILIATION") != "SUPPORTED":
+        intent = _mark_checked(s, intent, now)
         s.commit()
         return intent
     try:
@@ -1314,29 +1400,61 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
             user_id=user_id,
             data={"reconciled": True},
         )
+    else:
+        # Still unclear: nothing changes and resubmission stays blocked.
+        intent = _mark_checked(s, intent, now)
+        if was_pending:
+            recompute_wallet(s, row.account_id, now, f"RECONCILED_{intent.state}")
+        s.commit()
+        return intent
     recompute_wallet(s, row.account_id, now, f"RECONCILED_{intent.state}")
     s.commit()
     return intent
+
+
+def _mark_checked(s: Session, intent: BetIntent, now: dt.datetime) -> BetIntent:
+    """Record that an intent which stays SUBMISSION_UNKNOWN was just checked (``updated_at``).
+
+    ``reconcile_unresolved`` takes the least recently touched intents first, so this moves an intent
+    that cannot be resolved yet to the back of the queue. Without it, a batch full of permanently
+    unclear intents would be checked on every run and newer intents would never be looked at.
+    """
+    s.execute(update(m.BetIntent).where(m.BetIntent.id == intent.id).values(updated_at=now))
+    return intent.model_copy(update={"updated_at_utc": iso(now)})
 
 
 class SubmitForbiddenError(RuntimeError):
     """Raised if anything tries to submit through a status-only adapter (the scheduled job)."""
 
 
+#: Why the job does not trust a NOT_FOUND from an adapter that has not declared it definitive.
+NOT_FOUND_NOT_PROOF = "The bookmaker found no bet, but this answer is not proof that none was placed."
+
+
 class _StatusOnlyAdapter:
-    """Wraps an adapter so only status queries pass. ``submit`` raises and never reaches the inner adapter."""
+    """Wraps an adapter so only status queries pass. ``submit`` raises and never reaches the inner adapter.
+
+    A NOT_FOUND answer is passed on only when the inner adapter declares ``not_found_is_definitive = True``
+    (its "no such bet" is proof). Otherwise it becomes UNKNOWN: the intent stays SUBMISSION_UNKNOWN and
+    keeps blocking resubmission. The paper adapter does not declare it, because it keeps its simulated
+    bets in the memory of one process and the job runs in another, so it cannot know.
+    """
 
     def __init__(self, inner: BookmakerAdapter) -> None:
         self._inner = inner
         self.key = inner.key
         self.mode = inner.mode
         self.capabilities = dict(inner.capabilities)
+        self._trust_not_found = getattr(inner, "not_found_is_definitive", False) is True
 
     def submit(self, intent: BetIntent) -> SubmitResult:
         raise SubmitForbiddenError("Reconciliation may only ask for a status. It never submits a bet.")
 
     def get_status(self, client_reference: str) -> StatusResult:
-        return self._inner.get_status(client_reference)
+        status = self._inner.get_status(client_reference)
+        if status.status == "NOT_FOUND" and not self._trust_not_found:
+            return StatusResult(status="UNKNOWN", reason=NOT_FOUND_NOT_PROOF)
+        return status
 
 
 class StatusOnlyRegistry(AdapterRegistry):

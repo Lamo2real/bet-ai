@@ -70,7 +70,10 @@ Each runbook: **symptom, check, act, verify, follow up.** Commands assume the re
   6. Not found after the provider confirms no record: `FAILED` ("The bookmaker confirmed there is no such bet").
   7. If the provider cannot be reached: keep STOP BETTING on until it can.
 - **Verify:** no non-terminal intents older than 2 min; Overview exposure matches the provider balance view.
-- **Paper mode:** the paper adapter keeps its simulated bets in memory, so the job (a separate process) answers NOT_FOUND and a stuck paper intent becomes `FAILED`: nothing was placed and the paper stake is released. A submit answer that arrives after the job decided is recorded as a `BET_LATE_ANSWER` audit event and does not change the decision.
+- **NOT_FOUND is not always proof:** the job applies `FAILED` only when the adapter declares `not_found_is_definitive = True`. Otherwise NOT_FOUND counts as unclear, the intent stays `SUBMISSION_UNKNOWN` and keeps blocking the tip (step 3 onwards applies).
+- **Paper mode:** the paper adapter keeps its simulated bets in the memory of the process that placed them, so the job (a separate process) cannot know whether a paper bet exists. A stuck paper intent stays `SUBMISSION_UNKNOWN`, is counted in `stillUnknown` on every run and keeps blocking its tip. Check the API logs and audit trail for that intent and resolve it by hand (audited); the tip also stops mattering once it expires at kickoff.
+- **Late answers:** a submit answer that arrives after the job decided is recorded as a `BET_LATE_ANSWER` audit event and does not change the decision. If it says the bookmaker took a bet the job had closed as `FAILED` or `BOOKMAKER_REJECTED`, the service writes `BET_LATE_ACCEPT_CONFLICT`, logs an error ("manual review needed"), notifies the user and blocks the tip for any new ACCEPT BET. Check the bet with the bookmaker the same day and record the outcome by hand; until then exposure and daily loss limits do not count that bet.
+- **Fairness:** each run checks at most `RECONCILE_BATCH_LIMIT` intents, least recently checked first, so permanently unclear intents never starve newer ones.
 
 ### 2.4 Global stop
 
