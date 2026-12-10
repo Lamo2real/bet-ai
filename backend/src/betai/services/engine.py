@@ -42,21 +42,29 @@ from betai.core.schemas import (
 from betai.core.stake import StakeInput, compute_stake
 from betai.core.strategies import (
     ExpectedMinutes,
+    FormationObservation,
+    FormationRecord,
     MarketEstimate,
     OpponentContext,
+    PlayerAvailability,
     RoleGroup,
     RoleHistory,
     StrategyAbstain,
+    StrategyFeature,
     StrategyInput,
     StrategySignalResult,
     StrategySkill,
     StrategyTimestamps,
     TeamContext,
+    TeamLineup,
+    ZoneWeakness,
     get_strategy_skill,
     is_in_play_skill,
     role_group_of,
+    specificity_rank,
 )
 from betai.db import models as m
+from betai.services import strategy_inputs as si
 from betai.services.basics import notify
 from betai.services.bets import latest_wallet_state, paper_wallet
 from betai.services.lookups import (
@@ -106,6 +114,7 @@ class _LineupContext:
     published_at: dt.datetime
     players: list[m.LineupPlayer]
     team_id: str
+    row: m.Lineup
 
 
 def _minutes(later: dt.datetime, earlier: dt.datetime) -> Decimal:
@@ -138,7 +147,9 @@ def _lineups_for(session: Session, fixture_id: str, now: dt.datetime) -> list[_L
                 .order_by(m.LineupPlayer.id)
             )
         )
-        out.append(_LineupContext(lineup.status, lineup.source, lineup.published_at, lps, lineup.team_id))
+        out.append(
+            _LineupContext(lineup.status, lineup.source, lineup.published_at, lps, lineup.team_id, lineup)
+        )
     return out
 
 
@@ -156,6 +167,8 @@ def _history_for(
         .order_by(m.Fixture.kickoff_at, m.PlayerMatchStatistic.id)
     ).all()
     totals: dict[RoleGroup, dict[str, int]] = {}
+    #: Optional totals per group; None once any match in the group did not supply the number.
+    extras: dict[RoleGroup, dict[str, int | None]] = {}
     stats_at: dt.datetime | None = None
     matches = 0
     for s, kickoff, status in rows:
@@ -172,6 +185,11 @@ def _history_for(
         h["shots_on_target"] += s.shots_on_target
         h["goals"] += s.goals
         h["assists"] += s.assists
+        x = extras.setdefault(group, {"passes": 0, "tackles": 0, "crosses": 0, "key_passes": 0})
+        for name in x:
+            value = cast(int | None, getattr(s, name))
+            current = x[name]
+            x[name] = None if value is None or current is None else current + value
         matches += 1
         if stats_at is None or s.recorded_at > stats_at:
             stats_at = s.recorded_at
@@ -183,6 +201,10 @@ def _history_for(
             shots_on_target=t["shots_on_target"],
             goals=t["goals"],
             assists=t["assists"],
+            passes=extras[g]["passes"],
+            tackles=extras[g]["tackles"],
+            crosses=extras[g]["crosses"],
+            key_passes=extras[g]["key_passes"],
         )
         for g, t in totals.items()
     }
@@ -273,6 +295,15 @@ def _complete_market(session: Session, best: _Priced, now: dt.datetime) -> Compl
     return CompleteMarketOdds(odds=odds, selection_index=index) if index >= 0 else None
 
 
+@dataclass(frozen=True)
+class _Contribution:
+    """One skill's estimate for one bet."""
+
+    skill: StrategySkill
+    result: StrategySignalResult
+    estimate: MarketEstimate
+
+
 @dataclass
 class _Candidate:
     estimate: MarketEstimate
@@ -282,10 +313,10 @@ class _Candidate:
     comparable: list[OddsQuote]
     opp: OpportunityRecommend
     factors: Any
-    #: The skill and result that produced this estimate, and its run recorder.
-    skill: StrategySkill | None = None
-    result: StrategySignalResult | None = None
-    record: Callable[[MarketEstimate, str, str, str, list[str]], None] | None = None
+    #: Every skill that estimated this bet, most specific first. The first one's estimate is used.
+    contributions: list[_Contribution]
+    #: Run recorder for the kept estimate.
+    record: Callable[[str, list[str]], None]
 
 
 def _bet_key(e: MarketEstimate) -> tuple[str, str | None, str]:
@@ -294,10 +325,11 @@ def _bet_key(e: MarketEstimate) -> tuple[str, str | None, str]:
     return (e.market, line, e.selection)
 
 
-#: Reason recorded when another skill already estimates the same bet for the same player.
+#: Reason recorded when a more specific skill also estimates the same bet for the same player.
 SAME_BET_REASON = (
-    "Another strategy also estimates this exact bet. We keep only the more careful estimate, "
-    "so the same bet is never suggested twice."
+    "Another strategy with a more specific reason estimates this exact bet. Only its estimate is "
+    "checked against the price, so the same bet is never suggested twice. If it becomes a tip, "
+    "this strategy's evidence is shown with it."
 )
 #: Reason recorded when a skill finds a signal but has no probability to check against the price.
 SIGNAL_WITHOUT_ESTIMATE_REASON = (
@@ -314,6 +346,49 @@ def _line(value: str | None) -> Decimal | None:
     return None if value is None else Decimal(value)
 
 
+def _merge_features(contributions: list[_Contribution]) -> list[StrategyFeature]:
+    """Features of every skill on the bet, each key counted once (the most specific skill's value wins)."""
+    seen: set[str] = set()
+    merged: list[StrategyFeature] = []
+    for c in contributions:
+        for feat in c.result.features:
+            if feat.key not in seen:
+                seen.add(feat.key)
+                merged.append(feat)
+    return merged
+
+
+def _sensitivity(features: list[StrategyFeature]) -> Decimal:
+    for feat in features:
+        if feat.key == "model.assumption_sensitivity":
+            return Decimal(str(feat.value))
+    return Decimal("0.3")
+
+
+def skill_label(skill: StrategySkill) -> str:
+    """How evidence names the skill that produced it, for example "Penalty responsibility v1.0.0"."""
+    return f"{skill.name} v{skill.version}"
+
+
+def merged_evidence(contributions: list[_Contribution]) -> list[Evidence]:
+    """Evidence of every skill on the bet, most specific first, each item labelled with its skill and
+    version. The same item from two skills is shown once, under the first skill."""
+    seen: set[tuple[str, str, str, str]] = set()
+    out: list[Evidence] = []
+    done: set[str] = set()
+    for c in contributions:
+        if c.skill.key in done:
+            continue
+        done.add(c.skill.key)
+        for e in c.result.evidence:
+            key = (e.kind, e.text, e.source, e.observed_at_utc)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(e.model_copy(update={"text": f"{skill_label(c.skill)}: {e.text}"}))
+    return out
+
+
 @dataclass
 class EngineOptions:
     user_id: str
@@ -321,6 +396,39 @@ class EngineOptions:
     fixture_ids: list[str]
     data_source: str = "DEMO"
     extra: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class _TeamData:
+    """Team-level input fields, built once per team and fixture."""
+
+    lineup: TeamLineup | None
+    formation: FormationObservation | None
+    formation_history: list[FormationRecord]
+    availability: list[PlayerAvailability]
+    set_pieces: si.SetPieceData
+    #: How weak this team is per zone, read by the other team's players.
+    zone_weakness: list[ZoneWeakness]
+
+
+def _team_data(
+    session: Session,
+    *,
+    fixture_id: str,
+    competition_id: str,
+    team_id: str,
+    lineup: _LineupContext | None,
+    now: dt.datetime,
+    data_source: str,
+) -> _TeamData:
+    return _TeamData(
+        lineup=si.team_lineup(lineup.row, lineup.players) if lineup else None,
+        formation=si.formation_observation(lineup.row) if lineup else None,
+        formation_history=si.formation_history(session, team_id, now),
+        availability=si.availability(session, fixture_id, team_id, now),
+        set_pieces=si.set_piece_data(session, team_id, now, data_source),
+        zone_weakness=si.zone_weakness(session, team_id, competition_id, now, data_source),
+    )
 
 
 def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
@@ -345,6 +453,8 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
         if f is None or f.summary.status != "SCHEDULED":
             continue
         summary.fixtures += 1
+        fixture_row = session.get(m.Fixture, fixture_id)
+        assert fixture_row is not None
         team_rows = session.scalars(
             select(m.Team).where(m.Team.id.in_([f.home_team_id, f.away_team_id]))
         ).all()
@@ -352,10 +462,21 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
         lineups = _lineups_for(session, fixture_id, now)
         starters = [(lp, lu) for lu in lineups for lp in lu.players if lp.is_starter]
         people = player_infos(session, [lp.player_id for lp, _ in starters])
+        lineup_by_team = {lu.team_id: lu for lu in lineups}
+        team_data = {
+            team_id: _team_data(
+                session,
+                fixture_id=fixture_id,
+                competition_id=fixture_row.competition_id,
+                team_id=team_id,
+                lineup=lineup_by_team.get(team_id),
+                now=now,
+                data_source=opts.data_source,
+            )
+            for team_id in ((f.home_team_id, f.away_team_id) if starters else ())
+        }
 
         for lp, lineup in starters:
-            # Candidates from every skill for this player: one estimate per bet, one shared cap.
-            player_candidates: list[_Candidate] = []
             person = people.get(lp.player_id)
             if person is None:
                 continue
@@ -374,6 +495,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
             own = team_by_id.get(lineup.team_id)
             opp_id = f.away_team_id if lineup.team_id == f.home_team_id else f.home_team_id
             opponent = team_by_id.get(opp_id)
+            mine, theirs = team_data[lineup.team_id], team_data[opp_id]
             minutes_certainty = Decimal("0.6") if lp.minutes_certainty is None else lp.minutes_certainty
             strategy_input = StrategyInput(
                 fixture=FixtureSummary.model_validate(f.summary.model_dump(by_alias=True, mode="json")),
@@ -388,6 +510,12 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                 team=TeamContext(
                     name=own.name if own else player.team,
                     attack_index=own.attack_index if own and own.attack_index else None,
+                    formation=mine.formation,
+                    formation_history=mine.formation_history,
+                    lineup=mine.lineup,
+                    availability=mine.availability,
+                    set_piece_takers=mine.set_pieces.takers,
+                    set_piece_volume=mine.set_pieces.volume,
                 ),
                 opponent=OpponentContext(
                     name=opponent.name if opponent else "Opponent",
@@ -396,32 +524,84 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         if opponent and opponent.defence_weakness_index
                         else None
                     ),
+                    zone_weakness=theirs.zone_weakness,
                 ),
                 timestamps=StrategyTimestamps(
                     lineup_at_utc=iso(lineup.published_at),
                     stats_at_utc=iso(stats_at) if stats_at else None,
                 ),
                 now=iso(now),
+                role_instructions=si.role_instructions(session, fixture_id, player.id, now),
+                minutes_history=si.minutes_history(session, player.id, lineup.team_id, now),
+                zone_usage=si.zone_usage(session, player.id, lineup.team_id, now, opts.data_source),
+                odds_snapshots=si.odds_snapshots(session, fixture_id, player.id, now),
             )
 
-            for skill in skills:
-                result = skill.evaluate(strategy_input)
-                base: dict[str, Any] = {
+            def base_for(
+                skill: StrategySkill, *, fixture_id: str = fixture_id, player_id: str = player.id
+            ) -> dict[str, Any]:
+                return {
                     "user_id": user_id,
                     "strategy_key": skill.key,
                     "strategy_version": skill.version,
                     "fixture_id": fixture_id,
-                    "player_id": player.id,
+                    "player_id": player_id,
                     "ran_at": now,
                     "data_source": opts.data_source,
                 }
+
+            def record(
+                skill: StrategySkill,
+                estimate: MarketEstimate,
+                run_id: str,
+                prediction_id: str,
+                outcome: str,
+                reasons: list[str],
+                features: list[StrategyFeature],
+                *,
+                fixture_id: str = fixture_id,
+                player_id: str = player.id,
+            ) -> None:
+                session.add(
+                    m.StrategyRun(
+                        id=run_id,
+                        **base_for(skill),
+                        outcome=outcome,
+                        market_type=estimate.market,
+                        line=_line(estimate.line),
+                        selection=estimate.selection,
+                        reasons=reasons,
+                        features=_dump(features),
+                    )
+                )
+                session.flush()
+                session.add(
+                    m.ModelPrediction(
+                        id=prediction_id,
+                        model_version_id=model_version_id,
+                        strategy_run_id=run_id,
+                        fixture_id=fixture_id,
+                        player_id=player_id,
+                        market_type=estimate.market,
+                        line=_line(estimate.line),
+                        selection=estimate.selection,
+                        probability=Decimal(estimate.probability),
+                        predicted_at=now,
+                        data_source=opts.data_source,
+                    )
+                )
+
+            # 1. Every skill runs on its own. Estimates are grouped per bet.
+            by_bet: dict[tuple[str, str | None, str], list[_Contribution]] = {}
+            for skill in skills:
+                result = skill.evaluate(strategy_input)
                 if isinstance(result, StrategyAbstain):
                     # Only record abstains for players whose role changed; the rest is noise.
                     if role_changed:
                         session.add(
                             m.StrategyRun(
                                 id=new_id(),
-                                **base,
+                                **base_for(skill),
                                 outcome="ABSTAIN",
                                 market_type=None,
                                 line=None,
@@ -433,186 +613,143 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         summary.abstained += 1
                     continue
                 assert isinstance(result, StrategySignalResult)
-
-                sensitivity = Decimal("0.3")
-                for feat in result.features:
-                    if feat.key == "model.assumption_sensitivity":
-                        sensitivity = Decimal(str(feat.value))
-                features_json = _dump(list(result.features))
-
-                def record(
-                    estimate: MarketEstimate,
-                    run_id: str,
-                    prediction_id: str,
-                    outcome: str,
-                    reasons: list[str],
-                    *,
-                    base: dict[str, Any] = base,
-                    fixture_id: str = fixture_id,
-                    player_id: str = player.id,
-                    features_json: list[dict[str, Any]] = features_json,
-                ) -> None:
-                    session.add(
-                        m.StrategyRun(
-                            id=run_id,
-                            **base,
-                            outcome=outcome,
-                            market_type=estimate.market,
-                            line=_line(estimate.line),
-                            selection=estimate.selection,
-                            reasons=reasons,
-                            features=features_json,
-                        )
-                    )
-                    session.flush()
-                    session.add(
-                        m.ModelPrediction(
-                            id=prediction_id,
-                            model_version_id=model_version_id,
-                            strategy_run_id=run_id,
-                            fixture_id=fixture_id,
-                            player_id=player_id,
-                            market_type=estimate.market,
-                            line=_line(estimate.line),
-                            selection=estimate.selection,
-                            probability=Decimal(estimate.probability),
-                            predicted_at=now,
-                            data_source=opts.data_source,
-                        )
-                    )
-
                 if not result.estimates:
                     # A signal without an estimate never becomes a tip, but it stays auditable.
                     session.add(
                         m.StrategyRun(
                             id=new_id(),
-                            **base,
+                            **base_for(skill),
                             outcome="INSUFFICIENT_DATA",
                             market_type=None,
                             line=None,
                             selection=None,
                             reasons=[*(g.headline for g in result.signals), SIGNAL_WITHOUT_ESTIMATE_REASON],
-                            features=features_json,
+                            features=_dump(list(result.features)),
                         )
                     )
                     summary.insufficient += 1
                     continue
-
                 for estimate in result.estimates:
-                    summary.evaluations += 1
-                    run_id, prediction_id = new_id(), new_id()
-                    infos = equivalent_selections(
-                        session,
-                        fixture_id=fixture_id,
-                        player_id=player.id,
-                        market_type=estimate.market,
-                        line=estimate.line,
-                        selection=estimate.selection,
-                    )
-                    priced = _priced_selections(session, infos, now)
-                    best: _Priced | None = None
-                    for p in priced:
-                        if p.quote.market_status != "OPEN":
-                            continue
-                        if best is None or dec(p.quote.odds) > dec(best.quote.odds):
-                            best = p
-                    if best is None:
-                        record(
-                            estimate,
-                            run_id,
-                            prediction_id,
-                            "NO_PRICE",
-                            ["No bookmaker offers this bet right now, so there is nothing to compare with."],
-                        )
-                        summary.no_price += 1
-                        continue
-                    comparable = [p.quote for p in priced if p is not best]
-                    conf_inputs = ConfidenceInputs(
-                        lineup_status=cast(Any, lineup.status),
-                        role_certainty=cast(Any, lp.certainty),
-                        odds_available=True,
-                        odds_age_minutes=_minutes(now, utc(_parse(best.quote.captured_at_utc))),
-                        lineup_age_minutes=_minutes(now, lineup.published_at),
-                        stats_age_minutes=_minutes(now, stats_at) if stats_at else None,
-                        stats_completeness=Decimal(1 if matches > 0 else 0),
-                        minutes_certainty=minutes_certainty,
-                        sample_size=matches,
-                        model_brier=None,
-                        baseline_brier=None,
-                        market_movement=_market_movement(best.snaps, now),
-                        model_spread=None,
-                        sensitivity=sensitivity,
-                    )
-                    confidence = compute_confidence(conf_inputs)
-                    opp = evaluate_opportunity(
-                        OpportunityInput(
-                            estimate=OpportunityEstimate(
-                                market=estimate.market,
-                                line=estimate.line,
-                                selection=estimate.selection,
-                                probability=estimate.probability,
-                            ),
-                            quote=best.quote,
-                            comparable_quotes=comparable,
-                            complete_market_odds=_complete_market(session, best, now),
-                            confidence=confidence,
-                            settings=settings,
-                        )
-                    )
-                    if opp.kind == "NO_BET":
-                        record(estimate, run_id, prediction_id, "NO_BET", list(opp.reasons))
-                        summary.no_bet += 1
-                        continue
-                    if opp.kind == "INSUFFICIENT_DATA" or isinstance(confidence, ConfidenceInsufficient):
-                        record(estimate, run_id, prediction_id, "INSUFFICIENT_DATA", list(opp.reasons))
-                        summary.insufficient += 1
-                        continue
-                    assert isinstance(opp, OpportunityRecommend) and isinstance(confidence, ConfidenceOk)
-                    player_candidates.append(
-                        _Candidate(
-                            estimate,
-                            run_id,
-                            prediction_id,
-                            best,
-                            comparable,
-                            opp,
-                            confidence.factors,
-                            skill=skill,
-                            result=result,
-                            record=record,
-                        )
-                    )
+                    by_bet.setdefault(_bet_key(estimate), []).append(_Contribution(skill, result, estimate))
 
-            # Several skills can estimate the same bet. Keep one estimate per bet: the most careful
-            # one (lowest expected value), until a calibrated combiner exists (docs/STRATEGY_SKILLS.md,
-            # "Combining skills"). The others are recorded as NO_BET.
-            kept: dict[tuple[str, str | None, str], _Candidate] = {}
-            duplicates: list[_Candidate] = []
-            ordered = sorted(
-                player_candidates,
-                key=lambda c: (dec(c.opp.expected_value), c.skill.key if c.skill else ""),
-            )
-            for c in ordered:
-                bet = _bet_key(c.estimate)
-                if bet in kept:
-                    duplicates.append(c)
-                else:
-                    kept[bet] = c
-            for c in duplicates:
-                assert c.record is not None
-                c.record(c.estimate, c.run_id, c.prediction_id, "NO_BET", [SAME_BET_REASON])
-                summary.no_bet += 1
+            # 2. One estimate per bet: the most specific skill's (docs/STRATEGY_SKILLS.md, "Combining
+            # skills"). The others are recorded as NO_BET; their evidence and features join the kept one.
+            player_candidates: list[_Candidate] = []
+            for contributions in by_bet.values():
+                contributions.sort(key=lambda c: (specificity_rank(c.skill.key), c.skill.key))
+                primary = contributions[0]
+                for other in contributions[1:]:
+                    record(
+                        other.skill,
+                        other.estimate,
+                        new_id(),
+                        new_id(),
+                        "NO_BET",
+                        [SAME_BET_REASON],
+                        list(other.result.features),
+                    )
+                    summary.no_bet += 1
+                features = _merge_features(contributions)
+                estimate = primary.estimate
+                summary.evaluations += 1
+                run_id, prediction_id = new_id(), new_id()
 
-            # Correlated bets on the same player, across all skills: keep the strongest few,
+                def record_primary(
+                    outcome: str,
+                    reasons: list[str],
+                    *,
+                    skill: StrategySkill = primary.skill,
+                    estimate: MarketEstimate = estimate,
+                    run_id: str = run_id,
+                    prediction_id: str = prediction_id,
+                    features: list[StrategyFeature] = features,
+                ) -> None:
+                    record(skill, estimate, run_id, prediction_id, outcome, reasons, features)
+
+                infos = equivalent_selections(
+                    session,
+                    fixture_id=fixture_id,
+                    player_id=player.id,
+                    market_type=estimate.market,
+                    line=estimate.line,
+                    selection=estimate.selection,
+                )
+                priced = _priced_selections(session, infos, now)
+                best: _Priced | None = None
+                for p in priced:
+                    if p.quote.market_status != "OPEN":
+                        continue
+                    if best is None or dec(p.quote.odds) > dec(best.quote.odds):
+                        best = p
+                if best is None:
+                    record_primary(
+                        "NO_PRICE",
+                        ["No bookmaker offers this bet right now, so there is nothing to compare with."],
+                    )
+                    summary.no_price += 1
+                    continue
+                comparable = [p.quote for p in priced if p is not best]
+                conf_inputs = ConfidenceInputs(
+                    lineup_status=cast(Any, lineup.status),
+                    role_certainty=cast(Any, lp.certainty),
+                    odds_available=True,
+                    odds_age_minutes=_minutes(now, utc(_parse(best.quote.captured_at_utc))),
+                    lineup_age_minutes=_minutes(now, lineup.published_at),
+                    stats_age_minutes=_minutes(now, stats_at) if stats_at else None,
+                    stats_completeness=Decimal(1 if matches > 0 else 0),
+                    minutes_certainty=minutes_certainty,
+                    sample_size=matches,
+                    model_brier=None,
+                    baseline_brier=None,
+                    market_movement=_market_movement(best.snaps, now),
+                    model_spread=None,
+                    sensitivity=_sensitivity(features),
+                )
+                confidence = compute_confidence(conf_inputs)
+                opp = evaluate_opportunity(
+                    OpportunityInput(
+                        estimate=OpportunityEstimate(
+                            market=estimate.market,
+                            line=estimate.line,
+                            selection=estimate.selection,
+                            probability=estimate.probability,
+                        ),
+                        quote=best.quote,
+                        comparable_quotes=comparable,
+                        complete_market_odds=_complete_market(session, best, now),
+                        confidence=confidence,
+                        settings=settings,
+                    )
+                )
+                if opp.kind == "NO_BET":
+                    record_primary("NO_BET", list(opp.reasons))
+                    summary.no_bet += 1
+                    continue
+                if opp.kind == "INSUFFICIENT_DATA" or isinstance(confidence, ConfidenceInsufficient):
+                    record_primary("INSUFFICIENT_DATA", list(opp.reasons))
+                    summary.insufficient += 1
+                    continue
+                assert isinstance(opp, OpportunityRecommend) and isinstance(confidence, ConfidenceOk)
+                player_candidates.append(
+                    _Candidate(
+                        estimate,
+                        run_id,
+                        prediction_id,
+                        best,
+                        comparable,
+                        opp,
+                        confidence.factors,
+                        contributions=list(contributions),
+                        record=record_primary,
+                    )
+                )
+
+            # 3. Correlated bets on the same player, across all skills: keep the strongest few,
             # record the rest as NO_BET.
-            finalists = sorted(kept.values(), key=lambda c: dec(c.opp.expected_value), reverse=True)
+            finalists = sorted(player_candidates, key=lambda c: dec(c.opp.expected_value), reverse=True)
             for i, c in enumerate(finalists):
-                assert c.record is not None and c.skill is not None and c.result is not None
                 if i >= MAX_RECS_PER_PLAYER:
                     c.record(
-                        c.estimate,
-                        c.run_id,
-                        c.prediction_id,
                         "NO_BET",
                         [
                             "We already suggest a closely related bet on this player. "
@@ -621,7 +758,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     )
                     summary.no_bet += 1
                     continue
-                c.record(c.estimate, c.run_id, c.prediction_id, "RECOMMENDED", list(c.opp.reasons))
+                c.record("RECOMMENDED", list(c.opp.reasons))
                 _write_recommendation(
                     session,
                     opts=opts,
@@ -634,9 +771,6 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     match_role=match_role,
                     lineup=lineup,
                     stats_at=stats_at,
-                    skill=c.skill,
-                    signals_headline=" ".join(s.headline for s in c.result.signals),
-                    extra_evidence=list(c.result.evidence),
                     c=c,
                 )
                 summary.recommended += 1
@@ -660,11 +794,15 @@ def _write_recommendation(
     match_role: MatchRole,
     lineup: _LineupContext,
     stats_at: dt.datetime | None,
-    skill: StrategySkill,
-    signals_headline: str,
-    extra_evidence: list[Evidence],
     c: _Candidate,
 ) -> None:
+    primary = c.contributions[0]
+    signals_headline = " ".join(s.headline for s in primary.result.signals)
+    strategies: list[dict[str, str]] = []
+    for contribution in c.contributions:
+        ref = {"key": contribution.skill.key, "version": contribution.skill.version}
+        if ref not in strategies:
+            strategies.append(ref)
     cur = settings.money.currency
     use_wallet = wallet_state is not None and wallet_state.currency == cur
     bankroll = wallet_state.balance if use_wallet else settings.money.stake.fixed_amount
@@ -710,7 +848,7 @@ def _write_recommendation(
             currency=stake.stake.currency,
             reasons=[*c.opp.reasons, stake.explanation],
             risks=list(c.opp.risks),
-            strategies=[{"key": skill.key, "version": skill.version}],
+            strategies=strategies,
             lineup_at=lineup.published_at,
             stats_at=stats_at,
             odds_checked_at=_parse(c.best.quote.captured_at_utc),
@@ -724,7 +862,7 @@ def _write_recommendation(
     implied_pct = _round_pct(c.opp.implied_probability)
     est_pct = _round_pct(c.estimate.probability)
     evidence: list[Evidence] = [
-        *extra_evidence,
+        *merged_evidence(c.contributions),
         Evidence.model_validate(
             {
                 "kind": "MARKET",

@@ -49,7 +49,7 @@ def test_migrations_are_idempotent(make_database: Callable[[], Engine]) -> None:
     migrate(eng)
     migrate(eng)
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0001"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0002"
 
 
 def test_downgrade_then_upgrade(make_database: Callable[[], Engine]) -> None:

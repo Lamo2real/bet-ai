@@ -82,11 +82,13 @@ from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of, r
 from .registry import (
     IMPLEMENTED_SKILLS,
     IN_PLAY_SKILL_KEYS,
+    SPECIFICITY_ORDER,
     STRATEGY_REGISTRY,
     default_strategy_toggles,
     get_strategy_meta,
     get_strategy_skill,
     is_in_play_skill,
+    specificity_rank,
 )
 from .set_piece_responsibility import (
     SET_PIECE_ASSIST_PRIORS,
@@ -183,6 +185,7 @@ __all__ = [
     "ODDS_COMPARISON_KEY",
     "ODDS_COMPARISON_VERSION",
     "IN_PLAY_SKILL_KEYS",
+    "SPECIFICITY_ORDER",
     "PENALTY_RESPONSIBILITY",
     "PENALTY_RESPONSIBILITY_KEY",
     "PENALTY_RESPONSIBILITY_VERSION",
@@ -267,6 +270,7 @@ __all__ = [
     "get_strategy_meta",
     "get_strategy_skill",
     "is_in_play_skill",
+    "specificity_rank",
     "over_line_threshold",
     "poisson_at_least",
     "poisson_pmf",

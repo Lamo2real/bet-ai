@@ -170,6 +170,34 @@ def is_in_play_skill(key: str) -> bool:
     return key in IN_PLAY_SKILL_KEYS
 
 
+#: How specific each skill's trigger is, most specific first (docs/STRATEGY_SKILLS.md, "Combining
+#: skills"). When several skills estimate the same bet for the same player, the engine checks the
+#: estimate of the most specific one against the price and adds the others' evidence to it.
+#: A named duty of this exact player comes first, then a role change of this player, then his
+#: playing time, then the team and the opponent, and last readings of the prices alone.
+SPECIFICITY_ORDER: tuple[str, ...] = (
+    PENALTY_RESPONSIBILITY.key,
+    SET_PIECE_RESPONSIBILITY.key,
+    DEFENDER_TO_ATTACKER.key,
+    ADVANCED_FULL_BACK.key,
+    POSITION_MISMATCH.key,
+    SUBSTITUTION_TACTICAL_CHANGE.key,
+    EXPECTED_MINUTES_MISMATCH.key,
+    FORMATION_CHANGE.key,
+    OPPONENT_WEAKNESS.key,
+    MARKET_LAG.key,
+    ODDS_COMPARISON.key,
+)
+
+
+def specificity_rank(key: str) -> int:
+    """Position in :data:`SPECIFICITY_ORDER` (0 = most specific). Unknown keys go last."""
+    try:
+        return SPECIFICITY_ORDER.index(key)
+    except ValueError:
+        return len(SPECIFICITY_ORDER)
+
+
 def get_strategy_skill(key: str) -> StrategySkill | None:
     return IMPLEMENTED_SKILLS.get(key)
 
