@@ -124,6 +124,10 @@ run "cors_throttling_and_access_logs" {
     error_message = "CORS must allow only the web origin and no credentials."
   }
   assert {
+    condition     = one(aws_apigatewayv2_api.this.cors_configuration).expose_headers == toset(["retry-after", "x-settings-warnings"])
+    error_message = "CORS must expose Retry-After and x-settings-warnings so the web app can read them."
+  }
+  assert {
     condition     = aws_apigatewayv2_stage.default.default_route_settings[0].throttling_rate_limit == 20 && aws_apigatewayv2_stage.default.default_route_settings[0].throttling_burst_limit == 40
     error_message = "Throttling must be configured."
   }

@@ -168,6 +168,36 @@ describe('RecommendationCard', () => {
     expect((calls[1]!.body as { idempotencyKey: string }).idempotencyKey).toBe((calls[0]!.body as { idempotencyKey: string }).idempotencyKey);
   });
 
+  it('ACCEPT: a rate-limited "Check again" stays "Not sure yet" and never says nothing was placed', async () => {
+    const user = userEvent.setup();
+    let n = 0;
+    const api = setup(() => {
+      n += 1;
+      if (n === 1) return { status: 503, body: { error: { code: 'UNAVAILABLE', message: 'The server had a problem.' } } };
+      if (n === 2) return { status: 429, body: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please wait a minute and try again.' } } };
+      return { body: { outcome: 'SUBMITTED', betIntent: demoBet() } };
+    });
+    await openAndConfirm(user);
+    let sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
+    await user.click(within(sheet).getByRole('button', { name: 'Check again' }));
+    await waitFor(() => expect(acceptCalls(api.calls)).toHaveLength(2));
+    sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
+    expect(sheet).toHaveTextContent('Too many requests');
+    expect(sheet).not.toHaveTextContent('Nothing was placed');
+    await user.click(within(sheet).getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    const keys = acceptCalls(api.calls).map((c) => (c.body as { idempotencyKey: string }).idempotencyKey);
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it('ACCEPT: a rate-limited first click says nothing was placed', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ status: 429, body: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please wait a minute and try again.' } } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    expect(sheet).toHaveTextContent('Nothing was placed and no money was used.');
+  });
+
   it("DON'T BET: hides the pick at once and Undo brings it back without sending", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

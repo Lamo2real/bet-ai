@@ -146,9 +146,12 @@ resource "aws_apigatewayv2_api" "this" {
   protocol_type = "HTTP"
 
   cors_configuration {
-    allow_origins     = local.cors_origins
-    allow_methods     = ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"]
-    allow_headers     = ["authorization", "content-type", "idempotency-key", "x-request-id"]
+    allow_origins = local.cors_origins
+    allow_methods = ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"]
+    allow_headers = ["authorization", "content-type", "idempotency-key", "x-request-id"]
+    # The gateway answers CORS itself, so the app's expose_headers are not used on AWS.
+    # These response headers must be listed here for the browser to read them.
+    expose_headers    = ["retry-after", "x-settings-warnings"]
     allow_credentials = false
     max_age           = 3600
   }

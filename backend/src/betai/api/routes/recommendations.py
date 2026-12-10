@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Request
 from sqlalchemy.orm import Session
 
 from betai.api.auth import require_user
 from betai.api.contracts import RecommendationListResponse
-from betai.api.deps import AppContext, accept_rate_limit, get_ctx, get_session
+from betai.api.deps import AppContext, get_ctx, get_session
+from betai.api.limits import RATE_LIMITED_RESPONSE, accept_rate_limit, reject_rate_limit
 from betai.core.schemas import (
     AcceptOutcome,
     AcceptRecommendationRequest,
+    ApiError,
     MarketType,
     Recommendation,
     RecommendationFilter,
@@ -78,15 +80,18 @@ def recommendation(
         "STOP BETTING switch again, then places a PAPER bet. The answer says what really happened: "
         "SUBMITTED (with the intent and its state), NEEDS_REAPPROVAL (nothing placed) or BLOCKED."
     ),
-    dependencies=[Depends(accept_rate_limit)],
+    responses={429: {"model": ApiError, **RATE_LIMITED_RESPONSE}},
 )
 def accept(
     id: IdPath,
     body: AcceptRecommendationRequest,
+    request: Request,
     user: AppUser = Depends(require_user),
     ctx: AppContext = Depends(get_ctx),
     session: Session = Depends(get_session),
 ) -> AcceptOutcome:
+    # First line on purpose: after body validation (a 400 never uses up a click), before any write.
+    accept_rate_limit(request, user, ctx)
     deps = ExecutionDeps(session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now)
     return accept_recommendation(deps, user.id, id, body)
 
@@ -95,6 +100,7 @@ def accept(
     "/v1/recommendations/{id}/reject",
     response_model=Recommendation,
     summary="DON'T BET",
+    responses={429: {"model": ApiError, **RATE_LIMITED_RESPONSE}},
 )
 def reject(
     id: IdPath,
@@ -103,5 +109,6 @@ def reject(
     ctx: AppContext = Depends(get_ctx),
     session: Session = Depends(get_session),
 ) -> Recommendation:
+    reject_rate_limit(user, ctx)
     deps = ExecutionDeps(session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now)
     return reject_recommendation(deps, user.id, id, body or RejectRecommendationRequest())

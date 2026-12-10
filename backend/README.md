@@ -92,6 +92,7 @@ Direct invocations (not reachable over HTTP): `{"betaiAction": "migrate"}` runs 
 ```
 src/betai/api/        app.py (create_app, app), config.py, auth.py, deps.py, errors.py, contracts.py,
                       middleware.py (security headers, 64 KB body limit, rate limit), logs.py (redaction),
+                      limits.py (per-user ACCEPT BET and DON'T BET rate limits, in memory per instance),
                       lambda_handler.py, server.py, routes/{read,recommendations,settings}.py
 src/betai/services/   engine, execution, settlement, recommendations, bets (wallet), settings, ...
 src/betai/seed/       world.py (fictional data), demo.py (seed built through the engine), cli.py

@@ -6,6 +6,7 @@ Messages are written for a non-expert. Internal details are logged, never sent.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -27,12 +28,20 @@ UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a mo
 class ApiHttpError(Exception):
     """HTTP error carrying an ApiError code and a plain-language message."""
 
-    def __init__(self, status_code: int, code: str, message: str, details: Any = None) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: Any = None,
+        headers: Mapping[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details
+        self.headers = dict(headers) if headers else None
 
 
 def not_found(what: str) -> ApiHttpError:
@@ -58,8 +67,14 @@ def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
     return {"error": body}
 
 
-def error_response(status: int, code: str, message: str, details: Any = None) -> JSONResponse:
-    return JSONResponse(status_code=status, content=error_body(code, message, details))
+def error_response(
+    status: int,
+    code: str,
+    message: str,
+    details: Any = None,
+    headers: Mapping[str, str] | None = None,
+) -> JSONResponse:
+    return JSONResponse(status_code=status, content=error_body(code, message, details), headers=headers)
 
 
 def _path(loc: tuple[Any, ...] | list[Any], *, drop_source: bool) -> str:
@@ -78,7 +93,7 @@ def register_error_handlers(app: FastAPI) -> None:
     async def _api_error(_req: Request, exc: ApiHttpError) -> JSONResponse:
         if exc.status_code >= 500:
             log.error("request failed: %s", exc.message)
-        return error_response(exc.status_code, exc.code, exc.message, exc.details)
+        return error_response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def _request_validation(_req: Request, exc: RequestValidationError) -> JSONResponse:

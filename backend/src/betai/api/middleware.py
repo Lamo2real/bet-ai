@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import defaultdict, deque
-from collections.abc import Callable, MutableMapping
+from collections.abc import Callable, MutableMapping, Sequence
 from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -35,8 +36,11 @@ def _json_bytes(status_code: int, code: str, message: str) -> tuple[bytes, list[
     return body, headers
 
 
-async def _reject(send: Send, status: int, code: str, message: str) -> None:
+async def _reject(
+    send: Send, status: int, code: str, message: str, extra_headers: list[tuple[bytes, bytes]] | None = None
+) -> None:
     body, headers = _json_bytes(status, code, message)
+    headers.extend(extra_headers or [])
     await send({"type": "http.response.start", "status": status, "headers": headers})
     await send({"type": "http.response.body", "body": body})
 
@@ -121,15 +125,34 @@ class RateLimiter:
         self._lock = threading.Lock()
 
     def allow(self, key: str, limit: int) -> bool:
+        return self.acquire([(key, limit)]) is None
+
+    def acquire(self, checks: Sequence[tuple[str, int]]) -> float | None:
+        """Count one hit in every bucket, or in none of them.
+
+        Returns ``None`` when every bucket has room (the hit is then recorded in all of them).
+        Otherwise nothing is recorded and the answer is the number of seconds until every full
+        bucket has room again, for a ``Retry-After`` header. A refused request never uses up
+        any bucket, so a client that keeps hammering does not extend its own wait.
+        """
         now = self.clock()
         with self._lock:
-            hits = self._hits[key]
-            while hits and now - hits[0] >= self.window:
-                hits.popleft()
-            if len(hits) >= limit:
-                return False
-            hits.append(now)
-            return True
+            wait = 0.0
+            refused = False
+            for key, limit in checks:
+                hits = self._hits[key]
+                while hits and now - hits[0] >= self.window:
+                    hits.popleft()
+                if len(hits) >= limit:
+                    refused = True
+                    # The bucket has room again once its oldest counted hit leaves the window.
+                    oldest = hits[len(hits) - limit] if limit > 0 else now
+                    wait = max(wait, self.window - (now - oldest))
+            if refused:
+                return max(wait, 0.0)
+            for key, _limit in checks:
+                self._hits[key].append(now)
+            return None
 
 
 class RateLimitMiddleware:
@@ -146,7 +169,10 @@ class RateLimitMiddleware:
         limiter, limit = self.limiter_getter()
         client: Any = scope.get("client")
         host = client[0] if client else "unknown"
-        if not limiter.allow(f"global:{host}", limit):
-            await _reject(send, 429, "RATE_LIMITED", "Too many requests. Please wait a minute and try again.")
+        wait = limiter.acquire([(f"global:{host}", limit)])
+        if wait is not None:
+            retry_after = str(max(1, math.ceil(wait))).encode()
+            message = "Too many requests. Please wait a minute and try again."
+            await _reject(send, 429, "RATE_LIMITED", message, [(b"retry-after", retry_after)])
             return
         await self.app(scope, receive, send)
