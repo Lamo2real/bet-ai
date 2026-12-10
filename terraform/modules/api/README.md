@@ -3,7 +3,7 @@
 Dashboard API: Lambda (Python 3.13, arm64) behind an API Gateway HTTP API.
 
 - **Routes.** `GET /v1/health` is public. `GET|POST|PATCH|PUT|DELETE /v1/{proxy+}` use the Cognito JWT authorizer (issuer and audience pinned to this stage's pool and SPA client). Any other path has no route and returns 404 from the gateway.
-- **CORS.** Only the web origin (plus `extra_cors_origins`, for the local Vite server in dev).
+- **CORS.** Only the web origin (plus `extra_cors_origins`, for the local Vite server in dev). The gateway answers CORS itself (the app's CORS headers are not used on AWS), so it also lists `expose_headers` (`retry-after`, `x-settings-warnings`) for the browser to read those response headers.
 - **Throttling and logs.** Stage-wide rate and burst limits. JSON access logs with request metadata only (no headers, tokens or bodies).
 - **IAM role.** `rds-db:connect` for its own database user, `sqs:SendMessage` to the execution queue (with the queue KMS key), VPC access. An explicit Deny covers the bookmaker secret prefix and the bookmaker KMS key. The role name is deterministic so the execution queue policy can name it without a cycle.
 - **Authentication (ADR 0016).** `AUTH_MODE=cognito-gateway`: the authorizer (issuer = pool URL, audience = app client id, which API Gateway matches against the `client_id` claim of Cognito ACCESS tokens) verifies the token, and the Lambda trusts the claims in `requestContext.authorizer.jwt.claims` (payload format 2.0), re-checking issuer, `token_use`, client id and expiry. It never fetches the JWKS, because the VPC has no internet route in dev and test. The Lambda must be invocable only by this API (`aws_lambda_permission.apigw`, no function URL); a test asserts it.

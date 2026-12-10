@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import defaultdict, deque
@@ -35,8 +36,11 @@ def _json_bytes(status_code: int, code: str, message: str) -> tuple[bytes, list[
     return body, headers
 
 
-async def _reject(send: Send, status: int, code: str, message: str) -> None:
+async def _reject(
+    send: Send, status: int, code: str, message: str, extra_headers: list[tuple[bytes, bytes]] | None = None
+) -> None:
     body, headers = _json_bytes(status, code, message)
+    headers.extend(extra_headers or [])
     await send({"type": "http.response.start", "status": status, "headers": headers})
     await send({"type": "http.response.body", "body": body})
 
@@ -165,7 +169,10 @@ class RateLimitMiddleware:
         limiter, limit = self.limiter_getter()
         client: Any = scope.get("client")
         host = client[0] if client else "unknown"
-        if not limiter.allow(f"global:{host}", limit):
-            await _reject(send, 429, "RATE_LIMITED", "Too many requests. Please wait a minute and try again.")
+        wait = limiter.acquire([(f"global:{host}", limit)])
+        if wait is not None:
+            retry_after = str(max(1, math.ceil(wait))).encode()
+            message = "Too many requests. Please wait a minute and try again."
+            await _reject(send, 429, "RATE_LIMITED", message, [(b"retry-after", retry_after)])
             return
         await self.app(scope, receive, send)

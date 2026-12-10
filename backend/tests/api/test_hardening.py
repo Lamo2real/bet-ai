@@ -68,8 +68,9 @@ def test_applies_the_global_rate_limit(env_factory: Make) -> None:
     env = env_factory(rate_limits=RateLimits(global_per_minute=3, accept_per_minute=10))
     codes = [env.client.get("/v1/health").status_code for _ in range(5)]
     assert codes == [200, 200, 200, 429, 429]
-    body = env.client.get("/v1/health").json()
-    assert body["error"]["code"] == "RATE_LIMITED"
+    res = env.client.get("/v1/health")
+    assert res.json()["error"]["code"] == "RATE_LIMITED"
+    assert 1 <= int(res.headers["retry-after"]) <= 60
 
 
 def test_a_rate_limited_answer_still_carries_cors_headers(env_factory: Make) -> None:

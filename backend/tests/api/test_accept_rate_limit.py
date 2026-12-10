@@ -133,6 +133,26 @@ def test_refused_accept_clicks_do_not_extend_the_wait(env_factory: Make) -> None
     assert len(ctx.limiter._hits["accept-user:local-user"]) == 1
 
 
+def test_malformed_accept_requests_do_not_use_up_clicks(env_factory: Make) -> None:
+    env = env_factory(seeded=True, rate_limits=limits(accept_user=2))
+    tips = awaiting_tips(env)
+    for _ in range(5):
+        res = env.client.post(f"/v1/recommendations/{tips[0].id}/accept", json={"bad": 1})
+        assert res.status_code == 400
+        assert ApiError.model_validate(res.json()).error.code == "VALIDATION_ERROR"
+    assert accept(env, tips[0])[0] == 200
+    assert accept(env, tips[1])[0] == 200
+
+
+def test_malformed_dont_bet_requests_do_not_use_up_its_limit(env_factory: Make) -> None:
+    env = env_factory(seeded=True, rate_limits=limits(reject_user=1))
+    tips = awaiting_tips(env)
+    for _ in range(3):
+        res = env.client.post(f"/v1/recommendations/{tips[0].id}/reject", json={"reason": 12345})
+        assert res.status_code == 400
+    assert env.client.post(f"/v1/recommendations/{tips[0].id}/reject", json={}).status_code == 200
+
+
 def test_each_user_has_their_own_accept_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True, config=COGNITO, verifier=TwoUsers(), rate_limits=limits(accept_user=2))
     tips = _tips_as(env, "token-a")

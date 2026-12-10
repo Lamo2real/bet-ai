@@ -62,12 +62,12 @@ Each API test clones a migrated and seeded template PostgreSQL database, builds 
 | DON'T BET (AC-70 to AC-77) | reject with and without reason; snapshot unchanged; no intent row; P&L excludes rejected |
 | Settings | PATCH deep merge then full validation; invalid patch returns 400 and saves nothing; reset restores defaults |
 | Global stop | `POST /v1/stop` toggles; queued paper submission processed while stopped ends in `FAILED` |
-| Hardening (`test_hardening.py`) | security headers, 64 KB body limit (declared and chunked), global rate limit with CORS headers kept, plain 500 without details, docs only on the local stage, log redaction of tokens, cookies and secrets |
+| Hardening (`test_hardening.py`) | security headers, 64 KB body limit (declared and chunked), global rate limit with `Retry-After` and CORS headers kept, plain 500 without details, docs only on the local stage, log redaction of tokens, cookies and secrets |
 | Lambda packaging | the handler serves an API Gateway HTTP API event; operations (`migrate`, `seed`) cannot be triggered over HTTP; the zip has the handler and migrations and no dev files |
 | Source scans | adapters are imported only by the execution service |
 | Seed | the DEMO seed is built through the real engine and execution flow (`test_seed_db.py`) |
 
-Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-user limit goes through; over it answers 429 with `Retry-After` and leaves no bet intent, no audit event and the tip unchanged; refused clicks are not counted; two users have independent limits; the per-address limit still applies; signed-out attempts are 401 and do not count; DON'T BET has its own bucket in both directions; the limiter counts all buckets or none and reports the right wait.
+Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-user limit goes through; over it answers 429 with `Retry-After` and leaves no bet intent, no audit event and the tip unchanged; refused clicks are not counted; malformed (400) ACCEPT BET and DON'T BET requests do not use up the limit; two users have independent limits; the per-address limit still applies; signed-out attempts are 401 and do not count; DON'T BET has its own bucket in both directions; the limiter counts all buckets or none and reports the right wait.
 
 ## 4. Web component tests (`apps/web`)
 

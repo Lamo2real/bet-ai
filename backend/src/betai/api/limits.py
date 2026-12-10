@@ -1,8 +1,11 @@
 """Rate limits for the bet decision routes (ACCEPT BET and DON'T BET).
 
-These are FastAPI dependencies on the routes, so they run after sign-in (the user id is known)
-and before the route body. A refused request therefore never reaches the bet execution
-service: no bet intent, no audit row, no adapter call.
+The routes call these checks as the first line of their body, so they run after sign-in (the
+user id is known) and after the path and request body were validated, and before anything else.
+A malformed request (400 VALIDATION_ERROR) is answered before the check and never uses up a
+click. A refused request never reaches the bet execution service: no bet intent, no audit row,
+no adapter call. A well-formed click on a tip the user cannot see (404) is still counted, so
+probing ids is limited too.
 
 The counts live in memory (``RateLimiter``). On AWS every Lambda instance keeps its own count,
 so the real ceiling is the limit times the number of warm instances. This is a guard against a
@@ -14,10 +17,9 @@ from __future__ import annotations
 
 import math
 
-from fastapi import Depends, Request
+from fastapi import Request
 
-from betai.api.auth import require_user
-from betai.api.deps import AppContext, get_ctx
+from betai.api.deps import AppContext
 from betai.api.errors import ApiHttpError
 from betai.services.basics import AppUser
 
@@ -47,11 +49,7 @@ def _enforce(ctx: AppContext, checks: list[tuple[str, int]]) -> None:
         raise ApiHttpError(429, "RATE_LIMITED", RATE_LIMITED_MESSAGE, headers=headers)
 
 
-def accept_rate_limit(
-    request: Request,
-    user: AppUser = Depends(require_user),
-    ctx: AppContext = Depends(get_ctx),
-) -> None:
+def accept_rate_limit(request: Request, user: AppUser, ctx: AppContext) -> None:
     """ACCEPT BET: a per-user limit (stricter) and the older per-address limit, counted together."""
     limits = ctx.rate_limits
     _enforce(
@@ -63,6 +61,6 @@ def accept_rate_limit(
     )
 
 
-def reject_rate_limit(user: AppUser = Depends(require_user), ctx: AppContext = Depends(get_ctx)) -> None:
+def reject_rate_limit(user: AppUser, ctx: AppContext) -> None:
     """DON'T BET: its own per-user bucket, so declining tips never uses up ACCEPT BET clicks."""
     _enforce(ctx, [(f"reject-user:{user.id}", ctx.rate_limits.reject_per_user_per_minute)])
