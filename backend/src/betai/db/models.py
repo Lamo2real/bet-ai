@@ -320,15 +320,30 @@ class TacticalObservation(Base):
 
 class MatchEvent(Base):
     __tablename__ = "match_events"
-    __table_args__ = (_data_source_check("match_events"), Index("match_events_fixture_idx", "fixture_id"))
+    __table_args__ = (
+        _data_source_check("match_events"),
+        CheckConstraint(
+            "zone is null or zone in "
+            "('LEFT_WING','LEFT_HALF_SPACE','CENTRE','RIGHT_HALF_SPACE','RIGHT_WING')",
+            name="match_events_zone_chk",
+        ),
+        Index("match_events_fixture_idx", "fixture_id"),
+        Index("match_events_team_type_idx", "team_id", "event_type"),
+    )
 
     id: Mapped[str] = _id()
     fixture_id: Mapped[str] = _fk("fixtures.id")
     player_id: Mapped[str | None] = _fk("players.id", required=False)
     team_id: Mapped[str | None] = _fk("teams.id", required=False)
     minute: Mapped[int] = mapped_column(Integer, nullable=False)
+    #: GOAL, SHOT, PENALTY, CORNER or FREE_KICK. For set pieces ``player_id`` is the taker.
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
+    #: Free text. For PENALTY and FREE_KICK: SCORED or NOT_SCORED.
     detail: Mapped[str | None] = mapped_column(Text)
+    #: Pitch channel from the attacking team's point of view (shots). NULL = not supplied.
+    zone: Mapped[str | None] = mapped_column(Text)
+    #: When the event became known to us. NULL = unknown, and the engine never reads it.
+    recorded_at: Mapped[dt.datetime | None] = _ts(required=False)
     data_source: Mapped[str] = _data_source()
 
 
@@ -352,6 +367,9 @@ class PlayerMatchStatistic(Base):
     assists: Mapped[int] = mapped_column(Integer, nullable=False)
     passes: Mapped[int | None] = mapped_column(Integer)
     tackles: Mapped[int | None] = mapped_column(Integer)
+    #: Crosses attempted and key passes (passes leading straight to a shot). NULL = not supplied.
+    crosses: Mapped[int | None] = mapped_column(Integer)
+    key_passes: Mapped[int | None] = mapped_column(Integer)
     recorded_at: Mapped[dt.datetime] = _ts()
     data_source: Mapped[str] = _data_source()
 

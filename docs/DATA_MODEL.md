@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification and has the same 35 tables, columns, types, constraints and indexes.
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification and has the same 35 tables, columns, types, constraints and indexes.
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -200,6 +200,8 @@ erDiagram
         integer minute
         text event_type
         text detail
+        text zone
+        timestamptz recorded_at
         text data_source
     }
     model_predictions {
@@ -254,6 +256,8 @@ erDiagram
         integer assists
         integer passes
         integer tackles
+        integer crosses
+        integer key_passes
         timestamptz recorded_at
         text data_source
     }
@@ -510,9 +514,9 @@ erDiagram
 | `fixtures` | Matches. `status` is `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED` or `CANCELLED` (check constraint). Goals are filled when finished. |
 | `lineups` | Lineups per match and team. `status` is `CONFIRMED` (official) or `EXPECTED`. Unique per `(fixture, team, status)`. No row means the lineup is UNKNOWN. |
 | `lineup_players` | Who is in a lineup, where (`position`), the role in words, how sure we are (`certainty`: `CONFIRMED`, `INFERRED`, `UNCERTAIN`), expected minutes and how sure we are about them. Unique per `(lineup, player)`. |
-| `tactical_observations` | Notes about tactics, for example a role change, with source and certainty. |
-| `match_events` | Goals and other events by minute. |
-| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
+| `tactical_observations` | Notes about tactics, for example a role change, with source and certainty. Kinds the engine reads: `AVAILABILITY_<STATUS>` (for example `AVAILABILITY_INJURED`, a player's availability) and `INSTRUCTION_<FLAG>` (for example `INSTRUCTION_OVERLAPPING`, a role instruction). Only rows with `observed_at` at or before the decision time are read. |
+| `match_events` | Events by minute: `GOAL`, `SHOT` (detail `ON_TARGET` or `OFF_TARGET`), `PENALTY` (detail `SCORED` or `NOT_SCORED`), `CORNER` and `FREE_KICK`. Optional `zone` (LEFT_WING, LEFT_HALF_SPACE, CENTRE, RIGHT_HALF_SPACE, RIGHT_WING; check constraint) and `recorded_at` (when the event became known). The engine reads only events with `recorded_at` at or before the decision time, for set-piece takers, opponent zone weakness and player zone usage. |
+| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, crosses and key passes (optional), the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
 
 ### Markets and odds
 

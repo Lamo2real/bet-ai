@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 from evalhelpers import T0, decision
 
+from betai.evaluation.backtest import build_history
 from betai.evaluation.baselines import BaseRateTracker, compare_to_baseline, market_baseline, market_pick
 from betai.evaluation.records import FixtureRecord, StatRecord
 from betai.evaluation.settlement import payout_for, profit_for, settle_selection
@@ -217,3 +218,15 @@ def test_baseline_comparison_uses_only_rows_where_both_have_a_probability() -> N
 def test_void_and_partial_results_are_not_scored_as_probabilities() -> None:
     rows = [decision(1, p="0.8", outcome=None, result="VOID", market_p="0.5")]
     assert compare_to_baseline("market", rows, market_pick, seed=1, resamples=10) is None
+
+
+def test_backtest_history_totals_passes_and_tackles_only_when_every_match_has_them() -> None:
+    full = [
+        StatRecord("f1", "p", "T", "CM", 90, 1, 0, 0, 0, T0, T0, passes=40, tackles=2),
+        StatRecord("f2", "p", "T", "CM", 80, 0, 0, 0, 0, T0, T0, passes=35, tackles=1),
+    ]
+    mid = next(iter(build_history(full).values()))
+    assert (mid.passes, mid.tackles) == (75, 3)
+    gap = [*full, StatRecord("f3", "p", "T", "CM", 90, 0, 0, 0, 0, T0, T0, passes=None, tackles=4)]
+    mid = next(iter(build_history(gap).values()))
+    assert (mid.passes, mid.tackles) == (None, 7)

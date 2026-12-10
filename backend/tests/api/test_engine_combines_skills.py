@@ -1,7 +1,9 @@
 """The engine keeps one estimate per bet across skills and one per-player cap.
 
 Two stand-in skills reuse the defender-to-attacker logic on the DEMO seed, so both
-estimate the same bets for the same starters. All data is fictional DEMO data.
+estimate the same bets for the same starters. The kept estimate is the most specific
+skill's (SPECIFICITY_ORDER); the other skill's evidence and features join it.
+All data is fictional DEMO data.
 """
 
 from __future__ import annotations
@@ -108,8 +110,9 @@ def test_two_skills_on_the_same_bet_give_one_recommendation(
 
     same_bet = [r for r in runs if r.reasons == [SAME_BET_REASON]]
     assert same_bet
-    # The more careful estimate (lower probability, lower expected value) is the one kept:
-    # every dropped twin estimate has a defender-to-attacker estimate on the same bet that went on.
+    # The most specific skill's estimate is the one kept (defender-to-attacker comes before
+    # position-mismatch): every dropped twin estimate has a defender-to-attacker estimate on the
+    # same bet that was checked against the price.
     kept = {
         bet(r): r
         for r in runs
@@ -117,7 +120,7 @@ def test_two_skills_on_the_same_bet_give_one_recommendation(
     }
     assert {r.strategy_key for r in same_bet} == {TWIN_KEY}
     for r in same_bet:
-        assert bet(r) in kept and kept[bet(r)].outcome in ("RECOMMENDED", "NO_BET")
+        assert bet(r) in kept and kept[bet(r)].outcome in ("RECOMMENDED", "NO_BET", "NO_PRICE")
     recommended_bets = [bet(r) for r in recommended]
     assert len(recommended_bets) == len(set(recommended_bets))
     assert all(r.outcome == "NO_BET" for r in same_bet)
@@ -133,3 +136,40 @@ def test_a_signal_without_an_estimate_is_recorded(env_factory: Make, monkeypatch
         assert r.reasons[-1] == SIGNAL_WITHOUT_ESTIMATE_REASON
         assert len(r.reasons) >= 2 and r.features
     assert not any(r.outcome == "RECOMMENDED" for r in runs)
+
+
+def test_a_combined_tip_names_every_skill_and_merges_features_once(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    twin = replace(DEFENDER_TO_ATTACKER, key=TWIN_KEY, evaluate=_twin)
+    skills = {DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER, TWIN_KEY: twin}
+    monkeypatch.setattr(engine, "get_strategy_skill", lambda key: skills.get(key))
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        user_id = s.scalars(select(m.User.id)).first()
+        assert user_id is not None
+        settings = get_settings(s, user_id)
+        for key in skills:
+            settings.picks.strategies[key] = True
+        save_settings(s, user_id, settings, SEED_NOW)
+        fixture_ids = list(s.scalars(select(m.Fixture.id).where(m.Fixture.status == "SCHEDULED")).all())
+        before = set(s.scalars(select(m.Recommendation.id)).all())
+        run_engine(s, EngineOptions(user_id, at(5), fixture_ids, "DEMO"))
+        s.flush()
+        recs = [r for r in s.scalars(select(m.Recommendation)).all() if r.id not in before]
+        assert recs
+        label = f"{DEFENDER_TO_ATTACKER.name} v{DEFENDER_TO_ATTACKER.version}: "
+        for rec in recs:
+            assert [x["key"] for x in rec.strategies] == [DEFENDER_TO_ATTACKER.key, TWIN_KEY]
+            run = s.get(m.StrategyRun, rec.strategy_run_id)
+            assert run is not None and run.strategy_key == DEFENDER_TO_ATTACKER.key
+            keys = [f["key"] for f in run.features]
+            assert len(keys) == len(set(keys)), "a feature key was counted twice"
+            evidence = s.scalars(
+                select(m.RecommendationEvidence).where(m.RecommendationEvidence.recommendation_id == rec.id)
+            ).all()
+            texts = [e.text for e in evidence if e.text.startswith(label)]
+            assert texts, "skill evidence is labelled with the skill and its version"
+            # The twin repeats defender-to-attacker's evidence word for word: it is shown once.
+            assert len(texts) == len(set(texts))
+        s.rollback()

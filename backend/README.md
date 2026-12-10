@@ -9,7 +9,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
 | `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
-| `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow. |
+| `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow, with one fictional scenario per pre-match strategy skill. |
 | `betai.execution` | execution worker Lambda placeholder. It refuses every message until Stage 7. |
 
 ## Setup

@@ -155,16 +155,20 @@ def _plain(d: Decimal) -> str:
 
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], []])
     for r in rows:
         if r.minutes <= 0:
             continue
-        a = acc[role_group_of(r.position_played)]
+        g = role_group_of(r.position_played)
+        a = acc[g]
         a[0] += 1
         a[1] += r.minutes
         a[2] += r.shots
         a[3] += r.shots_on_target
         a[4] += r.goals
         a[5] += r.assists
+        extra[g][0].append(r.passes)
+        extra[g][1].append(r.tackles)
     return {
         g: RoleHistory(
             appearances=a[0],
@@ -173,9 +177,18 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
             shots_on_target=a[3],
             goals=a[4],
             assists=a[5],
+            # Passes and tackles only when every match has them (None = not supplied).
+            passes=_total(extra[g][0]),
+            tackles=_total(extra[g][1]),
         )
         for g, a in acc.items()
     }
+
+
+def _total(values: list[int | None]) -> int | None:
+    if not values or any(v is None for v in values):
+        return None
+    return sum(v for v in values if v is not None)
 
 
 def build_strategy_input(
