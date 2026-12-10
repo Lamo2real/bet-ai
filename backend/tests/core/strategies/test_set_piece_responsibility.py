@@ -676,3 +676,76 @@ def test_registered_as_implemented() -> None:
     assert IMPLEMENTED_SKILLS["set-piece-responsibility"] is SET_PIECE_RESPONSIBILITY
     assert default_strategy_toggles()["set-piece-responsibility"] is True
     assert len(STRATEGY_REGISTRY) == 11
+
+
+# ---------------------------------------------------------------------------
+# Review fixes
+# ---------------------------------------------------------------------------
+
+
+def test_confirmed_order_with_a_higher_ranked_non_starter_is_an_inference() -> None:
+    r = signal(set_order("CORNER", [USUAL, "pl-demo-9", PLAYER], "CONFIRMED"))
+    assert feature(r, "setpiece.corner_assignment") == "CONFIRMED_ORDER_NEXT_STARTER"
+    assert not any("club has named" in e.text for e in r.evidence)
+    share = Decimal(feature(r, "setpiece.corner_take_share"))
+    assert share < SPR_THRESHOLDS.confirmed_take_share
+    assert share <= SPR_THRESHOLDS.max_inferred_take_share
+    assert any(e.kind == "INFERENCE" and "next starter in the club's order" in e.text for e in r.evidence)
+    assert any(e.kind == "FACT" and "ranks other players ahead of Tom Ashby" in e.text for e in r.evidence)
+
+
+def test_set_piece_features_pass_the_backtest_leakage_allowlist() -> None:
+    from betai.evaluation.leakage import check_feature_allowlist
+
+    assert check_feature_allowlist([f.key for f in signal().features]) == []
+
+
+def test_per90_without_team_totals_uses_each_record_over_its_own_window() -> None:
+    def shorter_window(d: Data) -> None:
+        d["team"]["setPieceVolume"] = None
+        for t in takers(d):
+            if t["playerId"] == OTHER:
+                t["windowMatches"] = 5
+
+    r = signal(shorter_window)
+    # 38/10 + 9/10 + 3/5 corners per match.
+    assert feature(r, "setpiece.corners_per90") == "5.3000"
+    assert any("in the last 5 to 10 matches" in e.text for e in r.evidence)
+
+
+def test_abstains_when_team_totals_do_not_cover_recent_matches() -> None:
+    def old_window(d: Data) -> None:
+        d["team"]["setPieceVolume"]["windowStartUtc"] = "2024-01-01T00:00:00Z"
+        d["team"]["setPieceVolume"]["windowEndUtc"] = "2024-06-01T00:00:00Z"
+
+    assert "team set-piece totals do not cover recent matches" in reasons(old_window)
+
+
+def test_headline_is_grammatical_with_two_absent_usual_takers() -> None:
+    def second_free_kick_taker(d: Data) -> None:
+        d["team"]["setPieceTakers"] = [t for t in takers(d) if t["kind"] == "CORNER"] + [
+            _taker("FREE_KICK", "pl-demo-5", "Rob Ellery", 14, 1),
+            _taker("FREE_KICK", PLAYER, "Tom Ashby", 4, 0),
+            _taker("FREE_KICK", OTHER, "Sam Pryor", 2, 0),
+        ]
+
+    two = signal(second_free_kick_taker).signals[0].headline
+    assert two.endswith("while Leo Marsh and Rob Ellery are not starting.")
+    assert signal().signals[0].headline.endswith("while Leo Marsh is not starting.")
+
+
+def test_same_usual_taker_for_both_kinds_is_described_once() -> None:
+    def injured(d: Data) -> None:
+        d["team"]["availability"] = [
+            {
+                "playerId": USUAL,
+                "status": "INJURED",
+                "certainty": "CONFIRMED",
+                "source": "DEMO news feed",
+                "observedAtUtc": "2026-11-29T10:00:00Z",
+            }
+        ]
+
+    texts = [e.text for e in signal(injured).evidence]
+    assert texts.count("Leo Marsh is not in the official starting lineup.") == 1
+    assert texts.count("Leo Marsh is injured.") == 1

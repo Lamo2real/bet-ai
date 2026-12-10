@@ -11,7 +11,7 @@ probability estimates; ``evaluate_opportunity`` compares them with the price.
 Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
 
     usual taker  = the player with the most takes of that kind in the window (at least 50%)
-    takeShare    = 0.85 for a CONFIRMED club order, else read from history (see below)
+    takeShare    = 0.85 when a CONFIRMED club order names him next, else read from history
     takes        = setPiecesPer90 * expectedMinutes / 90 * takeShare
     assistPerTake = v * ownAssistsPerTake + (1 - v) * prior,  v = ownTakes / (ownTakes + 100)
     lambdaAssists = openPlayAssistsPer90 * expectedMinutes / 90 + sum(takes * assistPerTake)
@@ -56,7 +56,10 @@ SetPieceDuty = Literal["CORNER", "FREE_KICK"]
 _DUTIES: tuple[SetPieceDuty, ...] = ("CORNER", "FREE_KICK")
 
 #: How the stand-in was identified.
-TakerAssignment = Literal["CONFIRMED_ORDER", "INFERRED_ORDER", "HISTORY"]
+#: CONFIRMED_ORDER: the club named him first after the absent usual taker.
+#: CONFIRMED_ORDER_NEXT_STARTER: he is the first starter in a confirmed order, but the club
+#: ranked other players (not starting) above him. That reading is ours, so it is an inference.
+TakerAssignment = Literal["CONFIRMED_ORDER", "CONFIRMED_ORDER_NEXT_STARTER", "INFERRED_ORDER", "HISTORY"]
 
 _SINGULAR: MappingProxyType[SetPieceDuty, str] = MappingProxyType(
     {"CORNER": "corner", "FREE_KICK": "free-kick"}
@@ -144,6 +147,7 @@ class _DutyChange(NamedTuple):
     usual: SetPieceTakerRecord
     team_taken: int
     window_matches: int
+    window_matches_max: int
     assignment: TakerAssignment
     order: SetPieceTakerOrder | None
     own: SetPieceTakerRecord | None
@@ -198,15 +202,16 @@ def _latest_order(inp: StrategyInput, kind: SetPieceDuty) -> SetPieceTakerOrder 
 
 
 def _per90(
-    inp: StrategyInput, kind: SetPieceDuty, team_taken: int, window_matches: int
+    inp: StrategyInput, kind: SetPieceDuty, records: list[SetPieceTakerRecord]
 ) -> tuple[Decimal, bool]:
     """Team set pieces of this kind per 90 minutes: from team totals when given, else from takes."""
     vol = inp.team.set_piece_volume
     if vol is not None and vol.minutes > 0:
         won = vol.corners_won if kind == "CORNER" else vol.free_kicks_won
         return dec(won) / vol.minutes * 90, True
-    # One team match is about 90 minutes.
-    return dec(team_taken) / dec(window_matches), False
+    # One team match is about 90 minutes. Each record is a rate over its own window, so records
+    # with different window lengths are added as rates, never as raw counts over one window.
+    return sum((dec(r.taken) / dec(r.window_matches) for r in records), Decimal(0)), False
 
 
 def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> _DutyChange | str:
@@ -248,11 +253,18 @@ def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> 
         if _age_days_over(order.observed_at_utc, inp.now, t.max_set_piece_data_age_days):
             return f"The {one} taker order is too old (older than {t.max_set_piece_data_age_days} days)."
         if order.certainty != "UNCERTAIN":
-            first = next((p for p in order.player_ids if p in starters and p != usual.player_id), None)
+            others = [p for p in order.player_ids if p != usual.player_id]
+            first = next((p for p in others if p in starters), None)
             if first is not None and first != player_id:
                 return f"The {one} taker order names someone else as the next choice."
             if first == player_id:
-                assignment = "CONFIRMED_ORDER" if order.certainty == "CONFIRMED" else "INFERRED_ORDER"
+                if order.certainty != "CONFIRMED":
+                    assignment = "INFERRED_ORDER"
+                elif others[0] == player_id:
+                    assignment = "CONFIRMED_ORDER"
+                else:
+                    # The club named someone else (not starting) ahead of him.
+                    assignment = "CONFIRMED_ORDER_NEXT_STARTER"
         if assignment is None:
             order = None
     if assignment is None:
@@ -279,18 +291,19 @@ def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> 
     history_share = dec(own_taken) / dec(remaining) if remaining > 0 else Decimal(0)
     if assignment == "CONFIRMED_ORDER":
         take_share = t.confirmed_take_share
-    elif assignment == "INFERRED_ORDER":
+    elif assignment in ("INFERRED_ORDER", "CONFIRMED_ORDER_NEXT_STARTER"):
         take_share = min_dec(t.max_inferred_take_share, max(t.inferred_order_min_take_share, history_share))
     else:
         take_share = min_dec(t.max_inferred_take_share, history_share)
     # Always below take_share: the usual taker (at least half the takes) is out of the count.
     previous_share = dec(own_taken) / dec(team_taken)
-    per90, from_volume = _per90(inp, kind, team_taken, window_matches)
+    per90, from_volume = _per90(inp, kind, records)
     return _DutyChange(
         kind=kind,
         usual=usual,
         team_taken=team_taken,
         window_matches=window_matches,
+        window_matches_max=max(r.window_matches for r in records),
         assignment=assignment,
         order=order,
         own=own,
@@ -335,6 +348,11 @@ def _general_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
         if _age_days_over(vol.observed_at_utc, inp.now, t.max_set_piece_data_age_days):
             reasons.append(
                 f"The team set-piece totals are too old (older than {t.max_set_piece_data_age_days} days)."
+            )
+        if _age_days_over(vol.window_end_utc, inp.now, t.max_window_end_age_days):
+            reasons.append(
+                "The team set-piece totals do not cover recent matches "
+                f"(they end more than {t.max_window_end_age_days} days ago)."
             )
         if vol.matches < t.min_window_matches or vol.minutes <= 0:
             reasons.append(f"The team set-piece totals cover fewer than {t.min_window_matches} matches.")
@@ -416,6 +434,45 @@ def _in_100(p: Decimal) -> str:
     return dec_to_string(to_places(p * 100, 0))
 
 
+def _absence_evidence(inp: StrategyInput, lineup: TeamLineup, usual: SetPieceTakerRecord) -> list[Evidence]:
+    """Lineup absence and injury or suspension news for one absent usual taker."""
+    evidence: list[Evidence] = []
+    if lineup.status == "CONFIRMED":
+        evidence.append(
+            Evidence(
+                kind="FACT",
+                text=f"{usual.player_name} is not in the official starting lineup.",
+                source=lineup.source,
+                observed_at_utc=lineup.observed_at_utc,
+            )
+        )
+    else:
+        evidence.append(
+            Evidence(
+                kind="INFERENCE",
+                text=f"The expected lineup (not official yet) leaves out {usual.player_name}.",
+                source=lineup.source,
+                observed_at_utc=lineup.observed_at_utc,
+            )
+        )
+    news = next((a for a in inp.team.availability if a.player_id == usual.player_id), None)
+    if news is not None and news.status in ("INJURED", "SUSPENDED"):
+        word = news.status.lower()
+        evidence.append(
+            Evidence(
+                kind="FACT" if news.certainty == "CONFIRMED" else "INFERENCE",
+                text=(
+                    f"{usual.player_name} is {word}."
+                    if news.certainty == "CONFIRMED"
+                    else f"Reports suggest {usual.player_name} is {word}. This is not confirmed."
+                ),
+                source=news.source,
+                observed_at_utc=news.observed_at_utc,
+            )
+        )
+    return evidence
+
+
 def _build_evidence(
     inp: StrategyInput,
     lineup: TeamLineup,
@@ -428,6 +485,8 @@ def _build_evidence(
     skill_source = f"{SET_PIECE_RESPONSIBILITY_KEY} v{SET_PIECE_RESPONSIBILITY_VERSION}"
     official = lineup.status == "CONFIRMED"
     evidence: list[Evidence] = []
+    #: Absent usual takers already described (one player can be the usual taker for both kinds).
+    described: set[str] = set()
     if official:
         evidence.append(
             Evidence(
@@ -449,50 +508,25 @@ def _build_evidence(
     for kind, c in changes.items():
         many = _PLURAL[kind]
         usual = c.usual
+        window = (
+            f"{c.window_matches}"
+            if c.window_matches == c.window_matches_max
+            else f"{c.window_matches} to {c.window_matches_max}"
+        )
         evidence.append(
             Evidence(
                 kind="STATISTIC",
                 text=(
                     f"{usual.player_name} took {usual.taken} of the team's {c.team_taken} {many} "
-                    f"in the last {c.window_matches} matches."
+                    f"in the last {window} matches."
                 ),
                 source=usual.source,
                 observed_at_utc=usual.observed_at_utc,
             )
         )
-        if official:
-            evidence.append(
-                Evidence(
-                    kind="FACT",
-                    text=f"{usual.player_name} is not in the official starting lineup.",
-                    source=lineup.source,
-                    observed_at_utc=lineup.observed_at_utc,
-                )
-            )
-        else:
-            evidence.append(
-                Evidence(
-                    kind="INFERENCE",
-                    text=f"The expected lineup (not official yet) leaves out {usual.player_name}.",
-                    source=lineup.source,
-                    observed_at_utc=lineup.observed_at_utc,
-                )
-            )
-        news = next((a for a in inp.team.availability if a.player_id == usual.player_id), None)
-        if news is not None and news.status in ("INJURED", "SUSPENDED"):
-            word = news.status.lower()
-            evidence.append(
-                Evidence(
-                    kind="FACT" if news.certainty == "CONFIRMED" else "INFERENCE",
-                    text=(
-                        f"{usual.player_name} is {word}."
-                        if news.certainty == "CONFIRMED"
-                        else f"Reports suggest {usual.player_name} is {word}. This is not confirmed."
-                    ),
-                    source=news.source,
-                    observed_at_utc=news.observed_at_utc,
-                )
-            )
+        if usual.player_id not in described:
+            evidence += _absence_evidence(inp, lineup, usual)
+            described.add(usual.player_id)
         if c.assignment == "CONFIRMED_ORDER" and c.order is not None:
             evidence.append(
                 Evidence(
@@ -500,6 +534,29 @@ def _build_evidence(
                     text=f"The club has named {name} as the next choice for {many}.",
                     source=c.order.source,
                     observed_at_utc=c.order.observed_at_utc,
+                )
+            )
+        elif c.assignment == "CONFIRMED_ORDER_NEXT_STARTER" and c.order is not None:
+            evidence.append(
+                Evidence(
+                    kind="FACT",
+                    text=(
+                        f"The club's {_SINGULAR[kind]} order ranks other players ahead of {name}, "
+                        "and none of them is in this starting lineup."
+                    ),
+                    source=c.order.source,
+                    observed_at_utc=c.order.observed_at_utc,
+                )
+            )
+            evidence.append(
+                Evidence(
+                    kind="INFERENCE",
+                    text=(
+                        f"So we think {name}, the next starter in the club's order, will take the "
+                        f"{many}. The club did not name him as the next choice."
+                    ),
+                    source=skill_source,
+                    observed_at_utc=inp.now,
                 )
             )
         elif c.assignment == "INFERRED_ORDER" and c.order is not None:
@@ -670,13 +727,17 @@ def evaluate_set_piece_responsibility(inp: StrategyInput) -> StrategyAbstain | S
     ]
 
     duties = " and ".join(_PLURAL[k] for k in changes)
-    absent = " and ".join(dict.fromkeys(c.usual.player_name for c in changes.values()))
+    absent_names = list(dict.fromkeys(c.usual.player_name for c in changes.values()))
+    absent = " and ".join(absent_names)
+    verb = "is" if len(absent_names) == 1 else "are"
     return StrategySignalResult(
         kind="SIGNAL",
         signals=[
             StrategySignal(
                 key=SET_PIECE_RESPONSIBILITY_KEY,
-                headline=f"{inp.player.name} is likely to take the {duties} while {absent} is not starting.",
+                headline=(
+                    f"{inp.player.name} is likely to take the {duties} while {absent} {verb} not starting."
+                ),
             )
         ],
         evidence=_build_evidence(inp, lineup, changes, model, p_assist, p_assist_before),
