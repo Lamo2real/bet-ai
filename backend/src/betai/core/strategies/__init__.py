@@ -1,5 +1,16 @@
 """Strategy skills (pure tactical signal modules)."""
 
+from .advanced_full_back import (
+    ADVANCED_FULL_BACK,
+    ADVANCED_FULL_BACK_KEY,
+    ADVANCED_FULL_BACK_VERSION,
+    ADVANCED_ROLE_PRIORS,
+    ADVANCED_ROLE_UPLIFT,
+    AFB_THRESHOLDS,
+    advanced_full_back_triggers,
+    advanced_profile,
+    evaluate_advanced_full_back,
+)
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
     DEFENDER_TO_ATTACKER,
@@ -67,6 +78,15 @@ from .types import (
 )
 
 __all__ = [
+    "ADVANCED_FULL_BACK",
+    "ADVANCED_FULL_BACK_KEY",
+    "ADVANCED_FULL_BACK_VERSION",
+    "ADVANCED_ROLE_PRIORS",
+    "ADVANCED_ROLE_UPLIFT",
+    "AFB_THRESHOLDS",
+    "advanced_full_back_triggers",
+    "advanced_profile",
+    "evaluate_advanced_full_back",
     "ATTACKING_POSITIONS",
     "ATTACKING_ROLE_PRIORS",
     "DEFENDER_TO_ATTACKER",

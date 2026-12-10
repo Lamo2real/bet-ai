@@ -39,7 +39,7 @@
         "strategies": {
           "position-mismatch": false,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": false,
           "penalty-responsibility": true,
           "set-piece-responsibility": false,
@@ -94,7 +94,7 @@
     "expected": {
       "position-mismatch": false,
       "defender-to-attacker": true,
-      "advanced-full-back": false,
+      "advanced-full-back": true,
       "formation-change": false,
       "penalty-responsibility": true,
       "set-piece-responsibility": false,
@@ -3747,7 +3747,7 @@
         "strategies": {
           "position-mismatch": false,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": false,
           "penalty-responsibility": true,
           "set-piece-responsibility": false,
@@ -3920,7 +3920,7 @@
         "strategies": {
           "position-mismatch": false,
           "defender-to-attacker": true,
-          "advanced-full-back": false,
+          "advanced-full-back": true,
           "formation-change": false,
           "penalty-responsibility": true,
           "set-piece-responsibility": false,

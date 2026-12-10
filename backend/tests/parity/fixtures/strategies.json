@@ -11269,8 +11269,8 @@
         "key": "advanced-full-back",
         "name": "Advanced full-back",
         "plainDescription": "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more.",
-        "status": "DESIGNED",
-        "version": "0.1.0",
+        "status": "IMPLEMENTED",
+        "version": "1.0.0",
         "relevantMarkets": [
           "PLAYER_ASSIST",
           "PLAYER_SHOTS",
@@ -11392,7 +11392,7 @@
     "expected": {
       "position-mismatch": false,
       "defender-to-attacker": true,
-      "advanced-full-back": false,
+      "advanced-full-back": true,
       "formation-change": false,
       "penalty-responsibility": true,
       "set-piece-responsibility": false,
