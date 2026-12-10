@@ -226,6 +226,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "position-mismatch",
         "defender-to-attacker",
         "advanced-full-back",
+        "formation-change",
         "penalty-responsibility",
         "set-piece-responsibility",
         "expected-minutes-mismatch",

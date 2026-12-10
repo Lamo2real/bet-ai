@@ -115,7 +115,7 @@ src/betai/core/
   settings.py       DEFAULT_SETTINGS, merge, reset, SAFE_LIMIT_WARNINGS
   state_machine.py  transition table, IllegalTransitionError
   opportunity.py metrics.py
-  strategies/       types, positions, poisson, defender_to_attacker, position_mismatch, set_piece_responsibility, registry (11 skills)
+  strategies/       types, positions, poisson, defender_to_attacker, position_mismatch, formation_change, set_piece_responsibility, registry (11 skills)
 tests/core/         unit tests of the pure core (plus the no-float guard)
 tests/parity/       fixtures/*.json (frozen expected outputs) and test_parity.py
 ```

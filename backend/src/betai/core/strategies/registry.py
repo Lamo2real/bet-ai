@@ -12,6 +12,7 @@ from ..schemas import MarketType
 from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .expected_minutes_mismatch import EXPECTED_MINUTES_MISMATCH
+from .formation_change import FORMATION_CHANGE
 from .market_lag import MARKET_LAG
 from .odds_comparison import ODDS_COMPARISON
 from .opponent_weakness import OPPONENT_WEAKNESS
@@ -75,11 +76,12 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=ADVANCED_FULL_BACK.version,
     ),
     _meta(
-        "formation-change",
-        "Formation change",
-        "The team changes its shape (for example from four defenders to three), "
-        "which changes the jobs of several players.",
-        ["PLAYER_SHOTS", "PLAYER_PASSES", "PLAYER_TACKLES", "PLAYER_ASSIST"],
+        FORMATION_CHANGE.key,
+        FORMATION_CHANGE.name,
+        FORMATION_CHANGE.plain_description,
+        list(FORMATION_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=FORMATION_CHANGE.version,
     ),
     _meta(
         PENALTY_RESPONSIBILITY.key,
@@ -143,6 +145,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
 IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
     {
         DEFENDER_TO_ATTACKER.key: DEFENDER_TO_ATTACKER,
+        FORMATION_CHANGE.key: FORMATION_CHANGE,
         EXPECTED_MINUTES_MISMATCH.key: EXPECTED_MINUTES_MISMATCH,
         POSITION_MISMATCH.key: POSITION_MISMATCH,
         ADVANCED_FULL_BACK.key: ADVANCED_FULL_BACK,
