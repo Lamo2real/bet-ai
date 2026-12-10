@@ -1,4 +1,4 @@
-"""Strategy skill: opponent-weakness, v1.0.0.
+"""Strategy skill: opponent-weakness, v1.1.0.
 
 Plain idea: the opponent lets in a lot exactly where this player does most of
 his work (for example many shots down its left side, facing a right winger).
@@ -11,16 +11,21 @@ probability estimates; ``evaluate_opportunity`` compares them with the price.
 Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
 
     trigger  : weakness index in the player's main zone >= 1.25, over 6 to 10 opponent matches
+    weak     : a metric whose main-zone index is usable and >= 1.25
+    metric   : the trigger's own market uses the trigger metric; every other market uses
+               its first weak metric. A market with no weak metric gets no estimate.
     shrunk   = 1 + (index - 1) * matches / (matches + 10)
     mult     = sum(zoneShare * shrunk) + (1 - sum(zoneShare)) * 1, clamped to 0.6 to 1.6
-    rate90   = player's own per-90 rate in the role group of his match position
+               (a market whose mult is not above 1 gets no estimate)
+    w        = roleMinutes / (roleMinutes + 900)
+    rate90   = w * own per-90 rate + (1 - w) * role-group prior (role group of his match position)
     lambda   = rate90 * expectedMinutes / 90 * mult
-    P(X >= k) from a Poisson distribution with mean lambda.
+    P(X >= k) from a Poisson distribution with mean lambda, kept within 0.0001 to 0.9999.
 
 The zone multiplier replaces the generic team and opponent context multiplier
 (``context.multiplier``), it is never stacked on top of it.
 
-The shrinkage strength and limits are illustrative starting values, NOT fitted
+The shrinkage strengths, priors and limits are illustrative starting values, NOT fitted
 on licensed data yet. They must be validated (Stage 4) before LIVE use.
 """
 
@@ -38,6 +43,7 @@ from .positions import POSITION_NAMES, role_group_of
 from .types import (
     MarketEstimate,
     PitchZone,
+    RoleGroup,
     RoleHistory,
     StrategyAbstain,
     StrategyFeature,
@@ -52,7 +58,7 @@ from .types import (
 )
 
 OPPONENT_WEAKNESS_KEY = "opponent-weakness"
-OPPONENT_WEAKNESS_VERSION = "1.0.0"
+OPPONENT_WEAKNESS_VERSION = "1.1.0"
 
 
 class _Thresholds(NamedTuple):
@@ -76,6 +82,8 @@ class _Thresholds(NamedTuple):
     min_role_minutes: int
     #: Opponent matches at which the raw index and "league average" (1.0) get equal weight.
     index_prior_strength_matches: int
+    #: Role minutes at which the player's own rates and the role-group prior get equal weight.
+    rate_prior_strength_minutes: int
     #: Limits for the zone multiplier.
     multiplier_min: Decimal
     multiplier_max: Decimal
@@ -92,6 +100,7 @@ OW_THRESHOLDS = _Thresholds(
     min_expected_minutes=30,
     min_role_minutes=450,
     index_prior_strength_matches=10,
+    rate_prior_strength_minutes=900,
     multiplier_min=Decimal("0.6"),
     multiplier_max=Decimal("1.6"),
 )
@@ -173,6 +182,9 @@ _LINES: MappingProxyType[_Market, tuple[str | None, ...]] = MappingProxyType(
     }
 )
 
+_PROB_MIN = Decimal("0.0001")
+_PROB_MAX = Decimal("0.9999")
+
 _FUTURE = "Some data is dated after the decision time. We never use information from the future."
 
 
@@ -190,6 +202,17 @@ class _Rates(NamedTuple):
         if market == "ANYTIME_GOALSCORER":
             return self.goals
         return self.assists
+
+
+#: Per-90 priors per role group (illustrative, to be re-fitted on licensed data).
+ROLE_GROUP_PRIORS: MappingProxyType[RoleGroup, _Rates] = MappingProxyType(
+    {
+        "ATTACKING": _Rates(Decimal("2.2"), Decimal("0.8"), Decimal("0.3"), Decimal("0.15")),
+        "MIDFIELD": _Rates(Decimal("1.1"), Decimal("0.35"), Decimal("0.08"), Decimal("0.12")),
+        "DEFENSIVE": _Rates(Decimal("0.6"), Decimal("0.18"), Decimal("0.04"), Decimal("0.06")),
+        "GOALKEEPER": _Rates(Decimal("0.01"), Decimal("0.005"), Decimal("0.001"), Decimal("0.002")),
+    }
+)
 
 
 class _MainZone(NamedTuple):
@@ -251,12 +274,26 @@ def _shrunk_index(w: ZoneWeakness, effect_scale: Decimal = Decimal(1)) -> Decima
     return 1 + (w.weakness_index - 1) * weight * effect_scale
 
 
+def _weak(w: ZoneWeakness | None) -> bool:
+    """Usable and at or above the trigger level: the opponent is clearly weak on this metric."""
+    return w is not None and _usable(w) and w.weakness_index >= OW_THRESHOLDS.trigger_index
+
+
 def _market_metric(
-    market: _Market, main: PitchZone, weakness: dict[tuple[PitchZone, ZoneMetric], ZoneWeakness]
+    market: _Market,
+    main: PitchZone,
+    weakness: dict[tuple[PitchZone, ZoneMetric], ZoneWeakness],
+    trigger: ZoneMetric,
 ) -> ZoneMetric | None:
-    """First metric for this market that has usable data in the player's main zone."""
+    """Metric that moves this market, or None when the opponent is not weak on any of its metrics.
+
+    The trigger's own market always uses the trigger metric, so the headline, the evidence and
+    the estimate speak about the same weakness. Other markets use their first weak metric.
+    """
+    if _METRIC_MARKET[trigger] == market:
+        return trigger
     for metric in MARKET_METRICS[market]:
-        if _usable(weakness.get((main, metric))):
+        if _weak(weakness.get((main, metric))):
             return metric
     return None
 
@@ -384,18 +421,27 @@ def _abstain_reasons(
     return reasons
 
 
-def _own_rates(role: RoleHistory) -> _Rates:
+def _history_weight(role: RoleHistory) -> Decimal:
+    m = max_dec(Decimal(0), role.minutes)
+    return m / (m + OW_THRESHOLDS.rate_prior_strength_minutes)
+
+
+def _own_rates(role: RoleHistory, group: RoleGroup) -> _Rates:
+    """Own per-90 rates blended with the role-group prior, so a short history counts less."""
     m = role.minutes
+    prior = ROLE_GROUP_PRIORS[group]
+    weight = _history_weight(role)
 
-    def per90(count: int) -> Decimal:
-        return dec(count) / m * 90 if m > 0 else Decimal(0)
+    def blend(count: int, prior_rate: Decimal) -> Decimal:
+        own = dec(count) / m * 90 if m > 0 else Decimal(0)
+        return weight * own + (1 - weight) * prior_rate
 
-    shots = per90(role.shots)
+    shots = blend(role.shots, prior.shots)
     return _Rates(
         shots=shots,
-        shots_on_target=min_dec(per90(role.shots_on_target), shots),
-        goals=per90(role.goals),
-        assists=per90(role.assists),
+        shots_on_target=min_dec(blend(role.shots_on_target, prior.shots_on_target), shots),
+        goals=blend(role.goals, prior.goals),
+        assists=blend(role.assists, prior.assists),
     )
 
 
@@ -413,6 +459,7 @@ def _build_evidence(
     trigger: ZoneWeakness,
     rates: _Rates,
     multipliers: dict[_Market, Decimal],
+    metrics: dict[_Market, ZoneMetric],
 ) -> list[Evidence]:
     p = inp.player
     pos = inp.match_role.position
@@ -496,7 +543,8 @@ def _build_evidence(
         )
     )
     parts = [
-        f"{_METRIC_NAMES_BY_MARKET[market]} x{dec_to_string(to_places(mult, 2))}"
+        f"{_METRIC_NAMES_BY_MARKET[market]} x{dec_to_string(to_places(mult, 2))} "
+        f"(from {_METRIC_NAMES[metrics[market]]} allowed)"
         for market, mult in multipliers.items()
     ]
     evidence.append(
@@ -505,7 +553,9 @@ def _build_evidence(
             text=(
                 f"His own rates in this kind of role: about {dec_to_string(to_places(rates.shots, 2))} "
                 f"shots and {dec_to_string(to_places(rates.shots_on_target, 2))} shots on target per 90 "
-                f"minutes. Our matchup adjustment: {', '.join(parts)}."
+                "minutes (blended with a typical rate for the role, so a short history counts "
+                f"less). Our matchup adjustment: {', '.join(parts)}. Markets where the opponent is "
+                "not clearly weak get no estimate from this skill."
             ),
             source=skill_source,
             observed_at_utc=stats_at,
@@ -527,7 +577,8 @@ _METRIC_NAMES_BY_MARKET: MappingProxyType[_Market, str] = MappingProxyType(
 def _estimate(
     market: MarketType, line: str | None, selection: Literal["OVER", "YES"], p: Decimal
 ) -> MarketEstimate:
-    return MarketEstimate(market=market, line=line, selection=selection, probability=fmt4(p))
+    bounded = max_dec(_PROB_MIN, min_dec(_PROB_MAX, p))
+    return MarketEstimate(market=market, line=line, selection=selection, probability=fmt4(bounded))
 
 
 @core_context
@@ -548,18 +599,33 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
     # Strongest weakness in his main zone (ties: the first metric in a fixed order).
     trigger = max(usable, key=lambda w: (w.weakness_index, -_METRIC_ORDER.index(w.metric)))
 
-    rates = _own_rates(role)
+    group = role_group_of(inp.match_role.position)
+    rates = _own_rates(role, group)
     minutes = inp.expected_minutes.minutes
     metrics: dict[_Market, ZoneMetric] = {}
     multipliers: dict[_Market, Decimal] = {}
     lambdas: dict[_Market, Decimal] = {}
     for market in _MARKET_ORDER:
-        metric = _market_metric(market, main.zone, weakness)
+        metric = _market_metric(market, main.zone, weakness, trigger.metric)
         if metric is None:
             continue
+        mult = _zone_multiplier(metric, usage, weakness)
+        # Strong zones elsewhere can cancel the weakness. Then this skill has nothing to say here.
+        if mult <= 1:
+            continue
         metrics[market] = metric
-        multipliers[market] = _zone_multiplier(metric, usage, weakness)
-        lambdas[market] = rates.of(market) * minutes / 90 * multipliers[market]
+        multipliers[market] = mult
+        lambdas[market] = rates.of(market) * minutes / 90 * mult
+
+    head = _METRIC_MARKET[trigger.metric]
+    if head not in lambdas:
+        return StrategyAbstain(
+            kind="ABSTAIN",
+            reasons=[
+                f"{inp.opponent.name} are weak in the {ZONE_NAMES[main.zone]}, but he spends a lot of "
+                "time in zones where they are strong, so overall the matchup is not in his favour."
+            ],
+        )
 
     estimates: list[MarketEstimate] = []
     for market, lam in lambdas.items():
@@ -572,8 +638,7 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
                 )
 
     # Sensitivity on the market the trigger speaks to: minutes +-15%, zone effect half or one and a half.
-    head = _METRIC_MARKET[trigger.metric]
-    head_metric = metrics[head]
+    head_metric = metrics[head]  # always the trigger metric
 
     def p_head(mins: Decimal, scale: Decimal) -> Decimal:
         mult = _zone_multiplier(head_metric, usage, weakness, scale)
@@ -597,6 +662,7 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
         StrategyFeature(key="history.role_group", value=role_group_of(inp.match_role.position)),
         StrategyFeature(key="history.role_minutes", value=role.minutes),
         StrategyFeature(key="history.role_appearances", value=role.appearances),
+        StrategyFeature(key="model.history_weight", value=fmt4(_history_weight(role))),
         StrategyFeature(key="history.shots_per90", value=fmt4(rates.shots)),
         StrategyFeature(key="history.shots_on_target_per90", value=fmt4(rates.shots_on_target)),
         StrategyFeature(key="history.goals_per90", value=fmt4(rates.goals)),
@@ -607,6 +673,7 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
             StrategyFeature(key=f"opponent.zone_multiplier_{_MARKET_SLUG[m]}", value=fmt4(multipliers[m]))
             for m in multipliers
         ),
+        *(StrategyFeature(key=f"opponent.zone_metric_{_MARKET_SLUG[m]}", value=metrics[m]) for m in metrics),
         *(StrategyFeature(key=f"opponent.lambda_{_MARKET_SLUG[m]}", value=fmt4(lambdas[m])) for m in lambdas),
         StrategyFeature(key="model.assumption_sensitivity", value=fmt4(sensitivity)),
     ]
@@ -619,7 +686,7 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
     return StrategySignalResult(
         kind="SIGNAL",
         signals=[StrategySignal(key=OPPONENT_WEAKNESS_KEY, headline=headline)],
-        evidence=_build_evidence(inp, main, trigger, rates, multipliers),
+        evidence=_build_evidence(inp, main, trigger, rates, multipliers, metrics),
         features=features,
         estimates=estimates,
     )
@@ -631,10 +698,10 @@ OPPONENT_WEAKNESS = StrategySkill(
     name="Opponent weakness",
     description=(
         "Triggers when the opponent's conceded rate in the player's main pitch zone is at least 25% "
-        "above league average over 6 to 10 matches. Scales the player's own per-90 rates in the role "
-        "group of his match position by a share-weighted, sample-shrunk zone multiplier (replacing the "
-        "generic context multiplier) and estimates shots, shots on target, goal and assist "
-        "probabilities with a Poisson baseline."
+        "above league average over 6 to 10 matches. Scales the player's per-90 rates in the role "
+        "group of his match position (blended with role-group priors) by a share-weighted, "
+        "sample-shrunk zone multiplier (replacing the generic context multiplier) and estimates "
+        "probabilities with a Poisson baseline, only for markets whose own metric shows the weakness."
     ),
     plain_description=(
         "The other team lets in a lot exactly where this player usually plays, "

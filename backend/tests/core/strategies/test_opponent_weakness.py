@@ -145,8 +145,8 @@ def test_fires_for_a_right_winger_against_a_weak_left_side_with_valid_output() -
         "PLAYER_SHOTS_ON_TARGET:0.5:OVER",
         "PLAYER_SHOTS_ON_TARGET:1.5:OVER",
         "ANYTIME_GOALSCORER:None:YES",
-        "PLAYER_ASSIST:None:YES",
     ]
+    # Chances created is only 20% above average (below the trigger), so no assist estimate.
     for e in r.estimates:
         assert re.fullmatch(r"[01]\.\d{4}", e.probability)
         assert Decimal(0) <= Decimal(e.probability) <= Decimal(1)
@@ -168,8 +168,13 @@ def test_matches_a_hand_calculation() -> None:
     # Shots index 1.4 over 10 matches shrinks to 1 + 0.4 * 10 / 20 = 1.2 in RIGHT_WING (share 0.6).
     # The other zones have no data and count as league average: 0.6 * 1.2 + 0.4 = 1.12.
     assert feature(r, "opponent.zone_multiplier_shots") == "1.1200"
-    # Own rate: 64 shots in 2400 minutes = 2.4 per 90. Lambda = 2.4 * 80 / 90 * 1.12.
-    lam = Decimal("2.4") * Decimal(80) / Decimal(90) * Decimal("1.12")
+    # Own rate: 64 shots in 2400 minutes = 2.4 per 90, blended with the ATTACKING prior 2.2
+    # at weight 2400 / (2400 + 900) = 8 / 11. Lambda = rate * 80 / 90 * 1.12.
+    w = Decimal(2400) / Decimal(3300)
+    rate = w * Decimal("2.4") + (1 - w) * Decimal("2.2")
+    assert feature(r, "history.shots_per90") == str(rate.quantize(Decimal("0.0001")))
+    assert feature(r, "model.history_weight") == str(w.quantize(Decimal("0.0001")))
+    lam = rate * Decimal(80) / Decimal(90) * Decimal("1.12")
     assert feature(r, "opponent.lambda_shots") == str(lam.quantize(Decimal("0.0001")))
     expected = 1 - (-lam).exp()
     assert prob(r, "PLAYER_SHOTS", "0.5") == expected.quantize(Decimal("0.0001"))
@@ -195,6 +200,97 @@ def test_each_metric_triggers_and_only_moves_its_markets(metric: str, markets: l
     r = signal(with_weakness(weakness(metric=metric, index="1.5")))
     assert sorted({e.market for e in r.estimates}) == sorted(markets)
     assert feature(r, "opponent.zone_metric") == metric
+
+
+def test_trigger_metric_drives_its_own_market_when_metrics_are_mixed() -> None:
+    # Crosses are the weakness. Chances created is below average and must not drive the estimate.
+    r = signal(
+        with_weakness(
+            weakness(metric="CROSSES", index="1.5"),
+            weakness(metric="CHANCES_CREATED", index="0.8"),
+        )
+    )
+    assert "crosses" in r.signals[0].headline
+    assert feature(r, "opponent.zone_metric_assists") == "CROSSES"
+    assert Decimal(feature(r, "opponent.zone_multiplier_assists")) > 1
+    # The sensitivity is computed on the trigger metric, so it is not zero.
+    assert Decimal(feature(r, "model.assumption_sensitivity")) > 0
+    assert {e.market for e in r.estimates} == {"PLAYER_ASSIST"}
+
+
+def test_trigger_metric_wins_over_a_weaker_preferred_metric_for_the_same_market() -> None:
+    r = signal(
+        with_weakness(
+            weakness(metric="CROSSES", index="1.6"),
+            weakness(metric="CHANCES_CREATED", index="1.3"),
+        )
+    )
+    assert feature(r, "opponent.zone_metric") == "CROSSES"
+    assert feature(r, "opponent.zone_metric_assists") == "CROSSES"
+
+
+def test_markets_without_a_weakness_get_no_estimate() -> None:
+    # Crosses are weak but shots are below average: no shots, shots on target or goalscorer estimate.
+    r = signal(
+        with_weakness(
+            weakness(metric="CROSSES", index="1.5"),
+            weakness(metric="SHOTS", index="0.7"),
+        )
+    )
+    assert {e.market for e in r.estimates} == {"PLAYER_ASSIST"}
+    keys = {f.key for f in r.features}
+    assert "opponent.zone_multiplier_shots" not in keys
+    assert "opponent.lambda_goals" not in keys
+
+
+def test_a_second_weak_metric_adds_its_markets() -> None:
+    r = signal(
+        with_weakness(
+            weakness(metric="CROSSES", index="1.5"),
+            weakness(metric="SHOTS", index="1.3"),
+        )
+    )
+    assert {e.market for e in r.estimates} == {
+        "PLAYER_SHOTS",
+        "PLAYER_SHOTS_ON_TARGET",
+        "ANYTIME_GOALSCORER",
+        "PLAYER_ASSIST",
+    }
+    assert feature(r, "opponent.zone_metric_goals") == "SHOTS"
+
+
+def test_abstains_when_strong_zones_elsewhere_cancel_the_weakness() -> None:
+    d = with_weakness(
+        weakness(zone="RIGHT_WING", index="1.3", matches=6),
+        weakness(zone="CENTRE", index="0.4"),
+    )
+    d["zoneUsage"] = [usage("RIGHT_WING", "0.4"), usage("CENTRE", "0.35"), usage("LEFT_WING", "0.25")]
+    assert "not in his favour" in reasons(d)
+
+
+def test_short_history_is_pulled_towards_the_role_prior_and_never_gives_0_or_1() -> None:
+    d = with_weakness(
+        weakness(metric="SHOTS", index="1.4"),
+        weakness(metric="GOALS", index="1.3"),
+        weakness(metric="CHANCES_CREATED", index="1.5"),
+    )
+    d["history"] = {
+        "ATTACKING": {
+            "appearances": 5,
+            "minutes": 450,
+            "shots": 20,
+            "shotsOnTarget": 10,
+            "goals": 5,
+            "assists": 0,
+        }
+    }
+    r = signal(d)
+    # Raw rates would be 1.0 goals per 90 (P about 0.62) and 0 assists (P exactly 0).
+    assert Decimal("0") < prob(r, "PLAYER_ASSIST") < Decimal("0.2")
+    assert prob(r, "ANYTIME_GOALSCORER") < Decimal("0.5")
+    assert feature(r, "model.history_weight") == "0.3333"
+    for e in r.estimates:
+        assert Decimal("0.0001") <= Decimal(e.probability) <= Decimal("0.9999")
 
 
 def test_weakness_outside_his_main_zone_does_not_trigger() -> None:
@@ -477,7 +573,7 @@ def test_rejects_float_inputs_and_emits_no_floats() -> None:
 
 def test_registered_as_implemented_and_on_by_default() -> None:
     meta = get_strategy_meta("opponent-weakness")
-    assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.0.0"
+    assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.1.0"
     assert get_strategy_skill("opponent-weakness") is OPPONENT_WEAKNESS
     assert IMPLEMENTED_SKILLS["opponent-weakness"] is OPPONENT_WEAKNESS
     assert default_strategy_toggles()["opponent-weakness"] is True
