@@ -31,7 +31,7 @@ from betai.core.metrics import (
 )
 
 from .backtest import clv_of
-from .baselines import base_rate_pick, compare_to_baseline, market_pick, scored
+from .baselines import MARKET_DERIVED_SKILLS, base_rate_pick, compare_to_baseline, market_pick, scored
 from .dataset import EvaluationDataset, SettledDecision
 from .leakage import label_shuffle_check
 from .stats import (
@@ -186,7 +186,7 @@ def by_skill(dataset: EvaluationDataset, th: Thresholds) -> list[dict[str, Any]]
         mine = rows.get(key, [])
         bets = [d for d in mine if d.is_bet]
         settled = [d for d in bets if d.settled]
-        scored_n = sum(1 for d in mine if d.outcome is not None and d.record.probability is not None)
+        scored_n = len(scored(mine))
         out.append(
             {
                 "strategy": key,
@@ -555,7 +555,10 @@ def _markdown(d: dict[str, Any]) -> str:
     lines += [
         "Skill = 1 minus (model score / baseline score). Positive means better than the baseline. "
         "The difference interval is a paired bootstrap of the per-row Brier difference "
-        "(below 0 favours the model).",
+        "(below 0 favours the model). Each event is scored once: when a skill prices both sides of "
+        "a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. "
+        "Rows from skills whose estimate is the market consensus itself "
+        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market comparison.",
         "",
         f"No-bet baseline: {d['baselines']['no_bet']['note']} Model profit on the headline slice: "
         f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",

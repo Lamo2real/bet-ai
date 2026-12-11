@@ -148,7 +148,7 @@ point-in-time view:
 
 | Field | Built from (all known at the decision time) | Main reader |
 |---|---|---|
-| `team.lineup`, `team.formation` | The lineup known at the decision time (CONFIRMED gives a CONFIRMED shape, EXPECTED an INFERRED one) | expected-minutes-mismatch, formation-change, advanced-full-back, set pieces, market-lag |
+| `team.lineup`, `team.formation` | The lineup known at the decision time (CONFIRMED gives a CONFIRMED shape, EXPECTED an INFERRED one). Among several lineups of one team and fixture, CONFIRMED beats EXPECTED, then the latest published wins, then the id (`strategy_inputs.lineup_rank`, used by the engine, the database store and, for formation and minutes history, the past lineups) | expected-minutes-mismatch, formation-change, advanced-full-back, set pieces, market-lag |
 | `team.formationHistory` | Lineups of the team's last 10 finished fixtures | formation-change |
 | `team.availability` | Observations `AVAILABILITY_<STATUS>` for this fixture | penalty and set-piece responsibility, expected-minutes-mismatch |
 | `roleInstructions` | Observations `INSTRUCTION_<FLAG>` for the player | advanced-full-back |
@@ -158,9 +158,11 @@ point-in-time view:
 | `oddsSnapshots` | Every price for the player in this fixture captured by then, with settlement rules | odds-comparison, market-lag, expected-minutes-mismatch |
 | `history` | Statistics recorded by then, now also crosses and key passes | every skill |
 
-`live` (in-play state) is never built. Lists are sorted on stable keys, so the inputs and their hash do
-not depend on the store (in memory or database). A parity test runs the engine's builders and the
-backtest's builders on the same database and requires equal values
+`live` (in-play state) is never built, and the price history has no in-play flag, so every
+`oddsSnapshots` entry is built with `inPlay` false. Lists are sorted on stable keys, so the inputs and
+their hash do not depend on the store (in memory or database). A parity test runs the engine's
+builders and the backtest's builders on the same database and requires equal values, including the
+lineup, its status and its formation for the match itself
 (`tests/evaluation/test_backtest_strategy_inputs.py`).
 
 ## 4. Leakage rules and checks
@@ -180,13 +182,24 @@ and only if a later OPEN price from the same bookmaker and selection exists. The
 deliberately leaky stores and records and assert that each check catches them: a store that returns
 match events, observations or statistics recorded after the decision time makes the view raise
 `LeakageError` (the run fails), an honest store simply drops them, and the inputs of a fixture are
-identical whether or not everything after its decision time is deleted from the store. The backtest
-also raises `LeakageError` if an input ever carries in-play data.
+identical whether or not everything after its decision time is deleted from the store. As defence in
+depth, `refuse_in_play` makes the run raise `LeakageError` if a built input carries in-play data (a
+`live` state or an odds snapshot marked in-play); a test injects such an input and checks that the
+run fails. Today's builders cannot produce one. An in-play price stored without a flag and with a
+capture time before the decision cannot be told apart from a pre-match price, so the store must not
+hold such rows.
 
 ## 5. Metric definitions
 
 `n` is always shown next to every number. `p_i` is the model probability, `y_i` is 1 if the selection
 won and 0 if it lost.
+
+**One row per event.** A scored row is a decision with a probability and a clean win or loss. When a
+skill gives an estimate for both sides of a two-way market (OVER and UNDER, YES and NO) for the same
+player, line and match (odds-comparison does this for every market it reads), only the OVER or YES
+side is scored (`baselines.scored`). The two outcomes are fully dependent, so scoring both would count
+one event twice, make the bootstrap intervals too narrow and push the calibration table toward
+symmetry. Both sides are still kept as decisions and can still be bet.
 
 | Metric | Formula | Reading |
 |---|---|---|
@@ -222,7 +235,10 @@ The model must beat all of them out of sample.
    line (or scored, or assisted). Laplace smoothed `(k+1)/(n+2)`, not used below 20 appearances.
 3. **Always no bet.** Profit exactly 0. A strategy must beat zero with an interval that excludes zero.
 
-Skills are compared on the rows where both the model and the baseline have a probability.
+Skills are compared on the rows where both the model and the baseline have a probability. The
+market comparison leaves out skills whose estimate is the margin-free market consensus itself
+(`MARKET_DERIVED_SKILLS`, today odds-comparison): on those rows it would compare the market with
+itself and say nothing about the skills.
 
 ## 7. Sample size and verdicts
 
@@ -278,10 +294,14 @@ realistic edge, so a few dozen bets say almost nothing. Change them only with a 
   read those scenarios can look good by construction. Some scenarios have no hidden effect at all (a
   change of formation does not change the true rates), so a skill can also look bad by construction.
   Neither says anything about real matches.
-* **Skills are scored separately.** The backtest does not combine skills per bet as the engine does,
-  and the simulated user's daily bet limit and one bet per player rule mean the skill that is
-  evaluated first in a match gets the bet. Per-skill bet counts depend on that order; per-skill
-  probability scores (Brier, calibration) do not.
+* **Skills are scored separately.** The backtest does not combine skills per bet as the engine does.
+  Within one fixture the simulated user looks at the decisions in a fixed order: recommendations
+  first, then the highest expected value, then the record id (`_decide_and_settle`). The skill order
+  plays no part. With one bet per player, the player's recommendation with the highest expected value
+  gets the bet and the others are rejected (`ALREADY_BET_ON_PLAYER`). The daily bet limit is shared by
+  every fixture on the same calendar day, so fixtures that kick off earlier use it up first and later
+  ones see `DAILY_BET_LIMIT`. Per-skill bet counts depend on both rules; per-skill probability scores
+  (Brier, calibration) do not.
 * **Starters only.** Like the engine, the backtest only evaluates starters, so the expected-minutes
   LESS case (a usual starter on the bench) never runs.
 * **No fitting.** The skills use fixed priors, so train and validation are not used to fit anything

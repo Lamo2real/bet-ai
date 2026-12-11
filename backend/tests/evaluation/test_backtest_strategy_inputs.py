@@ -23,14 +23,17 @@ from sqlalchemy.orm import Session
 from betai.core.strategies import IMPLEMENTED_SKILLS, StrategyInput, is_in_play_skill
 from betai.core.strategies.types import LiveMatchState, input_observation_times
 from betai.db import models as m
+from betai.evaluation import backtest as backtest_module
 from betai.evaluation.backtest import (
     BacktestConfig,
     BacktestResult,
     build_strategy_input,
     canonical_json,
     input_stamps,
+    refuse_in_play,
     run_backtest,
 )
+from betai.evaluation.baselines import market_pick, scored
 from betai.evaluation.db_store import DbHistoryStore
 from betai.evaluation.inputs import FixtureInputs
 from betai.evaluation.leakage import check_inputs_predate_decision
@@ -38,7 +41,9 @@ from betai.evaluation.pit import InMemoryHistoryStore, LeakageError, PointInTime
 from betai.evaluation.records import FixtureRecord, MatchEventRecord, ObservationRecord, parse_iso
 from betai.evaluation.report import SYNTHETIC_NOTE, Thresholds, build_report
 from betai.evaluation.synthetic import SyntheticConfig, generate
+from betai.services import engine as engine_lineups
 from betai.services import strategy_inputs as si
+from betai.util import utc
 
 SMALL = SyntheticConfig(seed=1, n_teams=8, n_seasons=1)
 PRE_MATCH = sorted(k for k in IMPLEMENTED_SKILLS if not is_in_play_skill(k))
@@ -224,6 +229,36 @@ def test_in_play_input_is_refused_by_the_leakage_check_and_named_live() -> None:
     assert [f.check for f in found] == ["in-play-input"]
 
 
+def test_the_backtest_run_fails_when_an_input_carries_in_play_data(monkeypatch: pytest.MonkeyPatch) -> None:
+    fixtures = _late_fixtures(_store())
+    inp = next(i for fx in fixtures for i in _inputs_at(_store(), fx) if i.odds_snapshots)
+    refuse_in_play(inp)  # a normal pre-match input passes
+    live = LiveMatchState.model_validate(
+        {
+            "matchMinute": 10,
+            "feedDelaySeconds": "2",
+            "events": [],
+            "source": "DEMO live feed",
+            "observedAtUtc": inp.now,
+        }
+    )
+    with pytest.raises(LeakageError):
+        refuse_in_play(inp.model_copy(update={"live": live}))
+    in_play_odds = [inp.odds_snapshots[0].model_copy(update={"in_play": True}), *inp.odds_snapshots[1:]]
+    with pytest.raises(LeakageError):
+        refuse_in_play(inp.model_copy(update={"odds_snapshots": in_play_odds}))
+
+    real = backtest_module.build_strategy_input
+
+    def with_live(*args: Any, **kwargs: Any) -> StrategyInput | None:
+        built = real(*args, **kwargs)
+        return None if built is None else built.model_copy(update={"live": live})
+
+    monkeypatch.setattr(backtest_module, "build_strategy_input", with_live)
+    with pytest.raises(LeakageError, match="in-play"):
+        run_backtest(_store())
+
+
 class _LeakyEvents(InMemoryHistoryStore):
     """Broken store that ignores ``as_of`` for match events and observations."""
 
@@ -346,6 +381,19 @@ def test_backtest_inputs_match_the_live_engine_builders_on_the_same_data(session
                 ]
                 lineup = view.lineup(fx.id, team)
                 assert lineup is not None
+                # team.lineup and team.formation of the match itself: the same row the engine picks.
+                live_lu = next(
+                    c for c in engine_lineups._lineups_for(session, fx.id, now) if c.team_id == tid
+                )
+                assert (lineup.status, lineup.formation, lineup.published_at) == (
+                    live_lu.status,
+                    live_lu.row.formation,
+                    utc(live_lu.published_at),
+                )
+                assert sorted((e.player_id, e.position, e.is_starter) for e in lineup.entries) == sorted(
+                    (p.player_id, p.position, p.is_starter) for p in live_lu.players
+                )
+                checked["lineup"] += 1
                 for entry in lineup.entries:
                     pid = entry.player_id
                     fields = extras.player_fields(team, pid)
@@ -374,6 +422,45 @@ def test_backtest_inputs_match_the_live_engine_builders_on_the_same_data(session
                     if any(x is not None for x in ours):
                         checked[name] += 1
     assert set(checked) >= {
-        "formation_history", "set_piece_takers", "set_piece_volume", "zone_weakness",
+        "lineup", "formation_history", "set_piece_takers", "set_piece_volume", "zone_weakness",
         "minutes_history", "zone_usage", "odds_snapshots",
     }  # fmt: skip
+
+
+def test_live_and_backtest_prefer_the_same_lineup() -> None:
+    """One rule everywhere: CONFIRMED beats EXPECTED, then the latest published, then the id."""
+    t = dt.datetime(2026, 1, 1, tzinfo=dt.UTC)
+
+    def row(lid: str, status: str, minutes: int) -> m.Lineup:
+        return m.Lineup(
+            id=lid,
+            fixture_id="f",
+            team_id="t",
+            status=status,
+            formation=None,
+            published_at=t + dt.timedelta(minutes=minutes),
+            source="DEMO",
+            data_source="DEMO",
+        )
+
+    expected_late = row("a", "EXPECTED", 30)
+    confirmed_old = row("z", "CONFIRMED", 0)
+    confirmed_new = row("b", "CONFIRMED", 10)
+    best = max([expected_late, confirmed_old, confirmed_new], key=si.lineup_rank)
+    assert best is confirmed_new
+    assert max([expected_late, row("e2", "EXPECTED", 5)], key=si.lineup_rank) is expected_late
+
+
+def test_both_sides_of_one_market_are_scored_once_and_market_skills_skip_the_market_baseline() -> None:
+    decisions = _result().dataset.decisions
+    raw = [d for d in decisions if d.record.probability is not None and d.outcome is not None]
+    kept = scored(decisions)
+    pairs: Counter[tuple[object, ...]] = Counter(
+        (d.record.fixture_id, d.record.player_id, d.record.strategy_key, d.record.market, d.record.line)
+        for d in kept
+    )
+    assert pairs and max(pairs.values()) == 1
+    # odds-comparison prices both sides of every market it reads; only one of each pair is kept.
+    mirrored = [d for d in raw if d.record.strategy_key == "odds-comparison"]
+    assert mirrored and len([d for d in kept if d.record.strategy_key == "odds-comparison"]) < len(mirrored)
+    assert all(market_pick(d) is None for d in mirrored)

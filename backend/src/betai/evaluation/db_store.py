@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, aliased
 
 from betai.core.schemas import Position
 from betai.db import models as m
+from betai.services.strategy_inputs import lineup_rank
 
 from .pit import HistoryStore
 from .records import (
@@ -88,8 +89,8 @@ class DbHistoryStore(HistoryStore):
         ).all()
         if not lineups:
             return None
-        pool = [lu for lu in lineups if lu.status == "CONFIRMED"] or list(lineups)
-        lu = max(pool, key=lambda x: x.published_at)
+        # Same preference as the live engine (CONFIRMED, then latest published, then id).
+        lu = max(lineups, key=lineup_rank)
         entries = self._s.scalars(select(m.LineupPlayer).where(m.LineupPlayer.lineup_id == lu.id)).all()
         return LineupRecord(
             fixture_id,

@@ -468,8 +468,7 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                 inp = build_strategy_input(view, fx, lineup, entry, history, extras)
                 if inp is None:
                     continue
-                if inp.live is not None or any(o.in_play for o in inp.odds_snapshots):
-                    raise LeakageError("A pre-match backtest input carries in-play data.")
+                refuse_in_play(inp)
                 prepared = _PreparedInput(inp)
                 for skill in skills:
                     result = skill.evaluate(inp)
@@ -523,6 +522,18 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
         },
     )
     return BacktestResult(dataset=dataset, plan=plan, config=cfg)
+
+
+def refuse_in_play(inp: StrategyInput) -> None:
+    """Raise :class:`LeakageError` if a pre-match input carries in-play data.
+
+    Defence in depth: today's builders never set ``live`` and the odds history has no in-play
+    flag (every snapshot is built with ``inPlay`` false), so this only trips if a future builder
+    or store starts passing in-play data. An in-play price stored without a flag and with a
+    pre-kickoff capture time cannot be told apart from a pre-match price here.
+    """
+    if inp.live is not None or any(o.in_play for o in inp.odds_snapshots):
+        raise LeakageError("A pre-match backtest input carries in-play data.")
 
 
 def _select_skills(cfg: BacktestConfig) -> list[StrategySkill]:
@@ -944,6 +955,7 @@ __all__ = [
     "BacktestConfig",
     "BacktestResult",
     "LeakageError",
+    "refuse_in_play",
     "build_strategy_input",
     "input_stamps",
     "canonical_hash",
