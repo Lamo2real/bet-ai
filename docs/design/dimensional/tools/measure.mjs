@@ -24,6 +24,8 @@ const SCREENS = [
   { key: 'settings', path: '/settings', detail: 'main nav.lg--panel' },
   { key: 'settings-leaf', path: '/settings/money/stop', detail: '.st-tree' },
   { key: 'update', path: '/', action: 'update', detail: '.update-prompt' },
+  // The same pop-up while a DON'T BET can still be undone: one line, away from the skipped row.
+  { key: 'update-skip', path: '/picks', action: 'update-skip', detail: '.update-prompt' },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
@@ -122,7 +124,7 @@ for (const s of SCREENS) {
       await page.getByRole('button', { name: 'Undo' }).first().waitFor();
       scope = 'article[aria-label^="Skipped"]';
     }
-    if (s.action === 'update') {
+    if (s.action === 'update' || s.action === 'update-skip') {
       await page.route('**/version.json*', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ buildId: 'measure-newer-build' }) }),
       );
@@ -135,8 +137,25 @@ for (const s of SCREENS) {
         process.stderr.write('update: no pop-up. Start the dev server with VITE_UPDATE_CHECK=on.\n');
       }
     }
+    if (s.action === 'update-skip') {
+      // Press DON'T BET (Undo is pressed after measuring, so nothing is sent).
+      await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
+      await page.locator('.update-prompt[data-compact]').waitFor();
+      await page.waitForTimeout(300);
+    }
     out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null]);
-    if (s.action === 'decline') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent
+    if (s.action === 'update-skip') {
+      // Window coordinates (both are measured at the same scroll position): the pop-up is fixed.
+      const box = (sel) =>
+        page.evaluate((q) => {
+          const r = document.querySelector(q)?.getBoundingClientRect();
+          return r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null;
+        }, sel);
+      out.screens[s.key][vp].skipRow = await box('[data-skip-pending]');
+      out.screens[s.key][vp].promptBox = await box('.update-prompt');
+      out.screens[s.key][vp].place = await page.evaluate(() => document.querySelector('.update-region')?.getAttribute('data-place') ?? null);
+    }
+    if (s.action === 'decline' || s.action === 'update-skip') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${s.key}-${vp}.png` });
     await page.close();
   }

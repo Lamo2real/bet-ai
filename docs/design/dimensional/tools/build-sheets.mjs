@@ -125,7 +125,9 @@ function detailView(S, det, box, label, opts = {}) {
   const X = (v) => ox + (v - det.x) * sc, Y = (v) => oy + (v - det.y) * sc;
   const hClip = Math.min(det.h, box.h / sc);
   S.g(`detail-${label}`);
-  S.rect(ox, oy, det.w * sc, hClip * sc, det.radius * sc, 'obj');
+  // A pill (radius-pill = 999) is drawn with its real corner, half the height.
+  const radius = Math.min(det.radius, det.h / 2);
+  S.rect(ox, oy, det.w * sc, hClip * sc, radius * sc, 'obj');
   const kids = det.kids.filter((k) => k.y - det.y < hClip - 6);
   for (const k of kids) {
     const kh = Math.min(k.h, det.y + hClip - k.y - 2);
@@ -138,9 +140,10 @@ function detailView(S, det, box, label, opts = {}) {
   const [pt, pr, , pl] = det.pad;
   const d1 = kids.filter((k) => k.depth === 1);
   // padding
-  if (pt > 0 && d1.length) S.dimV(oy, Y(d1[0].y), ox - 12, ox, X(d1[0].x), 'P1', { side: 'l' });
-  if (pl > 0 && d1.length) S.dimH(ox, X(det.x + pl), oy - 12, oy, Y(d1[0].y), 'P2', { dx: -2 });
-  if (pr > 0) S.dimH(X(det.x + det.w - pr), ox + det.w * sc, oy - 12, oy, oy, 'P2');
+  const [cBlock, cStart, cEnd] = opts.padCodes ?? ['P1', 'P2', 'P2'];
+  if (pt > 0 && d1.length) S.dimV(oy, Y(d1[0].y), ox - 12, ox, X(d1[0].x), cBlock, { side: 'l' });
+  if (pl > 0 && d1.length) S.dimH(ox, X(det.x + pl), oy - 12, oy, Y(d1[0].y), cStart, { dx: -2 });
+  if (pr > 0) S.dimH(X(det.x + det.w - pr), ox + det.w * sc, oy - 12, oy, oy, cEnd);
   // gap between the first two stacked children
   const stacked = d1.filter((k, i) => i > 0 && k.y >= d1[i - 1].y + d1[i - 1].h - 1);
   if (stacked.length) {
@@ -150,7 +153,7 @@ function detailView(S, det, box, label, opts = {}) {
   }
   // overall size
   S.dimH(ox, ox + det.w * sc, oy + hClip * sc + 14, oy + hClip * sc, oy + hClip * sc, `W (REF ${det.w})`, { below: true });
-  if (det.radius > 0) S.rad(ox, oy, det.radius * sc, 'tl', 'R1', 22);
+  if (radius > 0) S.rad(ox, oy, radius * sc, 'tl', opts.radiusCode ?? 'R1', 22);
   if (hClip < det.h) S.path(`M${ox - 6} ${oy + hClip * sc - 4}l${(det.w * sc) / 2} 0l4 -6l6 12l4 -6l${(det.w * sc) / 2 - 8} 0`, 'brk', 'f');
   S.title(box.x + box.w / 2, oy + hClip * sc + 44, label, `SCALE ${r1(sc)}:1 · MEASURED`);
   return { ox, oy, sc };
@@ -275,7 +278,7 @@ function buildSheet(cfg) {
   // tables
   S.g('tables');
   let ty = 30;
-  for (const [title, rows] of cfg.tables(data)) ty = S.table(1442, ty, title, rows);
+  for (const [title, rows] of cfg.tables(data, M)) ty = S.table(1442, ty, title, rows);
   return S.out.join('\n');
 }
 

@@ -120,6 +120,69 @@ test.describe('new version pop-up', () => {
     await expect(update).not.toHaveAttribute('aria-busy', 'true');
   });
 
+  // Phones from the responsive-ui-audit list; 390 x 844 is the one the problem was seen on.
+  for (const size of [
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+    { width: 360, height: 780 },
+    { width: 375, height: 812 },
+    { width: 414, height: 896 },
+    { width: 430, height: 932 },
+    { width: 480, height: 854 },
+  ]) {
+    test(`phone ${size.width}x${size.height}: while a DON'T BET can be undone the pop-up never covers the reason chips or Undo`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await openPage(page, '/picks', 'Picks');
+      await deploy(page, `e2e-new-build-skip-chips-${size.width}`);
+      await tabShown(page);
+      const prompt = page.getByRole('dialog', { name: TITLE });
+      await expect(prompt).toBeVisible();
+      await settled(prompt);
+
+      await page.getByRole('button', { name: /don.?t bet/i }).first().click();
+      const row = page.getByRole('article', { name: /^Skipped:/ }).first();
+      await expect(row).toBeVisible();
+      await expect(prompt).toHaveAttribute('data-compact', '');
+      await expect(prompt.getByRole('button', { name: 'Update now' })).toHaveAttribute('aria-busy', 'true');
+
+      const covered = async () => {
+        await settled(prompt);
+        const p = (await prompt.boundingBox())!;
+        const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+        expect(overlaps(p, nav), 'the bottom bar must not cover the pop-up').toBe(false);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y + p.height).toBeLessThanOrEqual(size.height);
+        expect(p.x + p.width).toBeLessThanOrEqual(size.width);
+        const targets = [row.getByRole('button', { name: 'Undo' }), ...(await row.locator('.rec-reason').all())];
+        expect(targets.length).toBeGreaterThan(1);
+        const hit: string[] = [];
+        for (const t of targets) {
+          const b = await t.boundingBox();
+          // Only what is on screen can be covered.
+          if (b && b.y + b.height > 0 && b.y < size.height && overlaps(p, b)) hit.push((await t.innerText()).trim());
+        }
+        return hit;
+      };
+
+      expect(await covered(), 'the pop-up covers a reason chip or Undo').toEqual([]);
+      // The update button still fits next to its spinner (or is dimmed at 320).
+      const update = prompt.getByRole('button', { name: 'Update now' });
+      expect(await update.locator('.btn__label').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect((await update.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await page.screenshot({ path: `e2e/.artifacts/update-prompt-skip-${size.width}.png` });
+
+      // Scrolled so the row is near the top: still nothing covered.
+      await row.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 80));
+      await page.waitForTimeout(100);
+      expect(await covered(), 'after scrolling, the pop-up covers a reason chip or Undo').toEqual([]);
+
+      // Undo, so nothing is sent and the DEMO world stays as it was. The full card comes back.
+      await row.getByRole('button', { name: 'Undo' }).click();
+      await expect(prompt).not.toHaveAttribute('data-compact', '');
+      await expect(prompt.getByRole('button', { name: 'Later' })).toBeVisible();
+    });
+  }
+
   for (const size of [
     { width: 1024, height: 768 },
     { width: 1280, height: 800 },

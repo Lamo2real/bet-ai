@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useMutation } from '@tanstack/react-query';
-import { UpdatePrompt } from './UpdatePrompt';
+import { UpdatePrompt, placeAwayFrom } from './UpdatePrompt';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import { resetDeclines } from '../../components/features/recommendation/declineStore';
 import { demoBet, demoOverview, demoRecommendation } from '../../components/features/testing/fixtures';
@@ -235,6 +235,94 @@ describe('UpdatePrompt', () => {
     }
   });
 
+  it("DON'T BET: shrinks to one line while Undo is open (same card), and comes back in full after", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      mockApi({
+        'GET /v1/overview': () => ({ body: demoOverview() }),
+        'POST /v1/recommendations/rec-demo-1/reject': () => ({ body: { ok: true } }),
+      });
+      const onReload = vi.fn();
+      const { fetchBuildId } = deployed('build-b');
+      renderWithProviders(
+        <>
+          <RecommendationCard rec={demoRecommendation()} />
+          <UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} onReload={onReload} />
+        </>,
+      );
+      await tabShown();
+      const prompt = await screen.findByRole('dialog', { name: TITLE });
+      expect(prompt).not.toHaveAttribute('data-compact');
+
+      await user.click(screen.getByRole('button', { name: /don't bet/i }));
+      const row = await screen.findByRole('article', { name: /^Skipped:/ });
+      expect(row).toHaveAttribute('data-skip-pending');
+      await waitFor(() => expect(prompt).toHaveAttribute('data-compact'));
+      // The same card, still named and described, Update now still there and waiting.
+      expect(screen.getByRole('dialog', { name: TITLE })).toBe(prompt);
+      expect(prompt).toHaveAccessibleDescription(/Update now to start using it/);
+      expect(within(prompt).getByRole('button', { name: 'Update now' })).toHaveAttribute('aria-busy', 'true');
+      expect(within(prompt).getByRole('button', { name: 'Later' })).toHaveClass('update-prompt__later');
+      // Wide window: it stays at the bottom.
+      expect(prompt.closest('.update-region')).toHaveAttribute('data-place', 'bottom');
+
+      await act(async () => {
+        vi.advanceTimersByTime(10_500);
+      });
+      await waitFor(() => expect(prompt).not.toHaveAttribute('data-compact'));
+      expect(row).not.toHaveAttribute('data-skip-pending');
+      expect(onReload).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("DON'T BET on a phone: moves to the top while the skipped row is in the lower half, back after Undo", async () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      // The skipped row sits where the card was, low on the screen (as on Picks at 390 x 844).
+      const r = this.hasAttribute('data-skip-pending') ? { top: 393, bottom: 735 } : { top: 0, bottom: 0 };
+      return { ...r, left: 0, right: 0, x: 0, y: r.top, width: 0, height: r.bottom - r.top, toJSON: () => r } as DOMRect;
+    });
+    try {
+      const user = userEvent.setup();
+      mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+      const onReload = vi.fn();
+      const { fetchBuildId } = deployed('build-b');
+      renderWithProviders(
+        <>
+          <RecommendationCard rec={demoRecommendation()} />
+          <UpdatePrompt currentId="build-a" enabled fetchBuildId={fetchBuildId} onReload={onReload} />
+        </>,
+      );
+      await tabShown();
+      const prompt = await screen.findByRole('dialog', { name: TITLE });
+      const region = prompt.closest('.update-region');
+      expect(region).toHaveAttribute('data-place', 'bottom');
+
+      await user.click(screen.getByRole('button', { name: /don't bet/i }));
+      await waitFor(() => expect(region).toHaveAttribute('data-place', 'top'));
+      expect(prompt).toHaveAttribute('data-compact');
+      // At the top it takes no room at the bottom: toasts keep their usual place.
+      expect(document.documentElement.style.getPropertyValue('--update-lift')).toBe('');
+      await user.click(within(prompt).getByRole('button', { name: 'Update now' }));
+      expect(onReload).not.toHaveBeenCalled();
+
+      await user.click(within(screen.getByRole('article', { name: /^Skipped:/ })).getByRole('button', { name: 'Undo' }));
+      await waitFor(() => expect(region).toHaveAttribute('data-place', 'bottom'));
+      expect(prompt).not.toHaveAttribute('data-compact');
+      expect(screen.getByRole('dialog', { name: TITLE })).toBe(prompt);
+    } finally {
+      rect.mockRestore();
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+    }
+  });
+
   it('Later gives the focus back without scrolling the page', async () => {
     const user = userEvent.setup();
     const { fetchBuildId } = deployed('build-b');
@@ -266,5 +354,21 @@ describe('UpdatePrompt', () => {
     expect(root.style.getPropertyValue('--update-lift')).toMatch(/^\d+px$/);
     await user.click(screen.getByRole('button', { name: 'Later' }));
     expect(root.style.getPropertyValue('--update-lift')).toBe('');
+  });
+});
+
+describe('placeAwayFrom', () => {
+  const row = (top: number, bottom: number) => ({ top, bottom, height: bottom - top });
+  it('stays at the bottom with no skipped row on screen', () => {
+    expect(placeAwayFrom([], 844)).toBe('bottom');
+    expect(placeAwayFrom([row(-400, -20), row(900, 1200)], 844)).toBe('bottom');
+  });
+  it('goes to the top when the row is in the lower half, also when it runs off the bottom', () => {
+    expect(placeAwayFrom([row(393, 735)], 844)).toBe('top');
+    expect(placeAwayFrom([row(600, 940)], 844)).toBe('top');
+  });
+  it('stays at the bottom when the row is in the upper half, also when it runs off the top', () => {
+    expect(placeAwayFrom([row(80, 420)], 844)).toBe('bottom');
+    expect(placeAwayFrom([row(-100, 240)], 844)).toBe('bottom');
   });
 });

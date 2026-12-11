@@ -62,3 +62,37 @@
   .update-prompt__actions > .btn[data-loading] { opacity: 0.6; }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 168px); }
 }
+
+/* While a DON'T BET can still be undone: one line (title and the waiting Update now), so the card
+   takes as little room as possible. The description and Later come back when the skip is sent or
+   undone (Escape still means Later). Same element, so nothing is announced again. */
+/* Pill: Update now (a pill, T1 ÷ 2) sits PC = 8 inside it, so the corners nest (R = T1 ÷ 2 + PC = 30 = h ÷ 2). */
+.update-prompt[data-compact] {
+  --lg-radius: var(--radius-pill);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  /* The 32 px lead sits as far from the start as from the top and bottom: centred in the round end. */
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + (var(--touch-min) - 32px) / 2);
+}
+.update-prompt[data-compact] .update-prompt__icon {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: calc(32px * var(--tile-ratio));
+}
+.update-prompt[data-compact] .update-prompt__icon svg { inline-size: 18px; block-size: 18px; }
+.update-prompt[data-compact] .update-prompt__title { font-size: var(--text-sm); line-height: 1.25; }
+.update-prompt[data-compact] .update-prompt__desc,
+.update-prompt[data-compact] .update-prompt__later { display: none; }
+.update-prompt[data-compact] .update-prompt__actions { grid-column: auto; }
+
+@media (max-width: 767.98px) {
+  /* The spinner says "busy" on its own: the icon makes room for the title on one line. */
+  .update-prompt[data-compact] { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--space-4); }
+  .update-prompt[data-compact] .update-prompt__icon { display: none; }
+  .update-prompt[data-compact] .update-prompt__actions > .btn { flex: none; }
+  /* The skipped row is in the lower half of the window: the card waits at the top instead. */
+  .update-region[data-place='top'] {
+    inset-block: max(var(--space-4), var(--safe-top)) auto;
+  }
+}

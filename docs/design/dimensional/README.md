@@ -17,7 +17,7 @@ Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title 
 | UI-SCR-009 | Health | `sheets/009-health.html` | `films/009-health.mp4` |
 | UI-SCR-010 | Help | `sheets/010-help.html` | `films/010-help.mp4` |
 | UI-SCR-011 | Settings orchard (list, two panes, leaf) | `sheets/011-settings.html` | `films/011-settings.mp4` |
-| UI-SCR-012 | New version pop-up ("A new version is ready", Later and Update now) over Home | `sheets/012-update.html` | `films/012-update.mp4` |
+| UI-SCR-012 | New version pop-up ("A new version is ready", Later and Update now) over Home, and its one-line form while a skip can be undone | `sheets/012-update.html` | `films/012-update.mp4` |
 
 `films/*.html` are the same films as live pages (they loop in a browser). Each film is 11 s at 1920×1080, 30 fps: close-up on the phone plan while it draws, pull back to all three plan views, the layer stack lifts while the component details draw, then the whole sheet resolves and holds.
 
@@ -31,7 +31,7 @@ node docs/design/dimensional/tools/build-sheets.mjs
 node docs/design/dimensional/tools/build-films.mjs --render
 ```
 
-`measure.mjs` opens every screen in Chromium at the three widths and records boxes and computed styles. It opens the ACCEPT BET sheet and closes it, and presses DON'T BET then Undo inside the undo window, so nothing is sent and no bet is placed. For the `update` screen it answers `/version.json` with a newer build id through `page.route` and makes the tab visible again, so the pop-up opens without waiting 5 minutes; `ONLY=update` measures one screen (merge it into `measurements.json` by key). `build-sheets.mjs` draws the sheets from `measurements.json` and `tools/sheets.config.mjs` (notes and tables). `build-films.mjs --render` needs `ffmpeg`.
+`measure.mjs` opens every screen in Chromium at the three widths and records boxes and computed styles. It opens the ACCEPT BET sheet and closes it, and presses DON'T BET then Undo inside the undo window (also for `update-skip`, the pop-up while a skip can be undone), so nothing is sent and no bet is placed. For the `update` screen it answers `/version.json` with a newer build id through `page.route` and makes the tab visible again, so the pop-up opens without waiting 5 minutes; `ONLY=update` measures one screen (merge it into `measurements.json` by key). `build-sheets.mjs` draws the sheets from `measurements.json` and `tools/sheets.config.mjs` (notes and tables). `build-films.mjs --render` needs `ffmpeg`.
 
 ## Audit (2026-12-10)
 
@@ -54,5 +54,7 @@ Everything the drawings showed out of line, and what happened to it. FIXED items
 | 13 | Health top bar wraps on tablet (about 200 tall, others 144) | RECORDED: the long title plus status chips do not fit 674 px; content-driven |
 | 14 | New version pop-up: tablet right and bottom edge on the fluid gutter (about 23) while the content column ends 24 from the edge | FIXED: edge 24 on tablets (GT), 32 on desktops (GD), the phone gutter and NB + NI + 16 above the bottom bar on phones |
 | 15 | New version pop-up: lead tile aligned to the top of the text block, not centred on the title line | RECORDED: the same as the notice panels |
+| 16 | New version pop-up (2026-12-11): on a 390 px phone the card covered the reason chips of a skipped row while Undo was open | FIXED: one line while a skip can be undone (DETAIL C, measured as `update-skip`), on phones at the top (UT = NI = 16) when the row is in the lower half |
+| 17 | One-line pop-up: Update now (a pill, radius 22) sat 8 inside a 22 radius card, so the corners did not nest; the 32 px lead sat 12 from the start but 14 from the top | FIXED: the one-line card is a pill (RC = T1 ÷ 2 + PC = 30) and the lead is 14 from the start, centred in the round end |
 
 No values were invented: anything the source does not define would be marked `[TBD]` on a sheet. The sheets are unbranded and carry no copy, only slot names. All data in the app is DEMO data in paper mode; nothing on the sheets implies real-money betting.

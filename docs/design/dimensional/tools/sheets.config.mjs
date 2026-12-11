@@ -340,7 +340,7 @@ export const SHEETS = [
   },
   {
     key: 'update', dwg: 'UI-SCR-012', measure: 'update', title: 'New version pop-up',
-    scope: 'Non-modal card that offers a newly deployed version: lead tile, title, one sentence, Later and Update now.',
+    scope: 'Non-modal card that offers a newly deployed version: lead tile, title, one sentence, Later and Update now. One line while a skip can be undone.',
     float: true,
     notes: [
       [1, 'Non-modal dialog in a polite live region. Never takes the focus. Escape = Later.'],
@@ -349,7 +349,9 @@ export const SHEETS = [
       [4, 'Card pad P1 / P2. Gap S3 = 12 between lead, text and actions.'],
       [5, 'Lead tile Z1 = 44, radius Z1 × TR = 13.2, icon I1 = 22 centred: (Z1 − I1) ÷ 2 = 11.'],
       [6, 'Actions H = T1 = 44, R4 = 22, gap BG = 12. Phones FILL, from 768 HUG at the end.'],
-      [0, 'Waits while a modal is open or a change is being saved. RECORDED: lead tile top-aligned, like notices.'],
+      [7, 'DETAIL C: skip pending = one line, UC = 2·PC + T1 = 60, pill RC = 30.'],
+      [8, 'Phones: row in the lower half sends it to the top, UT = NI. KS clears the row.'],
+      [0, 'Waits for modals and saves. RECORDED: lead tile top-aligned.'],
     ],
     marks: [[2, 'phone', 'detail'], [3, 'tablet', 'detail'], [1, 'desktop', 'detail']],
     planExtra: (S, d, { X, Y, ox, oy, W, H, vp }) => {
@@ -367,8 +369,9 @@ export const SHEETS = [
       }
     },
     details: [
-      { label: 'DETAIL A · POP-UP (PHONE)', vp: 'phone' },
-      { label: 'DETAIL B · POP-UP (DESKTOP)', vp: 'desktop' },
+      { label: 'DETAIL A · PHONE', vp: 'phone' },
+      { label: 'DETAIL B · DESKTOP', vp: 'desktop' },
+      { label: 'DETAIL C · SKIP (PHONE)', vp: 'phone', opts: { radiusCode: 'RC', padCodes: ['PC', 'PS', 'PC'] }, el: (_data, M) => M.screens['update-skip']?.phone?.detail ?? null },
     ],
     layers: [
       { name: 'CANVAS', cls: 'inset', r: 0 },
@@ -378,9 +381,10 @@ export const SHEETS = [
       { name: 'ACTIONS · T1', cls: 'phantom', r: 18, kids: [[14, 104, 84, 24, 12, 'hug'], [104, 104, 84, 24, 12, 'hug']] },
     ],
     radii: [['R1', 22], ['R4', 22], ['RL', 13.2]],
-    keyVars: [['UW', 'w min(440, 100% − 2·ue)'], ['UE', 'edge 32 d · 24 t'], ['UO', 'phone = nb + ni + 16'], ['P1 · P2', 'card pad'], ['Z1', 'lead 44'], ['T1', 'actions 44'], ['S3', 'gap 12']],
-    tables: (data) => {
+    keyVars: [['UW', 'w min(440, 100% − 2·ue)'], ['UE', 'edge 32 d · 24 t'], ['UO', 'phone = nb + ni + 16'], ['P1 · P2', 'card pad'], ['Z1', 'lead 44'], ['T1', 'actions 44'], ['UC', 'one line 2·pc + t1']],
+    tables: (data, M) => {
       const { phone: P, tablet: T, desktop: D } = data;
+      const K = M?.screens?.['update-skip'];
       return [
         shellTable(data),
         ['POP-UP', [
@@ -397,6 +401,16 @@ export const SHEETS = [
           ['T1', 'action h', '44 = touch-min'],
           ['BG', 'action gap', '12 = space-3'],
         ]],
+        ['SKIP PENDING · ONE LINE', K ? [
+          ['UC', 'h = 2·PC + T1', `${K.phone.detail.h} / ${K.desktop.detail.h}`],
+          ['PC', 'pad block / end', `${K.phone.detail.pad[0]} / ${K.phone.detail.pad[1]} = space-2`],
+          ['PS', 'start p / t+d', `${K.phone.detail.pad[3]} / ${K.desktop.detail.pad[3]}`],
+          ['', 't+d = PC + (T1 − ZC) ÷ 2', '14'],
+          ['ZC', 'lead t+d (p: none)', '32'],
+          ['RC', 'pill = T1 ÷ 2 + PC', '30 (radius-pill)'],
+          ['UT', 'phone top = NI', `${K.phone.place === 'top' && K.phone.promptBox ? K.phone.promptBox.y : '[TBD]'}`],
+          ['KS', 'clear of skipped row', `${K.phone.skipRow && K.phone.promptBox ? K.phone.skipRow.y - K.phone.promptBox.y - K.phone.promptBox.h : '[TBD]'}`],
+        ] : [['UC', 'not measured', '[TBD]']]],
         radiusTable([
           ['R1', 'radius-lg (card)', '22'],
           ['RL', 'lead = Z1 × TR', '13.2'],
