@@ -109,6 +109,8 @@ class EvaluationDataset:
     abstentions: dict[str, int] = field(default_factory=dict)
     n_abstained: int = 0
     meta: dict[str, str] = field(default_factory=dict)
+    #: Per skill key: how often it ran ("evaluated"), gave estimates ("signals") or abstained.
+    skill_runs: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def fingerprint(self) -> str:
         """Stable hash of every record and its outcome (determinism and immutability checks)."""

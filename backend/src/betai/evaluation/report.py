@@ -31,7 +31,7 @@ from betai.core.metrics import (
 )
 
 from .backtest import clv_of
-from .baselines import base_rate_pick, compare_to_baseline, market_pick, scored
+from .baselines import MARKET_DERIVED_SKILLS, base_rate_pick, compare_to_baseline, market_pick, scored
 from .dataset import EvaluationDataset, SettledDecision
 from .leakage import label_shuffle_check
 from .stats import (
@@ -167,6 +167,43 @@ def _slice(
     return [{"slice": k, **summarize(v, seed=seed, th=th)} for k, v in sorted(groups.items())]
 
 
+#: Said next to the per-skill sample sizes of every DEMO report.
+SYNTHETIC_NOTE = (
+    "These counts come from a fictional, generated league. The generator plants each scenario on "
+    "purpose, so a skill that looks good here only shows that the code runs as designed. Synthetic "
+    "data proves nothing about real profit."
+)
+
+
+def by_skill(dataset: EvaluationDataset, th: Thresholds) -> list[dict[str, Any]]:
+    """Sample sizes per skill: runs, estimates, abstentions, decisions, tips, bets (all splits)."""
+    rows: dict[str, list[SettledDecision]] = {}
+    for d in dataset.decisions:
+        rows.setdefault(d.record.strategy_key, []).append(d)
+    out: list[dict[str, Any]] = []
+    for key in sorted(set(dataset.skill_runs) | set(rows)):
+        runs = dataset.skill_runs.get(key, {})
+        mine = rows.get(key, [])
+        bets = [d for d in mine if d.is_bet]
+        settled = [d for d in bets if d.settled]
+        scored_n = len(scored(mine))
+        out.append(
+            {
+                "strategy": key,
+                "evaluated": runs.get("evaluated"),
+                "signals": runs.get("signals"),
+                "abstained": runs.get("abstained"),
+                "decisions": len(mine),
+                "recommended": sum(1 for d in mine if d.record.outcome_kind == "RECOMMEND"),
+                "accepted_bets": len(bets),
+                "settled_bets": len(settled),
+                "scored_predictions": scored_n,
+                "verdict": TOO_EARLY if len(settled) < th.min_bets else "Enough bets to read the yield",
+            }
+        )
+    return out
+
+
 def confidence_band(d: SettledDecision) -> str:
     c = d.record.confidence
     if c is None:
@@ -270,6 +307,7 @@ def build_report(
                 sorted(dataset.abstentions.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
             ),
             "decisions": len(ds),
+            "by_skill": by_skill(dataset, th),
             "by_outcome_kind": dict(sorted(kinds.items())),
             "by_user_action": dict(sorted(actions.items())),
             "reject_reasons": dict(sorted(rejects.items())),
@@ -427,6 +465,45 @@ def _markdown(d: dict[str, Any]) -> str:
     if c["top_abstain_reasons"]:
         lines += ["Most common abstain reasons:", ""]
         lines += [f"- {n} x {r}" for r, n in c["top_abstain_reasons"].items()] + [""]
+    if c.get("by_skill"):
+        lines += ["### Sample size per skill (all splits)", ""]
+        lines += _table(
+            [
+                "Skill",
+                "Runs",
+                "Estimates",
+                "Abstained",
+                "Decisions",
+                "Tips",
+                "Bets",
+                "Settled bets",
+                "Scored",
+                "Verdict",
+            ],
+            [
+                [
+                    r["strategy"],
+                    _cell(r["evaluated"]),
+                    _cell(r["signals"]),
+                    _cell(r["abstained"]),
+                    str(r["decisions"]),
+                    str(r["recommended"]),
+                    str(r["accepted_bets"]),
+                    str(r["settled_bets"]),
+                    str(r["scored_predictions"]),
+                    r["verdict"],
+                ]
+                for r in c["by_skill"]
+            ],
+        )
+        lines += [
+            "Runs: starters the skill looked at. Estimates: runs that gave a probability. A decision is "
+            "one estimate checked against a price. Tips: decisions the value check recommended. Bets: "
+            "tips the simulated user accepted.",
+            "",
+        ]
+        if d["banner"]:
+            lines += [SYNTHETIC_NOTE, ""]
     lines += ["## Probability quality (headline slice)", ""]
     lines += _table(
         ["Scored", "Brier (lower is better)", "Log loss", "Mean predicted", "Observed frequency"],
@@ -478,7 +555,10 @@ def _markdown(d: dict[str, Any]) -> str:
     lines += [
         "Skill = 1 minus (model score / baseline score). Positive means better than the baseline. "
         "The difference interval is a paired bootstrap of the per-row Brier difference "
-        "(below 0 favours the model).",
+        "(below 0 favours the model). Each event is scored once: when a skill prices both sides of "
+        "a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. "
+        "Rows from skills whose estimate is the market consensus itself "
+        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market comparison.",
         "",
         f"No-bet baseline: {d['baselines']['no_bet']['note']} Model profit on the headline slice: "
         f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",

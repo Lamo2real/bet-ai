@@ -107,9 +107,36 @@ class SkillComparison:
     log_loss_skill: str
 
 
+#: The mirrored side of a two-way market, mapped to the side that is kept for scoring.
+_MIRROR_OF = {"UNDER": "OVER", "NO": "YES"}
+
+#: Skills whose probability is the margin-free market consensus itself. Comparing them with the
+#: market baseline would compare the market with itself, so their rows are left out of it.
+MARKET_DERIVED_SKILLS = frozenset({"odds-comparison"})
+
+
+def _pair_key(d: SettledDecision) -> tuple[object, ...]:
+    r = d.record
+    return (r.fixture_id, r.player_id, r.strategy_key, r.strategy_version, r.market, r.line)
+
+
 def scored(decisions: Iterable[SettledDecision]) -> list[SettledDecision]:
-    """Decisions that can be scored as probabilities: estimate present, clean win or loss."""
-    return [d for d in decisions if d.record.probability is not None and d.outcome is not None]
+    """Decisions that can be scored as probabilities: estimate present, clean win or loss.
+
+    One event is scored once. When a skill gives an estimate for both sides of a two-way market
+    (OVER and UNDER, YES and NO) for the same player, line and match, only the OVER or YES side is
+    kept: the two outcomes are fully dependent, so counting both would double the sample, make
+    bootstrap intervals too narrow and push the calibration table toward symmetry.
+    """
+    rows = [d for d in decisions if d.record.probability is not None and d.outcome is not None]
+    present = {(_pair_key(d), d.record.selection) for d in rows}
+    return [
+        d
+        for d in rows
+        if not (
+            d.record.selection in _MIRROR_OF and (_pair_key(d), _MIRROR_OF[d.record.selection]) in present
+        )
+    ]
 
 
 def compare_to_baseline(
@@ -154,6 +181,8 @@ def _skill(model: Decimal, baseline: Decimal) -> str:
 
 
 def market_pick(d: SettledDecision) -> Decimal | None:
+    if d.record.strategy_key in MARKET_DERIVED_SKILLS:
+        return None
     return d.record.market_probability
 
 

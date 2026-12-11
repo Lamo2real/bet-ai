@@ -24,6 +24,8 @@ from .records import (
     DataSource,
     FixtureRecord,
     LineupRecord,
+    MatchEventRecord,
+    ObservationRecord,
     OddsRecord,
     PlayerRecord,
     StatRecord,
@@ -69,6 +71,20 @@ class HistoryStore(ABC):
     def odds(self, fixture_id: str, player_id: str, as_of: dt.datetime) -> list[OddsRecord]:
         """Every price captured at or before ``as_of`` for this player in this fixture."""
 
+    @abstractmethod
+    def match_events(
+        self, fixture_ids: Sequence[str], event_types: Sequence[str], as_of: dt.datetime
+    ) -> list[MatchEventRecord]:
+        """Events of these types in these fixtures recorded at or before ``as_of``."""
+
+    @abstractmethod
+    def observations(self, fixture_id: str, kind_prefix: str, as_of: dt.datetime) -> list[ObservationRecord]:
+        """Tactical observations for the fixture whose kind starts with the prefix, observed by ``as_of``."""
+
+    @abstractmethod
+    def team_stats(self, fixture_ids: Sequence[str], team: str, as_of: dt.datetime) -> list[StatRecord]:
+        """Statistics of the team's players in these fixtures recorded at or before ``as_of``."""
+
     # ---- settlement only (post-match). Never reachable through PointInTimeView. ----
 
     @abstractmethod
@@ -98,6 +114,9 @@ class PointInTimeView:
         self._store = store
         self.decision_time = decision_time
         self._allow_undated = allow_undated_team_indices
+        # One view is one decision time, so repeated reads give the same rows: keep them.
+        self._stats_cache: dict[str, list[StatRecord]] = {}
+        self._odds_cache: dict[tuple[str, str], list[OddsRecord]] = {}
 
     # ---- guards -------------------------------------------------------------
     def guard(self, stamp: dt.datetime | None, what: str) -> None:
@@ -131,7 +150,9 @@ class PointInTimeView:
         return rec
 
     def stats_history(self, player_id: str, *, exclude_fixture: str | None = None) -> list[StatRecord]:
-        rows = self._store.stats_history(player_id, self.decision_time)
+        if player_id not in self._stats_cache:
+            self._stats_cache[player_id] = self._store.stats_history(player_id, self.decision_time)
+        rows = list(self._stats_cache[player_id])
         for r in rows:
             self.guard(r.recorded_at, f"Statistics of match {r.fixture_id}")
             if exclude_fixture is not None and r.fixture_id == exclude_fixture:
@@ -139,9 +160,56 @@ class PointInTimeView:
         return rows
 
     def odds(self, fixture_id: str, player_id: str) -> list[OddsRecord]:
-        rows = self._store.odds(fixture_id, player_id, self.decision_time)
+        key = (fixture_id, player_id)
+        if key not in self._odds_cache:
+            self._odds_cache[key] = self._store.odds(fixture_id, player_id, self.decision_time)
+        rows = list(self._odds_cache[key])
         for r in rows:
             self.guard(r.captured_at, f"Price from {r.bookmaker}")
+        return rows
+
+    def past_fixtures(
+        self, *, team: str | None = None, competition: str | None = None, limit: int | None = None
+    ) -> list[FixtureRecord]:
+        """Finished fixtures that kicked off before the decision time, newest first.
+
+        A past fixture's final status is known by then (a postponement is announced before kickoff).
+        """
+        out = [
+            f
+            for f in self._store.fixtures()
+            if f.status == "FINISHED"
+            and f.kickoff_at < self.decision_time
+            and (team is None or team in (f.home_team, f.away_team))
+            and (competition is None or f.competition == competition)
+        ]
+        out.sort(key=lambda f: f.id)
+        out.sort(key=lambda f: f.kickoff_at, reverse=True)
+        for f in out:
+            if f.kickoff_at >= self.decision_time:  # pragma: no cover (filtered above)
+                raise LeakageError(f"Fixture {f.id} has not kicked off at the decision time.")
+        return out if limit is None else out[:limit]
+
+    def match_events(self, fixture_ids: Sequence[str], event_types: Sequence[str]) -> list[MatchEventRecord]:
+        if not fixture_ids:
+            return []
+        rows = self._store.match_events(fixture_ids, event_types, self.decision_time)
+        for r in rows:
+            self.guard(r.recorded_at, f"Match event of {r.fixture_id}")
+        return rows
+
+    def observations(self, fixture_id: str, kind_prefix: str) -> list[ObservationRecord]:
+        rows = self._store.observations(fixture_id, kind_prefix, self.decision_time)
+        for r in rows:
+            self.guard(r.observed_at, f"Observation {r.kind} for {r.fixture_id}")
+        return rows
+
+    def team_stats(self, fixture_ids: Sequence[str], team: str) -> list[StatRecord]:
+        if not fixture_ids:
+            return []
+        rows = self._store.team_stats(fixture_ids, team, self.decision_time)
+        for r in rows:
+            self.guard(r.recorded_at, f"Statistics of match {r.fixture_id}")
         return rows
 
     def league_stats_between(self, after: dt.datetime | None) -> list[StatRecord]:
@@ -170,6 +238,8 @@ class InMemoryHistoryStore(HistoryStore):
         lineups: Iterable[LineupRecord],
         stats: Iterable[StatRecord],
         odds: Iterable[OddsRecord],
+        events: Iterable[MatchEventRecord] = (),
+        observations: Iterable[ObservationRecord] = (),
         data_source: DataSource = "DEMO",
     ) -> None:
         self._data_source: DataSource = data_source
@@ -191,9 +261,18 @@ class InMemoryHistoryStore(HistoryStore):
             self._stats_by_match.values(), key=lambda r: (r.recorded_at, r.fixture_id, r.player_id)
         )
         self._stat_times = [s.recorded_at for s in self._all_stats]
+        self._stats_by_fixture: dict[str, list[StatRecord]] = defaultdict(list)
+        for s in self._all_stats:
+            self._stats_by_fixture[s.fixture_id].append(s)
         self._odds: dict[tuple[str, str], list[OddsRecord]] = defaultdict(list)
         for o in sorted(odds, key=lambda r: r.captured_at):
             self._odds[(o.fixture_id, o.player_id)].append(o)
+        self._events: dict[str, list[MatchEventRecord]] = defaultdict(list)
+        for e in events:
+            self._events[e.fixture_id].append(e)
+        self._observations: dict[str, list[ObservationRecord]] = defaultdict(list)
+        for ob in observations:
+            self._observations[ob.fixture_id].append(ob)
 
     @property
     def data_source(self) -> DataSource:
@@ -234,6 +313,32 @@ class InMemoryHistoryStore(HistoryStore):
 
     def odds(self, fixture_id: str, player_id: str, as_of: dt.datetime) -> list[OddsRecord]:
         return [o for o in self._odds.get((fixture_id, player_id), []) if o.captured_at <= as_of]
+
+    def match_events(
+        self, fixture_ids: Sequence[str], event_types: Sequence[str], as_of: dt.datetime
+    ) -> list[MatchEventRecord]:
+        types = set(event_types)
+        return [
+            e
+            for fid in fixture_ids
+            for e in self._events.get(fid, [])
+            if e.event_type in types and e.recorded_at <= as_of
+        ]
+
+    def observations(self, fixture_id: str, kind_prefix: str, as_of: dt.datetime) -> list[ObservationRecord]:
+        return [
+            o
+            for o in self._observations.get(fixture_id, [])
+            if o.kind.startswith(kind_prefix) and o.observed_at <= as_of
+        ]
+
+    def team_stats(self, fixture_ids: Sequence[str], team: str, as_of: dt.datetime) -> list[StatRecord]:
+        return [
+            s
+            for fid in fixture_ids
+            for s in self._stats_by_fixture.get(fid, [])
+            if s.team == team and s.recorded_at <= as_of
+        ]
 
     def result(self, fixture_id: str, player_id: str) -> StatRecord | None:
         return self._stats_by_match.get((fixture_id, player_id))

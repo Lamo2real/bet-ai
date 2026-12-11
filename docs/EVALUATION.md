@@ -27,9 +27,10 @@ data and writes reports. Paper mode only: a backtest refuses to run with LIVE mo
 
 | Module | Role |
 |---|---|
-| `records.py` | Frozen records (fixture, lineup, statistics, odds snapshot). Every record carries the time it became known |
+| `records.py` | Frozen records (fixture, lineup with formation, statistics, odds snapshot with settlement rules, match event, tactical observation). Every record carries the time it became known |
 | `pit.py` | `HistoryStore` (abstract), `InMemoryHistoryStore`, `PointInTimeView`, `LeakageError` |
 | `db_store.py` | `DbHistoryStore`: the same interface over `betai.db` (read only) |
+| `inputs.py` | The optional strategy input fields (formation, squad, availability, set pieces, zones, role instructions, minutes history, prices), built point in time with the live engine's rules |
 | `backtest.py` | The replay engine, the simulated user, immutable `DecisionRecord`s |
 | `settlement.py` | Settlement from recorded results: void, push, half win, half loss |
 | `splits.py` | Time-aware train, validation, test with a purge gap |
@@ -49,11 +50,12 @@ Metric functions are reused from `betai.core.metrics`: `brier_score`, `log_loss`
 ### 3.1 Point-in-time access
 
 `PointInTimeView(store, decision_time)` is the only door the backtest uses to read history. It returns
-lineups published, statistics recorded, and odds snapshots captured at or before the decision time.
-Two layers protect it:
+lineups published, statistics recorded, match events recorded, tactical observations (availability
+news, role instructions) observed and odds snapshots captured at or before the decision time, plus the
+finished fixtures that kicked off before it. Two layers protect it:
 
-1. the store filters with `as_of` (lineups by `published_at`, statistics by `recorded_at`, prices by
-   `captured_at`);
+1. the store filters with `as_of` (lineups by `published_at`, statistics and match events by
+   `recorded_at`, observations by `observed_at`, prices by `captured_at`);
 2. the view re-checks every record the store returns and raises `LeakageError` if one is later than
    the decision time. A broken store that ignores `as_of` is caught here.
 
@@ -74,8 +76,11 @@ fixture the decision time is `kickoff - decision_lead` (default 30 minutes).
 
 1. Open a point-in-time view and read the latest lineup per team (confirmed beats expected, but only
    if it was published by the decision time).
-2. For every starter build a `StrategyInput` and run each IMPLEMENTED strategy skill the user switched
-   on. An abstain is counted, with its reasons, and produces no record.
+2. For every starter build a `StrategyInput` and run each IMPLEMENTED pre-match strategy skill the user
+   switched on. An abstain is counted, with its reasons and per skill, and produces no record. The
+   input carries the same optional fields the live engine fills (section 3.6), never in-play data.
+   Each skill is scored on its own: unlike the engine, the backtest does not keep only the most
+   specific skill's estimate per bet, so every skill gets its own sample.
 3. For every market estimate of a signal, pick the best open price at the allowed bookmakers (latest
    snapshot per bookmaker), build `ConfidenceInputs`, call `compute_confidence`, then
    `evaluate_opportunity` with the user's Settings. The result is RECOMMEND, NO_BET, INSUFFICIENT_DATA
@@ -116,7 +121,10 @@ scored as probabilities but they still count in profit.
 Every estimate becomes a frozen `DecisionRecord`: strategy key and version, model version
 (`poisson-blend/<skill>@<version>`), feature version (hash of the feature key set), inputs hash
 (sha256 of the canonical JSON of the skill input and the price, independent of decimal storage
-precision), decision timestamp, the timestamps of every input, the probability, the price, the
+precision), decision timestamp, the timestamps of every input (one entry per input field, the
+latest time in it: lineup, role, statistics, formation, formation history, squad, availability, set
+pieces, zones, role instructions, minutes history, price snapshots, and the quote used), the
+probability, the price, the
 confidence, the expected value, the simulated user's action and reason, and the stake. What happened
 afterwards lives in a separate `SettledDecision` that wraps the record. `EvaluationDataset.fingerprint()`
 hashes all of it, so two runs with the same seed can be compared byte for byte.
@@ -132,26 +140,66 @@ The skills use fixed priors and nothing is fitted in this engine yet, so the spl
 future fitting (calibration, thresholds) and gives the report a clean, later TEST period. The headline
 of a backtest report is the TEST split. Other splits are shown for comparison.
 
+### 3.6 Optional strategy inputs (newer skills)
+
+The ten pre-match skills read more than the player's history. `evaluation/inputs.py` builds every
+optional field with the rules of `services/strategy_inputs.py` (the live engine), but only through the
+point-in-time view:
+
+| Field | Built from (all known at the decision time) | Main reader |
+|---|---|---|
+| `team.lineup`, `team.formation` | The lineup known at the decision time (CONFIRMED gives a CONFIRMED shape, EXPECTED an INFERRED one). Among several lineups of one team and fixture, CONFIRMED beats EXPECTED, then the latest published wins, then the id (`strategy_inputs.lineup_rank`, used by the engine, the database store and, for formation and minutes history, the past lineups) | expected-minutes-mismatch, formation-change, advanced-full-back, set pieces, market-lag |
+| `team.formationHistory` | Lineups of the team's last 10 finished fixtures | formation-change |
+| `team.availability` | Observations `AVAILABILITY_<STATUS>` for this fixture | penalty and set-piece responsibility, expected-minutes-mismatch |
+| `roleInstructions` | Observations `INSTRUCTION_<FLAG>` for the player | advanced-full-back |
+| `team.setPieceTakers`, `team.setPieceVolume` | PENALTY, CORNER and FREE_KICK events of the team's last 10 covered fixtures | penalty and set-piece responsibility |
+| `opponent.zoneWeakness`, `zoneUsage` | SHOT events with a pitch zone (opponent's last 10 covered fixtures against the league average) | opponent-weakness |
+| `minutesHistory` | Past lineups (started or on the bench) and the minutes in the statistics | expected-minutes-mismatch |
+| `oddsSnapshots` | Every price for the player in this fixture captured by then, with settlement rules | odds-comparison, market-lag, expected-minutes-mismatch |
+| `history` | Statistics recorded by then, now also crosses and key passes | every skill |
+
+`live` (in-play state) is never built, and the price history has no in-play flag, so every
+`oddsSnapshots` entry is built with `inPlay` false. Lists are sorted on stable keys, so the inputs and
+their hash do not depend on the store (in memory or database). A parity test runs the engine's
+builders and the backtest's builders on the same database and requires equal values, including the
+lineup, its status and its formation for the match itself
+(`tests/evaluation/test_backtest_strategy_inputs.py`).
+
 ## 4. Leakage rules and checks
 
 A finding fails the run (`LeakageError`) unless `fail_on_leakage` is switched off.
 
 | Check | Fails when |
 |---|---|
-| `check_inputs_predate_decision` | Any input timestamp is after the decision time, or the decision is at or after kickoff |
+| `check_inputs_predate_decision` | Any input timestamp is after the decision time (one per input field, so every optional field is covered), an input is in-play data (named `live.*`), or the decision is at or after kickoff |
 | `check_odds_predate_decision` | The price used was captured after the decision, or the "closing" price predates the decision |
-| `check_feature_allowlist` | A feature key is not on the pre-match allowlist (`role.`, `lineup.`, `history.`, `model.`, `minutes.`, `context.`) or looks post-match (result, final, actual, outcome, closing, and so on) |
+| `check_feature_allowlist` | A feature key is not on the pre-match allowlist (`role.`, `lineup.`, `history.`, `model.`, `minutes.`, `context.`, `setpiece.`, `formation.`, `opponent.`, `team.`, `player.`, `market.`, `change.`) or looks post-match (result, final, actual, outcome, closing, and so on). `live.` is not on the list |
 | `check_split_disjoint` | Train, validation and test overlap, are out of order, are closer than the purge gap, or a record sits outside the period of its split label |
 | `label_shuffle_check` | Information check, not a failure: Brier with real labels must beat the mean Brier over 20 seeded label shuffles. If it does not, the predictions do not depend on the outcomes at all |
 
 The odds used for a decision always predate it. Closing odds are used only for closing line value,
 and only if a later OPEN price from the same bookmaker and selection exists. The tests build
-deliberately leaky stores and records and assert that each check catches them.
+deliberately leaky stores and records and assert that each check catches them: a store that returns
+match events, observations or statistics recorded after the decision time makes the view raise
+`LeakageError` (the run fails), an honest store simply drops them, and the inputs of a fixture are
+identical whether or not everything after its decision time is deleted from the store. As defence in
+depth, `refuse_in_play` makes the run raise `LeakageError` if a built input carries in-play data (a
+`live` state or an odds snapshot marked in-play); a test injects such an input and checks that the
+run fails. Today's builders cannot produce one. An in-play price stored without a flag and with a
+capture time before the decision cannot be told apart from a pre-match price, so the store must not
+hold such rows.
 
 ## 5. Metric definitions
 
 `n` is always shown next to every number. `p_i` is the model probability, `y_i` is 1 if the selection
 won and 0 if it lost.
+
+**One row per event.** A scored row is a decision with a probability and a clean win or loss. When a
+skill gives an estimate for both sides of a two-way market (OVER and UNDER, YES and NO) for the same
+player, line and match (odds-comparison does this for every market it reads), only the OVER or YES
+side is scored (`baselines.scored`). The two outcomes are fully dependent, so scoring both would count
+one event twice, make the bootstrap intervals too narrow and push the calibration table toward
+symmetry. Both sides are still kept as decisions and can still be bet.
 
 | Metric | Formula | Reading |
 |---|---|---|
@@ -187,7 +235,10 @@ The model must beat all of them out of sample.
    line (or scored, or assisted). Laplace smoothed `(k+1)/(n+2)`, not used below 20 appearances.
 3. **Always no bet.** Profit exactly 0. A strategy must beat zero with an interval that excludes zero.
 
-Skills are compared on the rows where both the model and the baseline have a probability.
+Skills are compared on the rows where both the model and the baseline have a probability. The
+market comparison leaves out skills whose estimate is the margin-free market consensus itself
+(`MARKET_DERIVED_SKILLS`, today odds-comparison): on those rows it would compare the market with
+itself and say nothing about the skills.
 
 ## 7. Sample size and verdicts
 
@@ -213,7 +264,9 @@ realistic edge, so a few dozen bets say almost nothing. Change them only with a 
 5. Look at **CLV**. Consistently positive CLV is a better early signal than yield, but only where
    comparable closing prices exist, and it can be inflated by stale or soft prices.
 6. Check the **coverage** section: how many estimates were NO_BET, how many were rejected, how many
-   skill evaluations abstained and why.
+   skill evaluations abstained and why. The **sample size per skill** table shows, for every skill,
+   how often it ran, gave an estimate, abstained, met a price, became a tip, a bet and a settled bet.
+   A skill with a handful of settled bets has told you nothing yet.
 7. Treat the breakdowns as a map of where to look, never as findings. Slices are small and there are
    many of them (multiple comparisons).
 
@@ -236,6 +289,21 @@ realistic edge, so a few dozen bets say almost nothing. Change them only with a 
 * **No licensed data yet.** The only dataset is synthetic. Its reports are labelled DEMO and prove
   only that the pipeline works. In the sample report the closing line value looks large because the
   generator makes prices drift toward the truth by construction. That is not a finding.
+* **Synthetic data proves nothing about real profit.** The generator plants a scenario for every
+  pre-match skill (section 12) and often lets one bookmaker lag behind the hidden truth, so skills that
+  read those scenarios can look good by construction. Some scenarios have no hidden effect at all (a
+  change of formation does not change the true rates), so a skill can also look bad by construction.
+  Neither says anything about real matches.
+* **Skills are scored separately.** The backtest does not combine skills per bet as the engine does.
+  Within one fixture the simulated user looks at the decisions in a fixed order: recommendations
+  first, then the highest expected value, then the record id (`_decide_and_settle`). The skill order
+  plays no part. With one bet per player, the player's recommendation with the highest expected value
+  gets the bet and the others are rejected (`ALREADY_BET_ON_PLAYER`). The daily bet limit is shared by
+  every fixture on the same calendar day, so fixtures that kick off earlier use it up first and later
+  ones see `DAILY_BET_LIMIT`. Per-skill bet counts depend on both rules; per-skill probability scores
+  (Brier, calibration) do not.
+* **Starters only.** Like the engine, the backtest only evaluates starters, so the expected-minutes
+  LESS case (a usual starter on the bench) never runs.
 * **No fitting.** The skills use fixed priors, so train and validation are not used to fit anything
   yet. Treat TEST as the honest slice and do not tune thresholds on it.
 * **Model Brier in confidence.** The confidence score has a model calibration factor that needs a
@@ -294,3 +362,42 @@ Over a database: `run_backtest(DbHistoryStore(session), BacktestConfig())`.
 
 Tests: `pytest tests/evaluation` from `backend/`. A sample report generated with the command above is
 in [reports/SAMPLE_BACKTEST_SYNTHETIC.md](reports/SAMPLE_BACKTEST_SYNTHETIC.md). It is DEMO data.
+
+## 12. Synthetic scenarios and sample sizes per skill
+
+The synthetic league (`synthetic.py`, all DEMO) contains, per team and match, seeded scenarios so
+every pre-match skill has cases where it gives an estimate and cases where it abstains:
+
+| Skill | Scenario in the synthetic league | Typical abstain cases there |
+|---|---|---|
+| defender-to-attacker | A defender is deployed up front; a bookmaker often still prices him as a defender | Everyone else; too little history |
+| position-mismatch | The holding midfielder is named at centre-back | Same position group; the defender-to-attacker case |
+| advanced-full-back | The right-back is told to push high and wide (sometimes listed in right midfield) | Told to stay back; lineup or instruction published too late |
+| formation-change | The team leaves its usual 4-3-3 for another shape | Usual shape; fewer than 5 known shapes; job not changed enough; no slot for the position |
+| expected-minutes-mismatch | A usual substitute starts; a bookmaker may still price substitute minutes | Expected lineup only; fewer than 5 past matches; prices already right |
+| penalty-responsibility | The striker (usual taker) is out injured; the right winger took some penalties before | Usual taker starts; no stand-in history; fewer than 10 matches of penalty data |
+| set-piece-responsibility | The usual corner and free-kick taker is suspended | Usual taker starts; too few matches of set-piece data |
+| opponent-weakness | Some teams concede many shots down one wing (hidden truth shaping shots and zones) | Opponent not weak where he plays; too few opponent matches |
+| market-lag | The official lineup comes out 45 minutes before kickoff; one bookmaker moves within a minute, the other keeps its price | News older than 30 minutes; no price moved |
+| odds-comparison | Both bookmakers have a fresh price one minute before the decision | Prices older than 2 minutes; players without prices |
+
+Sample sizes from the sample report (seed 1, 12 teams, 2 seasons, all splits). Runs are the starters a
+skill looked at, estimates are runs that gave a probability, decisions are estimates checked against a
+price, tips are decisions the value check recommended, bets are tips the simulated user accepted:
+
+| Skill | Runs | Estimates | Abstained | Decisions | Tips | Bets |
+|---|---|---|---|---|---|---|
+| advanced-full-back | 5808 | 36 | 5772 | 181 | 55 | 2 |
+| defender-to-attacker | 5808 | 65 | 5743 | 455 | 254 | 5 |
+| expected-minutes-mismatch | 5808 | 128 | 5680 | 456 | 454 | 22 |
+| formation-change | 5808 | 231 | 5577 | 1657 | 258 | 21 |
+| market-lag | 5808 | 96 | 5712 | 581 | 454 | 2 |
+| odds-comparison | 5808 | 1458 | 4350 | 20412 | 1089 | 75 |
+| opponent-weakness | 5808 | 718 | 5090 | 3474 | 627 | 51 |
+| penalty-responsibility | 5808 | 15 | 5793 | 45 | 43 | 2 |
+| position-mismatch | 5808 | 15 | 5793 | 83 | 5 | 1 |
+| set-piece-responsibility | 5808 | 114 | 5694 | 258 | 138 | 14 |
+
+Settled bets per skill are in the single digits to a few dozen, far below the 300 needed to judge a
+yield, so every skill's verdict is TOO EARLY TO TELL. That is the honest answer, and on synthetic
+data it would stay the only meaningful one even with more bets.

@@ -127,7 +127,8 @@ def _dec_or_none(value: str | None) -> Decimal | None:
 
 
 def _lineups_for(session: Session, fixture_id: str, now: dt.datetime) -> list[_LineupContext]:
-    """Best lineup per team: CONFIRMED beats EXPECTED; only lineups published by ``now``."""
+    """Best lineup per team (``si.lineup_rank``: CONFIRMED beats EXPECTED, then the latest
+    published); only lineups published by ``now``."""
     rows = session.scalars(
         select(m.Lineup)
         .where(m.Lineup.fixture_id == fixture_id, m.Lineup.published_at <= utc(now))
@@ -136,7 +137,7 @@ def _lineups_for(session: Session, fixture_id: str, now: dt.datetime) -> list[_L
     by_team: dict[str, m.Lineup] = {}
     for lineup in rows:
         cur = by_team.get(lineup.team_id)
-        if cur is None or (cur.status == "EXPECTED" and lineup.status == "CONFIRMED"):
+        if cur is None or si.lineup_rank(lineup) > si.lineup_rank(cur):
             by_team[lineup.team_id] = lineup
     out: list[_LineupContext] = []
     for lineup in by_team.values():

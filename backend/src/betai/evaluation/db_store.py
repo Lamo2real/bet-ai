@@ -9,6 +9,7 @@ returned undated and the point-in-time view hides them unless explicitly allowed
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Sequence
 from typing import Any, cast
 
 from sqlalchemy import select
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session, aliased
 
 from betai.core.schemas import Position
 from betai.db import models as m
+from betai.services.strategy_inputs import lineup_rank
 
 from .pit import HistoryStore
 from .records import (
@@ -23,6 +25,8 @@ from .records import (
     FixtureRecord,
     LineupEntry,
     LineupRecord,
+    MatchEventRecord,
+    ObservationRecord,
     OddsRecord,
     PlayerRecord,
     StatRecord,
@@ -37,6 +41,15 @@ def _utc(value: dt.datetime) -> dt.datetime:
 class DbHistoryStore(HistoryStore):
     def __init__(self, session: Session) -> None:
         self._s = session
+        # Teams and kickoff times do not change during a backtest; look each one up once.
+        self._names: dict[str, str] | None = None
+        self._kickoffs: dict[str, dt.datetime] = {}
+        self._closing_rows: dict[tuple[str, str], list[OddsRecord]] = {}
+        self._results: dict[tuple[str, str], StatRecord | None] = {}
+
+    def _team_id(self, name: str) -> str | None:
+        ids = {n: i for i, n in self._team_names().items()}
+        return ids.get(name)
 
     @property
     def data_source(self) -> DataSource:
@@ -75,7 +88,7 @@ class DbHistoryStore(HistoryStore):
         return TeamRecord(name, t.attack_index, t.defence_weakness_index, None)
 
     def lineup(self, fixture_id: str, team: str, as_of: dt.datetime) -> LineupRecord | None:
-        team_id = self._s.scalars(select(m.Team.id).where(m.Team.name == team)).first()
+        team_id = self._team_id(team)
         if team_id is None:
             return None
         lineups = self._s.scalars(
@@ -85,8 +98,8 @@ class DbHistoryStore(HistoryStore):
         ).all()
         if not lineups:
             return None
-        pool = [lu for lu in lineups if lu.status == "CONFIRMED"] or list(lineups)
-        lu = max(pool, key=lambda x: x.published_at)
+        # Same preference as the live engine (CONFIRMED, then latest published, then id).
+        lu = max(lineups, key=lineup_rank)
         entries = self._s.scalars(select(m.LineupPlayer).where(m.LineupPlayer.lineup_id == lu.id)).all()
         return LineupRecord(
             fixture_id,
@@ -106,6 +119,7 @@ class DbHistoryStore(HistoryStore):
                 )
                 for e in sorted(entries, key=lambda x: x.player_id)
             ),
+            lu.formation,
         )
 
     def _stat_query(self) -> Any:
@@ -132,6 +146,8 @@ class DbHistoryStore(HistoryStore):
             _utc(kickoff),
             s.passes,
             s.tackles,
+            s.crosses,
+            s.key_passes,
         )
 
     def stats_history(self, player_id: str, as_of: dt.datetime) -> list[StatRecord]:
@@ -174,23 +190,107 @@ class DbHistoryStore(HistoryStore):
                 snap.market_status,
                 _utc(snap.captured_at),
                 cast(DataSource, snap.data_source),
+                mk.settlement_rules,
             )
             for snap, mk, sel, book in self._s.execute(q).all()
         ]
 
-    def result(self, fixture_id: str, player_id: str) -> StatRecord | None:
-        q = self._stat_query().where(
-            m.PlayerMatchStatistic.fixture_id == fixture_id, m.PlayerMatchStatistic.player_id == player_id
+    def _team_names(self) -> dict[str, str]:
+        if self._names is None:
+            self._names = dict(self._s.execute(select(m.Team.id, m.Team.name)).all())
+        return self._names
+
+    def match_events(
+        self, fixture_ids: Sequence[str], event_types: Sequence[str], as_of: dt.datetime
+    ) -> list[MatchEventRecord]:
+        if not fixture_ids:
+            return []
+        names = self._team_names()
+        rows = self._s.scalars(
+            select(m.MatchEvent)
+            .where(
+                m.MatchEvent.fixture_id.in_(list(fixture_ids)),
+                m.MatchEvent.event_type.in_(list(event_types)),
+                m.MatchEvent.recorded_at.is_not(None),
+                m.MatchEvent.recorded_at <= as_of,
+            )
+            .order_by(m.MatchEvent.fixture_id, m.MatchEvent.minute, m.MatchEvent.id)
         )
-        row = self._s.execute(q).first()
-        return None if row is None else self._stat(row)
+        return [
+            MatchEventRecord(
+                e.fixture_id,
+                names.get(e.team_id or "", ""),
+                e.player_id,
+                e.minute,
+                e.event_type,
+                e.detail,
+                e.zone,
+                _utc(cast(dt.datetime, e.recorded_at)),
+            )
+            for e in rows
+        ]
+
+    def observations(self, fixture_id: str, kind_prefix: str, as_of: dt.datetime) -> list[ObservationRecord]:
+        names = self._team_names()
+        rows = self._s.scalars(
+            select(m.TacticalObservation)
+            .where(
+                m.TacticalObservation.fixture_id == fixture_id,
+                m.TacticalObservation.kind.startswith(kind_prefix),
+                m.TacticalObservation.observed_at <= as_of,
+            )
+            .order_by(m.TacticalObservation.observed_at, m.TacticalObservation.id)
+        )
+        return [
+            ObservationRecord(
+                o.fixture_id,
+                names.get(o.team_id) if o.team_id else None,
+                o.player_id,
+                o.kind,
+                o.description,
+                o.certainty,
+                o.source,
+                _utc(o.observed_at),
+            )
+            for o in rows
+        ]
+
+    def team_stats(self, fixture_ids: Sequence[str], team: str, as_of: dt.datetime) -> list[StatRecord]:
+        if not fixture_ids:
+            return []
+        q = (
+            self._stat_query()
+            .where(
+                m.PlayerMatchStatistic.fixture_id.in_(list(fixture_ids)),
+                m.Team.name == team,
+                m.PlayerMatchStatistic.recorded_at <= as_of,
+            )
+            .order_by(m.PlayerMatchStatistic.recorded_at, m.PlayerMatchStatistic.id)
+        )
+        return [self._stat(r) for r in self._s.execute(q).all()]
+
+    def result(self, fixture_id: str, player_id: str) -> StatRecord | None:
+        key = (fixture_id, player_id)
+        if key not in self._results:
+            q = self._stat_query().where(
+                m.PlayerMatchStatistic.fixture_id == fixture_id, m.PlayerMatchStatistic.player_id == player_id
+            )
+            row = self._s.execute(q).first()
+            self._results[key] = None if row is None else self._stat(row)
+        return self._results[key]
 
     def closing_odds(
         self, fixture_id: str, player_id: str, record: OddsRecord, after: dt.datetime
     ) -> OddsRecord | None:
-        kickoff = self._s.scalars(select(m.Fixture.kickoff_at).where(m.Fixture.id == fixture_id)).one()
+        if fixture_id not in self._kickoffs:
+            self._kickoffs[fixture_id] = _utc(
+                self._s.scalars(select(m.Fixture.kickoff_at).where(m.Fixture.id == fixture_id)).one()
+            )
+        key = (fixture_id, player_id)
+        if key not in self._closing_rows:
+            self._closing_rows[key] = self.odds(fixture_id, player_id, self._kickoffs[fixture_id])
         best: OddsRecord | None = None
-        for o in self.odds(fixture_id, player_id, _utc(kickoff)):
+        for o in self._closing_rows[key]:
             if (
                 o.bookmaker == record.bookmaker
                 and o.key() == record.key()

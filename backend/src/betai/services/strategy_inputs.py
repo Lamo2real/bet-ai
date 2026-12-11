@@ -128,10 +128,17 @@ def _past_team_fixtures(session: Session, team_id: str, now: dt.datetime, limit:
     )
 
 
+def lineup_rank(lu: m.Lineup) -> tuple[int, dt.datetime, str]:
+    """Order of preference between lineups of one team and fixture: CONFIRMED beats EXPECTED,
+    then the latest published (a correction replaces the original), then the id as a stable
+    tie-break. The backtest stores (``betai.evaluation``) use the same rule."""
+    return (1 if lu.status == "CONFIRMED" else 0, utc(lu.published_at), lu.id)
+
+
 def _best_lineups(
     session: Session, fixture_ids: list[str], team_id: str, now: dt.datetime
 ) -> dict[str, m.Lineup]:
-    """Per fixture, the team's lineup published by ``now``: CONFIRMED beats EXPECTED."""
+    """Per fixture, the team's best lineup published by ``now`` (see :func:`lineup_rank`)."""
     if not fixture_ids:
         return {}
     rows = session.scalars(
@@ -146,7 +153,7 @@ def _best_lineups(
     out: dict[str, m.Lineup] = {}
     for lu in rows:
         cur = out.get(lu.fixture_id)
-        if cur is None or (cur.status == "EXPECTED" and lu.status == "CONFIRMED"):
+        if cur is None or lineup_rank(lu) > lineup_rank(cur):
             out[lu.fixture_id] = lu
     return out
 
