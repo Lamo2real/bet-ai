@@ -114,6 +114,9 @@ class PointInTimeView:
         self._store = store
         self.decision_time = decision_time
         self._allow_undated = allow_undated_team_indices
+        # One view is one decision time, so repeated reads give the same rows: keep them.
+        self._stats_cache: dict[str, list[StatRecord]] = {}
+        self._odds_cache: dict[tuple[str, str], list[OddsRecord]] = {}
 
     # ---- guards -------------------------------------------------------------
     def guard(self, stamp: dt.datetime | None, what: str) -> None:
@@ -147,7 +150,9 @@ class PointInTimeView:
         return rec
 
     def stats_history(self, player_id: str, *, exclude_fixture: str | None = None) -> list[StatRecord]:
-        rows = self._store.stats_history(player_id, self.decision_time)
+        if player_id not in self._stats_cache:
+            self._stats_cache[player_id] = self._store.stats_history(player_id, self.decision_time)
+        rows = list(self._stats_cache[player_id])
         for r in rows:
             self.guard(r.recorded_at, f"Statistics of match {r.fixture_id}")
             if exclude_fixture is not None and r.fixture_id == exclude_fixture:
@@ -155,7 +160,10 @@ class PointInTimeView:
         return rows
 
     def odds(self, fixture_id: str, player_id: str) -> list[OddsRecord]:
-        rows = self._store.odds(fixture_id, player_id, self.decision_time)
+        key = (fixture_id, player_id)
+        if key not in self._odds_cache:
+            self._odds_cache[key] = self._store.odds(fixture_id, player_id, self.decision_time)
+        rows = list(self._odds_cache[key])
         for r in rows:
             self.guard(r.captured_at, f"Price from {r.bookmaker}")
         return rows

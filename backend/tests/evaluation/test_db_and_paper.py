@@ -87,14 +87,15 @@ def test_db_store_returns_only_data_known_at_the_time(session: Session, chain) -
 
 
 def test_backtest_over_the_database_matches_the_in_memory_run(session: Session) -> None:
-    mem = generate(SyntheticConfig(seed=1, n_teams=6, n_seasons=1))
+    # Four teams (12 fixtures) keep the database run short in CI while every skill still runs.
+    mem = generate(SyntheticConfig(seed=1, n_teams=4, n_seasons=1))
     load_into_db(session, mem)
     cfg = BacktestConfig(allow_undated_team_indices=True)
     a = run_backtest(mem, cfg).dataset
     b = run_backtest(DbHistoryStore(session), cfg).dataset
     assert len(a.decisions) > 5
     assert a.fingerprint() == b.fingerprint()
-    assert a.n_fixtures == b.n_fixtures == 30
+    assert a.n_fixtures == b.n_fixtures == 12
 
 
 # ---------------------------------------------------------------------------
