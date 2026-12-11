@@ -1563,6 +1563,35 @@ def reconcile_unresolved(deps: ExecutionDeps, *, limit: int | None = None) -> Re
     return summary
 
 
+@dataclass(frozen=True)
+class UnknownIntentsSnapshot:
+    """Bet intents still SUBMISSION_UNKNOWN: how many, and how old the oldest is (whole minutes).
+
+    Only numbers: no ids, keys, users, references or amounts. Feeds the stuck bet alarm.
+    """
+
+    count: int
+    oldest_minutes: int
+
+
+def unknown_intents_snapshot(session: Session, now: dt.datetime) -> UnknownIntentsSnapshot:
+    """Count every SUBMISSION_UNKNOWN intent (all of them, not only one batch) and the oldest age.
+
+    Read only: it never changes an intent and never talks to an adapter. The age runs from
+    ``created_at`` (when the bet was asked for), because ``updated_at`` moves each time the
+    reconciliation job checks the intent again. Rounded down to whole minutes, never negative.
+    """
+    count, oldest = session.execute(
+        select(func.count(), func.min(m.BetIntent.created_at)).where(
+            m.BetIntent.state == "SUBMISSION_UNKNOWN"
+        )
+    ).one()
+    if not count or oldest is None:
+        return UnknownIntentsSnapshot(count=0, oldest_minutes=0)
+    seconds = (now - oldest).total_seconds()
+    return UnknownIntentsSnapshot(count=int(count), oldest_minutes=max(0, int(seconds // 60)))
+
+
 def count_intents(session: Session, recommendation_id: str) -> int:
     """Number of bet intents stored for a recommendation (used by tests and reports)."""
     return int(
