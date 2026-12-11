@@ -71,6 +71,7 @@ from betai.core.strategies.types import (
 
 from .baselines import BaseRateTracker, market_baseline
 from .dataset import DecisionRecord, EvaluationDataset, OutcomeKind, SettledDecision, UserAction
+from .inputs import FixtureInputs
 from .leakage import assert_clean, run_all
 from .pit import HistoryStore, LeakageError, PointInTimeView
 from .records import (
@@ -140,8 +141,37 @@ def _canon(value: Any) -> Any:
 def canonical_hash(*payloads: str) -> str:
     """sha256 of canonical JSON of JSON strings, for inputs hashes. Independent of key order
     and of decimal storage precision, so the same inputs hash the same in memory and from the database."""
-    canon = [json.dumps(_canon(json.loads(p)), separators=(",", ":")) for p in payloads]
+    return _hash_canon(*(canonical_json(p) for p in payloads))
+
+
+def canonical_json(payload: str) -> str:
+    """Canonical form of one JSON string (see :func:`canonical_hash`)."""
+    return json.dumps(_canon(json.loads(payload)), separators=(",", ":"))
+
+
+def _hash_canon(*canon: str) -> str:
     return hashlib.sha256("|".join(canon).encode()).hexdigest()
+
+
+@dataclass
+class _PreparedInput:
+    """Per-input values shared by every skill and estimate (computed once, they are costly)."""
+
+    inp: StrategyInput
+    _canon: str | None = None
+    _stamps: tuple[tuple[str, dt.datetime], ...] | None = None
+
+    @property
+    def canon(self) -> str:
+        if self._canon is None:
+            self._canon = canonical_json(self.inp.model_dump_json(by_alias=True))
+        return self._canon
+
+    @property
+    def stamps(self) -> tuple[tuple[str, dt.datetime], ...]:
+        if self._stamps is None:
+            self._stamps = input_stamps(self.inp)
+        return self._stamps
 
 
 def _plain(d: Decimal) -> str:
@@ -155,7 +185,7 @@ def _plain(d: Decimal) -> str:
 
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
-    extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], []])
+    extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], [], [], []])
     for r in rows:
         if r.minutes <= 0:
             continue
@@ -169,6 +199,8 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
         a[5] += r.assists
         extra[g][0].append(r.passes)
         extra[g][1].append(r.tackles)
+        extra[g][2].append(r.crosses)
+        extra[g][3].append(r.key_passes)
     return {
         g: RoleHistory(
             appearances=a[0],
@@ -177,9 +209,11 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
             shots_on_target=a[3],
             goals=a[4],
             assists=a[5],
-            # Passes and tackles only when every match has them (None = not supplied).
+            # Optional totals only when every match has them (None = not supplied).
             passes=_total(extra[g][0]),
             tackles=_total(extra[g][1]),
+            crosses=_total(extra[g][2]),
+            key_passes=_total(extra[g][3]),
         )
         for g, a in acc.items()
     }
@@ -197,7 +231,14 @@ def build_strategy_input(
     lineup: LineupRecord,
     entry: LineupEntry,
     history_rows: list[StatRecord],
+    extras: FixtureInputs | None = None,
 ) -> StrategyInput | None:
+    """The skill input for one starter, from data known at the view's decision time only.
+
+    With ``extras`` the optional fields the newer skills read are filled as the live engine fills
+    them (formation, squad, availability, set pieces, zones, minutes, prices). Without it they
+    stay empty and those skills abstain. In-play data (``live``) is never filled.
+    """
     player = view.player(entry.player_id)
     if player is None:
         return None
@@ -205,6 +246,21 @@ def build_strategy_input(
     team = view.team_context(lineup.team)
     opp = view.team_context(opponent_name)
     last_stats = max((r.recorded_at for r in history_rows), default=None)
+    team_extra: dict[str, Any] = {}
+    opponent_extra: dict[str, Any] = {}
+    player_extra: dict[str, Any] = {}
+    if extras is not None:
+        mine, theirs = extras.team(lineup.team), extras.team(opponent_name)
+        team_extra = {
+            "formation": mine.formation,
+            "formation_history": mine.formation_history,
+            "lineup": mine.lineup,
+            "availability": mine.availability,
+            "set_piece_takers": mine.set_pieces.takers,
+            "set_piece_volume": mine.set_pieces.volume,
+        }
+        opponent_extra = {"zone_weakness": theirs.zone_weakness}
+        player_extra = extras.player_fields(lineup.team, entry.player_id)
     return StrategyInput(
         fixture=FixtureSummary(
             id=fixture.id,
@@ -229,16 +285,77 @@ def build_strategy_input(
         expected_minutes=ExpectedMinutes(
             minutes=Decimal(entry.expected_minutes or 0), certainty=entry.minutes_certainty or Decimal(0)
         ),
-        team=TeamContext(name=lineup.team, attack_index=team.attack_index if team else None),
+        team=TeamContext(name=lineup.team, attack_index=team.attack_index if team else None, **team_extra),
         opponent=OpponentContext(
-            name=opponent_name, defence_weakness_index=opp.defence_weakness_index if opp else None
+            name=opponent_name,
+            defence_weakness_index=opp.defence_weakness_index if opp else None,
+            **opponent_extra,
         ),
         timestamps=StrategyTimestamps(
             lineup_at_utc=iso(lineup.published_at),
             stats_at_utc=iso(last_stats) if last_stats else None,
         ),
         now=iso(view.decision_time),
+        **player_extra,
     )
+
+
+def input_stamps(inp: StrategyInput) -> tuple[tuple[str, dt.datetime], ...]:
+    """Every dated value in the input, named by its field, for the leakage checks.
+
+    Covers the same timestamps as ``input_observation_times`` in the core (lineup, role,
+    statistics, formation, formation history, squad, availability, set pieces, zones, role
+    instructions, minutes history and prices). In-play data is named ``live.*`` so a leakage
+    check can refuse it: a pre-match backtest must never carry it.
+    """
+    out: list[tuple[str, str | None]] = [
+        ("lineup", inp.timestamps.lineup_at_utc),
+        ("role", inp.match_role.observed_at_utc),
+        ("stats", inp.timestamps.stats_at_utc),
+    ]
+    team = inp.team
+    if team.formation is not None:
+        out.append(("formation", team.formation.observed_at_utc))
+    for f in team.formation_history:
+        out += [("formation_history.kickoff", f.kickoff_utc), ("formation_history", f.observed_at_utc)]
+    if team.lineup is not None:
+        out += [
+            ("team_lineup.published", team.lineup.published_at_utc),
+            ("team_lineup", team.lineup.observed_at_utc),
+        ]
+    out += [("availability", a.observed_at_utc) for a in team.availability]
+    for r in team.set_piece_takers:
+        out += [
+            ("set_piece_takers.window_end", r.window_end_utc),
+            ("set_piece_takers.last_taken", r.last_taken_at_utc),
+            ("set_piece_takers", r.observed_at_utc),
+        ]
+    out += [("set_piece_orders", o.observed_at_utc) for o in team.set_piece_orders]
+    if team.set_piece_volume is not None:
+        out += [
+            ("set_piece_volume.window_end", team.set_piece_volume.window_end_utc),
+            ("set_piece_volume", team.set_piece_volume.observed_at_utc),
+        ]
+    out += [("zone_weakness", z.observed_at_utc) for z in inp.opponent.zone_weakness]
+    out += [("role_instructions", i.observed_at_utc) for i in inp.role_instructions]
+    for m in inp.minutes_history:
+        out += [("minutes_history.kickoff", m.kickoff_utc), ("minutes_history", m.observed_at_utc)]
+    out += [("zone_usage", z.observed_at_utc) for z in inp.zone_usage]
+    out += [("odds_snapshots", o.captured_at_utc) for o in inp.odds_snapshots]
+    if inp.live is not None:
+        out.append(("live", inp.live.observed_at_utc))
+        for e in inp.live.events:
+            out += [("live.event.occurred", e.occurred_at_utc), ("live.event", e.observed_at_utc)]
+    out += [("live.odds_snapshot", o.captured_at_utc) for o in inp.odds_snapshots if o.in_play]
+    # One entry per (name, time): the latest value is what the check needs, repeats add nothing.
+    latest: dict[str, dt.datetime] = {}
+    for name, stamp in out:
+        if stamp is None:
+            continue
+        when = _parse(stamp)
+        if name not in latest or when > latest[name]:
+            latest[name] = when
+    return tuple(sorted(latest.items()))
 
 
 def _minutes(a: dt.datetime, b: dt.datetime) -> Decimal:
@@ -325,6 +442,9 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
     abstentions: dict[str, int] = defaultdict(int)
     n_abstained = 0
     feature_keys: set[str] = set()
+    skill_runs: dict[str, dict[str, int]] = {
+        s.key: {"evaluated": 0, "signals": 0, "abstained": 0} for s in skills
+    }
 
     for fx in fixtures:
         decided_at = fx.kickoff_at - cfg.decision_lead
@@ -335,24 +455,33 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
         if new_stats:
             tracker_cursor = new_stats[-1].recorded_at
         fixture_pending: list[_Pending] = []
+        extras = FixtureInputs(view, fx, store.data_source)
         for team in (fx.home_team, fx.away_team):
             lineup = view.lineup(fx.id, team)
             if lineup is None:
                 continue
-            for entry in lineup.entries:
+            # Player id order: the dataset must not depend on the order a store returns rows in.
+            for entry in sorted(lineup.entries, key=lambda e: e.player_id):
                 if not entry.is_starter:
                     continue
                 history = view.stats_history(entry.player_id, exclude_fixture=fx.id)
-                inp = build_strategy_input(view, fx, lineup, entry, history)
+                inp = build_strategy_input(view, fx, lineup, entry, history, extras)
                 if inp is None:
                     continue
+                if inp.live is not None or any(o.in_play for o in inp.odds_snapshots):
+                    raise LeakageError("A pre-match backtest input carries in-play data.")
+                prepared = _PreparedInput(inp)
                 for skill in skills:
                     result = skill.evaluate(inp)
+                    runs = skill_runs[skill.key]
+                    runs["evaluated"] += 1
                     if isinstance(result, StrategyAbstain):
+                        runs["abstained"] += 1
                         n_abstained += 1
                         for reason in result.reasons:
                             abstentions[reason] += 1
                         continue
+                    runs["signals"] += 1
                     feats = tuple(f.key for f in result.features)
                     feature_keys.update(feats)
                     fixture_pending.extend(
@@ -369,6 +498,7 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                             plan,
                             cfg,
                             feats,
+                            prepared,
                         )
                     )
         decisions.extend(_decide_and_settle(store, fx, decided_at, fixture_pending, ledger, cfg, currency))
@@ -384,6 +514,7 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
         n_fixtures=len(fixtures),
         abstentions=dict(sorted(abstentions.items())),
         n_abstained=n_abstained,
+        skill_runs=skill_runs,
         meta={
             "strategies": ", ".join(f"{s.key}@{s.version}" for s in skills),
             "bankroll": cfg.bankroll,
@@ -432,15 +563,20 @@ def _evaluate_estimates(
     plan: SplitPlan,
     cfg: BacktestConfig,
     feature_keys: tuple[str, ...],
+    prepared: _PreparedInput | None = None,
 ) -> list[_Pending]:
     settings = cfg.settings
-    odds_rows = view.odds(fx.id, entry.player_id)
+    # Stable order (equal timestamps and equal prices must not depend on the store).
+    odds_rows = sorted(
+        view.odds(fx.id, entry.player_id),
+        key=lambda r: (r.captured_at, r.bookmaker, r.market, r.line or Decimal(-1), r.selection),
+    )
     sensitivity = Decimal(1)
     for f in features:
         if f.key == "model.assumption_sensitivity":
             sensitivity = dec(str(f.value))
     feature_version = "f-" + hashlib.sha256(",".join(sorted(feature_keys)).encode()).hexdigest()[:8]
-    input_json = inp.model_dump_json(by_alias=True)
+    prepared = prepared or _PreparedInput(inp)
     out: list[_Pending] = []
     for est in estimates:
         line = dec(est.line) if est.line is not None else None
@@ -450,7 +586,7 @@ def _evaluate_estimates(
             quotes = {b: q for b, q in quotes.items() if b in settings.picks.bookmakers}
         open_quotes = [q for q in quotes.values() if q.market_status == "OPEN"]
         pool = open_quotes or list(quotes.values())
-        best = max(pool, key=lambda q: (q.odds, q.captured_at)) if pool else None
+        best = max(pool, key=lambda q: (q.odds, q.captured_at, q.bookmaker)) if pool else None
         base_rate = tracker.probability(est.market, line, est.selection, entry.position)
         common = {
             "fixture_id": fx.id,
@@ -472,12 +608,8 @@ def _evaluate_estimates(
             "currency": settings.money.currency,
             "data_source": fx.data_source,
         }
-        stamps = (
-            ("lineup", _parse(inp.timestamps.lineup_at_utc)),
-            ("role", _parse(inp.match_role.observed_at_utc)),
-        )
         stats_at = _parse(inp.timestamps.stats_at_utc) if inp.timestamps.stats_at_utc else None
-        base_stamps = tuple(s for s in (*stamps, ("stats", stats_at)) if s[1] is not None)
+        base_stamps: tuple[tuple[str, dt.datetime | None], ...] = prepared.stamps
         if best is None:
             rid = _record_id(fx.id, entry.player_id, skill, est, None)
             out.append(
@@ -485,7 +617,7 @@ def _evaluate_estimates(
                     _make_record(
                         common,
                         rid,
-                        canonical_hash(input_json),
+                        _hash_canon(prepared.canon),
                         "NO_PRICE",
                         None,
                         None,
@@ -564,7 +696,7 @@ def _evaluate_estimates(
         rec = _make_record(
             common,
             rid,
-            canonical_hash(input_json, oq.model_dump_json(by_alias=True)),
+            _hash_canon(prepared.canon, canonical_json(oq.model_dump_json(by_alias=True))),
             kind,
             best,
             mkt_p,
@@ -813,6 +945,7 @@ __all__ = [
     "BacktestResult",
     "LeakageError",
     "build_strategy_input",
+    "input_stamps",
     "canonical_hash",
     "clv_of",
     "run_backtest",

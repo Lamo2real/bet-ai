@@ -80,6 +80,8 @@ class LineupRecord:
     published_at: dt.datetime
     source: str
     entries: tuple[LineupEntry, ...]
+    #: Team shape for this match, outfield lines such as "4-3-3". None if the provider gave none.
+    formation: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +101,8 @@ class StatRecord:
     kickoff_at: dt.datetime
     passes: int | None = None
     tackles: int | None = None
+    crosses: int | None = None
+    key_passes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +119,44 @@ class OddsRecord:
     market_status: str
     captured_at: dt.datetime
     data_source: DataSource = "DEMO"
+    #: The bookmaker's settlement rules text. Prices are only comparable when these match.
+    settlement_rules: str | None = None
 
     def key(self) -> tuple[str, Decimal | None, str]:
         return (self.market, self.line, self.selection)
+
+
+@dataclass(frozen=True, slots=True)
+class MatchEventRecord:
+    """One event of a finished match (SHOT, PENALTY, CORNER, FREE_KICK). Known from ``recorded_at``.
+
+    ``zone`` is the pitch channel from the attacking player's point of view (shots only).
+    ``detail`` is for example SCORED or ON_TARGET.
+    """
+
+    fixture_id: str
+    team: str
+    player_id: str | None
+    minute: int
+    event_type: str
+    detail: str | None
+    zone: str | None
+    recorded_at: dt.datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ObservationRecord:
+    """A pre-match tactical observation for one fixture, known from ``observed_at``.
+
+    ``kind`` is AVAILABILITY_<STATUS> (injury and suspension news) or INSTRUCTION_<FLAG>
+    (role instructions), as in the ``tactical_observations`` table.
+    """
+
+    fixture_id: str
+    team: str | None
+    player_id: str | None
+    kind: str
+    description: str
+    certainty: str
+    source: str
+    observed_at: dt.datetime

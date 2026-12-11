@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from betai.core.settings import default_settings, merge_settings
+from betai.core.strategies import IMPLEMENTED_SKILLS, is_in_play_skill
 from betai.evaluation.backtest import BacktestConfig, BacktestResult, clv_of, run_backtest
 from betai.evaluation.cli import main
 from betai.evaluation.pit import InMemoryHistoryStore
@@ -71,8 +72,9 @@ def test_every_record_is_demo_versioned_hashed_and_immutable() -> None:
     for d in _result().dataset.decisions:
         r = d.record
         assert r.data_source == "DEMO"
-        assert r.strategy_key == "defender-to-attacker" and r.strategy_version == "1.0.0"
-        assert r.model_version.endswith("@1.0.0") and r.feature_version.startswith("f-")
+        skill = IMPLEMENTED_SKILLS[r.strategy_key]
+        assert not is_in_play_skill(r.strategy_key) and r.strategy_version == skill.version
+        assert r.model_version.endswith(f"@{skill.version}") and r.feature_version.startswith("f-")
         assert len(r.inputs_hash) == 64 and r.decided_at < r.kickoff_at
         assert r.latest_input_at() is None or r.latest_input_at() <= r.decided_at  # type: ignore[operator]
     d = _result().dataset.decisions[0]
@@ -112,7 +114,7 @@ def test_settlement_uses_the_recorded_result() -> None:
         stat = store.result(r.fixture_id, r.player_id)
         if stat is None or r.market != "PLAYER_SHOTS" or r.line is None:
             continue
-        expected_win = stat.shots > r.line
+        expected_win = stat.shots > r.line if r.selection == "OVER" else stat.shots < r.line
         assert d.outcome == int(expected_win)
         checked += 1
     assert checked > 5
