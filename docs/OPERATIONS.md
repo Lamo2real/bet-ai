@@ -10,7 +10,7 @@ bet-ai is run by one person. Everything here assumes a single owner who is also 
 | --- | --- | --- | --- | --- |
 | Feed freshness (lineups, odds) | `HealthReport.feeds[].lastUpdateUtc`, CloudWatch custom metric `FeedAgeSeconds` | odds older than 5 min within 3 h of kick-off; lineups older than 15 min within 1 h of kick-off | SEV2 | 2.1, 2.2 |
 | Ingestion failures | Lambda errors, SQS DLQ depth | DLQ depth above 0 for 5 min | SEV2 | 2.1 |
-| `SUBMISSION_UNKNOWN` intents | DB query metric `UnknownIntents` | any for more than 2 min | SEV1 (LIVE), SEV3 (PAPER) | 2.3 |
+| `SUBMISSION_UNKNOWN` intents | Reconcile job log metrics `UnknownIntents` and `OldestUnknownIntentMinutes` (namespace `bet-ai/<stage>/reconcile`), alarm `bet-ai-<stage>-stuck-bet` (built) | oldest unclear bet older than 30 min (`stuck_bet_alarm_minutes`) | SEV1 (LIVE), SEV3 (PAPER) | 2.3 |
 | `SUBMISSION_PENDING` age | DB metric | older than 60 s | SEV2 | 2.3 |
 | API 5xx rate | API Gateway metrics | above 2% over 5 min | SEV2 | Check logs, redeploy last good version |
 | `/accept` error rate | API Gateway and Lambda metrics (5xx on the accept route) | any 5xx | SEV1 (LIVE) | 2.3, 2.4 |
@@ -56,7 +56,13 @@ Each runbook: **symptom, check, act, verify, follow up.** Commands assume the re
 
 ### 2.3 SUBMISSION_UNKNOWN reconciliation
 
-- **Symptom:** bet shows "We are not sure the bet went through"; `UnknownIntents` alarm.
+- **Symptom:** bet shows "We are not sure the bet went through"; alarm `bet-ai-<stage>-stuck-bet` (a bet has been unclear for more than 30 minutes).
+- **When the stuck bet alarm fires:**
+  1. Turn on STOP BETTING if anything about the bet is surprising. The tip is already blocked, so this is about other bets.
+  2. In CloudWatch Logs for `/aws/lambda/bet-ai-<stage>-reconcile`, find the latest `stuck bet check` line: `unknownIntents` says how many bets are unclear and `oldestUnknownMinutes` how long the oldest has been. The line holds counts only; find the intents themselves in Bet History > "Checking" (or `select id, created_at from bet_intents where state = 'SUBMISSION_UNKNOWN' order by created_at`).
+  3. Check the latest `reconciliation run finished` line: `errors` above 0 means the job could not ask (fix the cause first, step 2 of Act below); `stillUnknown` means the bookmaker gave no clear answer (steps 3 onwards).
+  4. Work through Act below. The alarm goes back to OK by itself on the next run once no bet is unclear for longer than the threshold (every run writes the line, also with 0).
+  5. If the alarm never shows data after the schedule is enabled, check that the `stuck bet check` lines carry the `betaiMetric`, `unknownIntents` and `oldestUnknownMinutes` fields as top-level JSON keys (Lambda JSON log format) and that the metric filters `bet-ai-<stage>-unknown-intents` and `bet-ai-<stage>-oldest-unknown-minutes` exist.
 - **Rule:** never re-submit. Never place the same bet manually on the bookmaker site until reconciliation finishes.
 - **Check:**
   1. Bet History > filter "Checking": note intent id, provider, reference id (intent id is used as the provider reference where supported).

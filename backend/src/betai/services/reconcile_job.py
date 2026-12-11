@@ -18,6 +18,12 @@ never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry
   paper intent stays SUBMISSION_UNKNOWN (still blocking) and is resolved by hand (docs/OPERATIONS.md).
 * An intent that stays unclear is marked as checked (``updated_at``), so it moves to the back of the
   queue and a full batch of unclear intents can never starve newer ones.
+* After every run (also a run with errors) it logs one ``stuck bet check`` line with two numbers as
+  structured fields: ``unknownIntents`` (intents still SUBMISSION_UNKNOWN, all of them, not only this
+  batch) and ``oldestUnknownMinutes`` (age of the oldest one, 0 when there is none). Lambda writes
+  ``extra`` fields as top-level JSON keys (``log_format = "JSON"``), and a CloudWatch metric filter in
+  the Terraform monitoring module turns them into metrics and alarms when a bet stays unclear too
+  long. No AWS API call, no ids, users or amounts. See docs/OPERATIONS.md for what to do when it fires.
 
 Environment variables:
 
@@ -37,7 +43,12 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from betai.services.execution import reconcile_job_deps, reconcile_unresolved
+from betai.services.execution import (
+    UnknownIntentsSnapshot,
+    reconcile_job_deps,
+    reconcile_unresolved,
+    unknown_intents_snapshot,
+)
 from betai.util import system_clock
 
 log = logging.getLogger("betai.reconcile")
@@ -45,6 +56,9 @@ log = logging.getLogger("betai.reconcile")
 SessionScope = Callable[[], AbstractContextManager[Session]]
 
 DEFAULT_BATCH_LIMIT = 200
+
+#: Value of the ``betaiMetric`` field the CloudWatch metric filter matches on (Terraform monitoring).
+STUCK_BETS_METRIC = "stuck_bets"
 
 
 class ReconcileRunError(RuntimeError):
@@ -76,6 +90,24 @@ def run_once(
     return reconcile_unresolved(deps, limit=limit).as_dict()
 
 
+def log_stuck_bets(snapshot: UnknownIntentsSnapshot) -> None:
+    """One structured line per run: the metric filter reads ``unknownIntents`` and ``oldestUnknownMinutes``.
+
+    Logged on every run, also when nothing is stuck, so the alarm goes back to OK by itself.
+    Carries only the two counts: never an intent id, idempotency key, user id, reference or stake.
+    """
+    log.info(
+        "stuck bet check: %d bet(s) still unclear, oldest %d minute(s)",
+        snapshot.count,
+        snapshot.oldest_minutes,
+        extra={
+            "betaiMetric": STUCK_BETS_METRIC,
+            "unknownIntents": snapshot.count,
+            "oldestUnknownMinutes": snapshot.oldest_minutes,
+        },
+    )
+
+
 def handler(
     event: Mapping[str, Any] | None = None,
     context: object | None = None,
@@ -97,8 +129,12 @@ def handler(
             return factory()
 
         session_scope = _scope
+    clock = now or system_clock
     with session_scope() as session:
-        summary = run_once(session, now=now or system_clock, adapters=adapters, limit=batch_limit(environ))
+        summary = run_once(session, now=clock, adapters=adapters, limit=batch_limit(environ))
+        # A fresh read after the run: what is still unclear now, across all intents.
+        stuck = unknown_intents_snapshot(session, clock())
+    log_stuck_bets(stuck)
     log.info("reconciliation run finished: %s", json.dumps(summary, sort_keys=True))
     if summary["stillUnknown"] or summary["errors"]:
         log.warning(
@@ -110,4 +146,10 @@ def handler(
         # Fail the invocation so the Lambda errors alarm fires. Every intent that was resolved is
         # already committed; the ones that failed stay as they were (resubmission stays blocked).
         raise ReconcileRunError(summary["errors"])
-    return {"ok": True, "job": "reconcile", **summary}
+    return {
+        "ok": True,
+        "job": "reconcile",
+        **summary,
+        "unknownIntents": stuck.count,
+        "oldestUnknownMinutes": stuck.oldest_minutes,
+    }

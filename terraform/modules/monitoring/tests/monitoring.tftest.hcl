@@ -72,8 +72,9 @@ variables {
     execution = "bet-ai-dev-execution-dlq"
     ingestion = "bet-ai-dev-ingestion-dlq"
   }
-  db_cluster_id      = "bet-ai-dev"
-  monthly_budget_usd = 50
+  db_cluster_id            = "bet-ai-dev"
+  monthly_budget_usd       = 50
+  reconcile_log_group_name = "/aws/lambda/bet-ai-dev-reconcile"
 }
 
 run "budget_exists_with_50_80_and_100_percent_notifications" {
@@ -133,4 +134,76 @@ run "email_subscription_is_created_when_given" {
     condition     = length(aws_sns_topic_subscription.email) == 1
     error_message = "An email subscription must be created."
   }
+}
+
+run "stuck_bet_metrics_come_from_the_reconcile_log_lines" {
+  assert {
+    condition = alltrue([
+      for f in [aws_cloudwatch_log_metric_filter.unknown_intents, aws_cloudwatch_log_metric_filter.oldest_unknown_minutes] :
+      f.log_group_name == "/aws/lambda/bet-ai-dev-reconcile" && f.pattern == "{ $.betaiMetric = \"stuck_bets\" }"
+    ])
+    error_message = "Both metric filters read the reconcile job's 'stuck bet check' lines and nothing else."
+  }
+  assert {
+    condition = (
+      aws_cloudwatch_log_metric_filter.unknown_intents.metric_transformation[0].name == "UnknownIntents" &&
+      aws_cloudwatch_log_metric_filter.unknown_intents.metric_transformation[0].value == "$.unknownIntents" &&
+      aws_cloudwatch_log_metric_filter.oldest_unknown_minutes.metric_transformation[0].name == "OldestUnknownIntentMinutes" &&
+      aws_cloudwatch_log_metric_filter.oldest_unknown_minutes.metric_transformation[0].value == "$.oldestUnknownMinutes"
+    )
+    error_message = "The metric values are the JSON fields the job writes (unknownIntents, oldestUnknownMinutes)."
+  }
+  assert {
+    condition = alltrue([
+      for f in [aws_cloudwatch_log_metric_filter.unknown_intents, aws_cloudwatch_log_metric_filter.oldest_unknown_minutes] :
+      f.metric_transformation[0].namespace == "bet-ai/dev/reconcile"
+    ])
+    error_message = "The stuck bet metrics live in the stage's own namespace."
+  }
+}
+
+run "stuck_bet_alarm_fires_after_30_minutes_and_goes_to_the_alarm_topic" {
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.stuck_bet.alarm_name == "bet-ai-dev-stuck-bet" &&
+      aws_cloudwatch_metric_alarm.stuck_bet.namespace == "bet-ai/dev/reconcile" &&
+      aws_cloudwatch_metric_alarm.stuck_bet.metric_name == "OldestUnknownIntentMinutes" &&
+      aws_cloudwatch_metric_alarm.stuck_bet.statistic == "Maximum"
+    )
+    error_message = "The stuck bet alarm watches the age of the oldest unclear bet."
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.stuck_bet.threshold == 30 && aws_cloudwatch_metric_alarm.stuck_bet.comparison_operator == "GreaterThanThreshold"
+    error_message = "Default: fire when a bet has been unclear for more than 30 minutes."
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.stuck_bet.treat_missing_data == "notBreaching" && aws_cloudwatch_metric_alarm.stuck_bet.evaluation_periods == 1
+    error_message = "One breaching run is enough; no data (job not scheduled) is not an alarm."
+  }
+  assert {
+    condition     = toset(aws_cloudwatch_metric_alarm.stuck_bet.alarm_actions) == toset([aws_sns_topic.alarms.arn]) && toset(aws_cloudwatch_metric_alarm.stuck_bet.ok_actions) == toset([aws_sns_topic.alarms.arn])
+    error_message = "The stuck bet alarm and its recovery go to the existing alarm topic."
+  }
+  assert {
+    condition     = contains(output.alarm_names, "bet-ai-dev-stuck-bet") && output.stuck_bet_alarm_name == "bet-ai-dev-stuck-bet"
+    error_message = "The stuck bet alarm is listed with the other alarms."
+  }
+}
+
+run "stuck_bet_threshold_is_configurable" {
+  variables {
+    stuck_bet_alarm_minutes = 60
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.stuck_bet.threshold == 60
+    error_message = "stuck_bet_alarm_minutes sets the threshold."
+  }
+}
+
+run "stuck_bet_threshold_below_10_minutes_is_rejected" {
+  command = plan
+  variables {
+    stuck_bet_alarm_minutes = 5
+  }
+  expect_failures = [var.stuck_bet_alarm_minutes]
 }

@@ -119,6 +119,10 @@ run "ingestion_is_disabled_a_budget_exists_and_outputs_hold_no_secrets" {
     error_message = "The reconciliation Lambda exists (and is alarmed on through monitoring)."
   }
   assert {
+    condition     = module.monitoring.stuck_bet_alarm_name == "bet-ai-dev-stuck-bet"
+    error_message = "A bet stuck in SUBMISSION_UNKNOWN raises an alarm (reconcile log lines feed the metric)."
+  }
+  assert {
     condition     = module.monitoring.budget_name == "bet-ai-dev-monthly"
     error_message = "The monthly budget must exist."
   }

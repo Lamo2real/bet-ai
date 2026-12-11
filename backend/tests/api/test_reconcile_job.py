@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import threading
 import time
@@ -11,13 +12,14 @@ from contextlib import AbstractContextManager
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from apihelpers import ApiEnv, accept, at, awaiting_tips
 from betai.adapters import AdapterRegistry
 from betai.adapters.paper import PaperAdapter
 from betai.adapters.types import StatusResult, SubmitResult
+from betai.api.logs import _STANDARD, JsonFormatter
 from betai.core.schemas import (
     AcceptRecommendationRequest,
     BetIntent,
@@ -454,3 +456,174 @@ def test_a_late_accept_after_a_final_no_is_escalated_and_blocks_the_tip(
 @pytest.mark.parametrize(("raw", "expected"), [("", 200), ("25", 25), ("0", 200), ("-3", 200), ("lots", 200)])
 def test_batch_limit_falls_back_to_the_default(raw: str, expected: int) -> None:
     assert batch_limit({"RECONCILE_BATCH_LIMIT": raw}) == expected
+
+
+# ---------- Stuck bet metric (UnknownIntents and OldestUnknownMinutes for the CloudWatch alarm) ----------
+
+
+def stuck_records(caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    return [r for r in caplog.records if getattr(r, "betaiMetric", None) == reconcile_job.STUCK_BETS_METRIC]
+
+
+def set_created_at(env: ApiEnv, intent_id: str, minutes_after_seed: float) -> None:
+    with env.session() as s:
+        s.execute(
+            update(m.BetIntent).where(m.BetIntent.id == intent_id).values(created_at=at(minutes_after_seed))
+        )
+        s.commit()
+
+
+def test_the_job_logs_how_many_bets_are_still_unclear_and_how_old_the_oldest_is(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(bookmaker))
+    tips = awaiting_tips(env)[:2]
+    ids = [accept(env, rec)[1]["betIntent"]["id"] for rec in tips]
+    set_created_at(env, ids[0], -20)  # the older one: asked for 20 minutes before the seed time
+    with caplog.at_level(logging.INFO, logger="betai"):
+        out = handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(45.5),
+            env={},
+        )
+    assert out["stillUnknown"] == 2
+    assert out["unknownIntents"] == 2 and out["oldestUnknownMinutes"] == 65  # 45.5 + 20, rounded down
+    records = stuck_records(caplog)
+    assert len(records) == 1
+    rec = records[0]
+    assert rec.levelno == logging.INFO
+    assert rec.__dict__["unknownIntents"] == 2 and rec.__dict__["oldestUnknownMinutes"] == 65
+    # Plain whole numbers, so the CloudWatch metric filter can read them as metric values.
+    assert type(rec.__dict__["unknownIntents"]) is int and type(rec.__dict__["oldestUnknownMinutes"]) is int
+    # The JSON line has the fields at the top level (as Lambda's JSON log format writes them).
+    line = json.loads(JsonFormatter().format(rec))
+    assert line["betaiMetric"] == "stuck_bets"
+    assert line["unknownIntents"] == 2 and line["oldestUnknownMinutes"] == 65
+    assert "2 bet(s) still unclear, oldest 65 minute(s)" in line["message"]
+
+
+def test_the_metric_counts_every_unclear_bet_not_only_this_batch(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(bookmaker))
+    for rec in awaiting_tips(env)[:3]:
+        accept(env, rec)
+    with caplog.at_level(logging.INFO, logger="betai"):
+        out = handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(31),
+            env={"RECONCILE_BATCH_LIMIT": "1"},
+        )
+    assert out["lookedAt"] == 1
+    assert out["unknownIntents"] == 3 and out["oldestUnknownMinutes"] == 30
+    assert stuck_records(caplog)[0].__dict__["unknownIntents"] == 3
+
+
+def test_the_metric_is_zero_when_nothing_is_stuck_so_the_alarm_clears(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    # One bet that the reconciliation resolves in this run, so nothing is unclear afterwards.
+    bookmaker = FakeBookmaker(submit="place_then_raise", status="placed")
+    env, _, intent_id = unknown_intent(env_factory, bookmaker)
+    with caplog.at_level(logging.INFO, logger="betai"):
+        out = handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(90),
+            env={},
+        )
+        empty = handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(95),
+            env={},
+        )
+    assert state_of(env, intent_id) == "BOOKMAKER_ACCEPTED"
+    assert out["unknownIntents"] == 0 and out["oldestUnknownMinutes"] == 0
+    assert empty["lookedAt"] == 0 and empty["unknownIntents"] == 0 and empty["oldestUnknownMinutes"] == 0
+    records = stuck_records(caplog)
+    assert len(records) == 2, "the line is written on every run, also when nothing is stuck"
+    assert all(r.__dict__["unknownIntents"] == 0 and r.__dict__["oldestUnknownMinutes"] == 0 for r in records)
+
+
+def test_the_metric_is_still_written_when_the_run_has_errors(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, _, _ = unknown_intent(env_factory, bookmaker)
+
+    def broken(deps: Any, intent_id: str) -> BetIntent:
+        raise RuntimeError("database hiccup")
+
+    monkeypatch.setattr(execution, "reconcile_intent", broken)
+    with pytest.raises(ReconcileRunError), caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(40),
+            env={},
+        )
+    records = stuck_records(caplog)
+    assert len(records) == 1
+    assert records[0].__dict__["unknownIntents"] == 1 and records[0].__dict__["oldestUnknownMinutes"] == 39
+
+
+def test_the_stuck_bet_line_carries_no_ids_users_keys_or_stakes(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, rec_id, intent_id = unknown_intent(env_factory, bookmaker)
+    with caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(10),
+            env={},
+        )
+    with env.session() as s:
+        row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
+        secrets = {
+            row.id,
+            row.user_id,
+            row.idempotency_key,
+            row.recommendation_id,
+            row.account_id,
+            str(row.stake),
+            str(row.potential_return),
+        }
+        if row.platform_reference:
+            secrets.add(row.platform_reference)
+    records = stuck_records(caplog)
+    assert len(records) == 1
+    line = JsonFormatter().format(records[0])
+    extras = set(records[0].__dict__) - _STANDARD
+    assert extras == {"betaiMetric", "unknownIntents", "oldestUnknownMinutes"}
+    for value in secrets:
+        assert value not in line, "the stuck bet line must carry counts only"
+    assert rec_id not in caplog.text and intent_id not in caplog.text
+
+
+def test_unknown_intents_snapshot_rounds_down_and_never_goes_negative(env_factory: Make) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, _, _ = unknown_intent(env_factory, bookmaker)  # created at at(1)
+    with env.session() as s:
+        assert execution.unknown_intents_snapshot(s, at(1)) == execution.UnknownIntentsSnapshot(1, 0)
+        assert execution.unknown_intents_snapshot(s, at(31.99)) == execution.UnknownIntentsSnapshot(1, 30)
+        # A clock that runs behind the stored time (skew) gives 0, never a negative age.
+        assert execution.unknown_intents_snapshot(s, at(-5)) == execution.UnknownIntentsSnapshot(1, 0)

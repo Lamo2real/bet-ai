@@ -44,3 +44,19 @@ variable "acu_utilization_threshold" {
   type        = number
   default     = 90
 }
+
+variable "reconcile_log_group_name" {
+  description = "Log group of the reconciliation job. Its 'stuck bet check' lines feed the UnknownIntents and OldestUnknownIntentMinutes metrics."
+  type        = string
+}
+
+variable "stuck_bet_alarm_minutes" {
+  description = "Alarm when a bet intent has stayed SUBMISSION_UNKNOWN (unclear) for longer than this many minutes."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.stuck_bet_alarm_minutes >= 10 && var.stuck_bet_alarm_minutes <= 1440
+    error_message = "stuck_bet_alarm_minutes must be between 10 and 1440 (one day)."
+  }
+}
