@@ -59,7 +59,14 @@ function SkippedRow({ rec, pending, onUndo }: { rec: Recommendation; pending: Pe
   const now = useNow();
   const left = Math.min(UNDO_WINDOW_MS / 1000, Math.max(0, Math.ceil((pending.sendAt - now.getTime()) / 1000)));
   return (
-    <LiquidGlass as="article" variant="card" className="rec-skipped" aria-label={`Skipped: ${betTitle(rec)}`}>
+    <LiquidGlass
+      as="article"
+      variant="card"
+      className="rec-skipped"
+      aria-label={`Skipped: ${betTitle(rec)}`}
+      // "A new version is ready" moves away from a skip that can still be undone (app/update).
+      data-skip-pending={pending.sent ? undefined : ''}
+    >
       <div className="rec-skipped__main">
         <StatusChip tone="neutral" label="Skipped" />
         <p className="rec-skipped__text" role="status">

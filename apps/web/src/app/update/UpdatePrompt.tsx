@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useIsMutating, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
@@ -56,13 +56,111 @@ function useToastLift(ref: RefObject<HTMLElement | null>, active: boolean) {
   }, [ref, active]);
 }
 
+/** Where the card sits: at the bottom (the usual place) or, on phones while a skip is pending, at the top. */
+export type UpdatePlace = 'top' | 'bottom';
+
+/** Widest phone layout (the bottom bar is shown below 768 px, see update.css). */
+const PHONE_MAX_WIDTH = 767.98;
+
+/** Marks a skipped row whose Undo window is still open (RecommendationCard SkippedRow). */
+export const SKIP_PENDING_SELECTOR = '[data-skip-pending]';
+
+/** What the card must never cover in such a row: Undo, the reason chips and Send now (all buttons). */
+const SKIP_TARGET_SELECTOR = `${SKIP_PENDING_SELECTOR} button`;
+
+/** Extra room kept between the card and a target, so they never touch. */
+const PLACE_GAP = 8;
+
+/** A vertical span of the window, in px from its top. */
+export interface Band {
+  top: number;
+  bottom: number;
+}
+
+type Rect = Pick<DOMRect, 'top' | 'bottom' | 'height'>;
+
+/**
+ * Picks the place where the card covers none of the targets (Undo, reason chips, Send now) of the
+ * skipped rows that can still be undone. `bands` are the spans the card takes at each place, measured
+ * from the real layout (bottom bar, sticky decide bar, safe areas). Only targets on screen count. The
+ * bottom is kept when it covers nothing; otherwise the top, when it covers fewer targets.
+ */
+export function placeAwayFrom(targets: readonly Rect[], bands: Record<UpdatePlace, Band>, viewportHeight: number): UpdatePlace {
+  const visible = targets.filter((r) => r.height > 0 && r.bottom > 0 && r.top < viewportHeight);
+  const covered = (band: Band) =>
+    visible.filter((r) => r.top < band.bottom + PLACE_GAP && band.top - PLACE_GAP < r.bottom).length;
+  const atBottom = covered(bands.bottom);
+  if (atBottom === 0) return 'bottom';
+  return covered(bands.top) < atBottom ? 'top' : 'bottom';
+}
+
+/**
+ * While a skip is pending on a phone, keeps the card where it covers none of the skipped row's
+ * targets (measured again on scroll, resize and when the row changes size, for example when Send now
+ * appears). Elsewhere, and when no skip is pending, it is 'bottom'.
+ */
+function useSkipPlace(
+  active: boolean,
+  watchKey: unknown,
+  card: RefObject<HTMLElement | null>,
+  edges: RefObject<Record<UpdatePlace, HTMLElement | null>>,
+): UpdatePlace {
+  const [place, setPlace] = useState<UpdatePlace>('bottom');
+  useLayoutEffect(() => {
+    if (!active) {
+      setPlace('bottom');
+      return;
+    }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const el = card.current;
+      const top = edges.current.top;
+      const bottom = edges.current.bottom;
+      if (window.innerWidth > PHONE_MAX_WIDTH || !el || !top || !bottom) {
+        setPlace('bottom');
+        return;
+      }
+      // The card is the same size at both places; the edges are zero-size markers at the inner edge
+      // of each place (update.css), so the bands do not depend on where the card is now.
+      const height = el.getBoundingClientRect().height;
+      const bottomEdge = bottom.getBoundingClientRect().top;
+      const topEdge = top.getBoundingClientRect().top;
+      const bands = {
+        bottom: { top: bottomEdge - height, bottom: bottomEdge },
+        top: { top: topEdge, bottom: topEdge + height },
+      };
+      const targets = [...document.querySelectorAll(SKIP_TARGET_SELECTOR)].map((t) => t.getBoundingClientRect());
+      setPlace(placeAwayFrom(targets, bands, window.innerHeight));
+    };
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    for (const row of document.querySelectorAll(SKIP_PENDING_SELECTOR)) observer?.observe(row);
+    if (card.current) observer?.observe(card.current);
+    window.addEventListener('scroll', schedule, { passive: true, capture: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame);
+      observer?.disconnect();
+      window.removeEventListener('scroll', schedule, { capture: true });
+      window.removeEventListener('resize', schedule);
+    };
+  }, [active, watchKey, card, edges]);
+  return place;
+}
+
 /**
  * "A new version is ready" with Update now and Later, shown when a new build was deployed while
  * the app is open. Non-modal: it never takes focus from what the person is doing. It waits while
  * any modal is open (the ACCEPT BET sheet, a confirmation, the More sheet). While a change is still
  * being saved (an accept, a settings save) or a DON'T BET is still in its undo window, it stays on
  * screen (no flashing, no new announcement) but Update now waits, so a reload can never cut one
- * off or take away Undo. Escape inside it means Later.
+ * off or take away Undo. While a DON'T BET can still be undone it also shrinks to one line (title and
+ * the waiting Update now) and, on phones, moves to the end of the window where it covers none of the
+ * skipped row's buttons (Undo, the reason chips, Send now). Escape inside it means Later.
  */
 export function UpdatePrompt({
   currentId = BUILD_ID,
@@ -83,7 +181,10 @@ export function UpdatePrompt({
   const titleId = useId();
   const descId = useId();
   const visible = newId !== null && !modalOpen;
-  useToastLift(ref, visible);
+  const edges = useRef<Record<UpdatePlace, HTMLElement | null>>({ top: null, bottom: null });
+  const place = useSkipPlace(visible && skipPending, declines, ref, edges);
+  // At the top it takes no room at the bottom, so toasts keep their usual place.
+  useToastLift(ref, visible && place === 'bottom');
 
   const giveFocusBack = () => {
     if (!ref.current?.contains(document.activeElement)) return;
@@ -113,7 +214,24 @@ export function UpdatePrompt({
 
   return (
     <Portal>
-      <div className="update-region" aria-live="polite">
+      <div className="update-region" aria-live="polite" data-place={place}>
+        {/* Zero-size markers of where the card's inner edge is at each place (see useSkipPlace). */}
+        <span
+          className="update-region__edge"
+          data-edge="top"
+          aria-hidden="true"
+          ref={(el) => {
+            edges.current.top = el;
+          }}
+        />
+        <span
+          className="update-region__edge"
+          data-edge="bottom"
+          aria-hidden="true"
+          ref={(el) => {
+            edges.current.bottom = el;
+          }}
+        />
         {visible ? (
           <LiquidGlass
             ref={ref}
@@ -125,6 +243,7 @@ export function UpdatePrompt({
             aria-labelledby={titleId}
             aria-describedby={descId}
             data-build={newId}
+            data-compact={skipPending ? '' : undefined}
             onKeyDown={onKeyDown}
             onFocus={(e) => {
               const from = e.relatedTarget;
@@ -143,7 +262,7 @@ export function UpdatePrompt({
               </p>
             </div>
             <div className="update-prompt__actions">
-              <Button variant="secondary" onClick={onLater}>
+              <Button variant="secondary" className="update-prompt__later" onClick={onLater}>
                 Later
               </Button>
               {/* Busy: same name, a spinner and aria-busy, clicks wait. It never disappears under the person. */}

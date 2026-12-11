@@ -7,13 +7,27 @@
   position: fixed;
   z-index: var(--z-toast);
   inset-inline-end: max(var(--update-edge), var(--safe-right));
-  inset-block-end: max(var(--update-edge), var(--safe-bottom));
+  /* Distance of the card from the bottom (its usual place) and from the top (phones, see below). */
+  --update-bottom: max(var(--update-edge), var(--safe-bottom));
+  --update-top: max(var(--space-4), var(--safe-top));
+  inset-block-end: var(--update-bottom);
   inline-size: min(440px, calc(100% - 2 * var(--update-edge)));
   pointer-events: none;
 }
 @media (max-width: 1179.98px) {
   .update-region { --update-edge: var(--space-6); }
 }
+/* Zero-size markers at the card's inner edge at each place (bottom: its lower edge, top: its upper
+   edge), so UpdatePrompt can tell what the card would cover at either place without moving it. */
+.update-region__edge {
+  position: fixed;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+  visibility: hidden;
+}
+.update-region__edge[data-edge='bottom'] { inset-block-end: var(--update-bottom); }
+.update-region__edge[data-edge='top'] { inset-block-start: var(--update-top); }
 .update-prompt {
   pointer-events: auto;
   display: grid;
@@ -50,7 +64,7 @@
     --update-offset: calc(var(--bottom-nav-h) + var(--nav-inset));
     inset-inline: max(var(--nav-inset), var(--safe-left)) max(var(--nav-inset), var(--safe-right));
     inline-size: auto;
-    inset-block-end: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
+    --update-bottom: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
   }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 100px); }
   /* Narrower sides, so "Update now" still fits next to its spinner while a change is saving. */
@@ -61,4 +75,38 @@
   .update-prompt__actions > .btn[data-loading] .btn__spinner { display: none; }
   .update-prompt__actions > .btn[data-loading] { opacity: 0.6; }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 168px); }
+}
+
+/* While a DON'T BET can still be undone: one line (title and the waiting Update now), so the card
+   takes as little room as possible. The description and Later come back when the skip is sent or
+   undone (Escape still means Later). Same element, so nothing is announced again. */
+/* Pill: Update now (a pill, T1 ÷ 2) sits PC = 8 inside it, so the corners nest (R = T1 ÷ 2 + PC = 30 = h ÷ 2). */
+.update-prompt[data-compact] {
+  --lg-radius: var(--radius-pill);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  /* The 32 px lead sits as far from the start as from the top and bottom: centred in the round end. */
+  padding: var(--space-2) var(--space-2) var(--space-2) calc(var(--space-2) + (var(--touch-min) - 32px) / 2);
+}
+.update-prompt[data-compact] .update-prompt__icon {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: calc(32px * var(--tile-ratio));
+}
+.update-prompt[data-compact] .update-prompt__icon svg { inline-size: 18px; block-size: 18px; }
+.update-prompt[data-compact] .update-prompt__title { font-size: var(--text-sm); line-height: 1.25; }
+.update-prompt[data-compact] .update-prompt__desc,
+.update-prompt[data-compact] .update-prompt__later { display: none; }
+.update-prompt[data-compact] .update-prompt__actions { grid-column: auto; }
+
+@media (max-width: 767.98px) {
+  /* The spinner says "busy" on its own: the icon makes room for the title on one line. */
+  .update-prompt[data-compact] { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--space-4); }
+  .update-prompt[data-compact] .update-prompt__icon { display: none; }
+  .update-prompt[data-compact] .update-prompt__actions > .btn { flex: none; }
+  /* At the bottom the card would cover a button of the skipped row: it waits at the top instead. */
+  .update-region[data-place='top'] {
+    inset-block: var(--update-top) auto;
+  }
 }
