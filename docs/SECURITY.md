@@ -113,7 +113,7 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 | Sensitive-data redaction | Redacting log filter in `backend/src/betai/api/logs.py` (section 7) and adapter allowlists | partly implemented |
 | Dependency and container scanning | `npm audit` and a Python dependency audit (planned, not in CI yet), GitHub Dependabot alerts, secret scanning; no containers today (Lambda zip bundles) | designed |
 | Backups and recovery | RDS automated backups 7 days (prod 14), PITR, tested restore runbook | designed |
-| Monitoring and alerting | CloudWatch alarms: API 5xx, DLQ depth, `SUBMISSION_UNKNOWN` count, feed staleness, budget | designed |
+| Monitoring and alerting | CloudWatch alarms: API 5xx, Lambda errors, DLQ depth, stuck bet (a `SUBMISSION_UNKNOWN` intent older than 30 minutes, from the reconcile job's log metrics `UnknownIntents` and `OldestUnknownIntentMinutes`, counts only, no ids or stakes in the log), Aurora, budget. Feed staleness is designed | implemented in Terraform (not deployed) |
 | Access revocation | Revoke Cognito sessions, disable account connection (deletes secret), rotate keys runbook | designed |
 | Secure environment separation | Separate Terraform root modules (`terraform/envs/dev`, `test`, `prod`) with separate secrets, DBs and KMS keys; prod deploy needs manual approval | designed |
 | No seed phrases or private keys | Not stored, not accepted by any form; no wallet features (brief 6.4) | designed |
@@ -170,7 +170,7 @@ Other Python specifics:
 - **Database.** On AWS the Lambda connects with IAM authentication (`DB_HOST DB_NAME DB_USER DB_REGION`, token per connection, SSL required, no password anywhere). `DATABASE_URL` is for local use only.
 - **Operations events.** The Lambda handler runs migrations or the DEMO seed only for a direct `Lambda:Invoke` with `{"betaiAction": ...}`; an HTTP event can never trigger one, and seeding is refused when `STAGE=prod`.
 
-Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** the scheduled reconciliation job exists but its schedule is disabled by default and has not run on AWS; there is no `UnknownIntents` metric yet. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances.
+Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** the scheduled reconciliation job exists but its schedule is disabled by default and has not run on AWS; the stuck bet alarm (`UnknownIntents`, `OldestUnknownIntentMinutes`) exists in Terraform but can only fire while that schedule runs. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances.
 
 ### 5b. Browser sign-in (Cognito, `apps/web/src/auth`)
 

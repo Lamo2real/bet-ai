@@ -32,7 +32,8 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 | S3 | site, data buckets | 0.20 | 1.00 | Grows with raw data. |
 | Cognito | 1 active user | 0.00 | 0.02 | Essentials is free to 10,000 users. Prod Plus tier about 0.02 per active user. |
 | CloudWatch Logs | under 2 GiB a month | 1.00 | 2.50 | Prod keeps 90 days. |
-| CloudWatch alarms | 8 alarms | 0.80 | 0.80 | 0.10 per standard alarm. |
+| CloudWatch alarms | 10 alarms (including the stuck bet alarm) | 1.00 | 1.00 | 0.10 per standard alarm. |
+| CloudWatch custom metrics | `UnknownIntents`, `OldestUnknownIntentMinutes` from log metric filters | 0.00 | 0.60 | 0.30 per metric per month while data arrives (only when the reconciliation schedule is enabled). Metric filters are free. |
 | VPC flow logs | prod only | 0.00 | 1.00 | Charged as CloudWatch Logs. |
 | SNS, AWS Budgets | email alerts, 1 budget | 0.00 | 0.00 | First two budgets per account are free. |
 | **Total (approximate)** | | **about 25** | **about 137** | |

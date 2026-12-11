@@ -57,3 +57,8 @@ output "reconcile_schedule_state" {
   description = "ENABLED or DISABLED."
   value       = aws_scheduler_schedule.reconcile.state
 }
+
+output "reconcile_log_group_name" {
+  description = "Log group of the reconciliation job (the monitoring module reads the stuck bet metric from it)."
+  value       = aws_cloudwatch_log_group.reconcile.name
+}

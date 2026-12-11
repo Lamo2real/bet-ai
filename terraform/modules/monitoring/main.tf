@@ -139,6 +139,67 @@ resource "aws_cloudwatch_metric_alarm" "db_cpu" {
   ok_actions          = [aws_sns_topic.alarms.arn]
 }
 
+# ---------- Stuck bets (SUBMISSION_UNKNOWN) ----------
+# The reconciliation job logs one "stuck bet check" line per run with two numbers as JSON fields
+# (betaiMetric = "stuck_bets", unknownIntents, oldestUnknownMinutes). These metric filters turn them
+# into custom metrics without any AWS API call from the code. The line carries counts only.
+locals {
+  stuck_namespace = "bet-ai/${var.stage}/reconcile"
+  stuck_pattern   = "{ $.betaiMetric = \"stuck_bets\" }"
+}
+
+resource "aws_cloudwatch_log_metric_filter" "unknown_intents" {
+  name           = "${local.name}-unknown-intents"
+  log_group_name = var.reconcile_log_group_name
+  pattern        = local.stuck_pattern
+
+  metric_transformation {
+    name      = "UnknownIntents"
+    namespace = local.stuck_namespace
+    value     = "$.unknownIntents"
+    unit      = "Count"
+  }
+}
+
+resource "aws_cloudwatch_log_metric_filter" "oldest_unknown_minutes" {
+  name           = "${local.name}-oldest-unknown-minutes"
+  log_group_name = var.reconcile_log_group_name
+  pattern        = local.stuck_pattern
+
+  metric_transformation {
+    name      = "OldestUnknownIntentMinutes"
+    namespace = local.stuck_namespace
+    value     = "$.oldestUnknownMinutes"
+    unit      = "None"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "stuck_bet" {
+  alarm_name        = "${local.name}-stuck-bet"
+  alarm_description = "A bet has been unclear (SUBMISSION_UNKNOWN) for more than ${var.stuck_bet_alarm_minutes} minutes. New bets on that tip stay blocked. Follow docs/OPERATIONS.md (stuck bet alarm)."
+  namespace         = local.stuck_namespace
+  metric_name       = "OldestUnknownIntentMinutes"
+  statistic         = "Maximum"
+  period            = 300
+  # Look at the last 3 periods (15 minutes) and fire on 1 breaching run, so a run that lands in the
+  # next period (start time drift, cold start, Aurora resuming) or one skipped invocation cannot flip
+  # a firing alarm to OK.
+  evaluation_periods  = var.stuck_bet_evaluation_periods
+  datapoints_to_alarm = 1
+  threshold           = var.stuck_bet_alarm_minutes
+  comparison_operator = "GreaterThanThreshold"
+  # "missing" keeps the last state when there is no line: a run that failed, timed out or could not
+  # count the bets writes no line and must never clear the alarm. Only a real line with a value at or
+  # below the threshold (the job writes 0 when nothing is unclear) moves it back to OK. With the
+  # schedule disabled there is never data, so the alarm stays INSUFFICIENT_DATA (no notification);
+  # the Lambda errors alarm covers failed runs.
+  treat_missing_data = "missing"
+  alarm_actions      = [aws_sns_topic.alarms.arn]
+  ok_actions         = [aws_sns_topic.alarms.arn]
+
+  depends_on = [aws_cloudwatch_log_metric_filter.oldest_unknown_minutes]
+}
+
 # ---------- AWS Budgets ----------
 # Note: a budget without cost filters covers the WHOLE account. See docs/COST_ESTIMATE.md.
 resource "aws_budgets_budget" "monthly" {
