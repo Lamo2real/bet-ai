@@ -50,10 +50,15 @@ export async function openPage(page: Page, path: string, h1?: string): Promise<v
   // The API allows 300 requests a minute per client. A fast test run can touch that limit and the
   // page then shows its friendly error with "Try again". Wait out the minute window, like a person would.
   for (let attempt = 0; attempt < 4; attempt++) {
-    const retry = page.locator('main .state:has(.state__icon--error)').getByRole('button', { name: 'Try again' });
+    // The shared error state, and the Settings page's own "could not be loaded" panel.
+    const retry = page
+      .locator('main .state:has(.state__icon--error), main .st-offline')
+      .getByRole('button', { name: 'Try again' });
     if ((await retry.count()) === 0) break;
     await page.waitForTimeout(10_000);
-    await retry.first().click();
+    // The page may have retried on its own while we waited; only click if the button is still there.
+    if ((await retry.count()) === 0) break;
+    await retry.first().click().catch(() => undefined);
     await waitForContent(page);
   }
 }

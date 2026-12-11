@@ -226,7 +226,9 @@ for (const def of PAGES.filter((p) => ['overview', 'picks', 'bets', 'settings'].
     await openPage(page, def.path, def.h1);
     const order = { skip: 0, header: 1, main: 2, nav: 3, other: 1.5 } as const;
     const seen: string[] = [];
-    for (let i = 0; i < 120; i++) {
+    // The DEMO picks list grows with the seed date, so the page can hold well over a hundred
+    // focusable controls. The cap only guards against an endless loop; the navbar ends the walk.
+    for (let i = 0; i < 1000; i++) {
       await page.keyboard.press('Tab');
       const region = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
