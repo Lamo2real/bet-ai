@@ -18,12 +18,16 @@ never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry
   paper intent stays SUBMISSION_UNKNOWN (still blocking) and is resolved by hand (docs/OPERATIONS.md).
 * An intent that stays unclear is marked as checked (``updated_at``), so it moves to the back of the
   queue and a full batch of unclear intents can never starve newer ones.
-* After every run (also a run with errors) it logs one ``stuck bet check`` line with two numbers as
+* After every run (also a run with per intent errors, and a run that raised) it reads the unclear
+  intents again in a fresh session and logs one ``stuck bet check`` line with two numbers as
   structured fields: ``unknownIntents`` (intents still SUBMISSION_UNKNOWN, all of them, not only this
   batch) and ``oldestUnknownMinutes`` (age of the oldest one, 0 when there is none). Lambda writes
   ``extra`` fields as top-level JSON keys (``log_format = "JSON"``), and a CloudWatch metric filter in
   the Terraform monitoring module turns them into metrics and alarms when a bet stays unclear too
   long. No AWS API call, no ids, users or amounts. See docs/OPERATIONS.md for what to do when it fires.
+  If that read fails too (database unreachable), no line is written rather than a made up 0, and the
+  alarm keeps its last state because Terraform treats missing data as ``missing``. A Lambda timeout
+  also writes no line and is handled the same way.
 
 Environment variables:
 
@@ -69,6 +73,13 @@ class ReconcileRunError(RuntimeError):
         self.errors = errors
 
 
+class StuckBetCheckError(RuntimeError):
+    """The unclear bets could not be counted after the run, so no ``stuck bet check`` line was written."""
+
+    def __init__(self) -> None:
+        super().__init__("Unclear bets could not be counted after the reconciliation run.")
+
+
 def batch_limit(env: Mapping[str, str]) -> int:
     raw = env.get("RECONCILE_BATCH_LIMIT", "")
     try:
@@ -93,7 +104,8 @@ def run_once(
 def log_stuck_bets(snapshot: UnknownIntentsSnapshot) -> None:
     """One structured line per run: the metric filter reads ``unknownIntents`` and ``oldestUnknownMinutes``.
 
-    Logged on every run, also when nothing is stuck, so the alarm goes back to OK by itself.
+    Logged on every run that can count the intents, also when nothing is stuck, so the alarm goes
+    back to OK by itself once the bet is resolved.
     Carries only the two counts: never an intent id, idempotency key, user id, reference or stake.
     """
     log.info(
@@ -106,6 +118,28 @@ def log_stuck_bets(snapshot: UnknownIntentsSnapshot) -> None:
             "oldestUnknownMinutes": snapshot.oldest_minutes,
         },
     )
+
+
+def _stuck_bets_after_run(
+    session_scope: SessionScope, clock: Callable[[], dt.datetime]
+) -> UnknownIntentsSnapshot | None:
+    """A fresh read after the run, in its own session: what is still unclear now, across all intents.
+
+    Its own session, so a run that failed half way (and left its session unusable) still gets a
+    reading. When even this read fails there is no honest number to log: it returns None and logs
+    a warning, no ``stuck bet check`` line is written, and the alarm keeps its last state (missing
+    data is ``missing`` in Terraform, never OK). Writing 0 here would clear an alarm for a bet that
+    is still unclear.
+    """
+    try:
+        with session_scope() as session:
+            return unknown_intents_snapshot(session, clock())
+    except Exception:
+        log.warning(
+            "stuck bet check skipped: unclear bets could not be counted, the stuck bet alarm keeps its "
+            "last state (see docs/OPERATIONS.md)"
+        )
+        return None
 
 
 def handler(
@@ -130,11 +164,15 @@ def handler(
 
         session_scope = _scope
     clock = now or system_clock
-    with session_scope() as session:
-        summary = run_once(session, now=clock, adapters=adapters, limit=batch_limit(environ))
-        # A fresh read after the run: what is still unclear now, across all intents.
-        stuck = unknown_intents_snapshot(session, clock())
-    log_stuck_bets(stuck)
+    try:
+        with session_scope() as session:
+            summary = run_once(session, now=clock, adapters=adapters, limit=batch_limit(environ))
+    finally:
+        # Runs also when the run itself raised (database down, session setup failed, a bug): the
+        # stuck bet line must not depend on the run getting through.
+        stuck = _stuck_bets_after_run(session_scope, clock)
+        if stuck is not None:
+            log_stuck_bets(stuck)
     log.info("reconciliation run finished: %s", json.dumps(summary, sort_keys=True))
     if summary["stillUnknown"] or summary["errors"]:
         log.warning(
@@ -142,6 +180,10 @@ def handler(
             summary["stillUnknown"],
             summary["errors"],
         )
+    if stuck is None:
+        # The run worked but the unclear bets could not be counted: the stuck bet alarm is blind for
+        # this run, so fail the invocation and let the Lambda errors alarm say so.
+        raise StuckBetCheckError()
     if summary["errors"]:
         # Fail the invocation so the Lambda errors alarm fires. Every intent that was resolved is
         # already committed; the ones that failed stay as they were (resubmission stays blocked).

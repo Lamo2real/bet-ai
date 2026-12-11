@@ -60,3 +60,14 @@ variable "stuck_bet_alarm_minutes" {
     error_message = "stuck_bet_alarm_minutes must be between 10 and 1440 (one day)."
   }
 }
+
+variable "stuck_bet_evaluation_periods" {
+  description = "Number of 5 minute periods the stuck bet alarm looks back over (1 breaching run in them fires it). Must cover at least one reconciliation run: keep periods x 5 minutes at or above the reconcile schedule interval."
+  type        = number
+  default     = 3
+
+  validation {
+    condition     = var.stuck_bet_evaluation_periods >= 2 && var.stuck_bet_evaluation_periods <= 288
+    error_message = "stuck_bet_evaluation_periods must be between 2 and 288 (one day of 5 minute periods)."
+  }
+}

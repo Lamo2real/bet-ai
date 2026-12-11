@@ -582,6 +582,111 @@ def test_the_metric_is_still_written_when_the_run_has_errors(
     assert records[0].__dict__["unknownIntents"] == 1 and records[0].__dict__["oldestUnknownMinutes"] == 39
 
 
+class DatabaseDown(Exception):
+    """Simulates an unreachable database or a failing session setup."""
+
+
+def test_the_metric_is_still_written_when_the_whole_run_raises(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Not a per intent error: the run itself blows up (first select fails, a bug, session trouble).
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, _, intent_id = unknown_intent(env_factory, bookmaker)
+
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        raise DatabaseDown("connection reset")
+
+    monkeypatch.setattr(reconcile_job, "reconcile_unresolved", broken)
+    with pytest.raises(DatabaseDown), caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(45),
+            env={},
+        )
+    records = stuck_records(caplog)
+    assert len(records) == 1, "an alarm that is firing must not clear because the run failed"
+    assert records[0].__dict__["unknownIntents"] == 1 and records[0].__dict__["oldestUnknownMinutes"] == 44
+    assert state_of(env, intent_id) == "SUBMISSION_UNKNOWN"
+
+
+def test_the_metric_is_still_written_when_the_first_session_cannot_be_opened(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, _, _ = unknown_intent(env_factory, bookmaker)
+    calls = {"n": 0}
+
+    def flaky_scope() -> AbstractContextManager[Session]:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise DatabaseDown("could not get a connection")
+        return env.session()
+
+    with pytest.raises(DatabaseDown), caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=flaky_scope,
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(45),
+            env={},
+        )
+    records = stuck_records(caplog)
+    assert len(records) == 1 and records[0].__dict__["oldestUnknownMinutes"] == 44
+
+
+def test_no_made_up_zero_when_the_unclear_bets_cannot_be_counted(
+    env_factory: Make, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The database is gone for the whole run: there is no honest number, so no line at all (a 0
+    # would clear the alarm). Terraform treats the missing data as missing, so the alarm keeps its state.
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    unknown_intent(env_factory, bookmaker)
+
+    def dead_scope() -> AbstractContextManager[Session]:
+        raise DatabaseDown("could not get a connection")
+
+    with pytest.raises(DatabaseDown), caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=dead_scope,
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(45),
+            env={},
+        )
+    assert stuck_records(caplog) == []
+    assert any(
+        "stuck bet check skipped" in r.getMessage() and r.levelno == logging.WARNING for r in caplog.records
+    )
+
+
+def test_a_run_that_cannot_count_the_unclear_bets_fails_so_the_errors_alarm_fires(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    bookmaker = FakeBookmaker(submit="raise", status="unknown")
+    env, _, _ = unknown_intent(env_factory, bookmaker)
+
+    def broken(session: Session, now: Any) -> Any:
+        raise DatabaseDown("count failed")
+
+    monkeypatch.setattr(reconcile_job, "unknown_intents_snapshot", broken)
+    with pytest.raises(reconcile_job.StuckBetCheckError), caplog.at_level(logging.INFO, logger="betai"):
+        handler(
+            {},
+            None,
+            session_scope=scope(env),
+            adapters=AdapterRegistry(bookmaker),
+            now=lambda: at(45),
+            env={},
+        )
+    assert stuck_records(caplog) == []
+    assert any("reconciliation run finished" in r.getMessage() for r in caplog.records)
+
+
 def test_the_stuck_bet_line_carries_no_ids_users_keys_or_stakes(
     env_factory: Make, caplog: pytest.LogCaptureFixture
 ) -> None:

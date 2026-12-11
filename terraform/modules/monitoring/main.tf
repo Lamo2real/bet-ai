@@ -175,18 +175,25 @@ resource "aws_cloudwatch_log_metric_filter" "oldest_unknown_minutes" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "stuck_bet" {
-  alarm_name          = "${local.name}-stuck-bet"
-  alarm_description   = "A bet has been unclear (SUBMISSION_UNKNOWN) for more than ${var.stuck_bet_alarm_minutes} minutes. New bets on that tip stay blocked. Follow docs/OPERATIONS.md (stuck bet alarm)."
-  namespace           = local.stuck_namespace
-  metric_name         = "OldestUnknownIntentMinutes"
-  statistic           = "Maximum"
-  period              = 300
-  evaluation_periods  = 1
+  alarm_name        = "${local.name}-stuck-bet"
+  alarm_description = "A bet has been unclear (SUBMISSION_UNKNOWN) for more than ${var.stuck_bet_alarm_minutes} minutes. New bets on that tip stay blocked. Follow docs/OPERATIONS.md (stuck bet alarm)."
+  namespace         = local.stuck_namespace
+  metric_name       = "OldestUnknownIntentMinutes"
+  statistic         = "Maximum"
+  period            = 300
+  # Look at the last 3 periods (15 minutes) and fire on 1 breaching run, so a run that lands in the
+  # next period (start time drift, cold start, Aurora resuming) or one skipped invocation cannot flip
+  # a firing alarm to OK.
+  evaluation_periods  = var.stuck_bet_evaluation_periods
+  datapoints_to_alarm = 1
   threshold           = var.stuck_bet_alarm_minutes
   comparison_operator = "GreaterThanThreshold"
-  # No line means the job did not run (schedule disabled): the Lambda errors alarm covers failed runs.
-  # Every run writes the line, also with 0, so the alarm goes back to OK once the bet is resolved.
-  treat_missing_data = "notBreaching"
+  # "missing" keeps the last state when there is no line: a run that failed, timed out or could not
+  # count the bets writes no line and must never clear the alarm. Only a real line with a value at or
+  # below the threshold (the job writes 0 when nothing is unclear) moves it back to OK. With the
+  # schedule disabled there is never data, so the alarm stays INSUFFICIENT_DATA (no notification);
+  # the Lambda errors alarm covers failed runs.
+  treat_missing_data = "missing"
   alarm_actions      = [aws_sns_topic.alarms.arn]
   ok_actions         = [aws_sns_topic.alarms.arn]
 

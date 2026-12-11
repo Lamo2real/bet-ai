@@ -177,8 +177,16 @@ run "stuck_bet_alarm_fires_after_30_minutes_and_goes_to_the_alarm_topic" {
     error_message = "Default: fire when a bet has been unclear for more than 30 minutes."
   }
   assert {
-    condition     = aws_cloudwatch_metric_alarm.stuck_bet.treat_missing_data == "notBreaching" && aws_cloudwatch_metric_alarm.stuck_bet.evaluation_periods == 1
-    error_message = "One breaching run is enough; no data (job not scheduled) is not an alarm."
+    condition     = aws_cloudwatch_metric_alarm.stuck_bet.treat_missing_data == "missing"
+    error_message = "A period without a line (failed, late or skipped run) keeps the last state and never clears a firing alarm."
+  }
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.stuck_bet.period == 300 &&
+      aws_cloudwatch_metric_alarm.stuck_bet.evaluation_periods == 3 &&
+      aws_cloudwatch_metric_alarm.stuck_bet.datapoints_to_alarm == 1
+    )
+    error_message = "One breaching run in the last 15 minutes fires the alarm, so a late run cannot flip it to OK."
   }
   assert {
     condition     = toset(aws_cloudwatch_metric_alarm.stuck_bet.alarm_actions) == toset([aws_sns_topic.alarms.arn]) && toset(aws_cloudwatch_metric_alarm.stuck_bet.ok_actions) == toset([aws_sns_topic.alarms.arn])
@@ -206,4 +214,22 @@ run "stuck_bet_threshold_below_10_minutes_is_rejected" {
     stuck_bet_alarm_minutes = 5
   }
   expect_failures = [var.stuck_bet_alarm_minutes]
+}
+
+run "stuck_bet_evaluation_window_is_configurable" {
+  variables {
+    stuck_bet_evaluation_periods = 12
+  }
+  assert {
+    condition     = aws_cloudwatch_metric_alarm.stuck_bet.evaluation_periods == 12 && aws_cloudwatch_metric_alarm.stuck_bet.datapoints_to_alarm == 1
+    error_message = "stuck_bet_evaluation_periods widens the window for a slower reconcile schedule."
+  }
+}
+
+run "stuck_bet_single_period_window_is_rejected" {
+  command = plan
+  variables {
+    stuck_bet_evaluation_periods = 1
+  }
+  expect_failures = [var.stuck_bet_evaluation_periods]
 }
