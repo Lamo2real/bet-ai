@@ -7,13 +7,27 @@
   position: fixed;
   z-index: var(--z-toast);
   inset-inline-end: max(var(--update-edge), var(--safe-right));
-  inset-block-end: max(var(--update-edge), var(--safe-bottom));
+  /* Distance of the card from the bottom (its usual place) and from the top (phones, see below). */
+  --update-bottom: max(var(--update-edge), var(--safe-bottom));
+  --update-top: max(var(--space-4), var(--safe-top));
+  inset-block-end: var(--update-bottom);
   inline-size: min(440px, calc(100% - 2 * var(--update-edge)));
   pointer-events: none;
 }
 @media (max-width: 1179.98px) {
   .update-region { --update-edge: var(--space-6); }
 }
+/* Zero-size markers at the card's inner edge at each place (bottom: its lower edge, top: its upper
+   edge), so UpdatePrompt can tell what the card would cover at either place without moving it. */
+.update-region__edge {
+  position: fixed;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: 0;
+  visibility: hidden;
+}
+.update-region__edge[data-edge='bottom'] { inset-block-end: var(--update-bottom); }
+.update-region__edge[data-edge='top'] { inset-block-start: var(--update-top); }
 .update-prompt {
   pointer-events: auto;
   display: grid;
@@ -50,7 +64,7 @@
     --update-offset: calc(var(--bottom-nav-h) + var(--nav-inset));
     inset-inline: max(var(--nav-inset), var(--safe-left)) max(var(--nav-inset), var(--safe-right));
     inline-size: auto;
-    inset-block-end: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
+    --update-bottom: calc(var(--update-offset) + max(var(--space-4), var(--safe-bottom)));
   }
   :root:has(.rec-card__decide) .update-region { --update-offset: calc(var(--bottom-nav-h) + 100px); }
   /* Narrower sides, so "Update now" still fits next to its spinner while a change is saving. */
@@ -91,8 +105,8 @@
   .update-prompt[data-compact] { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--space-4); }
   .update-prompt[data-compact] .update-prompt__icon { display: none; }
   .update-prompt[data-compact] .update-prompt__actions > .btn { flex: none; }
-  /* The skipped row is in the lower half of the window: the card waits at the top instead. */
+  /* At the bottom the card would cover a button of the skipped row: it waits at the top instead. */
   .update-region[data-place='top'] {
-    inset-block: max(var(--space-4), var(--safe-top)) auto;
+    inset-block: var(--update-top) auto;
   }
 }

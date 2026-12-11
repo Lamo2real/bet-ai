@@ -350,7 +350,7 @@ export const SHEETS = [
       [5, 'Lead tile Z1 = 44, radius Z1 × TR = 13.2, icon I1 = 22 centred: (Z1 − I1) ÷ 2 = 11.'],
       [6, 'Actions H = T1 = 44, R4 = 22, gap BG = 12. Phones FILL, from 768 HUG at the end.'],
       [7, 'DETAIL C: skip pending = one line, UC = 2·PC + T1 = 60, pill RC = 30.'],
-      [8, 'Phones: row in the lower half sends it to the top, UT = NI. KS clears the row.'],
+      [8, 'Phones: covering a button of the row at the bottom sends it to the top, UT = NI. KS clears the row.'],
       [0, 'Waits for modals and saves. RECORDED: lead tile top-aligned.'],
     ],
     marks: [[2, 'phone', 'detail'], [3, 'tablet', 'detail'], [1, 'desktop', 'detail']],

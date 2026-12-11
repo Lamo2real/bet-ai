@@ -28,6 +28,9 @@ async function settled(prompt: Locator): Promise<void> {
   await prompt.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 }
 
+/** Room the card keeps from the skipped row's buttons (PLACE_GAP in UpdatePrompt.tsx). */
+const GAP = 8;
+
 function overlaps(a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
@@ -130,7 +133,7 @@ test.describe('new version pop-up', () => {
     { width: 430, height: 932 },
     { width: 480, height: 854 },
   ]) {
-    test(`phone ${size.width}x${size.height}: while a DON'T BET can be undone the pop-up never covers the reason chips or Undo`, async ({ page }) => {
+    test(`phone ${size.width}x${size.height}: while a DON'T BET can be undone the pop-up keeps clear of Undo, the reason chips and Send now at every scroll position`, async ({ page }) => {
       await page.setViewportSize(size);
       await openPage(page, '/picks', 'Picks');
       await deploy(page, `e2e-new-build-skip-chips-${size.width}`);
@@ -145,36 +148,94 @@ test.describe('new version pop-up', () => {
       await expect(prompt).toHaveAttribute('data-compact', '');
       await expect(prompt.getByRole('button', { name: 'Update now' })).toHaveAttribute('aria-busy', 'true');
 
+      // Positions where the window is too short for the card to clear the row at either end.
+      let blocked = 0;
+      // One round trip per check: the whole sweep has to fit in the 10 second Undo window.
       const covered = async () => {
-        await settled(prompt);
-        const p = (await prompt.boundingBox())!;
-        const nav = (await page.getByRole('navigation', { name: 'Main' }).boundingBox())!;
+        const m = await row.evaluate((rowEl, gap) => {
+          const box = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, width: r.width, height: r.height };
+          };
+          const card = document.querySelector('.update-prompt')!;
+          const region = card.closest('.update-region')!;
+          const edge = (name: string) => region.querySelector(`.update-region__edge[data-edge='${name}']`)!.getBoundingClientRect().top;
+          return {
+            p: box(card),
+            nav: box(document.querySelector('nav[aria-label="Main"]')!),
+            place: region.getAttribute('data-place'),
+            edge: { top: edge('top'), bottom: edge('bottom') },
+            // Every button of the row: Undo, the reason chips and, once a reason is picked, Send now.
+            targets: [...rowEl.querySelectorAll('button')].map((t) => ({ name: (t.textContent ?? '').trim(), ...box(t) })),
+            gap,
+          };
+        }, GAP);
+        const { p, nav, place, edge, targets } = m;
         expect(overlaps(p, nav), 'the bottom bar must not cover the pop-up').toBe(false);
         expect(p.y).toBeGreaterThanOrEqual(0);
         expect(p.y + p.height).toBeLessThanOrEqual(size.height);
         expect(p.x + p.width).toBeLessThanOrEqual(size.width);
-        const targets = [row.getByRole('button', { name: 'Undo' }), ...(await row.locator('.rec-reason').all())];
         expect(targets.length).toBeGreaterThan(1);
+        // The edge marker of the card's own place matches the card, so the other marker (where the
+        // card would be at the other end of the window) can be trusted.
+        if (place === 'top') expect(Math.abs(p.y - edge.top)).toBeLessThan(2);
+        else expect(Math.abs(p.y + p.height - edge.bottom)).toBeLessThan(2);
+        const other = place === 'top' ? { ...p, y: edge.bottom - p.height } : { ...p, y: edge.top };
+        const near = (r: typeof p) => ({ ...r, y: r.y - GAP, height: r.height + 2 * GAP });
         const hit: string[] = [];
-        for (const t of targets) {
-          const b = await t.boundingBox();
+        let hitNear = 0;
+        let otherNear = 0;
+        for (const b of targets) {
           // Only what is on screen can be covered.
-          if (b && b.y + b.height > 0 && b.y < size.height && overlaps(p, b)) hit.push((await t.innerText()).trim());
+          if (b.height === 0 || b.y + b.height <= 0 || b.y >= size.height) continue;
+          if (overlaps(p, b)) hit.push(b.name);
+          if (overlaps(near(p), b)) hitNear += 1;
+          if (overlaps(near(other), b)) otherNear += 1;
         }
+        // The card never stays where it covers a button while the other end is clear, and never
+        // covers more than it would there.
+        expect(hitNear, `buttons covered at ${place}, compared with the other end`).toBeLessThanOrEqual(otherNear);
+        if (hitNear > 0) blocked += 1;
         return hit;
       };
 
-      expect(await covered(), 'the pop-up covers a reason chip or Undo').toEqual([]);
+      await settled(prompt);
+      if (size.width >= 360) expect(await covered(), 'the pop-up covers a reason chip or Undo').toEqual([]);
+      else await covered();
       // The update button still fits next to its spinner (or is dimmed at 320).
       const update = prompt.getByRole('button', { name: 'Update now' });
       expect(await update.locator('.btn__label').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       expect((await update.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await page.screenshot({ path: `e2e/.artifacts/update-prompt-skip-${size.width}.png` });
 
-      // Scrolled so the row is near the top: still nothing covered.
-      await row.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 80));
-      await page.waitForTimeout(100);
-      expect(await covered(), 'after scrolling, the pop-up covers a reason chip or Undo').toEqual([]);
+      // Scroll the row through the whole window in small steps (so also past the point where the card
+      // switches between bottom and top): at no position may the card cover one of its buttons.
+      const sweep = async (what: string) => {
+        let checked = 0;
+        for (let at = -120; at <= size.height - 60; at += 24) {
+          const moved = await row.evaluate((el, to) => {
+            const before = el.getBoundingClientRect().top;
+            window.scrollBy(0, before - to);
+            return Math.abs(el.getBoundingClientRect().top - to) < 2;
+          }, at);
+          // The page cannot scroll this far (top or end of the list): that position does not exist.
+          if (!moved) continue;
+          await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+          const hit = await covered();
+          // From 360 px up there is always a clear end. At 320 x 568 the sticky decide bar takes
+          // 168 px, so a tall row can reach both ends: then the card covers the fewer (checked above).
+          if (size.width >= 360) expect(hit, `${what}, row top at ${at} px: the pop-up covers a button of the skipped row`).toEqual([]);
+          checked += 1;
+        }
+        expect(checked, 'the sweep reached several positions').toBeGreaterThan(3);
+        if (size.width >= 360) expect(blocked).toBe(0);
+      };
+      await sweep('scrolled');
+
+      // A reason picked: Send now appears under the chips and must not be covered either.
+      await row.locator('.rec-reason').first().click();
+      await expect(row.getByRole('button', { name: 'Send now' })).toBeVisible();
+      await sweep('with Send now');
 
       // Undo, so nothing is sent and the DEMO world stays as it was. The full card comes back.
       await row.getByRole('button', { name: 'Undo' }).click();

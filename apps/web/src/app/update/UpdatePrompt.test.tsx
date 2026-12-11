@@ -278,14 +278,24 @@ describe('UpdatePrompt', () => {
     }
   });
 
-  it("DON'T BET on a phone: moves to the top while the skipped row is in the lower half, back after Undo", async () => {
+  it("DON'T BET on a phone: moves to the top while it would cover the skipped row's buttons, back after Undo", async () => {
     const width = window.innerWidth;
     const height = window.innerHeight;
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
     const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      // The skipped row sits where the card was, low on the screen (as on Picks at 390 x 844).
-      const r = this.hasAttribute('data-skip-pending') ? { top: 393, bottom: 735 } : { top: 0, bottom: 0 };
+      // As on Picks at 390 x 844: the card's lower edge is 184 px up (bottom bar and decide bar), it
+      // is 60 px tall, and the skipped row's buttons sit low on the screen, where the card would be.
+      const r =
+        this.getAttribute('data-edge') === 'bottom'
+          ? { top: 660, bottom: 660 }
+          : this.getAttribute('data-edge') === 'top'
+            ? { top: 16, bottom: 16 }
+            : this.classList.contains('update-prompt')
+              ? { top: 600, bottom: 660 }
+              : this.closest('[data-skip-pending]') && this.tagName === 'BUTTON'
+                ? { top: 620, bottom: 656 }
+                : { top: 0, bottom: 0 };
       return { ...r, left: 0, right: 0, x: 0, y: r.top, width: 0, height: r.bottom - r.top, toJSON: () => r } as DOMRect;
     });
     try {
@@ -358,17 +368,31 @@ describe('UpdatePrompt', () => {
 });
 
 describe('placeAwayFrom', () => {
-  const row = (top: number, bottom: number) => ({ top, bottom, height: bottom - top });
-  it('stays at the bottom with no skipped row on screen', () => {
-    expect(placeAwayFrom([], 844)).toBe('bottom');
-    expect(placeAwayFrom([row(-400, -20), row(900, 1200)], 844)).toBe('bottom');
+  const box = (top: number, bottom: number) => ({ top, bottom, height: bottom - top });
+  // Picks at 390 x 844: the one-line card is 60 px tall, 184 px up from the bottom or 16 px from the top.
+  const bands = { bottom: { top: 600, bottom: 660 }, top: { top: 16, bottom: 76 } };
+  it('stays at the bottom with no button of a skipped row on screen', () => {
+    expect(placeAwayFrom([], bands, 844)).toBe('bottom');
+    expect(placeAwayFrom([box(-400, -20), box(900, 1200)], bands, 844)).toBe('bottom');
   });
-  it('goes to the top when the row is in the lower half, also when it runs off the bottom', () => {
-    expect(placeAwayFrom([row(393, 735)], 844)).toBe('top');
-    expect(placeAwayFrom([row(600, 940)], 844)).toBe('top');
+  it('stays at the bottom while it covers nothing there, wherever the row is', () => {
+    expect(placeAwayFrom([box(100, 136), box(400, 436), box(540, 576)], bands, 844)).toBe('bottom');
+    // Below the card (under the decide bar) is not covered by it either.
+    expect(placeAwayFrom([box(700, 736)], bands, 844)).toBe('bottom');
   });
-  it('stays at the bottom when the row is in the upper half, also when it runs off the top', () => {
-    expect(placeAwayFrom([row(80, 420)], 844)).toBe('bottom');
-    expect(placeAwayFrom([row(-100, 240)], 844)).toBe('bottom');
+  it('goes to the top when a button is in the card band at the bottom, even with the row middle above half the window', () => {
+    // The row spans 215 to 565 (middle 390, above 422): its last chip row runs into the card.
+    expect(placeAwayFrom([box(240, 284), box(480, 516), box(530, 566), box(575, 611)], bands, 844)).toBe('top');
+    // Send now, just under the chips, would be covered.
+    expect(placeAwayFrom([box(300, 336), box(605, 649)], bands, 844)).toBe('top');
+  });
+  it('keeps a gap: a button 4 px from the card counts as covered', () => {
+    expect(placeAwayFrom([box(560, 596)], bands, 844)).toBe('top');
+    expect(placeAwayFrom([box(550, 590)], bands, 844)).toBe('bottom');
+  });
+  it('when both places cover something, takes the one that covers fewer, the bottom on a tie', () => {
+    expect(placeAwayFrom([box(30, 66), box(610, 646), box(620, 640)], bands, 844)).toBe('top');
+    expect(placeAwayFrom([box(30, 66), box(40, 60), box(610, 646)], bands, 844)).toBe('bottom');
+    expect(placeAwayFrom([box(30, 66), box(610, 646)], bands, 844)).toBe('bottom');
   });
 });
