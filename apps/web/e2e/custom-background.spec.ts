@@ -42,7 +42,7 @@ async function measure(page: Page, selector: string): Promise<{ count: number; w
       height: Math.max(1, Math.ceil(box.height)),
     };
     const png = await page.screenshot({ clip });
-    await handle.evaluate((s) => s.remove());
+    await handle.evaluate((s) => (s as Element).remove());
     const res = await page.evaluate(
       async ({ b64, colour }) => {
         const blob = await (await fetch(`data:image/png;base64,${b64}`)).blob();
