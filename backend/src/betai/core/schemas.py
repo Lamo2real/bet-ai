@@ -29,6 +29,7 @@ from pydantic import (
     Field,
     PlainSerializer,
     StringConstraints,
+    model_validator,
 )
 from pydantic.alias_generators import to_camel
 
@@ -170,6 +171,12 @@ SettingsFraction = Annotated[str, AfterValidator(_bounded("0", "1"))]
 DecimalOdds = Annotated[str, AfterValidator(_check_odds)]
 #: Probability between 0 and 1 inclusive, e.g. "0.2800".
 Probability = Annotated[str, AfterValidator(_check_probability)]
+#: Odds band boundary or odds cap setting: decimal odds from 1.01 to 1000.
+SettingsOdds = Annotated[str, AfterValidator(_bounded("1.01", "1000"))]
+#: Multiplier on the minimum expected value for one odds band, 1 to 10 (a band only raises the bar).
+SettingsEvMultiplier = Annotated[str, AfterValidator(_bounded("1", "10"))]
+#: Smallest gap between our probability and the fair market probability, 0 to 0.5.
+SettingsEdge = Annotated[str, AfterValidator(_bounded("0", "0.5"))]
 IsoUtc = Annotated[str, AfterValidator(_check_iso)]
 CurrencyCode = Annotated[
     str,
@@ -765,6 +772,28 @@ class MoneySettings(SettingsModel):
     global_stop: bool
 
 
+class OddsBandSettings(SettingsModel):
+    """Required expected value by price band.
+
+    Long odds win rarely, so the estimate behind them is less sure and a small error is a big
+    loss of edge. The minimum expected value is multiplied by the band's multiplier: odds up to
+    ``short_up_to`` use ``short_multiplier``, odds above that and up to ``mid_up_to`` use
+    ``mid_multiplier``, and anything longer uses ``long_multiplier``.
+    """
+
+    short_up_to: SettingsOdds = "3.00"
+    mid_up_to: SettingsOdds = "6.00"
+    short_multiplier: SettingsEvMultiplier = "1.00"
+    mid_multiplier: SettingsEvMultiplier = "1.50"
+    long_multiplier: SettingsEvMultiplier = "2.00"
+
+    @model_validator(mode="after")
+    def _ordered(self) -> OddsBandSettings:
+        if dec(self.mid_up_to) <= dec(self.short_up_to):
+            raise ValueError("The middle price band must end above the short price band.")
+        return self
+
+
 class PicksSettings(SettingsModel):
     """Orchard 2: Picks and Strategy."""
 
@@ -781,6 +810,14 @@ class PicksSettings(SettingsModel):
     #: How the bookmaker's margin is removed to get a fair probability. Settings stored before
     #: this field existed get the default.
     devig_method: DevigMethod = "SHIN"
+    #: Smallest gap between our probability and the fair (margin-free) market probability, as a
+    #: fraction: "0.02" means our estimate must be at least 2 percentage points higher. Only used
+    #: when a fair market probability exists. Settings stored before this field get the default.
+    min_edge_over_fair: SettingsEdge = "0.02"
+    #: Required expected value grows with the odds (see :class:`OddsBandSettings`).
+    odds_bands: OddsBandSettings = OddsBandSettings()
+    #: Longest odds we suggest. None means no cap.
+    max_odds: SettingsOdds | None = None
 
 
 class EmailChannel(SettingsModel):

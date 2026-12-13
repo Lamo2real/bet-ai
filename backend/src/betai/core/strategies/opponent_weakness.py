@@ -41,6 +41,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, role_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PitchZone,
     RoleGroup,
@@ -714,4 +715,5 @@ OPPONENT_WEAKNESS = StrategySkill(
         "PLAYER_ASSIST",
     ),
     evaluate=evaluate_opponent_weakness,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

@@ -1985,6 +1985,39 @@
         "title": "NotificationListResponse",
         "type": "object"
       },
+      "OddsBandSettings": {
+        "additionalProperties": false,
+        "description": "Required expected value by price band.\n\nLong odds win rarely, so the estimate behind them is less sure and a small error is a big\nloss of edge. The minimum expected value is multiplied by the band's multiplier: odds up to\n``short_up_to`` use ``short_multiplier``, odds above that and up to ``mid_up_to`` use\n``mid_multiplier``, and anything longer uses ``long_multiplier``.",
+        "properties": {
+          "longMultiplier": {
+            "default": "2.00",
+            "title": "Longmultiplier",
+            "type": "string"
+          },
+          "midMultiplier": {
+            "default": "1.50",
+            "title": "Midmultiplier",
+            "type": "string"
+          },
+          "midUpTo": {
+            "default": "6.00",
+            "title": "Midupto",
+            "type": "string"
+          },
+          "shortMultiplier": {
+            "default": "1.00",
+            "title": "Shortmultiplier",
+            "type": "string"
+          },
+          "shortUpTo": {
+            "default": "3.00",
+            "title": "Shortupto",
+            "type": "string"
+          }
+        },
+        "title": "OddsBandSettings",
+        "type": "object"
+      },
       "OddsQuote": {
         "properties": {
           "bookmaker": {
@@ -2177,6 +2210,17 @@
             "title": "Markets",
             "type": "array"
           },
+          "maxOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxodds"
+          },
           "maxOddsMovement": {
             "title": "Maxoddsmovement",
             "type": "string"
@@ -2193,9 +2237,24 @@
             "title": "Minconfidence",
             "type": "integer"
           },
+          "minEdgeOverFair": {
+            "default": "0.02",
+            "title": "Minedgeoverfair",
+            "type": "string"
+          },
           "minExpectedValue": {
             "title": "Minexpectedvalue",
             "type": "string"
+          },
+          "oddsBands": {
+            "$ref": "#/components/schemas/OddsBandSettings",
+            "default": {
+              "longMultiplier": "2.00",
+              "midMultiplier": "1.50",
+              "midUpTo": "6.00",
+              "shortMultiplier": "1.00",
+              "shortUpTo": "3.00"
+            }
           },
           "strategies": {
             "additionalProperties": {
@@ -3084,6 +3143,11 @@
         "properties": {
           "key": {
             "title": "Key",
+            "type": "string"
+          },
+          "minExpectedValueFloor": {
+            "default": "0",
+            "title": "Minexpectedvaluefloor",
             "type": "string"
           },
           "name": {

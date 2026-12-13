@@ -48,6 +48,7 @@ from .minutes import (
 from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
     RoleInstruction,
@@ -639,4 +640,5 @@ ADVANCED_FULL_BACK = StrategySkill(
     ),
     relevant_markets=("PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_PASSES"),
     evaluate=evaluate_advanced_full_back,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

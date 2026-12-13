@@ -509,7 +509,7 @@ erDiagram
 | Table | What it holds |
 |---|---|
 | `users` | One row per person. `auth_subject` is the Cognito `sub` (or `local-user` in dev sign-in) and is unique. |
-| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN) is filled in when an older document is read. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
+| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN, or the value gates `picks.minEdgeOverFair` "0.02", `picks.oddsBands` and `picks.maxOdds` null) is filled in when an older document is read, so no migration is needed. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
 | `risk_limits` | History of the Money & Safety limits (`maxStakePerBet`, `maxOpenExposure`, `maxDailyLoss`, `maxBetsPerDay`). A row is added whenever a limit changes, so we can see which limits were in force at any moment. |
 
 ### Providers and identifiers

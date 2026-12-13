@@ -35,6 +35,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     FormationObservation,
     FormationRecord,
     MarketEstimate,
@@ -767,4 +768,5 @@ FORMATION_CHANGE = StrategySkill(
     ),
     relevant_markets=("PLAYER_SHOTS", "PLAYER_PASSES", "PLAYER_TACKLES", "PLAYER_ASSIST"),
     evaluate=evaluate_formation_change,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

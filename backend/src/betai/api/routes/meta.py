@@ -165,6 +165,13 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         threshold="0.10",
         message="Bets would go through even if the odds drop by more than 10%. Are you sure?",
     ),
+    SafeLimitRule(
+        path="picks.minEdgeOverFair",
+        rule="below 0.01",
+        kind="lessThan",
+        threshold="0.01",
+        message="Tips that only just beat the fair price could easily be no better than fair. Are you sure?",
+    ),
 )
 
 

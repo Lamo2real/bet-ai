@@ -789,6 +789,15 @@ def _transaction_one(
             bookmaker=rec.quote.bookmaker,
             competition=rec.fixture.competition,
             market=rec.market.type,
+            # Value gates, the same as when the tip was made: odds cap on the price the bet would
+            # be placed at, odds band on the lower of the tip's price and that price (a better
+            # price never moves the bet into a stricter band), edge over the fair price stored with
+            # the tip, and the floor of the skill whose estimate the tip uses (the first strategy).
+            odds=accepted_odds,
+            band_odds=(rec.quote.odds if dec(rec.quote.odds) < dec(accepted_odds) else accepted_odds),
+            estimated_probability=rec.estimated_probability,
+            fair_probability=rec.margin_adjusted_probability,
+            strategy_key=rec.strategies[0].key if rec.strategies else None,
         )
     )
     if not risk.ok:

@@ -6,7 +6,7 @@
 
 - Mode: BACKTEST. P&L is PAPER (simulated, never real money).
 - Data source: DEMO. Seed: 1. Currency: EUR.
-- Headline slice: TEST. Dataset fingerprint: `6f39844c74873280`.
+- Headline slice: TEST. Dataset fingerprint: `d48967e749c2c882`.
 - bankroll: 1000.00
 - consensus_min_books: 1
 - decision_lead_minutes: 30
@@ -26,9 +26,9 @@ Thresholds: at least 300 settled bets to judge a yield, at least 200 scored pred
 ## What is in the data
 
 - Fixtures replayed: 264. Decisions kept: 7889. Skill evaluations that abstained: 56207.
-- By outcome: {"INSUFFICIENT_DATA": 170, "NO_BET": 1882, "NO_PRICE": 3208, "RECOMMEND": 2629}
-- By user action: {"ACCEPT": 194, "NONE": 5260, "REJECT": 2435}
-- Rejection reasons: {"ALREADY_BET_ON_PLAYER": 368, "DAILY_BET_LIMIT": 2067}
+- By outcome: {"INSUFFICIENT_DATA": 170, "NO_BET": 2054, "NO_PRICE": 3208, "RECOMMEND": 2457}
+- By user action: {"ACCEPT": 194, "NONE": 5432, "REJECT": 2263}
+- Rejection reasons: {"ALREADY_BET_ON_PLAYER": 376, "DAILY_BET_LIMIT": 1887}
 - By settlement result: {"LOST": 5049, "VOID": 160, "WON": 2680}
 - Rejected recommendations, NO_BET estimates, voids and losers are all kept. Rejected recommendations never count in P&L.
 
@@ -44,16 +44,16 @@ Most common abstain reasons:
 
 | Skill | Runs | Estimates | Abstained | Decisions | Tips | Bets | Settled bets | Scored | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
-| advanced-full-back | 5808 | 36 | 5772 | 181 | 55 | 2 | 2 | 171 | TOO EARLY TO TELL |
-| defender-to-attacker | 5808 | 65 | 5743 | 455 | 259 | 7 | 7 | 455 | TOO EARLY TO TELL |
+| advanced-full-back | 5808 | 36 | 5772 | 181 | 54 | 3 | 3 | 171 | TOO EARLY TO TELL |
+| defender-to-attacker | 5808 | 65 | 5743 | 455 | 252 | 9 | 9 | 455 | TOO EARLY TO TELL |
 | expected-minutes-mismatch | 5808 | 128 | 5680 | 455 | 453 | 24 | 24 | 446 | TOO EARLY TO TELL |
-| formation-change | 5808 | 231 | 5577 | 1657 | 259 | 23 | 23 | 1600 | TOO EARLY TO TELL |
-| market-lag | 5808 | 96 | 5712 | 581 | 361 | 3 | 3 | 576 | TOO EARLY TO TELL |
-| odds-comparison | 5808 | 455 | 5353 | 700 | 408 | 59 | 59 | 652 | TOO EARLY TO TELL |
-| opponent-weakness | 5808 | 718 | 5090 | 3474 | 644 | 58 | 58 | 3408 | TOO EARLY TO TELL |
+| formation-change | 5808 | 231 | 5577 | 1657 | 255 | 24 | 24 | 1600 | TOO EARLY TO TELL |
+| market-lag | 5808 | 96 | 5712 | 581 | 343 | 3 | 3 | 576 | TOO EARLY TO TELL |
+| odds-comparison | 5808 | 455 | 5353 | 700 | 293 | 54 | 54 | 652 | TOO EARLY TO TELL |
+| opponent-weakness | 5808 | 718 | 5090 | 3474 | 620 | 59 | 59 | 3408 | TOO EARLY TO TELL |
 | penalty-responsibility | 5808 | 15 | 5793 | 45 | 44 | 2 | 2 | 45 | TOO EARLY TO TELL |
 | position-mismatch | 5808 | 15 | 5793 | 83 | 5 | 1 | 1 | 83 | TOO EARLY TO TELL |
-| set-piece-responsibility | 5808 | 114 | 5694 | 258 | 141 | 15 | 15 | 253 | TOO EARLY TO TELL |
+| set-piece-responsibility | 5808 | 114 | 5694 | 258 | 138 | 15 | 15 | 253 | TOO EARLY TO TELL |
 
 Runs: starters the skill looked at. Estimates: runs that gave a probability. A decision is one estimate checked against a price. Tips: decisions the value check recommended. Bets: tips the simulated user accepted.
 
@@ -96,8 +96,8 @@ No-bet baseline: Never betting earns exactly zero. A strategy must beat zero wit
 
 | Group | n | Mean CLV | Share positive | 95% interval |
 |---|---|---|---|---|
-| bets | 40 | 0.0973 | 0.3250 | 0.0445 to 0.1522 |
-| recommendations | 572 | 0.1632 | 0.5245 | 0.1470 to 0.1807 |
+| bets | 40 | 0.1055 | 0.3500 | 0.0516 to 0.1635 |
+| recommendations | 531 | 0.1727 | 0.5443 | 0.1543 to 0.1910 |
 
 Only where a later OPEN price from the same bookmaker and selection exists.
 
@@ -149,16 +149,16 @@ Consensus: at decision time, the mean margin-free probability of every OTHER boo
 
 | Decile | CLV from | CLV to | Count | Mean CLV | Flat yield | 95% interval | Hit rate |
 |---|---|---|---|---|---|---|---|
-| 1 | -0.4965 | 0.0000 | 57 | -0.0629 | 0.2196 | -0.5284 to 1.1333 | 0.2321 |
-| 2 | 0.0000 | 0.0000 | 57 | 0.0000 | -0.0228 | -0.5118 to 0.6311 | 0.2679 |
-| 3 | 0.0000 | 0.0000 | 57 | 0.0000 | -0.0946 | -0.5682 to 0.4254 | 0.2679 |
-| 4 | 0.0000 | 0.0000 | 57 | 0.0000 | -0.1067 | -0.5440 to 0.3944 | 0.2500 |
-| 5 | 0.0000 | 0.0889 | 58 | 0.0169 | 0.5584 | -0.2702 to 1.4997 | 0.3214 |
-| 6 | 0.0897 | 0.1765 | 57 | 0.1319 | -0.1639 | -0.4818 to 0.1858 | 0.3889 |
-| 7 | 0.1765 | 0.2780 | 57 | 0.2405 | 0.1898 | -0.1393 to 0.5065 | 0.5357 |
-| 8 | 0.2806 | 0.3824 | 57 | 0.3135 | -0.2121 | -0.6291 to 0.2768 | 0.2281 |
-| 9 | 0.3841 | 0.4450 | 57 | 0.4213 | 0.3977 | -0.3577 to 1.2895 | 0.2456 |
-| 10 | 0.4454 | 0.7882 | 58 | 0.5664 | 0.1052 | -0.4029 to 0.6945 | 0.2241 |
+| 1 | -0.3876 | 0.0000 | 53 | -0.0461 | 0.2974 | -0.4413 to 1.3300 | 0.2692 |
+| 2 | 0.0000 | 0.0000 | 53 | 0.0000 | -0.1662 | -0.6894 to 0.5383 | 0.2115 |
+| 3 | 0.0000 | 0.0000 | 53 | 0.0000 | 0.0738 | -0.4291 to 0.6511 | 0.3269 |
+| 4 | 0.0000 | 0.0000 | 53 | 0.0000 | 0.0981 | -0.4506 to 0.8626 | 0.2500 |
+| 5 | 0.0000 | 0.0941 | 53 | 0.0342 | 0.4715 | -0.2389 to 1.4525 | 0.3529 |
+| 6 | 0.0945 | 0.2143 | 53 | 0.1482 | 0.1123 | -0.2602 to 0.5125 | 0.5102 |
+| 7 | 0.2160 | 0.2861 | 53 | 0.2564 | 0.1481 | -0.2196 to 0.5804 | 0.4717 |
+| 8 | 0.2861 | 0.3953 | 53 | 0.3253 | -0.2104 | -0.5892 to 0.2375 | 0.2642 |
+| 9 | 0.3953 | 0.4455 | 53 | 0.4261 | 0.4175 | -0.3760 to 1.3653 | 0.2264 |
+| 10 | 0.4469 | 0.7882 | 54 | 0.5749 | 0.1017 | -0.4507 to 0.6980 | 0.2222 |
 
 ### Expected value by odds band (recommendations)
 
@@ -167,8 +167,8 @@ Consensus: at decision time, the mean margin-free probability of every OTHER boo
 | 1.01 to 1.49 | 30 | 0.1415 | 0.1107 | 0.0893 | -0.0950 to 0.2597 | 0.8276 |
 | 1.50 to 1.99 | 57 | 0.2141 | 0.0811 | 0.0321 | -0.1933 to 0.2658 | 0.6000 |
 | 2.00 to 2.99 | 77 | 0.3350 | 0.1923 | 0.2047 | -0.0836 to 0.4827 | 0.4868 |
-| 3.00 to 4.99 | 132 | 0.3617 | 0.1708 | 0.1861 | -0.0985 to 0.4970 | 0.3130 |
-| 5.00 and up | 276 | 0.7189 | 0.1741 | 0.0198 | -0.3223 to 0.4068 | 0.1144 |
+| 3.00 to 4.99 | 120 | 0.3919 | 0.1862 | 0.1818 | -0.1057 to 0.5068 | 0.3109 |
+| 5.00 and up | 247 | 0.7928 | 0.1886 | 0.1184 | -0.2688 to 0.5370 | 0.1240 |
 
 Every recommendation in the headline slice at a flat 1 unit stake (not the simulated user's bets). If value is real, higher CLV deciles should earn more; a pattern on a small or synthetic sample is noise.
 
@@ -227,7 +227,7 @@ Slices are small. Read the verdict column, not the yield.
 |---|---|---|---|---|---|---|---|
 | PURGED | 215 | 213 | 0.1624 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | TEST | 1768 | 1740 | 0.1710 | 40 | -0.0045 | -0.7138 to 1.0088 | TOO EARLY TO TELL |
-| TRAIN | 3927 | 3765 | 0.1636 | 109 | 0.3751 | -0.2235 to 1.1392 | TOO EARLY TO TELL |
+| TRAIN | 3927 | 3765 | 0.1636 | 109 | 0.3751 | -0.2053 to 1.1266 | TOO EARLY TO TELL |
 | VALIDATION | 1979 | 1971 | 0.1613 | 45 | 0.8980 | -0.3511 to 2.5596 | TOO EARLY TO TELL |
 
 ### By market
@@ -235,13 +235,13 @@ Slices are small. Read the verdict column, not the yield.
 | Slice | Decisions | Scored | Brier | Bets | Yield | 95% interval | Verdict |
 |---|---|---|---|---|---|---|---|
 | ANYTIME_GOALSCORER | 222 | 218 | 0.1273 | 17 | -0.8082 | -1.0000 to -0.4247 | TOO EARLY TO TELL |
-| PLAYER_ASSIST | 100 | 100 | 0.1093 | 4 | 0.0275 | -1.0000 to 2.0825 | TOO EARLY TO TELL |
+| PLAYER_ASSIST | 100 | 100 | 0.1093 | 5 | -0.1780 | -1.0000 to 1.4660 | TOO EARLY TO TELL |
 | PLAYER_PASSES 19.5 | 2 | 2 | 0.7680 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | PLAYER_PASSES 29.5 | 8 | 8 | 0.2736 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | PLAYER_PASSES 39.5 | 17 | 17 | 0.2186 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | PLAYER_PASSES 49.5 | 28 | 28 | 0.2812 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | PLAYER_PASSES 59.5 | 17 | 17 | 0.2286 | 0 | n/a | n/a | TOO EARLY TO TELL |
-| PLAYER_SHOTS 0.5 | 325 | 316 | 0.1667 | 4 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
+| PLAYER_SHOTS 0.5 | 325 | 316 | 0.1667 | 3 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
 | PLAYER_SHOTS 1.5 | 267 | 262 | 0.1971 | 4 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
 | PLAYER_SHOTS 2.5 | 183 | 181 | 0.1659 | 5 | 4.2860 | 0.1440 to 8.5220 | TOO EARLY TO TELL |
 | PLAYER_SHOTS_ON_TARGET 0.5 | 251 | 247 | 0.2194 | 1 | 0.8300 | n/a | TOO EARLY TO TELL |
@@ -260,10 +260,10 @@ Slices are small. Read the verdict column, not the yield.
 
 | Slice | Decisions | Scored | Brier | Bets | Yield | 95% interval | Verdict |
 |---|---|---|---|---|---|---|---|
-| Demo Book Alpha | 355 | 355 | 0.1594 | 15 | 0.2980 | -0.8780 to 2.2487 | TOO EARLY TO TELL |
+| Demo Book Alpha | 355 | 355 | 0.1594 | 17 | 0.1453 | -1.0000 to 2.0612 | TOO EARLY TO TELL |
 | Demo Book Beta | 323 | 323 | 0.2059 | 16 | 0.2719 | -0.7431 to 1.5438 | TOO EARLY TO TELL |
 | Demo Book Delta | 127 | 121 | 0.1575 | 3 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
-| Demo Book Gamma | 188 | 183 | 0.1444 | 6 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
+| Demo Book Gamma | 188 | 183 | 0.1444 | 4 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
 | no price | 775 | 766 | 0.1706 | 0 | n/a | n/a | TOO EARLY TO TELL |
 
 ### By strategy
@@ -271,11 +271,11 @@ Slices are small. Read the verdict column, not the yield.
 | Slice | Decisions | Scored | Brier | Bets | Yield | 95% interval | Verdict |
 |---|---|---|---|---|---|---|---|
 | advanced-full-back@1.0.0 | 20 | 20 | 0.1568 | 0 | n/a | n/a | TOO EARLY TO TELL |
-| defender-to-attacker@1.0.0 | 105 | 105 | 0.1792 | 2 | 1.8600 | -1.0000 to 4.7200 | TOO EARLY TO TELL |
+| defender-to-attacker@1.0.0 | 105 | 105 | 0.1792 | 3 | 0.9067 | -1.0000 to 4.7200 | TOO EARLY TO TELL |
 | expected-minutes-mismatch@1.1.0 | 133 | 133 | 0.1525 | 9 | -0.1933 | -1.0000 to 1.4200 | TOO EARLY TO TELL |
 | formation-change@1.0.2 | 330 | 330 | 0.2111 | 2 | 5.7250 | -1.0000 to 12.4500 | TOO EARLY TO TELL |
 | market-lag@1.1.0 | 76 | 76 | 0.1266 | 0 | n/a | n/a | TOO EARLY TO TELL |
-| odds-comparison@1.1.0 | 126 | 116 | 0.1433 | 6 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
+| odds-comparison@1.1.0 | 126 | 116 | 0.1433 | 5 | -1.0000 | -1.0000 to -1.0000 | TOO EARLY TO TELL |
 | opponent-weakness@1.1.0 | 885 | 867 | 0.1653 | 14 | -0.4679 | -1.0000 to 0.2971 | TOO EARLY TO TELL |
 | penalty-responsibility@1.0.0 | 3 | 3 | 0.2116 | 0 | n/a | n/a | TOO EARLY TO TELL |
 | position-mismatch@1.0.0 | 30 | 30 | 0.1154 | 1 | -1.0000 | n/a | TOO EARLY TO TELL |
@@ -286,8 +286,8 @@ Slices are small. Read the verdict column, not the yield.
 | Slice | Decisions | Scored | Brier | Bets | Yield | 95% interval | Verdict |
 |---|---|---|---|---|---|---|---|
 | 40 to 59 | 1 | 1 | 0.6999 | 0 | n/a | n/a | TOO EARLY TO TELL |
-| 60 to 79 | 399 | 387 | 0.1522 | 12 | -0.5233 | -1.0000 to 0.4300 | TOO EARLY TO TELL |
-| 80 to 100 | 593 | 586 | 0.1831 | 28 | 0.2179 | -0.7196 to 1.3807 | TOO EARLY TO TELL |
+| 60 to 79 | 399 | 387 | 0.1522 | 11 | -0.4800 | -1.0000 to 0.5600 | TOO EARLY TO TELL |
+| 80 to 100 | 593 | 586 | 0.1831 | 29 | 0.1759 | -0.7293 to 1.3131 | TOO EARLY TO TELL |
 | no score | 775 | 766 | 0.1706 | 0 | n/a | n/a | TOO EARLY TO TELL |
 
 ### By period (decision month)

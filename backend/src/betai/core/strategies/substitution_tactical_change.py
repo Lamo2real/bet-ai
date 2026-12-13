@@ -40,6 +40,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, position_group_of, role_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     LiveEvent,
     LiveMatchState,
     MarketEstimate,
@@ -620,4 +621,5 @@ SUBSTITUTION_TACTICAL_CHANGE = StrategySkill(
     ),
     relevant_markets=("PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"),
     evaluate=evaluate_substitution_tactical_change,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )
