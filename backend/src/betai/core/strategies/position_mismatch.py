@@ -59,6 +59,7 @@ from .defender_to_attacker import (
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, position_group_of, role_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleGroup,
     RoleHistory,
@@ -595,4 +596,5 @@ POSITION_MISMATCH = StrategySkill(
         "PLAYER_TACKLES",
     ),
     evaluate=evaluate_position_mismatch,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

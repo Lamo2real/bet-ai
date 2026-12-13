@@ -233,8 +233,9 @@ FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
 
 #: Cases whose expected output is the strategy registry or the DEFAULT strategy toggles. Skills
 #: implemented after the freeze are IMPLEMENTED (with their version) and take their current default
-#: toggle (on, except in-play skills) there; everything else in these cases must still match the
-#: frozen fixture exactly.
+#: toggle (on, except in-play skills) there, and every registry entry carries its skill's current
+#: ``minExpectedValueFloor``; everything else in these cases must still match the frozen fixture
+#: exactly.
 #: Key: "<module>:<case name>".
 REGISTRY_CASES = frozenset(
     {
@@ -257,6 +258,7 @@ def with_current_registry(expected: Any) -> Any:
     }
 
     defaults = default_strategy_toggles()
+    floors = {s.key: s.min_expected_value_floor for s in STRATEGY_REGISTRY}
 
     def is_toggles(value: Any) -> bool:
         return isinstance(value, dict) and bool(value) and all(isinstance(v, bool) for v in value.values())
@@ -265,6 +267,9 @@ def with_current_registry(expected: Any) -> Any:
         if is_toggles(value):
             return {k: (defaults[k] if k in newer else v) for k, v in value.items()}
         if isinstance(value, dict):
+            if "relevantMarkets" in value and value.get("key") in floors:
+                # Added after the freeze: every registry entry carries its skill's EV floor.
+                value = {**value, "minExpectedValueFloor": floors[value["key"]]}
             if value.get("key") in newer and value.get("status") == "DESIGNED":
                 return {**value, "status": "IMPLEMENTED", "version": newer[value["key"]]}
             return {k: walk(v) for k, v in value.items()}

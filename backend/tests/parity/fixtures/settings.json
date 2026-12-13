@@ -49,7 +49,16 @@
           "market-lag": true,
           "odds-comparison": true
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -154,6 +163,10 @@
       {
         "path": "picks.maxOddsMovement",
         "rule": "above 0.10"
+      },
+      {
+        "path": "picks.minEdgeOverFair",
+        "rule": "below 0.01"
       }
     ]
   },
@@ -207,7 +220,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -293,7 +315,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -382,7 +413,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -472,7 +512,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -561,7 +610,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -653,7 +711,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -742,7 +809,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -835,7 +911,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -924,7 +1009,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1011,7 +1105,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -1100,7 +1203,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1193,7 +1305,16 @@
           "market-lag": true,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -1282,7 +1403,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1377,7 +1507,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -1466,7 +1605,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1558,7 +1706,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -1647,7 +1804,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1746,7 +1912,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1847,7 +2022,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -1946,7 +2130,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2045,7 +2238,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2148,7 +2350,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2247,7 +2458,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2338,7 +2558,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -2427,7 +2656,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2520,7 +2758,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -2609,7 +2856,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2699,7 +2955,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -2788,7 +3053,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -2882,7 +3156,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -2971,7 +3254,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3066,7 +3358,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3164,7 +3465,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3263,7 +3573,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3362,7 +3681,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3448,7 +3776,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -3537,7 +3874,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3623,7 +3969,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -3712,7 +4067,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3798,7 +4162,16 @@
           "market-lag": true,
           "odds-comparison": true
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -3887,7 +4260,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -3973,7 +4355,16 @@
           "market-lag": true,
           "odds-comparison": true
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -4062,7 +4453,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4148,7 +4548,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -4237,7 +4646,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4323,7 +4741,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -4412,7 +4839,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4498,7 +4934,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -4587,7 +5032,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4673,7 +5127,16 @@
           "market-lag": false,
           "odds-comparison": false
         },
-        "devigMethod": "SHIN"
+        "devigMethod": "SHIN",
+        "minEdgeOverFair": "0.02",
+        "oddsBands": {
+          "shortUpTo": "3.00",
+          "midUpTo": "6.00",
+          "shortMultiplier": "1.00",
+          "midMultiplier": "1.50",
+          "longMultiplier": "2.00"
+        },
+        "maxOdds": null
       },
       "alerts": {
         "inApp": true,
@@ -4762,7 +5225,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4859,7 +5331,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -4943,7 +5424,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5039,7 +5529,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5123,7 +5622,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5214,7 +5722,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5311,7 +5828,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5395,7 +5921,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5491,7 +6026,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5575,7 +6119,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5666,7 +6219,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5758,7 +6320,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5842,7 +6413,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -5933,7 +6513,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6017,7 +6606,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6108,7 +6706,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6205,7 +6812,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6289,7 +6905,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6385,7 +7010,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6469,7 +7103,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6560,7 +7203,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6657,7 +7309,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6741,7 +7402,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6837,7 +7507,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -6921,7 +7600,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7012,7 +7700,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7109,7 +7806,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7193,7 +7899,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7289,7 +8004,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7373,7 +8097,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7464,7 +8197,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7561,7 +8303,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7645,7 +8396,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7741,7 +8501,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7825,7 +8594,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -7916,7 +8694,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8008,7 +8795,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8092,7 +8888,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8183,7 +8988,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8267,7 +9081,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8358,7 +9181,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8455,7 +9287,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8539,7 +9380,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8635,7 +9485,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8719,7 +9578,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8810,7 +9678,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8902,7 +9779,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -8986,7 +9872,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9077,7 +9972,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9161,7 +10065,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9252,7 +10165,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9349,7 +10271,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9433,7 +10364,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9529,7 +10469,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9613,7 +10562,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9704,7 +10662,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9801,7 +10768,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9885,7 +10861,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -9981,7 +10966,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10065,7 +11059,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10156,7 +11159,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10253,7 +11265,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10337,7 +11358,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10433,7 +11463,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10517,7 +11556,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10608,7 +11656,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10717,7 +11774,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10801,7 +11867,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10909,7 +11984,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -10993,7 +12077,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -11084,7 +12177,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -11168,7 +12270,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,
@@ -11264,7 +12375,16 @@
             "market-lag": false,
             "odds-comparison": false
           },
-          "devigMethod": "SHIN"
+          "devigMethod": "SHIN",
+          "minEdgeOverFair": "0.02",
+          "oddsBands": {
+            "shortUpTo": "3.00",
+            "midUpTo": "6.00",
+            "shortMultiplier": "1.00",
+            "midMultiplier": "1.50",
+            "longMultiplier": "2.00"
+          },
+          "maxOdds": null
         },
         "alerts": {
           "inApp": true,

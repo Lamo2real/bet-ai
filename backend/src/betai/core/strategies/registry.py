@@ -39,6 +39,7 @@ def _meta(
     markets: list[MarketType],
     status: StrategyStatus = "DESIGNED",
     version: str = "0.1.0",
+    min_expected_value_floor: str = "0",
 ) -> StrategySkillMeta:
     return StrategySkillMeta(
         key=key,
@@ -47,6 +48,7 @@ def _meta(
         status=status,
         version=version,
         relevant_markets=markets,
+        min_expected_value_floor=min_expected_value_floor,
     )
 
 
@@ -58,6 +60,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(POSITION_MISMATCH.relevant_markets),
         status="IMPLEMENTED",
         version=POSITION_MISMATCH.version,
+        min_expected_value_floor=POSITION_MISMATCH.min_expected_value_floor,
     ),
     _meta(
         DEFENDER_TO_ATTACKER.key,
@@ -66,6 +69,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(DEFENDER_TO_ATTACKER.relevant_markets),
         status="IMPLEMENTED",
         version=DEFENDER_TO_ATTACKER.version,
+        min_expected_value_floor=DEFENDER_TO_ATTACKER.min_expected_value_floor,
     ),
     _meta(
         ADVANCED_FULL_BACK.key,
@@ -74,6 +78,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(ADVANCED_FULL_BACK.relevant_markets),
         status="IMPLEMENTED",
         version=ADVANCED_FULL_BACK.version,
+        min_expected_value_floor=ADVANCED_FULL_BACK.min_expected_value_floor,
     ),
     _meta(
         FORMATION_CHANGE.key,
@@ -82,6 +87,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(FORMATION_CHANGE.relevant_markets),
         status="IMPLEMENTED",
         version=FORMATION_CHANGE.version,
+        min_expected_value_floor=FORMATION_CHANGE.min_expected_value_floor,
     ),
     _meta(
         PENALTY_RESPONSIBILITY.key,
@@ -90,6 +96,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(PENALTY_RESPONSIBILITY.relevant_markets),
         status="IMPLEMENTED",
         version=PENALTY_RESPONSIBILITY.version,
+        min_expected_value_floor=PENALTY_RESPONSIBILITY.min_expected_value_floor,
     ),
     _meta(
         SET_PIECE_RESPONSIBILITY.key,
@@ -98,6 +105,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(SET_PIECE_RESPONSIBILITY.relevant_markets),
         status="IMPLEMENTED",
         version=SET_PIECE_RESPONSIBILITY.version,
+        min_expected_value_floor=SET_PIECE_RESPONSIBILITY.min_expected_value_floor,
     ),
     _meta(
         EXPECTED_MINUTES_MISMATCH.key,
@@ -106,6 +114,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(EXPECTED_MINUTES_MISMATCH.relevant_markets),
         status="IMPLEMENTED",
         version=EXPECTED_MINUTES_MISMATCH.version,
+        min_expected_value_floor=EXPECTED_MINUTES_MISMATCH.min_expected_value_floor,
     ),
     _meta(
         SUBSTITUTION_TACTICAL_CHANGE.key,
@@ -114,6 +123,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(SUBSTITUTION_TACTICAL_CHANGE.relevant_markets),
         status="IMPLEMENTED",
         version=SUBSTITUTION_TACTICAL_CHANGE.version,
+        min_expected_value_floor=SUBSTITUTION_TACTICAL_CHANGE.min_expected_value_floor,
     ),
     _meta(
         OPPONENT_WEAKNESS.key,
@@ -122,6 +132,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(OPPONENT_WEAKNESS.relevant_markets),
         status="IMPLEMENTED",
         version=OPPONENT_WEAKNESS.version,
+        min_expected_value_floor=OPPONENT_WEAKNESS.min_expected_value_floor,
     ),
     _meta(
         MARKET_LAG.key,
@@ -130,6 +141,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(MARKET_LAG.relevant_markets),
         status="IMPLEMENTED",
         version=MARKET_LAG.version,
+        min_expected_value_floor=MARKET_LAG.min_expected_value_floor,
     ),
     _meta(
         ODDS_COMPARISON.key,
@@ -138,6 +150,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(ODDS_COMPARISON.relevant_markets),
         status="IMPLEMENTED",
         version=ODDS_COMPARISON.version,
+        min_expected_value_floor=ODDS_COMPARISON.min_expected_value_floor,
     ),
 )
 

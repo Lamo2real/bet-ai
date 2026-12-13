@@ -723,6 +723,8 @@ def _evaluate_estimates(
             ),
             confidence=confidence,
             settings=settings,
+            # Same value gates as the engine: the skill's EV floor, odds bands, cap and fair edge.
+            strategy_key=skill.key,
         )
         decision = evaluate_opportunity(opp_input)
         kind: OutcomeKind = decision.kind
