@@ -1,4 +1,4 @@
-"""Strategy skill: advanced-full-back, v1.0.0.
+"""Strategy skill: advanced-full-back, v1.1.0.
 
 Plain idea: a full-back (LB or RB) is told to play much higher than usual, as a
 wing-back, as a wide midfielder, or tucked inside into midfield. Higher up he
@@ -14,8 +14,11 @@ Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
     own90   = player's own per-90 rate over his whole history (mostly as a full-back)
     rate90  = w * own90 * uplift[profile] + (1 - w) * prior[profile]
     w       = historyMinutes / (historyMinutes + PRIOR_STRENGTH_MINUTES)
-    lambda  = rate90 * expectedMinutes / 90 * contextMultiplier
-    P(X >= k) from a Poisson distribution with mean lambda.
+    P(X >= k) = sum_i w_i * Poisson(rate90 * m_i / 90 * contextMultiplier) tail at k
+
+Minutes are a small mixture (m_i, w_i) from his recent matches and the lineup
+(``minutes.py``), so the probabilities are not biased upward by plugging in the
+average minutes (Jensen).
 
 Assists use a chance-based own rate: own90 = (assists90 + keyPasses90 * 0.12) / 2,
 so the key pass numbers count as much as the (noisy) assist count.
@@ -33,7 +36,16 @@ from typing import Literal, NamedTuple
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position
 from ..timeutil import minutes_between, parse_ms
-from .poisson import over_line_threshold, poisson_at_least
+from .defender_to_attacker import minutes_evidence, no_minutes_reason
+from .minutes import (
+    MinutesDistribution,
+    build_minutes_distribution,
+    describe_distribution,
+    mean_minutes,
+    prob_at_least_mixture,
+    scale_minutes,
+)
+from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of
 from .types import (
     MarketEstimate,
@@ -50,7 +62,7 @@ from .types import (
 )
 
 ADVANCED_FULL_BACK_KEY = "advanced-full-back"
-ADVANCED_FULL_BACK_VERSION = "1.0.0"
+ADVANCED_FULL_BACK_VERSION = "1.1.0"
 
 #: Usual positions this skill looks at.
 FULL_BACK_POSITIONS: tuple[Position, ...] = ("LB", "RB")
@@ -348,8 +360,8 @@ def _context_multiplier(inp: StrategyInput) -> Decimal:
     return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
 
 
-def _assist_probability(rates: _Rates, minutes: Decimal, ctx: Decimal) -> Decimal:
-    return poisson_at_least(rates.assists * minutes / 90 * ctx, 1)
+def _assist_probability(rates: _Rates, dist: MinutesDistribution, ctx: Decimal) -> Decimal:
+    return prob_at_least_mixture(rates.assists * ctx, dist, 1)
 
 
 def _role_evidence(inp: StrategyInput) -> list[Evidence]:
@@ -513,7 +525,10 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
         )
     total = _sum_history(inp)
     reasons = _abstain_reasons(inp, total)
-    if reasons:
+    dist = build_minutes_distribution(inp)
+    if dist is None:
+        reasons.append(no_minutes_reason())
+    if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 
     profile = advanced_profile(inp)
@@ -521,41 +536,41 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
     rates, weight = _blended_rates(total, profile)
     ctx = _context_multiplier(inp)
     minutes = inp.expected_minutes.minutes
-    exposure = minutes / 90 * ctx
+    # The lambda features show the mean exposure; the probabilities average over the mixture.
+    mean = mean_minutes(dist)
+    exposure = mean / 90 * ctx
     lambda_shots = rates.shots * exposure
     lambda_assists = rates.assists * exposure
     # Passes depend on the team's possession more than on the opponent's defence: no context.
-    lambda_passes = rates.passes * minutes / 90
+    lambda_passes = rates.passes * mean / 90
     has_passes = total.passes is not None
+    base = _assist_probability(rates, dist, ctx)
 
     estimates: list[MarketEstimate] = [
-        _estimate("PLAYER_ASSIST", None, "YES", poisson_at_least(lambda_assists, 1)),
+        _estimate("PLAYER_ASSIST", None, "YES", base),
         *(
             _estimate(
                 "PLAYER_SHOTS",
                 line,
                 "OVER",
-                poisson_at_least(lambda_shots, over_line_threshold(line)),
+                prob_at_least_mixture(rates.shots * ctx, dist, over_line_threshold(line)),
             )
             for line in _SHOT_LINES
         ),
     ]
     if has_passes:
         for line in _PASS_LINES:
-            p_pass = poisson_at_least(lambda_passes, over_line_threshold(line))
+            p_pass = prob_at_least_mixture(rates.passes, dist, over_line_threshold(line))
             # Outside the band the Poisson tail is not trustworthy for passes: leave the line out.
             if AFB_THRESHOLDS.pass_band_min <= p_pass <= AFB_THRESHOLDS.pass_band_max:
                 estimates.append(_estimate("PLAYER_PASSES", line, "OVER", p_pass))
 
     # Sensitivity: nudge minutes by 15% and uplift and priors by 20% both ways, see how P(assist) moves.
-    base = poisson_at_least(lambda_assists, 1)
     low = _assist_probability(
-        _blended_rates(total, profile, Decimal("0.8"))[0], minutes * Decimal("0.85"), ctx
+        _blended_rates(total, profile, Decimal("0.8"))[0], scale_minutes(dist, Decimal("0.85")), ctx
     )
     high = _assist_probability(
-        _blended_rates(total, profile, Decimal("1.2"))[0],
-        min(Decimal(90), minutes * Decimal("1.15")),
-        ctx,
+        _blended_rates(total, profile, Decimal("1.2"))[0], scale_minutes(dist, Decimal("1.15")), ctx
     )
     sensitivity = (high - low) / (base * 2) if base > 0 else Decimal(1)
 
@@ -585,6 +600,9 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
         *([StrategyFeature(key="model.passes_per90", value=fmt4(rates.passes))] if has_passes else []),
         StrategyFeature(key="minutes.expected", value=minutes),
         StrategyFeature(key="minutes.certainty", value=inp.expected_minutes.certainty),
+        StrategyFeature(key="minutes.distribution", value=describe_distribution(dist)),
+        StrategyFeature(key="minutes.source", value=dist.source),
+        StrategyFeature(key="minutes.did_not_play_share", value=fmt4(dist.did_not_play_share)),
         StrategyFeature(key="context.multiplier", value=fmt4(ctx)),
         StrategyFeature(key="model.lambda_shots", value=fmt4(lambda_shots)),
         StrategyFeature(key="model.lambda_assists", value=fmt4(lambda_assists)),
@@ -595,7 +613,10 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
     return StrategySignalResult(
         kind="SIGNAL",
         signals=[StrategySignal(key=ADVANCED_FULL_BACK_KEY, headline=_headline(inp, profile))],
-        evidence=_build_evidence(inp, total, own, rates, profile),
+        evidence=[
+            *_build_evidence(inp, total, own, rates, profile),
+            *minutes_evidence(inp, dist, f"{ADVANCED_FULL_BACK_KEY} v{ADVANCED_FULL_BACK_VERSION}"),
+        ],
         features=features,
         estimates=estimates,
     )
@@ -609,7 +630,8 @@ ADVANCED_FULL_BACK = StrategySkill(
         "Detects a usual full-back (LB, RB) deployed higher up (LWB, RWB, LM, RM) or told to "
         "overlap, invert or be the only wide player on his side, and estimates assist, shots and "
         "passes probabilities with a Poisson baseline that blends his own rates, scaled by a role "
-        "uplift, with an advanced-role prior. Assists are chance based (key passes)."
+        "uplift, with an advanced-role prior, averaged over a minutes mixture from his recent "
+        "matches. Assists are chance based (key passes)."
     ),
     plain_description=(
         "A full-back is told to push much further forward than usual, so he may cross, shoot or assist more."

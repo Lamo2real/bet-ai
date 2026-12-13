@@ -85,13 +85,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -149,12 +149,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -375,13 +391,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -439,12 +455,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -659,13 +691,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -723,12 +755,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -943,13 +991,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -1007,12 +1055,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -1219,13 +1283,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.95 shots and 0.71 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -1283,12 +1347,28 @@
           "value": "0.1136"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -1495,13 +1575,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.84 shots and 1.14 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -1559,12 +1639,28 @@
           "value": "0.1423"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -1779,13 +1875,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.5 shots and 0.55 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -1843,12 +1939,28 @@
           "value": "0.1105"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -2071,13 +2183,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -2135,12 +2247,28 @@
           "value": "0.1099"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -2895,13 +3023,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as attacking midfielder usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.52 shots and 0.58 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -2959,12 +3087,28 @@
           "value": "0.1044"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -3179,13 +3323,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as second striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.75 shots and 0.66 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -3243,12 +3387,28 @@
           "value": "0.1130"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -3463,13 +3623,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as centre-forward usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.98 shots and 0.75 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -3527,12 +3687,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -3747,13 +3923,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -3811,12 +3987,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -4031,13 +4223,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as left winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -4095,12 +4287,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -4315,13 +4523,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -4379,12 +4587,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -4599,13 +4823,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -4663,12 +4887,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -4883,13 +5123,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -4947,12 +5187,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -5167,13 +5423,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -5231,12 +5487,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -5451,13 +5723,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -5515,12 +5787,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -5735,13 +6023,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as right winger usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.63 shots and 0.61 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -5799,12 +6087,28 @@
           "value": "0.1073"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -6418,13 +6722,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -6482,12 +6786,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -6968,13 +7288,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -7032,12 +7352,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.5
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -7252,13 +7588,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -7316,12 +7652,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 30
         },
         {
           "key": "minutes.certainty",
           "value": 0.9
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "30@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -7536,13 +7888,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -7600,12 +7952,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 90
         },
         {
           "key": "minutes.certainty",
           "value": 1
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "90@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -7959,13 +8327,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -8023,12 +8391,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -8222,7 +8606,8 @@
     "expected": {
       "kind": "ABSTAIN",
       "reasons": [
-        "There is no lineup yet, not even an expected one."
+        "There is no lineup yet, not even an expected one.",
+        "We have no past minutes and no lineup, so we cannot tell how long he will play."
       ]
     }
   },
@@ -8485,13 +8870,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 1.95 shots and 0.71 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -8549,12 +8934,28 @@
           "value": "0.1136"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -8994,7 +9395,8 @@
         "There is no lineup yet, not even an expected one.",
         "We are too unsure how long he will play.",
         "He is expected to play fewer than 30 minutes.",
-        "Not enough past playing time to judge him (0 minutes, we need 450)."
+        "Not enough past playing time to judge him (0 minutes, we need 450).",
+        "We have no past minutes and no lineup, so we cannot tell how long he will play."
       ]
     }
   },
@@ -9131,13 +9533,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -9195,12 +9597,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -9415,13 +9833,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -9479,12 +9897,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -9699,13 +10133,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -9763,12 +10197,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -9983,13 +10433,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -10047,12 +10497,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -10267,13 +10733,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -10331,12 +10797,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 80
         },
         {
           "key": "minutes.certainty",
           "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -10551,13 +11033,13 @@
         {
           "kind": "INFERENCE",
           "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         },
         {
           "kind": "STATISTIC",
           "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
-          "source": "defender-to-attacker v1.0.0",
+          "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
       ],
@@ -10615,12 +11097,28 @@
           "value": "0.1159"
         },
         {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
           "key": "minutes.expected",
           "value": 72.5
         },
         {
           "key": "minutes.certainty",
           "value": 0.75
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "72.5@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
         },
         {
           "key": "context.multiplier",
@@ -10682,6 +11180,952 @@
           "selection": "YES",
           "probability": "0.0454"
         }
+      ]
+    }
+  },
+  {
+    "name": "defenderToAttacker minutes mixture from history",
+    "fn": "evaluateDefenderToAttacker",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": 0.8
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "minutesHistory": [
+        {
+          "fixtureId": "fx-demo-past-1",
+          "kickoffUtc": "2026-11-01T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-02T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-5",
+          "kickoffUtc": "2026-11-05T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-06T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-9",
+          "kickoffUtc": "2026-11-09T15:00:00Z",
+          "started": true,
+          "minutes": 60,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-10T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-13",
+          "kickoffUtc": "2026-11-13T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-14T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-17",
+          "kickoffUtc": "2026-11-17T15:00:00Z",
+          "started": true,
+          "minutes": 70,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-18T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-21",
+          "kickoffUtc": "2026-11-21T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-22T06:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "defender-to-attacker",
+          "headline": "Tom Ashby, usually a centre-back, is set to play as striker."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "STATISTIC",
+          "text": "Tom Ashby usually plays as a centre-back. 5200 of his 5470 recorded minutes were in defence.",
+          "source": "player history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "FACT",
+          "text": "The official lineup lists Tom Ashby as striker (ST).",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "In his last 6 matches he played the full match in 67% of his starts and was taken off after about 65 minutes otherwise.",
+          "source": "minutes history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "We expect one of these if he plays: 90 minutes (67% chance), 65 minutes (33% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "role.usual_group",
+          "value": "DEF"
+        },
+        {
+          "key": "role.match_position",
+          "value": "ST"
+        },
+        {
+          "key": "role.position_change",
+          "value": true
+        },
+        {
+          "key": "role.certainty",
+          "value": "CONFIRMED"
+        },
+        {
+          "key": "lineup.status",
+          "value": "CONFIRMED"
+        },
+        {
+          "key": "history.total_minutes",
+          "value": 5470
+        },
+        {
+          "key": "history.total_appearances",
+          "value": 64
+        },
+        {
+          "key": "history.attacking_minutes",
+          "value": 270
+        },
+        {
+          "key": "model.history_weight",
+          "value": "0.2308"
+        },
+        {
+          "key": "model.shots_per90",
+          "value": "2.0385"
+        },
+        {
+          "key": "model.shots_on_target_per90",
+          "value": "0.7788"
+        },
+        {
+          "key": "model.assists_per90",
+          "value": "0.0577"
+        },
+        {
+          "key": "model.conversion",
+          "value": "0.1159"
+        },
+        {
+          "key": "model.goal_model",
+          "value": "SHOTS_X_CONVERSION"
+        },
+        {
+          "key": "minutes.expected",
+          "value": 80
+        },
+        {
+          "key": "minutes.certainty",
+          "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "90@0.6667|65@0.3333"
+        },
+        {
+          "key": "minutes.source",
+          "value": "HISTORY"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
+        },
+        {
+          "key": "context.multiplier",
+          "value": "1.0000"
+        },
+        {
+          "key": "model.lambda_shots",
+          "value": "1.8497"
+        },
+        {
+          "key": "model.lambda_goals",
+          "value": "0.2144"
+        },
+        {
+          "key": "model.assumption_sensitivity",
+          "value": "0.2672"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.8367"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.5471"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "2.5",
+          "selection": "OVER",
+          "probability": "0.2839"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.5041"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.1590"
+        },
+        {
+          "market": "ANYTIME_GOALSCORER",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.1926"
+        },
+        {
+          "market": "PLAYER_ASSIST",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.0510"
+        }
+      ]
+    }
+  },
+  {
+    "name": "defenderToAttacker npxG goal model",
+    "fn": "evaluateDefenderToAttacker",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0,
+          "xg": "1.62",
+          "npxg": "1.48"
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": 0.8
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z"
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "defender-to-attacker",
+          "headline": "Tom Ashby, usually a centre-back, is set to play as striker."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "STATISTIC",
+          "text": "Tom Ashby usually plays as a centre-back. 5200 of his 5470 recorded minutes were in defence.",
+          "source": "player history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "FACT",
+          "text": "The official lineup lists Tom Ashby as striker (ST).",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "FACT",
+          "text": "The data provider records 1.48 non-penalty expected goals (npxG) for him in 270 minutes in attacking roles (0.49 per 90 minutes).",
+          "source": "player history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "Expected goals measure the quality of his chances. Blended with a typical player in this role, they give about a 22% chance that he scores at least once. This is a model estimate, not a fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "role.usual_group",
+          "value": "DEF"
+        },
+        {
+          "key": "role.match_position",
+          "value": "ST"
+        },
+        {
+          "key": "role.position_change",
+          "value": true
+        },
+        {
+          "key": "role.certainty",
+          "value": "CONFIRMED"
+        },
+        {
+          "key": "lineup.status",
+          "value": "CONFIRMED"
+        },
+        {
+          "key": "history.total_minutes",
+          "value": 5470
+        },
+        {
+          "key": "history.total_appearances",
+          "value": 64
+        },
+        {
+          "key": "history.attacking_minutes",
+          "value": 270
+        },
+        {
+          "key": "model.history_weight",
+          "value": "0.2308"
+        },
+        {
+          "key": "model.shots_per90",
+          "value": "2.0385"
+        },
+        {
+          "key": "model.shots_on_target_per90",
+          "value": "0.7788"
+        },
+        {
+          "key": "model.assists_per90",
+          "value": "0.0577"
+        },
+        {
+          "key": "model.conversion",
+          "value": "0.1159"
+        },
+        {
+          "key": "model.goal_model",
+          "value": "NPXG"
+        },
+        {
+          "key": "model.npxg_per90",
+          "value": "0.2796"
+        },
+        {
+          "key": "minutes.expected",
+          "value": 80
+        },
+        {
+          "key": "minutes.certainty",
+          "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "80@1.0000"
+        },
+        {
+          "key": "minutes.source",
+          "value": "POINT"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
+        },
+        {
+          "key": "context.multiplier",
+          "value": "1.0000"
+        },
+        {
+          "key": "model.lambda_shots",
+          "value": "1.8120"
+        },
+        {
+          "key": "model.lambda_goals",
+          "value": "0.2485"
+        },
+        {
+          "key": "model.assumption_sensitivity",
+          "value": "0.2242"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.8367"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.5407"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "2.5",
+          "selection": "OVER",
+          "probability": "0.2726"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.4996"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.1531"
+        },
+        {
+          "market": "ANYTIME_GOALSCORER",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.2201"
+        },
+        {
+          "market": "PLAYER_ASSIST",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.0500"
+        }
+      ]
+    }
+  },
+  {
+    "name": "defenderToAttacker npxG with minutes mixture and expected lineup",
+    "fn": "evaluateDefenderToAttacker",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "EXPECTED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0,
+          "xg": "1.62",
+          "npxg": "1.48"
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": 0.8
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "minutesHistory": [
+        {
+          "fixtureId": "fx-demo-past-1",
+          "kickoffUtc": "2026-11-01T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-02T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-5",
+          "kickoffUtc": "2026-11-05T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-06T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-9",
+          "kickoffUtc": "2026-11-09T15:00:00Z",
+          "started": true,
+          "minutes": 60,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-10T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-13",
+          "kickoffUtc": "2026-11-13T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-14T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-17",
+          "kickoffUtc": "2026-11-17T15:00:00Z",
+          "started": true,
+          "minutes": 70,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-18T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-21",
+          "kickoffUtc": "2026-11-21T15:00:00Z",
+          "started": true,
+          "minutes": 90,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-22T06:00:00Z"
+        },
+        {
+          "fixtureId": "fx-demo-past-25",
+          "kickoffUtc": "2026-11-25T15:00:00Z",
+          "started": false,
+          "minutes": 20,
+          "source": "DEMO stats feed",
+          "observedAtUtc": "2026-11-26T06:00:00Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "defender-to-attacker",
+          "headline": "Tom Ashby, usually a centre-back, is set to play as striker."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "STATISTIC",
+          "text": "Tom Ashby usually plays as a centre-back. 5200 of his 5470 recorded minutes were in defence.",
+          "source": "player history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "The expected lineup (not official yet) suggests Tom Ashby will play as striker (ST).",
+          "source": "DEMO lineup feed",
+          "observedAtUtc": "2026-11-29T17:45:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "Playing as striker usually means more shots and chances near goal than playing in defence. This is our reading of the tactics, not a confirmed fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Our estimate for this role: about 2.04 shots and 0.78 shots on target per 90 minutes.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "FACT",
+          "text": "The data provider records 1.48 non-penalty expected goals (npxG) for him in 270 minutes in attacking roles (0.49 per 90 minutes).",
+          "source": "player history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "Expected goals measure the quality of his chances. Blended with a typical player in this role, they give about a 20% chance that he scores at least once. This is a model estimate, not a fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "In his last 7 matches he played the full match in 67% of his starts and was taken off after about 65 minutes otherwise.",
+          "source": "minutes history",
+          "observedAtUtc": "2026-11-28T06:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "We expect one of these if he plays: 90 minutes (57% chance), 65 minutes (28% chance), 20 minutes (15% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
+          "source": "defender-to-attacker v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "role.usual_group",
+          "value": "DEF"
+        },
+        {
+          "key": "role.match_position",
+          "value": "ST"
+        },
+        {
+          "key": "role.position_change",
+          "value": true
+        },
+        {
+          "key": "role.certainty",
+          "value": "CONFIRMED"
+        },
+        {
+          "key": "lineup.status",
+          "value": "EXPECTED"
+        },
+        {
+          "key": "history.total_minutes",
+          "value": 5470
+        },
+        {
+          "key": "history.total_appearances",
+          "value": 64
+        },
+        {
+          "key": "history.attacking_minutes",
+          "value": 270
+        },
+        {
+          "key": "model.history_weight",
+          "value": "0.2308"
+        },
+        {
+          "key": "model.shots_per90",
+          "value": "2.0385"
+        },
+        {
+          "key": "model.shots_on_target_per90",
+          "value": "0.7788"
+        },
+        {
+          "key": "model.assists_per90",
+          "value": "0.0577"
+        },
+        {
+          "key": "model.conversion",
+          "value": "0.1159"
+        },
+        {
+          "key": "model.goal_model",
+          "value": "NPXG"
+        },
+        {
+          "key": "model.npxg_per90",
+          "value": "0.2796"
+        },
+        {
+          "key": "minutes.expected",
+          "value": 80
+        },
+        {
+          "key": "minutes.certainty",
+          "value": 0.8
+        },
+        {
+          "key": "minutes.distribution",
+          "value": "90@0.5667|65@0.2833|20@0.1500"
+        },
+        {
+          "key": "minutes.source",
+          "value": "HISTORY"
+        },
+        {
+          "key": "minutes.did_not_play_share",
+          "value": "0.0000"
+        },
+        {
+          "key": "context.multiplier",
+          "value": "1.0000"
+        },
+        {
+          "key": "model.lambda_shots",
+          "value": "1.6402"
+        },
+        {
+          "key": "model.lambda_goals",
+          "value": "0.2250"
+        },
+        {
+          "key": "model.assumption_sensitivity",
+          "value": "0.1879"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.7658"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.4765"
+        },
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "2.5",
+          "selection": "OVER",
+          "probability": "0.2430"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "0.5",
+          "selection": "OVER",
+          "probability": "0.4523"
+        },
+        {
+          "market": "PLAYER_SHOTS_ON_TARGET",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.1371"
+        },
+        {
+          "market": "ANYTIME_GOALSCORER",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.1991"
+        },
+        {
+          "market": "PLAYER_ASSIST",
+          "line": null,
+          "selection": "YES",
+          "probability": "0.0452"
+        }
+      ]
+    }
+  },
+  {
+    "name": "defenderToAttacker no minutes and no lineup abstains",
+    "fn": "evaluateDefenderToAttacker",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "UNKNOWN",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": 0.8
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z"
+    },
+    "expected": {
+      "kind": "ABSTAIN",
+      "reasons": [
+        "There is no lineup yet, not even an expected one.",
+        "We have no past minutes and no lineup, so we cannot tell how long he will play."
       ]
     }
   },

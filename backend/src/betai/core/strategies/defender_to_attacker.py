@@ -1,4 +1,4 @@
-"""Strategy skill: defender-to-attacker, v1.0.0.
+"""Strategy skill: defender-to-attacker, v1.1.0.
 
 Plain idea: a player who usually defends is picked to play in attack. The
 bookmaker may still price him like a defender (few shots, rarely scores). We
@@ -11,10 +11,16 @@ Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
 
     rate90  = w * playerAttackingRate90 + (1 - w) * positionalPrior * DEFENDER_ADJUSTMENT
     w       = attackingMinutes / (attackingMinutes + PRIOR_STRENGTH_MINUTES)
-    lambda  = rate90 * expectedMinutes / 90 * contextMultiplier
-    P(X >= k) from a Poisson distribution with mean lambda.
+    P(X >= k) = sum_i w_i * Poisson(rate90 * m_i / 90 * contextMultiplier) tail at k
 
-Goals: lambda_goals = lambda_shots * conversion, where conversion blends the
+Minutes are a small mixture (m_i, w_i) built from his recent matches and the
+lineup (``minutes.py``), not one number: averaging the probability over the
+mixture avoids the upward bias of plugging in the average minutes (Jensen).
+
+Goals: when his attacking-role history carries non-penalty expected goals
+(npxG), npxG90 = w * ownNpxG90 + (1 - w) * positionalGoals90 (same shrinkage)
+and P(score) = sum_i w_i * (1 - exp(-npxG90 * m_i / 90 * context)). Otherwise
+lambda_goals = lambda_shots * conversion, where conversion blends the
 player's own goals per shot with a positional prior.
 
 The priors are illustrative starting values, NOT fitted on licensed data yet.
@@ -30,7 +36,16 @@ from typing import Literal, NamedTuple
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
-from .poisson import over_line_threshold, poisson_at_least
+from .minutes import (
+    MinutesDistribution,
+    build_minutes_distribution,
+    describe_distribution,
+    distribution_words,
+    mean_minutes,
+    prob_at_least_mixture,
+    scale_minutes,
+)
+from .poisson import over_line_threshold
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of
 from .types import (
     MarketEstimate,
@@ -44,7 +59,7 @@ from .types import (
 )
 
 DEFENDER_TO_ATTACKER_KEY = "defender-to-attacker"
-DEFENDER_TO_ATTACKER_VERSION = "1.0.0"
+DEFENDER_TO_ATTACKER_VERSION = "1.1.0"
 
 
 class _Thresholds(NamedTuple):
@@ -118,11 +133,26 @@ class _Rates(NamedTuple):
     shots_on_target: Decimal
     assists: Decimal
     conversion: Decimal
+    #: Blended non-penalty expected goals per 90. None = no npxG in his attacking history.
+    npxg: Decimal | None = None
 
 
 def empty_role_history() -> RoleHistory:
     """A role history with no matches (used when a role group is missing)."""
     return RoleHistory(appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0)
+
+
+def _optional_sum(histories: list[RoleHistory], attr: str) -> Decimal | None:
+    """Total of an optional number, None when any group with minutes lacks it."""
+    total = Decimal(0)
+    for h in histories:
+        value: Decimal | None = getattr(h, attr)
+        if value is None:
+            if h.minutes > 0:
+                return None
+            continue
+        total += value
+    return total
 
 
 def sum_role_history(inp: StrategyInput) -> RoleHistory:
@@ -135,7 +165,94 @@ def sum_role_history(inp: StrategyInput) -> RoleHistory:
         shots_on_target=sum(h.shots_on_target for h in histories),
         goals=sum(h.goals for h in histories),
         assists=sum(h.assists for h in histories),
+        xg=_optional_sum(histories, "xg"),
+        npxg=_optional_sum(histories, "npxg"),
     )
+
+
+def has_npxg(hist: RoleHistory) -> bool:
+    """True when the history has minutes and the provider supplied npxG for them."""
+    return hist.minutes > 0 and hist.npxg is not None
+
+
+def npxg_per90(hist: RoleHistory) -> Decimal:
+    """Non-penalty expected goals per 90 (0 without minutes or npxG)."""
+    if hist.npxg is None or hist.minutes <= 0:
+        return Decimal(0)
+    return hist.npxg / hist.minutes * 90
+
+
+def no_minutes_reason() -> str:
+    """Abstain reason shared by the role skills when the minutes mixture cannot be built."""
+    return "We have no past minutes and no lineup, so we cannot tell how long he will play."
+
+
+def minutes_evidence(inp: StrategyInput, dist: MinutesDistribution, skill_source: str) -> list[Evidence]:
+    """Evidence for a history-built minutes mixture: the record (STATISTIC), then our reading."""
+    if dist.source != "HISTORY":
+        return []
+    stats_at = inp.timestamps.stats_at_utc or inp.now
+    record = f"In his last {dist.matches} matches"
+    if dist.full_match_share is not None:
+        pct = dec_to_string(to_places(dist.full_match_share * 100, 0))
+        record += f" he played the full match in {pct}% of his starts"
+        if dist.typical_sub_minute is not None:
+            record += (
+                f" and was taken off after about {dec_to_string(dist.typical_sub_minute)} minutes otherwise"
+            )
+    else:
+        record += " he started too rarely to show a pattern"
+    reading = (
+        f"We expect one of these if he plays: {distribution_words(dist)}. We average the chances "
+        "over these cases instead of using one minutes number."
+    )
+    if dist.did_not_play_share > 0:
+        left_out = dec_to_string(to_places(dist.did_not_play_share * 100, 0))
+        reading += (
+            f" We leave out the {left_out}% chance that he does not play at all, because player bets "
+            "are normally void (stake returned) then. Check the bookmaker's rules."
+        )
+    return [
+        Evidence(kind="STATISTIC", text=f"{record}.", source="minutes history", observed_at_utc=stats_at),
+        Evidence(
+            kind="INFERENCE",
+            text=f"{reading} This is our estimate, not a fact.",
+            source=skill_source,
+            observed_at_utc=inp.now,
+        ),
+    ]
+
+
+def xg_evidence(
+    inp: StrategyInput, hist: RoleHistory, where: str, p_goal: Decimal, skill_source: str
+) -> list[Evidence]:
+    """npxG evidence: the provider's number is a FACT, the scoring chance we derive is INFERENCE."""
+    if hist.npxg is None:
+        return []
+    stats_at = inp.timestamps.stats_at_utc or inp.now
+    per90_text = dec_to_string(to_places(npxg_per90(hist), 2))
+    return [
+        Evidence(
+            kind="FACT",
+            text=(
+                f"The data provider records {dec_to_string(to_places(hist.npxg, 2))} non-penalty "
+                f"expected goals (npxG) for him in {dec_to_string(hist.minutes)} minutes {where} "
+                f"({per90_text} per 90 minutes)."
+            ),
+            source="player history",
+            observed_at_utc=stats_at,
+        ),
+        Evidence(
+            kind="INFERENCE",
+            text=(
+                "Expected goals measure the quality of his chances. Blended with a typical player "
+                f"in this role, they give about a {dec_to_string(to_places(p_goal * 100, 0))}% "
+                "chance that he scores at least once. This is a model estimate, not a fact."
+            ),
+            source=skill_source,
+            observed_at_utc=inp.now,
+        ),
+    ]
 
 
 def defender_to_attacker_triggers(inp: StrategyInput) -> bool:
@@ -233,7 +350,13 @@ def _blended_rates(
     assists = blend(att.assists, prior.assists)
 
     conversion = blended_conversion(total, prior.conversion * t.defender_conversion_adjustment * scale)
-    return _Rates(shots, shots_on_target, assists, conversion), weight
+    npxg: Decimal | None = None
+    if has_npxg(att):
+        prior_goals = (
+            prior.shots * t.defender_volume_adjustment * prior.conversion * t.defender_conversion_adjustment
+        )
+        npxg = blend_rate(npxg_per90(att), prior_goals * scale, weight)
+    return _Rates(shots, shots_on_target, assists, conversion, npxg), weight
 
 
 def context_multiplier(inp: StrategyInput) -> Decimal:
@@ -246,9 +369,14 @@ def context_multiplier(inp: StrategyInput) -> Decimal:
     return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
 
 
-def _goal_probability(rates: _Rates, minutes: Decimal, ctx: Decimal) -> Decimal:
-    lambda_goals = rates.shots * minutes / 90 * ctx * rates.conversion
-    return poisson_at_least(lambda_goals, 1)
+def _goals_per90(rates: _Rates) -> Decimal:
+    """Goals per 90: blended npxG when available, else shots times conversion."""
+    return rates.npxg if rates.npxg is not None else rates.shots * rates.conversion
+
+
+def _goal_probability(rates: _Rates, dist: MinutesDistribution, ctx: Decimal) -> Decimal:
+    """P(score at least once) = sum_i w_i * (1 - exp(-goals90 * m_i / 90 * ctx))."""
+    return prob_at_least_mixture(_goals_per90(rates) * ctx, dist, 1)
 
 
 def lineup_role_evidence(inp: StrategyInput) -> list[Evidence]:
@@ -305,7 +433,9 @@ def lineup_role_evidence(inp: StrategyInput) -> list[Evidence]:
     return evidence
 
 
-def _build_evidence(inp: StrategyInput, total: RoleHistory, rates: _Rates) -> list[Evidence]:
+def _build_evidence(
+    inp: StrategyInput, total: RoleHistory, rates: _Rates, dist: MinutesDistribution, p_goal: Decimal
+) -> list[Evidence]:
     p = inp.player
     pos = inp.match_role.position
     stats_at = inp.timestamps.stats_at_utc or inp.now
@@ -348,6 +478,10 @@ def _build_evidence(inp: StrategyInput, total: RoleHistory, rates: _Rates) -> li
             observed_at_utc=inp.now,
         )
     )
+    if rates.npxg is not None:
+        attacking = inp.history.get("ATTACKING") or empty_role_history()
+        evidence.extend(xg_evidence(inp, attacking, "in attacking roles", p_goal, skill_source))
+    evidence.extend(minutes_evidence(inp, dist, skill_source))
     return evidence
 
 
@@ -366,18 +500,21 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
         )
     total = sum_role_history(inp)
     reasons = _abstain_reasons(inp, total)
-    if reasons:
+    dist = build_minutes_distribution(inp)
+    if dist is None:
+        reasons.append(no_minutes_reason())
+    if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 
     pos = inp.match_role.position
     rates, weight = _blended_rates(inp, pos, total)
     ctx = context_multiplier(inp)
     minutes = inp.expected_minutes.minutes
-    exposure = minutes / 90 * ctx
+    # The lambda features show the mean exposure; the probabilities average over the mixture.
+    exposure = mean_minutes(dist) / 90 * ctx
     lambda_shots = rates.shots * exposure
-    lambda_sot = rates.shots_on_target * exposure
-    lambda_assists = rates.assists * exposure
-    lambda_goals = lambda_shots * rates.conversion
+    lambda_goals = _goals_per90(rates) * exposure
+    p_goal = _goal_probability(rates, dist, ctx)
 
     estimates: list[MarketEstimate] = [
         *(
@@ -385,7 +522,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
                 "PLAYER_SHOTS",
                 line,
                 "OVER",
-                poisson_at_least(lambda_shots, over_line_threshold(line)),
+                prob_at_least_mixture(rates.shots * ctx, dist, over_line_threshold(line)),
             )
             for line in _SHOT_LINES
         ),
@@ -394,27 +531,26 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
                 "PLAYER_SHOTS_ON_TARGET",
                 line,
                 "OVER",
-                poisson_at_least(lambda_sot, over_line_threshold(line)),
+                prob_at_least_mixture(rates.shots_on_target * ctx, dist, over_line_threshold(line)),
             )
             for line in _SOT_LINES
         ),
-        _estimate("ANYTIME_GOALSCORER", None, "YES", poisson_at_least(lambda_goals, 1)),
-        _estimate("PLAYER_ASSIST", None, "YES", poisson_at_least(lambda_assists, 1)),
+        _estimate("ANYTIME_GOALSCORER", None, "YES", p_goal),
+        _estimate("PLAYER_ASSIST", None, "YES", prob_at_least_mixture(rates.assists * ctx, dist, 1)),
     ]
 
     # Sensitivity: nudge minutes by 15% and priors by 20% both ways, see how P(goal) moves.
-    base = poisson_at_least(lambda_goals, 1)
+    base = p_goal
     low = _goal_probability(
-        _blended_rates(inp, pos, total, Decimal("0.8"))[0], minutes * Decimal("0.85"), ctx
+        _blended_rates(inp, pos, total, Decimal("0.8"))[0], scale_minutes(dist, Decimal("0.85")), ctx
     )
     high = _goal_probability(
-        _blended_rates(inp, pos, total, Decimal("1.2"))[0],
-        min(Decimal(90), minutes * Decimal("1.15")),
-        ctx,
+        _blended_rates(inp, pos, total, Decimal("1.2"))[0], scale_minutes(dist, Decimal("1.15")), ctx
     )
     sensitivity = (high - low) / (base * 2) if base > 0 else Decimal(1)
 
     attacking = inp.history.get("ATTACKING")
+    goal_model = "NPXG" if rates.npxg is not None else "SHOTS_X_CONVERSION"
     features = [
         StrategyFeature(key="role.usual_group", value=position_group_of(inp.player.usual_position)),
         StrategyFeature(key="role.match_position", value=pos),
@@ -432,8 +568,17 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
         StrategyFeature(key="model.shots_on_target_per90", value=fmt4(rates.shots_on_target)),
         StrategyFeature(key="model.assists_per90", value=fmt4(rates.assists)),
         StrategyFeature(key="model.conversion", value=fmt4(rates.conversion)),
+        StrategyFeature(key="model.goal_model", value=goal_model),
+        *(
+            [StrategyFeature(key="model.npxg_per90", value=fmt4(rates.npxg))]
+            if rates.npxg is not None
+            else []
+        ),
         StrategyFeature(key="minutes.expected", value=minutes),
         StrategyFeature(key="minutes.certainty", value=inp.expected_minutes.certainty),
+        StrategyFeature(key="minutes.distribution", value=describe_distribution(dist)),
+        StrategyFeature(key="minutes.source", value=dist.source),
+        StrategyFeature(key="minutes.did_not_play_share", value=fmt4(dist.did_not_play_share)),
         StrategyFeature(key="context.multiplier", value=fmt4(ctx)),
         StrategyFeature(key="model.lambda_shots", value=fmt4(lambda_shots)),
         StrategyFeature(key="model.lambda_goals", value=fmt4(lambda_goals)),
@@ -450,7 +595,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
                 headline=f"{inp.player.name}, usually a {usual}, is set to play as {new_role}.",
             )
         ],
-        evidence=_build_evidence(inp, total, rates),
+        evidence=_build_evidence(inp, total, rates, dist, p_goal),
         features=features,
         estimates=estimates,
     )
@@ -464,7 +609,8 @@ DEFENDER_TO_ATTACKER = StrategySkill(
         "Detects a usual defender (CB, LB, RB, LWB, RWB) deployed in an attacking role "
         "(AM, SS, CF, ST, LW, RW) and estimates shots, shots on target, goal and assist "
         "probabilities with a Poisson baseline that blends attacking-role history with "
-        "positional priors."
+        "positional priors, averaged over a minutes mixture from his recent matches. Goals use "
+        "blended non-penalty xG when the history has it."
     ),
     plain_description=(
         "A player who normally defends has been picked to play in attack. Bookmakers may "

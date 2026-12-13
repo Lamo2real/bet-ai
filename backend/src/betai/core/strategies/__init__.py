@@ -47,6 +47,15 @@ from .market_lag import (
     ML_THRESHOLDS,
     evaluate_market_lag,
 )
+from .minutes import (
+    MinutesComponent,
+    MinutesDistribution,
+    build_minutes_distribution,
+    expected_start_minutes,
+    mean_minutes,
+    prob_at_least_mixture,
+    recent_match_minutes,
+)
 from .odds_comparison import (
     OC_THRESHOLDS,
     ODDS_COMPARISON,
@@ -232,6 +241,13 @@ __all__ = [
     "LiveEventKind",
     "LiveMatchState",
     "MatchMinutes",
+    "MinutesComponent",
+    "MinutesDistribution",
+    "build_minutes_distribution",
+    "expected_start_minutes",
+    "mean_minutes",
+    "prob_at_least_mixture",
+    "recent_match_minutes",
     "OddsSnapshot",
     "PitchZone",
     "PlayerAvailability",
