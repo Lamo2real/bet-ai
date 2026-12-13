@@ -99,6 +99,8 @@ def test_every_table_has_the_model_columns(engine: Engine) -> None:
         ("account_balance_snapshots", "balance", 28, 8),
         ("teams", "attack_index", 10, 4),
         ("markets", "line", 10, 2),
+        ("player_match_statistics", "xg", 10, 4),
+        ("player_match_statistics", "npxg", 10, 4),
     ],
 )
 def test_numeric_precision_matches_spec(

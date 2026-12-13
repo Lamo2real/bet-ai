@@ -459,7 +459,7 @@ def test_confirmed_lineup_and_role_is_a_fact_tactics_are_inference() -> None:
     tactics = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(tactics) == 1
     assert "not a confirmed fact" in tactics[0].text
-    assert tactics[0].source == "position-mismatch v1.0.0"
+    assert tactics[0].source == "position-mismatch v1.1.0"
     assert "more shots" in tactics[0].text and "fewer" in tactics[0].text
     stats = [e for e in r.evidence if e.kind == "STATISTIC"]
     assert stats[0].text.startswith("Ben Corlow usually plays as a central midfielder.")
@@ -596,7 +596,10 @@ def test_lists_every_failing_reason_at_once() -> None:
         timestamps={"lineupAtUtc": "2026-11-29T17:45:00Z", "statsAtUtc": None},
         history={"MIDFIELD": dict(MID_HISTORY, minutes=100)},
     )
+    # No stats date, no lineup, short history. No minutes history either, but the no-lineup
+    # reason already covers that, so it is not repeated.
     assert len(r.reasons) == 3
+    assert not any("no past minutes" in reason for reason in r.reasons)
 
 
 # ---------------------------------------------------------------------------
@@ -607,7 +610,7 @@ def test_lists_every_failing_reason_at_once() -> None:
 def test_registered_as_implemented_and_on_by_default() -> None:
     meta = get_strategy_meta("position-mismatch")
     assert meta is not None
-    assert meta.status == "IMPLEMENTED" and meta.version == "1.0.0"
+    assert meta.status == "IMPLEMENTED" and meta.version == "1.1.0"
     assert get_strategy_skill("position-mismatch") is POSITION_MISMATCH
     assert IMPLEMENTED_SKILLS["position-mismatch"] is POSITION_MISMATCH
     assert default_strategy_toggles()["position-mismatch"] is True

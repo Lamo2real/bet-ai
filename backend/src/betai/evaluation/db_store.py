@@ -148,6 +148,8 @@ class DbHistoryStore(HistoryStore):
             s.tackles,
             s.crosses,
             s.key_passes,
+            s.xg,
+            s.npxg,
         )
 
     def stats_history(self, player_id: str, as_of: dt.datetime) -> list[StatRecord]:

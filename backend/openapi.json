@@ -980,6 +980,185 @@
         "title": "ConfidenceFactor",
         "type": "object"
       },
+      "DecimalInterval": {
+        "description": "A 95% range for a figure, as decimal strings (lower <= upper).",
+        "properties": {
+          "lower": {
+            "title": "Lower",
+            "type": "string"
+          },
+          "upper": {
+            "title": "Upper",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lower",
+          "upper"
+        ],
+        "title": "DecimalInterval",
+        "type": "object"
+      },
+      "EdgeSummary": {
+        "description": "'Is there an edge?' over every finished paper bet (each bet counted once).",
+        "properties": {
+          "avgClosingLineValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgclosinglinevalue"
+          },
+          "avgOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgodds"
+          },
+          "beatsMargin": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beatsmargin"
+          },
+          "betsNeeded": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneeded"
+          },
+          "betsNeededBasis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "MEASURED_CLV",
+                  "PLANNING_EDGE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneededbasis"
+          },
+          "betsNeededEdge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneedededge"
+          },
+          "clvCount": {
+            "title": "Clvcount",
+            "type": "integer"
+          },
+          "clvInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clvSampleWarning": {
+            "title": "Clvsamplewarning",
+            "type": "boolean"
+          },
+          "fairClv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fairclv"
+          },
+          "fairClvCount": {
+            "title": "Fairclvcount",
+            "type": "integer"
+          },
+          "fairClvInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fairClvSampleWarning": {
+            "title": "Fairclvsamplewarning",
+            "type": "boolean"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "settled": {
+            "title": "Settled",
+            "type": "integer"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/EvidenceVerdict"
+          }
+        },
+        "required": [
+          "settled",
+          "clvCount",
+          "clvSampleWarning",
+          "avgClosingLineValue",
+          "clvInterval",
+          "fairClvCount",
+          "fairClvSampleWarning",
+          "fairClv",
+          "fairClvInterval",
+          "beatsMargin",
+          "avgOdds",
+          "betsNeeded",
+          "betsNeededBasis",
+          "betsNeededEdge",
+          "progress",
+          "verdict"
+        ],
+        "title": "EdgeSummary",
+        "type": "object"
+      },
       "EmailChannel": {
         "additionalProperties": false,
         "properties": {
@@ -1038,6 +1217,57 @@
           "observedAtUtc"
         ],
         "title": "Evidence",
+        "type": "object"
+      },
+      "EvidenceVerdict": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FAIR_CLV",
+                  "CLV"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "bets": {
+            "title": "Bets",
+            "type": "integer"
+          },
+          "code": {
+            "enum": [
+              "TOO_EARLY",
+              "EDGE_LIKELY",
+              "WEAK_POSITIVE",
+              "NO_EDGE",
+              "NEGATIVE"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "minBets": {
+            "title": "Minbets",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "reason",
+          "basis",
+          "bets",
+          "minBets"
+        ],
+        "title": "EvidenceVerdict",
         "type": "object"
       },
       "Feed": {
@@ -1917,6 +2147,9 @@
             "title": "Calibration",
             "type": "array"
           },
+          "overall": {
+            "$ref": "#/components/schemas/EdgeSummary"
+          },
           "strategies": {
             "items": {
               "$ref": "#/components/schemas/StrategyPerformance"
@@ -1927,6 +2160,7 @@
         },
         "required": [
           "strategies",
+          "overall",
           "calibration"
         ],
         "title": "PerformanceResponse",
@@ -2633,6 +2867,76 @@
             ],
             "title": "Avgclosinglinevalue"
           },
+          "avgMarginAtClose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgmarginatclose"
+          },
+          "avgOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avgodds"
+          },
+          "beatsMargin": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beatsmargin"
+          },
+          "betsNeeded": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneeded"
+          },
+          "betsNeededBasis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "MEASURED_CLV",
+                  "PLANNING_EDGE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneededbasis"
+          },
+          "betsNeededEdge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betsneedededge"
+          },
           "brierScore": {
             "anyOf": [
               {
@@ -2643,6 +2947,86 @@
               }
             ],
             "title": "Brierscore"
+          },
+          "clvCount": {
+            "title": "Clvcount",
+            "type": "integer"
+          },
+          "clvInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clvSampleWarning": {
+            "title": "Clvsamplewarning",
+            "type": "boolean"
+          },
+          "clvSharePositive": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clvsharepositive"
+          },
+          "fairClv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fairclv"
+          },
+          "fairClvCount": {
+            "title": "Fairclvcount",
+            "type": "integer"
+          },
+          "fairClvInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fairClvSampleWarning": {
+            "title": "Fairclvsamplewarning",
+            "type": "boolean"
+          },
+          "logLoss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logloss"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
           },
           "recommendations": {
             "title": "Recommendations",
@@ -2658,6 +3042,16 @@
               }
             ],
             "title": "Roi"
+          },
+          "roiInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sampleSizeWarning": {
             "title": "Samplesizewarning",
@@ -2675,6 +3069,19 @@
             "title": "Strategyname",
             "type": "string"
           },
+          "verdict": {
+            "$ref": "#/components/schemas/EvidenceVerdict"
+          },
+          "winRateInterval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecimalInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "wins": {
             "title": "Wins",
             "type": "integer"
@@ -2690,7 +3097,26 @@
           "roi",
           "brierScore",
           "avgClosingLineValue",
-          "sampleSizeWarning"
+          "sampleSizeWarning",
+          "clvCount",
+          "clvSampleWarning",
+          "clvSharePositive",
+          "clvInterval",
+          "fairClvCount",
+          "fairClvSampleWarning",
+          "fairClv",
+          "fairClvInterval",
+          "avgMarginAtClose",
+          "beatsMargin",
+          "roiInterval",
+          "winRateInterval",
+          "avgOdds",
+          "betsNeeded",
+          "betsNeededBasis",
+          "betsNeededEdge",
+          "progress",
+          "logLoss",
+          "verdict"
         ],
         "title": "StrategyPerformance",
         "type": "object"

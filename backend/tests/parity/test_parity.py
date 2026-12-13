@@ -233,9 +233,10 @@ FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
 
 #: Cases whose expected output is the strategy registry or the DEFAULT strategy toggles. Skills
 #: implemented after the freeze are IMPLEMENTED (with their version) and take their current default
-#: toggle (on, except in-play skills) there, and every registry entry carries its skill's current
-#: ``minExpectedValueFloor``; everything else in these cases must still match the frozen fixture
-#: exactly.
+#: toggle (on, except in-play skills) there, every registry entry carries its skill's current
+#: ``minExpectedValueFloor``, and every implemented skill shows its current version (a version bump
+#: is a deliberate, documented model change); everything else in these cases must still match the
+#: frozen fixture exactly.
 #: Key: "<module>:<case name>".
 REGISTRY_CASES = frozenset(
     {
@@ -259,6 +260,9 @@ def with_current_registry(expected: Any) -> Any:
 
     defaults = default_strategy_toggles()
     floors = {s.key: s.min_expected_value_floor for s in STRATEGY_REGISTRY}
+    #: Current versions of every implemented skill: a version bump is a deliberate model change
+    #: (documented in docs/STRATEGY_SKILLS.md), not a parity break.
+    bumped = {s.key: s.version for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"}
 
     def is_toggles(value: Any) -> bool:
         return isinstance(value, dict) and bool(value) and all(isinstance(v, bool) for v in value.values())
@@ -272,6 +276,8 @@ def with_current_registry(expected: Any) -> Any:
                 value = {**value, "minExpectedValueFloor": floors[value["key"]]}
             if value.get("key") in newer and value.get("status") == "DESIGNED":
                 return {**value, "status": "IMPLEMENTED", "version": newer[value["key"]]}
+            if value.get("key") in bumped and value.get("status") == "IMPLEMENTED":
+                return {**value, "version": bumped[value["key"]]}
             return {k: walk(v) for k, v in value.items()}
         if isinstance(value, list):
             return [walk(v) for v in value]

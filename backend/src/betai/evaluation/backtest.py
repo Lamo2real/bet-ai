@@ -197,6 +197,7 @@ def _plain(d: Decimal) -> str:
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], [], [], []])
+    xgs: dict[RoleGroup, list[list[Decimal | None]]] = defaultdict(lambda: [[], []])
     for r in rows:
         if r.minutes <= 0:
             continue
@@ -212,6 +213,8 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
         extra[g][1].append(r.tackles)
         extra[g][2].append(r.crosses)
         extra[g][3].append(r.key_passes)
+        xgs[g][0].append(r.xg)
+        xgs[g][1].append(r.npxg)
     return {
         g: RoleHistory(
             appearances=a[0],
@@ -225,9 +228,17 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
             tackles=_total(extra[g][1]),
             crosses=_total(extra[g][2]),
             key_passes=_total(extra[g][3]),
+            xg=_dec_total(xgs[g][0]),
+            npxg=_dec_total(xgs[g][1]),
         )
         for g, a in acc.items()
     }
+
+
+def _dec_total(values: list[Decimal | None]) -> Decimal | None:
+    if not values or any(v is None for v in values):
+        return None
+    return sum((v for v in values if v is not None), Decimal(0))
 
 
 def _total(values: list[int | None]) -> int | None:

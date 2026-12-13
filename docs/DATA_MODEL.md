@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -270,6 +270,8 @@ erDiagram
         integer tackles
         integer crosses
         integer key_passes
+        numeric xg
+        numeric npxg
         timestamptz recorded_at
         text data_source
     }
@@ -530,7 +532,7 @@ erDiagram
 | `lineup_players` | Who is in a lineup, where (`position`), the role in words, how sure we are (`certainty`: `CONFIRMED`, `INFERRED`, `UNCERTAIN`), expected minutes and how sure we are about them. Unique per `(lineup, player)`. |
 | `tactical_observations` | Notes about tactics, for example a role change, with source and certainty. Kinds the engine reads: `AVAILABILITY_<STATUS>` (for example `AVAILABILITY_INJURED`, a player's availability) and `INSTRUCTION_<FLAG>` (for example `INSTRUCTION_OVERLAPPING`, a role instruction). Only rows with `observed_at` at or before the decision time are read. |
 | `match_events` | Events by minute: `GOAL`, `SHOT` (detail `ON_TARGET` or `OFF_TARGET`), `PENALTY` (detail `SCORED` or `NOT_SCORED`), `CORNER` and `FREE_KICK`. Optional `zone` (LEFT_WING, LEFT_HALF_SPACE, CENTRE, RIGHT_HALF_SPACE, RIGHT_WING; check constraint) and `recorded_at` (when the event became known). The engine reads only events with `recorded_at` at or before the decision time, for set-piece takers, opponent zone weakness and player zone usage. |
-| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, crosses and key passes (optional), the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
+| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, crosses and key passes (optional), expected goals `xg` and non-penalty expected goals `npxg` (optional numeric, NULL = not supplied; the DEMO seed fills fictional values), the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
 
 ### Markets and odds
 
@@ -538,7 +540,7 @@ erDiagram
 |---|---|
 | `markets` | One bet type for one player in one match at one bookmaker, with its line and settlement rules. Unique per `(fixture, player, bookmaker, market_type, line)` with NULLs treated as equal. |
 | `market_selections` | The sides of a market (`YES`/`NO` or `OVER`/`UNDER`). Unique per `(market, selection)`. A market is "complete" when every side is priced; only then is a margin-adjusted probability computed. |
-| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). |
+| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). The performance page reads `bet_closing_lines` first (raw CLV, fair CLV, margin) for its evidence figures and only works out raw CLV itself for a bet without a row. |
 
 ### Strategies and models
 

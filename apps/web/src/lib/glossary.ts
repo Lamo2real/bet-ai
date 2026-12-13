@@ -18,8 +18,15 @@ export type GlossaryKey =
   | 'margin'
   | 'closingLineValue'
   | 'brierScore'
+  | 'fairClosingLineValue'
+  | 'logLoss'
+  | 'betsNeeded'
   | 'globalStop'
-  | 'recommendationExpiry';
+  | 'recommendationExpiry'
+  | 'fairChance'
+  | 'variance'
+  | 'kelly'
+  | 'singleBet';
 
 export interface GlossaryEntry {
   /** The word as shown in the app. */
@@ -101,6 +108,21 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     short: 'A score for how good our estimates are. Lower is better.',
     long: 'It compares each estimate with what really happened. 0 is perfect. Always guessing 50% scores 0.25. If we score below that, our estimates are better than a coin toss.',
   },
+  fairClosingLineValue: {
+    term: 'Price after the margin',
+    short: 'Your odds compared with the final odds once the bookmaker\'s margin is taken out.',
+    long: 'The final odds still include the bookmaker\'s margin. We take it out to get the fair final price. If your odds beat that fair price on average, you beat the margin, which is the part that matters. Beating it by about 3% or more over 500 bets is the main sign of an edge. It is still not a promise of profit.',
+  },
+  logLoss: {
+    term: 'Log loss',
+    short: 'Another score for how good our estimates are. Lower is better.',
+    long: 'It punishes confident mistakes hard: saying 90% for something that does not happen costs a lot. Always guessing 50% scores about 0.69. Below that, our estimates are better than a coin toss.',
+  },
+  betsNeeded: {
+    term: 'Bets needed',
+    short: 'About how many finished bets before profit can tell skill from luck.',
+    long: 'Luck is big in betting. With a 4% edge at odds near 2.00 it takes about 2,500 bets before the profit is clearly more than luck. Under a few hundred bets the profit says almost nothing, so watch the price you got compared with the final price instead.',
+  },
   globalStop: {
     term: 'Stop betting',
     short: 'One switch that blocks every new bet straight away.',
@@ -110,6 +132,26 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     term: 'Pick expiry',
     short: 'Each pick is only good for a short time.',
     long: 'Odds and lineups change. After a pick expires you cannot accept it any more, because the price or the facts may be different now. A new pick is made if it still looks good.',
+  },
+  fairChance: {
+    term: 'Fair chance',
+    short: "The bookmaker's chance with their extra (margin) taken out.",
+    long: 'Add up the implied chances of every result, then divide each one by that total. At odds of 2.10, 3.40 and 3.60 the chances add up to 104.8%, so a 47.6% chance becomes a fair 45.4%.',
+  },
+  variance: {
+    term: 'Luck (variance)',
+    short: 'How much results swing by chance, even when the picks are good.',
+    long: 'With an edge of about 4% at odds near 2.00, it takes about 2,500 bets before profit stands out from luck. After a few hundred bets, a winning or losing run says very little about skill.',
+  },
+  kelly: {
+    term: 'Kelly (bet sizing)',
+    short: 'A formula that makes a bet bigger when our chance beats the price by more.',
+    long: 'Full Kelly assumes our chances are exactly right. They are estimates, so full Kelly bets too much, and twice the Kelly amount grows nothing even with a real edge. Using a quarter to a half of it keeps bets calmer.',
+  },
+  singleBet: {
+    term: 'Single bet',
+    short: 'One bet on one result. The app only suggests singles.',
+    long: 'An accumulator joins several bets into one. The bookmaker\'s margin is paid on every part (leg), so it multiplies. Unless every leg is good value on its own, an accumulator makes the price worse for you.',
   },
 };
 
