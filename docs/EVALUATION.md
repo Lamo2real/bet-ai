@@ -151,8 +151,9 @@ of a backtest report is the TEST split. Other splits are shown for comparison.
 windows of about equal size. In each fold TEST is the window, VALIDATION is the block of the same
 size just before it, TRAIN is everything before that (`expanding`) or a window of fixed length
 (`rolling`), and the purge gap is applied after each boundary as in `make_time_splits`. Each fold is
-a `SplitPlan` checked with `check_split_disjoint` (decisions relabelled with the fold's split), and
-the findings are printed in the report. Per fold the report shows the scored rows, Brier, log loss,
+a `SplitPlan` checked with `check_split_disjoint` (decisions relabelled with the fold's split). Any
+finding stops the run with `LeakageError`, as in the main backtest, unless
+`WalkForwardConfig.fail_on_leakage` is switched off; then the findings are printed in the report. Per fold the report shows the scored rows, Brier, log loss,
 the model and closing line log loss on the same events, the log loss after the fold's own isotonic
 map (fitted on its VALIDATION block), bets and yield. The stability section gives the mean, minimum
 and maximum across folds and how many folds beat the closing line and the market. A model must beat
@@ -276,7 +277,11 @@ The model must beat all of them out of sample.
    never by a decision. **If the closing line has a lower log loss than the model on the same events,
    the model has no edge yet, whatever the profit says.** The report says so per skill at any sample
    size ("NO EDGE YET"); a model that scores better still needs 200 events and a Brier difference
-   interval below zero before the verdict says it scored better.
+   interval below zero before the verdict says it scored better. A lower log loss with a Brier
+   interval wholly above zero is reported as MIXED (no edge shown). The baselines row, the headline,
+   the "all skills" row and the walk-forward folds leave out skills whose estimate is the
+   decision-time market itself (`odds-comparison`), since they only measure that market against the
+   close; their own per skill row stays as a diagnostic.
 5. **Consensus (the Kaunitz rule as a benchmark).** At decision time, the mean margin-free probability
    of every OTHER bookmaker that priced both sides, leaving out the bookmaker whose price was taken
    (`DecisionRecord.consensus_probability`, with `consensus_books`). None with fewer than

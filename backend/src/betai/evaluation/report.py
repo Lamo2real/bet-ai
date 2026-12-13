@@ -34,7 +34,7 @@ from .backtest import clv_of
 from .baselines import (
     MARKET_DERIVED_SKILLS,
     base_rate_pick,
-    closing_pick,
+    closing_pick_model_only,
     compare_to_baseline,
     market_pick,
     scored,
@@ -342,7 +342,7 @@ def build_report(
     for name, pick in (
         ("market", market_pick),
         ("league_base_rate", base_rate_pick),
-        ("closing_market", closing_pick),
+        ("closing_market", closing_pick_model_only),
     ):
         cmp = compare_to_baseline(name, head_rows, pick, seed=seed, resamples=th.resamples)
         if cmp is None:
@@ -687,7 +687,8 @@ def _markdown(d: dict[str, Any]) -> str:
         "(below 0 favours the model). Each event is scored once: when a skill prices both sides of "
         "a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. "
         "Rows from skills whose estimate is the market consensus itself "
-        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market comparison.",
+        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market and "
+        "closing_market comparisons.",
         "",
         f"No-bet baseline: {d['baselines']['no_bet']['note']} Model profit on the headline slice: "
         f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",

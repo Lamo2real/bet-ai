@@ -29,10 +29,10 @@ from typing import Any, Literal
 from betai.core.decimals import CTX, dec, fmt4
 from betai.core.metrics import brier_score, log_loss
 
-from .baselines import closing_pick, compare_to_baseline, market_pick, scored
+from .baselines import closing_pick_model_only, compare_to_baseline, market_pick, scored
 from .calibrate import recalibration_report
 from .dataset import SettledDecision
-from .leakage import LeakageFinding, check_split_disjoint
+from .leakage import LeakageFinding, assert_clean, check_split_disjoint
 from .records import FixtureRecord
 from .splits import SplitName, SplitPlan
 
@@ -46,6 +46,8 @@ class WalkForwardConfig:
     #: Share of fixtures (by kickoff order) before the first test window (train plus validation).
     initial_fraction: str = "0.5"
     purge_gap: dt.timedelta = dt.timedelta(days=7)
+    #: Stop the run (LeakageError) when any fold trips a split check, like the main backtest.
+    fail_on_leakage: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +146,7 @@ def _fold_metrics(rows: Sequence[SettledDecision], *, seed: int, resamples: int)
         "market": None,
         "closing": None,
     }
-    for name, pick in (("market", market_pick), ("closing", closing_pick)):
+    for name, pick in (("market", market_pick), ("closing", closing_pick_model_only)):
         cmp = compare_to_baseline(name, rows, pick, seed=seed, resamples=resamples)
         if cmp is not None:
             out[name] = {
@@ -178,6 +180,8 @@ def walk_forward(
     c = cfg or WalkForwardConfig()
     folds = make_walk_forward_folds(fixtures, c)
     findings = check_folds(folds, decisions)
+    if c.fail_on_leakage:
+        assert_clean(findings)
     rows: list[dict[str, Any]] = []
     for f in folds:
         mine = relabel(decisions, f)

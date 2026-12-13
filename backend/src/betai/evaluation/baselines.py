@@ -267,6 +267,16 @@ def closing_pick(d: SettledDecision) -> Decimal | None:
     return d.closing_probability
 
 
+def closing_pick_model_only(d: SettledDecision) -> Decimal | None:
+    """The closing line, leaving out skills whose estimate is the decision-time market itself.
+
+    Those skills only measure the decision-time market against the close, not a model, so pooled
+    and headline closing comparisons leave them out (their own row stays as a diagnostic)."""
+    if d.record.strategy_key in MARKET_DERIVED_SKILLS:
+        return None
+    return d.closing_probability
+
+
 def consensus_pick(d: SettledDecision) -> Decimal | None:
     """Leave-one-out multi-book consensus at decision time (the Kaunitz benchmark)."""
     return d.record.consensus_probability

@@ -86,9 +86,9 @@ Reliability curve: when the model says X, does it happen X of the time?
 |---|---|---|---|---|---|---|
 | market | 855 | 0.1762 | 0.1741 | -0.0121 | -0.0048 to 0.0089 | INCONCLUSIVE (no clear difference from the baseline) |
 | league_base_rate | 3177 | 0.1604 | 0.1677 | 0.0435 | -0.0107 to -0.0037 | Model Brier score is better than the baseline (interval below zero) |
-| closing_market | 2619 | 0.1630 | 0.1612 | -0.0112 | -0.0001 to 0.0040 | INCONCLUSIVE (no clear difference from the baseline) |
+| closing_market | 855 | 0.1762 | 0.1716 | -0.0268 | -0.0013 to 0.0100 | INCONCLUSIVE (no clear difference from the baseline) |
 
-Skill = 1 minus (model score / baseline score). Positive means better than the baseline. The difference interval is a paired bootstrap of the per-row Brier difference (below 0 favours the model). Each event is scored once: when a skill prices both sides of a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. Rows from skills whose estimate is the market consensus itself (odds-comparison) are left out of the market comparison.
+Skill = 1 minus (model score / baseline score). Positive means better than the baseline. The difference interval is a paired bootstrap of the per-row Brier difference (below 0 favours the model). Each event is scored once: when a skill prices both sides of a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. Rows from skills whose estimate is the market consensus itself (odds-comparison) are left out of the market and closing_market comparisons.
 
 No-bet baseline: Never betting earns exactly zero. A strategy must beat zero with an interval that excludes zero. Model profit on the headline slice: 194.25 (no-bet: 0.00).
 
@@ -107,7 +107,7 @@ Only where a later OPEN price from the same bookmaker and selection exists.
 
 | Skill | Events | Model log loss | Closing log loss | Model Brier | Closing Brier | Brier diff 95% interval | Verdict |
 |---|---|---|---|---|---|---|---|
-| all skills | 2619 | 0.4948 | 0.4911 | 0.1630 | 0.1612 | -0.0001 to 0.0040 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| all skills | 855 | 0.5282 | 0.5186 | 0.1762 | 0.1716 | -0.0013 to 0.0100 | NO EDGE YET: the closing line has the lower log loss on the same events |
 | advanced-full-back@1.0.0 | 12 | 0.3553 | 0.2728 | 0.1037 | 0.0686 | 0.0035 to 0.0736 | NO EDGE YET: the closing line has the lower log loss on the same events |
 | defender-to-attacker@1.0.0 | 105 | 0.5378 | 0.5503 | 0.1792 | 0.1851 | -0.0170 to 0.0046 | TOO EARLY TO TELL (105 events, at least 200 needed) |
 | expected-minutes-mismatch@1.1.0 | 130 | 0.4850 | 0.4750 | 0.1580 | 0.1552 | -0.0119 to 0.0167 | NO EDGE YET: the closing line has the lower log loss on the same events |
@@ -119,7 +119,7 @@ Only where a later OPEN price from the same bookmaker and selection exists.
 | position-mismatch@1.0.0 | 18 | 0.1590 | 0.1461 | 0.0397 | 0.0326 | -0.0019 to 0.0195 | NO EDGE YET: the closing line has the lower log loss on the same events |
 | set-piece-responsibility@1.0.0 | 56 | 0.6054 | 0.5768 | 0.2043 | 0.1939 | -0.0176 to 0.0374 | NO EDGE YET: the closing line has the lower log loss on the same events |
 
-Closing line: the last OPEN prices of both sides at the same bookmaker between the decision and kickoff, with the margin removed. If the closing line has the lower log loss, the model has no edge yet, whatever the profit says.
+Closing line: the last OPEN prices of both sides at the same bookmaker between the decision and kickoff, with the margin removed. If the closing line has the lower log loss, the model has no edge yet, whatever the profit says. The "all skills" row leaves out skills whose estimate is the decision-time market itself (odds-comparison); their own row only shows how the decision-time market compares with the close.
 
 ## Benchmark: the bookmaker consensus (Kaunitz rule)
 
@@ -198,10 +198,10 @@ Mode: expanding, 4 folds, first 0.5 of fixtures before the first test window, pu
 
 | Fold | Test window | Test fixtures | Scored | Brier | Log loss | Model / closing log loss (same events) | Recalibrated log loss | Bets | Yield |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 2026-03-11 to 2026-04-15 | 33 | 2060 | 0.1758 | 0.5306 | 0.5381 / 0.5302 (n 1688) | 0.5415 | 30 | 0.2247 |
-| 2 | 2026-04-22 to 2026-05-20 | 30 | 1994 | 0.1683 | 0.5434 | 0.5066 / 0.5001 (n 1508) | 0.5406 | 25 | 0.1084 |
-| 3 | 2026-05-27 to 2026-07-01 | 30 | 2445 | 0.1610 | 0.4915 | 0.4939 / 0.4899 (n 1991) | 0.5013 | 25 | 0.5180 |
-| 4 | 2026-07-08 to 2026-08-05 | 30 | 1844 | 0.1672 | 0.5275 | 0.5008 / 0.4996 (n 1387) | 0.5293 | 25 | 1.2708 |
+| 1 | 2026-03-11 to 2026-04-15 | 33 | 2060 | 0.1758 | 0.5306 | 0.5373 / 0.5189 (n 491) | 0.5415 | 30 | 0.2247 |
+| 2 | 2026-04-22 to 2026-05-20 | 30 | 1994 | 0.1683 | 0.5434 | 0.5182 / 0.5133 (n 563) | 0.5406 | 25 | 0.1084 |
+| 3 | 2026-05-27 to 2026-07-01 | 30 | 2445 | 0.1610 | 0.4915 | 0.4929 / 0.4823 (n 605) | 0.5013 | 25 | 0.5180 |
+| 4 | 2026-07-08 to 2026-08-05 | 30 | 1844 | 0.1672 | 0.5275 | 0.5338 / 0.5306 (n 526) | 0.5293 | 25 | 1.2708 |
 
 Stability across folds:
 

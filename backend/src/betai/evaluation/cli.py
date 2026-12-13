@@ -33,7 +33,12 @@ def _backtest(args: argparse.Namespace) -> int:
         wf = walk_forward(
             result.dataset.decisions,
             store.fixtures(),
-            WalkForwardConfig(n_folds=args.folds, mode=args.window, purge_gap=cfg.purge_gap),
+            WalkForwardConfig(
+                n_folds=args.folds,
+                mode=args.window,
+                purge_gap=cfg.purge_gap,
+                fail_on_leakage=cfg.fail_on_leakage,
+            ),
             seed=args.seed,
             resamples=args.resamples,
         )

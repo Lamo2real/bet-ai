@@ -19,7 +19,13 @@ from typing import Any
 
 from betai.core.decimals import CTX, core_context, fmt4
 
-from .baselines import MARKET_DERIVED_SKILLS, closing_pick, compare_to_baseline, consensus_pick
+from .baselines import (
+    MARKET_DERIVED_SKILLS,
+    closing_pick,
+    closing_pick_model_only,
+    compare_to_baseline,
+    consensus_pick,
+)
 from .dataset import SettledDecision
 from .settlement import profit_for
 from .stats import Interval, yield_interval
@@ -32,7 +38,9 @@ DEFAULT_RULE_ALPHA = "0.05"
 CLOSING_NOTE = (
     "Closing line: the last OPEN prices of both sides at the same bookmaker between the decision and "
     "kickoff, with the margin removed. If the closing line has the lower log loss, the model has no "
-    "edge yet, whatever the profit says."
+    'edge yet, whatever the profit says. The "all skills" row leaves out skills whose estimate is '
+    "the decision-time market itself (" + ", ".join(sorted(MARKET_DERIVED_SKILLS)) + "); their own "
+    "row only shows how the decision-time market compares with the close."
 )
 CONSENSUS_NOTE = (
     "Consensus: at decision time, the mean margin-free probability of every OTHER bookmaker that "
@@ -61,6 +69,8 @@ def closing_verdict(n: int, model_ll: Decimal, closing_ll: Decimal, iv: Interval
         return f"{TOO_EARLY} ({n} events, at least {min_n} needed)"
     if iv.upper < 0:
         return "Model scores better than the closing line on these events (not a guarantee)"
+    if iv.lower > 0:
+        return "MIXED: lower log loss but a worse Brier score (interval above zero), no edge shown"
     return "INCONCLUSIVE (lower log loss, but the Brier difference interval includes zero)"
 
 
@@ -83,10 +93,12 @@ def _table(
     seed: int,
     resamples: int,
     min_n: int,
+    pooled_pick: Callable[[SettledDecision], Decimal | None] | None = None,
 ) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for name, group in _groups(rows):
-        cmp = compare_to_baseline(name, group, pick, seed=seed, resamples=resamples)
+    for i, (name, group) in enumerate(_groups(rows)):
+        use = pooled_pick if i == 0 and pooled_pick is not None else pick
+        cmp = compare_to_baseline(name, group, use, seed=seed, resamples=resamples)
         if cmp is None:
             continue
         iv = cmp.brier_diff_interval
@@ -114,7 +126,15 @@ def _table(
 def closing_benchmark(
     rows: Sequence[SettledDecision], *, seed: int, resamples: int, min_n: int
 ) -> dict[str, Any]:
-    table = _table(rows, closing_pick, closing_verdict, seed=seed, resamples=resamples, min_n=min_n)
+    table = _table(
+        rows,
+        closing_pick,
+        closing_verdict,
+        seed=seed,
+        resamples=resamples,
+        min_n=min_n,
+        pooled_pick=closing_pick_model_only,
+    )
     return {"rows": table, "note": CLOSING_NOTE}
 
 

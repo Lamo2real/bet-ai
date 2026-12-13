@@ -21,6 +21,7 @@ from betai.evaluation.benchmarks import (
 )
 from betai.evaluation.calibrate import fit_isotonic, recalibration_report
 from betai.evaluation.dataset import SettledDecision
+from betai.evaluation.pit import LeakageError
 from betai.evaluation.records import FixtureRecord, OddsRecord
 from betai.evaluation.report import (
     NOT_VALIDATED,
@@ -131,6 +132,9 @@ def test_closing_verdict_says_no_edge_yet_when_the_closing_line_scores_better_at
     assert closing_verdict(500, Decimal("0.50"), Decimal("0.55"), _iv("-0.02", "0.01"), 200).startswith(
         "INCONCLUSIVE"
     )
+    # Lower log loss but a Brier interval wholly above zero: mixed, not "includes zero".
+    mixed = closing_verdict(500, Decimal("0.50"), Decimal("0.55"), _iv("0.01", "0.02"), 200)
+    assert mixed.startswith("MIXED") and "includes zero" not in mixed
 
 
 def test_beats_consensus_column() -> None:
@@ -166,6 +170,25 @@ def test_closing_benchmark_rows_per_skill_with_all_skills_first() -> None:
     # Half win at 0.7 versus a flat 0.5: the closing line scores better, so no edge yet.
     assert out["rows"][0]["verdict"] == NO_EDGE_YET
     assert out["rows"][0]["n"] == 10
+
+
+def test_closing_benchmark_pools_models_only_but_keeps_the_market_derived_row() -> None:
+    model = [
+        dataclasses.replace(decision(i, p="0.7", outcome=i % 2), closing_probability=Decimal("0.5"))
+        for i in range(1, 11)
+    ]
+    market = [
+        _with(
+            dataclasses.replace(decision(i, p="0.5", outcome=i % 2), closing_probability=Decimal("0.5")),
+            strategy_key="odds-comparison",
+        )
+        for i in range(11, 16)
+    ]
+    out = closing_benchmark(model + market, seed=1, resamples=50, min_n=200)
+    by = {r["strategy"]: r for r in out["rows"]}
+    assert by["all skills"]["n"] == 10  # the market-derived skill is left out of the pooled row
+    assert by["odds-comparison@1.0.0"]["n"] == 5  # but keeps its own diagnostic row
+    assert "odds-comparison" in out["note"]
 
 
 # ---------------------------------------------------------------------------
@@ -284,6 +307,22 @@ def test_walk_forward_reports_each_fold_and_a_stability_verdict() -> None:
     assert len(out["folds"]) == 2 and out["leakage_findings"] == []
     assert out["stability"]["folds_beating_closing_line"] == "0 of 2"
     assert "no edge yet" in out["stability"]["verdict"]
+
+
+def test_walk_forward_fails_the_run_on_a_leakage_finding_unless_told_not_to() -> None:
+    fx = _fixtures(40)
+    d = decision(1)
+    # Kickoff of the first fixture but labelled with the last one: trips split-membership.
+    bad = _with(d, fixture_id="fx-39", kickoff_at=fx[0].kickoff_at)
+    with pytest.raises(LeakageError):
+        walk_forward([bad], fx, WalkForwardConfig(n_folds=2, purge_gap=dt.timedelta(0)), resamples=20)
+    out = walk_forward(
+        [bad],
+        fx,
+        WalkForwardConfig(n_folds=2, purge_gap=dt.timedelta(0), fail_on_leakage=False),
+        resamples=20,
+    )
+    assert any(x.startswith("split-membership") for x in out["leakage_findings"])
 
 
 # ---------------------------------------------------------------------------
