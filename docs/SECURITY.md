@@ -160,7 +160,7 @@ Every guarantee below has a test that uses two real database sessions and explic
 | DON'T BET (`reject_recommendation`) | The same per-user advisory lock. | Either the bet exists first (DON'T BET gets 409 `ALREADY_BET`) or the DON'T BET decision is stored first (ACCEPT BET is blocked). One decision per tip. |
 | Idempotency key, one active intent per tip | Unique index and partial unique index. | Duplicate clicks return the same intent. |
 
-Settings bounds: money amounts (limits and fixed stake) are 0 up to 1000000.00, `percentOfBankroll` is 0 to 100, `kellyFraction` is 0 to 1. Changing `money.currency` is refused (400) while the practice wallet is in another currency. Performance figures (`/v1/performance`) count PAPER intents only.
+Settings bounds: money amounts (limits and fixed stake) are 0 up to 1000000.00, `percentOfBankroll` is 0 to 100, `kellyFraction` is 0 to 1, `maxStakePercentOfBankroll` is 0.1 to 100 (default 1, a warning above 5) and `roundTo` is null or 0.01 to 1000.00. ACCEPT BET checks the per-bet bankroll cap again under the user lock (`MAX_STAKE_BANKROLL`), measured against the practice wallet balance. Changing `money.currency` is refused (400) while the practice wallet is in another currency. Performance figures (`/v1/performance`) count PAPER intents only.
 
 Other Python specifics:
 

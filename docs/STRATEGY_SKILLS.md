@@ -140,6 +140,22 @@ Decision rules in `evaluateOpportunity`:
 
 EV is an estimate. It does not include fees, currency conversion, or void and push rules beyond what the market's settlement rules say. The recommendation card lists the settlement rules.
 
+## How much to stake
+
+Strategy skills never size bets. The stake comes from `betai.core.stake.compute_stake`, using the user's Money & Safety settings. It follows the research report's rule "Kelly, then cut it": the Kelly fraction `f* = (p * O - 1) / (O - 1)` maximises long-run growth only when `p` is exactly right, and our `p` is an estimate, so full Kelly bets too much. Betting twice the Kelly amount gives zero expected growth even with a real edge.
+
+Order of work:
+
+1. **Size.** `FIXED` (the fixed amount), `PERCENT_OF_BANKROLL` (that percent of the bankroll) or `FRACTIONAL_KELLY` (`bankroll * f* * kellyFraction`, 0 when `f* <= 0`). The default for new settings is quarter Kelly (`kellyFraction` 0.25).
+2. **Round down.** To cents, and when `money.stake.roundTo` is set (for example `1.00` or `5.00`) down to a whole number of steps. Never up. Less than one step means no stake, with a plain reason.
+3. **Cap.** The smaller of `money.limits.maxStakePerBet` and `bankroll * money.limits.maxStakePercentOfBankroll / 100` (default 1%), then the money available right now. A cut amount is rounded down to the step again. `cappedBy` says which cap cut it: `MAX_STAKE_PER_BET`, `BANKROLL_PERCENT` or `AVAILABLE_BALANCE`.
+
+The bankroll is the practice wallet balance. With no practice wallet (or one in another currency) the bankroll is unknown: the engine never invents one. Kelly and the share method fall back to the fixed amount, with the reason "There is no practice wallet yet, so there is no bankroll to size this bet from", and the bankroll cap cannot be applied until the wallet exists. ACCEPT BET always has a wallet: it sizes the stake again from the wallet and `check_risk` checks the bankroll cap again (`MAX_STAKE_BANKROLL`), under the user lock.
+
+Every tip stores a short line on how its stake was sized (`stakeExplanation`, for example "Quarter Kelly: 2.5% of bankroll, cut to the 1% cap") and `stakeCappedBy`. The pick card shows it under the Stake figure and the "Model details" section repeats it. The longer explanation is the last line of the tip's reasons.
+
+Worked example (report): odds 2.30, estimate 0.454. `f* = (0.454 * 2.30 - 1) / 1.30 = 3.4%`. Quarter Kelly is 0.85% of the bankroll: EUR 8.50 of EUR 1,000, under the 1% cap (EUR 10.00). Half Kelly (1.7%) would be cut to the 1% cap. These are sizes for an estimate, not a promise of profit.
+
 ## Skill specifications
 
 Every skill below follows the same template: purpose, triggers, required fields and freshness, analysis steps and features, markets, output, confidence and uncertainty, reasons to abstain, tests and evaluation plan, version and change history, status.

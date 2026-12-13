@@ -35,7 +35,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Core | Decimal-only money, odds, probabilities | Implemented, unit-tested | `Decimal`, floats rejected. `tests/core/test_no_float.py` scans the package |
 | Core | Odds math, margin removal, expected value | Implemented, unit-tested | Parity fixtures from the original TypeScript draft |
 | Core | Confidence score | Implemented, unit-tested | Factor weights in `docs/STRATEGY_SKILLS.md` |
-| Core | Risk checks and stake sizing | Implemented, unit-tested | Each risk code covered |
+| Core | Risk checks and stake sizing | Implemented, unit-tested | Each risk code covered. Staking per the research report ("Kelly, then cut it"): new settings default to quarter Kelly; every stake is capped at the smaller of the biggest-bet limit and `maxStakePercentOfBankroll` (default 1%) of the practice wallet, checked again at ACCEPT BET (`MAX_STAKE_BANKROLL`); optional `roundTo` rounds stakes down only. Stored settings rows keep the method they were saved with; they pick up the 1% cap (a tighter limit) and no rounding. With no practice wallet the engine sizes from the fixed amount, never from an invented bankroll. Each tip stores how its stake was sized (`stakeExplanation`, `stakeCappedBy`, migration 0003), shown under the Stake figure on the pick card and in Model details |
 | Core | Revalidation at click time | Implemented, unit-tested | Drop, rise, suspended, expired, line changed |
 | Core | Bet intent state machine | Implemented, unit-tested | Legal and illegal transitions |
 | Core | Settings defaults, merge, reset | Implemented, unit-tested | Safe defaults, PAPER mode |

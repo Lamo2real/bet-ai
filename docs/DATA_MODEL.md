@@ -329,6 +329,8 @@ erDiagram
         integer confidence
         jsonb confidence_factors
         numeric_28_8 proposed_stake
+        text stake_explanation
+        text stake_capped_by
         numeric_28_8 potential_return
         text currency
         jsonb reasons
@@ -539,7 +541,7 @@ erDiagram
 
 | Table | What it holds |
 |---|---|
-| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities, expected value, confidence and its factors, proposed stake, reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
+| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities, expected value, confidence and its factors, proposed stake, how the stake was sized (`stake_explanation`, one short line, and `stake_capped_by`: `MAX_STAKE_PER_BET`, `BANKROLL_PERCENT`, `AVAILABLE_BALANCE` or NULL; both NULL on tips made before migration 0003), reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
 | `recommendation_evidence` | **Immutable.** The evidence lines shown with a tip, in order, each marked `FACT`, `INFERENCE`, `STATISTIC` or `MARKET`. |
 | `recommendation_decisions` | The user's decision: `ACCEPT` (with the odds the user saw) or `REJECT` (with an optional reason and note). **At most one per recommendation** (unique). |
 
