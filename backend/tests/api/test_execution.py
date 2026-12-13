@@ -5,9 +5,10 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 from collections.abc import Callable
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 from typing import Any
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -252,7 +253,7 @@ def test_caps_the_stake_at_the_biggest_bet_limit(env_factory: Make) -> None:
         json={
             "money": {
                 "stake": {"method": "FIXED", "fixedAmount": "9.00"},
-                "limits": {"maxStakePerBet": "7.00"},
+                "limits": {"maxStakePerBet": "7.00", "maxStakePercentOfBankroll": "100"},
             }
         },
     )
@@ -264,12 +265,83 @@ def test_caps_the_stake_at_the_biggest_bet_limit(env_factory: Make) -> None:
     assert "biggest-bet limit" in pending["reason"]
 
 
+def test_caps_the_stake_at_the_share_of_the_bankroll(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    res = env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "9.00"},
+                "limits": {"maxStakePerBet": "50.00"},
+            }
+        },
+    )
+    assert res.status_code == 200
+    balance = env.client.get("/v1/overview").json()["bankroll"]["amount"]
+    expected = (Decimal(balance) / 100).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    assert expected < Decimal("9.00")
+    _, out = accept(env, rec, stake="9.00")
+    assert out["outcome"] == "SUBMITTED"
+    assert out["betIntent"]["stake"] == {"amount": str(expected), "currency": "EUR"}
+    pending = next(h for h in out["betIntent"]["history"] if h["to"] == "SUBMISSION_PENDING")
+    assert "1% of your bankroll" in pending["reason"]
+
+
+def test_the_risk_check_refuses_a_stake_above_the_bankroll_share(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defence in depth: even if stake sizing forgot the cap, ACCEPT BET's risk check refuses it."""
+    import betai.services.execution as execution
+
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "9.00"},
+                "limits": {"maxStakePerBet": "50.00"},
+            }
+        },
+    )
+    real = execution.compute_stake
+
+    def uncapped(inp: Any) -> Any:
+        wide = inp.settings.model_copy(
+            update={
+                "money": inp.settings.money.model_copy(
+                    update={
+                        "limits": inp.settings.money.limits.model_copy(
+                            update={"max_stake_percent_of_bankroll": "100"}
+                        )
+                    }
+                )
+            }
+        )
+        return real(inp.model_copy(update={"settings": wide}))
+
+    monkeypatch.setattr(execution, "compute_stake", uncapped)
+    _, out = accept(env, rec, stake="9.00")
+    assert out["outcome"] == "BLOCKED" and out["code"] == "MAX_STAKE_BANKROLL", out
+    assert "of your bankroll" in out["reason"]
+    assert intents_for(env, rec.id) == []
+
+
 def test_asks_again_when_the_server_side_stake_is_higher_than_the_stake_the_user_saw(
     env_factory: Make,
 ) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
-    env.client.patch("/v1/settings", json={"money": {"stake": {"fixedAmount": "8.00"}}})
+    env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "8.00"},
+                "limits": {"maxStakePercentOfBankroll": "100"},
+            }
+        },
+    )
     _, out = accept(env, rec, stake="5.00")
     assert out["outcome"] == "NEEDS_REAPPROVAL"
     assert out["newStake"]["amount"] == "8.00"

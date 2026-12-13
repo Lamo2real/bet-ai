@@ -24,6 +24,11 @@ def default_settings() -> Settings:
     Notes on units: ``percent_of_bankroll`` is a PERCENTAGE ("1.00" means 1%),
     ``kelly_fraction`` is a FRACTION ("0.25" is a quarter Kelly), and
     ``min_expected_value`` and ``max_odds_movement`` are FRACTIONS ("0.05" = 5%).
+    ``max_stake_percent_of_bankroll`` is a PERCENTAGE ("1.00" caps each bet at 1% of the bankroll).
+
+    Staking default (research report, "Kelly, then cut it"): quarter Kelly, capped at 1% of the
+    bankroll and at the biggest-bet limit. Only NEW settings get this default: a stored settings
+    row keeps the method it was saved with (the stored JSON always holds ``method``).
     """
     return Settings.model_validate(
         {
@@ -31,13 +36,15 @@ def default_settings() -> Settings:
                 "mode": "PAPER",
                 "currency": "EUR",
                 "stake": {
-                    "method": "FIXED",
+                    "method": "FRACTIONAL_KELLY",
                     "fixedAmount": "5.00",
                     "percentOfBankroll": "1.00",
                     "kellyFraction": "0.25",
+                    "roundTo": None,
                 },
                 "limits": {
                     "maxStakePerBet": "10.00",
+                    "maxStakePercentOfBankroll": "1.00",
                     "maxOpenExposure": "50.00",
                     "maxDailyLoss": "25.00",
                     "maxBetsPerDay": 5,
@@ -163,6 +170,15 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         lambda s: (
             f"Your biggest single bet would be {s.money.currency} "
             f"{s.money.limits.max_stake_per_bet}. That is a lot. Are you sure?"
+        ),
+    ),
+    SafeLimitWarning(
+        "money.limits.maxStakePercentOfBankroll",
+        "above 5 (percent)",
+        lambda s: _gt(s.money.limits.max_stake_percent_of_bankroll, "5"),
+        lambda s: (
+            f"One bet could use up to {s.money.limits.max_stake_percent_of_bankroll}% of your money. "
+            "A few losses in a row would hurt. Are you sure?"
         ),
     ),
     SafeLimitWarning(

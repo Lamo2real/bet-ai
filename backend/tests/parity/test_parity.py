@@ -91,6 +91,33 @@ def _money(raw: dict[str, str]) -> Money:
     return Money.model_validate(raw)
 
 
+# Staking update (research report, "Kelly, then cut it"; backend/README.md "Known differences").
+# The frozen cases predate the per-bet bankroll cap, the rounding step and the short stake summary.
+# The adapters switch those new parts off (cap at 100% of the bankroll, a bankroll no stake can
+# reach for the risk check, the new ``summary`` output dropped), so everything the frozen cases
+# cover must still match exactly.
+
+
+def _without_bankroll_cap(raw: dict[str, Any]) -> dict[str, Any]:
+    out = json.loads(json.dumps(raw, default=str))
+    limits = out.get("settings", {}).get("money", {}).get("limits")
+    if isinstance(limits, dict):
+        limits.setdefault("maxStakePercentOfBankroll", "100")
+    return out
+
+
+def _without_new_stake_fields(result: Any) -> Any:
+    if isinstance(result, dict):
+        result.pop("summary", None)
+    return result
+
+
+def _with_huge_bankroll(raw: dict[str, Any]) -> dict[str, Any]:
+    stake = raw.get("stake")
+    currency = stake.get("currency", "EUR") if isinstance(stake, dict) else "EUR"
+    return {**raw, "bankroll": raw.get("bankroll", {"amount": "1000000000.00", "currency": currency})}
+
+
 ADAPTERS: dict[str, dict[str, Adapter]] = {
     "decimals": {
         "fmt4": lambda v: dm.fmt4(Decimal(v)),
@@ -120,10 +147,12 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "confidenceGates": lambda i: confidence_gates(ConfidenceInputs.model_validate(i["inputs"])),
     },
     "stake": {
-        "computeStake": lambda i: dump(compute_stake(StakeInput.model_validate(i))),
+        "computeStake": lambda i: _without_new_stake_fields(
+            dump(compute_stake(StakeInput.model_validate(_without_bankroll_cap(i))))
+        ),
         "kellyFraction": lambda a: kelly_fraction(*a),
     },
-    "risk": {"checkRisk": lambda i: dump(check_risk(RiskInput.model_validate(i)))},
+    "risk": {"checkRisk": lambda i: dump(check_risk(RiskInput.model_validate(_with_huge_bankroll(i))))},
     "revalidate": {"revalidate": lambda i: dump(revalidate(RevalidateInput.model_validate(i)))},
     "settings": {
         "defaultSettings": lambda _i: dump(default_settings()),
@@ -243,6 +272,55 @@ REGISTRY_CASES = frozenset(
 )
 
 
+#: Cases whose expected output is the DEFAULT money section: the default stake method is now
+#: quarter Kelly (staking update). Key: "<module>:<case name>".
+DEFAULT_MONEY_CASES = frozenset(
+    {
+        "settings:defaultSettings",
+        "settings:resetSection money dirty",
+        "settings:resetSection money default",
+    }
+)
+
+#: Staking update: the new per-bet bankroll cap rule sits right after the biggest-bet rule.
+BANKROLL_CAP_RULE = {"path": "money.limits.maxStakePercentOfBankroll", "rule": "above 5 (percent)"}
+
+
+def with_staking_update(key: str, expected: Any) -> Any:
+    """The frozen expected value, updated for the staking settings added after the freeze.
+
+    Every settings document gains ``money.stake.roundTo`` (default null) and
+    ``money.limits.maxStakePercentOfBankroll`` (default "1.00"); the default method is quarter
+    Kelly; the warning rule list gains the bankroll cap rule. Everything else must match.
+    """
+    if key == "settings:SAFE_LIMIT_WARNINGS paths" and isinstance(expected, list):
+        out: list[Any] = []
+        for rule in expected:
+            out.append(rule)
+            if isinstance(rule, dict) and rule.get("path") == "money.limits.maxStakePerBet":
+                out.append(BANKROLL_CAP_RULE)
+        return out
+
+    def walk(value: Any) -> Any:
+        if isinstance(value, dict):
+            new = {k: walk(v) for k, v in value.items()}
+            stake, limits = new.get("stake"), new.get("limits")
+            if isinstance(stake, dict) and isinstance(limits, dict) and "globalStop" in new:
+                new["stake"] = {**stake, "roundTo": stake.get("roundTo")}
+                new["limits"] = {
+                    **limits,
+                    "maxStakePercentOfBankroll": limits.get("maxStakePercentOfBankroll", "1.00"),
+                }
+                if key in DEFAULT_MONEY_CASES:
+                    new["stake"]["method"] = "FRACTIONAL_KELLY"
+            return new
+        if isinstance(value, list):
+            return [walk(v) for v in value]
+        return value
+
+    return walk(expected)
+
+
 def with_current_registry(expected: Any) -> Any:
     """The frozen expected value, updated for skills implemented since the freeze."""
     newer = {
@@ -297,6 +375,8 @@ def test_parity(module: str, case: dict[str, Any]) -> None:
     expected = case["expected"]
     if f"{module}:{case['name']}" in REGISTRY_CASES:
         expected = with_current_registry(expected)
+    if module == "settings":
+        expected = with_staking_update(f"{module}:{case['name']}", expected)
     assert norm(adapter(case["input"])) == norm(expected)
 
 

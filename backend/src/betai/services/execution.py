@@ -778,6 +778,9 @@ def _transaction_one(
         RiskInput(
             settings=fresh,
             stake=stake.stake,
+            # The same wallet balance the stake was sized from: the per-bet share cap is checked
+            # again here, under the lock, whatever the stake method said.
+            bankroll=Money(amount=ws.balance, currency=ws.currency),
             open_exposure=Money(amount=ctx.open_exposure, currency=cur),
             todays_loss=Money(amount=ctx.todays_loss, currency=cur),
             open_stakes_today=Money(amount=ctx.open_stakes_today, currency=cur),
@@ -800,6 +803,7 @@ def _transaction_one(
                 "todaysLoss": ctx.todays_loss,
                 "openStakesToday": ctx.open_stakes_today,
                 "betsToday": ctx.bets_today,
+                "bankroll": ws.balance,
             },
         )
 

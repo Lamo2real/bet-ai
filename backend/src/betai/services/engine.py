@@ -39,7 +39,7 @@ from betai.core.schemas import (
     Position,
     Settings,
 )
-from betai.core.stake import StakeInput, compute_stake
+from betai.core.stake import StakeInput, StakeResult, compute_stake
 from betai.core.strategies import (
     ExpectedMinutes,
     FormationObservation,
@@ -759,12 +759,13 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     )
                     summary.no_bet += 1
                     continue
+                stake = _stake_for(settings, wallet_state, c)
                 c.record("RECOMMENDED", list(c.opp.reasons))
                 _write_recommendation(
                     session,
                     opts=opts,
                     settings=settings,
-                    wallet_state=wallet_state,
+                    stake=stake,
                     now=now,
                     fixture=f.summary,
                     player_id=player.id,
@@ -782,12 +783,31 @@ def _parse(value: str) -> dt.datetime:
     return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def _stake_for(settings: Settings, wallet_state: Any, c: _Candidate) -> StakeResult:
+    """Size the stake for one candidate from the practice wallet, if there is a usable one."""
+    cur = settings.money.currency
+    use_wallet = wallet_state is not None and wallet_state.currency == cur
+    # No usable practice wallet: the bankroll is unknown. compute_stake then falls back to the fixed
+    # amount (with a plain reason) instead of sizing a share or Kelly from an invented bankroll.
+    bankroll = Money(amount=wallet_state.balance, currency=cur) if use_wallet else None
+    available = Money(amount=wallet_state.available, currency=cur) if use_wallet else None
+    return compute_stake(
+        StakeInput(
+            settings=settings,
+            bankroll=bankroll,
+            available=available,
+            probability=c.estimate.probability,
+            odds=c.best.quote.odds,
+        )
+    )
+
+
 def _write_recommendation(
     session: Session,
     *,
     opts: EngineOptions,
     settings: Settings,
-    wallet_state: Any,
+    stake: StakeResult,
     now: dt.datetime,
     fixture: FixtureSummary,
     player_id: str,
@@ -804,19 +824,6 @@ def _write_recommendation(
         ref = {"key": contribution.skill.key, "version": contribution.skill.version}
         if ref not in strategies:
             strategies.append(ref)
-    cur = settings.money.currency
-    use_wallet = wallet_state is not None and wallet_state.currency == cur
-    bankroll = wallet_state.balance if use_wallet else settings.money.stake.fixed_amount
-    available = Money(amount=wallet_state.available, currency=cur) if use_wallet else None
-    stake = compute_stake(
-        StakeInput(
-            settings=settings,
-            bankroll=Money(amount=bankroll, currency=cur),
-            available=available,
-            probability=c.estimate.probability,
-            odds=c.best.quote.odds,
-        )
-    )
     ret = potential_return(stake.stake, c.best.quote.odds)
     kickoff = _parse(fixture.kickoff_utc)
     expires = min(kickoff, now + dt.timedelta(minutes=settings.picks.max_recommendation_age_minutes))
@@ -845,6 +852,8 @@ def _write_recommendation(
             confidence=c.opp.confidence,
             confidence_factors=_dump(list(c.factors)),
             proposed_stake=Decimal(stake.stake.amount),
+            stake_explanation=stake.summary,
+            stake_capped_by=stake.capped_by,
             potential_return=Decimal(ret.amount),
             currency=stake.stake.currency,
             reasons=[*c.opp.reasons, stake.explanation],

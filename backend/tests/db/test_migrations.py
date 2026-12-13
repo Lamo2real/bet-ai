@@ -3,9 +3,10 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pytest
+from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 
-from betai.db.migrate import downgrade, migrate
+from betai.db.migrate import alembic_dir, downgrade, migrate
 from betai.db.models import IMMUTABLE_TABLES, Base
 
 EXPECTED_TABLES = {
@@ -49,7 +50,11 @@ def test_migrations_are_idempotent(make_database: Callable[[], Engine]) -> None:
     migrate(eng)
     migrate(eng)
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0002"
+        version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+    # One head only (parallel branches must chain their migrations), and the database is at it.
+    heads = ScriptDirectory(str(alembic_dir())).get_heads()
+    assert heads == [version]
+    assert version >= "0003"
 
 
 def test_downgrade_then_upgrade(make_database: Callable[[], Engine]) -> None:
