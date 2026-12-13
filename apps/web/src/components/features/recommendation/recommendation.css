@@ -231,7 +231,8 @@
 @media (max-width: 479.98px) {
   .accept-actions > * { flex: 1 1 100%; }
 }
-.accept-status { display: flex; flex-direction: column; gap: var(--space-3); }
+.accept-status,
+.accept-status__alert { display: flex; flex-direction: column; gap: var(--space-3); }
 .accept-status__icon,
 .accept-status__spinner { inline-size: 44px; block-size: 44px; }
 .accept-status__spinner { color: var(--color-accent); animation: spin 0.9s linear infinite; }

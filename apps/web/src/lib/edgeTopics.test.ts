@@ -10,7 +10,7 @@ describe('How betting edge works (Help)', () => {
     for (const needle of [
       /hit rate is not the goal/,
       /104\.8%/,
-      /\+4\.5%/,
+      /\+4\.4%/,
       /closing line value/i,
       /2,500 bets/,
       /quarter to a half of Kelly/,

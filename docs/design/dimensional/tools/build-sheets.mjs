@@ -149,7 +149,7 @@ function detailView(S, det, box, label, opts = {}) {
   if (stacked.length) {
     const b = stacked[0];
     const a = d1[d1.indexOf(b) - 1];
-    if (b.y - (a.y + a.h) > 1) S.dimV(Y(a.y + a.h), Y(b.y), ox + det.w * sc + 14, X(a.x + a.w), X(b.x + b.w), 'S3', { side: 'r' });
+    if (b.y - (a.y + a.h) > 1) S.dimV(Y(a.y + a.h), Y(b.y), ox + det.w * sc + 14, X(a.x + a.w), X(b.x + b.w), opts.gapCode ?? 'S3', { side: 'r' });
   }
   // overall size
   S.dimH(ox, ox + det.w * sc, oy + hClip * sc + 14, oy + hClip * sc, oy + hClip * sc, `W (REF ${det.w})`, { below: true });

@@ -336,20 +336,23 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
       const setting = settingForBlockCode(step.code);
       title = 'This bet was not placed';
       body = (
-        <div className="accept-status accept-status--negative" role="alert">
-          <OctagonX className="accept-status__icon" aria-hidden="true" />
-          <p className="accept-big">Blocked by a safety rule</p>
-          <p className="accept-lead">{step.reason}</p>
-          <p className="accept-note">Nothing was placed and no money was used.</p>
-          {setting ? (
-            <p className="accept-note">
-              This comes from your setting:{' '}
-              <Link to={setting.to} className="accept-setting-link">
-                {setting.label}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </p>
-          ) : null}
+        <div className="accept-status accept-status--negative">
+          {/* Only the reason is the alert; the safer gambling note and Close stay outside it. */}
+          <div className="accept-status__alert" role="alert">
+            <OctagonX className="accept-status__icon" aria-hidden="true" />
+            <p className="accept-big">Blocked by a safety rule</p>
+            <p className="accept-lead">{step.reason}</p>
+            <p className="accept-note">Nothing was placed and no money was used.</p>
+            {setting ? (
+              <p className="accept-note">
+                This comes from your setting:{' '}
+                <Link to={setting.to} className="accept-setting-link">
+                  {setting.label}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </p>
+            ) : null}
+          </div>
           {isLossLimitCode(step.code) ? <ResponsibleGamblingNote /> : null}
           <div className="accept-actions">
             <Button variant="primary" onClick={onClose}>

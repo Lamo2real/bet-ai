@@ -8616,7 +8616,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 32,
        "y": 809,
        "w": 326,
@@ -8643,7 +8643,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 49,
        "y": 826,
        "w": 292,
@@ -8940,7 +8940,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 32,
        "y": 1443,
        "w": 326,
@@ -8967,7 +8967,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 32,
        "y": 1443,
        "w": 326,
@@ -14878,7 +14878,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 160,
        "y": 767,
        "w": 626,
@@ -14905,7 +14905,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 177,
        "y": 784,
        "w": 396,
@@ -15202,7 +15202,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 160,
        "y": 1267,
        "w": 626,
@@ -15229,7 +15229,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 160,
        "y": 1267,
        "w": 626,
@@ -21352,7 +21352,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 336,
        "y": 781,
        "w": 532,
@@ -21379,7 +21379,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betScores at any timeScores a goal \u00b7",
        "x": 353,
        "y": 798,
        "w": 302,
@@ -21676,7 +21676,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 336,
        "y": 1013,
        "w": 532,
@@ -21703,7 +21703,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 15 min ago · lineup 25 min ",
+       "text": "Odds checked 15 min ago \u00b7 lineup 25 min ",
        "x": 336,
        "y": 1013,
        "w": 532,
@@ -27751,7 +27751,7 @@
        "x": 36,
        "y": 272,
        "w": 318,
-       "h": 735,
+       "h": 760,
        "pad": [
         0,
         0,
@@ -27772,6 +27772,225 @@
        "gtc": "none"
       }
      ]
+    },
+    "parts": {
+     ".accept-sheet .rg-note": {
+      "name": "aside.rg-note.rg-note--sheet",
+      "text": "Safer gambling",
+      "x": 36,
+      "y": 806,
+      "w": 318,
+      "h": 106,
+      "pad": [
+       12,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 1,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.rg-note__lead",
+        "text": "18+ only. Set a loss limit before you st",
+        "x": 36,
+        "y": 819,
+        "w": 318,
+        "h": 43,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "strong.rg-note__age",
+        "text": "18+ only.",
+        "x": 36,
+        "y": 820,
+        "w": 57,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "640",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.rg-note__support",
+        "text": "Free, confidential support: UK: GamCare,",
+        "x": 36,
+        "y": 866,
+        "w": 318,
+        "h": 46,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "UK: GamCare, 0808 8020 133.",
+        "x": 36,
+        "y": 867,
+        "w": 193,
+        "h": 41,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "GamCare, 0808 8020 133",
+        "x": 36,
+        "y": 888,
+        "w": 168,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "US: 1-800-GAMBLER.",
+        "x": 210,
+        "y": 890,
+        "w": 139,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "1-800-GAMBLER",
+        "x": 236,
+        "y": 888,
+        "w": 110,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       }
+      ]
+     }
     },
     "viewport": [
      390,
@@ -28130,7 +28349,7 @@
       "name": "button.btn.btn--secondary",
       "text": "Cancel",
       "x": 36,
-      "y": 959,
+      "y": 984,
       "w": 318,
       "h": 44,
       "pad": [
@@ -28156,7 +28375,7 @@
       "name": "button.btn.btn--accept",
       "text": "Yes, place paper bet",
       "x": 36,
-      "y": 903,
+      "y": 928,
       "w": 318,
       "h": 44,
       "pad": [
@@ -28345,6 +28564,225 @@
        "gtc": "none"
       }
      ]
+    },
+    "parts": {
+     ".accept-sheet .rg-note": {
+      "name": "aside.rg-note.rg-note--sheet",
+      "text": "Safer gambling",
+      "x": 157,
+      "y": 933,
+      "w": 520,
+      "h": 63,
+      "pad": [
+       12,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 1,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.rg-note__lead",
+        "text": "18+ only. Set a loss limit before you st",
+        "x": 157,
+        "y": 946,
+        "w": 520,
+        "h": 22,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "strong.rg-note__age",
+        "text": "18+ only.",
+        "x": 157,
+        "y": 947,
+        "w": 57,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "640",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.rg-note__support",
+        "text": "Free, confidential support: UK: GamCare,",
+        "x": 157,
+        "y": 972,
+        "w": 520,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "UK: GamCare, 0808 8020 133.",
+        "x": 328,
+        "y": 974,
+        "w": 200,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "GamCare, 0808 8020 133",
+        "x": 354,
+        "y": 972,
+        "w": 168,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "US: 1-800-GAMBLER.",
+        "x": 528,
+        "y": 974,
+        "w": 139,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "1-800-GAMBLER",
+        "x": 554,
+        "y": 972,
+        "w": 110,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       }
+      ]
+     }
     },
     "viewport": [
      834,
@@ -29022,6 +29460,225 @@
        "gtc": "none"
       }
      ]
+    },
+    "parts": {
+     ".accept-sheet .rg-note": {
+      "name": "aside.rg-note.rg-note--sheet",
+      "text": "Safer gambling",
+      "x": 460,
+      "y": 721,
+      "w": 520,
+      "h": 63,
+      "pad": [
+       12,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 1,
+      "font": 14,
+      "weight": "420",
+      "lh": 21.7,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.rg-note__lead",
+        "text": "18+ only. Set a loss limit before you st",
+        "x": 460,
+        "y": 734,
+        "w": 520,
+        "h": 22,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "strong.rg-note__age",
+        "text": "18+ only.",
+        "x": 460,
+        "y": 735,
+        "w": 57,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "640",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.rg-note__support",
+        "text": "Free, confidential support: UK: GamCare,",
+        "x": 460,
+        "y": 760,
+        "w": 520,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "UK: GamCare, 0808 8020 133.",
+        "x": 631,
+        "y": 762,
+        "w": 200,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "GamCare, 0808 8020 133",
+        "x": 657,
+        "y": 760,
+        "w": 168,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.rg-note__contact",
+        "text": "US: 1-800-GAMBLER.",
+        "x": 831,
+        "y": 762,
+        "w": 139,
+        "h": 18,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "a.rg-note__link",
+        "text": "1-800-GAMBLER",
+        "x": 857,
+        "y": 760,
+        "w": 110,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 14,
+        "weight": "420",
+        "lh": 21.7,
+        "minH": 24,
+        "display": "inline-flex",
+        "gtc": "none"
+       }
+      ]
+     }
     },
     "viewport": [
      1440,
@@ -77219,7 +77876,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Practice or real” to safe values",
+      "text": "Reset \u201cPractice or real\u201d to safe values",
       "x": 479,
       "y": 1024,
       "w": 307,
@@ -77245,7 +77902,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Currency” to safe values",
+      "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 521,
       "y": 1446,
       "w": 265,
@@ -77353,7 +78010,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Practice or real” to safe values",
+      "text": "Reset \u201cPractice or real\u201d to safe values",
       "x": 479,
       "y": 1024,
       "w": 307,
@@ -77379,7 +78036,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Currency” to safe values",
+      "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 521,
       "y": 1446,
       "w": 265,
@@ -78836,7 +79493,7 @@
     "buttons": [
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Practice or real” to safe values",
+      "text": "Reset \u201cPractice or real\u201d to safe values",
       "x": 1077,
       "y": 804,
       "w": 307,
@@ -78862,7 +79519,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Currency” to safe values",
+      "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 1119,
       "y": 1183,
       "w": 265,
@@ -78944,7 +79601,7 @@
     "under44": [
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Practice or real” to safe values",
+      "text": "Reset \u201cPractice or real\u201d to safe values",
       "x": 1077,
       "y": 804,
       "w": 307,
@@ -78970,7 +79627,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset “Currency” to safe values",
+      "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 1119,
       "y": 1183,
       "w": 265,

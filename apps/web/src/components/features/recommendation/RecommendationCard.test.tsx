@@ -157,6 +157,10 @@ describe('RecommendationCard', () => {
     const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
     expect(sheet).toHaveTextContent('You reached your loss limit for today.');
     expect(within(sheet).getByRole('complementary', { name: 'Safer gambling' })).toHaveTextContent('GamCare, 0808 8020 133');
+    // Only the reason is announced as the alert, not the note.
+    const alert = within(sheet).getByRole('alert');
+    expect(alert).toHaveTextContent('You reached your loss limit for today.');
+    expect(alert).not.toHaveTextContent('GamCare');
   });
 
   it('ACCEPT: a stake limit block has no safer gambling note', async () => {

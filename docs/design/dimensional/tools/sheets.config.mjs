@@ -72,6 +72,20 @@ const cardRadius = (extra = []) => radiusTable([
   ['R4', 'pill = h ÷ 2', 'radius-pill'],
   ...extra,
 ]);
+// Safer gambling note in the ACCEPT BET sheet, from the measured part (measure.mjs `parts`).
+function rgRows(data) {
+  const n = (vp) => data[vp].parts?.['.accept-sheet .rg-note'];
+  const p = n('phone');
+  if (!p) return [['RG', 'safer gambling note', '[TBD] not measured']];
+  const link = p.kids.find((k) => /rg-note__link/.test(k.name));
+  return [
+    ['RG', 'note pad-top', String(p.pad[0])],
+    ['RGL', 'note line gap', String(p.gap[0])],
+    ['RGW', 'note w p/t/d', `${p.w} / ${n('tablet')?.w ?? '[TBD]'} / ${n('desktop')?.w ?? '[TBD]'}`],
+    ['RGT', 'note text · link h', `${p.font} · ${link ? link.h : '[TBD]'}`],
+  ];
+}
+
 const std = (extraSpacing = [], extraRadius = [], shadow = ['SHADOW-2', TOKENS.shadow2]) => (data) => [
   shellTable(data),
   spacingTable(data, extraSpacing),
@@ -184,12 +198,13 @@ export const SHEETS = [
       [5, 'DON\'T BET turns the card into a skipped card with Undo for 10 s. Nothing is sent during the undo window.'],
       [6, 'FIXED: the skipped card uses P1 / P2 (was 16 all round), so its content lines up with the cards around it.'],
       [0, 'Paper mode only. Nothing here submits or implies real money.'],
-      [0, 'Safer gambling note RG sits above the actions in the confirm step (and after the reason when a loss limit blocks a bet): hairline, pad-top 12, text-sm muted, in the sheet body gap 16.'],
+      [0, 'Safer gambling note RG (DETAIL C, measured) sits above the actions in the confirm step, and after the reason (outside the alert) when a loss limit blocks a bet: hairline 1, pad-top 12, lines 4 apart, text-sm 14 muted, links 24 tall, sheet body gap 16.'],
     ],
     marks: [[1, 'phone', 'main'], [2, 'tablet', 'main']],
     details: [
       { label: 'DETAIL A · ACCEPT SHEET (PHONE)', vp: 'phone' },
       { label: 'DETAIL B · SKIPPED CARD (PHONE)', el: (_d, M) => M.screens.decline.phone.detail },
+      { label: 'DETAIL C · RG NOTE', el: (d) => d.phone.parts?.['.accept-sheet .rg-note'], opts: { padCodes: ['RG', 'RG', 'RG'], gapCode: 'RGL' } },
     ],
     radii: [['RP', 28], ['R1', 22], ['R3', 16], ['R4', 22]],
     keyVars: [['NI', 'sheet edge 16'], ['SW', 'sheet w 560 ≥768'], ['SP', 'pad 8·20·20'], ['RP', 'sheet 28'], ['Z', 'close 44'], ['UN', 'undo 10 s'], ['P1 · P2', 'skipped pad = card']],
@@ -204,7 +219,7 @@ export const SHEETS = [
         ['P1', 'skipped pad block', '= card P1'],
         ['P2', 'skipped pad inline', '= card P2'],
         ['UN', 'undo window', '10 s'],
-        ['RG', 'safer gambling note', 'pad-top 12 · gap 4 · text-sm'],
+        ...rgRows(data),
       ]],
       cardRadius(),
       shadowTable('SHADOW-2', TOKENS.shadow2),

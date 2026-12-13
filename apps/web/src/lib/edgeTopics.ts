@@ -27,8 +27,8 @@ export const EDGE_TOPICS: EdgeTopic[] = [
   {
     q: 'Expected value: what a bet is worth on average',
     a: [
-      'Expected value is the fair chance times the odds, minus 1. If the fair chance is 45.4% and another bookmaker offers 2.30, the value is 0.454 × 2.30 − 1 = +4.5%.',
-      'That means about 4.5 back for every 100 bet, on average over many similar bets. It is an estimate, and any single bet can still lose. The app only shows picks where this estimate is clearly above zero.',
+      'Expected value is the fair chance times the odds, minus 1. If the fair chance is 45.4% and another bookmaker offers 2.30, the value is 0.454 × 2.30 − 1 = +4.4%.',
+      'That means about 4.40 back for every 100 bet, on average over many similar bets. It is an estimate, and any single bet can still lose. The app only shows picks where this estimate is clearly above zero.',
     ],
   },
   {
