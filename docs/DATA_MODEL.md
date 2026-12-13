@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification and has the same 35 tables, columns, types, constraints and indexes.
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -62,6 +62,18 @@ erDiagram
         text detail
         jsonb data
         timestamptz at
+    }
+    bet_closing_lines {
+        text id PK
+        text bet_id FK,UK
+        numeric_18_8 opening_odds
+        numeric_18_8 closing_odds
+        timestamptz closing_captured_at
+        numeric_18_8 clv
+        numeric_18_8 fair_clv
+        numeric_18_8 margin_at_close
+        boolean failed
+        timestamptz created_at
     }
     bet_intents {
         text id PK
@@ -433,6 +445,7 @@ erDiagram
     data_providers ||--o{ bet_intents : "bookmaker_provider_id"
     recommendations ||--o{ bet_intents : "recommendation_id"
     users ||--o{ bet_intents : "user_id"
+    bets ||--o{ bet_closing_lines : "bet_id"
     bet_intents ||--o{ bet_status_events : "bet_intent_id"
     bookmaker_accounts ||--o{ bets : "account_id"
     bet_intents ||--o{ bets : "bet_intent_id"
@@ -526,7 +539,7 @@ erDiagram
 |---|---|
 | `markets` | One bet type for one player in one match at one bookmaker, with its line and settlement rules. Unique per `(fixture, player, bookmaker, market_type, line)` with NULLs treated as equal. |
 | `market_selections` | The sides of a market (`YES`/`NO` or `OVER`/`UNDER`). Unique per `(market, selection)`. A market is "complete" when every side is priced; only then is a margin-adjusted probability computed. |
-| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The latest snapshot before kick-off is the closing price used for closing line value. |
+| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). |
 
 ### Strategies and models
 
@@ -553,6 +566,7 @@ erDiagram
 | `bet_status_events` | Every state change of an intent, numbered by `seq` (unique per intent), with reason and actor. Rebuilds the full history shown in the app. |
 | `bets` | A bet the bookmaker (or the paper adapter) confirmed. One per intent (unique), and unique per `(account, platform_reference)`. `status` is `OPEN`, `SETTLED` or `VOIDED`. |
 | `settlements` | The result of a bet (`WON`, `LOST`, `VOID`, `HALF_WON`, `HALF_LOST`), payout and profit. One per bet (unique). Only settled bets count in profit and loss. Rejected tips never do. |
+| `bet_closing_lines` | Closing line value of a bet, written when it settles (settled bets from before the table existed are backfilled at the next settlement run). One per bet (unique). Opening odds (first `OPEN` price at or before kick-off), closing odds and when that price was captured, `clv` = accepted odds / closing odds - 1, `fair_clv` = accepted odds x fair closing probability - 1 (the closing prices of every selection of the same market with the margin removed proportionally) and `margin_at_close` (sum of 1 / closing odds - 1). Every number is NULL when unknown (no price after the bet, or another selection of the market had no closing price captured within 5 minutes of the bet side's closing price, so the margin and fair CLV would mix prices that never stood together), never zero. `failed` is true when working it out raised an error (logged): the row has no numbers and is not retried on later settlement runs. Shown on My bets as `openingOdds`, `closingOdds`, `clv`, `fairClv`, `marginAtClose` and `closingLineStatus` (`PENDING` no row yet, `RECORDED`, `FAILED`) of `BetIntentView`. |
 | `bookmaker_accounts` | The user's accounts (the paper wallet, and bookmaker accounts once connected). Unique per `(user, provider, mode)`. |
 | `bookmaker_capabilities` | What each provider can do (`ODDS_FEED`, `PLAYER_PROPS`, `BALANCE`, `BET_HISTORY`, `BET_PLACEMENT`, `STATUS_RECONCILIATION`) and the verified status. Unique per `(provider, capability)`. |
 | `account_balance_snapshots` | Balance, available money and open exposure over time. The paper wallet starts with an `OPENING_BALANCE` row and gets a new row after every bet change and settlement. |
@@ -577,6 +591,7 @@ The only way DEMO rows are removed is the local DEMO reset, which uses `TRUNCATE
 | `recommendation_decisions.recommendation_id` UNIQUE | One decision per tip. |
 | `bets.bet_intent_id` UNIQUE and `bets(account_id, platform_reference)` UNIQUE | One placed bet per intent, and a bookmaker reference can only be recorded once per account. |
 | `settlements.bet_id` UNIQUE | A bet is settled once. |
+| `bet_closing_lines.bet_id` UNIQUE | One closing line record per bet; writing it again returns the existing row. |
 | `bet_status_events(bet_intent_id, seq)` UNIQUE | No gaps or duplicates in the state history. |
 
 The ACCEPT BET flow stores the intent as `SUBMISSION_PENDING` in one transaction **before** calling the adapter, and stores the adapter's answer in a second transaction. A crash can therefore never hide a bet. An unclear answer becomes `SUBMISSION_UNKNOWN`, which blocks any new submission for that tip until it is reconciled.

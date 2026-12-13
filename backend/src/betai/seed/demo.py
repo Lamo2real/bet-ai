@@ -95,6 +95,7 @@ RNG_SEED = 20261129
 
 #: Tables wiped by a DEMO reset. Users, settings, risk limit history and the audit trail are kept.
 RESET_TABLES = (
+    "bet_closing_lines",
     "settlements",
     "bet_status_events",
     "bets",
