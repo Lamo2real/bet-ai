@@ -26,7 +26,7 @@ bet-ai/
 │  │  ├─ api/              FastAPI app, auth, hardening middleware, Lambda handler (Mangum)
 │  │  ├─ providers/        Sportmonks and The Odds API clients
 │  │  ├─ ingestion/        one ingestion cycle, Lambda entry point
-│  │  ├─ evaluation/       point-in-time backtests and reports
+│  │  ├─ evaluation/       point-in-time backtests, benchmarks and reports
 │  │  ├─ execution/        execution worker Lambda placeholder (refuses every message)
 │  │  └─ seed/             DEMO world, built through the real engine and execution flow
 │  ├─ tests/               pytest (core, parity, db, api, providers, ingestion, evaluation)
@@ -140,8 +140,8 @@ Taken from `backend/openapi.json`. All paths are under `/v1`. Everything needs s
 | GET | `/v1/recommendations/{id}` | One recommendation with its full evidence |
 | POST | `/v1/recommendations/{id}/accept` | ACCEPT BET (paper mode) |
 | POST | `/v1/recommendations/{id}/reject` | DON'T BET |
-| GET | `/v1/bets` | Bet intents, paper and live |
-| GET | `/v1/bets/{id}` | One bet intent with its state history |
+| GET | `/v1/bets` | Bet intents, paper and live, with the closing line value of settled bets (`BetIntentView`) |
+| GET | `/v1/bets/{id}` | One bet intent with its state history and closing line value |
 | GET | `/v1/fixtures` | Monitored matches with lineups and role changes |
 | GET | `/v1/accounts` | Bookmaker accounts and what each can do |
 | GET | `/v1/performance` | Per-strategy results and calibration buckets |
@@ -227,7 +227,7 @@ The current accept flow walks `CREATED` to `SUBMISSION_PENDING` in one transacti
 
 - Raw implied probability `= 1 / O`.
 - Expected value per unit `= p * O - 1`.
-- Margin-adjusted probability only when every selection of the comparable market is priced: `(1/O_i) / sum(1/O_j)`.
+- Margin-adjusted ("fair") probability only when every selection of the comparable market is priced, with the user's method (`picks.devigMethod`): PROPORTIONAL `(1/O_i) / sum(1/O_j)`, or SHIN (default), POWER or ODDS_RATIO, which put more of the margin on longshots (`betai.core.odds.fair_probabilities`, see "Margin removal" in `docs/STRATEGY_SKILLS.md`). The method is stored on the recommendation.
 - Confidence (1 to 100) is a weighted sum of documented factors. It is **not** a probability. If critical inputs are missing, the engine returns `INSUFFICIENT_DATA` and no recommendation is created. Details in `docs/STRATEGY_SKILLS.md`.
 
 ## 10. Strategy skills

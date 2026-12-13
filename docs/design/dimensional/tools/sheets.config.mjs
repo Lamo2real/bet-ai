@@ -235,12 +235,16 @@ export const SHEETS = [
       [3, 'FIXED: bet title links are at least 24 tall (were 22) to meet the 24 × 24 target size.'],
       [4, 'Segmented filter and tabs: H 50.'],
       [5, 'FIXED: bet cards use P1 / P2.'],
+      [6, 'Closing line (finished bets): one line CL, text-sm, muted, with a 24 info tip (44 hit area). On cards it sits in the card stack (gap 16) above What happened; in the table it is a full-width row under the bet row, top pad 0, no rule between the two.'],
     ],
     marks: [[1, 'phone', 'gap'], [2, 'tablet', 'panel'], [3, 'desktop', 'panel']],
     details: [{ label: 'DETAIL A · BET CARD (PHONE)', vp: 'phone' }],
     radii: CARD_RADII,
     keyVars: KV,
-    tables: std([['TP', 'table panel pad', '8 / 12 TABLE'], ['HS', 'segmented h', '50'], ['LK', 'title link h min', '24']]),
+    tables: std([
+      ['TP', 'table panel pad', '8 / 12 TABLE'], ['HS', 'segmented h', '50'], ['LK', 'title link h min', '24'],
+      ['CL', 'closing line text', '14 = text-sm'], ['CG', 'closing line gap', '8 = space-2'], ['CT', 'closing line tip', '24 · hit 44'],
+    ]),
   },
   {
     key: 'accounts', dwg: 'UI-SCR-006', measure: 'accounts', title: 'Accounts',

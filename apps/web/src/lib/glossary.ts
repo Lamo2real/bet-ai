@@ -98,7 +98,7 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
   closingLineValue: {
     term: 'Closing line value',
     short: 'Did you get better odds than the final odds just before kick-off?',
-    long: 'Odds move as people learn more. If you bet at 3.00 and the odds were 2.60 at kick-off, you beat the market. Doing that often is a good sign the picks are smart, even before results come in. It is not enough on its own: you need to beat the final price by more than the bookmaker\'s margin.',
+    long: 'Odds move as people learn more. If you bet at 3.00 and the odds were 2.60 at kick-off, you beat the market. Doing that often is a good sign the picks are smart, even before results come in. It only counts if you beat the final price by more than the bookmaker\'s margin.',
   },
   brierScore: {
     term: 'Brier score',

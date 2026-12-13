@@ -464,3 +464,26 @@ def test_both_sides_of_one_market_are_scored_once_and_market_skills_skip_the_mar
     mirrored = [d for d in raw if d.record.strategy_key == "odds-comparison"]
     assert mirrored and len([d for d in kept if d.record.strategy_key == "odds-comparison"]) < len(mirrored)
     assert all(market_pick(d) is None for d in mirrored)
+
+
+def test_the_backtest_passes_the_users_margin_removal_method_to_the_skills(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The live engine hands settings.picks.devig_method to every skill input; the backtest must
+    # too, so the market skills and the value check remove the margin the same way.
+    base = BacktestConfig().settings
+    settings = base.model_copy(update={"picks": base.picks.model_copy(update={"devig_method": "POWER"})})
+    real = backtest_module.build_strategy_input
+    seen: Counter[str] = Counter()
+
+    def spy(*args: Any, **kwargs: Any) -> StrategyInput | None:
+        built = real(*args, **kwargs)
+        if built is not None:
+            seen[built.devig_method] += 1
+        return built
+
+    monkeypatch.setattr(backtest_module, "build_strategy_input", spy)
+    small = generate(SyntheticConfig(seed=2, n_teams=4, n_seasons=1))
+    result = run_backtest(small, BacktestConfig(settings=settings, strategies=("odds-comparison",)))
+    assert seen and set(seen) == {"POWER"}
+    assert result.dataset.skill_runs["odds-comparison"]["evaluated"] == sum(seen.values())

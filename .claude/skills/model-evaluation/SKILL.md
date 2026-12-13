@@ -17,10 +17,15 @@ description: Evaluate bet-ai probability models and strategy skills (Brier score
 
 Brier score, log loss, reliability curve (10 buckets), predicted vs actual frequency, ROI and yield with bootstrap 95% intervals, closing-line value only where valid comparable closing odds exist. Slice by market, competition, bookmaker, strategy, confidence band and period.
 
-## Baselines (the model must beat both out of sample)
+## Baselines and benchmarks (the model must beat all of them out of sample)
 
 1. Margin-adjusted market probability (raw implied when the market is incomplete).
 2. Player's historical rate for the market in the usual role.
+3. The margin-free closing line of the same bookmaker on the same events (`closing_market`). If the closing line has the lower log loss, the model has no edge yet, whatever the profit says.
+4. The leave-one-out bookmaker consensus at decision time (the Kaunitz rule), with a "beats consensus" column.
+5. Stable across walk-forward folds (`evaluation/walkforward.py`, `--walk-forward`), not only on one test split.
+
+Recalibration (`evaluation/calibrate.py`, isotonic) is fitted on VALIDATION only, scored on TEST, and never applied in the live engine.
 
 ## Leakage checks (fail the run if any trips)
 

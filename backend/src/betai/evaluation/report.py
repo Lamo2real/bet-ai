@@ -31,9 +31,19 @@ from betai.core.metrics import (
 )
 
 from .backtest import clv_of
-from .baselines import MARKET_DERIVED_SKILLS, base_rate_pick, compare_to_baseline, market_pick, scored
+from .baselines import (
+    MARKET_DERIVED_SKILLS,
+    base_rate_pick,
+    closing_pick_model_only,
+    compare_to_baseline,
+    market_pick,
+    scored,
+)
+from .benchmarks import closing_benchmark, consensus_benchmark
+from .calibrate import recalibration_report
 from .dataset import EvaluationDataset, SettledDecision
 from .leakage import label_shuffle_check
+from .settlement import profit_for
 from .stats import (
     DEFAULT_BOOTSTRAP_RESAMPLES,
     DEFAULT_SEED,
@@ -204,6 +214,82 @@ def by_skill(dataset: EvaluationDataset, th: Thresholds) -> list[dict[str, Any]]
     return out
 
 
+NOT_VALIDATED = (
+    "NOT VALIDATED: on synthetic DEMO data these groups only show that the code runs. "
+    "They say nothing about real prices."
+)
+
+#: Odds bands for the expected value breakdown (lower bound included, upper bound excluded).
+ODDS_BANDS: tuple[tuple[Decimal, Decimal | None, str], ...] = (
+    (Decimal("1.01"), Decimal("1.50"), "1.01 to 1.49"),
+    (Decimal("1.50"), Decimal("2.00"), "1.50 to 1.99"),
+    (Decimal("2.00"), Decimal("3.00"), "2.00 to 2.99"),
+    (Decimal("3.00"), Decimal("5.00"), "3.00 to 4.99"),
+    (Decimal("5.00"), None, "5.00 and up"),
+)
+
+
+def odds_band(odds: Decimal) -> str:
+    for lo, hi, name in ODDS_BANDS:
+        if odds >= lo and (hi is None or odds < hi):
+            return name
+    return "below 1.01"
+
+
+def _flat_block(rows: Sequence[SettledDecision], *, seed: int, th: Thresholds) -> dict[str, Any]:
+    """Count, mean CLV, mean expected value, flat 1 unit yield with interval and hit rate."""
+    clvs = [v for v in (clv_of(d) for d in rows) if v is not None]
+    evs = [d.record.expected_value for d in rows if d.record.expected_value is not None]
+    priced = [d for d in rows if d.record.odds is not None and d.result is not None]
+    profits = [profit_for(Decimal(1), d.record.odds, d.result) for d in priced if d.record.odds and d.result]
+    stakes = [Decimal(1)] * len(profits)
+    iv = yield_interval(stakes, profits, seed=seed, resamples=th.resamples) if len(profits) >= 2 else None
+    wins = sum(1 for d in priced if d.outcome == 1)
+    clean = sum(1 for d in priced if d.outcome is not None)
+    return {
+        "n": len(rows),
+        "mean_clv": _d(_mean_dec(clvs)),
+        "n_clv": len(clvs),
+        "mean_ev": _d(_mean_dec(evs)),
+        "flat_yield": fmt4(CTX.divide(sum(profits, Decimal(0)), Decimal(len(profits)))) if profits else None,
+        "yield_interval": iv.as_strings() if iv else None,
+        "hit_rate": fmt4(Decimal(wins) / clean) if clean else None,
+    }
+
+
+def clv_deciles(rows: Sequence[SettledDecision], *, seed: int, th: Thresholds) -> list[dict[str, Any]]:
+    """Recommendations with a closing price, sorted by CLV and cut into ten groups of equal size."""
+    withclv = sorted(
+        ((v, d) for d in rows if (v := clv_of(d)) is not None),
+        key=lambda t: (t[0], t[1].record.record_id),
+    )
+    n = len(withclv)
+    out: list[dict[str, Any]] = []
+    groups = min(10, n)
+    for g in range(groups):
+        part = withclv[g * n // groups : (g + 1) * n // groups]
+        if not part:
+            continue
+        out.append(
+            {
+                "decile": g + 1,
+                "clv_from": fmt4(part[0][0]),
+                "clv_to": fmt4(part[-1][0]),
+                **_flat_block([d for _, d in part], seed=seed, th=th),
+            }
+        )
+    return out
+
+
+def ev_by_odds_band(rows: Sequence[SettledDecision], *, seed: int, th: Thresholds) -> list[dict[str, Any]]:
+    by: dict[str, list[SettledDecision]] = {}
+    for d in rows:
+        if d.record.odds is not None:
+            by.setdefault(odds_band(d.record.odds), []).append(d)
+    order = [name for _, _, name in ODDS_BANDS] + ["below 1.01"]
+    return [{"band": b, **_flat_block(by[b], seed=seed, th=th)} for b in order if b in by]
+
+
 def confidence_band(d: SettledDecision) -> str:
     c = d.record.confidence
     if c is None:
@@ -229,6 +315,7 @@ def build_report(
     thresholds: Thresholds | None = None,
     headline_split: str | None = None,
     title: str | None = None,
+    walk_forward: dict[str, Any] | None = None,
 ) -> Report:
     """Build the report. ``headline_split`` (for example ``TEST``) selects the slice that
     carries the headline verdict; ``None`` uses every decision (live paper trading)."""
@@ -252,7 +339,11 @@ def build_report(
     buckets = [b.model_dump(by_alias=False) for b in calibration_buckets(probs, ys, th.bins)] if sc else []
     comparisons: dict[str, Any] = {}
     skill_rows = []
-    for name, pick in (("market", market_pick), ("league_base_rate", base_rate_pick)):
+    for name, pick in (
+        ("market", market_pick),
+        ("league_base_rate", base_rate_pick),
+        ("closing_market", closing_pick_model_only),
+    ):
         cmp = compare_to_baseline(name, head_rows, pick, seed=seed, resamples=th.resamples)
         if cmp is None:
             comparisons[name] = None
@@ -278,6 +369,15 @@ def build_report(
         "with an interval that excludes zero.",
     }
 
+    recs = [d for d in head_rows if d.record.outcome_kind == "RECOMMEND"]
+    recalibration = (
+        recalibration_report(
+            [d for d in ds if d.record.split == "VALIDATION"],
+            [d for d in ds if d.record.split == "TEST"],
+        )
+        if headline_split == "TEST"
+        else None
+    )
     shuffle = label_shuffle_check(ds, seed=seed)
     data: dict[str, Any] = {
         "title": title or "Evaluation report",
@@ -325,6 +425,29 @@ def build_report(
             ),
             "note": "Only where a later OPEN price from the same bookmaker and selection exists.",
         },
+        "benchmarks": {
+            "closing_line": closing_benchmark(
+                head_rows, seed=seed, resamples=th.resamples, min_n=th.min_predictions
+            ),
+            "consensus": consensus_benchmark(
+                head_rows,
+                seed=seed,
+                resamples=th.resamples,
+                min_n=th.min_predictions,
+                min_books=dataset.meta.get("consensus_min_books"),
+            ),
+        },
+        "value_breakdowns": {
+            "validated": not demo,
+            "label": NOT_VALIDATED if demo else None,
+            "clv_deciles": clv_deciles(recs, seed=seed, th=th),
+            "ev_by_odds_band": ev_by_odds_band(recs, seed=seed, th=th),
+            "note": "Every recommendation in the headline slice at a flat 1 unit stake (not the simulated "
+            "user's bets). If value is real, higher CLV deciles should earn more; a pattern on a small "
+            "or synthetic sample is noise.",
+        },
+        "recalibration": recalibration,
+        "walk_forward": walk_forward,
         "label_shuffle": None
         if shuffle is None
         else {
@@ -361,6 +484,12 @@ def _headline_verdict(summary: dict[str, Any], comparisons: dict[str, Any], th: 
         parts.append("Against the market baseline: " + market["verdict"])
     else:
         parts.append(f"No market baseline could be computed: {TOO_EARLY}.")
+    closing = comparisons.get("closing_market")
+    if closing:
+        if Decimal(closing["baseline_log_loss"]) <= Decimal(closing["model_log_loss"]):
+            parts.append("Against the closing line: NO EDGE YET (the closing line has the lower log loss)")
+        else:
+            parts.append("Against the closing line: " + closing["verdict"])
     return " | ".join(parts)
 
 
@@ -532,7 +661,7 @@ def _markdown(d: dict[str, Any]) -> str:
     )
     lines += ["## Baselines", ""]
     rows = []
-    for name in ("market", "league_base_rate"):
+    for name in ("market", "league_base_rate", "closing_market"):
         b = d["baselines"].get(name)
         if b is None:
             rows.append([name, "0", "n/a", "n/a", "n/a", "n/a", "no comparable rows"])
@@ -558,7 +687,8 @@ def _markdown(d: dict[str, Any]) -> str:
         "(below 0 favours the model). Each event is scored once: when a skill prices both sides of "
         "a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. "
         "Rows from skills whose estimate is the market consensus itself "
-        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market comparison.",
+        f"({', '.join(sorted(MARKET_DERIVED_SKILLS))}) are left out of the market and "
+        "closing_market comparisons.",
         "",
         f"No-bet baseline: {d['baselines']['no_bet']['note']} Model profit on the headline slice: "
         f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",
@@ -580,6 +710,7 @@ def _markdown(d: dict[str, Any]) -> str:
         ],
     )
     lines += [clv["note"], ""]
+    lines += _benchmarks_md(d)
     if d["label_shuffle"]:
         s = d["label_shuffle"]
         shuffle_text = (
@@ -608,6 +739,176 @@ def _markdown(d: dict[str, Any]) -> str:
         lines += [f"### {title}", ""] + _breakdown(d["breakdowns"][name], th)
     lines += ["## Honest reporting", "", d["statement"], ""]
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _benchmarks_md(d: dict[str, Any]) -> list[str]:
+    lines: list[str] = []
+    bm = d.get("benchmarks")
+    if bm:
+        cl = bm["closing_line"]
+        lines += ["## Benchmark: the closing line", ""]
+        lines += [
+            "**If the closing line has a lower log loss than the model on the same events, the model has "
+            "no edge yet, whatever the profit says.**",
+            "",
+        ]
+        lines += _bench_table(cl["rows"], "Closing log loss", "Closing Brier", "Verdict")
+        lines += [cl["note"], ""]
+        cs = bm["consensus"]
+        lines += ["## Benchmark: the bookmaker consensus (Kaunitz rule)", ""]
+        lines += [f"Minimum other bookmakers for a consensus: {_cell(cs['min_books'])}.", ""]
+        lines += _bench_table(cs["rows"], "Consensus log loss", "Consensus Brier", "Beats consensus")
+        r = cs["rule"]
+        lines += [
+            f"The rule itself (back a price above 1 / (consensus minus {r['alpha']})): "
+            f"{r['bets']} bets out of {r['events_with_consensus']} events with a consensus, flat yield "
+            f"{_cell(r['yield'])} (95% interval {_iv(r['yield_interval'])}), "
+            f"hit rate {_cell(r['hit_rate'])}. "
+            f"{r['note']}",
+            "",
+            cs["note"],
+            "",
+        ]
+    vb = d.get("value_breakdowns")
+    if vb:
+        lines += ["## Closing line value deciles and expected value by odds band", ""]
+        if vb["label"]:
+            lines += [f"> **{vb['label']}**", ""]
+        lines += ["### By closing line value decile (recommendations)", ""]
+        lines += _table(
+            ["Decile", "CLV from", "CLV to", "Count", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
+            [
+                [
+                    str(r["decile"]),
+                    r["clv_from"],
+                    r["clv_to"],
+                    str(r["n"]),
+                    _cell(r["mean_clv"]),
+                    _cell(r["flat_yield"]),
+                    _iv(r["yield_interval"]),
+                    _cell(r["hit_rate"]),
+                ]
+                for r in vb["clv_deciles"]
+            ],
+        )
+        lines += ["### Expected value by odds band (recommendations)", ""]
+        lines += _table(
+            ["Odds band", "Count", "Mean EV", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
+            [
+                [
+                    r["band"],
+                    str(r["n"]),
+                    _cell(r["mean_ev"]),
+                    _cell(r["mean_clv"]),
+                    _cell(r["flat_yield"]),
+                    _iv(r["yield_interval"]),
+                    _cell(r["hit_rate"]),
+                ]
+                for r in vb["ev_by_odds_band"]
+            ],
+        )
+        lines += [vb["note"], ""]
+    rc = d.get("recalibration")
+    if rc:
+        lines += ["## Isotonic recalibration (offline only)", ""]
+        lines += _table(
+            ["Skill", "Fit rows", "Test rows", "Blocks", "Brier before", "Brier after", "Log loss before",
+             "Log loss after", "Note"],
+            [
+                [
+                    r["strategy"],
+                    str(r["n_fit"]),
+                    str(r["n_test"]),
+                    _cell(r["blocks"]),
+                    _cell(r["brier_before"]),
+                    _cell(r["brier_after"]),
+                    _cell(r["log_loss_before"]),
+                    _cell(r["log_loss_after"]),
+                    _cell(r["note"]),
+                ]
+                for r in rc["by_strategy"]
+            ],
+        )  # fmt: skip
+        t = rc["total"]
+        if t:
+            lines += [
+                f"All fitted skills on the test split ({t['n_test']} rows): Brier {t['brier_before']} to "
+                f"{t['brier_after']}, log loss {t['log_loss_before']} to {t['log_loss_after']}.",
+                "",
+            ]
+        lines += [rc["note"], ""]
+    wf = d.get("walk_forward")
+    if wf:
+        lines += ["## Walk-forward folds", ""]
+        lines += [
+            f"Mode: {wf['mode']}, {wf['n_folds']} folds, first {wf['initial_fraction']} of fixtures before "
+            f"the first test window, purge gap {wf['purge_gap_days']} days. Leakage findings: "
+            f"{len(wf['leakage_findings'])}.",
+            "",
+        ]
+        lines += _table(
+            ["Fold", "Test window", "Test fixtures", "Scored", "Brier", "Log loss",
+             "Model / closing log loss (same events)", "Recalibrated log loss", "Bets", "Yield"],
+            [
+                [
+                    str(r["fold"]),
+                    f"{r['test_start']} to {r['test_end']}",
+                    str(r["fixtures"]["TEST"]),
+                    str(r["n_scored"]),
+                    _cell(r["brier"]),
+                    _cell(r["log_loss"]),
+                    _same_events(r["closing"]),
+                    _cell(r["recalibrated_log_loss"]),
+                    str(r["n_bets"]),
+                    _cell(r["yield"]),
+                ]
+                for r in wf["folds"]
+            ],
+        )  # fmt: skip
+        st = wf["stability"]
+        lines += [
+            "Stability across folds:",
+            "",
+            f"- Brier: {_spread_md(st['brier'])}",
+            f"- Log loss: {_spread_md(st['log_loss'])}",
+            f"- Yield: {_spread_md(st['yield'])}",
+            f"- Folds where the model beat the closing line: {st['folds_beating_closing_line']}. "
+            f"Folds where it beat the market at decision time: {st['folds_beating_market']}.",
+            f"- {st['verdict']}",
+            "",
+            wf["note"],
+            "",
+        ]
+    return lines
+
+
+def _same_events(c: dict[str, Any] | None) -> str:
+    return "n/a" if not c else f"{c['model_log_loss']} / {c['benchmark_log_loss']} (n {c['n']})"
+
+
+def _spread_md(v: dict[str, str] | None) -> str:
+    return "n/a" if not v else f"mean {v['mean']}, from {v['min']} to {v['max']} ({v['folds']} folds)"
+
+
+def _bench_table(rows: list[dict[str, Any]], ll: str, br: str, verdict: str) -> list[str]:
+    if not rows:
+        return ["No comparable rows.", ""]
+    return _table(
+        ["Skill", "Events", "Model log loss", ll, "Model Brier", br, "Brier diff 95% interval", verdict],
+        [
+            [
+                r["strategy"],
+                str(r["n"]),
+                r["model_log_loss"],
+                r["benchmark_log_loss"],
+                r["model_brier"],
+                r["benchmark_brier"],
+                _iv(r["brier_diff_interval"]),
+                r["verdict"],
+            ]
+            for r in rows
+        ],
+    )
 
 
 def write_report(report: Report, out_dir: Path, name: str) -> tuple[Path, Path]:

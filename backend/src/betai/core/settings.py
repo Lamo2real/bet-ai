@@ -53,6 +53,7 @@ def default_settings() -> Settings:
                 "markets": list(MARKET_TYPES),
                 "bookmakers": [],
                 "strategies": default_strategy_toggles(),
+                "devigMethod": "SHIN",
             },
             "alerts": {
                 "inApp": True,

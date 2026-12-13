@@ -597,6 +597,10 @@ class Recommendation(Base):
             name="recommendations_status_chk",
         ),
         CheckConstraint("confidence between 1 and 100", name="recommendations_confidence_chk"),
+        CheckConstraint(
+            "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
+            name="recommendations_devig_method_chk",
+        ),
         Index("recommendations_user_status_idx", "user_id", "status", "created_at"),
         Index("recommendations_fixture_idx", "fixture_id"),
     )
@@ -623,6 +627,9 @@ class Recommendation(Base):
     estimated_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     implied_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     margin_adjusted_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # How the margin was removed for margin_adjusted_probability (PROPORTIONAL, SHIN, POWER,
+    # ODDS_RATIO). NULL when there is no margin-adjusted probability, or for rows from before 0003.
+    devig_method: Mapped[str | None] = mapped_column(Text)
     expected_value: Mapped[Decimal] = mapped_column(Numeric(18, 8, asdecimal=True), nullable=False)
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)
@@ -791,6 +798,30 @@ class Settlement(Base):
     currency: Mapped[str] = _currency()
     source: Mapped[str] = mapped_column(Text, nullable=False)
     settled_at: Mapped[dt.datetime] = _ts()
+
+
+class BetClosingLine(Base):
+    """Closing line value of one bet, written when the bet settles (one row per bet).
+
+    Every number is NULL when it is unknown (for example no price was seen after the bet, or the
+    other side of the market had no closing price, so the margin and fair CLV cannot be worked out).
+    ``clv`` = taken / closing - 1. ``fair_clv`` = taken * fair closing probability - 1 (margin taken out).
+    ``failed`` is True when working it out raised (logged): every number is NULL and it is not retried.
+    """
+
+    __tablename__ = "bet_closing_lines"
+    __table_args__ = (UniqueConstraint("bet_id", name="bet_closing_lines_bet_uq"),)
+
+    id: Mapped[str] = _id()
+    bet_id: Mapped[str] = _fk("bets.id")
+    opening_odds: Mapped[Decimal | None] = mapped_column(ODDS)
+    closing_odds: Mapped[Decimal | None] = mapped_column(ODDS)
+    closing_captured_at: Mapped[dt.datetime | None] = _ts(required=False)
+    clv: Mapped[Decimal | None] = mapped_column(PROB)
+    fair_clv: Mapped[Decimal | None] = mapped_column(PROB)
+    margin_at_close: Mapped[Decimal | None] = mapped_column(PROB)
+    failed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    created_at: Mapped[dt.datetime] = _created_at()
 
 
 # ---------------------------------------------------------------------------

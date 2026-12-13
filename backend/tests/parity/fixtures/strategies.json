@@ -11357,7 +11357,7 @@
         "name": "Market lag",
         "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
         "status": "IMPLEMENTED",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "relevantMarkets": [
           "ANYTIME_GOALSCORER",
           "PLAYER_SHOTS",
@@ -11372,7 +11372,7 @@
         "name": "Odds comparison",
         "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
         "status": "IMPLEMENTED",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "relevantMarkets": [
           "ANYTIME_GOALSCORER",
           "PLAYER_SHOTS",
@@ -11400,6 +11400,1271 @@
       "opponent-weakness": true,
       "market-lag": true,
       "odds-comparison": true
+    }
+  },
+  {
+    "name": "oddsComparison outlier signal SHIN",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.47",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.10",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.15",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.68",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.05",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.72",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "odds-comparison",
+          "headline": "DemoBook Alpha pays 2.7 for Tom Ashby over 1.5 shots, clearly more than the other 3 bookmakers think is fair (4 bookmakers compared)."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Alpha offers 2.70 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Alpha",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Gamma offers 2.15 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Gamma",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Beta offers 2.10 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Beta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Delta offers 2.05 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Delta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "We treat these 4 prices as the same bet because the market, line, selection and settlement rules text all match. This is our check, not a statement from the bookmakers.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "The best price, 2.7 at DemoBook Alpha, pays 31.71% more than the lowest price (2.05).",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Leaving out DemoBook Alpha, we removed each other bookmaker's margin (DemoBook Beta 0.0644, DemoBook Delta 0.0692, DemoBook Gamma 0.0604) with the Shin method. Together their prices suggest a fair chance of about 0.4440 for Tom Ashby over 1.5 shots; they differ by up to 0.0183. This is our calculation from the prices, not a promise of any result.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "If that fair chance is right, 2.7 would win back on average about 19.9% more than the stake over many bets like this (we need more than 3%). We think DemoBook Alpha is slow or generous on this price. Such prices often move quickly, and the other bookmakers can be wrong too.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "market.comparable_bets",
+          "value": 2
+        },
+        {
+          "key": "market.outlier_bets",
+          "value": 1
+        },
+        {
+          "key": "market.bookmakers_compared",
+          "value": 4
+        },
+        {
+          "key": "market.quotes_left_out",
+          "value": 0
+        },
+        {
+          "key": "market.devig_method",
+          "value": "SHIN"
+        },
+        {
+          "key": "market.best_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.7"
+        },
+        {
+          "key": "market.best_bookmaker:PLAYER_SHOTS:OVER:1.5",
+          "value": "DemoBook Alpha"
+        },
+        {
+          "key": "market.lowest_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.05"
+        },
+        {
+          "key": "market.price_improvement:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.3171"
+        },
+        {
+          "key": "market.bookmaker_count:PLAYER_SHOTS:OVER:1.5",
+          "value": 4
+        },
+        {
+          "key": "market.consensus_probability:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.4440"
+        },
+        {
+          "key": "market.consensus_bookmakers:PLAYER_SHOTS:OVER:1.5",
+          "value": 3
+        },
+        {
+          "key": "market.consensus_dispersion:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.0183"
+        },
+        {
+          "key": "market.edge_vs_consensus:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.1989"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.4440"
+        }
+      ]
+    }
+  },
+  {
+    "name": "oddsComparison outlier signal PROPORTIONAL",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.47",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.10",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.15",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.68",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.05",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.72",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ],
+      "devigMethod": "PROPORTIONAL"
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "odds-comparison",
+          "headline": "DemoBook Alpha pays 2.7 for Tom Ashby over 1.5 shots, clearly more than the other 3 bookmakers think is fair (4 bookmakers compared)."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Alpha offers 2.70 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Alpha",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Gamma offers 2.15 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Gamma",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Beta offers 2.10 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Beta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Delta offers 2.05 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Delta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "We treat these 4 prices as the same bet because the market, line, selection and settlement rules text all match. This is our check, not a statement from the bookmakers.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "The best price, 2.7 at DemoBook Alpha, pays 31.71% more than the lowest price (2.05).",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Leaving out DemoBook Alpha, we removed each other bookmaker's margin (DemoBook Beta 0.0644, DemoBook Delta 0.0692, DemoBook Gamma 0.0604) with the proportional method. Together their prices suggest a fair chance of about 0.4474 for Tom Ashby over 1.5 shots; they differ by up to 0.0176. This is our calculation from the prices, not a promise of any result.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "If that fair chance is right, 2.7 would win back on average about 20.8% more than the stake over many bets like this (we need more than 3%). We think DemoBook Alpha is slow or generous on this price. Such prices often move quickly, and the other bookmakers can be wrong too.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "market.comparable_bets",
+          "value": 2
+        },
+        {
+          "key": "market.outlier_bets",
+          "value": 1
+        },
+        {
+          "key": "market.bookmakers_compared",
+          "value": 4
+        },
+        {
+          "key": "market.quotes_left_out",
+          "value": 0
+        },
+        {
+          "key": "market.devig_method",
+          "value": "PROPORTIONAL"
+        },
+        {
+          "key": "market.best_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.7"
+        },
+        {
+          "key": "market.best_bookmaker:PLAYER_SHOTS:OVER:1.5",
+          "value": "DemoBook Alpha"
+        },
+        {
+          "key": "market.lowest_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.05"
+        },
+        {
+          "key": "market.price_improvement:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.3171"
+        },
+        {
+          "key": "market.bookmaker_count:PLAYER_SHOTS:OVER:1.5",
+          "value": 4
+        },
+        {
+          "key": "market.consensus_probability:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.4474"
+        },
+        {
+          "key": "market.consensus_bookmakers:PLAYER_SHOTS:OVER:1.5",
+          "value": 3
+        },
+        {
+          "key": "market.consensus_dispersion:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.0176"
+        },
+        {
+          "key": "market.edge_vs_consensus:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.2080"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.4474"
+        }
+      ]
+    }
+  },
+  {
+    "name": "oddsComparison outlier signal POWER",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.47",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.10",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.15",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.68",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.05",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.72",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ],
+      "devigMethod": "POWER"
+    },
+    "expected": {
+      "kind": "SIGNAL",
+      "signals": [
+        {
+          "key": "odds-comparison",
+          "headline": "DemoBook Alpha pays 2.7 for Tom Ashby over 1.5 shots, clearly more than the other 3 bookmakers think is fair (4 bookmakers compared)."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Alpha offers 2.70 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Alpha",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Gamma offers 2.15 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Gamma",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Beta offers 2.10 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Beta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "DemoBook Delta offers 2.05 for Tom Ashby over 1.5 shots.",
+          "source": "DemoBook Delta",
+          "observedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "We treat these 4 prices as the same bet because the market, line, selection and settlement rules text all match. This is our check, not a statement from the bookmakers.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "MARKET",
+          "text": "The best price, 2.7 at DemoBook Alpha, pays 31.71% more than the lowest price (2.05).",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "STATISTIC",
+          "text": "Leaving out DemoBook Alpha, we removed each other bookmaker's margin (DemoBook Beta 0.0644, DemoBook Delta 0.0692, DemoBook Gamma 0.0604) with the power method. Together their prices suggest a fair chance of about 0.4423 for Tom Ashby over 1.5 shots; they differ by up to 0.0186. This is our calculation from the prices, not a promise of any result.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        },
+        {
+          "kind": "INFERENCE",
+          "text": "If that fair chance is right, 2.7 would win back on average about 19.4% more than the stake over many bets like this (we need more than 3%). We think DemoBook Alpha is slow or generous on this price. Such prices often move quickly, and the other bookmakers can be wrong too.",
+          "source": "odds-comparison v1.1.0",
+          "observedAtUtc": "2026-11-29T18:00:00Z"
+        }
+      ],
+      "features": [
+        {
+          "key": "market.comparable_bets",
+          "value": 2
+        },
+        {
+          "key": "market.outlier_bets",
+          "value": 1
+        },
+        {
+          "key": "market.bookmakers_compared",
+          "value": 4
+        },
+        {
+          "key": "market.quotes_left_out",
+          "value": 0
+        },
+        {
+          "key": "market.devig_method",
+          "value": "POWER"
+        },
+        {
+          "key": "market.best_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.7"
+        },
+        {
+          "key": "market.best_bookmaker:PLAYER_SHOTS:OVER:1.5",
+          "value": "DemoBook Alpha"
+        },
+        {
+          "key": "market.lowest_price:PLAYER_SHOTS:OVER:1.5",
+          "value": "2.05"
+        },
+        {
+          "key": "market.price_improvement:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.3171"
+        },
+        {
+          "key": "market.bookmaker_count:PLAYER_SHOTS:OVER:1.5",
+          "value": 4
+        },
+        {
+          "key": "market.consensus_probability:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.4423"
+        },
+        {
+          "key": "market.consensus_bookmakers:PLAYER_SHOTS:OVER:1.5",
+          "value": 3
+        },
+        {
+          "key": "market.consensus_dispersion:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.0186"
+        },
+        {
+          "key": "market.edge_vs_consensus:PLAYER_SHOTS:OVER:1.5",
+          "value": "0.1941"
+        }
+      ],
+      "estimates": [
+        {
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "probability": "0.4423"
+        }
+      ]
+    }
+  },
+  {
+    "name": "oddsComparison too few other complete markets",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.47",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.10",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.15",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.68",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "ABSTAIN",
+      "reasons": [
+        "Too few other bookmakers price both sides of the same bet. We need at least 3 besides the one with the best price to work out a fair price."
+      ]
+    }
+  },
+  {
+    "name": "oddsComparison best price not clearly above consensus",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.20",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.66",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.10",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Beta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.15",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Gamma",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.68",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.05",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Delta",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.72",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "ABSTAIN",
+      "reasons": [
+        "The best price is not clearly above the fair price of the other bookmakers (it must pay more than 3% above it)."
+      ]
+    }
+  },
+  {
+    "name": "oddsComparison one bookmaker only",
+    "fn": "evaluateOddsComparison",
+    "input": {
+      "fixture": {
+        "id": "fx-demo-1",
+        "competition": "Demo Premier League",
+        "homeTeam": "Northbridge FC",
+        "awayTeam": "Eastvale Rovers",
+        "kickoffUtc": "2026-11-29T19:00:00Z",
+        "status": "SCHEDULED"
+      },
+      "player": {
+        "id": "pl-demo-1",
+        "name": "Tom Ashby",
+        "team": "Northbridge FC",
+        "usualPosition": "CB"
+      },
+      "matchRole": {
+        "position": "ST",
+        "roleDescription": "Lone striker",
+        "certainty": "CONFIRMED",
+        "source": "DEMO lineup feed",
+        "observedAtUtc": "2026-11-29T17:45:00Z"
+      },
+      "lineupStatus": "CONFIRMED",
+      "history": {
+        "DEFENSIVE": {
+          "appearances": 60,
+          "minutes": 5200,
+          "shots": 52,
+          "shotsOnTarget": 18,
+          "goals": 6,
+          "assists": 2
+        },
+        "ATTACKING": {
+          "appearances": 4,
+          "minutes": 270,
+          "shots": 7,
+          "shotsOnTarget": 3,
+          "goals": 1,
+          "assists": 0
+        }
+      },
+      "expectedMinutes": {
+        "minutes": 80,
+        "certainty": "0.8"
+      },
+      "team": {
+        "name": "Northbridge FC",
+        "attackIndex": 1
+      },
+      "opponent": {
+        "name": "Eastvale Rovers",
+        "defenceWeaknessIndex": 1
+      },
+      "timestamps": {
+        "lineupAtUtc": "2026-11-29T17:45:00Z",
+        "statsAtUtc": "2026-11-28T06:00:00Z"
+      },
+      "now": "2026-11-29T18:00:00Z",
+      "oddsSnapshots": [
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "OVER",
+          "odds": "2.70",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        },
+        {
+          "bookmaker": "DemoBook Alpha",
+          "market": "PLAYER_SHOTS",
+          "line": "1.5",
+          "selection": "UNDER",
+          "odds": "1.47",
+          "marketStatus": "OPEN",
+          "settlementRules": "DEMO rules: void if the player does not start.",
+          "inPlay": false,
+          "dataSource": "DEMO",
+          "capturedAtUtc": "2026-11-29T17:59:30Z"
+        }
+      ]
+    },
+    "expected": {
+      "kind": "ABSTAIN",
+      "reasons": [
+        "Only one bookmaker has prices for this player, so there is nothing to compare."
+      ]
     }
   }
 ]

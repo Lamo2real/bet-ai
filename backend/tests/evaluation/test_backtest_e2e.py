@@ -220,12 +220,16 @@ def test_report_on_synthetic_data_says_demo_and_too_early() -> None:
 def test_cli_backtest_writes_markdown_and_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     code = main(
         ["backtest", "--dataset", "synthetic", "--seed", "1", "--teams", "8", "--seasons", "1",
-         "--resamples", "50", "--out", str(tmp_path), "--name", "t"]
+         "--resamples", "50", "--out", str(tmp_path), "--name", "t", "--walk-forward", "--folds", "2",
+         "--consensus-min-books", "1"]
     )  # fmt: skip
     assert code == 0
     md = (tmp_path / "t.md").read_text(encoding="utf-8")
     data = json.loads((tmp_path / "t.json").read_text(encoding="utf-8"))
     assert DEMO_BANNER in md and data["banner"] == DEMO_BANNER
+    assert "Walk-forward folds" in md and len(data["walk_forward"]["folds"]) == 2
+    assert data["walk_forward"]["leakage_findings"] == []
+    assert data["meta"]["consensus_min_books"] == "1" and data["benchmarks"]["consensus"]["rows"]
     assert DEMO_BANNER in capsys.readouterr().out
     # `report --input` re-renders the saved JSON.
     assert main(["report", "--input", str(tmp_path / "t.json")]) == 0
@@ -243,3 +247,51 @@ def test_backtest_never_selects_in_play_skills() -> None:
     assert key not in chosen and "defender-to-attacker" in chosen
     chosen = {s.key for s in _select_skills(BacktestConfig(strategies=(key, "defender-to-attacker")))}
     assert chosen == {"defender-to-attacker"}
+
+
+def test_closing_probability_is_the_margin_free_closing_line_of_both_sides() -> None:
+    from betai.evaluation.backtest import closing_probability
+
+    store = _store()
+    with_p = [d for d in _result().dataset.decisions if d.closing_probability is not None]
+    assert with_p
+    for d in with_p[:50]:
+        assert Decimal(0) < d.closing_probability < Decimal(1)  # type: ignore[operator]
+    # Priced decisions without a closing price on one side have none (no one-sided de-vig).
+    no_quote = [d for d in _result().dataset.decisions if d.record.odds is None]
+    assert all(d.closing_probability is None for d in no_quote)
+    # Recomputing from the store gives the same number.
+    d = with_p[0]
+    assert d.record.bookmaker is not None and d.record.odds is not None
+    rows = store.odds(d.record.fixture_id, d.record.player_id, d.record.decided_at)
+    quote = next(
+        r
+        for r in rows
+        if r.bookmaker == d.record.bookmaker
+        and (r.market, r.line, r.selection) == (d.record.market, d.record.line, d.record.selection)
+    )
+    assert closing_probability(store, d.record, quote) == d.closing_probability
+
+
+def test_consensus_needs_enough_other_bookmakers() -> None:
+    # Most synthetic matches have two bookmakers, so leaving one out never reaches the default
+    # minimum of 3. The fresh-price matches have four, so leaving one out leaves exactly 3.
+    strict = _result().dataset.decisions
+    strict_c = [d for d in strict if d.record.consensus_probability is not None]
+    assert strict_c and all(d.record.consensus_books == 3 for d in strict_c)
+    assert any(d.record.bookmaker is not None and d.record.consensus_probability is None for d in strict)
+    loose = _consensus_result().dataset.decisions
+    with_c = [d for d in loose if d.record.consensus_probability is not None]
+    assert len(with_c) > len(strict_c)
+    assert {d.record.consensus_books for d in with_c} == {1, 3}
+    for d in with_c:
+        assert d.record.bookmaker is not None
+        assert any(n == "consensus_quotes" and t <= d.record.decided_at for n, t in d.record.input_timestamps)
+    # The consensus is a benchmark only: it changes no decision.
+    assert [d.record.record_id for d in loose] == [d.record.record_id for d in _result().dataset.decisions]
+    assert _consensus_result().dataset.fingerprint() == _result().dataset.fingerprint()
+
+
+@cache
+def _consensus_result() -> BacktestResult:
+    return run_backtest(_store(), BacktestConfig(consensus_min_books=1))

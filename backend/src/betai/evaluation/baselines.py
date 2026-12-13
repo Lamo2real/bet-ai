@@ -6,6 +6,11 @@
    from statistics recorded before the decision (Laplace smoothed).
 3. ``no_bet``: never bet. Its profit is exactly 0, so any real strategy must show
    a yield above 0 with an interval that excludes 0.
+4. ``closing_market``: the margin-free closing line of the same bookmaker (both sides, last OPEN
+   prices between decision and kickoff). If the closing line scores a lower log loss than the
+   model on the same events, the model has no edge yet, whatever the profit says.
+5. ``consensus``: leave-one-out mean of the margin-free prices of every OTHER bookmaker at
+   decision time (the "ML-free" Kaunitz rule). A model should beat it before it is trusted.
 
 Skill = 1 - score_model / score_baseline (positive means better than the baseline),
 computed on the rows where BOTH have a probability. Reported with a paired bootstrap
@@ -14,6 +19,7 @@ interval of the per-row score difference.
 
 from __future__ import annotations
 
+import datetime as dt
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -27,7 +33,7 @@ from betai.core.schemas import Position
 from betai.core.strategies.positions import position_group_of
 
 from .dataset import SettledDecision
-from .records import StatRecord
+from .records import OddsRecord, StatRecord
 from .stats import Interval, mean_interval
 
 MIN_BASE_RATE_SAMPLE = 20
@@ -49,6 +55,72 @@ def market_baseline(
         p = margin_adjusted_probabilities([odds, opposite_odds])[0]
         return Decimal(p), "MARGIN_ADJUSTED"
     return Decimal(implied_probability(odds)), "RAW_IMPLIED"
+
+
+#: The other side of a two-way market (OVER against UNDER, YES against NO).
+OPPOSITE_SELECTION = {"OVER": "UNDER", "UNDER": "OVER", "YES": "NO", "NO": "YES"}
+
+#: Default minimum number of OTHER bookmakers for a consensus probability. The Kaunitz rule
+#: averaged dozens of books; three is the least that still reads as a consensus.
+DEFAULT_CONSENSUS_MIN_BOOKS = 3
+
+
+@dataclass(frozen=True, slots=True)
+class Consensus:
+    probability: Decimal
+    books: int
+    #: Capture time of the newest price used (for the leakage checks).
+    latest_at: dt.datetime
+
+
+@core_context
+def devig_pair(odds: Decimal, opposite_odds: Decimal) -> Decimal:
+    """Margin-free probability of the first side of a complete two-way market."""
+    return Decimal(margin_adjusted_probabilities([odds, opposite_odds])[0])
+
+
+@core_context
+def leave_one_out_consensus(
+    rows: Sequence[OddsRecord],
+    key: tuple[str, Decimal | None, str],
+    *,
+    exclude_bookmaker: str | None,
+    min_books: int = DEFAULT_CONSENSUS_MIN_BOOKS,
+    allowed_bookmakers: Sequence[str] | None = None,
+) -> Consensus | None:
+    """Mean margin-free probability of ``key`` over every bookmaker except ``exclude_bookmaker``.
+
+    ``rows`` must already be limited to what was known at decision time and sorted oldest first.
+    Each bookmaker counts once, with its latest price of both sides, and only when both are OPEN
+    (a one-sided price cannot be de-vigged). Returns None with fewer than ``min_books`` books.
+    """
+    market, line, selection = key
+    opposite = OPPOSITE_SELECTION.get(selection)
+    if opposite is None:
+        return None
+    mine: dict[str, OddsRecord] = {}
+    other: dict[str, OddsRecord] = {}
+    for r in rows:
+        if r.bookmaker == exclude_bookmaker:
+            continue
+        if allowed_bookmakers and r.bookmaker not in allowed_bookmakers:
+            continue
+        if r.key() == key:
+            mine[r.bookmaker] = r
+        elif r.key() == (market, line, opposite):
+            other[r.bookmaker] = r
+    probs: list[Decimal] = []
+    latest: dt.datetime | None = None
+    for book in sorted(mine):
+        a, b = mine[book], other.get(book)
+        if b is None or a.market_status != "OPEN" or b.market_status != "OPEN":
+            continue
+        probs.append(devig_pair(a.odds, b.odds))
+        newest = max(a.captured_at, b.captured_at)
+        latest = newest if latest is None or newest > latest else latest
+    if latest is None or len(probs) < max(1, min_books):
+        return None
+    return Consensus(CTX.divide(sum(probs, Decimal(0)), Decimal(len(probs))), len(probs), latest)
 
 
 class BaseRateTracker:
@@ -112,7 +184,7 @@ _MIRROR_OF = {"UNDER": "OVER", "NO": "YES"}
 
 #: Skills whose probability is the margin-free market consensus itself. Comparing them with the
 #: market baseline would compare the market with itself, so their rows are left out of it.
-MARKET_DERIVED_SKILLS = frozenset({"odds-comparison"})
+MARKET_DERIVED_SKILLS = frozenset({"odds-comparison", "market-lag"})
 
 
 def _pair_key(d: SettledDecision) -> tuple[object, ...]:
@@ -188,3 +260,23 @@ def market_pick(d: SettledDecision) -> Decimal | None:
 
 def base_rate_pick(d: SettledDecision) -> Decimal | None:
     return d.record.base_rate_probability
+
+
+def closing_pick(d: SettledDecision) -> Decimal | None:
+    """The margin-free closing line of the same bookmaker (the benchmark every model must beat)."""
+    return d.closing_probability
+
+
+def closing_pick_model_only(d: SettledDecision) -> Decimal | None:
+    """The closing line, leaving out skills whose estimate is the decision-time market itself.
+
+    Those skills only measure the decision-time market against the close, not a model, so pooled
+    and headline closing comparisons leave them out (their own row stays as a diagnostic)."""
+    if d.record.strategy_key in MARKET_DERIVED_SKILLS:
+        return None
+    return d.closing_probability
+
+
+def consensus_pick(d: SettledDecision) -> Decimal | None:
+    """Leave-one-out multi-book consensus at decision time (the Kaunitz benchmark)."""
+    return d.record.consensus_probability

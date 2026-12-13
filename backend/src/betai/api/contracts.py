@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from betai.core.schemas import (
-    BetIntent,
+    BetIntentView,
     BookmakerAccount,
     CamelModel,
     DataSource,
@@ -31,7 +31,7 @@ class RecommendationListResponse(CamelModel):
 
 
 class BetListResponse(CamelModel):
-    bets: list[BetIntent]
+    bets: list[BetIntentView]
 
 
 class AccountListResponse(CamelModel):
