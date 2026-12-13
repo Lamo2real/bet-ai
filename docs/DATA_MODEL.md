@@ -540,7 +540,7 @@ erDiagram
 |---|---|
 | `markets` | One bet type for one player in one match at one bookmaker, with its line and settlement rules. Unique per `(fixture, player, bookmaker, market_type, line)` with NULLs treated as equal. |
 | `market_selections` | The sides of a market (`YES`/`NO` or `OVER`/`UNDER`). Unique per `(market, selection)`. A market is "complete" when every side is priced; only then is a margin-adjusted probability computed. |
-| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). |
+| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). The performance page reads `bet_closing_lines` first (raw CLV, fair CLV, margin) for its evidence figures and only works out raw CLV itself for a bet without a row. |
 
 ### Strategies and models
 

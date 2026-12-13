@@ -18,6 +18,9 @@ export type GlossaryKey =
   | 'margin'
   | 'closingLineValue'
   | 'brierScore'
+  | 'fairClosingLineValue'
+  | 'logLoss'
+  | 'betsNeeded'
   | 'globalStop'
   | 'recommendationExpiry'
   | 'fairChance'
@@ -104,6 +107,21 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     term: 'Brier score',
     short: 'A score for how good our estimates are. Lower is better.',
     long: 'It compares each estimate with what really happened. 0 is perfect. Always guessing 50% scores 0.25. If we score below that, our estimates are better than a coin toss.',
+  },
+  fairClosingLineValue: {
+    term: 'Price after the margin',
+    short: 'Your odds compared with the final odds once the bookmaker\'s margin is taken out.',
+    long: 'The final odds still include the bookmaker\'s margin. We take it out to get the fair final price. If your odds beat that fair price on average, you beat the margin, which is the part that matters. Beating it by about 3% or more over 500 bets is the main sign of an edge. It is still not a promise of profit.',
+  },
+  logLoss: {
+    term: 'Log loss',
+    short: 'Another score for how good our estimates are. Lower is better.',
+    long: 'It punishes confident mistakes hard: saying 90% for something that does not happen costs a lot. Always guessing 50% scores about 0.69. Below that, our estimates are better than a coin toss.',
+  },
+  betsNeeded: {
+    term: 'Bets needed',
+    short: 'About how many finished bets before profit can tell skill from luck.',
+    long: 'Luck is big in betting. With a 4% edge at odds near 2.00 it takes about 2,500 bets before the profit is clearly more than luck. Under a few hundred bets the profit says almost nothing, so watch the price you got compared with the final price instead.',
   },
   globalStop: {
     term: 'Stop betting',

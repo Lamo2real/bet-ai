@@ -144,7 +144,7 @@ Taken from `backend/openapi.json`. All paths are under `/v1`. Everything needs s
 | GET | `/v1/bets/{id}` | One bet intent with its state history and closing line value |
 | GET | `/v1/fixtures` | Monitored matches with lineups and role changes |
 | GET | `/v1/accounts` | Bookmaker accounts and what each can do |
-| GET | `/v1/performance` | Per-strategy results and calibration buckets |
+| GET | `/v1/performance` | Per-strategy results with evidence (ranges, bets needed, CLV verdict), the overall "Is there an edge?" summary and calibration buckets |
 | GET | `/v1/notifications` | In-app notifications |
 | POST | `/v1/notifications/{id}/read` | Mark a notification as read |
 | GET | `/v1/settings` | Current settings |

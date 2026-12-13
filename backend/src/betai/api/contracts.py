@@ -15,6 +15,7 @@ from betai.core.schemas import (
     BookmakerAccount,
     CamelModel,
     DataSource,
+    EdgeSummary,
     FixtureSummary,
     IsoUtc,
     MatchRole,
@@ -76,6 +77,8 @@ class CalibrationBucketResponse(CamelModel):
 
 class PerformanceResponse(CamelModel):
     strategies: list[StrategyPerformance]
+    #: "Is there an edge?" over every finished paper bet.
+    overall: EdgeSummary
     calibration: list[CalibrationBucketResponse]
 
 
