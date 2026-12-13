@@ -71,6 +71,12 @@ class DecisionRecord:
     stake: Decimal
     currency: str
     data_source: DataSource
+    #: Leave-one-out market consensus at decision time: the mean margin-free probability of every
+    #: OTHER bookmaker with both sides of the market priced (the Kaunitz benchmark). None when fewer
+    #: than the configured number of bookmakers had a complete market.
+    consensus_probability: Decimal | None = None
+    #: How many bookmakers went into ``consensus_probability`` (0 when it is None).
+    consensus_books: int = 0
 
     def latest_input_at(self) -> dt.datetime | None:
         return max((t for _, t in self.input_timestamps), default=None)
@@ -88,6 +94,9 @@ class SettledDecision:
     closing_odds: Decimal | None
     closing_captured_at: dt.datetime | None
     settle_note: str
+    #: Margin-free closing probability of this selection: last OPEN prices of BOTH sides at the
+    #: same bookmaker between the decision and kickoff. For benchmarking only, never for a decision.
+    closing_probability: Decimal | None = None
 
     @property
     def is_bet(self) -> bool:

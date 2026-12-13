@@ -471,6 +471,29 @@ class BetIntent(CamelModel):
     history: list[BetIntentHistoryEntry]
 
 
+class BetIntentView(BetIntent):
+    """A bet intent as the My bets page and the bet detail show it: the intent plus its closing line.
+
+    Filled once the bet settles (``bet_closing_lines``); every field is None until then or when the
+    price history is not enough to work it out. Ratios are 4 dp decimal strings (``"0.0909"`` = 9.09%).
+    """
+
+    #: First price seen for the selection (at or before kick-off).
+    opening_odds: DecimalOdds | None
+    #: Last OPEN price after the bet was placed and at or before kick-off.
+    closing_odds: DecimalOdds | None
+    #: Closing line value: accepted odds / closing odds - 1. Positive = better than the final price.
+    clv: DecimalString | None
+    #: Closing line value against the fair closing price (bookmaker margin taken out).
+    fair_clv: DecimalString | None
+    #: Bookmaker margin of the complete market at the close (sum of 1 / odds - 1).
+    margin_at_close: DecimalString | None
+    #: PENDING: not worked out yet (bet not settled, or settled before the record existed and not
+    #: backfilled yet). RECORDED: worked out (the numbers above may still be None when the price
+    #: history was not enough). FAILED: working it out raised an error, so nothing is known.
+    closing_line_status: Literal["PENDING", "RECORDED", "FAILED"]
+
+
 class SubmittedOutcome(CamelModel):
     outcome: Literal["SUBMITTED"]
     bet_intent: BetIntent

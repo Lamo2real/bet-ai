@@ -19,6 +19,7 @@ split protects future fitting and gives the report a clean, later test period.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import hashlib
 import json
@@ -70,7 +71,14 @@ from betai.core.strategies.types import (
     TeamContext,
 )
 
-from .baselines import BaseRateTracker, market_baseline
+from .baselines import (
+    DEFAULT_CONSENSUS_MIN_BOOKS,
+    OPPOSITE_SELECTION,
+    BaseRateTracker,
+    devig_pair,
+    leave_one_out_consensus,
+    market_baseline,
+)
 from .dataset import DecisionRecord, EvaluationDataset, OutcomeKind, SettledDecision, UserAction
 from .inputs import FixtureInputs
 from .leakage import assert_clean, run_all
@@ -86,7 +94,7 @@ from .records import (
 from .settlement import payout_for, settle_selection
 from .splits import SplitPlan, make_time_splits
 
-_OPPOSITE = {"OVER": "UNDER", "UNDER": "OVER", "YES": "NO", "NO": "YES"}
+_OPPOSITE = OPPOSITE_SELECTION
 MODEL_FAMILY = "poisson-blend"
 
 
@@ -116,6 +124,8 @@ class BacktestConfig:
     baseline_brier: str | None = None
     #: Fail the run (raise LeakageError) when any leakage check trips.
     fail_on_leakage: bool = True
+    #: Fewest OTHER bookmakers with a complete market for the leave-one-out consensus benchmark.
+    consensus_min_books: int = DEFAULT_CONSENSUS_MIN_BOOKS
 
 
 @dataclass(frozen=True)
@@ -527,6 +537,7 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
             "bankroll": cfg.bankroll,
             "decision_lead_minutes": str(int(cfg.decision_lead.total_seconds() // 60)),
             "leakage_findings": str(len(findings)),
+            "consensus_min_books": str(cfg.consensus_min_books),
         },
     )
     return BacktestResult(dataset=dataset, plan=plan, config=cfg)
@@ -673,6 +684,13 @@ def _evaluate_estimates(
             for q in quotes.values()
             if q.bookmaker != best.bookmaker
         ]
+        consensus = leave_one_out_consensus(
+            odds_rows,
+            key,
+            exclude_bookmaker=best.bookmaker,
+            min_books=cfg.consensus_min_books,
+            allowed_bookmakers=settings.picks.bookmakers or None,
+        )
         history_n = sum(1 for r in history if r.minutes > 0)
         stats_age = _minutes(stats_at, view.decision_time) if stats_at else None
         conf_inputs = ConfidenceInputs(
@@ -711,7 +729,9 @@ def _evaluate_estimates(
         ev = dec(decision.expected_value) if isinstance(decision, OpportunityRecommend) else None
         conf_score = None if confidence.insufficient else confidence.score
         rid = _record_id(fx.id, entry.player_id, skill, est, best)
-        stamps_q = (*base_stamps, ("quote", best.captured_at))
+        stamps_q: tuple[tuple[str, dt.datetime | None], ...] = (*base_stamps, ("quote", best.captured_at))
+        if consensus is not None:
+            stamps_q = (*stamps_q, ("consensus_quotes", consensus.latest_at))
         rec = _make_record(
             common,
             rid,
@@ -726,6 +746,8 @@ def _evaluate_estimates(
             tuple(decision.reasons),
             stamps_q,
             ev=ev,
+            consensus_probability=consensus.probability if consensus else None,
+            consensus_books=consensus.books if consensus else 0,
         )
         out.append(_Pending(rec, best, dec(est.probability), best.odds))
     return out
@@ -797,6 +819,8 @@ def _make_record(
     *,
     ev: Decimal | None = None,
     stake: Decimal = Decimal(0),
+    consensus_probability: Decimal | None = None,
+    consensus_books: int = 0,
 ) -> DecisionRecord:
     return DecisionRecord(
         record_id=record_id,
@@ -814,6 +838,8 @@ def _make_record(
         user_action=user_action,
         reject_reason=reject_reason,
         stake=stake,
+        consensus_probability=consensus_probability,
+        consensus_books=consensus_books,
         **common,  # type: ignore[arg-type]
     )
 
@@ -913,8 +939,6 @@ def _stake_for(
 
 
 def _replace(rec: DecisionRecord, action: UserAction, reason: str | None, stake: Decimal) -> DecisionRecord:
-    import dataclasses
-
     return dataclasses.replace(rec, user_action=action, reject_reason=reason, stake=stake)
 
 
@@ -936,10 +960,12 @@ def _settle(
         profit = payout - stake
         ledger.open_bets.append((fx.kickoff_at + cfg.settle_delay, stake, profit))
     closing, closing_at = None, None
+    closing_p: Decimal | None = None
     if p.quote is not None:
         c = store.closing_odds(rec.fixture_id, rec.player_id, p.quote, rec.decided_at)
         if c is not None and c.captured_at > p.quote.captured_at:
             closing, closing_at = c.odds, c.captured_at
+        closing_p = closing_probability(store, rec, p.quote, selection_close=c)
     return SettledDecision(
         record=rec,
         result=s.result,
@@ -949,7 +975,42 @@ def _settle(
         closing_odds=closing,
         closing_captured_at=closing_at,
         settle_note=s.reason,
+        closing_probability=closing_p,
     )
+
+
+_UNSET: Any = object()
+
+
+def closing_probability(
+    store: HistoryStore,
+    rec: DecisionRecord,
+    quote: OddsRecord,
+    *,
+    selection_close: OddsRecord | None = _UNSET,
+) -> Decimal | None:
+    """Margin-free closing probability of the record's selection at the quote's bookmaker.
+
+    Uses the last OPEN price of the selection AND of the opposite side captured between the
+    decision time and kickoff (the store enforces the window). None when either side has no such
+    price: a one-sided closing price cannot be de-vigged. Benchmark only, never a decision input.
+    ``selection_close`` reuses a closing price of the selection the caller already looked up.
+    """
+    opposite = _OPPOSITE.get(quote.selection)
+    if opposite is None:
+        return None
+    mine = (
+        store.closing_odds(rec.fixture_id, rec.player_id, quote, rec.decided_at)
+        if selection_close is _UNSET
+        else selection_close
+    )
+    if mine is None:
+        return None
+    other_key = dataclasses.replace(quote, selection=opposite)
+    theirs = store.closing_odds(rec.fixture_id, rec.player_id, other_key, rec.decided_at)
+    if theirs is None:
+        return None
+    return devig_pair(mine.odds, theirs.odds)
 
 
 def clv_of(d: SettledDecision) -> Decimal | None:
@@ -968,5 +1029,6 @@ __all__ = [
     "input_stamps",
     "canonical_hash",
     "clv_of",
+    "closing_probability",
     "run_backtest",
 ]

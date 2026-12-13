@@ -11,8 +11,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from betai.api.errors import not_found
-from betai.core.decimals import dec, fmt_money
-from betai.core.schemas import BetIntent, BetIntentState, ExecutionMode
+from betai.core.decimals import dec, fmt4, fmt_money
+from betai.core.schemas import BetIntentState, BetIntentView, ExecutionMode
 from betai.db import models as m
 from betai.util import decimal_odds, iso, new_id
 
@@ -28,7 +28,15 @@ PLACED_STATES: tuple[str, ...] = (
 )
 
 
-def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetIntent]:
+def _odds_or_none(value: Decimal | None) -> str | None:
+    return None if value is None else decimal_odds(value)
+
+
+def _ratio_or_none(value: Decimal | None) -> str | None:
+    return None if value is None else fmt4(value)
+
+
+def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetIntentView]:
     if not rows:
         return []
     ids = [r.id for r in rows]
@@ -43,8 +51,9 @@ def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetI
         )
     ).all()
     bet_rows = session.execute(
-        select(m.Bet.bet_intent_id, m.Settlement)
+        select(m.Bet.bet_intent_id, m.Settlement, m.BetClosingLine)
         .outerjoin(m.Settlement, m.Settlement.bet_id == m.Bet.id)
+        .outerjoin(m.BetClosingLine, m.BetClosingLine.bet_id == m.Bet.id)
         .where(m.Bet.bet_intent_id.in_(ids))
     ).all()
     book_name = {b[0]: b[1] for b in books}
@@ -54,12 +63,14 @@ def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetI
             {"from": e.from_state, "to": e.to_state, "atUtc": iso(e.at), "reason": e.reason}
         )
     settlement_by_intent: dict[str, m.Settlement | None] = {b[0]: b[1] for b in bet_rows}
+    closing_by_intent: dict[str, m.BetClosingLine | None] = {b[0]: b[2] for b in bet_rows}
 
-    out: list[BetIntent] = []
+    out: list[BetIntentView] = []
     for r in rows:
         s = settlement_by_intent.get(r.id)
+        c = closing_by_intent.get(r.id)
         out.append(
-            BetIntent.model_validate(
+            BetIntentView.model_validate(
                 {
                     "id": r.id,
                     "recommendationId": r.recommendation_id,
@@ -78,6 +89,12 @@ def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetI
                     "createdAtUtc": iso(r.created_at),
                     "updatedAtUtc": iso(r.updated_at),
                     "history": history.get(r.id, []),
+                    "openingOdds": _odds_or_none(c.opening_odds if c else None),
+                    "closingOdds": _odds_or_none(c.closing_odds if c else None),
+                    "clv": _ratio_or_none(c.clv if c else None),
+                    "fairClv": _ratio_or_none(c.fair_clv if c else None),
+                    "marginAtClose": _ratio_or_none(c.margin_at_close if c else None),
+                    "closingLineStatus": "PENDING" if c is None else "FAILED" if c.failed else "RECORDED",
                 }
             )
         )
@@ -90,7 +107,7 @@ def list_bets(
     *,
     mode: ExecutionMode | None = None,
     state: BetIntentState | None = None,
-) -> list[BetIntent]:
+) -> list[BetIntentView]:
     stmt = select(m.BetIntent).where(m.BetIntent.user_id == user_id)
     if mode:
         stmt = stmt.where(m.BetIntent.mode == mode)
@@ -100,7 +117,7 @@ def list_bets(
     return assemble_intents(session, rows)
 
 
-def get_bet(session: Session, user_id: str, bet_id: str) -> BetIntent:
+def get_bet(session: Session, user_id: str, bet_id: str) -> BetIntentView:
     rows = session.scalars(
         select(m.BetIntent).where(m.BetIntent.id == bet_id, m.BetIntent.user_id == user_id)
     ).all()

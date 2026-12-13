@@ -27,6 +27,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
+from betai.services.closing import closing_snapshot
 
 from .dataset import DecisionRecord, EvaluationDataset, OutcomeKind, SettledDecision
 from .pit import LeakageError
@@ -144,18 +145,15 @@ def _outcome(
 
 
 def _closing(
-    session: Session, snap: m.OddsSnapshot, fixture: m.Fixture
+    session: Session, snap: m.OddsSnapshot, fixture: m.Fixture, placed_at: dt.datetime | None
 ) -> tuple[Decimal | None, dt.datetime | None]:
-    row = session.scalars(
-        select(m.OddsSnapshot)
-        .where(
-            m.OddsSnapshot.market_selection_id == snap.market_selection_id,
-            m.OddsSnapshot.market_status == "OPEN",
-            m.OddsSnapshot.captured_at > snap.captured_at,
-            m.OddsSnapshot.captured_at <= fixture.kickoff_at,
-        )
-        .order_by(m.OddsSnapshot.captured_at.desc())
-    ).first()
+    """Closing price with the shared live definition (``services.closing.closing_snapshot``).
+
+    For a placed bet the clock starts at placement; for a tip that was never placed it starts at the
+    quote the tip was built on.
+    """
+    start = placed_at if placed_at is not None else snap.captured_at
+    row = closing_snapshot(session, snap.market_selection_id, start, fixture.kickoff_at)
     return (None, None) if row is None else (row.odds, _utc(row.captured_at))
 
 
@@ -217,7 +215,7 @@ def _from_recommendation(
         elif result is not None:
             payout = payout_for(stake, odds, result)
             profit = payout - stake
-    closing, closing_at = _closing(session, snap, fx)
+    closing, closing_at = _closing(session, snap, fx, bet.placed_at if bet is not None else None)
     stamps = [("quote", _utc(snap.captured_at)), ("odds_checked", _utc(rec.odds_checked_at))]
     if rec.lineup_at is not None:
         stamps.append(("lineup", _utc(rec.lineup_at)))

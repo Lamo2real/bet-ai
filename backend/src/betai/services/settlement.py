@@ -2,6 +2,9 @@
 
 Real bets will be settled from the bookmaker's own result (Stage 7). Nothing here calls an
 adapter. The caller commits.
+
+Each settled bet also gets its closing line value recorded (``services/closing.py``), and settled
+bets from before that existed are backfilled. Neither step can fail a settlement.
 """
 
 from __future__ import annotations
@@ -19,6 +22,7 @@ from betai.core.schemas import BetIntentState
 from betai.db import models as m
 from betai.services.basics import notify
 from betai.services.bets import assemble_intents, recompute_wallet
+from betai.services.closing import backfill_closing_lines, safe_record_closing_line
 from betai.services.execution import persist_transition
 from betai.services.markets import StatLine, market_label, selection_result
 from betai.util import new_id, norm_line
@@ -30,6 +34,7 @@ class SettleSummary:
     won: int = 0
     lost: int = 0
     voided: int = 0
+    closing_lines_backfilled: int = 0
 
 
 def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> SettleSummary:
@@ -122,6 +127,8 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
                 settled_at=now,
             )
         )
+        session.flush()
+        safe_record_closing_line(session, bet.id)
         label = market_label(cast(Any, market_type), norm_line(line), cast(Any, selection))
         notify(
             session,
@@ -145,4 +152,5 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
             summary.lost += 1
         else:
             summary.voided += 1
+    summary.closing_lines_backfilled = backfill_closing_lines(session, user_id)
     return summary
