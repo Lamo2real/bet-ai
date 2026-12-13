@@ -760,6 +760,12 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     summary.no_bet += 1
                     continue
                 stake = _stake_for(settings, wallet_state, c)
+                if dec(stake.stake.amount) <= 0:
+                    # Rounding, a cap or an empty wallet left no stake: a tip with nothing to bet
+                    # could only fail at ACCEPT BET, so it ends here as NO_BET with the plain reason.
+                    c.record("NO_BET", [stake.explanation])
+                    summary.no_bet += 1
+                    continue
                 c.record("RECOMMENDED", list(c.opp.reasons))
                 _write_recommendation(
                     session,

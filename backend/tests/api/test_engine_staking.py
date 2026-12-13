@@ -11,6 +11,7 @@ All data is fictional DEMO data in paper mode.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 from decimal import Decimal
 from typing import Any
 
@@ -21,7 +22,7 @@ from apihelpers import ApiEnv, at, awaiting_tips
 from betai.core.settings import merge_settings
 from betai.db import models as m
 from betai.services import engine
-from betai.services.bets import latest_wallet_state, paper_wallet
+from betai.services.bets import WalletState, latest_wallet_state, paper_wallet
 from betai.services.engine import EngineOptions, run_engine
 from betai.services.settings import get_settings, save_settings
 
@@ -91,6 +92,38 @@ def test_without_a_practice_wallet_the_fixed_amount_is_used(
     assert recs
     for r in recs:
         assert Decimal(r.proposed_stake) == Decimal("4.00")
-        assert r.stake_explanation == "Fixed EUR 4.00 (no practice wallet yet to size from)"
+        assert r.stake_explanation == "Fixed EUR 4.00 (no practice wallet balance in EUR to size from)"
         assert r.stake_capped_by is None
-        assert any("There is no practice wallet yet" in reason for reason in r.reasons)
+        assert any("could not find a practice wallet balance in EUR" in reason for reason in r.reasons)
+
+
+def _no_bet_reasons(env: ApiEnv) -> list[list[str]]:
+    with env.session() as s:
+        runs = s.scalars(select(m.StrategyRun).where(m.StrategyRun.outcome == "NO_BET")).all()
+        return [list(r.reasons) for r in runs]
+
+
+def test_a_rounding_step_above_the_cap_gives_no_bet_not_a_zero_stake_tip(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    # The DEMO wallet is far below EUR 1000, so the 1% cap is under one EUR 10.00 step.
+    recs, balance = _run(env, {"stake": {"method": "FRACTIONAL_KELLY", "roundTo": "10.00"}})
+    assert balance is not None and balance / 100 < Decimal("10.00")
+    assert recs == []
+    assert all(Decimal(t.proposed_stake.amount) > 0 for t in awaiting_tips(env))
+    reasons = _no_bet_reasons(env)
+    assert any(any("so there is no stake" in reason for reason in rs) for rs in reasons)
+
+
+def test_an_empty_practice_wallet_gives_no_bet(env_factory: Make, monkeypatch: pytest.MonkeyPatch) -> None:
+    env = env_factory(seeded=True)
+    real = engine.latest_wallet_state
+
+    def empty(session: Any, wallet_id: str) -> WalletState | None:
+        state = real(session, wallet_id)
+        return None if state is None else replace(state, balance="0.00", available="0.00")
+
+    monkeypatch.setattr(engine, "latest_wallet_state", empty)
+    recs, _ = _run(env, {"stake": {"method": "FRACTIONAL_KELLY"}})
+    assert recs == []
+    reasons = _no_bet_reasons(env)
+    assert any(any("Your practice wallet is empty" in reason for reason in rs) for rs in reasons)

@@ -3,8 +3,9 @@
 Order of work (see docs/STRATEGY_SKILLS.md, "How much to stake"):
 
 1. Size the bet with the chosen method (fixed amount, share of bankroll, or fractional Kelly).
-   Kelly needs a bankroll: when the bankroll is unknown (no practice wallet yet) the fixed amount
-   is used instead, never an invented bankroll.
+   Kelly needs a bankroll: when the bankroll is unknown (no practice wallet balance in the
+   settings currency) the fixed amount is used instead, never an invented bankroll. An empty
+   bankroll (zero or less) means no stake at all, with a plain reason.
 2. Round DOWN to cents and, when ``money.stake.roundTo`` is set, DOWN to a whole number of
    rounding steps. Never up. Less than one step means no stake.
 3. Apply the caps: the smaller of the "biggest single bet" limit and the per-bet share of the
@@ -46,7 +47,8 @@ __all__ = [
 class StakeInput(CamelModel):
     settings: Settings
     #: Total bankroll used for percentage and Kelly sizing and for the per-bet bankroll cap.
-    #: None when unknown (no practice wallet yet): the fixed amount is used and the bankroll cap
+    #: None when unknown (no practice wallet, or one in another currency): the fixed amount is
+    #: used and the bankroll cap
     #: cannot be applied. Never pass an invented bankroll.
     bankroll: Money | None
     #: Money available to bet right now; None when unknown (no cap applied).
@@ -133,15 +135,28 @@ def compute_stake(input: StakeInput) -> StakeResult:
     def money(x: Decimal) -> str:
         return f"{currency} {fmt_stake(x)}"
 
+    if bankroll is not None and bankroll <= 0:
+        # An empty (or overdrawn) practice wallet: nothing to stake, whatever the method.
+        return StakeResult(
+            stake=Money(amount=fmt_stake(Decimal(0)), currency=currency),
+            method=method,
+            uncapped_amount=fmt_stake(Decimal(0)),
+            capped_by=None,
+            explanation=(
+                f"Your practice wallet is empty ({money(bankroll)}), so there is no stake. "
+                f"Final stake: {money(Decimal(0))}."
+            ),
+            summary="Practice wallet is empty, so no stake",
+        )
     if method != "FIXED" and bankroll is None:
         # No practice wallet: there is no bankroll to take a share of. Never invent one.
         method = "FIXED"
         raw = dec(settings.money.stake.fixed_amount, "fixed stake")
         why = (
-            "There is no practice wallet yet, so there is no bankroll to size this bet from. "
-            f"We used your fixed stake of {money(raw)} instead."
+            f"We could not find a practice wallet balance in {currency}, so there is no bankroll "
+            f"to size this bet from. We used your fixed stake of {money(raw)} instead."
         )
-        summary = f"Fixed {money(raw)} (no practice wallet yet to size from)"
+        summary = f"Fixed {money(raw)} (no practice wallet balance in {currency} to size from)"
     elif method == "FIXED":
         raw = dec(settings.money.stake.fixed_amount, "fixed stake")
         why = f"You chose a fixed stake of {currency} {fmt_stake(raw)} per bet."

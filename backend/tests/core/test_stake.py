@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -9,7 +10,14 @@ import pytest
 from betai.core.decimals import RangeError
 from betai.core.schemas import Money, Settings
 from betai.core.settings import default_settings, merge_settings
-from betai.core.stake import StakeInput, compute_stake, kelly_fraction, kelly_name, round_down_to_step
+from betai.core.stake import (
+    StakeInput,
+    bankroll_cap,
+    compute_stake,
+    kelly_fraction,
+    kelly_name,
+    round_down_to_step,
+)
 from demo import eur
 
 
@@ -188,9 +196,11 @@ def test_bankroll_cap_applies_to_fixed_and_percent_too() -> None:
 def test_bankroll_cap_rounds_down_and_is_never_negative() -> None:
     r = compute_stake(stake_input(fixed(), bankroll=eur("333.33")))
     assert r.stake == eur("3.33")  # 1% of 333.33 = 3.3333, down to cents
+    assert bankroll_cap(fixed(), "-50.00") == Decimal(0)
+    # An overdrawn wallet is treated as empty: no stake, with a plain reason (not a cap).
     r = compute_stake(stake_input(fixed(), bankroll=eur("-50.00")))
     assert r.stake == eur("0.00")
-    assert r.capped_by == "BANKROLL_PERCENT"
+    assert r.summary == "Practice wallet is empty, so no stake"
 
 
 def test_bankroll_cap_percentage_is_configurable() -> None:
@@ -270,6 +280,30 @@ def test_no_round_to_keeps_cents() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Empty bankroll
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("balance", ["0.00", "-3.00"])
+@pytest.mark.parametrize(
+    "stake",
+    [
+        {"method": "FRACTIONAL_KELLY"},
+        {"method": "PERCENT_OF_BANKROLL", "percentOfBankroll": "2"},
+        {"method": "FIXED", "fixedAmount": "5.00"},
+    ],
+)
+def test_an_empty_wallet_means_no_stake_with_a_plain_reason(balance: str, stake: dict[str, str]) -> None:
+    s = settings_with({"stake": stake})
+    r = compute_stake(stake_input(s, bankroll=eur(balance), available=eur(balance)))
+    assert r.stake == eur("0.00")
+    assert r.capped_by is None
+    assert r.summary == "Practice wallet is empty, so no stake"
+    assert r.explanation.startswith("Your practice wallet is empty")
+    assert "% of bankroll" not in r.summary
+
+
+# ---------------------------------------------------------------------------
 # Unknown bankroll (no practice wallet)
 # ---------------------------------------------------------------------------
 
@@ -279,8 +313,8 @@ def test_unknown_bankroll_falls_back_to_the_fixed_amount_for_kelly() -> None:
     assert r.method == "FIXED"
     assert r.stake == eur("5.00")
     assert r.capped_by is None
-    assert "no practice wallet" in r.explanation
-    assert r.summary == "Fixed EUR 5.00 (no practice wallet yet to size from)"
+    assert "could not find a practice wallet balance in EUR" in r.explanation
+    assert r.summary == "Fixed EUR 5.00 (no practice wallet balance in EUR to size from)"
 
 
 def test_unknown_bankroll_falls_back_to_the_fixed_amount_for_percent() -> None:

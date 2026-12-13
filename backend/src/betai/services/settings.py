@@ -39,7 +39,10 @@ _LIMIT_KEYS = (
     ("maxOpenExposure", "max_open_exposure"),
     ("maxDailyLoss", "max_daily_loss"),
     ("maxBetsPerDay", "max_bets_per_day"),
+    ("maxStakePercentOfBankroll", "max_stake_percent_of_bankroll"),
 )
+#: Limits that are a count or a percentage, not money, so they are stored without a currency.
+_UNITLESS_LIMIT_KEYS = frozenset({"maxBetsPerDay", "maxStakePercentOfBankroll"})
 
 
 def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -> Settings:
@@ -129,7 +132,7 @@ def _record_limit_changes(
                     user_id=user_id,
                     limit_key=wire_key,
                     value=Decimal(b),
-                    currency=None if wire_key == "maxBetsPerDay" else after.money.currency,
+                    currency=None if wire_key in _UNITLESS_LIMIT_KEYS else after.money.currency,
                     effective_from=now,
                 )
             )
