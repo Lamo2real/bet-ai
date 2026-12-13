@@ -622,6 +622,11 @@ class Recommendation(Base):
         ),
         CheckConstraint("confidence between 1 and 100", name="recommendations_confidence_chk"),
         CheckConstraint(
+            "stake_capped_by is null or stake_capped_by in "
+            "('MAX_STAKE_PER_BET','BANKROLL_PERCENT','AVAILABLE_BALANCE')",
+            name="recommendations_stake_capped_by_chk",
+        ),
+        CheckConstraint(
             "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
             name="recommendations_devig_method_chk",
         ),
@@ -674,6 +679,10 @@ class Recommendation(Base):
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)
     proposed_stake: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
+    # Short plain line on how the stake was sized ("Quarter Kelly: 3.5% of bankroll, cut to the
+    # 1% cap") and which cap cut it. NULL on tips made before migration 0008.
+    stake_explanation: Mapped[str | None] = mapped_column(Text)
+    stake_capped_by: Mapped[str | None] = mapped_column(Text)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     currency: Mapped[str] = _currency()
     reasons: Mapped[Any] = mapped_column(JSONB, nullable=False)

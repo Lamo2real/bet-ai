@@ -94,6 +94,7 @@ def _render(rule: SafeLimitRule, settings: Settings) -> str:
 CANDIDATES: dict[str, list[object]] = {
     "money.mode": ["PAPER", "LIVE"],
     "money.limits.maxStakePerBet": ["10.00", "50", "50.00", "50.01", "75.50"],
+    "money.limits.maxStakePercentOfBankroll": ["1.00", "5", "5.00", "5.01", "20"],
     "money.limits.maxOpenExposure": ["50.00", "250.00", "250.01", "900"],
     "money.limits.maxDailyLoss": ["25.00", "100.00", "100.01", "300"],
     "money.limits.maxBetsPerDay": [5, 20, 21, 40],

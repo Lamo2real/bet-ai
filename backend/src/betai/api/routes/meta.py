@@ -96,6 +96,15 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         message="Your biggest single bet would be {currency} {value}. That is a lot. Are you sure?",
     ),
     SafeLimitRule(
+        path="money.limits.maxStakePercentOfBankroll",
+        rule="above 5 (percent)",
+        kind="greaterThan",
+        threshold="5",
+        message=(
+            "One bet could use up to {value}% of your money. A few losses in a row would hurt. Are you sure?"
+        ),
+    ),
+    SafeLimitRule(
         path="money.limits.maxOpenExposure",
         rule="above 250",
         kind="greaterThan",

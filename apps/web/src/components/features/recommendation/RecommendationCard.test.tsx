@@ -33,6 +33,29 @@ async function openAndConfirm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('RecommendationCard', () => {
+  it('shows how the stake was sized next to the stake', () => {
+    mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+    renderWithProviders(
+      <RecommendationCard
+        rec={{
+          ...demoRecommendation(),
+          stakeExplanation: 'Quarter Kelly: 3.5% of bankroll, cut to the 1% cap',
+          stakeCappedBy: 'BANKROLL_PERCENT',
+        }}
+      />,
+    );
+    const card = screen.getByRole('article', { name: /Alex Demoson/ });
+    const line = within(card).getByTestId('stake-explanation');
+    expect(line).toHaveTextContent('Quarter Kelly: 3.5% of bankroll, cut to the 1% cap');
+    // It sits in the Stake block, right under the Stake figure.
+    expect(line.closest('div')).toHaveTextContent(/Stake.*EUR 5\.00/);
+  });
+
+  it('shows no sizing line for older tips without one', () => {
+    setup();
+    expect(screen.queryByTestId('stake-explanation')).toBeNull();
+  });
+
   it('shows every field the brief asks for', () => {
     setup();
     const card = screen.getByRole('article', { name: /Alex Demoson/ });

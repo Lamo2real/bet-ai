@@ -1490,6 +1490,11 @@
           "maxStakePerBet": {
             "title": "Maxstakeperbet",
             "type": "string"
+          },
+          "maxStakePercentOfBankroll": {
+            "default": "1.00",
+            "title": "Maxstakepercentofbankroll",
+            "type": "string"
           }
         },
         "required": [
@@ -2590,6 +2595,33 @@
             "title": "Risks",
             "type": "array"
           },
+          "stakeCappedBy": {
+            "anyOf": [
+              {
+                "enum": [
+                  "MAX_STAKE_PER_BET",
+                  "BANKROLL_PERCENT",
+                  "AVAILABLE_BALANCE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stakecappedby"
+          },
+          "stakeExplanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stakeexplanation"
+          },
           "status": {
             "enum": [
               "AWAITING_USER",
@@ -2847,6 +2879,17 @@
           "percentOfBankroll": {
             "title": "Percentofbankroll",
             "type": "string"
+          },
+          "roundTo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Roundto"
           }
         },
         "required": [

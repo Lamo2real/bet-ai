@@ -196,6 +196,22 @@ Every settled bet gets a closing line record (`bet_closing_lines`, see `docs/DAT
 - **Verdict.** `clv_verdict(n, mean, interval, min_bets=500, strong=0.03)` on fair CLV when it is known for at least half of the bets with a closing price, otherwise raw CLV. The interval is the seeded 95% bootstrap of the mean (`betai.core.bootstrap`, shared with the offline evaluation). TOO_EARLY under 500 bets; NEGATIVE when the whole range is below zero; NO_EDGE when it includes zero; WEAK_POSITIVE when it is above zero but the average is under 3%; EDGE_LIKELY when the range is above zero and the average is at least 3%. Keeping the 3% bar for fair CLV is stricter than the report's raw rule, so the verdict never overstates. Every reason is plain words and never promises profit.
 - **Ranges.** ROI has a seeded bootstrap range, the win rate a Wilson range. Log loss is shown next to the Brier score.
 
+## How much to stake
+
+Strategy skills never size bets. The stake comes from `betai.core.stake.compute_stake`, using the user's Money & Safety settings. It follows the research report's rule "Kelly, then cut it": the Kelly fraction `f* = (p * O - 1) / (O - 1)` maximises long-run growth only when `p` is exactly right, and our `p` is an estimate, so full Kelly bets too much. Betting twice the Kelly amount gives zero expected growth even with a real edge.
+
+Order of work:
+
+1. **Size.** `FIXED` (the fixed amount), `PERCENT_OF_BANKROLL` (that percent of the bankroll) or `FRACTIONAL_KELLY` (`bankroll * f* * kellyFraction`, 0 when `f* <= 0`). The default for new settings is quarter Kelly (`kellyFraction` 0.25).
+2. **Round down.** To cents, and when `money.stake.roundTo` is set (for example `1.00` or `5.00`) down to a whole number of steps. Never up. Less than one step means no stake, with a plain reason.
+3. **Cap.** The smaller of `money.limits.maxStakePerBet` and `bankroll * money.limits.maxStakePercentOfBankroll / 100` (default 1%), then the money available right now. A cut amount is rounded down to the step again. `cappedBy` says which cap cut it: `MAX_STAKE_PER_BET`, `BANKROLL_PERCENT` or `AVAILABLE_BALANCE`.
+
+The bankroll is the practice wallet balance. With no practice wallet (or one in another currency) the bankroll is unknown: the engine never invents one. Kelly and the share method fall back to the fixed amount, with the reason "We could not find a practice wallet balance in EUR, so there is no bankroll to size this bet from" (the currency is the one in your settings), and the bankroll cap cannot be applied until the wallet exists. An empty practice wallet (balance zero or less) gives no stake at all, with the reason "Your practice wallet is empty". The engine never shows a tip whose stake is zero (after rounding, a cap or an empty wallet): it records that candidate as NO_BET with the plain reason, so there is never an ACCEPT BET button for a bet of nothing. ACCEPT BET always has a wallet: it sizes the stake again from the wallet and `check_risk` checks the bankroll cap again (`MAX_STAKE_BANKROLL`), under the user lock.
+
+Every tip stores a short line on how its stake was sized (`stakeExplanation`, for example "Quarter Kelly: 2.5% of bankroll, cut to the 1% cap") and `stakeCappedBy`. The pick card shows it under the Stake figure and the "Model details" section repeats it. The longer explanation is the last line of the tip's reasons.
+
+Worked example (report): odds 2.30, estimate 0.454. `f* = (0.454 * 2.30 - 1) / 1.30 = 3.4%`. Quarter Kelly is 0.85% of the bankroll: EUR 8.50 of EUR 1,000, under the 1% cap (EUR 10.00). Half Kelly (1.7%) would be cut to the 1% cap. These are sizes for an estimate, not a promise of profit.
+
 ## Skill specifications
 
 Every skill below follows the same template: purpose, triggers, required fields and freshness, analysis steps and features, markets, output, confidence and uncertainty, reasons to abstain, tests and evaluation plan, version and change history, status.

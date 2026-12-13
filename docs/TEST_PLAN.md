@@ -40,7 +40,8 @@ No new dependencies are needed. Automated accessibility rules engines (for examp
 | No float guard | `tests/core/test_no_float.py` rejects float arithmetic in `betai.core` | a float literal in money code fails the test |
 | Confidence | weighted sum of ten factors, weights sum to 1, range 1 to 100, `INSUFFICIENT_DATA` when critical inputs missing | missing lineup returns INSUFFICIENT_DATA, not a low score |
 | Risk checks | max stake, max exposure, daily loss, bets per day, odds tolerance, recommendation age, global stop | each limit at, just below and just above its threshold |
-| Stake sizing | FIXED, PERCENT_OF_BANKROLL, FRACTIONAL_KELLY, caps | Kelly with negative EV gives 0; never exceeds `maxStakePerBet` |
+| Stake sizing | FIXED, PERCENT_OF_BANKROLL, FRACTIONAL_KELLY (default quarter Kelly), caps, rounding step, unknown bankroll | Kelly with negative EV gives 0; never exceeds `maxStakePerBet` or `maxStakePercentOfBankroll` of the bankroll; `roundTo` only rounds down and less than one step gives 0; no wallet falls back to the fixed amount (`tests/core/test_stake.py`) |
+| Per-bet bankroll cap at ACCEPT BET | `check_risk` with the wallet balance | `MAX_STAKE_BANKROLL` above the share, after `MAX_STAKE` (`tests/core/test_risk.py`, `tests/api/test_execution.py`) |
 | State machine (`state_machine.py`) | every legal transition allowed, every illegal one raises `IllegalTransitionError` | table-driven over all state pairs; `SUBMISSION_UNKNOWN` cannot go to `SUBMISSION_PENDING` |
 | Strategies (`betai/core/strategies`) | trigger, abstain, evidence, no I/O | defender-to-attacker fires for CB at ST with CONFIRMED lineup; abstains on UNCERTAIN role or stale data; correlated features counted once |
 | Settings and metrics | defaults, merge, reset, safe-limit warnings, Brier, log loss, calibration | invalid patch changes nothing |

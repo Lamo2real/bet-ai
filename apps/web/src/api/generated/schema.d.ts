@@ -816,6 +816,11 @@ export interface components {
             maxOpenExposure: string;
             /** Maxstakeperbet */
             maxStakePerBet: string;
+            /**
+             * Maxstakepercentofbankroll
+             * @default 1.00
+             */
+            maxStakePercentOfBankroll: string;
         };
         /** MarketSpec */
         MarketSpec: {
@@ -1223,6 +1228,10 @@ export interface components {
             reasons: string[];
             /** Risks */
             risks: string[];
+            /** Stakecappedby */
+            stakeCappedBy?: ("MAX_STAKE_PER_BET" | "BANKROLL_PERCENT" | "AVAILABLE_BALANCE") | null;
+            /** Stakeexplanation */
+            stakeExplanation?: string | null;
             /**
              * Status
              * @enum {string}
@@ -1312,6 +1321,8 @@ export interface components {
             method: "FIXED" | "PERCENT_OF_BANKROLL" | "FRACTIONAL_KELLY";
             /** Percentofbankroll */
             percentOfBankroll: string;
+            /** Roundto */
+            roundTo?: string | null;
         };
         /** StopRequest */
         StopRequest: {

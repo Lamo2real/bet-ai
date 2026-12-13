@@ -101,6 +101,8 @@ def _assemble(session: Session, rows: Sequence[m.Recommendation], now: dt.dateti
                     "confidence": r.confidence,
                     "confidenceFactors": _factor_dicts(r.confidence_factors),
                     "proposedStake": {"amount": money2(r.proposed_stake), "currency": r.currency},
+                    "stakeExplanation": r.stake_explanation,
+                    "stakeCappedBy": r.stake_capped_by,
                     "potentialReturn": {"amount": money2(r.potential_return), "currency": r.currency},
                     "reasons": r.reasons,
                     "risks": r.risks,

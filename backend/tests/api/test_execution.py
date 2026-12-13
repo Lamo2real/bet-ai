@@ -5,9 +5,10 @@ from __future__ import annotations
 import datetime as dt
 import uuid
 from collections.abc import Callable
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 from typing import Any
 
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -192,12 +193,39 @@ def _with_odds(env: ApiEnv, source: Any) -> None:
 def test_odds_that_rose_are_accepted_at_the_better_price(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
+    # A fixed stake (the tip's own amount) does not change with the price, so only the better odds
+    # are tested here.
+    fixed = {"method": "FIXED", "fixedAmount": rec.proposed_stake.amount}
+    res = env.client.patch("/v1/settings", json={"money": {"stake": fixed}})
+    assert res.status_code == 200
     better = str(Decimal(rec.quote.odds) + Decimal("0.10"))
     _with_odds(env, MovedOdds(better))
     _, out = accept(env, rec)
     assert out["outcome"] == "SUBMITTED"
     assert out["betIntent"]["acceptedOdds"] == better
     assert out["betIntent"]["state"] == "BOOKMAKER_ACCEPTED"
+
+
+def test_better_odds_that_raise_a_kelly_stake_ask_again(env_factory: Make) -> None:
+    """Quarter Kelly (the default) stakes more at a better price. A stake above the one the user
+    saw is never placed silently: ACCEPT BET asks again and stores no bet intent."""
+    env = env_factory(seeded=True)
+    tips = awaiting_tips(env)
+    assert tips
+    for rec in tips:
+        better = str(Decimal(rec.quote.odds) + Decimal("0.10"))
+        _with_odds(env, MovedOdds(better))
+        _, out = accept(env, rec, key=str(uuid.uuid4()))
+        if out["outcome"] == "NEEDS_REAPPROVAL":
+            assert Decimal(out["newStake"]["amount"]) > Decimal(rec.proposed_stake.amount)
+            assert "more than the" in out["reason"]
+            assert "Nothing was placed" in out["reason"]
+            assert intents_for(env, rec.id) == []
+            return
+        assert out["outcome"] == "SUBMITTED"
+        # A stake already at a cap cannot grow, so the bet is placed at the same stake.
+        assert out["betIntent"]["stake"] == rec.proposed_stake.model_dump(by_alias=True)
+    pytest.skip("every DEMO tip is already at a stake cap")
 
 
 def test_a_suspended_market_is_blocked(env_factory: Make) -> None:
@@ -252,7 +280,7 @@ def test_caps_the_stake_at_the_biggest_bet_limit(env_factory: Make) -> None:
         json={
             "money": {
                 "stake": {"method": "FIXED", "fixedAmount": "9.00"},
-                "limits": {"maxStakePerBet": "7.00"},
+                "limits": {"maxStakePerBet": "7.00", "maxStakePercentOfBankroll": "100"},
             }
         },
     )
@@ -264,12 +292,83 @@ def test_caps_the_stake_at_the_biggest_bet_limit(env_factory: Make) -> None:
     assert "biggest-bet limit" in pending["reason"]
 
 
+def test_caps_the_stake_at_the_share_of_the_bankroll(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    res = env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "9.00"},
+                "limits": {"maxStakePerBet": "50.00"},
+            }
+        },
+    )
+    assert res.status_code == 200
+    balance = env.client.get("/v1/overview").json()["bankroll"]["amount"]
+    expected = (Decimal(balance) / 100).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    assert expected < Decimal("9.00")
+    _, out = accept(env, rec, stake="9.00")
+    assert out["outcome"] == "SUBMITTED"
+    assert out["betIntent"]["stake"] == {"amount": str(expected), "currency": "EUR"}
+    pending = next(h for h in out["betIntent"]["history"] if h["to"] == "SUBMISSION_PENDING")
+    assert "1% of your bankroll" in pending["reason"]
+
+
+def test_the_risk_check_refuses_a_stake_above_the_bankroll_share(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defence in depth: even if stake sizing forgot the cap, ACCEPT BET's risk check refuses it."""
+    import betai.services.execution as execution
+
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "9.00"},
+                "limits": {"maxStakePerBet": "50.00"},
+            }
+        },
+    )
+    real = execution.compute_stake
+
+    def uncapped(inp: Any) -> Any:
+        wide = inp.settings.model_copy(
+            update={
+                "money": inp.settings.money.model_copy(
+                    update={
+                        "limits": inp.settings.money.limits.model_copy(
+                            update={"max_stake_percent_of_bankroll": "100"}
+                        )
+                    }
+                )
+            }
+        )
+        return real(inp.model_copy(update={"settings": wide}))
+
+    monkeypatch.setattr(execution, "compute_stake", uncapped)
+    _, out = accept(env, rec, stake="9.00")
+    assert out["outcome"] == "BLOCKED" and out["code"] == "MAX_STAKE_BANKROLL", out
+    assert "of your bankroll" in out["reason"]
+    assert intents_for(env, rec.id) == []
+
+
 def test_asks_again_when_the_server_side_stake_is_higher_than_the_stake_the_user_saw(
     env_factory: Make,
 ) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
-    env.client.patch("/v1/settings", json={"money": {"stake": {"fixedAmount": "8.00"}}})
+    env.client.patch(
+        "/v1/settings",
+        json={
+            "money": {
+                "stake": {"method": "FIXED", "fixedAmount": "8.00"},
+                "limits": {"maxStakePercentOfBankroll": "100"},
+            }
+        },
+    )
     _, out = accept(env, rec, stake="5.00")
     assert out["outcome"] == "NEEDS_REAPPROVAL"
     assert out["newStake"]["amount"] == "8.00"
@@ -290,7 +389,13 @@ def test_enforces_the_daily_bet_count_limit(env_factory: Make) -> None:
 def test_enforces_the_open_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     tips = awaiting_tips(env)
-    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": "7.00"}}})
+    # Room for the first stake but not for both (the stakes depend on the stake method).
+    first = Decimal(tips[0].proposed_stake.amount)
+    second = Decimal(tips[1].proposed_stake.amount)
+    limit = first + second - Decimal("0.01")
+    assert limit >= first
+    res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
+    assert res.status_code == 200, res.text
     assert outcome(accept(env, tips[0])[1]) == "SUBMITTED"
     _, out = accept(env, tips[1])
     assert out["outcome"] == "BLOCKED" and out["code"] == "MAX_EXPOSURE"

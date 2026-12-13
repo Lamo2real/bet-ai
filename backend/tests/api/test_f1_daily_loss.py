@@ -17,6 +17,8 @@ LIMITS = {
         "stake": {"method": "FIXED", "fixedAmount": "10.00"},
         "limits": {
             "maxStakePerBet": "10.00",
+            # The per-bet bankroll cap (1% of the wallet by default) would cut 10.00 to 5.10 here.
+            "maxStakePercentOfBankroll": "100",
             "maxDailyLoss": "15.00",
             "maxOpenExposure": "100.00",
             "maxBetsPerDay": 20,

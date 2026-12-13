@@ -301,7 +301,9 @@ Leaf map (Orchard > Tree > Branch > Leaf, with schema path):
 | 1 Money & Safety | Mode | Currency | Currency | `money.currency` | "Amounts are shown in EUR." |
 | 1 Money & Safety | Stake size | Method | How the bet size is chosen | `money.stake.method` | "Every bet is the same fixed amount." |
 | 1 Money & Safety | Stake size | Amounts | Fixed amount / Percent of bankroll / Kelly fraction | `money.stake.*` | "With EUR 500 pretend money, each bet is EUR 10.00." |
+| 1 Money & Safety | Stake size | Method | Round bets down | `money.stake.roundTo` | "Bets are rounded down to steps of EUR 5.00." |
 | 1 Money & Safety | Limits | Per bet | Biggest single bet | `money.limits.maxStakePerBet` | "The biggest single bet is EUR 10.00." |
+| 1 Money & Safety | Limits | Per bet | Biggest bet as a share of my money | `money.limits.maxStakePercentOfBankroll` | "One bet can use at most 1.00% of your money." |
 | 1 Money & Safety | Limits | Totals | Most money in open bets / Daily loss limit / Bets per day | `money.limits.*` | "After losing EUR 30.00 today, betting pauses until tomorrow." |
 | 1 Money & Safety | Emergency | Stop | STOP BETTING | `money.globalStop` | "No new bets can be placed while this is on." |
 | 2 Picks & Strategy | Quality bar | Thresholds | Minimum confidence / Minimum expected value | `picks.minConfidence`, `picks.minExpectedValue` | "You will only see picks with evidence score 70 or more." |

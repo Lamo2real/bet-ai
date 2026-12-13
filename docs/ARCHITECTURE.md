@@ -181,7 +181,7 @@ sequenceDiagram
       X-->>W: NEEDS_REAPPROVAL with new odds and stake (nothing placed)
     else ok
       Note over X,D: Transaction 1, per-user advisory lock
-      X->>C: stake, limits and STOP BETTING checked again
+      X->>C: stake (sized from the wallet, capped at the biggest-bet limit and the bankroll share), limits and STOP BETTING checked again
       X->>D: intent CREATED, AWAITING_USER, ACCEPTED_BY_USER, REVALIDATING, SUBMISSION_PENDING, commit
       X->>B: submit(intent)
       B-->>X: accepted, rejected or unknown

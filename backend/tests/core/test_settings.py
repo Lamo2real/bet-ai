@@ -28,10 +28,14 @@ def test_defaults_are_valid_and_safe() -> None:
     s = Settings.model_validate(wire(DEFAULT_SETTINGS))
     assert s.money.mode == "PAPER"
     assert s.money.currency == "EUR"
-    assert s.money.stake.method == "FIXED"
+    # Quarter Kelly by default (research report, "Kelly, then cut it"), capped at 1% of the bankroll.
+    assert s.money.stake.method == "FRACTIONAL_KELLY"
+    assert s.money.stake.kelly_fraction == "0.25"
     assert s.money.stake.fixed_amount == "5.00"
+    assert s.money.stake.round_to is None
     assert wire(s)["money"]["limits"] == {  # type: ignore[index]
         "maxStakePerBet": "10.00",
+        "maxStakePercentOfBankroll": "1.00",
         "maxOpenExposure": "50.00",
         "maxDailyLoss": "25.00",
         "maxBetsPerDay": 5,
@@ -153,6 +157,56 @@ def test_every_warning_has_a_path_and_a_plain_message_without_dashes() -> None:
     for w in SAFE_LIMIT_WARNINGS:
         assert w.path
         assert re.search("[–—]|--", w.message(risky)) is None
+
+
+def test_stored_settings_from_before_the_staking_update_keep_their_method() -> None:
+    """A stored row has no roundTo or maxStakePercentOfBankroll: it still parses, the stake method
+    it was saved with is kept, and only the new fields take their defaults."""
+    old = wire(DEFAULT_SETTINGS)
+    money = old["money"]
+    assert isinstance(money, dict)
+    money["stake"] = {
+        "method": "FIXED",
+        "fixedAmount": "5.00",
+        "percentOfBankroll": "1.00",
+        "kellyFraction": "0.25",
+    }
+    money["limits"] = {
+        "maxStakePerBet": "10.00",
+        "maxOpenExposure": "50.00",
+        "maxDailyLoss": "25.00",
+        "maxBetsPerDay": 5,
+    }
+    s = Settings.model_validate(old)
+    assert s.money.stake.method == "FIXED"
+    assert s.money.stake.round_to is None
+    assert s.money.limits.max_stake_percent_of_bankroll == "1.00"
+
+
+def test_staking_fields_are_validated() -> None:
+    bad_values: list[dict[str, object]] = [
+        {"limits": {"maxStakePercentOfBankroll": "0"}},
+        {"limits": {"maxStakePercentOfBankroll": "101"}},
+        {"stake": {"roundTo": "0"}},
+        {"stake": {"roundTo": "-1"}},
+        {"stake": {"roundTo": "abc"}},
+    ]
+    for bad in bad_values:
+        with pytest.raises(ValidationError):
+            merge_settings(DEFAULT_SETTINGS, {"money": bad})
+    ok = merge_settings(DEFAULT_SETTINGS, {"money": {"stake": {"roundTo": "5.00"}}})
+    assert ok.money.stake.round_to == "5.00"
+    back = merge_settings(ok, {"money": {"stake": {"roundTo": None}}})
+    assert back.money.stake.round_to is None
+
+
+def test_warns_when_the_per_bet_bankroll_cap_goes_above_5_percent() -> None:
+    risky = merge_settings(DEFAULT_SETTINGS, {"money": {"limits": {"maxStakePercentOfBankroll": "6"}}})
+    warnings = settings_warnings(risky, DEFAULT_SETTINGS)
+    assert [w["path"] for w in warnings] == ["money.limits.maxStakePercentOfBankroll"]
+    assert "6%" in warnings[0]["message"]
+    fine = merge_settings(DEFAULT_SETTINGS, {"money": {"limits": {"maxStakePercentOfBankroll": "5"}}})
+    assert settings_warnings(fine, DEFAULT_SETTINGS) == []
 
 
 def test_devig_method_defaults_to_shin_and_accepts_every_method() -> None:

@@ -297,6 +297,11 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
             </dt>
             <dd className="tabular">{formatMoney(rec.proposedStake)}</dd>
             <dd className="rec-card__estimate">estimate until accepted</dd>
+            {rec.stakeExplanation ? (
+              <dd className="rec-card__estimate rec-card__sized" data-testid="stake-explanation">
+                {rec.stakeExplanation}
+              </dd>
+            ) : null}
           </div>
           <div>
             <dt>Pays back if it wins</dt>

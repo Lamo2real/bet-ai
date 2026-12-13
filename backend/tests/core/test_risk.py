@@ -15,6 +15,7 @@ def make(settings: Settings | None = None, **over: Any) -> RiskInput:
     data: dict[str, Any] = {
         "settings": settings or default_settings(),
         "stake": eur("5.00"),
+        "bankroll": eur("1000.00"),
         "openExposure": eur("10.00"),
         "todaysLoss": eur("0.00"),
         "betsToday": 1,
@@ -135,3 +136,40 @@ def test_messages_contain_no_em_or_en_dashes() -> None:
         r = check_risk(i)
         if isinstance(r, RiskFail):
             assert re.search("[–—]|--", r.message) is None
+
+
+def test_max_stake_bankroll_blocks_more_than_the_share_of_the_bankroll() -> None:
+    # Bankroll 300, cap 1%: one bet may use at most EUR 3.00.
+    r = check_risk(make(stake=eur("3.01"), bankroll=eur("300.00")))
+    assert isinstance(r, RiskFail) and r.code == "MAX_STAKE_BANKROLL"
+    assert "1% of your bankroll (EUR 300.00)" in r.message and "EUR 3.00" in r.message
+    assert code(make(stake=eur("3.00"), bankroll=eur("300.00"))) == "OK"
+
+
+def test_max_stake_bankroll_uses_the_configured_percent() -> None:
+    s = merge_settings(default_settings(), {"money": {"limits": {"maxStakePercentOfBankroll": "2"}}})
+    assert code(make(s, stake=eur("6.00"), bankroll=eur("300.00"))) == "OK"
+    assert code(make(s, stake=eur("6.01"), bankroll=eur("300.00"))) == "MAX_STAKE_BANKROLL"
+
+
+def test_max_stake_bankroll_blocks_any_stake_on_an_empty_or_negative_bankroll() -> None:
+    assert code(make(bankroll=eur("0.00"))) == "MAX_STAKE_BANKROLL"
+    assert code(make(bankroll=eur("-10.00"))) == "MAX_STAKE_BANKROLL"
+
+
+def test_max_stake_comes_before_max_stake_bankroll() -> None:
+    assert code(make(stake=eur("11.00"), bankroll=eur("100.00"))) == "MAX_STAKE"
+
+
+def test_bankroll_currency_mismatch() -> None:
+    assert code(make(bankroll={"amount": "1000.00", "currency": "USD"})) == "CURRENCY_MISMATCH"
+
+
+def test_bankroll_is_required() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    data = make().model_dump(by_alias=True)
+    del data["bankroll"]
+    with pytest.raises(ValidationError):
+        RiskInput.model_validate(data)

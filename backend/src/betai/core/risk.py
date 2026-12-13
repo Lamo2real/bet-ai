@@ -31,6 +31,7 @@ from pydantic import Field
 
 from .decimals import DecimalInput, core_context, dec, dec_to_string, fmt_stake, to_places
 from .schemas import CamelModel, DecimalOdds, MarketType, Money, Probability, Settings
+from .stake import bankroll_cap
 from .timeutil import minutes_between
 from .value_gates import (
     edge_over_fair,
@@ -46,6 +47,7 @@ RiskCode = Literal[
     "INVALID_STAKE",
     "CURRENCY_MISMATCH",
     "MAX_STAKE",
+    "MAX_STAKE_BANKROLL",
     "MAX_EXPOSURE",
     "DAILY_LOSS",
     "MAX_BETS_PER_DAY",
@@ -65,6 +67,7 @@ RISK_CODES: tuple[RiskCode, ...] = (
     "INVALID_STAKE",
     "CURRENCY_MISMATCH",
     "MAX_STAKE",
+    "MAX_STAKE_BANKROLL",
     "MAX_EXPOSURE",
     "DAILY_LOSS",
     "MAX_BETS_PER_DAY",
@@ -97,6 +100,9 @@ RiskResult = Annotated[RiskOk | RiskFail, Field(discriminator="ok")]
 class RiskInput(CamelModel):
     settings: Settings
     stake: Money
+    #: Bankroll (paper wallet balance) the per-bet share cap is measured against. Required: a bet
+    #: with an unknown bankroll is never checked against an invented one.
+    bankroll: Money
     #: Money already riding on open bets.
     open_exposure: Money
     #: Money lost today so far, as a positive number ("0.00" if none).
@@ -143,7 +149,7 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
 
     if s.money.global_stop:
         return _fail("GLOBAL_STOP", "Betting is paused because the STOP BETTING switch is on.")
-    checked = [input.stake, input.open_exposure, input.todays_loss]
+    checked = [input.stake, input.bankroll, input.open_exposure, input.todays_loss]
     if input.open_stakes_today is not None:
         checked.append(input.open_stakes_today)
     for m in checked:
@@ -161,6 +167,15 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
         return _fail(
             "MAX_STAKE",
             f"This bet ({money(stake)}) is bigger than your limit for one bet ({money(max_stake)}).",
+        )
+    pct_cap = dec(s.money.limits.max_stake_percent_of_bankroll)
+    bankroll_limit = bankroll_cap(s, input.bankroll.amount)
+    if stake > bankroll_limit:
+        return _fail(
+            "MAX_STAKE_BANKROLL",
+            f"This bet ({money(stake)}) is more than {dec_to_string(to_places(pct_cap, 2))}% of "
+            f"your bankroll ({money(input.bankroll.amount)}). Your limit for one bet is "
+            f"{money(bankroll_limit)}.",
         )
     max_exposure = dec(s.money.limits.max_open_exposure)
     exposure_after = dec(input.open_exposure.amount) + stake

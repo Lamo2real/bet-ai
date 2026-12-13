@@ -165,6 +165,10 @@ def _bounded(low: str, high: str) -> Callable[[str], str]:
 SettingsMoney = Annotated[str, AfterValidator(_bounded("0", MAX_SETTINGS_MONEY))]
 #: A percentage, 0 to 100.
 SettingsPercent = Annotated[str, AfterValidator(_bounded("0", "100"))]
+#: Per-bet bankroll cap, a percentage from 0.1 to 100 (0 would block every bet silently).
+SettingsCapPercent = Annotated[str, AfterValidator(_bounded("0.1", "100"))]
+#: Stake rounding step: a positive amount up to 1000.00, e.g. "1.00" or "5.00".
+SettingsRoundTo = Annotated[str, AfterValidator(_bounded("0.01", "1000.00"))]
 #: A fraction, 0 to 1.
 SettingsFraction = Annotated[str, AfterValidator(_bounded("0", "1"))]
 #: Decimal odds strictly greater than 1.0, e.g. "5.00".
@@ -354,6 +358,12 @@ class Freshness(CamelModel):
     odds_checked_at_utc: IsoUtc
 
 
+#: Which cap cut a stake: the biggest-bet limit, the per-bet share of the bankroll, or the money
+#: available right now.
+StakeCap = Literal["MAX_STAKE_PER_BET", "BANKROLL_PERCENT", "AVAILABLE_BALANCE"]
+STAKE_CAPS: tuple[StakeCap, ...] = ("MAX_STAKE_PER_BET", "BANKROLL_PERCENT", "AVAILABLE_BALANCE")
+
+
 class Recommendation(CamelModel):
     id: str
     status: RecommendationStatus
@@ -390,6 +400,11 @@ class Recommendation(CamelModel):
     confidence: Annotated[int, Field(ge=1, le=100)]
     confidence_factors: list[ConfidenceFactor]
     proposed_stake: Money
+    #: Short plain sentence on how the stake was sized, e.g.
+    #: "Quarter Kelly: 3.5% of bankroll, cut to the 1% cap". None on tips made before it existed.
+    stake_explanation: str | None = None
+    #: Which cap cut the stake, if any (see ``StakeCap``).
+    stake_capped_by: StakeCap | None = None
     potential_return: Money
     reasons: list[str]
     risks: list[str]
@@ -788,10 +803,18 @@ class StakeSettings(SettingsModel):
     fixed_amount: SettingsMoney
     percent_of_bankroll: SettingsPercent
     kelly_fraction: SettingsFraction
+    #: Optional rounding step, e.g. "1.00" or "5.00". Stakes are rounded DOWN to a whole number of
+    #: steps (never up). None (the default) keeps cents. Settings stored before this field existed
+    #: read as None, so nothing changes for them.
+    round_to: SettingsRoundTo | None = None
 
 
 class LimitSettings(SettingsModel):
     max_stake_per_bet: SettingsMoney
+    #: Per-bet cap as a PERCENTAGE of the bankroll ("1.00" = 1%). A stake is never more than
+    #: min(max_stake_per_bet, bankroll * this / 100). Settings stored before this field existed
+    #: read as the default "1.00".
+    max_stake_percent_of_bankroll: SettingsCapPercent = "1.00"
     max_open_exposure: SettingsMoney
     max_daily_loss: SettingsMoney
     max_bets_per_day: Annotated[int, Field(ge=0, le=100)]

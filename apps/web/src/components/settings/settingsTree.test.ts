@@ -84,9 +84,34 @@ describe('settings tree structure', () => {
   it('shows only the leaf for the chosen stake method', () => {
     const stakeLeaves = allLeaves().filter((l) => l.tree.id === 'stake').map((l) => l.leaf);
     const visible = (s: Settings) => stakeLeaves.filter((l) => l.visibleWhen?.(s) ?? true).map((l) => l.id);
-    expect(visible(S)).toEqual(['money-stake-method', 'money-stake-fixedAmount']);
-    expect(visible(setAt(S, 'money.stake.method', 'PERCENT_OF_BANKROLL'))).toEqual(['money-stake-method', 'money-stake-percentOfBankroll']);
-    expect(visible(setAt(S, 'money.stake.method', 'FRACTIONAL_KELLY'))).toEqual(['money-stake-method', 'money-stake-kellyFraction']);
+    // New settings start with quarter Kelly. The rounding step shows for every method.
+    expect(S.money.stake.method).toBe('FRACTIONAL_KELLY');
+    expect(visible(S)).toEqual(['money-stake-method', 'money-stake-kellyFraction', 'money-stake-roundTo']);
+    expect(visible(setAt(S, 'money.stake.method', 'FIXED'))).toEqual(['money-stake-method', 'money-stake-fixedAmount', 'money-stake-roundTo']);
+    expect(visible(setAt(S, 'money.stake.method', 'PERCENT_OF_BANKROLL'))).toEqual([
+      'money-stake-method',
+      'money-stake-percentOfBankroll',
+      'money-stake-roundTo',
+    ]);
+  });
+
+  it('explains the rounding step in plain words and never rounds up', () => {
+    const round = allLeaves().find((l) => l.leaf.id === 'money-stake-roundTo')!.leaf;
+    expect(round.fruit(null, S)).toBe('Bets keep their cents, for example 8.47.');
+    expect(round.fruit('5.00', S)).toBe('Bets are rounded down to steps of EUR 5.00. For example EUR 8.47 becomes EUR 5.00.');
+    expect(round.fruit('1.00', S)).toContain('becomes EUR 8.00');
+    expect(round.summary(null, S)).toBe('Off');
+    expect(round.summary('10.00', S)).toBe('Steps of EUR 10.00');
+    expect(round.control.type === 'segmented' && round.control.options.map((o) => o.value)).toEqual([null, '1.00', '5.00', '10.00']);
+  });
+
+  it('explains the per-bet share of the bankroll and validates it', () => {
+    const cap = allLeaves().find((l) => l.leaf.id === 'money-limits-maxStakePercentOfBankroll')!.leaf;
+    expect(cap.fruit('1.00', S)).toBe('One bet can use at most 1.00% of your money. For example, with EUR 500.00 that is EUR 5.00.');
+    expect(cap.validate?.('0', S)).toBe('The smallest share is 0.1%.');
+    expect(cap.validate?.('101', S)).toBe('A bet cannot use more than 100% of your money.');
+    expect(cap.validate?.('abc', S)).toMatch(/not a number/);
+    expect(cap.validate?.('2.5', S)).toBeNull();
   });
 
   it('fruit says the result in plain words', () => {
@@ -121,6 +146,14 @@ describe('danger rules', () => {
     const p = dangerFor(leaf, '100.00', S);
     expect(p?.title).toBe('Allow bigger bets?');
     expect(p?.message).toContain('EUR 100.00');
+  });
+
+  it('asks before letting one bet use more than 5% of the money', () => {
+    const leaf = leafById('money-limits-maxStakePercentOfBankroll');
+    expect(dangerFor(leaf, '5', S)).toBeNull();
+    const p = dangerFor(leaf, '6', S);
+    expect(p?.title).toBe('Allow bigger bets for your money?');
+    expect(p?.message).toBe('One bet could use up to 6% of your money. A few losses in a row would hurt. Are you sure?');
   });
 
   it('asks before turning STOP BETTING off, not before turning it on', () => {
@@ -161,6 +194,7 @@ describe('danger rules', () => {
     const limits = getSettingsField()[0]!.trees.find((t) => t.id === 'limits')!.branches[0]!;
     expect(branchDefaults(limits)).toEqual([
       ['money.limits.maxStakePerBet', '10.00'],
+      ['money.limits.maxStakePercentOfBankroll', '1.00'],
       ['money.limits.maxOpenExposure', '50.00'],
       ['money.limits.maxDailyLoss', '25.00'],
     ]);

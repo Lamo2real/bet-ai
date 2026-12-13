@@ -87,6 +87,8 @@ def risk(
             {
                 "settings": s or default_settings(),
                 "stake": eur("5.00"),
+                # 1% of EUR 1,000 is EUR 10.00: the bankroll cap stays out of these tests.
+                "bankroll": eur("1000.00"),
                 "openExposure": eur("0.00"),
                 "todaysLoss": eur("0.00"),
                 "betsToday": 0,
@@ -323,6 +325,7 @@ def test_older_risk_callers_skip_the_gates_that_need_new_inputs() -> None:
         {
             "settings": settings(maxOdds="2.00").model_dump(by_alias=True),
             "stake": eur("5.00"),
+            "bankroll": eur("1000.00"),
             "openExposure": eur("0.00"),
             "todaysLoss": eur("0.00"),
             "betsToday": 0,

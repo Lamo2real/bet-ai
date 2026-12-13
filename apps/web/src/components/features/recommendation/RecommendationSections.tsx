@@ -239,6 +239,12 @@ export function ModelDetails({ rec }: { rec: Recommendation }) {
           <dt>Proposed stake</dt>
           <dd className="tabular">{formatMoney(rec.proposedStake)} (estimate until accepted)</dd>
         </div>
+        {rec.stakeExplanation ? (
+          <div>
+            <dt>How the stake was sized</dt>
+            <dd>{rec.stakeExplanation}</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Pick reference</dt>
           <dd className="f-mono">{rec.id}</dd>

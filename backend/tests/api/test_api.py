@@ -262,6 +262,18 @@ def test_settings_changes_to_limits_are_recorded_in_the_limit_history(env_factor
         assert len(rows) == 1 and str(rows[0].value) == "7.00000000"
 
 
+def test_bankroll_percent_cap_changes_are_recorded_without_a_currency(env_factory: Make) -> None:
+    env = env_factory()
+    res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxStakePercentOfBankroll": "2.00"}}})
+    assert res.status_code == 200, res.text
+    with env.session() as s:
+        rows = s.scalars(
+            select(m.RiskLimit).where(m.RiskLimit.limit_key == "maxStakePercentOfBankroll")
+        ).all()
+        assert len(rows) == 1
+        assert str(rows[0].value) == "2.00000000" and rows[0].currency is None
+
+
 # ---------------------------------------------------------------------------
 # recommendations (seeded DEMO world)
 # ---------------------------------------------------------------------------
