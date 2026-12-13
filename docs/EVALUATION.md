@@ -34,7 +34,10 @@ data and writes reports. Paper mode only: a backtest refuses to run with LIVE mo
 | `backtest.py` | The replay engine, the simulated user, immutable `DecisionRecord`s |
 | `settlement.py` | Settlement from recorded results: void, push, half win, half loss |
 | `splits.py` | Time-aware train, validation, test with a purge gap |
-| `baselines.py` | Market, league base rate, no-bet; relative skill |
+| `baselines.py` | Market, league base rate, no-bet, closing line, leave-one-out consensus; relative skill |
+| `benchmarks.py` | Closing line and consensus benchmark tables per skill, the Kaunitz rule simulation |
+| `calibrate.py` | Isotonic recalibration (pool adjacent violators in Decimal), fitted on VALIDATION, scored on TEST. Offline only |
+| `walkforward.py` | Walk-forward folds (expanding or rolling) with a purge gap, per-fold metrics and a stability summary |
 | `leakage.py` | Automated leakage checks |
 | `stats.py` | Seeded bootstrap intervals (what `betai.core.metrics` does not have) |
 | `report.py` | Metrics, breakdowns, verdicts, JSON and Markdown |
@@ -136,9 +139,34 @@ validation (20 percent), test (the rest). No shuffling, ever. After each cut a *
 days) is applied: fixtures inside the gap are labelled PURGED. They stay visible in the dataset but do
 not count in the headline numbers, because rolling statistics make neighbouring matches dependent.
 
-The skills use fixed priors and nothing is fitted in this engine yet, so the split currently protects
-future fitting (calibration, thresholds) and gives the report a clean, later TEST period. The headline
+The skills use fixed priors and nothing is fitted in the replay, so the split protects future fitting
+and gives the report a clean, later TEST period. The only fit today is the offline isotonic
+recalibration (section 3.5.2): on VALIDATION rows only, scored on TEST rows. The headline
 of a backtest report is the TEST split. Other splits are shown for comparison.
+
+### 3.5.1 Walk-forward folds
+
+`walkforward.make_walk_forward_folds` orders fixtures by kickoff. The first `initial_fraction`
+(default 0.5) comes before the first test window; the rest is cut into `n_folds` (default 4) test
+windows of about equal size. In each fold TEST is the window, VALIDATION is the block of the same
+size just before it, TRAIN is everything before that (`expanding`) or a window of fixed length
+(`rolling`), and the purge gap is applied after each boundary as in `make_time_splits`. Each fold is
+a `SplitPlan` checked with `check_split_disjoint` (decisions relabelled with the fold's split), and
+the findings are printed in the report. Per fold the report shows the scored rows, Brier, log loss,
+the model and closing line log loss on the same events, the log loss after the fold's own isotonic
+map (fitted on its VALIDATION block), bets and yield. The stability section gives the mean, minimum
+and maximum across folds and how many folds beat the closing line and the market. A model must beat
+the closing line in every fold, not on average. CLI: `--walk-forward`, `--folds`, `--window`.
+
+### 3.5.2 Isotonic recalibration (offline only)
+
+`calibrate.fit_isotonic` fits a monotone map from model probability to observed frequency with the
+pool adjacent violators algorithm, in Decimal: equal inputs share a block, a block whose mean is not
+below the next one is merged with it, values between blocks are interpolated linearly and every value
+is kept inside 0.005 to 0.995 so one surprise cannot give an infinite log loss. One map per skill
+version, fitted on VALIDATION rows only (at least 30 scored rows), scored on TEST rows: the report
+shows Brier and log loss before and after. The live engine never applies these maps; a map from a
+small or synthetic sample would only move noise around.
 
 ### 3.6 Optional strategy inputs (newer skills)
 
@@ -223,6 +251,13 @@ is the mean of `(p-y)^2 - (b-y)^2` per row, so an interval entirely below 0 favo
 59, 60 to 79, 80 to 100), period (decision month), and split. Every slice carries its own sample size
 and its own verdict. Confidence is a trust score, not a probability, and is never plotted as one.
 
+**CLV deciles and expected value by odds band.** Every recommendation in the headline slice at a flat
+1 unit stake (not the simulated user's bets): sorted by CLV and cut into ten groups of equal size, and
+grouped by odds band (1.01 to 1.49, 1.50 to 1.99, 2.00 to 2.99, 3.00 to 4.99, 5.00 and up). Each group
+shows the count, mean CLV, mean expected value, flat yield with a bootstrap interval and the hit rate.
+If value is real, higher CLV deciles should earn more. On DEMO data the section is marked NOT
+VALIDATED: the groups only show that the code runs.
+
 ## 6. Baselines
 
 The model must beat all of them out of sample.
@@ -234,6 +269,29 @@ The model must beat all of them out of sample.
    in the same position group (GK, DEF, MID, FWD) of the role he is deployed in that went over the
    line (or scored, or assisted). Laplace smoothed `(k+1)/(n+2)`, not used below 20 appearances.
 3. **Always no bet.** Profit exactly 0. A strategy must beat zero with an interval that excludes zero.
+4. **Closing line (`closing_market`).** The margin-free closing probability of the same selection at
+   the same bookmaker: the last OPEN prices of BOTH sides captured between the decision time and
+   kickoff, de-vigged with `(1/O_i) / sum(1/O_j)` (`SettledDecision.closing_probability`). None when
+   either side has no such price (a one-sided price is never de-vigged). It is read only at settlement,
+   never by a decision. **If the closing line has a lower log loss than the model on the same events,
+   the model has no edge yet, whatever the profit says.** The report says so per skill at any sample
+   size ("NO EDGE YET"); a model that scores better still needs 200 events and a Brier difference
+   interval below zero before the verdict says it scored better.
+5. **Consensus (the Kaunitz rule as a benchmark).** At decision time, the mean margin-free probability
+   of every OTHER bookmaker that priced both sides, leaving out the bookmaker whose price was taken
+   (`DecisionRecord.consensus_probability`, with `consensus_books`). None with fewer than
+   `BacktestConfig.consensus_min_books` books (default 3, CLI `--consensus-min-books`). The report has
+   a "beats consensus" column per skill (YES only with 200 events, lower log loss and a Brier
+   difference interval below zero; NO when the consensus scores better; otherwise UNCLEAR or TOO EARLY
+   TO TELL) and a flat 1 unit simulation of the rule itself: back a selection when its best price is
+   above `1 / (consensus - 0.05)`, each event once. The research report calls this the "ML-free"
+   model every model should beat. Skills whose estimate is the consensus itself are left out of the
+   comparison. The consensus prices' capture time is an input timestamp, so the leakage checks
+   cover it.
+
+The synthetic league has only two bookmakers, so leaving one out leaves one. The sample report is
+built with `--consensus-min-books 1` and says so in its header; that is a single other bookmaker, not
+a real consensus.
 
 Skills are compared on the rows where both the model and the baseline have a probability. The
 market comparison leaves out skills whose estimate is the margin-free market consensus itself
@@ -259,8 +317,10 @@ realistic edge, so a few dozen bets say almost nothing. Change them only with a 
 2. Read the headline verdict before any number. If it says TOO EARLY TO TELL, stop there.
 3. Look at **probability quality** before profit. Brier and the reliability curve say whether the
    probabilities are honest. Profit in a small sample is mostly luck.
-4. Check the **baselines**. A model that does not beat the market baseline has no edge over just
-   trusting the bookmaker, whatever its yield.
+4. Check the **baselines** and **benchmarks**. A model that does not beat the market baseline has no
+   edge over just trusting the bookmaker, whatever its yield. If the closing line has the lower log
+   loss on the same events, the model has no edge yet. It should also beat the bookmaker consensus
+   (the Kaunitz rule) and do so in every walk-forward fold.
 5. Look at **CLV**. Consistently positive CLV is a better early signal than yield, but only where
    comparable closing prices exist, and it can be inflated by stale or soft prices.
 6. Check the **coverage** section: how many estimates were NO_BET, how many were rejected, how many
@@ -336,7 +396,10 @@ python -m betai.evaluation backtest --dataset synthetic --seed 1 --out docs/repo
 ```
 
 Options: `--teams` (even, 4 to 16, default 12), `--seasons` (default 2), `--bankroll`, `--resamples`
-(bootstrap, default 1000), `--name` (file name). It writes `<name>.md` and `<name>.json`.
+(bootstrap, default 1000), `--name` (file name), `--consensus-min-books` (default 3), `--walk-forward`
+with `--folds` (default 4) and `--window` (`expanding` or `rolling`). It writes `<name>.md` and
+`<name>.json`. The sample report is built with
+`backtest --dataset synthetic --seed 1 --walk-forward --consensus-min-books 1`.
 
 ```powershell
 python -m betai.evaluation report

@@ -26,7 +26,7 @@ bet-ai/
 │  │  ├─ api/              FastAPI app, auth, hardening middleware, Lambda handler (Mangum)
 │  │  ├─ providers/        Sportmonks and The Odds API clients
 │  │  ├─ ingestion/        one ingestion cycle, Lambda entry point
-│  │  ├─ evaluation/       point-in-time backtests and reports
+│  │  ├─ evaluation/       point-in-time backtests, benchmarks and reports
 │  │  ├─ execution/        execution worker Lambda placeholder (refuses every message)
 │  │  └─ seed/             DEMO world, built through the real engine and execution flow
 │  ├─ tests/               pytest (core, parity, db, api, providers, ingestion, evaluation)
