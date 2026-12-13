@@ -625,6 +625,13 @@ class Recommendation(Base):
             "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
             name="recommendations_devig_method_chk",
         ),
+        # The decision probability is the blend when there is one, otherwise the model's own.
+        CheckConstraint(
+            "(blended_probability is null and estimated_probability = model_probability) or "
+            "(blended_probability is not null and market_probability is not null "
+            "and blend_version is not null and estimated_probability = blended_probability)",
+            name="recommendations_blend_chk",
+        ),
         Index("recommendations_user_status_idx", "user_id", "status", "created_at"),
         Index("recommendations_fixture_idx", "fixture_id"),
     )
@@ -648,7 +655,16 @@ class Recommendation(Base):
     tactical_headline: Mapped[str] = mapped_column(Text, nullable=False)
     # Snapshot of other bookmakers' prices at creation (OddsQuote[]).
     comparable_prices: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    # The probability EV, value gates and stake use (and the one ACCEPT BET re-checks with): the
+    # blended probability when there is one, otherwise the model probability (see recommendations_blend_chk).
     estimated_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
+    # The skill's own estimate, before any blend with the market.
+    model_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
+    # Fair market probability the blend used. NULL when no blend was made.
+    market_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # Benter-style blend of model and market (betai.core.blend). NULL when no blend was made.
+    blended_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    blend_version: Mapped[str | None] = mapped_column(Text)
     implied_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     margin_adjusted_probability: Mapped[Decimal | None] = mapped_column(PROB)
     # How the margin was removed for margin_adjusted_probability (PROPORTIONAL, SHIN, POWER,

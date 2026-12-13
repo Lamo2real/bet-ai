@@ -73,10 +73,12 @@ def test_value_with_more_than_eight_places_is_rounded_by_numeric_not_float(
 def test_probability_bounds_are_exact(chain: Chain, session: Session) -> None:
     rec = session.get_one(m.Recommendation, chain.recommendation_id)
     rec.estimated_probability = Decimal("0.33333333")
+    rec.model_probability = Decimal("0.33333333")
     rec.margin_adjusted_probability = None
     session.flush()
     session.expire(rec)
     assert rec.estimated_probability == Decimal("0.33333333")
+    assert rec.model_probability == Decimal("0.33333333")
     assert rec.margin_adjusted_probability is None
 
 

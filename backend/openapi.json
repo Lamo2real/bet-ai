@@ -2423,6 +2423,28 @@
       },
       "Recommendation": {
         "properties": {
+          "blendVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blendversion"
+          },
+          "blendedProbability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blendedprobability"
+          },
           "comparablePrices": {
             "items": {
               "$ref": "#/components/schemas/OddsQuote"
@@ -2512,6 +2534,17 @@
           "market": {
             "$ref": "#/components/schemas/MarketSpec"
           },
+          "marketProbability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketprobability"
+          },
           "matchRole": {
             "$ref": "#/components/schemas/MatchRole"
           },
@@ -2521,6 +2554,10 @@
               "LIVE"
             ],
             "title": "Mode",
+            "type": "string"
+          },
+          "modelProbability": {
+            "title": "Modelprobability",
             "type": "string"
           },
           "modelVersion": {
@@ -2590,6 +2627,7 @@
           "quote",
           "comparablePrices",
           "estimatedProbability",
+          "modelProbability",
           "impliedProbability",
           "marginAdjustedProbability",
           "expectedValue",

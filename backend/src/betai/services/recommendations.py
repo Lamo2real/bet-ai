@@ -84,6 +84,14 @@ def _assemble(session: Session, rows: Sequence[m.Recommendation], now: dt.dateti
                     "quote": snapshot_to_quote(snap, s.bookmaker).model_dump(by_alias=True, mode="json"),
                     "comparablePrices": r.comparable_prices,
                     "estimatedProbability": prob4(r.estimated_probability),
+                    "modelProbability": prob4(r.model_probability),
+                    "marketProbability": None
+                    if r.market_probability is None
+                    else prob4(r.market_probability),
+                    "blendedProbability": None
+                    if r.blended_probability is None
+                    else prob4(r.blended_probability),
+                    "blendVersion": r.blend_version,
                     "impliedProbability": prob4(r.implied_probability),
                     "marginAdjustedProbability": None
                     if r.margin_adjusted_probability is None

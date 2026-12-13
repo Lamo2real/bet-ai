@@ -368,7 +368,18 @@ class Recommendation(CamelModel):
     market: MarketSpec
     quote: OddsQuote
     comparable_prices: list[OddsQuote]
+    #: The probability expected value, value gates and stake use, and the one ACCEPT BET re-checks
+    #: with: ``blended_probability`` when there is one, otherwise ``model_probability``.
     estimated_probability: Probability
+    #: Our model's own estimate (the strategy skill's), before any blend with the market.
+    model_probability: Probability
+    #: Fair market probability the blend used. None when no blend was made.
+    market_probability: Probability | None = None
+    #: Benter-style blend of model and market (``betai.core.blend``). None when no blend was made:
+    #: the market was not complete, or the skill already reads the prices.
+    blended_probability: Probability | None = None
+    #: Version of the blend weights, None when no blend was made.
+    blend_version: str | None = None
     implied_probability: Probability
     #: Only when the complete comparable market is available.
     margin_adjusted_probability: Probability | None
@@ -385,6 +396,30 @@ class Recommendation(CamelModel):
     strategies: list[StrategyRef]
     freshness: Freshness
     model_version: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def _model_probability_default(cls, data: Any) -> Any:
+        """Records from before the blend existed carry no ``modelProbability``: they were never
+        blended, so the model probability is the estimated probability."""
+        if isinstance(data, dict) and "modelProbability" not in data and "model_probability" not in data:
+            estimated = data.get("estimatedProbability", data.get("estimated_probability"))
+            if estimated is not None:
+                return {**data, "modelProbability": estimated}
+        return data
+
+    @model_validator(mode="after")
+    def _decision_probability_matches(self) -> Recommendation:
+        """The decision probability is the blend when there is one, otherwise the model's own."""
+        blended = self.blended_probability
+        expected = blended if blended is not None else self.model_probability
+        if Decimal(expected) != Decimal(self.estimated_probability):
+            raise ValueError(
+                "estimatedProbability must equal blendedProbability, or modelProbability without a blend."
+            )
+        if blended is not None and (self.market_probability is None or self.blend_version is None):
+            raise ValueError("A blended probability needs the market probability and the blend version.")
+        return self
 
 
 class RecommendationFilter(LooseCamelModel):

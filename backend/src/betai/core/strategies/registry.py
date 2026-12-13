@@ -193,6 +193,17 @@ def is_in_play_skill(key: str) -> bool:
     return key in IN_PLAY_SKILL_KEYS
 
 
+#: Implemented skills whose probability is read from market prices (a sharp bookmaker, an
+#: exchange or the consensus of other books), not from our own model of the player. The engine
+#: does not blend their estimate with the market again (see :mod:`betai.core.blend`): that would
+#: count the market twice.
+MARKET_DERIVED_SKILL_KEYS: frozenset[str] = frozenset({ODDS_COMPARISON.key, MARKET_LAG.key})
+
+
+def is_market_derived_skill(key: str) -> bool:
+    return key in MARKET_DERIVED_SKILL_KEYS
+
+
 #: How specific each skill's trigger is, most specific first (docs/STRATEGY_SKILLS.md, "Combining
 #: skills"). When several skills estimate the same bet for the same player, the engine checks the
 #: estimate of the most specific one against the price and adds the others' evidence to it.

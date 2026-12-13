@@ -8619,7 +8619,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 32,
        "y": 809,
        "w": 326,
@@ -8646,7 +8646,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 49,
        "y": 826,
        "w": 292,
@@ -8673,7 +8673,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__price",
-       "text": "Odds at DemoBook Alpha ?4.60",
+       "text": "Odds at DemoBook Alpha ?2.24",
        "x": 49,
        "y": 913,
        "w": 292,
@@ -8700,7 +8700,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__chances",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 32,
        "y": 981,
        "w": 326,
@@ -8727,7 +8727,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--accent",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 32,
        "y": 981,
        "w": 326,
@@ -8754,7 +8754,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--plain",
-       "text": "Bookmaker's price implies?22%, about 1 i",
+       "text": "Bookmaker's price implies?45%, about 4 i",
        "x": 32,
        "y": 1075,
        "w": 326,
@@ -8781,7 +8781,7 @@
       {
        "depth": 2,
        "name": "p.rec-card__ev",
-       "text": "Expected return: +18% per 1 EUR (estimat",
+       "text": "Expected return: +6% per 1 EUR (estimate",
        "x": 32,
        "y": 1170,
        "w": 326,
@@ -8916,7 +8916,7 @@
       {
        "depth": 2,
        "name": "div",
-       "text": "Pays back if it winsEUR 23.00estimate un",
+       "text": "Pays back if it winsEUR 11.20estimate un",
        "x": 203,
        "y": 1345,
        "w": 155,
@@ -8997,7 +8997,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Expires in 28 min?",
+       "text": "Expires in 29 min?",
        "x": 32,
        "y": 1494,
        "w": 326,
@@ -9078,7 +9078,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__more",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 32,
        "y": 1630,
        "w": 326,
@@ -9105,7 +9105,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 32,
        "y": 1630,
        "w": 326,
@@ -9159,7 +9159,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "The numbersOur estimate ?26%, about 1 in",
+       "text": "The numbersOur estimate ?47%, about 5 in",
        "x": 32,
        "y": 1728,
        "w": 326,
@@ -9273,7 +9273,7 @@
     ],
     "doc": [
      390,
-     28917
+     27436
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -9330,7 +9330,7 @@
      },
      {
       "name": "a.bottom-nav__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -9435,7 +9435,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -9487,11 +9487,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 28917,
+     "h": 27436,
      "pad": [
       16,
       16,
@@ -9513,11 +9513,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 28627,
+     "h": 27146,
      "pad": [
       0,
       0,
@@ -9539,11 +9539,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 28627,
+     "h": 27146,
      "pad": [
       0,
       0,
@@ -9567,11 +9567,11 @@
      {
       "depth": 0,
       "name": "div.f-page.picks-page",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 16,
       "y": 190,
       "w": 358,
-      "h": 28579,
+      "h": 27098,
       "pad": [
        0,
        0,
@@ -9594,7 +9594,7 @@
      {
       "depth": 1,
       "name": "div.picks-head",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 16,
       "y": 190,
       "w": 358,
@@ -9621,7 +9621,7 @@
      {
       "depth": 2,
       "name": "div.picks-head__text",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 16,
       "y": 190,
       "w": 358,
@@ -9648,7 +9648,7 @@
      {
       "depth": 3,
       "name": "p.picks-head__summary",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 33,
       "y": 203,
       "w": 324,
@@ -9841,7 +9841,7 @@
       "x": 16,
       "y": 400,
       "w": 358,
-      "h": 28369,
+      "h": 26888,
       "pad": [
        0,
        0,
@@ -9949,7 +9949,7 @@
       "x": 16,
       "y": 1934,
       "w": 358,
-      "h": 1486,
+      "h": 1510,
       "pad": [
        0,
        0,
@@ -9976,7 +9976,7 @@
       "x": 16,
       "y": 1934,
       "w": 358,
-      "h": 1486,
+      "h": 1510,
       "pad": [
        0,
        0,
@@ -10003,6 +10003,87 @@
       "x": 16,
       "y": 1934,
       "w": 358,
+      "h": 1510,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 3469,
+      "w": 358,
+      "h": 1486,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 3469,
+      "w": 358,
+      "h": 1486,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 3469,
+      "w": 358,
       "h": 1486,
       "pad": [
        20,
@@ -10028,7 +10109,169 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 3444,
+      "y": 4978,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 4978,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 4978,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 6463,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 6463,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 6463,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 7948,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10055,7 +10298,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 3444,
+      "y": 7948,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10082,7 +10325,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 3444,
+      "y": 7948,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10109,7 +10352,7 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 4898,
+      "y": 9402,
       "w": 358,
       "h": 1507,
       "pad": [
@@ -10136,7 +10379,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 4898,
+      "y": 9402,
       "w": 358,
       "h": 1507,
       "pad": [
@@ -10163,7 +10406,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 4898,
+      "y": 9402,
       "w": 358,
       "h": 1507,
       "pad": [
@@ -10190,169 +10433,7 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 6429,
-      "w": 358,
-      "h": 1507,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 6429,
-      "w": 358,
-      "h": 1507,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 6429,
-      "w": 358,
-      "h": 1507,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 7960,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 7960,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 7960,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 9444,
+      "y": 10933,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10379,7 +10460,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 9444,
+      "y": 10933,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10406,7 +10487,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 9444,
+      "y": 10933,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10433,88 +10514,7 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 10979,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 10979,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 10979,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 12464,
+      "y": 12467,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10541,7 +10541,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 12464,
+      "y": 12467,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10568,7 +10568,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 12464,
+      "y": 12467,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -10595,7 +10595,7 @@
       "name": "li",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 13918,
+      "y": 13922,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10622,7 +10622,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 13918,
+      "y": 13922,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10649,7 +10649,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 13918,
+      "y": 13922,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10676,7 +10676,7 @@
       "name": "li",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 15397,
+      "y": 15401,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10703,7 +10703,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 15397,
+      "y": 15401,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10730,7 +10730,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 15397,
+      "y": 15401,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10757,7 +10757,7 @@
       "name": "li",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 16932,
+      "y": 16935,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10784,7 +10784,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 16932,
+      "y": 16935,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10811,7 +10811,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 16932,
+      "y": 16935,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -10838,7 +10838,7 @@
       "name": "li",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 18466,
+      "y": 18470,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10865,7 +10865,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 18466,
+      "y": 18470,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10892,7 +10892,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 18466,
+      "y": 18470,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -10917,90 +10917,9 @@
      {
       "depth": 2,
       "name": "li",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
-      "x": 16,
-      "y": 19945,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
-      "x": 16,
-      "y": 19945,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
-      "x": 16,
-      "y": 19945,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 21430,
+      "y": 19949,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11027,7 +10946,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 21430,
+      "y": 19949,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11054,7 +10973,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 21430,
+      "y": 19949,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11081,7 +11000,7 @@
       "name": "li",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 16,
-      "y": 22915,
+      "y": 21434,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11108,7 +11027,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 16,
-      "y": 22915,
+      "y": 21434,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11135,7 +11054,88 @@
       "name": "article.lg.lg--card",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 16,
-      "y": 22915,
+      "y": 21434,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "x": 16,
+      "y": 22919,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "x": 16,
+      "y": 22919,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "x": 16,
+      "y": 22919,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11162,88 +11162,7 @@
       "name": "li",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 24400,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 16,
-      "y": 24400,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 16,
-      "y": 24400,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 16,
-      "y": 25884,
+      "y": 24403,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11270,7 +11189,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 25884,
+      "y": 24403,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11297,7 +11216,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 25884,
+      "y": 24403,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11324,7 +11243,7 @@
       "name": "li",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 27339,
+      "y": 25858,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11351,7 +11270,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 27339,
+      "y": 25858,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11378,7 +11297,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 27339,
+      "y": 25858,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11434,6 +11353,32 @@
       "x": 16,
       "y": 1934,
       "w": 358,
+      "h": 1510,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 3469,
+      "w": 358,
       "h": 1486,
       "pad": [
        20,
@@ -11458,7 +11403,59 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 3444,
+      "y": 4978,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 6463,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 16,
+      "y": 7948,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11484,7 +11481,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 4898,
+      "y": 9402,
       "w": 358,
       "h": 1507,
       "pad": [
@@ -11510,59 +11507,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 6429,
-      "w": 358,
-      "h": 1507,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 7960,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 9444,
+      "y": 10933,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -11588,33 +11533,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 10979,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 16,
-      "y": 12464,
+      "y": 12467,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11640,7 +11559,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 13918,
+      "y": 13922,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -11666,7 +11585,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 15397,
+      "y": 15401,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -11692,7 +11611,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 16932,
+      "y": 16935,
       "w": 358,
       "h": 1510,
       "pad": [
@@ -11718,7 +11637,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 16,
-      "y": 18466,
+      "y": 18470,
       "w": 358,
       "h": 1455,
       "pad": [
@@ -11742,35 +11661,9 @@
      },
      {
       "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
-      "x": 16,
-      "y": 19945,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 21430,
+      "y": 19949,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11796,7 +11689,33 @@
       "name": "article.lg.lg--card",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 16,
-      "y": 22915,
+      "y": 21434,
+      "w": 358,
+      "h": 1461,
+      "pad": [
+       20,
+       16,
+       20,
+       16
+      ],
+      "gap": [
+       20,
+       20
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "326px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "x": 16,
+      "y": 22919,
       "w": 358,
       "h": 1461,
       "pad": [
@@ -11822,33 +11741,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 24400,
-      "w": 358,
-      "h": 1461,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "326px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 16,
-      "y": 25884,
+      "y": 24403,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11874,7 +11767,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 16,
-      "y": 27339,
+      "y": 25858,
       "w": 358,
       "h": 1430,
       "pad": [
@@ -11952,7 +11845,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Kieran DoyleNorthbridge FC",
+      "text": "Rhys CalderNorthbridge FC",
       "x": 32,
       "y": 2083,
       "w": 326,
@@ -11978,61 +11871,9 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Callum ReadeNorthbridge FC",
+      "text": "Kieran DoyleNorthbridge FC",
       "x": 32,
-      "y": 3593,
-      "w": 326,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24.29,
-      "weight": "820",
-      "lh": 26.23,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
-      "x": 32,
-      "y": 5047,
-      "w": 326,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24.29,
-      "weight": "820",
-      "lh": 26.23,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
-      "x": 32,
-      "y": 6578,
+      "y": 3618,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12058,7 +11899,85 @@
       "name": "h3.rec-card__name",
       "text": "Hugo FerrantHarbour City Athletic",
       "x": 32,
-      "y": 8109,
+      "y": 5127,
+      "w": 326,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24.29,
+      "weight": "820",
+      "lh": 26.23,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Hugo FerrantHarbour City Athletic",
+      "x": 32,
+      "y": 6612,
+      "w": 326,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24.29,
+      "weight": "820",
+      "lh": 26.23,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Callum ReadeNorthbridge FC",
+      "x": 32,
+      "y": 8097,
+      "w": 326,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24.29,
+      "weight": "820",
+      "lh": 26.23,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Pavel NovakHarbour City Athletic",
+      "x": 32,
+      "y": 9551,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12084,33 +12003,7 @@
       "name": "h3.rec-card__name",
       "text": "Ricky ShawHarbour City Athletic",
       "x": 32,
-      "y": 9593,
-      "w": 326,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24.29,
-      "weight": "820",
-      "lh": 26.23,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Hugo FerrantHarbour City Athletic",
-      "x": 32,
-      "y": 11128,
+      "y": 11082,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12136,7 +12029,7 @@
       "name": "h3.rec-card__name",
       "text": "Callum ReadeNorthbridge FC",
       "x": 32,
-      "y": 12613,
+      "y": 12616,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12162,7 +12055,7 @@
       "name": "h3.rec-card__name",
       "text": "Felix MarshRedcliff Town",
       "x": 32,
-      "y": 14067,
+      "y": 14071,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12188,7 +12081,7 @@
       "name": "h3.rec-card__name",
       "text": "Eli BrookMillbrook United",
       "x": 32,
-      "y": 15546,
+      "y": 15550,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12214,7 +12107,7 @@
       "name": "h3.rec-card__name",
       "text": "Eli BrookMillbrook United",
       "x": 32,
-      "y": 17081,
+      "y": 17084,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12240,33 +12133,7 @@
       "name": "h3.rec-card__name",
       "text": "Felix MarshRedcliff Town",
       "x": 32,
-      "y": 18615,
-      "w": 326,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24.29,
-      "weight": "820",
-      "lh": 26.23,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Stefan IlicStonegate Wanderers",
-      "x": 32,
-      "y": 20094,
+      "y": 18619,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12292,7 +12159,7 @@
       "name": "h3.rec-card__name",
       "text": "Andre LucasMillbrook United",
       "x": 32,
-      "y": 21579,
+      "y": 20098,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12318,7 +12185,7 @@
       "name": "h3.rec-card__name",
       "text": "Stefan IlicStonegate Wanderers",
       "x": 32,
-      "y": 23064,
+      "y": 21583,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12342,35 +12209,9 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Andre LucasMillbrook United",
+      "text": "Stefan IlicStonegate Wanderers",
       "x": 32,
-      "y": 24549,
-      "w": 326,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24.29,
-      "weight": "820",
-      "lh": 26.23,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Jonah WhitlockEastvale Rovers",
-      "x": 32,
-      "y": 26033,
+      "y": 23068,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12396,7 +12237,33 @@
       "name": "h3.rec-card__name",
       "text": "Jonah WhitlockEastvale Rovers",
       "x": 32,
-      "y": 27488,
+      "y": 24552,
+      "w": 326,
+      "h": 43,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24.29,
+      "weight": "820",
+      "lh": 26.23,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Jonah WhitlockEastvale Rovers",
+      "x": 32,
+      "y": 26007,
       "w": 326,
       "h": 43,
       "pad": [
@@ -12606,7 +12473,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 3056,
+      "y": 3081,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12632,7 +12499,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 3056,
+      "y": 3081,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12658,7 +12525,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 3545,
+      "y": 3570,
       "w": 79,
       "h": 28,
       "pad": [
@@ -12684,7 +12551,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 3545,
+      "y": 3570,
       "w": 71,
       "h": 28,
       "pad": [
@@ -12710,7 +12577,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 4510,
+      "y": 4590,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12736,7 +12603,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 4510,
+      "y": 4590,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12762,7 +12629,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 4999,
+      "y": 5079,
       "w": 79,
       "h": 28,
       "pad": [
@@ -12788,7 +12655,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 4999,
+      "y": 5079,
       "w": 71,
       "h": 28,
       "pad": [
@@ -12814,7 +12681,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 6041,
+      "y": 6075,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12840,7 +12707,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 6041,
+      "y": 6075,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12866,7 +12733,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 6530,
+      "y": 6564,
       "w": 79,
       "h": 28,
       "pad": [
@@ -12892,7 +12759,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 6530,
+      "y": 6564,
       "w": 71,
       "h": 28,
       "pad": [
@@ -12918,7 +12785,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 7572,
+      "y": 7560,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12944,7 +12811,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 7572,
+      "y": 7560,
       "w": 157,
       "h": 56,
       "pad": [
@@ -12970,7 +12837,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 8061,
+      "y": 8049,
       "w": 79,
       "h": 28,
       "pad": [
@@ -12996,7 +12863,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 8061,
+      "y": 8049,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13022,7 +12889,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 9056,
+      "y": 9014,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13048,7 +12915,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 9056,
+      "y": 9014,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13074,7 +12941,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 9545,
+      "y": 9503,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13100,7 +12967,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 9545,
+      "y": 9503,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13126,7 +12993,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 10591,
+      "y": 10545,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13152,7 +13019,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 10591,
+      "y": 10545,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13178,7 +13045,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 11080,
+      "y": 11034,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13204,7 +13071,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 11080,
+      "y": 11034,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13230,7 +13097,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 12076,
+      "y": 12079,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13256,7 +13123,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 12076,
+      "y": 12079,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13282,7 +13149,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 12565,
+      "y": 12568,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13308,7 +13175,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 12565,
+      "y": 12568,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13334,7 +13201,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 13530,
+      "y": 13534,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13360,7 +13227,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 13530,
+      "y": 13534,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13386,7 +13253,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 14019,
+      "y": 14023,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13412,7 +13279,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 14019,
+      "y": 14023,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13438,7 +13305,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 15009,
+      "y": 15013,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13464,7 +13331,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 15009,
+      "y": 15013,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13490,7 +13357,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 15498,
+      "y": 15502,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13516,7 +13383,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 15498,
+      "y": 15502,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13542,7 +13409,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 16544,
+      "y": 16547,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13568,7 +13435,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 16544,
+      "y": 16547,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13594,7 +13461,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 17033,
+      "y": 17036,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13620,7 +13487,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 17033,
+      "y": 17036,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13646,7 +13513,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 18078,
+      "y": 18082,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13672,7 +13539,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 18078,
+      "y": 18082,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13698,7 +13565,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 18567,
+      "y": 18571,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13724,7 +13591,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 18567,
+      "y": 18571,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13750,7 +13617,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 19557,
+      "y": 19561,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13776,7 +13643,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 19557,
+      "y": 19561,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13802,7 +13669,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 20046,
+      "y": 20050,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13828,7 +13695,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 20046,
+      "y": 20050,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13854,7 +13721,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 21042,
+      "y": 21046,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13880,7 +13747,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 21042,
+      "y": 21046,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13906,7 +13773,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 21531,
+      "y": 21535,
       "w": 79,
       "h": 28,
       "pad": [
@@ -13932,7 +13799,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 21531,
+      "y": 21535,
       "w": 71,
       "h": 28,
       "pad": [
@@ -13958,7 +13825,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 22527,
+      "y": 22531,
       "w": 157,
       "h": 56,
       "pad": [
@@ -13984,7 +13851,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 22527,
+      "y": 22531,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14010,7 +13877,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 23016,
+      "y": 23020,
       "w": 79,
       "h": 28,
       "pad": [
@@ -14036,7 +13903,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 23016,
+      "y": 23020,
       "w": 71,
       "h": 28,
       "pad": [
@@ -14062,7 +13929,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 24012,
+      "y": 24015,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14088,7 +13955,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 24012,
+      "y": 24015,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14114,7 +13981,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 24501,
+      "y": 24504,
       "w": 79,
       "h": 28,
       "pad": [
@@ -14140,7 +14007,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 24501,
+      "y": 24504,
       "w": 71,
       "h": 28,
       "pad": [
@@ -14166,7 +14033,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 25496,
+      "y": 25470,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14192,7 +14059,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 25496,
+      "y": 25470,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14218,7 +14085,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 32,
-      "y": 25985,
+      "y": 25959,
       "w": 79,
       "h": 28,
       "pad": [
@@ -14244,7 +14111,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 119,
-      "y": 25985,
+      "y": 25959,
       "w": 71,
       "h": 28,
       "pad": [
@@ -14270,7 +14137,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 32,
-      "y": 26951,
+      "y": 26924,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14296,111 +14163,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 201,
-      "y": 26951,
-      "w": 157,
-      "h": 56,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       6,
-       6
-      ],
-      "radius": 16,
-      "border": 1,
-      "font": 16,
-      "weight": "820",
-      "lh": 17.6,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 32,
-      "y": 27440,
-      "w": 79,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 119,
-      "y": 27440,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--decline",
-      "text": "Don't bet",
-      "x": 32,
-      "y": 28405,
-      "w": 157,
-      "h": 56,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       6,
-       6
-      ],
-      "radius": 16,
-      "border": 2,
-      "font": 16,
-      "weight": "820",
-      "lh": 17.6,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--accept",
-      "text": "Accept bet",
-      "x": 201,
-      "y": 28405,
+      "y": 26924,
       "w": 157,
       "h": 56,
       "pad": [
@@ -14645,7 +14408,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 160,
        "y": 767,
        "w": 626,
@@ -14672,7 +14435,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 177,
        "y": 784,
        "w": 396,
@@ -14699,7 +14462,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__price",
-       "text": "Odds at DemoBook Alpha ?4.60",
+       "text": "Odds at DemoBook Alpha ?2.24",
        "x": 589,
        "y": 792,
        "w": 180,
@@ -14726,7 +14489,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__chances",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 160,
        "y": 894,
        "w": 626,
@@ -14753,7 +14516,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--accent",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 160,
        "y": 894,
        "w": 626,
@@ -14780,7 +14543,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--plain",
-       "text": "Bookmaker's price implies?22%, about 1 i",
+       "text": "Bookmaker's price implies?45%, about 4 i",
        "x": 160,
        "y": 953,
        "w": 626,
@@ -14807,7 +14570,7 @@
       {
        "depth": 2,
        "name": "p.rec-card__ev",
-       "text": "Expected return: +18% per 1 EUR (estimat",
+       "text": "Expected return: +6% per 1 EUR (estimate",
        "x": 160,
        "y": 1012,
        "w": 626,
@@ -14942,7 +14705,7 @@
       {
        "depth": 2,
        "name": "div",
-       "text": "Pays back if it winsEUR 23.00estimate un",
+       "text": "Pays back if it winsEUR 11.20estimate un",
        "x": 481,
        "y": 1165,
        "w": 305,
@@ -15023,7 +14786,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Expires in 28 min?",
+       "text": "Expires in 29 min?",
        "x": 160,
        "y": 1296,
        "w": 626,
@@ -15104,7 +14867,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__more",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 160,
        "y": 1416,
        "w": 626,
@@ -15131,7 +14894,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 160,
        "y": 1416,
        "w": 626,
@@ -15185,7 +14948,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "The numbersOur estimate ?26%, about 1 in",
+       "text": "The numbersOur estimate ?47%, about 5 in",
        "x": 160,
        "y": 1514,
        "w": 626,
@@ -15299,7 +15062,7 @@
     ],
     "doc": [
      834,
-     24152
+     22921
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -15356,7 +15119,7 @@
      },
      {
       "name": "a.nav-rail__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -15565,7 +15328,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -15617,11 +15380,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 24152,
+     "h": 22921,
      "pad": [
       16,
       24,
@@ -15643,11 +15406,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 23992,
+     "h": 22762,
      "pad": [
       0,
       0,
@@ -15669,11 +15432,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 23992,
+     "h": 22762,
      "pad": [
       0,
       0,
@@ -15697,11 +15460,11 @@
      {
       "depth": 0,
       "name": "div.f-page.picks-page",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 136,
       "y": 160,
       "w": 674,
-      "h": 23944,
+      "h": 22714,
       "pad": [
        0,
        0,
@@ -15724,7 +15487,7 @@
      {
       "depth": 1,
       "name": "div.picks-head",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 136,
       "y": 160,
       "w": 674,
@@ -15751,7 +15514,7 @@
      {
       "depth": 2,
       "name": "div.picks-head__text",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 136,
       "y": 160,
       "w": 645,
@@ -15778,7 +15541,7 @@
      {
       "depth": 3,
       "name": "p.picks-head__summary",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 153,
       "y": 173,
       "w": 611,
@@ -16079,7 +15842,7 @@
       "x": 136,
       "y": 469,
       "w": 674,
-      "h": 23635,
+      "h": 22405,
       "pad": [
        0,
        0,
@@ -16268,7 +16031,7 @@
       "x": 136,
       "y": 2980,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -16295,7 +16058,7 @@
       "x": 136,
       "y": 2980,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -16322,7 +16085,7 @@
       "x": 136,
       "y": 2980,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -16347,9 +16110,9 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 4211,
+      "y": 4236,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -16374,9 +16137,9 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 4211,
+      "y": 4236,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -16401,9 +16164,9 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 4211,
+      "y": 4236,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -16430,7 +16193,7 @@
       "x": 136,
       "y": 5467,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -16457,7 +16220,7 @@
       "x": 136,
       "y": 5467,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -16484,7 +16247,7 @@
       "x": 136,
       "y": 5467,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -16509,7 +16272,7 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 6722,
+      "y": 6698,
       "w": 674,
       "h": 1207,
       "pad": [
@@ -16536,7 +16299,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 6722,
+      "y": 6698,
       "w": 674,
       "h": 1207,
       "pad": [
@@ -16563,7 +16326,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 6722,
+      "y": 6698,
       "w": 674,
       "h": 1207,
       "pad": [
@@ -16590,7 +16353,7 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 7953,
+      "y": 7928,
       "w": 674,
       "h": 1232,
       "pad": [
@@ -16617,7 +16380,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 7953,
+      "y": 7928,
       "w": 674,
       "h": 1232,
       "pad": [
@@ -16644,7 +16407,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 7953,
+      "y": 7928,
       "w": 674,
       "h": 1232,
       "pad": [
@@ -16671,9 +16434,9 @@
       "name": "li",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 9209,
+      "y": 9184,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -16698,9 +16461,9 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 9209,
+      "y": 9184,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -16725,9 +16488,9 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 9209,
+      "y": 9184,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -17155,11 +16918,11 @@
      {
       "depth": 2,
       "name": "li",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 136,
       "y": 16693,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -17182,11 +16945,11 @@
      {
       "depth": 3,
       "name": "div.rec-card-wrap",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 136,
       "y": 16693,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        0,
        0,
@@ -17209,11 +16972,11 @@
      {
       "depth": 4,
       "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 136,
       "y": 16693,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -17236,11 +16999,11 @@
      {
       "depth": 2,
       "name": "li",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 136,
-      "y": 17949,
+      "y": 17924,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -17263,11 +17026,11 @@
      {
       "depth": 3,
       "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 136,
-      "y": 17949,
+      "y": 17924,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        0,
        0,
@@ -17290,11 +17053,11 @@
      {
       "depth": 4,
       "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 136,
-      "y": 17949,
+      "y": 17924,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -17536,87 +17299,6 @@
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 136,
       "y": 21666,
-      "w": 674,
-      "h": 1207,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "626px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 136,
-      "y": 22897,
-      "w": 674,
-      "h": 1207,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 136,
-      "y": 22897,
-      "w": 674,
-      "h": 1207,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 136,
-      "y": 22897,
       "w": 674,
       "h": 1207,
       "pad": [
@@ -17724,7 +17406,7 @@
       "x": 136,
       "y": 2980,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -17748,9 +17430,9 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 4211,
+      "y": 4236,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -17776,7 +17458,7 @@
       "x": 136,
       "y": 5467,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -17800,7 +17482,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 6722,
+      "y": 6698,
       "w": 674,
       "h": 1207,
       "pad": [
@@ -17826,7 +17508,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 7953,
+      "y": 7928,
       "w": 674,
       "h": 1232,
       "pad": [
@@ -17852,9 +17534,9 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 9209,
+      "y": 9184,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -18006,11 +17688,11 @@
      },
      {
       "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 136,
       "y": 16693,
       "w": 674,
-      "h": 1232,
+      "h": 1207,
       "pad": [
        24,
        24,
@@ -18032,11 +17714,11 @@
      },
      {
       "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 136,
-      "y": 17949,
+      "y": 17924,
       "w": 674,
-      "h": 1207,
+      "h": 1232,
       "pad": [
        24,
        24,
@@ -18133,32 +17815,6 @@
       "minH": 0,
       "display": "grid",
       "gtc": "626px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 136,
-      "y": 22897,
-      "w": 674,
-      "h": 1207,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       20
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "626px"
      }
     ],
     "headings": [
@@ -18216,7 +17872,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Kieran DoyleNorthbridge FC",
+      "text": "Rhys CalderNorthbridge FC",
       "x": 160,
       "y": 1838,
       "w": 626,
@@ -18242,7 +17898,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Callum ReadeNorthbridge FC",
+      "text": "Kieran DoyleNorthbridge FC",
       "x": 160,
       "y": 3093,
       "w": 626,
@@ -18268,9 +17924,9 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
+      "text": "Hugo FerrantHarbour City Athletic",
       "x": 160,
-      "y": 4324,
+      "y": 4349,
       "w": 626,
       "h": 49,
       "pad": [
@@ -18294,7 +17950,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
+      "text": "Hugo FerrantHarbour City Athletic",
       "x": 160,
       "y": 5580,
       "w": 626,
@@ -18320,9 +17976,35 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Hugo FerrantHarbour City Athletic",
+      "text": "Callum ReadeNorthbridge FC",
       "x": 160,
-      "y": 6835,
+      "y": 6811,
+      "w": 626,
+      "h": 49,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 29.17,
+      "weight": "820",
+      "lh": 31.51,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Pavel NovakHarbour City Athletic",
+      "x": 160,
+      "y": 8041,
       "w": 626,
       "h": 49,
       "pad": [
@@ -18348,33 +18030,7 @@
       "name": "h3.rec-card__name",
       "text": "Ricky ShawHarbour City Athletic",
       "x": 160,
-      "y": 8066,
-      "w": 626,
-      "h": 49,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 29.17,
-      "weight": "820",
-      "lh": 31.51,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Hugo FerrantHarbour City Athletic",
-      "x": 160,
-      "y": 9322,
+      "y": 9297,
       "w": 626,
       "h": 49,
       "pad": [
@@ -18528,7 +18184,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Stefan IlicStonegate Wanderers",
+      "text": "Andre LucasMillbrook United",
       "x": 160,
       "y": 16806,
       "w": 626,
@@ -18554,9 +18210,9 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Andre LucasMillbrook United",
+      "text": "Stefan IlicStonegate Wanderers",
       "x": 160,
-      "y": 18062,
+      "y": 18037,
       "w": 626,
       "h": 49,
       "pad": [
@@ -18606,7 +18262,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Andre LucasMillbrook United",
+      "text": "Jonah WhitlockEastvale Rovers",
       "x": 160,
       "y": 20549,
       "w": 626,
@@ -18635,32 +18291,6 @@
       "text": "Jonah WhitlockEastvale Rovers",
       "x": 160,
       "y": 21779,
-      "w": 626,
-      "h": 49,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 29.17,
-      "weight": "820",
-      "lh": 31.51,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Jonah WhitlockEastvale Rovers",
-      "x": 160,
-      "y": 23010,
       "w": 626,
       "h": 49,
       "pad": [
@@ -18948,7 +18578,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 160,
-      "y": 3827,
+      "y": 3852,
       "w": 307,
       "h": 56,
       "pad": [
@@ -18974,7 +18604,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 479,
-      "y": 3827,
+      "y": 3852,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19000,7 +18630,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 627,
-      "y": 4235,
+      "y": 4260,
       "w": 79,
       "h": 28,
       "pad": [
@@ -19026,7 +18656,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 715,
-      "y": 4235,
+      "y": 4260,
       "w": 71,
       "h": 28,
       "pad": [
@@ -19156,7 +18786,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 160,
-      "y": 6338,
+      "y": 6314,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19182,7 +18812,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 479,
-      "y": 6338,
+      "y": 6314,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19208,7 +18838,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 627,
-      "y": 6746,
+      "y": 6722,
       "w": 79,
       "h": 28,
       "pad": [
@@ -19234,7 +18864,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 715,
-      "y": 6746,
+      "y": 6722,
       "w": 71,
       "h": 28,
       "pad": [
@@ -19260,7 +18890,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 160,
-      "y": 7569,
+      "y": 7544,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19286,7 +18916,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 479,
-      "y": 7569,
+      "y": 7544,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19312,7 +18942,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 627,
-      "y": 7977,
+      "y": 7952,
       "w": 79,
       "h": 28,
       "pad": [
@@ -19338,7 +18968,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 715,
-      "y": 7977,
+      "y": 7952,
       "w": 71,
       "h": 28,
       "pad": [
@@ -19364,7 +18994,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 160,
-      "y": 8825,
+      "y": 8800,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19390,7 +19020,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 479,
-      "y": 8825,
+      "y": 8800,
       "w": 307,
       "h": 56,
       "pad": [
@@ -19416,7 +19046,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 627,
-      "y": 9233,
+      "y": 9208,
       "w": 79,
       "h": 28,
       "pad": [
@@ -19442,7 +19072,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 715,
-      "y": 9233,
+      "y": 9208,
       "w": 71,
       "h": 28,
       "pad": [
@@ -20092,7 +19722,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 160,
-      "y": 17565,
+      "y": 17540,
       "w": 307,
       "h": 56,
       "pad": [
@@ -20118,7 +19748,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 479,
-      "y": 17565,
+      "y": 17540,
       "w": 307,
       "h": 56,
       "pad": [
@@ -20144,7 +19774,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 627,
-      "y": 17973,
+      "y": 17948,
       "w": 79,
       "h": 28,
       "pad": [
@@ -20170,7 +19800,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 715,
-      "y": 17973,
+      "y": 17948,
       "w": 71,
       "h": 28,
       "pad": [
@@ -20535,110 +20165,6 @@
       "text": "Accept bet",
       "x": 479,
       "y": 22513,
-      "w": 307,
-      "h": 56,
-      "pad": [
-       0,
-       12,
-       0,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 16,
-      "border": 1,
-      "font": 18.18,
-      "weight": "820",
-      "lh": 20,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 627,
-      "y": 22921,
-      "w": 79,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 715,
-      "y": 22921,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--decline",
-      "text": "Don't bet",
-      "x": 160,
-      "y": 23744,
-      "w": 307,
-      "h": 56,
-      "pad": [
-       0,
-       12,
-       0,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 16,
-      "border": 2,
-      "font": 18.18,
-      "weight": "820",
-      "lh": 20,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--accept",
-      "text": "Accept bet",
-      "x": 479,
-      "y": 23744,
       "w": 307,
       "h": 56,
       "pad": [
@@ -20883,7 +20409,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__bet",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 336,
        "y": 781,
        "w": 532,
@@ -20910,7 +20436,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__bet-main",
-       "text": "The betScores at any timeScores a goal ·",
+       "text": "The betOver 0.5 shots on targetShots on ",
        "x": 353,
        "y": 798,
        "w": 302,
@@ -20937,7 +20463,7 @@
       {
        "depth": 2,
        "name": "div.rec-card__price",
-       "text": "Odds at DemoBook Alpha ?4.60",
+       "text": "Odds at DemoBook Alpha ?2.24",
        "x": 671,
        "y": 802,
        "w": 180,
@@ -20964,7 +20490,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__chances",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 900,
        "y": 593,
        "w": 484,
@@ -20991,7 +20517,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--accent",
-       "text": "Chance it wins (our estimate)?26%, about",
+       "text": "Chance it wins (our estimate)?47%, about",
        "x": 900,
        "y": 593,
        "w": 484,
@@ -21018,7 +20544,7 @@
       {
        "depth": 2,
        "name": "div.f-meter.f-meter--plain",
-       "text": "Bookmaker's price implies?22%, about 1 i",
+       "text": "Bookmaker's price implies?45%, about 4 i",
        "x": 900,
        "y": 652,
        "w": 484,
@@ -21045,7 +20571,7 @@
       {
        "depth": 2,
        "name": "p.rec-card__ev",
-       "text": "Expected return: +18% per 1 EUR (estimat",
+       "text": "Expected return: +6% per 1 EUR (estimate",
        "x": 900,
        "y": 711,
        "w": 484,
@@ -21180,7 +20706,7 @@
       {
        "depth": 2,
        "name": "div",
-       "text": "Pays back if it winsEUR 23.00estimate un",
+       "text": "Pays back if it winsEUR 11.20estimate un",
        "x": 610,
        "y": 909,
        "w": 258,
@@ -21261,7 +20787,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Expires in 28 min?",
+       "text": "Expires in 29 min?",
        "x": 336,
        "y": 1043,
        "w": 532,
@@ -21342,7 +20868,7 @@
       {
        "depth": 1,
        "name": "div.rec-card__more",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 336,
        "y": 1087,
        "w": 1048,
@@ -21369,7 +20895,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "Why we picked this4 reasonsWe think this",
+       "text": "Why we picked this5 reasonsWe think this",
        "x": 336,
        "y": 1087,
        "w": 1048,
@@ -21423,7 +20949,7 @@
       {
        "depth": 2,
        "name": "div.disclosure",
-       "text": "The numbersOur estimate ?26%, about 1 in",
+       "text": "The numbersOur estimate ?47%, about 5 in",
        "x": 336,
        "y": 1185,
        "w": 1048,
@@ -21537,7 +21063,7 @@
     ],
     "doc": [
      1440,
-     17788
+     16873
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -21594,7 +21120,7 @@
      },
      {
       "name": "a.sidebar__item.active",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks1818 picks waiting for you",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -21803,7 +21329,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -21855,11 +21381,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 17788,
+     "h": 16873,
      "pad": [
       16,
       32,
@@ -21881,11 +21407,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 17618,
+     "h": 16703,
      "pad": [
       0,
       0,
@@ -21907,11 +21433,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 17618,
+     "h": 16703,
      "pad": [
       0,
       0,
@@ -21935,11 +21461,11 @@
      {
       "depth": 0,
       "name": "div.f-page.picks-page",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 312,
       "y": 169,
       "w": 1096,
-      "h": 17570,
+      "h": 16655,
       "pad": [
        0,
        0,
@@ -21962,7 +21488,7 @@
      {
       "depth": 1,
       "name": "div.picks-head",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 312,
       "y": 169,
       "w": 1096,
@@ -21989,7 +21515,7 @@
      {
       "depth": 2,
       "name": "div.picks-head__text",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 312,
       "y": 169,
       "w": 672,
@@ -22016,7 +21542,7 @@
      {
       "depth": 3,
       "name": "p.picks-head__summary",
-      "text": "19 picks are waiting for you. For each o",
+      "text": "18 picks are waiting for you. For each o",
       "x": 329,
       "y": 182,
       "w": 638,
@@ -22317,7 +21843,7 @@
       "x": 312,
       "y": 480,
       "w": 1096,
-      "h": 17260,
+      "h": 16345,
       "pad": [
        0,
        0,
@@ -22506,7 +22032,7 @@
       "x": 312,
       "y": 2310,
       "w": 1096,
-      "h": 866,
+      "h": 891,
       "pad": [
        0,
        0,
@@ -22533,7 +22059,7 @@
       "x": 312,
       "y": 2310,
       "w": 1096,
-      "h": 866,
+      "h": 891,
       "pad": [
        0,
        0,
@@ -22560,35 +22086,197 @@
       "x": 312,
       "y": 2310,
       "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 3224,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 3224,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 3224,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 4139,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "list-item",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "div.rec-card-wrap",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 4139,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 4139,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "depth": 2,
+      "name": "li",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 5054,
+      "w": 1096,
       "h": 866,
       "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 3200,
-      "w": 1096,
-      "h": 891,
-      "pad": [
        0,
        0,
        0,
@@ -22612,9 +22300,9 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 312,
-      "y": 3200,
+      "y": 5054,
       "w": 1096,
-      "h": 891,
+      "h": 866,
       "pad": [
        0,
        0,
@@ -22639,171 +22327,9 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 312,
-      "y": 3200,
+      "y": 5054,
       "w": 1096,
-      "h": 891,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 4115,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 4115,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 4115,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 5029,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 5029,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 5029,
-      "w": 1096,
-      "h": 891,
+      "h": 866,
       "pad": [
        24,
        24,
@@ -23393,7 +22919,7 @@
      {
       "depth": 2,
       "name": "li",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
       "y": 12324,
       "w": 1096,
@@ -23420,7 +22946,7 @@
      {
       "depth": 3,
       "name": "div.rec-card-wrap",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
       "y": 12324,
       "w": 1096,
@@ -23447,7 +22973,7 @@
      {
       "depth": 4,
       "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
       "y": 12324,
       "w": 1096,
@@ -23474,7 +23000,7 @@
      {
       "depth": 2,
       "name": "li",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 312,
       "y": 13239,
       "w": 1096,
@@ -23501,7 +23027,7 @@
      {
       "depth": 3,
       "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 312,
       "y": 13239,
       "w": 1096,
@@ -23528,7 +23054,7 @@
      {
       "depth": 4,
       "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 312,
       "y": 13239,
       "w": 1096,
@@ -23640,7 +23166,7 @@
       "x": 312,
       "y": 15069,
       "w": 1096,
-      "h": 891,
+      "h": 866,
       "pad": [
        0,
        0,
@@ -23667,7 +23193,7 @@
       "x": 312,
       "y": 15069,
       "w": 1096,
-      "h": 891,
+      "h": 866,
       "pad": [
        0,
        0,
@@ -23694,7 +23220,7 @@
       "x": 312,
       "y": 15069,
       "w": 1096,
-      "h": 891,
+      "h": 866,
       "pad": [
        24,
        24,
@@ -23719,7 +23245,7 @@
       "name": "li",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
-      "y": 15984,
+      "y": 15959,
       "w": 1096,
       "h": 866,
       "pad": [
@@ -23746,7 +23272,7 @@
       "name": "div.rec-card-wrap",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
-      "y": 15984,
+      "y": 15959,
       "w": 1096,
       "h": 866,
       "pad": [
@@ -23773,88 +23299,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
-      "y": 15984,
-      "w": 1096,
-      "h": 866,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "depth": 2,
-      "name": "li",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 312,
-      "y": 16874,
-      "w": 1096,
-      "h": 866,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.rec-card-wrap",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 312,
-      "y": 16874,
-      "w": 1096,
-      "h": 866,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 312,
-      "y": 16874,
+      "y": 15959,
       "w": 1096,
       "h": 866,
       "pad": [
@@ -23962,85 +23407,85 @@
       "x": 312,
       "y": 2310,
       "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 3224,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 4139,
+      "w": 1096,
+      "h": 891,
+      "pad": [
+       24,
+       24,
+       24,
+       24
+      ],
+      "gap": [
+       20,
+       32
+      ],
+      "radius": 22,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "grid",
+      "gtc": "532.188px 483.812px"
+     },
+     {
+      "name": "article.lg.lg--card",
+      "text": "Demo Premier DivisionNorthbridge FC vs H",
+      "x": 312,
+      "y": 5054,
+      "w": 1096,
       "h": 866,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 3200,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 4115,
-      "w": 1096,
-      "h": 891,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionNorthbridge FC vs H",
-      "x": 312,
-      "y": 5029,
-      "w": 1096,
-      "h": 891,
       "pad": [
        24,
        24,
@@ -24244,7 +23689,7 @@
      },
      {
       "name": "article.lg.lg--card",
-      "text": "Demo CupStonegate Wanderers vs Northbrid",
+      "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
       "y": 12324,
       "w": 1096,
@@ -24270,7 +23715,7 @@
      },
      {
       "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
+      "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 312,
       "y": 13239,
       "w": 1096,
@@ -24326,32 +23771,6 @@
       "x": 312,
       "y": 15069,
       "w": 1096,
-      "h": 891,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       20,
-       32
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "grid",
-      "gtc": "532.188px 483.812px"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "Demo Premier DivisionEastvale Rovers vs ",
-      "x": 312,
-      "y": 15984,
-      "w": 1096,
       "h": 866,
       "pad": [
        24,
@@ -24376,7 +23795,7 @@
       "name": "article.lg.lg--card",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 312,
-      "y": 16874,
+      "y": 15959,
       "w": 1096,
       "h": 866,
       "pad": [
@@ -24454,7 +23873,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Kieran DoyleNorthbridge FC",
+      "text": "Rhys CalderNorthbridge FC",
       "x": 336,
       "y": 1508,
       "w": 532,
@@ -24480,7 +23899,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Callum ReadeNorthbridge FC",
+      "text": "Kieran DoyleNorthbridge FC",
       "x": 336,
       "y": 2423,
       "w": 532,
@@ -24506,35 +23925,9 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
+      "text": "Hugo FerrantHarbour City Athletic",
       "x": 336,
-      "y": 3313,
-      "w": 532,
-      "h": 52,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 32,
-      "weight": "820",
-      "lh": 34.56,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Pavel NovakHarbour City Athletic",
-      "x": 336,
-      "y": 4228,
+      "y": 3338,
       "w": 532,
       "h": 52,
       "pad": [
@@ -24560,7 +23953,7 @@
       "name": "h3.rec-card__name",
       "text": "Hugo FerrantHarbour City Athletic",
       "x": 336,
-      "y": 5143,
+      "y": 4252,
       "w": 532,
       "h": 52,
       "pad": [
@@ -24584,7 +23977,33 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Ricky ShawHarbour City Athletic",
+      "text": "Callum ReadeNorthbridge FC",
+      "x": 336,
+      "y": 5167,
+      "w": 532,
+      "h": 52,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       2,
+       2
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 32,
+      "weight": "820",
+      "lh": 34.56,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "name": "h3.rec-card__name",
+      "text": "Pavel NovakHarbour City Athletic",
       "x": 336,
       "y": 6057,
       "w": 532,
@@ -24610,7 +24029,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Hugo FerrantHarbour City Athletic",
+      "text": "Ricky ShawHarbour City Athletic",
       "x": 336,
       "y": 6972,
       "w": 532,
@@ -24766,7 +24185,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Stefan IlicStonegate Wanderers",
+      "text": "Andre LucasMillbrook United",
       "x": 336,
       "y": 12437,
       "w": 532,
@@ -24792,7 +24211,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Andre LucasMillbrook United",
+      "text": "Stefan IlicStonegate Wanderers",
       "x": 336,
       "y": 13352,
       "w": 532,
@@ -24844,7 +24263,7 @@
      },
      {
       "name": "h3.rec-card__name",
-      "text": "Andre LucasMillbrook United",
+      "text": "Jonah WhitlockEastvale Rovers",
       "x": 336,
       "y": 15182,
       "w": 532,
@@ -24872,33 +24291,7 @@
       "name": "h3.rec-card__name",
       "text": "Jonah WhitlockEastvale Rovers",
       "x": 336,
-      "y": 16097,
-      "w": 532,
-      "h": 52,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       2,
-       2
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 32,
-      "weight": "820",
-      "lh": 34.56,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.rec-card__name",
-      "text": "Jonah WhitlockEastvale Rovers",
-      "x": 336,
-      "y": 16987,
+      "y": 16072,
       "w": 532,
       "h": 52,
       "pad": [
@@ -25186,7 +24579,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 900,
-      "y": 2816,
+      "y": 2840,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25212,7 +24605,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 1148,
-      "y": 2816,
+      "y": 2840,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25238,7 +24631,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 1225,
-      "y": 3224,
+      "y": 3248,
       "w": 79,
       "h": 28,
       "pad": [
@@ -25264,7 +24657,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1313,
-      "y": 3224,
+      "y": 3248,
       "w": 71,
       "h": 28,
       "pad": [
@@ -25290,7 +24683,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 900,
-      "y": 3731,
+      "y": 3755,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25316,7 +24709,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 1148,
-      "y": 3731,
+      "y": 3755,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25342,7 +24735,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 1225,
-      "y": 4139,
+      "y": 4163,
       "w": 79,
       "h": 28,
       "pad": [
@@ -25368,7 +24761,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1313,
-      "y": 4139,
+      "y": 4163,
       "w": 71,
       "h": 28,
       "pad": [
@@ -25394,7 +24787,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 900,
-      "y": 4645,
+      "y": 4670,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25420,7 +24813,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 1148,
-      "y": 4645,
+      "y": 4670,
       "w": 236,
       "h": 56,
       "pad": [
@@ -25446,7 +24839,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 1225,
-      "y": 5053,
+      "y": 5078,
       "w": 79,
       "h": 28,
       "pad": [
@@ -25472,7 +24865,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1313,
-      "y": 5053,
+      "y": 5078,
       "w": 71,
       "h": 28,
       "pad": [
@@ -26642,7 +26035,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 900,
-      "y": 15600,
+      "y": 15575,
       "w": 236,
       "h": 56,
       "pad": [
@@ -26668,7 +26061,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 1148,
-      "y": 15600,
+      "y": 15575,
       "w": 236,
       "h": 56,
       "pad": [
@@ -26694,7 +26087,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 1225,
-      "y": 16008,
+      "y": 15983,
       "w": 79,
       "h": 28,
       "pad": [
@@ -26720,7 +26113,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1313,
-      "y": 16008,
+      "y": 15983,
       "w": 71,
       "h": 28,
       "pad": [
@@ -26746,7 +26139,7 @@
       "name": "button.btn.btn--decline",
       "text": "Don't bet",
       "x": 900,
-      "y": 16490,
+      "y": 16465,
       "w": 236,
       "h": 56,
       "pad": [
@@ -26772,111 +26165,7 @@
       "name": "button.btn.btn--accept",
       "text": "Accept bet",
       "x": 1148,
-      "y": 16490,
-      "w": 236,
-      "h": 56,
-      "pad": [
-       0,
-       12,
-       0,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 16,
-      "border": 1,
-      "font": 19,
-      "weight": "820",
-      "lh": 20.9,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 1225,
-      "y": 16898,
-      "w": 79,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1313,
-      "y": 16898,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       9.35,
-       0,
-       9.35
-      ],
-      "gap": [
-       4.95,
-       4.95
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 11,
-      "weight": "640",
-      "lh": 17.05,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--decline",
-      "text": "Don't bet",
-      "x": 900,
-      "y": 17380,
-      "w": 236,
-      "h": 56,
-      "pad": [
-       0,
-       12,
-       0,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 16,
-      "border": 2,
-      "font": 19,
-      "weight": "820",
-      "lh": 20.9,
-      "minH": 56,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "button.btn.btn--accept",
-      "text": "Accept bet",
-      "x": 1148,
-      "y": 17380,
+      "y": 16465,
       "w": 236,
       "h": 56,
       "pad": [
@@ -27046,7 +26335,7 @@
        "x": 36,
        "y": 272,
        "w": 318,
-       "h": 735,
+       "h": 760,
        "pad": [
         0,
         0,
@@ -27073,7 +26362,7 @@
       "name": "aside.rg-note.rg-note--sheet",
       "text": "Safer gambling",
       "x": 36,
-      "y": 781,
+      "y": 806,
       "w": 318,
       "h": 106,
       "pad": [
@@ -27100,7 +26389,7 @@
         "name": "p.rg-note__lead",
         "text": "18+ only. Set a loss limit before you st",
         "x": 36,
-        "y": 794,
+        "y": 819,
         "w": 318,
         "h": 43,
         "pad": [
@@ -27127,7 +26416,7 @@
         "name": "strong.rg-note__age",
         "text": "18+ only.",
         "x": 36,
-        "y": 795,
+        "y": 820,
         "w": 57,
         "h": 18,
         "pad": [
@@ -27154,7 +26443,7 @@
         "name": "p.rg-note__support",
         "text": "Free, confidential support: UK: GamCare,",
         "x": 36,
-        "y": 841,
+        "y": 866,
         "w": 318,
         "h": 46,
         "pad": [
@@ -27181,7 +26470,7 @@
         "name": "span.rg-note__contact",
         "text": "UK: GamCare, 0808 8020 133.",
         "x": 36,
-        "y": 842,
+        "y": 867,
         "w": 193,
         "h": 41,
         "pad": [
@@ -27208,7 +26497,7 @@
         "name": "a.rg-note__link",
         "text": "GamCare, 0808 8020 133",
         "x": 36,
-        "y": 863,
+        "y": 888,
         "w": 168,
         "h": 24,
         "pad": [
@@ -27235,7 +26524,7 @@
         "name": "span.rg-note__contact",
         "text": "US: 1-800-GAMBLER.",
         "x": 210,
-        "y": 865,
+        "y": 890,
         "w": 139,
         "h": 18,
         "pad": [
@@ -27262,7 +26551,7 @@
         "name": "a.rg-note__link",
         "text": "1-800-GAMBLER",
         "x": 236,
-        "y": 863,
+        "y": 888,
         "w": 110,
         "h": 24,
         "pad": [
@@ -27293,7 +26582,7 @@
     ],
     "doc": [
      390,
-     28917
+     27436
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -27350,7 +26639,7 @@
      },
      {
       "name": "a.bottom-nav__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -27455,7 +26744,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -27507,11 +26796,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 28917,
+     "h": 27436,
      "pad": [
       16,
       16,
@@ -27533,11 +26822,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 28627,
+     "h": 27146,
      "pad": [
       0,
       0,
@@ -27644,7 +26933,7 @@
       "name": "button.btn.btn--secondary",
       "text": "Cancel",
       "x": 36,
-      "y": 959,
+      "y": 984,
       "w": 318,
       "h": 44,
       "pad": [
@@ -27670,7 +26959,7 @@
       "name": "button.btn.btn--accept",
       "text": "Yes, place paper bet",
       "x": 36,
-      "y": 903,
+      "y": 928,
       "w": 318,
       "h": 44,
       "pad": [
@@ -27865,7 +27154,7 @@
       "name": "aside.rg-note.rg-note--sheet",
       "text": "Safer gambling",
       "x": 157,
-      "y": 933,
+      "y": 934,
       "w": 520,
       "h": 63,
       "pad": [
@@ -27892,7 +27181,7 @@
         "name": "p.rg-note__lead",
         "text": "18+ only. Set a loss limit before you st",
         "x": 157,
-        "y": 946,
+        "y": 947,
         "w": 520,
         "h": 22,
         "pad": [
@@ -27919,7 +27208,7 @@
         "name": "strong.rg-note__age",
         "text": "18+ only.",
         "x": 157,
-        "y": 947,
+        "y": 948,
         "w": 57,
         "h": 18,
         "pad": [
@@ -27946,7 +27235,7 @@
         "name": "p.rg-note__support",
         "text": "Free, confidential support: UK: GamCare,",
         "x": 157,
-        "y": 972,
+        "y": 973,
         "w": 520,
         "h": 24,
         "pad": [
@@ -27973,7 +27262,7 @@
         "name": "span.rg-note__contact",
         "text": "UK: GamCare, 0808 8020 133.",
         "x": 328,
-        "y": 974,
+        "y": 975,
         "w": 200,
         "h": 18,
         "pad": [
@@ -28000,7 +27289,7 @@
         "name": "a.rg-note__link",
         "text": "GamCare, 0808 8020 133",
         "x": 354,
-        "y": 972,
+        "y": 973,
         "w": 168,
         "h": 24,
         "pad": [
@@ -28027,7 +27316,7 @@
         "name": "span.rg-note__contact",
         "text": "US: 1-800-GAMBLER.",
         "x": 528,
-        "y": 974,
+        "y": 975,
         "w": 139,
         "h": 18,
         "pad": [
@@ -28054,7 +27343,7 @@
         "name": "a.rg-note__link",
         "text": "1-800-GAMBLER",
         "x": 554,
-        "y": 972,
+        "y": 973,
         "w": 110,
         "h": 24,
         "pad": [
@@ -28085,7 +27374,7 @@
     ],
     "doc": [
      834,
-     24152
+     22921
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -28142,7 +27431,7 @@
      },
      {
       "name": "a.nav-rail__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -28351,7 +27640,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -28403,11 +27692,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 24152,
+     "h": 22921,
      "pad": [
       16,
       24,
@@ -28429,11 +27718,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 23992,
+     "h": 22762,
      "pad": [
       0,
       0,
@@ -28540,7 +27829,7 @@
       "name": "button.btn.btn--secondary",
       "text": "Cancel",
       "x": 315,
-      "y": 1012,
+      "y": 1013,
       "w": 96,
       "h": 44,
       "pad": [
@@ -28566,7 +27855,7 @@
       "name": "button.btn.btn--accept",
       "text": "Yes, place paper bet",
       "x": 422,
-      "y": 1012,
+      "y": 1013,
       "w": 255,
       "h": 44,
       "pad": [
@@ -28981,7 +28270,7 @@
     ],
     "doc": [
      1440,
-     17788
+     16873
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -29038,7 +28327,7 @@
      },
      {
       "name": "a.sidebar__item.active",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks1818 picks waiting for you",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -29247,7 +28536,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -29299,11 +28588,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 17788,
+     "h": 16873,
      "pad": [
       16,
       32,
@@ -29325,11 +28614,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 17618,
+     "h": 16703,
      "pad": [
       0,
       0,
@@ -29493,7 +28782,7 @@
    "phone": {
     "detail": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 16,
      "y": 400,
      "w": 358,
@@ -29520,7 +28809,7 @@
       {
        "depth": 1,
        "name": "div.rec-skipped__main",
-       "text": "SkippedRhys Calder: Scores at any time N",
+       "text": "SkippedRhys Calder: Over 0.5 shots on ta",
        "x": 32,
        "y": 420,
        "w": 326,
@@ -29574,7 +28863,7 @@
       {
        "depth": 2,
        "name": "p.rec-skipped__text",
-       "text": "Rhys Calder: Scores at any time No bet p",
+       "text": "Rhys Calder: Over 0.5 shots on target No",
        "x": 32,
        "y": 458,
        "w": 253,
@@ -29715,7 +29004,7 @@
     ],
     "doc": [
      390,
-     27749
+     26268
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -29772,7 +29061,7 @@
      },
      {
       "name": "a.bottom-nav__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 92,
       "y": 774,
       "w": 68,
@@ -29877,7 +29166,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -29929,11 +29218,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 27749,
+     "h": 26268,
      "pad": [
       16,
       16,
@@ -29955,11 +29244,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 27459,
+     "h": 25978,
      "pad": [
       0,
       0,
@@ -29981,7 +29270,7 @@
     },
     "scope": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 16,
      "y": 400,
      "w": 358,
@@ -30069,7 +29358,7 @@
    "tablet": {
     "detail": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 136,
      "y": 469,
      "w": 674,
@@ -30096,7 +29385,7 @@
       {
        "depth": 1,
        "name": "div.rec-skipped__main",
-       "text": "SkippedRhys Calder: Scores at any time N",
+       "text": "SkippedRhys Calder: Over 0.5 shots on ta",
        "x": 160,
        "y": 493,
        "w": 626,
@@ -30150,7 +29439,7 @@
       {
        "depth": 2,
        "name": "p.rec-skipped__text",
-       "text": "Rhys Calder: Scores at any time No bet p",
+       "text": "Rhys Calder: Over 0.5 shots on target No",
        "x": 268,
        "y": 493,
        "w": 445,
@@ -30291,7 +29580,7 @@
     ],
     "doc": [
      834,
-     23156
+     21925
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -30348,7 +29637,7 @@
      },
      {
       "name": "a.nav-rail__item.active",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 24,
       "y": 968,
       "w": 80,
@@ -30557,7 +29846,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -30609,11 +29898,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 23156,
+     "h": 21925,
      "pad": [
       16,
       24,
@@ -30635,11 +29924,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 22996,
+     "h": 21765,
      "pad": [
       0,
       0,
@@ -30661,7 +29950,7 @@
     },
     "scope": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 136,
      "y": 469,
      "w": 674,
@@ -30749,7 +30038,7 @@
    "desktop": {
     "detail": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 312,
      "y": 480,
      "w": 1096,
@@ -30776,7 +30065,7 @@
       {
        "depth": 1,
        "name": "div.rec-skipped__main",
-       "text": "SkippedRhys Calder: Scores at any time N",
+       "text": "SkippedRhys Calder: Over 0.5 shots on ta",
        "x": 336,
        "y": 504,
        "w": 1048,
@@ -30830,7 +30119,7 @@
       {
        "depth": 2,
        "name": "p.rec-skipped__text",
-       "text": "Rhys Calder: Scores at any time No bet p",
+       "text": "Rhys Calder: Over 0.5 shots on target No",
        "x": 444,
        "y": 509,
        "w": 867,
@@ -30971,7 +30260,7 @@
     ],
     "doc": [
      1440,
-     17067
+     16152
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -31028,7 +30317,7 @@
      },
      {
       "name": "a.sidebar__item.active",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks1818 picks waiting for you",
       "x": 28,
       "y": 756,
       "w": 240,
@@ -31237,7 +30526,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -31289,11 +30578,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "AI suggestionsPicksPaper modeDemo data22",
+     "text": "AI suggestionsPicksPaper modeDemo data20",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 17067,
+     "h": 16152,
      "pad": [
       16,
       32,
@@ -31315,11 +30604,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "19 picks are waiting for you. For each o",
+     "text": "18 picks are waiting for you. For each o",
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 16897,
+     "h": 15982,
      "pad": [
       0,
       0,
@@ -31341,7 +30630,7 @@
     },
     "scope": {
      "name": "article.lg.lg--card",
-     "text": "Skipped: Rhys Calder: Scores at any time",
+     "text": "Skipped: Rhys Calder: Over 0.5 shots on ",
      "x": 312,
      "y": 480,
      "w": 1096,
@@ -31365,7 +30654,494 @@
      "display": "flex",
      "gtc": "none"
     },
-    "blocks": [],
+    "blocks": [
+     {
+      "depth": 0,
+      "name": "div.rec-skipped__main",
+      "text": "SkippedRhys Calder: Over 0.5 shots on ta",
+      "x": 336,
+      "y": 504,
+      "w": 1048,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "span.status-chip.status-chip--neutral",
+      "text": "Skipped",
+      "x": 336,
+      "y": 509,
+      "w": 96,
+      "h": 26,
+      "pad": [
+       2.8,
+       9.8,
+       2.8,
+       7
+      ],
+      "gap": [
+       5.6,
+       5.6
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.status-chip__icon",
+      "text": "",
+      "x": 344,
+      "y": 514,
+      "w": 15,
+      "h": 15,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "svg.lucide.lucide-circle-dashed",
+      "text": "",
+      "x": 344,
+      "y": 514,
+      "w": 15,
+      "h": 15,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 350,
+      "y": 515,
+      "w": 2,
+      "h": 0,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 350,
+      "y": 528,
+      "w": 2,
+      "h": 0,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 355,
+      "y": 516,
+      "w": 2,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 345,
+      "y": 521,
+      "w": 0,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 355,
+      "y": 525,
+      "w": 2,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 358,
+      "y": 521,
+      "w": 0,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 346,
+      "y": 516,
+      "w": 2,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "path",
+      "text": "",
+      "x": 346,
+      "y": 525,
+      "w": 2,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.status-chip__label",
+      "text": "Skipped",
+      "x": 365,
+      "y": 513,
+      "w": 56,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 18.2,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "p.rec-skipped__text",
+      "text": "Rhys Calder: Over 0.5 shots on target No",
+      "x": 444,
+      "y": 509,
+      "w": 867,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "strong",
+      "text": "Rhys Calder: Over 0.5 shots on target",
+      "x": 444,
+      "y": 510,
+      "w": 293,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "700",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.muted",
+      "text": "No bet placed. You can undo for 10 s.",
+      "x": 736,
+      "y": 510,
+      "w": 273,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "button.btn.btn--secondary",
+      "text": "Undo",
+      "x": 1323,
+      "y": 504,
+      "w": 61,
+      "h": 36,
+      "pad": [
+       0,
+       12,
+       0,
+       12
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 14,
+      "weight": "640",
+      "lh": 15.4,
+      "minH": 36,
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.btn__label",
+      "text": "Undo",
+      "x": 1336,
+      "y": 514,
+      "w": 35,
+      "h": 15,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 14,
+      "weight": "640",
+      "lh": 15.4,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
     "panels": [],
     "headings": [],
     "buttons": [
@@ -87437,7 +87213,7 @@
     ],
     "doc": [
      390,
-     9104
+     9461
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -87494,7 +87270,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -87599,7 +87375,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -87651,11 +87427,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 9104,
+     "h": 9461,
      "pad": [
       16,
       16,
@@ -87681,7 +87457,7 @@
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 8815,
+     "h": 9172,
      "pad": [
       0,
       0,
@@ -87707,7 +87483,7 @@
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 8815,
+     "h": 9172,
      "pad": [
       0,
       0,
@@ -87735,7 +87511,7 @@
       "x": 16,
       "y": 190,
       "w": 358,
-      "h": 8767,
+      "h": 9124,
       "pad": [
        0,
        0,
@@ -89760,7 +89536,7 @@
       "x": 16,
       "y": 4243,
       "w": 358,
-      "h": 4713,
+      "h": 5070,
       "pad": [
        0,
        0,
@@ -89895,7 +89671,7 @@
       "x": 16,
       "y": 4358,
       "w": 358,
-      "h": 4599,
+      "h": 4956,
       "pad": [
        20,
        16,
@@ -89922,7 +89698,7 @@
       "x": 32,
       "y": 4378,
       "w": 326,
-      "h": 4559,
+      "h": 4916,
       "pad": [
        0,
        0,
@@ -90026,9 +89802,36 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "ConfidenceHow much we trust our own esti",
+      "text": "Combined chanceOur model and the market ",
       "x": 32,
       "y": 5049,
+      "w": 326,
+      "h": 276,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "ConfidenceHow much we trust our own esti",
+      "x": 32,
+      "y": 5341,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90055,7 +89858,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 32,
-      "y": 5251,
+      "y": 5543,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90082,7 +89885,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 32,
-      "y": 5453,
+      "y": 5745,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90109,7 +89912,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 32,
-      "y": 5634,
+      "y": 5926,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90136,7 +89939,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 32,
-      "y": 5836,
+      "y": 6128,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90163,7 +89966,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 32,
-      "y": 6016,
+      "y": 6308,
       "w": 326,
       "h": 208,
       "pad": [
@@ -90190,7 +89993,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 32,
-      "y": 6240,
+      "y": 6532,
       "w": 326,
       "h": 140,
       "pad": [
@@ -90217,7 +90020,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 32,
-      "y": 6396,
+      "y": 6688,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90244,7 +90047,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 32,
-      "y": 6576,
+      "y": 6868,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90271,7 +90074,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 32,
-      "y": 6778,
+      "y": 7070,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90298,7 +90101,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 32,
-      "y": 6981,
+      "y": 7273,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90325,7 +90128,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 32,
-      "y": 7183,
+      "y": 7475,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90350,11 +90153,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
+      "text": "Our estimateThe chance we use for the va",
       "x": 32,
-      "y": 7363,
+      "y": 7655,
       "w": 326,
-      "h": 186,
+      "h": 251,
       "pad": [
        0,
        0,
@@ -90379,7 +90182,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 32,
-      "y": 7565,
+      "y": 7922,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90406,7 +90209,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 32,
-      "y": 7746,
+      "y": 8103,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90433,7 +90236,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 32,
-      "y": 7948,
+      "y": 8305,
       "w": 326,
       "h": 161,
       "pad": [
@@ -90460,7 +90263,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 32,
-      "y": 8125,
+      "y": 8482,
       "w": 326,
       "h": 230,
       "pad": [
@@ -90487,7 +90290,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 32,
-      "y": 8371,
+      "y": 8728,
       "w": 326,
       "h": 208,
       "pad": [
@@ -90514,7 +90317,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 32,
-      "y": 8595,
+      "y": 8952,
       "w": 326,
       "h": 140,
       "pad": [
@@ -90541,7 +90344,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 32,
-      "y": 8750,
+      "y": 9107,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90753,7 +90556,7 @@
       "x": 16,
       "y": 4358,
       "w": 358,
-      "h": 4599,
+      "h": 4956,
       "pad": [
        20,
        16,
@@ -91185,7 +90988,7 @@
     ],
     "doc": [
      834,
-     6454
+     6700
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -91242,7 +91045,7 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -91451,7 +91254,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -91503,11 +91306,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 6454,
+     "h": 6700,
      "pad": [
       16,
       24,
@@ -91533,7 +91336,7 @@
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 6295,
+     "h": 6540,
      "pad": [
       0,
       0,
@@ -91559,7 +91362,7 @@
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 6295,
+     "h": 6540,
      "pad": [
       0,
       0,
@@ -91587,7 +91390,7 @@
       "x": 136,
       "y": 160,
       "w": 674,
-      "h": 6247,
+      "h": 6492,
       "pad": [
        0,
        0,
@@ -93612,7 +93415,7 @@
       "x": 136,
       "y": 3089,
       "w": 674,
-      "h": 3318,
+      "h": 3563,
       "pad": [
        0,
        0,
@@ -93747,7 +93550,7 @@
       "x": 136,
       "y": 3185,
       "w": 674,
-      "h": 3222,
+      "h": 3467,
       "pad": [
        24,
        24,
@@ -93774,7 +93577,7 @@
       "x": 160,
       "y": 3209,
       "w": 626,
-      "h": 3174,
+      "h": 3419,
       "pad": [
        0,
        0,
@@ -93878,9 +93681,36 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "ConfidenceHow much we trust our own esti",
+      "text": "Combined chanceOur model and the market ",
       "x": 160,
       "y": 3654,
+      "w": 626,
+      "h": 186,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "ConfidenceHow much we trust our own esti",
+      "x": 160,
+      "y": 3856,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93907,7 +93737,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 160,
-      "y": 3788,
+      "y": 3990,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93934,7 +93764,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 160,
-      "y": 3922,
+      "y": 4124,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93961,7 +93791,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 160,
-      "y": 4056,
+      "y": 4258,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93988,7 +93818,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 160,
-      "y": 4190,
+      "y": 4392,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94015,7 +93845,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 160,
-      "y": 4324,
+      "y": 4526,
       "w": 626,
       "h": 140,
       "pad": [
@@ -94042,7 +93872,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 160,
-      "y": 4479,
+      "y": 4682,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94069,7 +93899,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 160,
-      "y": 4613,
+      "y": 4816,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94096,7 +93926,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 160,
-      "y": 4747,
+      "y": 4949,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94123,7 +93953,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 160,
-      "y": 4881,
+      "y": 5083,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94150,7 +93980,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 160,
-      "y": 5015,
+      "y": 5217,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94177,7 +94007,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 160,
-      "y": 5149,
+      "y": 5351,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94202,11 +94032,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
+      "text": "Our estimateThe chance we use for the va",
       "x": 160,
-      "y": 5283,
+      "y": 5485,
       "w": 626,
-      "h": 118,
+      "h": 161,
       "pad": [
        0,
        0,
@@ -94231,7 +94061,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 160,
-      "y": 5417,
+      "y": 5663,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94258,7 +94088,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 160,
-      "y": 5551,
+      "y": 5797,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94285,7 +94115,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 160,
-      "y": 5685,
+      "y": 5931,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94312,7 +94142,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 160,
-      "y": 5819,
+      "y": 6065,
       "w": 626,
       "h": 140,
       "pad": [
@@ -94339,7 +94169,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 160,
-      "y": 5975,
+      "y": 6220,
       "w": 626,
       "h": 140,
       "pad": [
@@ -94366,7 +94196,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 160,
-      "y": 6130,
+      "y": 6376,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94393,7 +94223,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 160,
-      "y": 6264,
+      "y": 6510,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94605,7 +94435,7 @@
       "x": 136,
       "y": 3185,
       "w": 674,
-      "h": 3222,
+      "h": 3467,
       "pad": [
        24,
        24,
@@ -95037,7 +94867,7 @@
     ],
     "doc": [
      1440,
-     4923
+     5012
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -95094,7 +94924,7 @@
      },
      {
       "name": "a.sidebar__item",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks1818 picks waiting for you",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -95303,7 +95133,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -95355,11 +95185,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 4923,
+     "h": 5012,
      "pad": [
       16,
       32,
@@ -95385,7 +95215,7 @@
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 4753,
+     "h": 4843,
      "pad": [
       0,
       0,
@@ -95411,7 +95241,7 @@
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 4753,
+     "h": 4843,
      "pad": [
       0,
       0,
@@ -95439,7 +95269,7 @@
       "x": 312,
       "y": 169,
       "w": 1096,
-      "h": 4705,
+      "h": 4795,
       "pad": [
        0,
        0,
@@ -97464,7 +97294,7 @@
       "x": 312,
       "y": 2759,
       "w": 1096,
-      "h": 2115,
+      "h": 2205,
       "pad": [
        0,
        0,
@@ -97599,7 +97429,7 @@
       "x": 312,
       "y": 2857,
       "w": 1096,
-      "h": 2018,
+      "h": 2108,
       "pad": [
        24,
        24,
@@ -97626,7 +97456,7 @@
       "x": 336,
       "y": 2881,
       "w": 1048,
-      "h": 1970,
+      "h": 2060,
       "pad": [
        0,
        0,
@@ -97707,7 +97537,34 @@
       "x": 336,
       "y": 3058,
       "w": 508,
-      "h": 161,
+      "h": 208,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "Combined chanceOur model and the market ",
+      "x": 876,
+      "y": 3058,
+      "w": 508,
+      "h": 208,
       "pad": [
        0,
        0,
@@ -97731,10 +97588,10 @@
       "depth": 4,
       "name": "div",
       "text": "ConfidenceHow much we trust our own esti",
-      "x": 876,
-      "y": 3058,
+      "x": 336,
+      "y": 3282,
       "w": 508,
-      "h": 161,
+      "h": 164,
       "pad": [
        0,
        0,
@@ -97758,8 +97615,8 @@
       "depth": 4,
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
-      "x": 336,
-      "y": 3236,
+      "x": 876,
+      "y": 3282,
       "w": 508,
       "h": 164,
       "pad": [
@@ -97785,10 +97642,10 @@
       "depth": 4,
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
-      "x": 876,
-      "y": 3236,
+      "x": 336,
+      "y": 3463,
       "w": 508,
-      "h": 164,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -97812,8 +97669,8 @@
       "depth": 4,
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
-      "x": 336,
-      "y": 3416,
+      "x": 876,
+      "y": 3463,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97839,10 +97696,10 @@
       "depth": 4,
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
-      "x": 876,
-      "y": 3416,
+      "x": 336,
+      "y": 3618,
       "w": 508,
-      "h": 140,
+      "h": 164,
       "pad": [
        0,
        0,
@@ -97866,8 +97723,8 @@
       "depth": 4,
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
-      "x": 336,
-      "y": 3572,
+      "x": 876,
+      "y": 3618,
       "w": 508,
       "h": 164,
       "pad": [
@@ -97893,10 +97750,10 @@
       "depth": 4,
       "name": "div",
       "text": "LineThe number a bet is measured against",
-      "x": 876,
-      "y": 3572,
+      "x": 336,
+      "y": 3799,
       "w": 508,
-      "h": 164,
+      "h": 118,
       "pad": [
        0,
        0,
@@ -97920,10 +97777,10 @@
       "depth": 4,
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
-      "x": 336,
-      "y": 3752,
+      "x": 876,
+      "y": 3799,
       "w": 508,
-      "h": 140,
+      "h": 118,
       "pad": [
        0,
        0,
@@ -97947,8 +97804,8 @@
       "depth": 4,
       "name": "div",
       "text": "Log lossAnother score for how good our e",
-      "x": 876,
-      "y": 3752,
+      "x": 336,
+      "y": 3933,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97974,8 +97831,8 @@
       "depth": 4,
       "name": "div",
       "text": "Luck (variance)How much results swing by",
-      "x": 336,
-      "y": 3908,
+      "x": 876,
+      "y": 3933,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98001,8 +97858,8 @@
       "depth": 4,
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
-      "x": 876,
-      "y": 3908,
+      "x": 336,
+      "y": 4088,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98028,8 +97885,8 @@
       "depth": 4,
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
-      "x": 336,
-      "y": 4064,
+      "x": 876,
+      "y": 4088,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98054,11 +97911,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
-      "x": 876,
-      "y": 4064,
+      "text": "Our estimateThe chance we use for the va",
+      "x": 336,
+      "y": 4244,
       "w": 508,
-      "h": 140,
+      "h": 183,
       "pad": [
        0,
        0,
@@ -98082,10 +97939,10 @@
       "depth": 4,
       "name": "div",
       "text": "Over / underA bet on whether something w",
-      "x": 336,
-      "y": 4219,
+      "x": 876,
+      "y": 4244,
       "w": 508,
-      "h": 118,
+      "h": 183,
       "pad": [
        0,
        0,
@@ -98109,10 +97966,10 @@
       "depth": 4,
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
-      "x": 876,
-      "y": 4219,
+      "x": 336,
+      "y": 4443,
       "w": 508,
-      "h": 118,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -98136,10 +97993,10 @@
       "depth": 4,
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
-      "x": 336,
-      "y": 4353,
+      "x": 876,
+      "y": 4443,
       "w": 508,
-      "h": 186,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -98163,8 +98020,8 @@
       "depth": 4,
       "name": "div",
       "text": "Price after the marginYour odds compared",
-      "x": 876,
-      "y": 4353,
+      "x": 336,
+      "y": 4599,
       "w": 508,
       "h": 186,
       "pad": [
@@ -98190,10 +98047,10 @@
       "depth": 4,
       "name": "div",
       "text": "Single betOne bet on one result. The app",
-      "x": 336,
-      "y": 4555,
+      "x": 876,
+      "y": 4599,
       "w": 508,
-      "h": 140,
+      "h": 186,
       "pad": [
        0,
        0,
@@ -98217,8 +98074,8 @@
       "depth": 4,
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
-      "x": 876,
-      "y": 4555,
+      "x": 336,
+      "y": 4801,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98244,8 +98101,8 @@
       "depth": 4,
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
-      "x": 336,
-      "y": 4711,
+      "x": 876,
+      "y": 4801,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98457,7 +98314,7 @@
       "x": 312,
       "y": 2857,
       "w": 1096,
-      "h": 2018,
+      "h": 2108,
       "pad": [
        24,
        24,

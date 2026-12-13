@@ -37,6 +37,7 @@ data and writes reports. Paper mode only: a backtest refuses to run with LIVE mo
 | `baselines.py` | Market, league base rate, no-bet, closing line, leave-one-out consensus; relative skill |
 | `benchmarks.py` | Closing line and consensus benchmark tables per skill, the Kaunitz rule simulation |
 | `calibrate.py` | Isotonic recalibration (pool adjacent violators in Decimal), fitted on VALIDATION, scored on TEST. Offline only |
+| `blend_fit.py` | Weights of the Benter-style blend of model and market, fitted on VALIDATION by log loss, scored on TEST. Offline only |
 | `walkforward.py` | Walk-forward folds (expanding or rolling) with a purge gap, per-fold metrics and a stability summary |
 | `leakage.py` | Automated leakage checks |
 | `stats.py` | Seeded bootstrap intervals (what `betai.core.metrics` does not have) |
@@ -168,6 +169,29 @@ is kept inside 0.005 to 0.995 so one surprise cannot give an infinite log loss. 
 version, fitted on VALIDATION rows only (at least 30 scored rows), scored on TEST rows: the report
 shows Brier and log loss before and after. The live engine never applies these maps; a map from a
 small or synthetic sample would only move noise around.
+
+### 3.5.3 Blend of model and market (offline only)
+
+The live engine blends a model-derived skill's probability with the fair market probability,
+`sigmoid(a * logit(model) + b * logit(market))`, with the illustrative weights of
+`betai.core.blend.DEFAULT_BLEND` (`a = 0.3`, `b = 0.7`). `blend_fit.fit_blend` fits `a` and `b` on
+VALIDATION rows only: scored rows (one side per two-way event) with a fair (margin-adjusted)
+market probability (rows with only one side priced, `RAW_IMPLIED`, still hold the margin and are
+left out),
+leaving out odds-comparison and market-lag, whose estimate is the market. It searches a coarse grid
+(0 to 1.4 in steps of 0.2) and then a finer one (steps of 0.05) around the best point by log loss,
+all in Decimal; a tie keeps the larger market weight. With at least 50 rows the report shows the
+fitted weights and the log loss of the fitted weights, the live weights, the market alone and the
+model alone on VALIDATION and TEST. The fit reads the model's own probability (`probability`) and
+the fair market probability of each record. The fitted weights are never applied live.
+
+The backtest decides exactly like the live engine: for a model-derived skill with both sides of the
+market priced at the chosen bookmaker, the value check and the stake use the blend with the live
+weights (`BacktestConfig.blend`, default `DEFAULT_BLEND`), and the record keeps it as
+`decision_probability`. Without the other side, and for odds-comparison and market-lag, the model
+probability is used. Brier score, log loss and calibration always score the model's own
+`probability`, so they measure the skill, not the market. `BacktestConfig(blend=None)` runs the old
+unblended rule, for comparison only.
 
 ### 3.6 Optional strategy inputs (newer skills)
 

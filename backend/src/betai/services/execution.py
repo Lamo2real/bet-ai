@@ -362,6 +362,9 @@ def _stake_for(
             settings=settings,
             bankroll=Money(amount=wallet_balance, currency=currency),
             available=Money(amount=wallet_available, currency=currency),
+            # The stored decision probability: the blend of model and market when the tip had one
+            # (a database check keeps estimated_probability equal to it), so the stake is worked out
+            # from the same number as when the tip was made.
             probability=rec.estimated_probability,
             odds=odds,
         )
@@ -783,6 +786,7 @@ def _transaction_one(
             open_stakes_today=Money(amount=ctx.open_stakes_today, currency=cur),
             bets_today=ctx.bets_today,
             confidence=rec.confidence,
+            # Same stored decision probability as the tip (blended when it was blended).
             expected_value=expected_value(rec.estimated_probability, accepted_odds),
             recommendation_created_at=rec.created_at_utc,
             now=iso(now),

@@ -15,4 +15,26 @@ describe('TheNumbers', () => {
     expect(screen.getByText(/Not available: we need prices for every possible result/)).toBeInTheDocument();
     expect(screen.queryByText(/margin removed with/)).not.toBeInTheDocument();
   });
+
+  it('shows our model, the market and the combined chance when the pick was blended', () => {
+    renderWithProviders(
+      <TheNumbers
+        rec={demoRecommendation({
+          estimatedProbability: '0.2600',
+          modelProbability: '0.3000',
+          marketProbability: '0.2200',
+          blendedProbability: '0.2600',
+          blendVersion: 'benter-blend-0.1.0',
+          marginAdjustedProbability: '0.2200',
+        })}
+      />,
+    );
+    expect(screen.getByText('Our model 30%, market 22%, combined 26%')).toBeInTheDocument();
+    expect(screen.getByText(/Our model and the market/)).toBeInTheDocument();
+  });
+
+  it('says when a pick was not combined with the market', () => {
+    renderWithProviders(<TheNumbers rec={demoRecommendation()} />);
+    expect(screen.getByText(/Not combined: this pick uses one estimate as it is/)).toBeInTheDocument();
+  });
 });

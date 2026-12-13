@@ -295,3 +295,60 @@ def test_consensus_needs_enough_other_bookmakers() -> None:
 @cache
 def _consensus_result() -> BacktestResult:
     return run_backtest(_store(), BacktestConfig(consensus_min_books=1))
+
+
+@cache
+def _unblended() -> BacktestResult:
+    return run_backtest(_store(), BacktestConfig(blend=None))
+
+
+@cache
+def _proportional() -> BacktestResult:
+    # With proportional margin removal the fair price the blend reads is exactly the record's
+    # margin-adjusted market probability, so the test can recompute the blend from the record.
+    settings = merge_settings(default_settings(), {"picks": {"devigMethod": "PROPORTIONAL"}})
+    return run_backtest(_store(), BacktestConfig(settings=settings))
+
+
+def test_backtest_decides_and_stakes_on_the_blend_like_the_engine() -> None:
+    from betai.core.blend import DEFAULT_BLEND, blend_estimate
+    from betai.core.strategies import is_market_derived_skill
+
+    blended = 0
+    for d in _proportional().dataset.decisions:
+        r = d.record
+        if r.odds is None:
+            assert r.decision_probability is None
+            continue
+        assert r.probability is not None and r.decision_probability is not None
+        if is_market_derived_skill(r.strategy_key) or r.market_probability_kind != "MARGIN_ADJUSTED":
+            # No fair market at that bookmaker, or the skill already reads the prices: no blend.
+            assert r.decision_probability == r.probability
+            continue
+        assert r.market_probability is not None
+        # The decision probability is the live blend of the model and the fair market price.
+        expected = blend_estimate(
+            str(r.probability), str(r.market_probability), market_derived=False, params=DEFAULT_BLEND
+        )
+        assert r.decision_probability == Decimal(expected.probability)
+        lo, hi = sorted((r.probability, r.market_probability))
+        assert lo - Decimal("0.0001") <= r.decision_probability <= hi + Decimal("0.0001")
+        blended += r.decision_probability != r.probability
+        if r.outcome_kind == "RECOMMEND":
+            # Expected value is worked out on the decision probability, not the model's.
+            assert r.expected_value is not None
+            assert abs(r.expected_value - (r.decision_probability * r.odds - 1)) <= Decimal("0.0001")
+    assert blended > 0
+
+
+def test_unblended_rule_is_only_a_comparison_and_is_looser() -> None:
+    live = {d.record.record_id: d.record for d in _result().dataset.decisions}
+    old = {d.record.record_id: d.record for d in _unblended().dataset.decisions}
+    assert live.keys() == old.keys()
+    for r in old.values():
+        assert r.decision_probability is None or r.decision_probability == r.probability
+    # Scoring always uses the model's own probability, whichever rule decided.
+    assert all(live[k].probability == old[k].probability for k in live)
+    live_recs = sum(1 for r in live.values() if r.outcome_kind == "RECOMMEND")
+    old_recs = sum(1 for r in old.values() if r.outcome_kind == "RECOMMEND")
+    assert live_recs != old_recs

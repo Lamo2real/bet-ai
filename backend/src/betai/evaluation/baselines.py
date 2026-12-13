@@ -30,6 +30,7 @@ from betai.core.decimals import CTX, core_context, fmt4, prob_dec
 from betai.core.metrics import brier_score, log_loss
 from betai.core.odds import implied_probability, margin_adjusted_probabilities
 from betai.core.schemas import Position
+from betai.core.strategies import MARKET_DERIVED_SKILL_KEYS
 from betai.core.strategies.positions import position_group_of
 
 from .dataset import SettledDecision
@@ -184,7 +185,8 @@ _MIRROR_OF = {"UNDER": "OVER", "NO": "YES"}
 
 #: Skills whose probability is the margin-free market consensus itself. Comparing them with the
 #: market baseline would compare the market with itself, so their rows are left out of it.
-MARKET_DERIVED_SKILLS = frozenset({"odds-comparison", "market-lag"})
+#: The same set the engine uses to skip the blend with the market (one definition, in core).
+MARKET_DERIVED_SKILLS = MARKET_DERIVED_SKILL_KEYS
 
 
 def _pair_key(d: SettledDecision) -> tuple[object, ...]:

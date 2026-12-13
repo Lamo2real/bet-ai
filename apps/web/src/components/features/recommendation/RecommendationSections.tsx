@@ -110,6 +110,16 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
         </div>
         <div>
           <dt>
+            Our model and the market <InfoTip term="combinedChance" />
+          </dt>
+          <dd className="tabular">
+            {rec.blendedProbability && rec.marketProbability
+              ? `Our model ${formatPercent(rec.modelProbability, { dp: 0 })}, market ${formatPercent(rec.marketProbability, { dp: 0 })}, combined ${formatPercent(rec.blendedProbability, { dp: 0 })}`
+              : 'Not combined: this pick uses one estimate as it is (see why we picked it).'}
+          </dd>
+        </div>
+        <div>
+          <dt>
             Bookmaker's price implies <InfoTip term="impliedProbability" />
           </dt>
           <dd className="tabular">{formatProbabilityPlain(rec.impliedProbability)}</dd>

@@ -1169,6 +1169,10 @@ export interface components {
         };
         /** Recommendation */
         Recommendation: {
+            /** Blendversion */
+            blendVersion?: string | null;
+            /** Blendedprobability */
+            blendedProbability?: string | null;
             /** Comparableprices */
             comparablePrices: components["schemas"]["OddsQuote"][];
             /** Confidence */
@@ -1199,12 +1203,16 @@ export interface components {
             /** Marginadjustedprobability */
             marginAdjustedProbability: string | null;
             market: components["schemas"]["MarketSpec"];
+            /** Marketprobability */
+            marketProbability?: string | null;
             matchRole: components["schemas"]["MatchRole"];
             /**
              * Mode
              * @enum {string}
              */
             mode: "PAPER" | "LIVE";
+            /** Modelprobability */
+            modelProbability: string;
             /** Modelversion */
             modelVersion: string;
             player: components["schemas"]["PlayerSummary"];

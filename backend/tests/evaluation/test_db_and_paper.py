@@ -296,3 +296,23 @@ def test_live_mode_recommendations_are_excluded(session: Session, chain) -> None
     session.flush()
     session.expire_all()
     assert load_paper_dataset(session).decisions == ()
+
+
+def test_paper_scores_the_model_probability_not_the_blend(session: Session, chain) -> None:  # type: ignore[no-untyped-def]
+    # A blended tip: the decision probability is the blend, but the skill is scored on its own
+    # estimate, so the market is not mixed into its Brier score, log loss or market comparison.
+    session.execute(
+        update(m.Recommendation)
+        .where(m.Recommendation.id == chain.recommendation_id)
+        .values(
+            model_probability=Decimal("0.60000000"),
+            market_probability=Decimal("0.48000000"),
+            blended_probability=Decimal("0.51400000"),
+            estimated_probability=Decimal("0.51400000"),
+            blend_version="benter-blend-0.1.0",
+        )
+    )
+    session.flush()
+    rec = load_paper_dataset(session).decisions[0].record
+    assert rec.probability == Decimal("0.60000000")
+    assert rec.decision_probability == Decimal("0.51400000")
