@@ -675,7 +675,7 @@ def test_registered_as_implemented() -> None:
     assert get_strategy_skill("set-piece-responsibility") is SET_PIECE_RESPONSIBILITY
     assert IMPLEMENTED_SKILLS["set-piece-responsibility"] is SET_PIECE_RESPONSIBILITY
     assert default_strategy_toggles()["set-piece-responsibility"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
 
 
 # ---------------------------------------------------------------------------

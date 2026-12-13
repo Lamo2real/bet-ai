@@ -578,5 +578,5 @@ def test_registered_as_implemented_and_switched_on_by_default() -> None:
     assert IMPLEMENTED_SKILLS["market-lag"] is MARKET_LAG
     assert get_strategy_skill("market-lag") is MARKET_LAG
     assert default_strategy_toggles()["market-lag"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
     assert re.search("[–—]|--", MARKET_LAG.description + MARKET_LAG.plain_description) is None

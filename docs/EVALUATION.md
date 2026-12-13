@@ -443,11 +443,12 @@ every pre-match skill has cases where it gives an estimate and cases where it ab
 | advanced-full-back | The right-back is told to push high and wide (sometimes listed in right midfield) | Told to stay back; lineup or instruction published too late |
 | formation-change | The team leaves its usual 4-3-3 for another shape | Usual shape; fewer than 5 known shapes; job not changed enough; no slot for the position |
 | expected-minutes-mismatch | A usual substitute starts; a bookmaker may still price substitute minutes | Expected lineup only; fewer than 5 past matches; prices already right |
-| penalty-responsibility | The striker (usual taker) is out injured; the right winger took some penalties before | Usual taker starts; no stand-in history; fewer than 10 matches of penalty data |
+| penalty-responsibility | The striker (usual taker) is out injured; the right winger took some penalties before. Each match has a fictional referee, assigned 3 days before kickoff, some lenient and some strict about penalties | Usual taker starts; no stand-in history; fewer than 10 matches of penalty data |
 | set-piece-responsibility | The usual corner and free-kick taker is suspended | Usual taker starts; too few matches of set-piece data |
 | opponent-weakness | Some teams concede many shots down one wing (hidden truth shaping shots and zones) | Opponent not weak where he plays; too few opponent matches |
 | market-lag | The official lineup comes out 45 minutes before kickoff; one bookmaker moves within a minute, the other keeps its price | News older than 30 minutes; no price moved |
 | odds-comparison | Both bookmakers have a fresh price one minute before the decision | Prices older than 2 minutes; players without prices |
+| goalkeeper-change | Now and then a club's usual keeper is injured and the backup starts; goals per shot on target against him are a quarter higher, and one bookmaker sometimes still prices the usual keeper | Usual keeper starts; expected lineup only; non-attackers |
 
 Sample sizes from the sample report (seed 1, 12 teams, 2 seasons, all splits). Runs are the starters a
 skill looked at, estimates are runs that gave a probability, decisions are estimates checked against a
@@ -455,16 +456,17 @@ price, tips are decisions the value check recommended, bets are tips the simulat
 
 | Skill | Runs | Estimates | Abstained | Decisions | Tips | Bets |
 |---|---|---|---|---|---|---|
-| advanced-full-back | 5808 | 36 | 5772 | 181 | 55 | 2 |
-| defender-to-attacker | 5808 | 65 | 5743 | 455 | 254 | 5 |
-| expected-minutes-mismatch | 5808 | 128 | 5680 | 456 | 454 | 22 |
-| formation-change | 5808 | 231 | 5577 | 1657 | 258 | 21 |
-| market-lag | 5808 | 96 | 5712 | 581 | 454 | 2 |
-| odds-comparison | 5808 | 1458 | 4350 | 20412 | 1089 | 75 |
-| opponent-weakness | 5808 | 718 | 5090 | 3474 | 627 | 51 |
-| penalty-responsibility | 5808 | 15 | 5793 | 45 | 43 | 2 |
+| advanced-full-back | 5808 | 36 | 5772 | 183 | 55 | 2 |
+| defender-to-attacker | 5808 | 65 | 5743 | 455 | 256 | 7 |
+| expected-minutes-mismatch | 5808 | 129 | 5679 | 456 | 454 | 23 |
+| formation-change | 5808 | 231 | 5577 | 1657 | 258 | 23 |
+| goalkeeper-change | 5808 | 33 | 5775 | 33 | 24 | 4 |
+| market-lag | 5808 | 110 | 5698 | 595 | 363 | 4 |
+| odds-comparison | 5808 | 455 | 5353 | 700 | 408 | 56 |
+| opponent-weakness | 5808 | 718 | 5090 | 3474 | 650 | 59 |
+| penalty-responsibility | 5808 | 15 | 5793 | 45 | 38 | 1 |
 | position-mismatch | 5808 | 15 | 5793 | 83 | 5 | 1 |
-| set-piece-responsibility | 5808 | 114 | 5694 | 258 | 138 | 14 |
+| set-piece-responsibility | 5808 | 114 | 5694 | 258 | 141 | 14 |
 
 Settled bets per skill are in the single digits to a few dozen, far below the 300 needed to judge a
 yield, so every skill's verdict is TOO EARLY TO TELL. That is the honest answer, and on synthetic

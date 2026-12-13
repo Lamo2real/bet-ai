@@ -1,6 +1,7 @@
 """DEMO seed. Builds a clearly labelled, fully FICTIONAL world.
 
-2 competitions, 6 clubs, 72 players (66 regulars and 6 bench players) with match history, a
+2 competitions, 6 clubs, 73 players (66 regulars, 6 bench players and 1 stand-in goalkeeper) with
+match history, 5 fictional referees assigned to every match, a
 double round of finished matches with confirmed lineups, shot and set-piece events with pitch
 zones, 5 upcoming matches (2 to 72 hours ahead), lineups with role changes, made-up odds from
 "DemoBook Alpha" and "DemoBook Beta" (plus "DemoBook Gamma" and "DemoBook Delta" for the
@@ -9,8 +10,8 @@ accounts.
 
 The upcoming matches hold one fictional scenario per pre-match strategy skill (a defender up
 front, a midfielder at centre-back, a full-back in midfield, a new formation, a stand-in penalty
-and set-piece taker, a bench player starting, a weak flank, a lagging price, a generous
-bookmaker), so every one of those skills makes a tip and abstains somewhere. The in-play skill
+and set-piece taker, a bench player starting, a stand-in goalkeeper, a weak flank, a lagging price,
+a generous bookmaker), so every one of those skills makes a tip and abstains somewhere. The in-play skill
 never runs. ``tests/api/test_demo_seed_skills.py`` checks this.
 
 Recommendations are NOT written by hand: the seed runs the real engine (core strategy skills,
@@ -45,6 +46,8 @@ from betai.seed.world import (
     DEMO_BENCH,
     DEMO_BOOKMAKERS,
     DEMO_COMPETITIONS,
+    DEMO_REFEREES,
+    DEMO_RESERVE_KEEPERS,
     DEMO_TEAMS,
     LAG_AFTER_NEWS,
     LAG_PRICES,
@@ -61,9 +64,11 @@ from betai.seed.world import (
     PRICES_ONE_BOOKMAKER_ONLY,
     PRICES_ONE_GENEROUS_BOOKMAKER,
     PRICES_PARTLY_ADJUSTED,
+    PRICES_STAND_IN_KEEPER,
     PRICES_STAND_IN_PENALTY_TAKER,
     PRICES_STAND_IN_SET_PIECE_TAKER,
     PRICES_WEAK_SIDE,
+    REFEREE_LEAD_DAYS,
     SET_PIECE_TAKERS,
     SHOT_ZONE_WEIGHTS,
     USUAL_FORMATIONS,
@@ -121,6 +126,7 @@ RESET_TABLES = (
     "lineup_players",
     "lineups",
     "fixtures",
+    "referees",
     "player_position_history",
     "players",
     "teams",
@@ -247,6 +253,8 @@ class _Team:
     players: list[_Player]
     #: Squad players who usually start on the bench.
     bench: list[_Player] = field(default_factory=list)
+    #: A stand-in goalkeeper: an unused substitute who never plays in the past matches.
+    reserve_keeper: _Player | None = None
 
 
 @dataclass
@@ -424,7 +432,9 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         ps = [_Player(new_id(), name, pos) for name, pos in t.players]
         bench_name, bench_pos = DEMO_BENCH[t.key]
         bench = [_Player(new_id(), bench_name, bench_pos)]
-        squad = [*ps, *bench]
+        reserve_name = DEMO_RESERVE_KEEPERS.get(t.key)
+        reserve = _Player(new_id(), reserve_name, "GK") if reserve_name else None
+        squad = [*ps, *bench, *([reserve] if reserve else [])]
         session.add_all(
             [
                 m.Player(
@@ -479,15 +489,25 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 for pi, p in enumerate(squad)
             ]
         )
-        teams.append(_Team(team_id, t.key, t.name, ps, bench))
+        teams.append(_Team(team_id, t.key, t.name, ps, bench, reserve))
     summary.teams = len(teams)
-    summary.players = sum(len(t.players) + len(t.bench) for t in teams)
+    summary.players = sum(len(t.players) + len(t.bench) + (1 if t.reserve_keeper else 0) for t in teams)
+    referees = [
+        m.Referee(id=new_id(), name=name, data_source="DEMO", created_at=now) for name in DEMO_REFEREES
+    ]
+    session.add_all(referees)
+    session.flush()
 
     def team(key: str) -> _Team:
         return next(t for t in teams if t.key == key)
 
     def player_by_name(name: str) -> _Player:
-        return next(p for t in teams for p in (*t.players, *t.bench) if p.name == name)
+        return next(
+            p
+            for t in teams
+            for p in (*t.players, *t.bench, *([t.reserve_keeper] if t.reserve_keeper else []))
+            if p.name == name
+        )
 
     # Accounts: the paper wallet (EUR 500.00 practice money) and two fictional bookmaker accounts.
     wallet_id = new_id()
@@ -554,7 +574,12 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
     # -----------------------------------------------------------------
 
     def insert_fixture(
-        competition_id: str, season_id: str, home: _Team, away: _Team, kickoff: dt.datetime
+        competition_id: str,
+        season_id: str,
+        home: _Team,
+        away: _Team,
+        kickoff: dt.datetime,
+        referee: m.Referee,
     ) -> str:
         fid = new_id()
         session.add(
@@ -568,6 +593,8 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 status="SCHEDULED",
                 home_goals=None,
                 away_goals=None,
+                referee_id=referee.id,
+                referee_assigned_at=kickoff - REFEREE_LEAD_DAYS * DAY,
                 data_source="DEMO",
                 created_at=now,
                 updated_at=now,
@@ -589,11 +616,14 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         more_overrides: tuple[_Override, ...] = (),
         absent: tuple[str, ...] = (),
         swap: tuple[str, str] | None = None,
+        keeper_out: bool = False,
     ) -> None:
         """A matchday squad: the usual eleven start and the bench player is a substitute.
 
         ``swap = (bench player, regular)`` starts the bench player instead of the regular (who sits on
-        the bench unless he is ``absent``). ``absent`` players are not in the squad at all.
+        the bench unless he is ``absent``). ``absent`` players are not in the squad at all. The
+        stand-in goalkeeper is an unused substitute, or starts in goal with ``keeper_out`` (the usual
+        keeper is then not in the squad).
         """
         lineup_id = new_id()
         session.add(
@@ -621,6 +651,12 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
             if p.name in absent:
                 continue
             (starters if swap is not None and swap[0] == p.name else subs).append(p)
+        reserve = tm.reserve_keeper
+        if reserve is not None and keeper_out:
+            starters = [p for p in starters if p.position != "GK"]
+            starters.insert(0, reserve)
+        elif reserve is not None:
+            subs.append(reserve)
         rows = []
         for p in starters:
             o = overrides.get(p.name)
@@ -934,12 +970,19 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         },
     }
 
+    def past_referee(round_index: int, match_index: int) -> m.Referee:
+        """Corin Ashdale takes the first match of every round with penalties (a strict referee);
+        the others share the rest in turn."""
+        if round_index in PENALTY_ROUNDS and match_index == 0:
+            return referees[0]
+        return referees[1 + (round_index * 3 + match_index) % (len(referees) - 1)]
+
     for ri, pairs in enumerate(rounds):
         round_start = last_round_day - (len(rounds) - 1 - ri) * 7 * DAY
         for mi, (hk, ak) in enumerate(pairs):
             home, away = team(hk), team(ak)
             kickoff = round_start + [1, 3.5, 6][mi] * HOUR
-            fixture_id = insert_fixture(league.id, league_season, home, away, kickoff)
+            fixture_id = insert_fixture(league.id, league_season, home, away, kickoff, past_referee(ri, mi))
             feat = featured.get(ri)
             if feat is None or feat["team"] not in (hk, ak):
                 # Official lineups in the usual shapes. Early in the season Northbridge's bench
@@ -1030,7 +1073,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         ("SGW", "NBR", 68, "cup"),
     ]
     upcoming_ids: list[str] = []
-    for home_key, away_key, in_hours, comp in upcoming:
+    for ui, (home_key, away_key, in_hours, comp) in enumerate(upcoming):
         kickoff = _floor_5min(now + dt.timedelta(hours=in_hours))
         is_league = comp == "league"
         upcoming_ids.append(
@@ -1040,6 +1083,8 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 team(home_key),
                 team(away_key),
                 kickoff,
+                # The first upcoming match gets the strict referee (penalty-responsibility).
+                referees[0] if ui == 0 else referees[1 + ui % (len(referees) - 1)],
             )
         )
     summary.upcoming_fixtures = len(upcoming_ids)
@@ -1080,18 +1125,21 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         _Override("Callum Reade", "ST", "Centre-back named as striker next to Marco Bellini", "CONFIRMED"),
         swap=CALDER_SWAP,
     )  # fmt: skip
-    # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak), the
-    # holding midfielder drops into central defence (position-mismatch).
+    # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak, with
+    # the strict referee Corin Ashdale), the holding midfielder drops into central defence
+    # (position-mismatch), and the usual keeper Erik Solberg is injured, so the stand-in Ansel
+    # Brightwater starts in goal (goalkeeper-change for Northbridge's striker Marco Bellini).
     insert_lineup(
         u1, team("HCA"), "CONFIRMED", "4-3-3", official_at, official_source,
         _Override("Hugo Ferrant", "CB", "Holding midfielder named at centre-back", "CONFIRMED"),
-        absent=("Dario Conti",), swap=("Lewin Okafor", "Dario Conti"),
+        absent=("Dario Conti", "Erik Solberg"), swap=("Lewin Okafor", "Dario Conti"), keeper_out=True,
     )  # fmt: skip
     insert_prices(u1, player_by_name("Callum Reade").id, PRICES_PARTLY_ADJUSTED, now)
     insert_prices(u1, player_by_name("Rhys Calder").id, PRICES_BENCH_PLAYER_STARTS, now)
     insert_prices(u1, player_by_name("Pavel Novak").id, PRICES_STAND_IN_PENALTY_TAKER, now)
     insert_prices(u1, player_by_name("Hugo Ferrant").id, PRICES_MIDFIELDER_AT_CENTRE_BACK, now)
     insert_prices(u1, player_by_name("Ricky Shaw").id, PRICES_ONE_GENEROUS_BOOKMAKER, now)
+    insert_prices(u1, player_by_name("Marco Bellini").id, PRICES_STAND_IN_KEEPER, now)
     # Market lag: after the official lineup DemoBook Beta cut Kieran Doyle's price, Alpha did not.
     insert_price_series(u1, player_by_name("Kieran Doyle").id, official_at)
     observe(
@@ -1102,6 +1150,11 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
     observe(
         u1, "Dario Conti", "HCA", "AVAILABILITY_INJURED",
         "Dario Conti is out injured, says the made-up club statement.",
+        "CONFIRMED", "DEMO club news", now - 3 * HOUR,
+    )  # fmt: skip
+    observe(
+        u1, "Erik Solberg", "HCA", "AVAILABILITY_INJURED",
+        "Goalkeeper Erik Solberg is out injured, says the made-up club statement.",
         "CONFIRMED", "DEMO club news", now - 3 * HOUR,
     )  # fmt: skip
 

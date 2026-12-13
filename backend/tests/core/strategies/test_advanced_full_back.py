@@ -511,7 +511,7 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     assert get_strategy_skill("advanced-full-back") is ADVANCED_FULL_BACK
     assert IMPLEMENTED_SKILLS["advanced-full-back"] is ADVANCED_FULL_BACK
     assert default_strategy_toggles()["advanced-full-back"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
     assert re.search("[–—]|--", ADVANCED_FULL_BACK.plain_description) is None
 
 

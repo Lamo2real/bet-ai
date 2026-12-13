@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Callable
+from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import select
 
@@ -39,6 +41,7 @@ SCENARIOS = {
     "set-piece-responsibility": "Stefan Ilic",
     "expected-minutes-mismatch": "Rhys Calder",
     "opponent-weakness": "Eli Brook",
+    "goalkeeper-change": "Marco Bellini",
     "market-lag": "Kieran Doyle",
     "odds-comparison": "Ricky Shaw",
 }
@@ -198,3 +201,94 @@ def test_strategy_inputs_from_the_database_are_point_in_time(env_factory: Make) 
 
 def test_registry_lists_every_skill_once_in_the_specificity_order() -> None:
     assert sorted(SPECIFICITY_ORDER) == sorted(meta.key for meta in STRATEGY_REGISTRY)
+
+
+def _upcoming_fixture(s: Any, home: str, away: str) -> m.Fixture:
+    home_t = s.scalars(select(m.Team).where(m.Team.name == home)).one()
+    away_t = s.scalars(select(m.Team).where(m.Team.name == away)).one()
+    return s.scalars(
+        select(m.Fixture).where(
+            m.Fixture.home_team_id == home_t.id,
+            m.Fixture.away_team_id == away_t.id,
+            m.Fixture.status == "SCHEDULED",
+        )
+    ).one()
+
+
+def test_goalkeeper_profiles_from_the_database_are_point_in_time(env_factory: Make) -> None:
+    """Harbour City's usual keeper is injured, so the stand-in starts against Northbridge."""
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        fx = _upcoming_fixture(s, "Northbridge FC", "Harbour City Athletic")
+        hca = s.get(m.Team, fx.away_team_id)
+        assert hca is not None
+        lineup = s.scalars(
+            select(m.Lineup).where(m.Lineup.fixture_id == fx.id, m.Lineup.team_id == hca.id)
+        ).one()
+        players = list(s.scalars(select(m.LineupPlayer).where(m.LineupPlayer.lineup_id == lineup.id)))
+        keepers = {g.player_name: g for g in si.goalkeepers(s, hca.id, players, SEED_NOW, "DEMO")}
+        assert set(keepers) == {"Erik Solberg", "Ansel Brightwater"}
+        usual, backup = keepers["Erik Solberg"], keepers["Ansel Brightwater"]
+        assert usual.is_usual_starter and not backup.is_usual_starter
+        assert (usual.starts_last_10, usual.window_matches, backup.starts_last_10) == (10, 10, 0)
+        assert usual.matches_in_goal == 10 and usual.shots_on_target_faced > 0
+        assert backup.matches_in_goal == 0 and backup.shots_on_target_faced == 0
+        # The other teams' statistics in Solberg's starts are what he faced.
+        past = [
+            f
+            for f in s.scalars(select(m.Fixture).where(m.Fixture.status == "FINISHED"))
+            if hca.id in (f.home_team_id, f.away_team_id)
+        ]
+        faced = sum(
+            st.shots_on_target
+            for st in s.scalars(
+                select(m.PlayerMatchStatistic).where(
+                    m.PlayerMatchStatistic.fixture_id.in_([f.id for f in past]),
+                    m.PlayerMatchStatistic.team_id != hca.id,
+                )
+            )
+        )
+        assert usual.shots_on_target_faced == faced
+        assert parse_iso(usual.observed_at_utc) <= SEED_NOW
+        # Before the last round's statistics were recorded, that round is not counted.
+        last_kickoff = max(f.kickoff_at for f in past)
+        early = last_kickoff + dt.timedelta(hours=1)
+        before = {g.player_name: g for g in si.goalkeepers(s, hca.id, players, early, "DEMO")}
+        assert before["Erik Solberg"].matches_in_goal == 9
+        assert before["Erik Solberg"].starts_last_10 == 10  # the lineup was published before kickoff
+        assert parse_iso(before["Erik Solberg"].observed_at_utc) <= early
+        # No lineup row for the keeper in goal: nothing to build.
+        assert si.goalkeepers(s, hca.id, [], SEED_NOW, "DEMO") == []
+
+
+def test_referee_profile_from_the_database_is_point_in_time(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        fx = _upcoming_fixture(s, "Northbridge FC", "Harbour City Athletic")
+        ref = si.referee_profile(s, fx, SEED_NOW, "DEMO")
+        assert ref is not None and ref.name == "Corin Ashdale"
+        # He took the first match of each of the 4 rounds in which every club had a penalty.
+        assert (ref.matches, ref.penalties_awarded) == (4, 8)
+        assert (ref.league_matches, ref.league_penalties_per_match) == (30, Decimal("0.8000"))
+        assert parse_iso(ref.assigned_at_utc) <= SEED_NOW
+        assert parse_iso(ref.observed_at_utc) <= SEED_NOW
+        # Not assigned yet at that time: unknown.
+        assert fx.referee_assigned_at is not None
+        assert si.referee_profile(s, fx, fx.referee_assigned_at - dt.timedelta(minutes=1), "DEMO") is None
+        # Before the season: an assigned referee with no past matches.
+        first = min(f.kickoff_at for f in s.scalars(select(m.Fixture).where(m.Fixture.status == "FINISHED")))
+        any_fixture = s.scalars(
+            select(m.Fixture).where(m.Fixture.status == "FINISHED", m.Fixture.kickoff_at == first)
+        ).first()
+        assert any_fixture is not None and any_fixture.referee_assigned_at is not None
+        early = si.referee_profile(s, any_fixture, any_fixture.kickoff_at - dt.timedelta(hours=1), "DEMO")
+        assert early is not None and early.matches == 0 and early.league_matches == 0
+        assert early.window_end_utc is None
+
+
+def test_the_seeded_penalty_tip_reads_the_strict_referee(env_factory: Make) -> None:
+    tips = _tips(env_factory(seeded=True))
+    novak = [run for rec, name, run in tips if name == "Pavel Novak"]
+    assert novak
+    feats = {f["key"]: f["value"] for f in novak[0].features}
+    assert feats["referee.used"] is True and feats["referee.penalty_factor"] == "1.2500"

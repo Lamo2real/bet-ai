@@ -285,8 +285,12 @@ def build_strategy_input(
             "set_piece_takers": mine.set_pieces.takers,
             "set_piece_volume": mine.set_pieces.volume,
         }
-        opponent_extra = {"zone_weakness": theirs.zone_weakness}
-        player_extra = extras.player_fields(lineup.team, entry.player_id)
+        opponent_extra = {
+            "zone_weakness": theirs.zone_weakness,
+            "lineup": theirs.lineup,
+            "goalkeepers": theirs.goalkeepers,
+        }
+        player_extra = {**extras.player_fields(lineup.team, entry.player_id), "referee": extras.referee()}
     return StrategyInput(
         fixture=FixtureSummary(
             id=fixture.id,
@@ -331,9 +335,10 @@ def input_stamps(inp: StrategyInput) -> tuple[tuple[str, dt.datetime], ...]:
     """Every dated value in the input, named by its field, for the leakage checks.
 
     Covers the same timestamps as ``input_observation_times`` in the core (lineup, role,
-    statistics, formation, formation history, squad, availability, set pieces, zones, role
-    instructions, minutes history and prices). In-play data is named ``live.*`` so a leakage
-    check can refuse it: a pre-match backtest must never carry it.
+    statistics, formation, formation history, squad, availability, set pieces, zones, the opponent's
+    lineup and goalkeepers, the referee, role instructions, minutes history and prices). In-play
+    data is named ``live.*`` so a leakage check can refuse it: a pre-match backtest must never
+    carry it.
     """
     out: list[tuple[str, str | None]] = [
         ("lineup", inp.timestamps.lineup_at_utc),
@@ -364,6 +369,18 @@ def input_stamps(inp: StrategyInput) -> tuple[tuple[str, dt.datetime], ...]:
             ("set_piece_volume", team.set_piece_volume.observed_at_utc),
         ]
     out += [("zone_weakness", z.observed_at_utc) for z in inp.opponent.zone_weakness]
+    if inp.opponent.lineup is not None:
+        out += [
+            ("opponent_lineup.published", inp.opponent.lineup.published_at_utc),
+            ("opponent_lineup", inp.opponent.lineup.observed_at_utc),
+        ]
+    out += [("goalkeepers", g.observed_at_utc) for g in inp.opponent.goalkeepers]
+    if inp.referee is not None:
+        out += [
+            ("referee.assigned", inp.referee.assigned_at_utc),
+            ("referee.window_end", inp.referee.window_end_utc),
+            ("referee", inp.referee.observed_at_utc),
+        ]
     out += [("role_instructions", i.observed_at_utc) for i in inp.role_instructions]
     for m in inp.minutes_history:
         out += [("minutes_history.kickoff", m.kickoff_utc), ("minutes_history", m.observed_at_utc)]

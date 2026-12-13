@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more; `0006_referees.py` adds `referees` and the nullable `fixtures.referee_id` and `fixtures.referee_assigned_at`, both set or both empty, with an index on `fixtures.referee_id`). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` and `referees` came later (37 tables now).
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -162,9 +162,17 @@ erDiagram
         text status
         integer home_goals
         integer away_goals
+        text referee_id FK
+        timestamptz referee_assigned_at
         text data_source
         timestamptz created_at
         timestamptz updated_at
+    }
+    referees {
+        text id PK
+        text name
+        text data_source
+        timestamptz created_at
     }
     lineup_players {
         text id PK
@@ -457,6 +465,7 @@ erDiagram
     competitions ||--o{ fixtures : "competition_id"
     teams ||--o{ fixtures : "home_team_id"
     seasons ||--o{ fixtures : "season_id"
+    referees ||--o{ fixtures : "referee_id"
     lineups ||--o{ lineup_players : "lineup_id"
     players ||--o{ lineup_players : "player_id"
     fixtures ||--o{ lineups : "fixture_id"
@@ -527,7 +536,8 @@ erDiagram
 | `teams` | Clubs, with an attacking strength index and a defensive weakness index (1.0 = league average). |
 | `players` | Players with their usual position (core `Position`). |
 | `player_position_history` | Positions a player has been registered in over time. |
-| `fixtures` | Matches. `status` is `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED` or `CANCELLED` (check constraint). Goals are filled when finished. |
+| `fixtures` | Matches. `status` is `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED` or `CANCELLED` (check constraint). Goals are filled when finished. `referee_id` and `referee_assigned_at` (when the assignment was published, used point in time so a referee is never known before then) are both NULL until a referee is assigned. |
+| `referees` | Match officials (fictional DEMO names in the seed). Read only for the penalty rate in `penalty-responsibility`; there are no card events or card markets. |
 | `lineups` | Lineups per match and team. `status` is `CONFIRMED` (official) or `EXPECTED`. Unique per `(fixture, team, status)`. No row means the lineup is UNKNOWN. |
 | `lineup_players` | Who is in a lineup, where (`position`), the role in words, how sure we are (`certainty`: `CONFIRMED`, `INFERRED`, `UNCERTAIN`), expected minutes and how sure we are about them. Unique per `(lineup, player)`. |
 | `tactical_observations` | Notes about tactics, for example a role change, with source and certainty. Kinds the engine reads: `AVAILABILITY_<STATUS>` (for example `AVAILABILITY_INJURED`, a player's availability) and `INSTRUCTION_<FLAG>` (for example `INSTRUCTION_OVERLAPPING`, a role instruction). Only rows with `observed_at` at or before the decision time are read. |

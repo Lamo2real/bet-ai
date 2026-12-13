@@ -2,7 +2,8 @@
 
 Fixtures in ``fixtures/*.json`` were generated once from the original TypeScript draft (removed under
 ADR 0013) and are committed. They are the frozen expected outputs (see backend/README.md). Cases for
-functions added after the port (for example ``fairProbabilities`` and ``evaluateOddsComparison``)
+functions added after the port (for example ``fairProbabilities``, ``evaluateOddsComparison`` and
+``evaluateGoalkeeperChange``)
 were written from the Python code once, checked by hand, and are frozen the same way.
 Each case is ``{name, fn, input, expected}`` or ``{name, fn, input, error}``.
 
@@ -64,6 +65,7 @@ from betai.core.strategies import (
     default_strategy_toggles,
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
+    evaluate_goalkeeper_change,
     evaluate_odds_comparison,
     over_line_threshold,
     poisson_at_least,
@@ -182,6 +184,9 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "positionGroupOf": position_group_of,
         "roleGroupOf": role_group_of,
         "evaluateOddsComparison": lambda i: dump(evaluate_odds_comparison(StrategyInput.model_validate(i))),
+        "evaluateGoalkeeperChange": lambda i: dump(
+            evaluate_goalkeeper_change(StrategyInput.model_validate(i))
+        ),
         "registry": lambda _i: [dump(m) for m in STRATEGY_REGISTRY],
         "defaultStrategyToggles": lambda _i: default_strategy_toggles(),
     },

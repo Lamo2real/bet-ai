@@ -121,12 +121,16 @@ def test_the_backtest_fills_the_optional_fields_the_newer_skills_read() -> None:
                     ("minutes_history", bool(inp.minutes_history)),
                     ("zone_usage", bool(inp.zone_usage)),
                     ("odds_snapshots", bool(inp.odds_snapshots)),
+                    ("opponent_lineup", inp.opponent.lineup is not None),
+                    ("goalkeepers", bool(inp.opponent.goalkeepers)),
+                    ("referee", inp.referee is not None),
                 )
                 if filled
             )
     expected = {
         "formation", "formation_history", "lineup", "availability", "set_piece_takers", "set_piece_volume",
         "zone_weakness", "role_instructions", "minutes_history", "zone_usage", "odds_snapshots",
+        "opponent_lineup", "goalkeepers", "referee",
     }  # fmt: skip
     assert expected <= set(seen), expected - set(seen)
 
@@ -187,7 +191,8 @@ def test_decision_records_carry_a_timestamp_for_every_new_field() -> None:
     for field_name in (
         "formation", "formation_history", "team_lineup", "availability", "set_piece_takers",
         "set_piece_volume", "zone_weakness", "role_instructions", "minutes_history", "zone_usage",
-        "odds_snapshots", "lineup", "stats", "quote",
+        "odds_snapshots", "lineup", "stats", "quote", "opponent_lineup", "goalkeepers", "referee",
+        "referee.assigned",
     ):  # fmt: skip
         assert field_name in names, field_name
     assert not any(n.startswith("live") for n in names)
@@ -197,7 +202,16 @@ def test_decision_records_carry_a_timestamp_for_every_new_field() -> None:
 
 @pytest.mark.parametrize(
     "field_name",
-    ["zone_usage", "minutes_history", "set_piece_takers", "availability", "odds_snapshots", "formation"],
+    [
+        "zone_usage",
+        "minutes_history",
+        "set_piece_takers",
+        "availability",
+        "odds_snapshots",
+        "formation",
+        "goalkeepers",
+        "referee",
+    ],  # fmt: skip
 )
 def test_a_new_field_observed_after_the_decision_is_a_leakage_finding(field_name: str) -> None:
     d = decision(1)
@@ -394,6 +408,13 @@ def test_backtest_inputs_match_the_live_engine_builders_on_the_same_data(session
                     (p.player_id, p.position, p.is_starter) for p in live_lu.players
                 )
                 checked["lineup"] += 1
+                pairs.append(
+                    (
+                        "goalkeepers",
+                        mine.goalkeepers,
+                        si.goalkeepers(session, tid, live_lu.players, now, "DEMO"),
+                    )
+                )
                 for entry in lineup.entries:
                     pid = entry.player_id
                     fields = extras.player_fields(team, pid)
@@ -415,6 +436,11 @@ def test_backtest_inputs_match_the_live_engine_builders_on_the_same_data(session
                             si.odds_snapshots(session, fx.id, pid, now),
                         ),
                     ]
+                fixture_row = session.get(m.Fixture, fx.id)
+                assert fixture_row is not None
+                pairs.append(
+                    ("referee", [extras.referee()], [si.referee_profile(session, fixture_row, now, "DEMO")])
+                )
                 for name, ours, live in pairs:
                     assert _norm([x for x in ours if x is not None]) == _norm(
                         [x for x in live if x is not None]
@@ -423,7 +449,7 @@ def test_backtest_inputs_match_the_live_engine_builders_on_the_same_data(session
                         checked[name] += 1
     assert set(checked) >= {
         "lineup", "formation_history", "set_piece_takers", "set_piece_volume", "zone_weakness",
-        "minutes_history", "zone_usage", "odds_snapshots",
+        "minutes_history", "zone_usage", "odds_snapshots", "goalkeepers", "referee",
     }  # fmt: skip
 
 
@@ -487,3 +513,33 @@ def test_the_backtest_passes_the_users_margin_removal_method_to_the_skills(
     result = run_backtest(small, BacktestConfig(settings=settings, strategies=("odds-comparison",)))
     assert seen and set(seen) == {"POWER"}
     assert result.dataset.skill_runs["odds-comparison"]["evaluated"] == sum(seen.values())
+
+
+def test_the_referee_is_unknown_before_his_assignment_and_his_record_is_point_in_time() -> None:
+    store = _store()
+    fx = _late_fixtures(store, 1)[0]
+    assert fx.referee_assigned_at is not None
+    before = PointInTimeView(store, fx.referee_assigned_at - dt.timedelta(minutes=1))
+    assert FixtureInputs(before, fx, "DEMO").referee() is None
+    at = fx.kickoff_at - LEAD
+    ref = FixtureInputs(PointInTimeView(store, at), fx, "DEMO").referee()
+    assert ref is not None and ref.referee_id == fx.referee_id and ref.matches > 0
+    assert parse_iso(ref.observed_at_utc) <= at and ref.league_matches > ref.matches
+    # Deleting everything after the decision does not change it.
+    cut = FixtureInputs(PointInTimeView(_truncated(store, at), at), fx, "DEMO").referee()
+    assert cut == ref
+
+
+def test_a_stand_in_keeper_start_reaches_the_other_teams_attackers() -> None:
+    store = _store()
+    found = 0
+    for fx in sorted(store.fixtures(), key=lambda f: f.kickoff_at)[-40:]:
+        if fx.status != "FINISHED":
+            continue
+        for inp in _inputs_at(store, fx):
+            backups = [g for g in inp.opponent.goalkeepers if not g.is_usual_starter]
+            if backups and inp.opponent.lineup is not None and inp.opponent.lineup.status == "CONFIRMED":
+                assert any(g.is_usual_starter for g in inp.opponent.goalkeepers)
+                assert backups[0].player_id in inp.opponent.lineup.starter_ids
+                found += 1
+    assert found > 0

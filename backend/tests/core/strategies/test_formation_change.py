@@ -729,7 +729,7 @@ def test_registered_as_implemented() -> None:
     assert IMPLEMENTED_SKILLS["formation-change"] is FORMATION_CHANGE
     assert get_strategy_skill("formation-change") is FORMATION_CHANGE
     assert default_strategy_toggles()["formation-change"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
 
 
 def test_old_inputs_without_formation_data_simply_abstain() -> None:

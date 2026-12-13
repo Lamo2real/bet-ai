@@ -17,6 +17,9 @@ Where each field comes from (as in the live engine):
 - ``opponent.zoneWeakness``, ``zoneUsage``: SHOT events with a zone.
 - ``minutesHistory``: past lineups (started or on the bench) plus the minutes in the statistics.
 - ``oddsSnapshots``: every price for the player's markets in this fixture captured by then.
+- ``opponent.lineup``, ``opponent.goalkeepers``: the opponent's lineup, its keeper in goal and its
+  usual starter (past lineups and the other teams' statistics in those matches).
+- ``referee``: the referee once the assignment is published, with his and the league's penalties.
 
 In-play data (``live``) is never built here: the backtest decides before kickoff.
 
@@ -36,9 +39,11 @@ from betai.core.decimals import fmt4
 from betai.core.strategies import (
     FormationObservation,
     FormationRecord,
+    GoalkeeperProfile,
     MatchMinutes,
     OddsSnapshot,
     PlayerAvailability,
+    RefereeProfile,
     RoleInstruction,
     SetPieceTakerRecord,
     TeamLineup,
@@ -49,15 +54,22 @@ from betai.core.strategies import (
 from betai.services.strategy_inputs import (
     AVAILABILITY_KIND_PREFIX,
     AVAILABILITY_STATUSES,
+    COVERAGE_EVENT_TYPES,
     EVENT_WINDOW_MATCHES,
     FORMATION_HISTORY_MATCHES,
+    GOALKEEPER_STATS_MATCHES,
+    GOALKEEPER_WINDOW_MATCHES,
     INSTRUCTION_FLAGS,
     INSTRUCTION_KIND_PREFIX,
     MINUTES_HISTORY_MATCHES,
     ON_TARGET,
+    REFEREE_WINDOW_MATCHES,
     SCORED,
     SET_PIECE_EVENT_TYPES,
     ZONES,
+    KeeperTotals,
+    goalkeeper_profiles,
+    referee_rate,
 )
 from betai.util import decimal_odds, norm_line
 
@@ -424,6 +436,98 @@ def minutes_history(squads: _PastSquads, player_id: str) -> list[MatchMinutes]:
 
 
 # ---------------------------------------------------------------------------
+# Goalkeepers and referee
+# ---------------------------------------------------------------------------
+
+
+def goalkeepers(
+    view: PointInTimeView, team: str, lineup: LineupRecord | None, data_source: str
+) -> list[GoalkeeperProfile]:
+    """The team's keeper(s) named in goal in this lineup, and its usual starter, point in time."""
+    if lineup is None:
+        return []
+    today = sorted(e.player_id for e in lineup.entries if e.is_starter and e.position == "GK")
+    if not today:
+        return []
+    in_goal: list[tuple[str, str | None]] = []
+    observed: list[dt.datetime] = []
+    opponent_of: dict[str, str] = {}
+    for f in view.past_fixtures(team=team, limit=GOALKEEPER_STATS_MATCHES):
+        lu = view.lineup(f.id, team)
+        if lu is None:
+            continue
+        keepers = sorted(e.player_id for e in lu.entries if e.is_starter and e.position == "GK")
+        in_goal.append((f.id, keepers[0] if keepers else None))
+        if len(in_goal) <= GOALKEEPER_WINDOW_MATCHES:
+            observed.append(lu.published_at)
+        if keepers:
+            opponent_of[f.id] = f.away_team if f.home_team == team else f.home_team
+    by_opponent: dict[str, list[str]] = {}
+    for fid, opp in opponent_of.items():
+        by_opponent.setdefault(opp, []).append(fid)
+    conceded: dict[str, list[int]] = {}
+    for opp, fids in sorted(by_opponent.items()):
+        for s in view.team_stats(sorted(fids), opp):
+            row = conceded.setdefault(s.fixture_id, [0, 0])
+            row[0] += s.shots_on_target
+            row[1] += s.goals
+            observed.append(s.recorded_at)
+    totals: dict[str, tuple[int, int, int]] = {}
+    for fid, keeper in in_goal:
+        if keeper is None or fid not in conceded:
+            continue
+        n, sot, goals = totals.get(keeper, (0, 0, 0))
+        totals[keeper] = (n + 1, sot + conceded[fid][0], goals + conceded[fid][1])
+
+    def name(player_id: str) -> str:
+        p = view.player(player_id)
+        return p.name if p is not None else "Unknown player"
+
+    ids = set(today) | {k for _, k in in_goal if k is not None}
+    data = KeeperTotals(in_goal, totals, max(observed, default=None))
+    return goalkeeper_profiles(today, data, {i: name(i) for i in ids}, data_source)
+
+
+def _covered_penalties(
+    view: PointInTimeView, fixture_ids: list[str]
+) -> tuple[dict[str, int], dt.datetime | None]:
+    """Penalties per covered fixture (any event recorded by then), and the latest event time."""
+    events = view.match_events(fixture_ids, COVERAGE_EVENT_TYPES)
+    out: dict[str, int] = {}
+    for e in events:
+        out[e.fixture_id] = out.get(e.fixture_id, 0) + (1 if e.event_type == "PENALTY" else 0)
+    return out, max((e.recorded_at for e in events), default=None)
+
+
+def referee_profile(view: PointInTimeView, fixture: FixtureRecord, data_source: str) -> RefereeProfile | None:
+    """The fixture's referee once his assignment is published, with his penalty record by then."""
+    if not view.referee_known(fixture):
+        return None
+    assert fixture.referee_id is not None and fixture.referee_assigned_at is not None
+    past = [f for f in view.past_fixtures() if f.referee_id == fixture.referee_id and view.referee_known(f)][
+        : 4 * REFEREE_WINDOW_MATCHES
+    ]
+    covered, _ = _covered_penalties(view, [f.id for f in past])
+    mine = [f for f in past if f.id in covered][:REFEREE_WINDOW_MATCHES]
+    league, _ = _covered_penalties(view, [f.id for f in view.past_fixtures(competition=fixture.competition)])
+    _, latest = _covered_penalties(view, [f.id for f in mine])
+    assigned = fixture.referee_assigned_at
+    return RefereeProfile(
+        referee_id=fixture.referee_id,
+        name=fixture.referee_name or "Unknown referee",
+        assigned_at_utc=iso(assigned),
+        matches=len(mine),
+        penalties_awarded=sum(covered[f.id] for f in mine),
+        league_matches=len(league),
+        league_penalties_per_match=referee_rate(sum(league.values()), len(league)),
+        window_start_utc=iso(mine[-1].kickoff_at) if mine else None,
+        window_end_utc=iso(mine[0].kickoff_at) if mine else None,
+        source=f"{data_source} referee assignments and match events",
+        observed_at_utc=iso(max(assigned, latest) if latest is not None else assigned),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Prices
 # ---------------------------------------------------------------------------
 
@@ -468,6 +572,8 @@ class TeamInputs:
     set_pieces: SetPieceData
     #: How weak this team is per zone, read by the other team's players.
     zone_weakness: list[ZoneWeakness]
+    #: This team's keeper in goal and usual starter, read by the other team's players.
+    goalkeepers: list[GoalkeeperProfile]
     shots: EventWindow
     squads: _PastSquads
 
@@ -482,6 +588,14 @@ class FixtureInputs:
     _teams: dict[str, TeamInputs] = field(default_factory=dict)
     _league: tuple[dict[str, Decimal], dict[str, Decimal]] | None = None
     _league_done: bool = False
+    _referee: RefereeProfile | None = None
+    _referee_done: bool = False
+
+    def referee(self) -> RefereeProfile | None:
+        if not self._referee_done:
+            self._referee = referee_profile(self.view, self.fixture, self.data_source)
+            self._referee_done = True
+        return self._referee
 
     def league(self) -> tuple[dict[str, Decimal], dict[str, Decimal]] | None:
         if not self._league_done:
@@ -502,6 +616,7 @@ class FixtureInputs:
             availability=availability(self.view, self.fixture.id, team),
             set_pieces=set_piece_data(self.view, team, self.data_source),
             zone_weakness=zone_weakness(shots, team, self.league(), self.data_source),
+            goalkeepers=goalkeepers(self.view, team, lineup, self.data_source),
             shots=shots,
             squads=_past_squads(self.view, team),
         )
@@ -528,7 +643,9 @@ __all__ = [
     "event_window",
     "formation_history",
     "formation_observation",
+    "goalkeepers",
     "league_shots_per_team_match",
+    "referee_profile",
     "minutes_history",
     "odds_snapshots",
     "role_instructions",
