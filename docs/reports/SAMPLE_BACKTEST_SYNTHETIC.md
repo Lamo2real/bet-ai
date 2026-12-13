@@ -8,13 +8,14 @@
 - Data source: DEMO. Seed: 1. Currency: EUR.
 - Headline slice: TEST. Dataset fingerprint: `706dc1808ed04760`.
 - bankroll: 1000.00
+- consensus_min_books: 1
 - decision_lead_minutes: 30
 - leakage_findings: 0
 - strategies: defender-to-attacker@1.0.0, formation-change@1.0.2, expected-minutes-mismatch@1.1.0, position-mismatch@1.0.0, advanced-full-back@1.0.0, penalty-responsibility@1.0.0, odds-comparison@1.0.1, market-lag@1.0.1, opponent-weakness@1.1.0, set-piece-responsibility@1.0.0
 
 ## Headline
 
-**TOO EARLY TO TELL (40 settled bets, at least 300 needed) | Against the market baseline: INCONCLUSIVE (no clear difference from the baseline)**
+**TOO EARLY TO TELL (40 settled bets, at least 300 needed) | Against the market baseline: INCONCLUSIVE (no clear difference from the baseline) | Against the closing line: NO EDGE YET (the closing line has the lower log loss)**
 
 | Settled bets | Staked | Profit | Yield | 95% interval (bootstrap) | ROI on bankroll | Hit rate |
 |---|---|---|---|---|---|---|
@@ -85,8 +86,9 @@ Reliability curve: when the model says X, does it happen X of the time?
 |---|---|---|---|---|---|---|
 | market | 855 | 0.1762 | 0.1741 | -0.0121 | -0.0048 to 0.0089 | INCONCLUSIVE (no clear difference from the baseline) |
 | league_base_rate | 3177 | 0.1604 | 0.1677 | 0.0435 | -0.0107 to -0.0037 | Model Brier score is better than the baseline (interval below zero) |
+| closing_market | 855 | 0.1762 | 0.1716 | -0.0268 | -0.0013 to 0.0100 | INCONCLUSIVE (no clear difference from the baseline) |
 
-Skill = 1 minus (model score / baseline score). Positive means better than the baseline. The difference interval is a paired bootstrap of the per-row Brier difference (below 0 favours the model). Each event is scored once: when a skill prices both sides of a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. Rows from skills whose estimate is the market consensus itself (odds-comparison) are left out of the market comparison.
+Skill = 1 minus (model score / baseline score). Positive means better than the baseline. The difference interval is a paired bootstrap of the per-row Brier difference (below 0 favours the model). Each event is scored once: when a skill prices both sides of a two-way market (OVER and UNDER, YES and NO), only the OVER or YES side counts. Rows from skills whose estimate is the market consensus itself (odds-comparison) are left out of the market and closing_market comparisons.
 
 No-bet baseline: Never betting earns exactly zero. A strategy must beat zero with an interval that excludes zero. Model profit on the headline slice: 194.25 (no-bet: 0.00).
 
@@ -98,6 +100,118 @@ No-bet baseline: Never betting earns exactly zero. A strategy must beat zero wit
 | recommendations | 689 | 0.1808 | 0.5457 | 0.1641 to 0.1971 |
 
 Only where a later OPEN price from the same bookmaker and selection exists.
+
+## Benchmark: the closing line
+
+**If the closing line has a lower log loss than the model on the same events, the model has no edge yet, whatever the profit says.**
+
+| Skill | Events | Model log loss | Closing log loss | Model Brier | Closing Brier | Brier diff 95% interval | Verdict |
+|---|---|---|---|---|---|---|---|
+| all skills | 855 | 0.5282 | 0.5186 | 0.1762 | 0.1716 | -0.0013 to 0.0100 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| advanced-full-back@1.0.0 | 12 | 0.3553 | 0.2728 | 0.1037 | 0.0686 | 0.0035 to 0.0736 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| defender-to-attacker@1.0.0 | 105 | 0.5378 | 0.5503 | 0.1792 | 0.1851 | -0.0170 to 0.0046 | TOO EARLY TO TELL (105 events, at least 200 needed) |
+| expected-minutes-mismatch@1.1.0 | 130 | 0.4850 | 0.4750 | 0.1580 | 0.1552 | -0.0119 to 0.0167 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| formation-change@1.0.2 | 89 | 0.5208 | 0.4339 | 0.1745 | 0.1371 | 0.0043 to 0.0702 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| market-lag@1.0.1 | 76 | 0.3970 | 0.3721 | 0.1274 | 0.1182 | 0.0020 to 0.0165 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| odds-comparison@1.0.1 | 1764 | 0.4786 | 0.4777 | 0.1567 | 0.1561 | -0.0005 to 0.0016 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| opponent-weakness@1.1.0 | 366 | 0.5811 | 0.5900 | 0.1968 | 0.1984 | -0.0082 to 0.0057 | INCONCLUSIVE (lower log loss, but the Brier difference interval includes zero) |
+| penalty-responsibility@1.0.0 | 3 | 0.6069 | 0.9333 | 0.2116 | 0.3472 | -0.2885 to 0.0392 | TOO EARLY TO TELL (3 events, at least 200 needed) |
+| position-mismatch@1.0.0 | 18 | 0.1590 | 0.1461 | 0.0397 | 0.0326 | -0.0019 to 0.0195 | NO EDGE YET: the closing line has the lower log loss on the same events |
+| set-piece-responsibility@1.0.0 | 56 | 0.6054 | 0.5768 | 0.2043 | 0.1939 | -0.0176 to 0.0374 | NO EDGE YET: the closing line has the lower log loss on the same events |
+
+Closing line: the last OPEN prices of both sides at the same bookmaker between the decision and kickoff, with the margin removed. If the closing line has the lower log loss, the model has no edge yet, whatever the profit says. The "all skills" row leaves out skills whose estimate is the decision-time market itself (odds-comparison); their own row only shows how the decision-time market compares with the close.
+
+## Benchmark: the bookmaker consensus (Kaunitz rule)
+
+Minimum other bookmakers for a consensus: 1.
+
+| Skill | Events | Model log loss | Consensus log loss | Model Brier | Consensus Brier | Brier diff 95% interval | Beats consensus |
+|---|---|---|---|---|---|---|---|
+| all skills | 855 | 0.5282 | 0.5280 | 0.1762 | 0.1760 | -0.0062 to 0.0062 | NO |
+| advanced-full-back@1.0.0 | 12 | 0.3553 | 0.2938 | 0.1037 | 0.0806 | -0.0048 to 0.0600 | NO |
+| defender-to-attacker@1.0.0 | 105 | 0.5378 | 0.5876 | 0.1792 | 0.2011 | -0.0358 to -0.0077 | TOO EARLY TO TELL |
+| expected-minutes-mismatch@1.1.0 | 130 | 0.4850 | 0.4957 | 0.1580 | 0.1648 | -0.0259 to 0.0132 | TOO EARLY TO TELL |
+| formation-change@1.0.2 | 89 | 0.5208 | 0.4463 | 0.1745 | 0.1427 | 0.0000 to 0.0634 | NO |
+| market-lag@1.0.1 | 76 | 0.3970 | 0.3967 | 0.1274 | 0.1273 | 0.0000 to 0.0002 | NO |
+| opponent-weakness@1.1.0 | 366 | 0.5811 | 0.5854 | 0.1968 | 0.1974 | -0.0080 to 0.0071 | UNCLEAR |
+| penalty-responsibility@1.0.0 | 3 | 0.6069 | 0.9018 | 0.2116 | 0.3346 | -0.2749 to 0.0376 | TOO EARLY TO TELL |
+| position-mismatch@1.0.0 | 18 | 0.1590 | 0.1513 | 0.0397 | 0.0337 | -0.0030 to 0.0171 | NO |
+| set-piece-responsibility@1.0.0 | 56 | 0.6054 | 0.5756 | 0.2043 | 0.1922 | -0.0148 to 0.0375 | NO |
+
+The rule itself (back a price above 1 / (consensus minus 0.05)): 95 bets out of 3880 events with a consensus, flat yield 0.2138 (95% interval -0.2337 to 0.7018), hit rate 0.3263. Flat 1 unit per bet, each event once. The rule needs no model at all; a model should beat it before it is trusted.
+
+Consensus: at decision time, the mean margin-free probability of every OTHER bookmaker that priced both sides (leave one out: the bookmaker whose price was taken is left out). It needs at least the configured number of bookmakers. Skills whose estimate is the consensus itself are left out of this comparison.
+
+## Closing line value deciles and expected value by odds band
+
+> **NOT VALIDATED: on synthetic DEMO data these groups only show that the code runs. They say nothing about real prices.**
+
+### By closing line value decile (recommendations)
+
+| Decile | CLV from | CLV to | Count | Mean CLV | Flat yield | 95% interval | Hit rate |
+|---|---|---|---|---|---|---|---|
+| 1 | -0.5906 | 0.0000 | 68 | -0.0856 | 0.6637 | -0.1291 to 1.6569 | 0.3088 |
+| 2 | 0.0000 | 0.0000 | 69 | 0.0000 | 0.1177 | -0.4272 to 0.7900 | 0.2239 |
+| 3 | 0.0000 | 0.0000 | 69 | 0.0000 | 0.0241 | -0.4677 to 0.5861 | 0.2794 |
+| 4 | 0.0000 | 0.0000 | 69 | 0.0000 | -0.0584 | -0.5075 to 0.5245 | 0.2353 |
+| 5 | 0.0000 | 0.0959 | 69 | 0.0336 | 0.1467 | -0.3983 to 0.7951 | 0.2879 |
+| 6 | 0.0966 | 0.2349 | 69 | 0.1695 | -0.0904 | -0.3597 to 0.2120 | 0.4545 |
+| 7 | 0.2420 | 0.3032 | 69 | 0.2760 | -0.0649 | -0.4336 to 0.3081 | 0.3333 |
+| 8 | 0.3050 | 0.4217 | 69 | 0.3651 | -0.0646 | -0.3661 to 0.2710 | 0.3333 |
+| 9 | 0.4228 | 0.4559 | 69 | 0.4422 | -0.1461 | -0.7858 to 0.5243 | 0.0870 |
+| 10 | 0.4559 | 0.7882 | 69 | 0.6032 | 0.0868 | -0.3878 to 0.6029 | 0.2174 |
+
+### Expected value by odds band (recommendations)
+
+| Odds band | Count | Mean EV | Mean CLV | Flat yield | 95% interval | Hit rate |
+|---|---|---|---|---|---|---|
+| 1.01 to 1.49 | 33 | 0.1279 | 0.1148 | 0.0400 | -0.1427 to 0.2055 | 0.7812 |
+| 1.50 to 1.99 | 63 | 0.2083 | 0.0835 | 0.0344 | -0.1646 to 0.2341 | 0.6000 |
+| 2.00 to 2.99 | 88 | 0.3036 | 0.2137 | 0.1798 | -0.0842 to 0.4470 | 0.4773 |
+| 3.00 to 4.99 | 137 | 0.3664 | 0.1876 | 0.3198 | -0.0083 to 0.6336 | 0.3407 |
+| 5.00 and up | 368 | 0.6290 | 0.1930 | -0.0581 | -0.3566 to 0.2649 | 0.1044 |
+
+Every recommendation in the headline slice at a flat 1 unit stake (not the simulated user's bets). If value is real, higher CLV deciles should earn more; a pattern on a small or synthetic sample is noise.
+
+## Isotonic recalibration (offline only)
+
+| Skill | Fit rows | Test rows | Blocks | Brier before | Brier after | Log loss before | Log loss after | Note |
+|---|---|---|---|---|---|---|---|---|
+| advanced-full-back@1.0.0 | 35 | 20 | 6 | 0.1568 | 0.1354 | 0.4802 | 0.4152 | n/a |
+| defender-to-attacker@1.0.0 | 105 | 105 | 8 | 0.1792 | 0.1827 | 0.5378 | 0.5918 | n/a |
+| expected-minutes-mismatch@1.1.0 | 153 | 130 | 10 | 0.1580 | 0.1626 | 0.4850 | 0.4935 | n/a |
+| formation-change@1.0.2 | 466 | 330 | 10 | 0.2111 | 0.2046 | 0.7163 | 0.6337 | n/a |
+| market-lag@1.0.1 | 109 | 76 | 6 | 0.1274 | 0.1234 | 0.3970 | 0.3766 | n/a |
+| odds-comparison@1.0.1 | 1911 | 1764 | 18 | 0.1567 | 0.1586 | 0.4786 | 0.4825 | n/a |
+| opponent-weakness@1.1.0 | 915 | 867 | 22 | 0.1653 | 0.1653 | 0.5108 | 0.5114 | n/a |
+| penalty-responsibility@1.0.0 | 9 | 3 | n/a | n/a | n/a | n/a | n/a | Not fitted: 9 validation rows, at least 30 needed. |
+| position-mismatch@1.0.0 | 14 | 30 | n/a | n/a | n/a | n/a | n/a | Not fitted: 14 validation rows, at least 30 needed. |
+| set-piece-responsibility@1.0.0 | 49 | 60 | 4 | 0.1999 | 0.2788 | 0.5952 | 1.3632 | n/a |
+
+All fitted skills on the test split (3352 rows): Brier 0.1652 to 0.1670, log loss 0.5127 to 0.5217.
+
+Monotone map fitted per skill version on the validation split only, scored on the test split. Offline evaluation only: the live engine does not apply it.
+
+## Walk-forward folds
+
+Mode: expanding, 4 folds, first 0.5 of fixtures before the first test window, purge gap 7 days. Leakage findings: 0.
+
+| Fold | Test window | Test fixtures | Scored | Brier | Log loss | Model / closing log loss (same events) | Recalibrated log loss | Bets | Yield |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2026-03-11 to 2026-04-15 | 33 | 2060 | 0.1758 | 0.5306 | 0.5373 / 0.5189 (n 491) | 0.5415 | 30 | 0.2247 |
+| 2 | 2026-04-22 to 2026-05-20 | 30 | 1994 | 0.1683 | 0.5434 | 0.5182 / 0.5133 (n 563) | 0.5406 | 25 | 0.1084 |
+| 3 | 2026-05-27 to 2026-07-01 | 30 | 2445 | 0.1610 | 0.4915 | 0.4929 / 0.4823 (n 605) | 0.5013 | 25 | 0.5180 |
+| 4 | 2026-07-08 to 2026-08-05 | 30 | 1844 | 0.1672 | 0.5275 | 0.5338 / 0.5306 (n 526) | 0.5293 | 25 | 1.2708 |
+
+Stability across folds:
+
+- Brier: mean 0.1681, from 0.1610 to 0.1758 (4 folds)
+- Log loss: mean 0.5232, from 0.4915 to 0.5434 (4 folds)
+- Yield: mean 0.5305, from 0.1084 to 1.2708 (4 folds)
+- Folds where the model beat the closing line: 0 of 4. Folds where it beat the market at decision time: 2 of 4.
+- The closing line had the lower log loss in every fold: no edge yet.
+
+Each fold is scored on its own later test window only. A model must beat the closing line in every fold, not on average, before anyone calls it an edge.
 
 ## Leakage and information checks
 
