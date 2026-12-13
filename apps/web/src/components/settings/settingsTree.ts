@@ -60,7 +60,8 @@ export interface LeafContext {
 }
 
 export interface ChoiceOption {
-  value: string | number;
+  /** null stands for "off" on a nullable setting (for example no rounding step). */
+  value: string | number | null;
   label: string;
   /** Second line under the label. */
   hint?: string;
@@ -198,6 +199,14 @@ export function fractionToSlider(v: string): number {
 /** Stored fraction for a slider position: 5 -> "0.05", 2.5 -> "0.025". */
 export function sliderToFraction(n: number): string {
   return new Decimal(String(n)).dividedBy(100).toString();
+}
+
+/** "8.47" in steps of "5.00" -> "EUR 5.00". Rounds DOWN, like the server. */
+function roundDownText(s: Settings, amount: string, step: string): string {
+  const a = safeDec(amount);
+  const st = safeDec(step);
+  if (!a || !st || st.lte(0)) return money(s, amount);
+  return money(s, a.dividedBy(st).floor().times(st).toFixed(2, Decimal.ROUND_DOWN));
 }
 
 function validateMoney(value: string): string | null {
@@ -356,7 +365,7 @@ const moneyOrchard: Orchard = {
               path: 'money.stake.method',
               title: 'How to size each bet',
               description: 'Same amount, a share of your money, or Kelly.',
-              help: 'This decides how big each bet is. "Same amount" is the simplest and safest way to start.',
+              help: 'This decides how big each bet is. New accounts start with Kelly at a quarter: bets grow a little when the edge looks bigger, and your limits always cap them. "Same amount" is the simplest way.',
               synonyms: ['stake', 'bet size', 'money', 'amount', 'staking', 'how much'],
               glossary: 'stake',
               control: {
@@ -427,7 +436,7 @@ const moneyOrchard: Orchard = {
               path: 'money.stake.kellyFraction',
               title: 'Kelly fraction',
               description: 'How much of the Kelly amount to use.',
-              help: 'Kelly is a formula that bets more when the edge looks bigger. Using only part of it (like a quarter) keeps bets calmer if our guesses are a bit off.',
+              help: 'Kelly is a formula that bets more when the edge looks bigger. Our chances are estimates, and full Kelly bets too much when they are a bit off, so a quarter to a half is the usual choice. A quarter is the default.',
               synonyms: ['stake', 'bet size', 'kelly', 'fraction'],
               control: { type: 'slider', min: 5, max: 100, step: 5, store: 'fraction', format: (n) => `${n}%` },
               visibleWhen: (s) => s.money.stake.method === 'FRACTIONAL_KELLY',
@@ -435,6 +444,29 @@ const moneyOrchard: Orchard = {
               dangerConfirm: 'Yes, use this amount',
               fruit: (v) => `Bets use ${kellyWords(v)} of the Kelly amount. Smaller is calmer.`,
               summary: (v) => kellyWords(v),
+            }),
+            leaf<string | null>({
+              id: 'money-stake-roundTo',
+              path: 'money.stake.roundTo',
+              title: 'Round bets down',
+              description: 'Make each bet a round number, like 5 or 10.',
+              help: 'Each bet is rounded DOWN to a whole step, never up, so it never breaks a limit. If a bet would be smaller than one step, there is no bet.',
+              synonyms: ['round', 'rounding', 'whole', 'stake', 'bet size', 'step'],
+              glossary: 'stake',
+              control: {
+                type: 'segmented',
+                options: [
+                  { value: null, label: 'Off' },
+                  { value: '1.00', label: 'To 1' },
+                  { value: '5.00', label: 'To 5' },
+                  { value: '10.00', label: 'To 10' },
+                ],
+              },
+              fruit: (v, s) =>
+                v === null
+                  ? 'Bets keep their cents, for example 8.47.'
+                  : `Bets are rounded down to steps of ${money(s, v)}. For example ${money(s, '8.47')} becomes ${roundDownText(s, '8.47', v)}.`,
+              summary: (v, s) => (v === null ? 'Off' : `Steps of ${money(s, v)}`),
             }),
           ],
         },
@@ -466,6 +498,32 @@ const moneyOrchard: Orchard = {
               validate: (v) => validateMoney(v),
               fruit: (v, s) => `Your biggest single bet can be ${money(s, v)}.`,
               summary: (v, s) => money(s, v),
+            }),
+            leaf<string>({
+              id: 'money-limits-maxStakePercentOfBankroll',
+              path: 'money.limits.maxStakePercentOfBankroll',
+              title: 'Biggest bet as a share of my money',
+              description: 'No single bet can use more than this share of your money.',
+              help: 'Whatever the bet size method says, one bet never uses more than this percent of the money in your practice wallet. 1% means at most 1 out of every 100. The smaller of this and "Biggest single bet" wins.',
+              synonyms: ['stake', 'bet size', 'percent', 'bankroll', 'cap', 'share', 'maximum'],
+              glossary: 'stake',
+              control: { type: 'decimal', min: '0.1', max: '100', suffix: '%', decimals: 2 },
+              dangerTitle: 'Allow bigger bets for your money?',
+              dangerConfirm: 'Yes, raise the share',
+              validate: (v) => {
+                if (v.trim() === '') return 'Type a percent, for example 1.';
+                const d = safeDec(v);
+                if (!d) return 'That is not a number. Use digits and a dot, for example 1.5.';
+                if (d.lt('0.1')) return 'The smallest share is 0.1%.';
+                if (d.gt(100)) return 'A bet cannot use more than 100% of your money.';
+                return null;
+              },
+              fruit: (v, s) => {
+                const d = safeDec(v);
+                const example = d ? d.times(500).dividedBy(100).toFixed(2, Decimal.ROUND_DOWN) : '0.00';
+                return `One bet can use at most ${v}% of your money. For example, with ${money(s, '500.00')} that is ${money(s, example)}.`;
+              },
+              summary: (v) => `${v}%`,
             }),
             leaf<string>({
               id: 'money-limits-maxOpenExposure',

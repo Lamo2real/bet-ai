@@ -14,13 +14,15 @@ export const META_FIXTURE: Meta = {
       "mode": "PAPER",
       "currency": "EUR",
       "stake": {
-        "method": "FIXED",
+        "method": "FRACTIONAL_KELLY",
         "fixedAmount": "5.00",
         "percentOfBankroll": "1.00",
-        "kellyFraction": "0.25"
+        "kellyFraction": "0.25",
+        "roundTo": null
       },
       "limits": {
         "maxStakePerBet": "10.00",
+        "maxStakePercentOfBankroll": "1.00",
         "maxOpenExposure": "50.00",
         "maxDailyLoss": "25.00",
         "maxBetsPerDay": 5
@@ -335,6 +337,14 @@ export const META_FIXTURE: Meta = {
       "threshold": "50",
       "onlyWhen": null,
       "message": "Your biggest single bet would be {currency} {value}. That is a lot. Are you sure?"
+    },
+    {
+      "path": "money.limits.maxStakePercentOfBankroll",
+      "rule": "above 5 (percent)",
+      "kind": "greaterThan",
+      "threshold": "5",
+      "onlyWhen": null,
+      "message": "One bet could use up to {value}% of your money. A few losses in a row would hurt. Are you sure?"
     },
     {
       "path": "money.limits.maxOpenExposure",
