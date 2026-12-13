@@ -25,9 +25,9 @@ goal total, and his estimated on-target penalties (``max(scored, taken * 0.92)``
 saved ones included) from his shots on target total, so penalties are not
 counted twice.
 
-The referee factor (v1.1.0) is 1 when no referee is assigned at the decision time, when his
-record or the league figure is stale, or when the league figure rests on fewer than
-``min_referee_league_matches`` matches. It never makes the skill abstain.
+The referee factor (v1.1.0) is 1 when no referee is assigned at the decision time, when he has
+no past matches in the window, when his record or the league figure is stale, or when the
+league figure rests on fewer than ``min_referee_league_matches`` matches. It never makes the skill abstain.
 
 The priors are illustrative starting values, NOT fitted on licensed data yet.
 They must be re-fitted and validated (Stage 4) before LIVE use.
@@ -374,7 +374,8 @@ def _referee(inp: StrategyInput) -> _Referee:
         return _NO_REFEREE
     if ref.league_penalties_per_match <= 0:
         return _NO_REFEREE
-    if ref.matches < 0 or ref.penalties_awarded < 0:
+    # A referee with no past matches in the window says nothing about him: no factor, no evidence.
+    if ref.matches <= 0 or ref.penalties_awarded < 0:
         return _NO_REFEREE
     if _age_over(ref.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60):
         return _NO_REFEREE

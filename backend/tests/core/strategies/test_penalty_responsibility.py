@@ -690,12 +690,15 @@ def test_few_matches_are_pulled_toward_the_league_average() -> None:
         {"leagueMatches": 10},
         {"leaguePenaltiesPerMatch": "0"},
         {"observedAtUtc": "2026-10-01T00:00:00Z"},
+        {"matches": 0, "penaltiesAwarded": 0, "windowStartUtc": None, "windowEndUtc": None},
     ],
 )
 def test_unusable_referee_data_is_ignored_and_never_makes_it_abstain(over: dict[str, Any]) -> None:
     r = signal(with_referee(**over))
     assert feature(r, "referee.used") is False
     assert feature(r, "referee.penalty_factor") == "1.0000"
+    assert not any(f.key == "referee.id" for f in r.features)
+    assert not any("referee" in e.text for e in r.evidence)
 
 
 def test_referee_evidence_separates_fact_statistic_and_inference() -> None:
