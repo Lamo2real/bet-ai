@@ -655,6 +655,47 @@ export interface components {
             /** Weight */
             weight: number | string;
         };
+        /**
+         * DecimalInterval
+         * @description A 95% range for a figure, as decimal strings (lower <= upper).
+         */
+        DecimalInterval: {
+            /** Lower */
+            lower: string;
+            /** Upper */
+            upper: string;
+        };
+        /**
+         * EdgeSummary
+         * @description 'Is there an edge?' over every finished paper bet (each bet counted once).
+         */
+        EdgeSummary: {
+            /** Avgclosinglinevalue */
+            avgClosingLineValue: string | null;
+            /** Avgodds */
+            avgOdds: string | null;
+            /** Beatsmargin */
+            beatsMargin: boolean | null;
+            /** Betsneeded */
+            betsNeeded: number | null;
+            /** Betsneededbasis */
+            betsNeededBasis: ("MEASURED_CLV" | "PLANNING_EDGE") | null;
+            /** Betsneedededge */
+            betsNeededEdge: string | null;
+            /** Clvcount */
+            clvCount: number;
+            clvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Fairclv */
+            fairClv: string | null;
+            /** Fairclvcount */
+            fairClvCount: number;
+            fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Progress */
+            progress: string | null;
+            /** Settled */
+            settled: number;
+            verdict: components["schemas"]["EvidenceVerdict"];
+        };
         /** EmailChannel */
         EmailChannel: {
             /** Address */
@@ -675,6 +716,22 @@ export interface components {
             source: string;
             /** Text */
             text: string;
+        };
+        /** EvidenceVerdict */
+        EvidenceVerdict: {
+            /** Basis */
+            basis: ("FAIR_CLV" | "CLV") | null;
+            /** Bets */
+            bets: number;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "TOO_EARLY" | "EDGE_LIKELY" | "WEAK_POSITIVE" | "NO_EDGE" | "NEGATIVE";
+            /** Minbets */
+            minBets: number;
+            /** Reason */
+            reason: string;
         };
         /** Feed */
         Feed: {
@@ -968,6 +1025,7 @@ export interface components {
         PerformanceResponse: {
             /** Calibration */
             calibration: components["schemas"]["CalibrationBucketResponse"][];
+            overall: components["schemas"]["EdgeSummary"];
             /** Strategies */
             strategies: components["schemas"]["StrategyPerformance"][];
         };
@@ -1199,12 +1257,41 @@ export interface components {
             accepted: number;
             /** Avgclosinglinevalue */
             avgClosingLineValue: string | null;
+            /** Avgmarginatclose */
+            avgMarginAtClose: string | null;
+            /** Avgodds */
+            avgOdds: string | null;
+            /** Beatsmargin */
+            beatsMargin: boolean | null;
+            /** Betsneeded */
+            betsNeeded: number | null;
+            /** Betsneededbasis */
+            betsNeededBasis: ("MEASURED_CLV" | "PLANNING_EDGE") | null;
+            /** Betsneedededge */
+            betsNeededEdge: string | null;
             /** Brierscore */
             brierScore: string | null;
+            /** Clvcount */
+            clvCount: number;
+            clvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Clvsamplewarning */
+            clvSampleWarning: boolean;
+            /** Clvsharepositive */
+            clvSharePositive: string | null;
+            /** Fairclv */
+            fairClv: string | null;
+            /** Fairclvcount */
+            fairClvCount: number;
+            fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Logloss */
+            logLoss: string | null;
+            /** Progress */
+            progress: string | null;
             /** Recommendations */
             recommendations: number;
             /** Roi */
             roi: string | null;
+            roiInterval: components["schemas"]["DecimalInterval"] | null;
             /** Samplesizewarning */
             sampleSizeWarning: boolean;
             /** Settled */
@@ -1213,6 +1300,8 @@ export interface components {
             strategyKey: string;
             /** Strategyname */
             strategyName: string;
+            verdict: components["schemas"]["EvidenceVerdict"];
+            winRateInterval: components["schemas"]["DecimalInterval"] | null;
             /** Wins */
             wins: number;
         };
