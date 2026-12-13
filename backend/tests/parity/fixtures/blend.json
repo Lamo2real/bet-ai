@@ -1,0 +1,451 @@
+[
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0.30 market 0.22",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.242291753506772886170797575428"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0.6686 market 0.4688",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.6686",
+      "marketProbability": "0.4688",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.530732288119156346611455784103"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0.05 market 0.10",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.05",
+      "marketProbability": "0.10",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.081556159927896132306291504001"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0.5 market 0.5",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.5",
+      "marketProbability": "0.5",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.500000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0.9 market 0.75",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.9",
+      "marketProbability": "0.75",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.806620072182359371371412177564"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 0 market 0.2",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0",
+      "marketProbability": "0.2",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.023351213275930212054993327535"
+  },
+  {
+    "name": "blendTwoWay a=0.3 b=0.7 model 1 market 0.4",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "1",
+      "marketProbability": "0.4",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.3",
+        "marketWeight": "0.7"
+      }
+    },
+    "expected": "0.922674057742131149378159505572"
+  },
+  {
+    "name": "blendTwoWay a=0 b=1 model 0.30 market 0.22",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "params": {
+        "version": "test",
+        "modelWeight": "0",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.220000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=0 b=1 model 0.6686 market 0.4688",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.6686",
+      "marketProbability": "0.4688",
+      "params": {
+        "version": "test",
+        "modelWeight": "0",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.468800000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=0 b=1 model 0.05 market 0.10",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.05",
+      "marketProbability": "0.10",
+      "params": {
+        "version": "test",
+        "modelWeight": "0",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.100000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=0 b=1 model 0.5 market 0.5",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.5",
+      "marketProbability": "0.5",
+      "params": {
+        "version": "test",
+        "modelWeight": "0",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.500000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=1 b=0 model 0.30 market 0.22",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "0"
+      }
+    },
+    "expected": "0.300000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=1 b=0 model 0.6686 market 0.4688",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.6686",
+      "marketProbability": "0.4688",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "0"
+      }
+    },
+    "expected": "0.668600000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=1 b=0 model 0.05 market 0.10",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.05",
+      "marketProbability": "0.10",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "0"
+      }
+    },
+    "expected": "0.050000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=1 b=0 model 0.5 market 0.5",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.5",
+      "marketProbability": "0.5",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "0"
+      }
+    },
+    "expected": "0.500000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=0.5 b=0.5 model 0.30 market 0.22",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.5",
+        "marketWeight": "0.5"
+      }
+    },
+    "expected": "0.257982300488909364288828644810"
+  },
+  {
+    "name": "blendTwoWay a=0.5 b=0.5 model 0.6686 market 0.4688",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.6686",
+      "marketProbability": "0.4688",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.5",
+        "marketWeight": "0.5"
+      }
+    },
+    "expected": "0.571616320018173393752297943923"
+  },
+  {
+    "name": "blendTwoWay a=0.5 b=0.5 model 0.05 market 0.10",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.05",
+      "marketProbability": "0.10",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.5",
+        "marketWeight": "0.5"
+      }
+    },
+    "expected": "0.071039393121306003863005564421"
+  },
+  {
+    "name": "blendTwoWay a=0.5 b=0.5 model 0.5 market 0.5",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.5",
+      "marketProbability": "0.5",
+      "params": {
+        "version": "test",
+        "modelWeight": "0.5",
+        "marketWeight": "0.5"
+      }
+    },
+    "expected": "0.500000000000000000000000000000"
+  },
+  {
+    "name": "blendTwoWay a=1 b=1 model 0.30 market 0.22",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.107843137254901960784313725490"
+  },
+  {
+    "name": "blendTwoWay a=1 b=1 model 0.6686 market 0.4688",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.6686",
+      "marketProbability": "0.4688",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.640353211216097038289826970437"
+  },
+  {
+    "name": "blendTwoWay a=1 b=1 model 0.05 market 0.10",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.05",
+      "marketProbability": "0.10",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.005813953488372093023255813953"
+  },
+  {
+    "name": "blendTwoWay a=1 b=1 model 0.5 market 0.5",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.5",
+      "marketProbability": "0.5",
+      "params": {
+        "version": "test",
+        "modelWeight": "1",
+        "marketWeight": "1"
+      }
+    },
+    "expected": "0.500000000000000000000000000000"
+  },
+  {
+    "name": "blendEstimate blended",
+    "fn": "blendEstimate",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": "0.22",
+      "marketDerived": false
+    },
+    "expected": {
+      "probability": "0.2423",
+      "modelProbability": "0.30",
+      "marketProbability": "0.2200",
+      "blendedProbability": "0.2423",
+      "kind": "BLENDED",
+      "version": "benter-blend-0.1.0",
+      "note": "Our model says 30%, the market 22%, combined 24%. We lean on the market because it is usually right, and use the combined chance for the value check and the stake."
+    }
+  },
+  {
+    "name": "blendEstimate no fair market",
+    "fn": "blendEstimate",
+    "input": {
+      "modelProbability": "0.30",
+      "marketProbability": null,
+      "marketDerived": false
+    },
+    "expected": {
+      "probability": "0.30",
+      "modelProbability": "0.30",
+      "marketProbability": null,
+      "blendedProbability": null,
+      "kind": "NO_FAIR_MARKET",
+      "version": null,
+      "note": "We could not work out a fair market price (we need prices for every result), so this pick uses our model's estimate alone."
+    }
+  },
+  {
+    "name": "blendEstimate market skill",
+    "fn": "blendEstimate",
+    "input": {
+      "modelProbability": "0.4440",
+      "marketProbability": "0.3450",
+      "marketDerived": true
+    },
+    "expected": {
+      "probability": "0.4440",
+      "modelProbability": "0.4440",
+      "marketProbability": "0.3450",
+      "blendedProbability": null,
+      "kind": "MARKET_DERIVED",
+      "version": null,
+      "note": "This estimate already comes from market prices, so we do not mix the market in again."
+    }
+  },
+  {
+    "name": "blendEstimate long shot",
+    "fn": "blendEstimate",
+    "input": {
+      "modelProbability": "0.1364",
+      "marketProbability": "0.0871",
+      "marketDerived": false
+    },
+    "expected": {
+      "probability": "0.0999",
+      "modelProbability": "0.1364",
+      "marketProbability": "0.0871",
+      "blendedProbability": "0.0999",
+      "kind": "BLENDED",
+      "version": "benter-blend-0.1.0",
+      "note": "Our model says 14%, the market 9%, combined 10%. We lean on the market because it is usually right, and use the combined chance for the value check and the stake."
+    }
+  },
+  {
+    "name": "blendEstimate model below market",
+    "fn": "blendEstimate",
+    "input": {
+      "modelProbability": "0.20",
+      "marketProbability": "0.25",
+      "marketDerived": false
+    },
+    "expected": {
+      "probability": "0.2342",
+      "modelProbability": "0.20",
+      "marketProbability": "0.2500",
+      "blendedProbability": "0.2342",
+      "kind": "BLENDED",
+      "version": "benter-blend-0.1.0",
+      "note": "Our model says 20%, the market 25%, combined 23%. We lean on the market because it is usually right, and use the combined chance for the value check and the stake."
+    }
+  },
+  {
+    "name": "blendOutcomes three way",
+    "fn": "blendOutcomes",
+    "input": {
+      "model": [
+        "0.5",
+        "0.3",
+        "0.2"
+      ],
+      "market": [
+        "0.4",
+        "0.35",
+        "0.25"
+      ]
+    },
+    "expected": [
+      "0.429545746696973836025782767272",
+      "0.335629739071967517349365718135",
+      "0.234824514231058646624851514594"
+    ]
+  },
+  {
+    "name": "blendParams negative weight",
+    "fn": "blendTwoWay",
+    "input": {
+      "modelProbability": "0.3",
+      "marketProbability": "0.2",
+      "params": {
+        "version": "t",
+        "modelWeight": "-1",
+        "marketWeight": "0.7"
+      }
+    },
+    "error": {
+      "name": "ZodError"
+    }
+  }
+]

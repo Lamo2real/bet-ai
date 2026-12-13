@@ -202,8 +202,8 @@ class PriceLine:
 #: "Priced like a defender": the made-up bookmakers still price the player as if he were defending.
 #: DemoBook Beta only prices the YES side of the assist market (an incomplete market).
 PRICES_DEFENDER_STYLE: tuple[PriceLine, ...] = (
-    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.55", "2.35"), ("1.50", "2.45")),
-    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("2.90", "1.38"), ("3.00", "1.35")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.78", "1.97"), ("1.72", "2.05")),
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("4.93", "1.17"), ("5.10", "1.14")),
     PriceLine("PLAYER_SHOTS", "2.5", ("OVER", "UNDER"), ("5.50", "1.12"), ("5.00", "1.14")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("2.60", "1.45"), ("2.50", "1.50")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("7.00", "1.08"), ("6.50", "1.10")),
@@ -214,8 +214,8 @@ PRICES_DEFENDER_STYLE: tuple[PriceLine, ...] = (
 #: "Partly adjusted": the made-up market has already reacted to the role change a bit.
 PRICES_PARTLY_ADJUSTED: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.30", "3.40"), ("1.28", "3.50")),
-    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("1.95", "1.80"), ("1.90", "1.85")),
-    PriceLine("PLAYER_SHOTS", "2.5", ("OVER", "UNDER"), ("3.10", "1.33"), ("3.00", "1.36")),
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("1.99", "1.77"), ("1.94", "1.82")),
+    PriceLine("PLAYER_SHOTS", "2.5", ("OVER", "UNDER"), ("4.55", "1.17"), ("4.40", "1.20")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("1.95", "1.80"), ("1.90", "1.85")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("5.00", "1.15"), ("4.80", "1.16")),
     PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("4.75", "1.17"), ("4.60", "1.18")),
@@ -228,22 +228,22 @@ PRICES_PARTLY_ADJUSTED: tuple[PriceLine, ...] = (
 #: Rhys Calder (expected-minutes-mismatch): priced as if he would only play about an hour.
 PRICES_BENCH_PLAYER_STARTS: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.38", "2.90"), ("1.36", "2.95")),
-    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("1.95", "1.85"), ("1.92", "1.88")),
-    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("4.60", "1.18"), ("4.50", "1.19")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("2.24", "1.65"), ("2.21", "1.68")),
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("6.65", "1.14"), ("6.51", "1.15")),
 )
 
 #: Pavel Novak (penalty-responsibility): priced as if he were not on penalties.
 PRICES_STAND_IN_PENALTY_TAKER: tuple[PriceLine, ...] = (
     PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("8.50", "1.06"), ("8.00", "1.07")),
-    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("4.60", "1.18"), ("4.40", "1.20")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("7.35", "1.12"), ("7.03", "1.14")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("26.00", "1.01"), ("25.00", "1.01")),
 )
 
 #: Hugo Ferrant (position-mismatch): tackles priced as if he still played in midfield.
 PRICES_MIDFIELDER_AT_CENTRE_BACK: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_TACKLES", "0.5", ("OVER", "UNDER"), ("1.30", "3.40"), ("1.28", "3.50")),
-    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("2.10", "1.70"), ("2.05", "1.74")),
-    PriceLine("PLAYER_TACKLES", "2.5", ("OVER", "UNDER"), ("4.00", "1.22"), ("3.90", "1.23")),
+    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("1.77", "2.01"), ("1.73", "2.06")),
+    PriceLine("PLAYER_TACKLES", "2.5", ("OVER", "UNDER"), ("2.77", "1.42"), ("2.70", "1.43")),
 )
 
 #: Ricky Shaw (odds-comparison): DemoBook Alpha is far more generous on over 1.5 shots than the
@@ -259,23 +259,23 @@ PRICES_ONE_GENEROUS_BOOKMAKER: tuple[PriceLine, ...] = (
 #: Andre Lucas (advanced-full-back): priced like a full-back who stays back.
 PRICES_FULL_BACK_IN_MIDFIELD: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("9.00", "1.04"), ("8.50", "1.05")),
-    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("2.10", "1.70"), ("2.05", "1.74")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("2.70", "1.44"), ("2.64", "1.47")),
     PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("5.50", "1.14"), ("5.25", "1.15")),
     PriceLine("PLAYER_PASSES", "29.5", ("OVER", "UNDER"), ("1.80", "1.95"), ("1.78", "1.98")),
 )
 
 #: Felix Marsh (formation-change): priced for the usual back four, not the new back three.
 PRICES_NEW_SHAPE: tuple[PriceLine, ...] = (
-    PriceLine("PLAYER_PASSES", "39.5", ("OVER", "UNDER"), ("1.55", "2.35"), ("1.52", "2.40")),
-    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("2.45", "1.52"), ("2.40", "1.55")),
+    PriceLine("PLAYER_PASSES", "39.5", ("OVER", "UNDER"), ("1.88", "1.86"), ("1.84", "1.90")),
+    PriceLine("PLAYER_TACKLES", "1.5", ("OVER", "UNDER"), ("3.70", "1.26"), ("3.62", "1.28")),
     PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.45", "2.65"), ("1.44", "2.70")),
 )
 
 #: Eli Brook (opponent-weakness): priced against an average defence.
 PRICES_WEAK_SIDE: tuple[PriceLine, ...] = (
-    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("1.36", "3.10"), ("1.35", "3.20")),
+    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("1.53", "2.47"), ("1.52", "2.55")),
     PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("2.25", "1.62"), ("2.20", "1.66")),
-    PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("3.90", "1.26"), ("3.80", "1.27")),
+    PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("7.15", "1.10"), ("6.97", "1.11")),
 )
 
 #: Danny Pryce: only DemoBook Alpha prices him, so odds-comparison has nothing to compare and abstains.
@@ -285,8 +285,8 @@ PRICES_ONE_BOOKMAKER_ONLY: tuple[PriceLine, ...] = (
 
 #: Stefan Ilic (set-piece-responsibility): priced as if he did not take the corners and free kicks.
 PRICES_STAND_IN_SET_PIECE_TAKER: tuple[PriceLine, ...] = (
-    PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("5.40", "1.14"), ("5.20", "1.15")),
-    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.75", "2.00"), ("1.72", "2.05")),
+    PriceLine("PLAYER_ASSIST", None, ("YES", "NO"), ("8.55", "1.10"), ("8.23", "1.11")),
+    PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("2.11", "1.67"), ("2.07", "1.71")),
     PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("4.80", "1.17"), ("4.60", "1.18")),
 )
 

@@ -27,6 +27,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from betai.core import blend as bl
 from betai.core import decimals as dm
 from betai.core import metrics as mt
 from betai.core import odds as od
@@ -95,6 +96,20 @@ def _money(raw: dict[str, str]) -> Money:
 
 
 ADAPTERS: dict[str, dict[str, Adapter]] = {
+    # Written from the Python code (Benter-style blend, added after the port), checked by hand.
+    "blend": {
+        "blendTwoWay": lambda i: places30(
+            bl.blend_two_way(
+                i["modelProbability"], i["marketProbability"], bl.BlendParams.model_validate(i["params"])
+            )
+        ),
+        "blendEstimate": lambda i: dump(
+            bl.blend_estimate(
+                i["modelProbability"], i["marketProbability"], market_derived=i["marketDerived"]
+            )
+        ),
+        "blendOutcomes": lambda i: [places30(x) for x in bl.blend_outcomes(i["model"], i["market"])],
+    },
     "decimals": {
         "fmt4": lambda v: dm.fmt4(Decimal(v)),
         "fmtMoney": lambda v: dm.fmt_money(Decimal(v)),
@@ -332,6 +347,7 @@ def test_parity_case_counts_per_module() -> None:
     for module, _case in (p.values for p in CASES):
         counts[module] = counts.get(module, 0) + 1
     assert set(counts) >= {
+        "blend",
         "decimals",
         "odds",
         "confidence",

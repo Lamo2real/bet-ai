@@ -448,7 +448,11 @@ def test_seeded_recommendations_come_from_the_engine_not_from_hardcoded_text(env
         pred = s.get(m.ModelPrediction, rec.model_prediction_id)
         assert run is not None and run.outcome == "RECOMMENDED"
         assert run.strategy_key == rec.strategies[0]["key"]
-        assert pred is not None and pred.probability == rec.estimated_probability
+        # The prediction is the skill's own estimate; the tip may use its blend with the market.
+        assert pred is not None and pred.probability == rec.model_probability
+        assert rec.estimated_probability == (
+            rec.blended_probability if rec.blended_probability is not None else rec.model_probability
+        )
         assert rec.model_version == "demo-baseline-0.1.0"
 
 

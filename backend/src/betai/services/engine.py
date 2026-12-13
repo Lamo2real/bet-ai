@@ -20,9 +20,10 @@ from typing import Any, cast
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from betai.core.blend import DEFAULT_BLEND, BlendOutcome, blend_estimate
 from betai.core.confidence import ConfidenceInputs, ConfidenceInsufficient, ConfidenceOk, compute_confidence
 from betai.core.decimals import dec, dec_to_string, fmt4
-from betai.core.odds import potential_return
+from betai.core.odds import fair_probabilities, potential_return
 from betai.core.opportunity import (
     CompleteMarketOdds,
     OpportunityEstimate,
@@ -62,6 +63,7 @@ from betai.core.strategies import (
     expected_start_minutes,
     get_strategy_skill,
     is_in_play_skill,
+    is_market_derived_skill,
     role_group_of,
     specificity_rank,
 )
@@ -350,6 +352,9 @@ class _Candidate:
     contributions: list[_Contribution]
     #: Run recorder for the kept estimate.
     record: Callable[[str, list[str]], None]
+    #: Model, market and blended probability; ``blend.probability`` is the one EV, value gates and
+    #: stake use, and it is stored as the recommendation's ``estimated_probability``.
+    blend: BlendOutcome
 
 
 def _bet_key(e: MarketEstimate) -> tuple[str, str | None, str]:
@@ -399,6 +404,38 @@ def _note_devig_method(features: list[StrategyFeature], method: str) -> None:
     """Add the margin removal method to the run's features (once; a skill may already name it)."""
     if not any(f.key == DEVIG_METHOD_FEATURE for f in features):
         features.append(StrategyFeature(key=DEVIG_METHOD_FEATURE, value=method))
+
+
+#: Feature keys that record the Benter-style blend of model and market (docs/STRATEGY_SKILLS.md).
+BLEND_FEATURES = (
+    "blend.kind",
+    "blend.version",
+    "blend.model_probability",
+    "blend.market_probability",
+    "blend.probability",
+)
+
+
+def _note_blend(features: list[StrategyFeature], blend: BlendOutcome) -> None:
+    """Record how the decision probability was made, with the run's features (once)."""
+    values = (
+        blend.kind,
+        blend.version,
+        blend.model_probability,
+        blend.market_probability,
+        blend.probability,
+    )
+    have = {f.key for f in features}
+    for key, value in zip(BLEND_FEATURES, values, strict=True):
+        if key not in have and value is not None:
+            features.append(StrategyFeature(key=key, value=value))
+
+
+def _market_probability(complete: CompleteMarketOdds | None, method: Any) -> str | None:
+    """Fair probability of our selection, worked out exactly as ``evaluate_opportunity`` does."""
+    if complete is None or len(complete.odds) < 2 or not 0 <= complete.selection_index < len(complete.odds):
+        return None
+    return fair_probabilities(complete.odds, method)[complete.selection_index]
 
 
 def _sensitivity(features: list[StrategyFeature]) -> Decimal:
@@ -755,13 +792,23 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     # The fair probability below uses the user's margin removal method; record it
                     # with the run so the evidence says how it was worked out.
                     _note_devig_method(features, settings.picks.devig_method)
+                # Benter-style blend (research report, "The Benter method"): for skills built on our
+                # own model, the probability checked against the price is our model combined with
+                # the fair market probability. Skills that read the prices are not blended again.
+                blend = blend_estimate(
+                    estimate.probability,
+                    _market_probability(complete_market, settings.picks.devig_method),
+                    market_derived=is_market_derived_skill(primary.skill.key),
+                    params=DEFAULT_BLEND,
+                )
+                _note_blend(features, blend)
                 opp = evaluate_opportunity(
                     OpportunityInput(
                         estimate=OpportunityEstimate(
                             market=estimate.market,
                             line=estimate.line,
                             selection=estimate.selection,
-                            probability=estimate.probability,
+                            probability=blend.probability,
                         ),
                         quote=best.quote,
                         comparable_quotes=comparable,
@@ -792,6 +839,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         confidence.factors,
                         contributions=list(contributions),
                         record=record_primary,
+                        blend=blend,
                     )
                 )
 
@@ -863,7 +911,8 @@ def _write_recommendation(
             settings=settings,
             bankroll=Money(amount=bankroll, currency=cur),
             available=available,
-            probability=c.estimate.probability,
+            # The same probability the value check used (blended when a fair market exists).
+            probability=c.blend.probability,
             odds=c.best.quote.odds,
         )
     )
@@ -888,7 +937,12 @@ def _write_recommendation(
             match_role=match_role.model_dump(by_alias=True, mode="json"),
             tactical_headline=signals_headline,
             comparable_prices=_dump(c.comparable),
-            estimated_probability=Decimal(c.estimate.probability),
+            # The decision probability. ACCEPT BET re-checks value and stake with this exact number.
+            estimated_probability=Decimal(c.blend.probability),
+            model_probability=Decimal(c.blend.model_probability),
+            market_probability=_dec_or_none(c.blend.market_probability),
+            blended_probability=_dec_or_none(c.blend.blended_probability),
+            blend_version=c.blend.version,
             implied_probability=Decimal(c.opp.implied_probability),
             margin_adjusted_probability=_dec_or_none(c.opp.margin_adjusted_probability),
             devig_method=(
@@ -900,7 +954,7 @@ def _write_recommendation(
             proposed_stake=Decimal(stake.stake.amount),
             potential_return=Decimal(ret.amount),
             currency=stake.stake.currency,
-            reasons=[*c.opp.reasons, stake.explanation],
+            reasons=[*c.opp.reasons, c.blend.note, stake.explanation],
             risks=list(c.opp.risks),
             strategies=strategies,
             lineup_at=lineup.published_at,
@@ -914,7 +968,7 @@ def _write_recommendation(
     session.flush()
     q = c.best.quote
     implied_pct = _round_pct(c.opp.implied_probability)
-    est_pct = _round_pct(c.estimate.probability)
+    est_pct = _round_pct(c.blend.probability)
     evidence: list[Evidence] = [
         *merged_evidence(c.contributions),
         Evidence.model_validate(
