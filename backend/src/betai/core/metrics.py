@@ -6,6 +6,9 @@
   prediction with how often it actually happened.
 * ROI: profit / money put in. Yield: profit / total staked over settled bets.
 * Closing line value: takenOdds / closingOdds - 1. Positive = we beat the final price.
+* Fair closing line value: takenOdds * fairCloseProbability - 1, where the fair probability is the
+  closing price with the bookmaker margin taken out (proportional method). Raw CLV still contains the
+  margin, so beating the final price only matters when it beats it by more than the margin.
 * Wilson interval: a fair range for a win rate given the sample size.
 """
 
@@ -152,6 +155,27 @@ def bet_yield(bets: Sequence[SettledBet]) -> str | None:
 def closing_line_value(taken_odds: DecimalInput, closing_odds: DecimalInput) -> str:
     """Closing line value: takenOdds / closingOdds - 1."""
     return fmt4(odds_dec(taken_odds, "taken odds") / odds_dec(closing_odds, "closing odds") - 1)
+
+
+@core_context
+def fair_closing_line_value(
+    taken_odds: DecimalInput, closing_complete_market: Sequence[DecimalInput], index: int
+) -> str:
+    """Closing line value against the fair (margin-free) closing price.
+
+    ``closing_complete_market`` holds the closing odds of every selection of the market (for example
+    OVER and UNDER) and ``index`` points at the selection that was bet. The fair closing probability is
+    ``(1 / O_index) / sum(1 / O_j)`` (proportional devig). Result: ``taken * fairProbability - 1``.
+    Fewer than 2 prices, or an index outside the market, raises RangeError.
+    """
+    if len(closing_complete_market) < 2:
+        raise RangeError("A complete market needs at least 2 prices (for example YES and NO).")
+    if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < len(closing_complete_market):
+        raise RangeError("The selection index must point at one of the closing prices.")
+    inverses = [_ONE / odds_dec(o, f"closing odds #{i + 1}") for i, o in enumerate(closing_complete_market)]
+    total = sum(inverses, _ZERO)
+    fair_probability = inverses[index] / total
+    return fmt4(odds_dec(taken_odds, "taken odds") * fair_probability - 1)
 
 
 @core_context

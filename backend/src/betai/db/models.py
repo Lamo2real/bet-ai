@@ -793,6 +793,28 @@ class Settlement(Base):
     settled_at: Mapped[dt.datetime] = _ts()
 
 
+class BetClosingLine(Base):
+    """Closing line value of one bet, written when the bet settles (one row per bet).
+
+    Every number is NULL when it is unknown (for example no price was seen after the bet, or the
+    other side of the market had no closing price, so the margin and fair CLV cannot be worked out).
+    ``clv`` = taken / closing - 1. ``fair_clv`` = taken * fair closing probability - 1 (margin taken out).
+    """
+
+    __tablename__ = "bet_closing_lines"
+    __table_args__ = (UniqueConstraint("bet_id", name="bet_closing_lines_bet_uq"),)
+
+    id: Mapped[str] = _id()
+    bet_id: Mapped[str] = _fk("bets.id")
+    opening_odds: Mapped[Decimal | None] = mapped_column(ODDS)
+    closing_odds: Mapped[Decimal | None] = mapped_column(ODDS)
+    closing_captured_at: Mapped[dt.datetime | None] = _ts(required=False)
+    clv: Mapped[Decimal | None] = mapped_column(PROB)
+    fair_clv: Mapped[Decimal | None] = mapped_column(PROB)
+    margin_at_close: Mapped[Decimal | None] = mapped_column(PROB)
+    created_at: Mapped[dt.datetime] = _created_at()
+
+
 # ---------------------------------------------------------------------------
 # Notifications and audit
 # ---------------------------------------------------------------------------
