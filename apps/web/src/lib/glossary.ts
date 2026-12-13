@@ -19,7 +19,11 @@ export type GlossaryKey =
   | 'closingLineValue'
   | 'brierScore'
   | 'globalStop'
-  | 'recommendationExpiry';
+  | 'recommendationExpiry'
+  | 'fairChance'
+  | 'variance'
+  | 'kelly'
+  | 'singleBet';
 
 export interface GlossaryEntry {
   /** The word as shown in the app. */
@@ -94,7 +98,7 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
   closingLineValue: {
     term: 'Closing line value',
     short: 'Did you get better odds than the final odds just before kick-off?',
-    long: 'Odds move as people learn more. If you bet at 3.00 and the odds were 2.60 at kick-off, you beat the market. Doing that often is a good sign the picks are smart, even before results come in.',
+    long: 'Odds move as people learn more. If you bet at 3.00 and the odds were 2.60 at kick-off, you beat the market. Doing that often is a good sign the picks are smart, even before results come in. It is not enough on its own: you need to beat the final price by more than the bookmaker\'s margin.',
   },
   brierScore: {
     term: 'Brier score',
@@ -110,6 +114,26 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     term: 'Pick expiry',
     short: 'Each pick is only good for a short time.',
     long: 'Odds and lineups change. After a pick expires you cannot accept it any more, because the price or the facts may be different now. A new pick is made if it still looks good.',
+  },
+  fairChance: {
+    term: 'Fair chance',
+    short: "The bookmaker's chance with their extra (margin) taken out.",
+    long: 'Add up the implied chances of every result, then divide each one by that total. At odds of 2.10, 3.40 and 3.60 the chances add up to 104.8%, so a 47.6% chance becomes a fair 45.4%.',
+  },
+  variance: {
+    term: 'Luck (variance)',
+    short: 'How much results swing by chance, even when the picks are good.',
+    long: 'With an edge of about 4% at odds near 2.00, it takes about 2,500 bets before profit stands out from luck. After a few hundred bets, a winning or losing run says very little about skill.',
+  },
+  kelly: {
+    term: 'Kelly (bet sizing)',
+    short: 'A formula that makes a bet bigger when our chance beats the price by more.',
+    long: 'Full Kelly assumes our chances are exactly right. They are estimates, so full Kelly bets too much, and twice the Kelly amount grows nothing even with a real edge. Using a quarter to a half of it keeps bets calmer.',
+  },
+  singleBet: {
+    term: 'Single bet',
+    short: 'One bet on one result. The app only suggests singles.',
+    long: 'An accumulator joins several bets into one. The bookmaker\'s margin is paid on every part (leg), so it multiplies. Unless every leg is good value on its own, an accumulator makes the price worse for you.',
   },
 };
 

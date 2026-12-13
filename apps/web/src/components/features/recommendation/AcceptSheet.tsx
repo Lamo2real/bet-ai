@@ -21,6 +21,7 @@ import { formatMoney, formatOdds } from '../../../lib/format';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/Button';
 import { newIdempotencyKey } from '../common/hooks';
+import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
 import { BET_STATE_INFO, settingForBlockCode } from '../common/labels';
 import { betTitle, returnFor } from './recFormat';
 
@@ -64,6 +65,13 @@ function intentResult(intent: BetIntent): AcceptResultKind {
     default:
       return 'unknown';
   }
+}
+
+/** Block codes that mean a loss limit was reached (yours, or the per-provider cap). */
+const LOSS_LIMIT_CODES = new Set(['DAILY_LOSS', 'PROVIDER_DAILY_LOSS_CAP']);
+
+function isLossLimitCode(code: string): boolean {
+  return LOSS_LIMIT_CODES.has(code);
 }
 
 function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
@@ -175,6 +183,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
             Before placing it, we check the price and your limits again. If the price moved too much, nothing is placed and we ask
             you again.
           </p>
+          <ResponsibleGamblingNote />
           <div className="accept-actions">
             <Button variant="secondary" onClick={onClose}>
               Cancel
@@ -341,6 +350,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
               </Link>
             </p>
           ) : null}
+          {isLossLimitCode(step.code) ? <ResponsibleGamblingNote /> : null}
           <div className="accept-actions">
             <Button variant="primary" onClick={onClose}>
               Close

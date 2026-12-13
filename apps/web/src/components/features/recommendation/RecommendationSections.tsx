@@ -116,7 +116,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
         </div>
         <div>
           <dt>
-            Price without the bookmaker's extra <InfoTip term="margin" />
+            Price without the bookmaker's extra <InfoTip term="fairChance" />
           </dt>
           <dd className="tabular">
             {margin ? formatProbabilityPlain(margin) : 'Not available: we need prices for every possible result to work this out.'}

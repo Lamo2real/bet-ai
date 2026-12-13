@@ -140,6 +140,33 @@ describe('RecommendationCard', () => {
     expect(link).toHaveAttribute('href', '/settings/money/limits');
   });
 
+  it('ACCEPT: the confirm step shows the safer gambling note', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByRole('button', { name: /accept bet/i }));
+    const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    const note = within(sheet).getByRole('complementary', { name: 'Safer gambling' });
+    expect(note).toHaveTextContent('18+ only. Set a loss limit before you start and stop when you hit it.');
+    expect(within(note).getByRole('link', { name: '1-800-GAMBLER' })).toHaveAttribute('href', 'tel:+18004262537');
+  });
+
+  it('ACCEPT: a loss limit block shows the safer gambling note, other blocks do not', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ body: { outcome: 'BLOCKED', code: 'DAILY_LOSS', reason: 'You reached your loss limit for today.' } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    expect(sheet).toHaveTextContent('You reached your loss limit for today.');
+    expect(within(sheet).getByRole('complementary', { name: 'Safer gambling' })).toHaveTextContent('GamCare, 0808 8020 133');
+  });
+
+  it('ACCEPT: a stake limit block has no safer gambling note', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ body: { outcome: 'BLOCKED', code: 'MAX_STAKE', reason: 'This bet is bigger than your limit of EUR 2.00 per bet.' } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    expect(within(sheet).queryByRole('complementary', { name: 'Safer gambling' })).toBeNull();
+  });
+
   it('ACCEPT: SUBMISSION_UNKNOWN says we are not sure and blocks another try', async () => {
     const user = userEvent.setup();
     setup(() => ({ body: { outcome: 'SUBMITTED', betIntent: demoBet({ state: 'SUBMISSION_UNKNOWN', acceptedOdds: null, platformReference: null }) } }));
