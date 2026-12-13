@@ -1,4 +1,4 @@
-"""Strategy skill: penalty-responsibility, v1.0.0.
+"""Strategy skill: penalty-responsibility, v1.1.0.
 
 Plain idea: the player who usually takes the team's penalties is missing. Someone
 else will take them today. If that someone is this player, his chance to score
@@ -11,6 +11,8 @@ probability estimates; ``evaluate_opportunity`` compares them with the price.
 Model (transparent baseline, documented in docs/STRATEGY_SKILLS.md)::
 
     pens90     = (penaltiesWon + PRIOR_PENS_PER_MATCH * PRIOR_MATCHES) / (teamMinutes / 90 + PRIOR_MATCHES)
+    refRate    = (refPenalties + leagueRate * REF_PRIOR_MATCHES) / (refMatches + REF_PRIOR_MATCHES)
+    pens90     = pens90 * clamp(refRate / leagueRate, 0.8, 1.25)   (v1.1.0, only with a usable referee)
     conversion = (scored + PRIOR_CONVERSION * PRIOR_ATTEMPTS) / (taken + PRIOR_ATTEMPTS)
     exposure   = expectedMinutes / 90 * contextMultiplier
     lambdaPenaltiesTaken = pens90 * exposure * takeShare
@@ -22,6 +24,10 @@ open-play rate. Penalties he scored in the taker window are removed from his
 goal total, and his estimated on-target penalties (``max(scored, taken * 0.92)``,
 saved ones included) from his shots on target total, so penalties are not
 counted twice.
+
+The referee factor (v1.1.0) is 1 when no referee is assigned at the decision time, when he has
+no past matches in the window, when his record or the league figure is stale, or when the
+league figure rests on fewer than ``min_referee_league_matches`` matches. It never makes the skill abstain.
 
 The priors are illustrative starting values, NOT fitted on licensed data yet.
 They must be re-fitted and validated (Stage 4) before LIVE use.
@@ -40,6 +46,7 @@ from .types import (
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PlayerAvailability,
+    RefereeProfile,
     SetPieceTakerOrder,
     SetPieceTakerRecord,
     StrategyAbstain,
@@ -54,7 +61,7 @@ from .types import (
 )
 
 PENALTY_RESPONSIBILITY_KEY = "penalty-responsibility"
-PENALTY_RESPONSIBILITY_VERSION = "1.0.0"
+PENALTY_RESPONSIBILITY_VERSION = "1.1.0"
 
 
 class _Thresholds(NamedTuple):
@@ -93,6 +100,13 @@ class _Thresholds(NamedTuple):
     #: Limits for the team and opponent context multiplier.
     context_min: Decimal
     context_max: Decimal
+    #: Referee matches at which his own penalty rate and the league rate get equal weight.
+    referee_prior_matches: int
+    #: The league penalty figure must rest on at least this many matches to use a referee.
+    min_referee_league_matches: int
+    #: Limits for the referee factor.
+    referee_factor_min: Decimal
+    referee_factor_max: Decimal
 
 
 PR_THRESHOLDS = _Thresholds(
@@ -114,6 +128,10 @@ PR_THRESHOLDS = _Thresholds(
     penalty_on_target_rate=Decimal("0.92"),
     context_min=Decimal("0.6"),
     context_max=Decimal("1.6"),
+    referee_prior_matches=20,
+    min_referee_league_matches=20,
+    referee_factor_min=Decimal("0.8"),
+    referee_factor_max=Decimal("1.25"),
 )
 
 _SOT_LINES = ("0.5", "1.5")
@@ -136,12 +154,22 @@ class _Next(NamedTuple):
     candidates: int
 
 
+class _Referee(NamedTuple):
+    #: Multiplier on the team's penalty rate (1 = no referee effect).
+    factor: Decimal
+    #: The referee profile the factor came from. None when no usable profile.
+    profile: RefereeProfile | None
+    #: His shrunk penalties per match. None when no usable profile.
+    rate: Decimal | None
+
+
 class _Model(NamedTuple):
     pens90: Decimal
     conversion: Decimal
     open_goals90: Decimal
     open_sot90: Decimal
     ctx: Decimal
+    referee: _Referee
 
 
 _LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
@@ -336,12 +364,40 @@ def _player_reasons(inp: StrategyInput) -> list[str]:
     return reasons
 
 
+_NO_REFEREE = _Referee(Decimal(1), None, None)
+
+
+def _referee(inp: StrategyInput) -> _Referee:
+    """Shrunk, capped referee effect on the penalty rate. 1 when the referee data is not usable."""
+    t = PR_THRESHOLDS
+    ref = inp.referee
+    if ref is None or ref.league_matches < t.min_referee_league_matches:
+        return _NO_REFEREE
+    if ref.league_penalties_per_match <= 0:
+        return _NO_REFEREE
+    # A referee with no past matches in the window says nothing about him: no factor, no evidence.
+    if ref.matches <= 0 or ref.penalties_awarded < 0:
+        return _NO_REFEREE
+    if _age_over(ref.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60):
+        return _NO_REFEREE
+    if _age_over(ref.assigned_at_utc, inp.now, t.max_window_end_age_days * 24 * 60):
+        return _NO_REFEREE
+    league = ref.league_penalties_per_match
+    rate = (dec(ref.penalties_awarded) + league * t.referee_prior_matches) / (
+        dec(ref.matches) + t.referee_prior_matches
+    )
+    factor = max_dec(t.referee_factor_min, min_dec(t.referee_factor_max, rate / league))
+    return _Referee(factor, ref, rate)
+
+
 def _model(inp: StrategyInput, volume: TeamSetPieceVolume, own: SetPieceTakerRecord | None) -> _Model:
     t = PR_THRESHOLDS
     team_matches = volume.minutes / 90
+    referee = _referee(inp)
     pens90 = (dec(volume.penalties_won) + t.prior_penalties_per90 * t.prior_strength_matches) / (
         team_matches + t.prior_strength_matches
     )
+    pens90 = pens90 * referee.factor
     taken = own.taken if own is not None and own.scored is not None else 0
     scored = own.scored if own is not None and own.scored is not None else 0
     conversion = (dec(scored) + t.prior_conversion * t.prior_strength_attempts) / (
@@ -367,6 +423,7 @@ def _model(inp: StrategyInput, volume: TeamSetPieceVolume, own: SetPieceTakerRec
         open_goals90=open_goals / minutes * 90,
         open_sot90=open_sot / minutes * 90,
         ctx=ctx,
+        referee=referee,
     )
 
 
@@ -507,6 +564,42 @@ def _build_evidence(
             observed_at_utc=volume.observed_at_utc,
         )
     )
+    ref = m.referee.profile
+    if ref is not None and m.referee.rate is not None:
+        own_rate = dec(ref.penalties_awarded) / dec(ref.matches) if ref.matches > 0 else Decimal(0)
+        evidence.append(
+            Evidence(
+                kind="FACT",
+                text=f"{ref.name} is the assigned referee.",
+                source=ref.source,
+                observed_at_utc=ref.assigned_at_utc,
+            )
+        )
+        evidence.append(
+            Evidence(
+                kind="STATISTIC",
+                text=(
+                    f"{ref.name} gave {ref.penalties_awarded} penalties in his last {ref.matches} matches "
+                    f"(about {dec_to_string(to_places(own_rate, 2))} a match), against a league average of "
+                    f"about {dec_to_string(to_places(ref.league_penalties_per_match, 2))} a match over "
+                    f"{ref.league_matches} matches."
+                ),
+                source=ref.source,
+                observed_at_utc=ref.observed_at_utc,
+            )
+        )
+        evidence.append(
+            Evidence(
+                kind="INFERENCE",
+                text=(
+                    "Pulled toward the league average because one referee's sample is small, we expect "
+                    f"about {dec_to_string(to_places(m.referee.factor * 100, 0))} penalties for every 100 "
+                    "a typical referee would give. Our reading, with a cap, not a fact."
+                ),
+                source=f"{PENALTY_RESPONSIBILITY_KEY} v{PENALTY_RESPONSIBILITY_VERSION}",
+                observed_at_utc=inp.now,
+            )
+        )
     return evidence
 
 
@@ -614,6 +707,21 @@ def evaluate_penalty_responsibility(inp: StrategyInput) -> StrategyAbstain | Str
         StrategyFeature(key="model.lambda_penalty_goals", value=fmt4(lambda_pen_goals)),
         StrategyFeature(key="model.penalty_goal_uplift", value=fmt4(p_goal - p_open)),
         StrategyFeature(key="model.penalty_assumption_sensitivity", value=fmt4(sensitivity)),
+        StrategyFeature(key="referee.used", value=m.referee.profile is not None),
+        StrategyFeature(key="referee.penalty_factor", value=fmt4(m.referee.factor)),
+        *(
+            [
+                StrategyFeature(key="referee.id", value=m.referee.profile.referee_id),
+                StrategyFeature(key="referee.matches", value=m.referee.profile.matches),
+                StrategyFeature(key="referee.penalties_per_match", value=fmt4(m.referee.rate)),
+                StrategyFeature(
+                    key="referee.league_penalties_per_match",
+                    value=fmt4(m.referee.profile.league_penalties_per_match),
+                ),
+            ]
+            if m.referee.profile is not None and m.referee.rate is not None
+            else []
+        ),
     ]
 
     return StrategySignalResult(
@@ -641,7 +749,9 @@ PENALTY_RESPONSIBILITY = StrategySkill(
         "Detects that the team's most recent penalty taker is missing from the lineup and that "
         "this starter is next in line (official taker list, inferred list or taker history). "
         "Adds P(penalty awarded) x P(he takes it) x P(he scores) to his open-play goal rate "
-        "with a Poisson baseline, for anytime goalscorer and shots on target."
+        "with a Poisson baseline, for anytime goalscorer and shots on target. Since v1.1.0 the "
+        "team's penalty rate is scaled by the assigned referee's shrunk penalty rate against the "
+        "league average, capped at 0.8 to 1.25."
     ),
     plain_description=(
         "The player who usually takes the penalties is missing, so someone else will take them. "

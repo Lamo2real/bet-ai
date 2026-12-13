@@ -518,6 +518,6 @@ def test_registered_as_implemented_and_off_by_default_as_an_in_play_skill() -> N
     assert IMPLEMENTED_SKILLS["substitution-tactical-change"] is SUBSTITUTION_TACTICAL_CHANGE
     assert default_strategy_toggles()["substitution-tactical-change"] is False
     assert is_in_play_skill("substitution-tactical-change")
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
     assert re.search("[–—]|--", SUBSTITUTION_TACTICAL_CHANGE.plain_description) is None
     assert list(meta.relevant_markets) == ["PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET", "ANYTIME_GOALSCORER"]

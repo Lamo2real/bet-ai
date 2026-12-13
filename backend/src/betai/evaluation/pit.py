@@ -190,6 +190,11 @@ class PointInTimeView:
                 raise LeakageError(f"Fixture {f.id} has not kicked off at the decision time.")
         return out if limit is None else out[:limit]
 
+    def referee_known(self, fixture: FixtureRecord) -> bool:
+        """True when the fixture's referee assignment was published by the decision time."""
+        at = fixture.referee_assigned_at
+        return fixture.referee_id is not None and at is not None and at <= self.decision_time
+
     def match_events(self, fixture_ids: Sequence[str], event_types: Sequence[str]) -> list[MatchEventRecord]:
         if not fixture_ids:
             return []

@@ -45,6 +45,7 @@ from betai.core.strategies import (
     ExpectedMinutes,
     FormationObservation,
     FormationRecord,
+    GoalkeeperProfile,
     MarketEstimate,
     MatchMinutes,
     OpponentContext,
@@ -489,6 +490,8 @@ class _TeamData:
     set_pieces: si.SetPieceData
     #: How weak this team is per zone, read by the other team's players.
     zone_weakness: list[ZoneWeakness]
+    #: This team's keeper in goal and usual starter, read by the other team's players.
+    goalkeepers: list[GoalkeeperProfile]
 
 
 def _team_data(
@@ -508,6 +511,7 @@ def _team_data(
         availability=si.availability(session, fixture_id, team_id, now),
         set_pieces=si.set_piece_data(session, team_id, now, data_source),
         zone_weakness=si.zone_weakness(session, team_id, competition_id, now, data_source),
+        goalkeepers=si.goalkeepers(session, team_id, lineup.players, now, data_source) if lineup else [],
     )
 
 
@@ -555,6 +559,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
             )
             for team_id in ((f.home_team_id, f.away_team_id) if starters else ())
         }
+        referee = si.referee_profile(session, fixture_row, now, opts.data_source) if starters else None
 
         for lp, lineup in starters:
             person = people.get(lp.player_id)
@@ -605,6 +610,8 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         else None
                     ),
                     zone_weakness=theirs.zone_weakness,
+                    lineup=theirs.lineup,
+                    goalkeepers=theirs.goalkeepers,
                 ),
                 timestamps=StrategyTimestamps(
                     lineup_at_utc=iso(lineup.published_at),
@@ -616,6 +623,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                 zone_usage=si.zone_usage(session, player.id, lineup.team_id, now, opts.data_source),
                 odds_snapshots=si.odds_snapshots(session, fixture_id, player.id, now),
                 devig_method=settings.picks.devig_method,
+                referee=referee,
             )
 
             def base_for(

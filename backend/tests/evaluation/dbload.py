@@ -50,6 +50,10 @@ def load_into_db(session: Session, store: InMemoryHistoryStore) -> None:
                 data_source="DEMO",
             )
         )
+    referees = {f.referee_id: f.referee_name for f in store.fixtures() if f.referee_id is not None}
+    for ref_id, ref_name in sorted(referees.items()):
+        session.add(m.Referee(id=ref_id, name=ref_name or "Unknown referee", data_source="DEMO"))
+    session.flush()
     for f in store.fixtures():
         session.add(
             m.Fixture(
@@ -59,6 +63,8 @@ def load_into_db(session: Session, store: InMemoryHistoryStore) -> None:
                 away_team_id=team_ids[f.away_team],
                 kickoff_at=f.kickoff_at,
                 status=f.status,
+                referee_id=f.referee_id,
+                referee_assigned_at=f.referee_assigned_at,
                 data_source="DEMO",
             )
         )

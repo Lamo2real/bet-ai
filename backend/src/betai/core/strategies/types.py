@@ -321,12 +321,70 @@ class TeamContext(CamelModel):
     set_piece_volume: TeamSetPieceVolume | None = None
 
 
+class GoalkeeperProfile(CamelModel):
+    """One goalkeeper of the opponent and his recent record in goal, built point in time.
+
+    Built for the keeper the opponent's lineup names in goal and, when that is someone else, for
+    the team's usual starter. Starts come from the team's past lineups; shots on target faced and
+    goals conceded from the other teams' statistics in the matches he started in goal (penalties
+    included). Every number covers only matches and statistics known at the decision time.
+    """
+
+    player_id: str
+    player_name: str
+    #: True when he started in goal in most of the team's recent matches with a known lineup.
+    is_usual_starter: bool
+    #: His starts in goal in the team's last 10 matches with a known lineup.
+    starts_last_10: int
+    #: Team matches with a known lineup in that window (at most 10).
+    window_matches: int
+    #: Recent matches he started in goal whose statistics are known (the base of the two totals).
+    matches_in_goal: int
+    #: Shots on target the opponents had in those matches.
+    shots_on_target_faced: int
+    #: Goals the opponents scored in those matches.
+    goals_conceded: int
+    source: str
+    #: Latest lineup or statistics row the profile was built from.
+    observed_at_utc: IsoUtc
+
+
+class RefereeProfile(CamelModel):
+    """The referee assigned to this match and how often he awards penalties, built point in time.
+
+    His record covers his past finished matches with match events known at the decision time
+    (any competition, the most recent first). The league figure covers the competition's past
+    finished matches with events known by then. A penalty awarded to either team counts.
+    """
+
+    referee_id: str
+    name: str
+    #: When the assignment was published. A referee assigned after the decision time is unknown.
+    assigned_at_utc: IsoUtc
+    #: His past matches in the window, and the penalties he awarded in them (both teams).
+    matches: int
+    penalties_awarded: int
+    #: League comparison: matches and penalties per match (both teams) before the decision.
+    league_matches: int
+    league_penalties_per_match: Num
+    #: Kickoff of his oldest and newest match in the window. None when he has no past match.
+    window_start_utc: IsoUtc | None = None
+    window_end_utc: IsoUtc | None = None
+    source: str
+    observed_at_utc: IsoUtc
+
+
 class OpponentContext(CamelModel):
     name: str
     #: How leaky the opponent's defence is, 1.0 = league average. None if unknown.
     defence_weakness_index: Num | None = None
     #: Per-zone weakness indices over recent matches.
     zone_weakness: list[ZoneWeakness] = Field(default_factory=list)
+    #: The opponent's matchday squad. None if not known yet.
+    lineup: TeamLineup | None = None
+    #: The keeper the opponent's lineup names in goal and, when that is someone else, the usual
+    #: starter. Empty when there is no lineup or no keeper in it.
+    goalkeepers: list[GoalkeeperProfile] = Field(default_factory=list)
 
 
 class StrategyTimestamps(CamelModel):
@@ -363,12 +421,14 @@ class StrategyInput(CamelModel):
     live: LiveMatchState | None = None
     #: How market skills remove the bookmaker's margin (the user's ``picks.devigMethod``).
     devig_method: DevigMethod = "SHIN"
+    #: The referee assigned to this match. None when no assignment is known at the decision time.
+    referee: RefereeProfile | None = None
 
 
 def input_observation_times(inp: StrategyInput) -> list[str]:
     """Every timestamp in the input that must not be later than ``inp.now`` (leakage check).
 
-    Covers observed-at, captured-at, published-at, window-end and past kickoff times. A skill
+    Covers observed-at, captured-at, published-at, assigned-at, window-end and past kickoff times. A skill
     abstains when any time it reads is after ``now``.
     """
     times: list[str | None] = [
@@ -390,6 +450,11 @@ def input_observation_times(inp: StrategyInput) -> list[str]:
     if team.set_piece_volume is not None:
         times += [team.set_piece_volume.window_end_utc, team.set_piece_volume.observed_at_utc]
     times += [z.observed_at_utc for z in inp.opponent.zone_weakness]
+    if inp.opponent.lineup is not None:
+        times += [inp.opponent.lineup.published_at_utc, inp.opponent.lineup.observed_at_utc]
+    times += [g.observed_at_utc for g in inp.opponent.goalkeepers]
+    if inp.referee is not None:
+        times += [inp.referee.assigned_at_utc, inp.referee.window_end_utc, inp.referee.observed_at_utc]
     times += [i.observed_at_utc for i in inp.role_instructions]
     for m in inp.minutes_history:
         times += [m.kickoff_utc, m.observed_at_utc]

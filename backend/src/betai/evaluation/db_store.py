@@ -59,15 +59,27 @@ class DbHistoryStore(HistoryStore):
     def fixtures(self) -> list[FixtureRecord]:
         home, away = aliased(m.Team), aliased(m.Team)
         rows = self._s.execute(
-            select(m.Fixture, m.Competition.name, home.name, away.name)
+            select(m.Fixture, m.Competition.name, home.name, away.name, m.Referee.name)
             .join(m.Competition, m.Competition.id == m.Fixture.competition_id)
             .join(home, home.id == m.Fixture.home_team_id)
             .join(away, away.id == m.Fixture.away_team_id)
+            .outerjoin(m.Referee, m.Referee.id == m.Fixture.referee_id)
             .order_by(m.Fixture.kickoff_at, m.Fixture.id)
         ).all()
         return [
-            FixtureRecord(f.id, comp, h, a, _utc(f.kickoff_at), f.status, cast(DataSource, f.data_source))
-            for f, comp, h, a in rows
+            FixtureRecord(
+                f.id,
+                comp,
+                h,
+                a,
+                _utc(f.kickoff_at),
+                f.status,
+                cast(DataSource, f.data_source),
+                f.referee_id,
+                ref,
+                _utc(f.referee_assigned_at) if f.referee_assigned_at is not None else None,
+            )
+            for f, comp, h, a, ref in rows
         ]
 
     def player(self, player_id: str) -> PlayerRecord | None:

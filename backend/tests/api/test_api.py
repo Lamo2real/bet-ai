@@ -431,7 +431,7 @@ def test_seed_uses_only_fictional_demo_data(env_factory: Make) -> None:
             rows = s.scalars(select(model.data_source)).all()  # type: ignore[attr-defined]
             assert rows and set(rows) == {"DEMO"}, model
         assert s.scalars(select(func.count()).select_from(m.Team)).one() == 6
-        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 72
+        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 73
         names = " ".join(s.scalars(select(m.Team.name)).all())
         assert "Northbridge" in names
         assert SEED_NOW is not None

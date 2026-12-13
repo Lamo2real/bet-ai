@@ -239,6 +239,18 @@ class PlayerPositionHistory(Base):
     data_source: Mapped[str] = _data_source()
 
 
+class Referee(Base):
+    """A match official. DEMO referees are fictional people."""
+
+    __tablename__ = "referees"
+    __table_args__ = (_data_source_check("referees"),)
+
+    id: Mapped[str] = _id()
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    data_source: Mapped[str] = _data_source()
+    created_at: Mapped[dt.datetime] = _created_at()
+
+
 class Fixture(Base):
     __tablename__ = "fixtures"
     __table_args__ = (
@@ -246,8 +258,12 @@ class Fixture(Base):
         CheckConstraint(
             "status in ('SCHEDULED','LIVE','FINISHED','POSTPONED','CANCELLED')", name="fixtures_status_chk"
         ),
+        CheckConstraint(
+            "(referee_id is null) = (referee_assigned_at is null)", name="fixtures_referee_assigned_chk"
+        ),
         Index("fixtures_kickoff_idx", "kickoff_at"),
         Index("fixtures_status_kickoff_idx", "status", "kickoff_at"),
+        Index("fixtures_referee_idx", "referee_id"),
     )
 
     id: Mapped[str] = _id()
@@ -259,6 +275,10 @@ class Fixture(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
     home_goals: Mapped[int | None] = mapped_column(Integer)
     away_goals: Mapped[int | None] = mapped_column(Integer)
+    #: The assigned referee, and when the assignment was published (both or neither). The engine
+    #: reads the referee only when ``referee_assigned_at`` is at or before the decision time.
+    referee_id: Mapped[str | None] = _fk("referees.id", required=False)
+    referee_assigned_at: Mapped[dt.datetime | None] = _ts(required=False)
     data_source: Mapped[str] = _data_source()
     created_at: Mapped[dt.datetime] = _created_at()
     updated_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False, server_default=func.now())

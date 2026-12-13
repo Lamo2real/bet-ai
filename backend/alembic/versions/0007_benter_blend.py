@@ -1,7 +1,7 @@
 """benter blend: model, market and blended probability on a recommendation
 
-Revision ID: 0006_blend
-Revises: 0005_xg
+Revision ID: 0007_blend
+Revises: 0006_referees
 Create Date: 2026-12-13 12:00:00.000000
 
 Adds ``recommendations.model_probability`` (the skill's own estimate), ``market_probability`` (the
@@ -17,8 +17,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0006_blend"
-down_revision: str | None = "0005_xg"
+revision: str = "0007_blend"
+down_revision: str | None = "0006_referees"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
