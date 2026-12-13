@@ -168,7 +168,36 @@ def test_evidence_falls_back_to_raw_clv_when_fair_is_mostly_missing() -> None:
     bets = _bets(40, clv="0.01", fair=None) + _bets(5, clv="0.01", fair="-0.02")
     e = evidence(bets)
     assert e.verdict.basis == "CLV" and e.clv_count == 45 and e.fair_clv_count == 5
-    assert e.beats_margin is False
+    # Five bets with a fair CLV are too few to say whether the margin is beaten.
+    assert e.beats_margin is None
+    assert evidence(_bets(10, clv="0.01", fair="-0.02")).beats_margin is False
+
+
+def test_evidence_keeps_beats_margin_unknown_below_the_clv_sample() -> None:
+    bets = _bets(10, clv="0.10", fair=None) + _bets(2, clv="0.10", fair="0.10")
+    e = evidence(bets)
+    assert e.clv_count == 12 and e.fair_clv_count == 2 and e.fair_clv == "0.1000"
+    assert e.beats_margin is None
+
+
+def test_too_early_reason_quotes_no_figure_below_the_clv_sample() -> None:
+    one = evidence(_bets(1, clv="0.10", fair=None)).verdict
+    assert one.code == "TOO_EARLY" and "%" not in one.reason and "So far" not in one.reason
+    ten = evidence(_bets(10, clv="0.10", fair=None)).verdict
+    assert "So far your odds are +10.0%" in ten.reason
+
+
+def test_bets_needed_never_drops_below_the_planning_edge() -> None:
+    # A large raw lead over a few bets must not shorten the road (report: profit is luck for long).
+    raw = evidence(_bets(12, clv="0.15", fair=None))
+    assert raw.bets_needed_basis == "PLANNING_EDGE" and raw.bets_needed == 2496
+    big_fair = evidence(_bets(12, clv="0.20", fair="0.15"))
+    assert big_fair.bets_needed_basis == "PLANNING_EDGE" and big_fair.bets_needed == 2496
+    few_fair = evidence(_bets(5, clv="0.03", fair="0.01"))
+    assert few_fair.bets_needed_basis == "PLANNING_EDGE"
+    small = evidence(_bets(12, clv="0.06", fair="0.01"))
+    assert small.bets_needed_basis == "MEASURED_CLV" and small.bets_needed_edge == "0.0100"
+    assert small.bets_needed is not None and small.bets_needed > 2496
 
 
 def test_evidence_negative_clv_keeps_the_planning_edge_and_says_negative() -> None:

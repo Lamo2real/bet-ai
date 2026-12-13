@@ -1115,6 +1115,10 @@
               }
             ]
           },
+          "fairClvSampleWarning": {
+            "title": "Fairclvsamplewarning",
+            "type": "boolean"
+          },
           "progress": {
             "anyOf": [
               {
@@ -1141,6 +1145,7 @@
           "avgClosingLineValue",
           "clvInterval",
           "fairClvCount",
+          "fairClvSampleWarning",
           "fairClv",
           "fairClvInterval",
           "beatsMargin",
@@ -2910,6 +2915,10 @@
               }
             ]
           },
+          "fairClvSampleWarning": {
+            "title": "Fairclvsamplewarning",
+            "type": "boolean"
+          },
           "logLoss": {
             "anyOf": [
               {
@@ -3007,6 +3016,7 @@
           "clvSharePositive",
           "clvInterval",
           "fairClvCount",
+          "fairClvSampleWarning",
           "fairClv",
           "fairClvInterval",
           "avgMarginAtClose",

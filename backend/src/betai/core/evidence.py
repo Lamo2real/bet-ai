@@ -131,9 +131,12 @@ def clv_verdict(
                 f"Too early to tell. No finished bets have a closing price to compare with yet. "
                 f"The verdict needs about {min_bets} of them.",
             )
+        # One threshold decides when a CLV figure appears: below MIN_CLV_SAMPLE the page shows none.
         so_far = (
             f" So far your odds are {_pct(m)} compared with {price} on average, "
             "but that can still change a lot."
+            if n >= MIN_CLV_SAMPLE
+            else ""
         )
         if n >= min_bets:
             return verdict("TOO_EARLY", f"Too early to tell. The range of the average is not known.{so_far}")
@@ -232,8 +235,11 @@ def evidence(
 
     The verdict uses fair CLV when it is known for at least half of the bets with a raw CLV (so the
     margin is never left in when it can be taken out); otherwise raw CLV. ``bets_needed`` uses the
-    measured average CLV of that basis when it is positive and has at least ``MIN_CLV_SAMPLE`` bets,
-    otherwise the planning edge (4%), always with the average odds taken.
+    measured average fair CLV only when it is positive over at least ``MIN_CLV_SAMPLE`` bets and
+    smaller than the planning edge (4%); otherwise the planning edge, always with the average odds
+    taken. Raw CLV still holds the bookmaker margin and a large lead over a few bets is mostly
+    luck, so the measured edge may only raise the number of bets needed, never lower it.
+    ``beats_margin`` stays None until fair CLV is known for ``MIN_CLV_SAMPLE`` bets.
     """
     settled = len(bets)
     wins = sum(1 for b in bets if b.won)
@@ -254,21 +260,20 @@ def evidence(
     use_fair = bool(fairs) and 2 * len(fairs) >= len(clvs)
     if use_fair:
         verdict = clv_verdict(len(fairs), fair_mean, fair_iv, min_bets=min_bets, fair=True)
-        basis_mean, basis_n = fair_mean, len(fairs)
     else:
         verdict = clv_verdict(len(clvs), avg_clv, clv_iv, min_bets=min_bets)
-        basis_mean, basis_n = avg_clv, len(clvs)
 
     bets_needed: int | None = None
     needed_basis: BetsNeededBasis | None = None
     needed_edge: Decimal | None = None
     progress: str | None = None
     if avg_odds is not None:
-        if basis_mean is not None and basis_mean > 0 and basis_n >= MIN_CLV_SAMPLE:
-            needed_edge, needed_basis = basis_mean, "MEASURED_CLV"
-            bets_needed = required_bets(basis_mean, avg_odds)
+        planning = dec(PLANNING_EDGE)
+        if fair_mean is not None and len(fairs) >= MIN_CLV_SAMPLE and _ZERO < fair_mean < planning:
+            needed_edge, needed_basis = fair_mean, "MEASURED_CLV"
+            bets_needed = required_bets(fair_mean, avg_odds)
         if bets_needed is None:
-            needed_edge, needed_basis = dec(PLANNING_EDGE), "PLANNING_EDGE"
+            needed_edge, needed_basis = planning, "PLANNING_EDGE"
             bets_needed = required_bets(PLANNING_EDGE, avg_odds)
         if bets_needed is None:
             needed_edge, needed_basis = None, None
@@ -289,7 +294,7 @@ def evidence(
         fair_clv=_f(fair_mean),
         fair_clv_interval=fair_iv,
         avg_margin_at_close=_f(_avg(margins)),
-        beats_margin=(fair_mean > 0) if fair_mean is not None else None,
+        beats_margin=(fair_mean > 0) if fair_mean is not None and len(fairs) >= MIN_CLV_SAMPLE else None,
         bets_needed=bets_needed,
         bets_needed_basis=needed_basis,
         bets_needed_edge=_f(needed_edge),

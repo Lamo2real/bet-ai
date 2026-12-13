@@ -27,12 +27,16 @@ def test_every_strategy_carries_the_evidence_fields(env_factory: Make) -> None:
     assert dta.settled > 0
     assert dta.sample_size_warning is (dta.settled < MIN_SETTLED_SAMPLE)
     assert dta.clv_sample_warning is (dta.clv_count < MIN_CLV_SAMPLE)
+    assert dta.fair_clv_sample_warning is (dta.fair_clv_count < MIN_CLV_SAMPLE)
     # Every DEMO bet has a stored closing line with fair CLV, so the counts line up.
     assert dta.clv_count == dta.settled and dta.fair_clv_count == dta.settled
     assert dta.fair_clv is not None and dta.avg_closing_line_value is not None
     assert Decimal(dta.fair_clv) < Decimal(dta.avg_closing_line_value)
     assert dta.avg_margin_at_close is not None and Decimal(dta.avg_margin_at_close) > 0
-    assert dta.beats_margin is (Decimal(dta.fair_clv) > 0)
+    if dta.fair_clv_sample_warning:
+        assert dta.beats_margin is None
+    else:
+        assert dta.beats_margin is (Decimal(dta.fair_clv) > 0)
     assert dta.win_rate_interval is not None
     assert Decimal(dta.win_rate_interval.lower) <= Decimal(dta.win_rate_interval.upper)
     assert dta.avg_odds is not None and Decimal(dta.avg_odds) > 1

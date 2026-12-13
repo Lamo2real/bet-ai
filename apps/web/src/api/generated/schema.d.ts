@@ -692,6 +692,8 @@ export interface components {
             /** Fairclvcount */
             fairClvCount: number;
             fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Fairclvsamplewarning */
+            fairClvSampleWarning: boolean;
             /** Progress */
             progress: string | null;
             /** Settled */
@@ -1285,6 +1287,8 @@ export interface components {
             /** Fairclvcount */
             fairClvCount: number;
             fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Fairclvsamplewarning */
+            fairClvSampleWarning: boolean;
             /** Logloss */
             logLoss: string | null;
             /** Progress */

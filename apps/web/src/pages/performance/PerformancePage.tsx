@@ -118,7 +118,7 @@ function EvidenceCard({ s }: { s: StrategyPerformance }) {
           {clvText(s.clvCount, s.clvSampleWarning, s.avgClosingLineValue, s.clvInterval)}
         </Fact>
         <Fact label="After the margin" extra={<InfoTip term="fairClosingLineValue" align="end" />}>
-          {fairText(s.fairClvCount, s.clvSampleWarning, s.fairClv, s.beatsMargin)}
+          {fairText(s.fairClvCount, s.fairClvSampleWarning, s.fairClv, s.beatsMargin)}
         </Fact>
         <Fact label="ROI" extra={<InfoTip title="ROI">Profit divided by money bet, on finished bets. The range shows how much luck can still move it.</InfoTip>}>
           {roiText(s)}
@@ -149,7 +149,7 @@ function EdgePanel({ e }: { e: EdgeSummary }) {
           {clvText(e.clvCount, e.clvSampleWarning, e.avgClosingLineValue, e.clvInterval)}
         </Fact>
         <Fact label="After the margin" extra={<InfoTip term="fairClosingLineValue" align="end" />}>
-          {fairText(e.fairClvCount, e.clvSampleWarning, e.fairClv, e.beatsMargin)}
+          {fairText(e.fairClvCount, e.fairClvSampleWarning, e.fairClv, e.beatsMargin)}
         </Fact>
       </dl>
     </LiquidGlass>

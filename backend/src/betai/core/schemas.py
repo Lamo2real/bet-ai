@@ -620,12 +620,15 @@ class StrategyPerformance(CamelModel):
     clv_interval: DecimalInterval | None
     #: Finished bets whose fair (margin-free) CLV is known.
     fair_clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a fair CLV the UI shows no fair CLV figure and no margin claim.
+    fair_clv_sample_warning: bool
     #: Average fair CLV: the price taken against the closing price with the margin taken out.
     fair_clv: DecimalString | None
     fair_clv_interval: DecimalInterval | None
     #: Average bookmaker margin in the closing prices.
     avg_margin_at_close: DecimalString | None
-    #: True when the average fair CLV is above zero (beats the price after the margin), None if unknown.
+    #: True when the average fair CLV is above zero (beats the price after the margin). None when
+    #: fair CLV is known for fewer than MIN_CLV_SAMPLE bets.
     beats_margin: bool | None
     #: 95% bootstrap range of the ROI (yield over finished bets).
     roi_interval: DecimalInterval | None
@@ -655,6 +658,8 @@ class EdgeSummary(CamelModel):
     avg_closing_line_value: DecimalString | None
     clv_interval: DecimalInterval | None
     fair_clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a fair CLV the UI shows no fair CLV figure and no margin claim.
+    fair_clv_sample_warning: bool
     fair_clv: DecimalString | None
     fair_clv_interval: DecimalInterval | None
     beats_margin: bool | None
