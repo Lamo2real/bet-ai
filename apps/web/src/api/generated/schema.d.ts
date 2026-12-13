@@ -917,6 +917,42 @@ export interface components {
             /** Notifications */
             notifications: components["schemas"]["Notification"][];
         };
+        /**
+         * OddsBandSettings
+         * @description Required expected value by price band.
+         *
+         *     Long odds win rarely, so the estimate behind them is less sure and a small error is a big
+         *     loss of edge. The minimum expected value is multiplied by the band's multiplier: odds up to
+         *     ``short_up_to`` use ``short_multiplier``, odds above that and up to ``mid_up_to`` use
+         *     ``mid_multiplier``, and anything longer uses ``long_multiplier``.
+         */
+        OddsBandSettings: {
+            /**
+             * Longmultiplier
+             * @default 2.00
+             */
+            longMultiplier: string;
+            /**
+             * Midmultiplier
+             * @default 1.50
+             */
+            midMultiplier: string;
+            /**
+             * Midupto
+             * @default 6.00
+             */
+            midUpTo: string;
+            /**
+             * Shortmultiplier
+             * @default 1.00
+             */
+            shortMultiplier: string;
+            /**
+             * Shortupto
+             * @default 3.00
+             */
+            shortUpTo: string;
+        };
         /** OddsQuote */
         OddsQuote: {
             /** Bookmaker */
@@ -988,14 +1024,31 @@ export interface components {
             devigMethod: "PROPORTIONAL" | "SHIN" | "POWER" | "ODDS_RATIO";
             /** Markets */
             markets: ("ANYTIME_GOALSCORER" | "PLAYER_SHOTS" | "PLAYER_SHOTS_ON_TARGET" | "PLAYER_ASSIST" | "PLAYER_PASSES" | "PLAYER_TACKLES")[];
+            /** Maxodds */
+            maxOdds?: string | null;
             /** Maxoddsmovement */
             maxOddsMovement: string;
             /** Maxrecommendationageminutes */
             maxRecommendationAgeMinutes: number;
             /** Minconfidence */
             minConfidence: number;
+            /**
+             * Minedgeoverfair
+             * @default 0.02
+             */
+            minEdgeOverFair: string;
             /** Minexpectedvalue */
             minExpectedValue: string;
+            /**
+             * @default {
+             *       "longMultiplier": "2.00",
+             *       "midMultiplier": "1.50",
+             *       "midUpTo": "6.00",
+             *       "shortMultiplier": "1.00",
+             *       "shortUpTo": "3.00"
+             *     }
+             */
+            oddsBands: components["schemas"]["OddsBandSettings"];
             /** Strategies */
             strategies: {
                 [key: string]: boolean;
@@ -1235,6 +1288,11 @@ export interface components {
         StrategySkillMeta: {
             /** Key */
             key: string;
+            /**
+             * Minexpectedvaluefloor
+             * @default 0
+             */
+            minExpectedValueFloor: string;
             /** Name */
             name: string;
             /** Plaindescription */

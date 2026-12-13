@@ -269,6 +269,10 @@ export function settingForBlockCode(code: string): SettingLink | null {
       return { label: 'Settings > Money & Safety > Currency', to: '/settings/money' };
     case 'LOW_CONFIDENCE':
     case 'LOW_VALUE':
+    case 'LOW_VALUE_FOR_STRATEGY':
+    case 'LOW_VALUE_FOR_ODDS':
+    case 'ODDS_TOO_LONG':
+    case 'SMALL_EDGE_OVER_FAIR':
     case 'TOO_OLD':
       return { label: 'Settings > Picks & Strategy > Filters', to: '/settings/picks' };
     case 'BOOKMAKER_NOT_ALLOWED':
