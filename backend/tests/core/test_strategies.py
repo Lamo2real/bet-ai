@@ -212,9 +212,9 @@ def test_works_without_any_attacking_history_prior_only() -> None:
     assert weight.value == "0.0000"
 
 
-def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
-    assert len(STRATEGY_REGISTRY) == 11
-    assert len({s.key for s in STRATEGY_REGISTRY}) == 11
+def test_registry_lists_all_12_skills_and_every_implemented_one_runs() -> None:
+    assert len(STRATEGY_REGISTRY) == 12
+    assert len({s.key for s in STRATEGY_REGISTRY}) == 12
     implemented = [s for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"]
     assert "defender-to-attacker" in [s.key for s in implemented]
     for meta in implemented:
@@ -232,6 +232,7 @@ def test_registry_lists_all_11_skills_and_every_implemented_one_runs() -> None:
         "expected-minutes-mismatch",
         "substitution-tactical-change",
         "opponent-weakness",
+        "goalkeeper-change",
         "market-lag",
         "odds-comparison",
     ]

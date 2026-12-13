@@ -4,7 +4,9 @@ For every fixture, at ``kickoff - decision_lead``, the engine
 
 1. opens a :class:`PointInTimeView` (nothing newer than the decision time is readable);
 2. builds a ``StrategyInput`` for each starter and runs the real strategy skills;
-3. scores confidence with ``compute_confidence`` and decides with ``evaluate_opportunity``;
+3. scores confidence with ``compute_confidence``, blends a model skill's probability with the
+   fair market probability exactly as the engine does (``betai.core.blend``), and decides with
+   ``evaluate_opportunity`` on that decision probability;
 4. lets a simulated user (the user's own Settings: stake method, limits, minimum
    confidence, minimum expected value) accept or reject each recommendation;
 5. settles from the recorded results (void, push, half win and half loss respected).
@@ -30,9 +32,11 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal
 
+from betai.core.blend import DEFAULT_BLEND, BlendParams, blend_estimate
 from betai.core.confidence import ConfidenceInputs, compute_confidence
 from betai.core.decimals import CTX, core_context, dec, fmt_money
 from betai.core.metrics import closing_line_value
+from betai.core.odds import fair_probabilities
 from betai.core.opportunity import (
     CompleteMarketOdds,
     OpportunityEstimate,
@@ -41,6 +45,7 @@ from betai.core.opportunity import (
     evaluate_opportunity,
 )
 from betai.core.schemas import (
+    DevigMethod,
     FixtureSummary,
     MarketStatus,
     MatchRole,
@@ -56,6 +61,7 @@ from betai.core.strategies import (
     StrategyAbstain,
     StrategyInput,
     is_in_play_skill,
+    is_market_derived_skill,
 )
 from betai.core.strategies.positions import role_group_of
 from betai.core.strategies.types import (
@@ -125,6 +131,9 @@ class BacktestConfig:
     fail_on_leakage: bool = True
     #: Fewest OTHER bookmakers with a complete market for the leave-one-out consensus benchmark.
     consensus_min_books: int = DEFAULT_CONSENSUS_MIN_BOOKS
+    #: Blend of model and market used for decisions and stakes, the same as the live engine's.
+    #: None runs the old unblended rule (the model probability alone), for comparison only.
+    blend: BlendParams | None = DEFAULT_BLEND
 
 
 @dataclass(frozen=True)
@@ -196,6 +205,7 @@ def _plain(d: Decimal) -> str:
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], [], [], []])
+    xgs: dict[RoleGroup, list[list[Decimal | None]]] = defaultdict(lambda: [[], []])
     for r in rows:
         if r.minutes <= 0:
             continue
@@ -211,6 +221,8 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
         extra[g][1].append(r.tackles)
         extra[g][2].append(r.crosses)
         extra[g][3].append(r.key_passes)
+        xgs[g][0].append(r.xg)
+        xgs[g][1].append(r.npxg)
     return {
         g: RoleHistory(
             appearances=a[0],
@@ -224,9 +236,17 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
             tackles=_total(extra[g][1]),
             crosses=_total(extra[g][2]),
             key_passes=_total(extra[g][3]),
+            xg=_dec_total(xgs[g][0]),
+            npxg=_dec_total(xgs[g][1]),
         )
         for g, a in acc.items()
     }
+
+
+def _dec_total(values: list[Decimal | None]) -> Decimal | None:
+    if not values or any(v is None for v in values):
+        return None
+    return sum((v for v in values if v is not None), Decimal(0))
 
 
 def _total(values: list[int | None]) -> int | None:
@@ -242,12 +262,16 @@ def build_strategy_input(
     entry: LineupEntry,
     history_rows: list[StatRecord],
     extras: FixtureInputs | None = None,
+    devig_method: DevigMethod = "SHIN",
 ) -> StrategyInput | None:
     """The skill input for one starter, from data known at the view's decision time only.
 
     With ``extras`` the optional fields the newer skills read are filled as the live engine fills
     them (formation, squad, availability, set pieces, zones, minutes, prices). Without it they
     stay empty and those skills abstain. In-play data (``live``) is never filled.
+
+    ``devig_method`` is the user's margin removal method (``picks.devigMethod``), passed as the
+    live engine passes it so the market skills and the value check remove the margin the same way.
     """
     player = view.player(entry.player_id)
     if player is None:
@@ -269,8 +293,12 @@ def build_strategy_input(
             "set_piece_takers": mine.set_pieces.takers,
             "set_piece_volume": mine.set_pieces.volume,
         }
-        opponent_extra = {"zone_weakness": theirs.zone_weakness}
-        player_extra = extras.player_fields(lineup.team, entry.player_id)
+        opponent_extra = {
+            "zone_weakness": theirs.zone_weakness,
+            "lineup": theirs.lineup,
+            "goalkeepers": theirs.goalkeepers,
+        }
+        player_extra = {**extras.player_fields(lineup.team, entry.player_id), "referee": extras.referee()}
     return StrategyInput(
         fixture=FixtureSummary(
             id=fixture.id,
@@ -306,6 +334,7 @@ def build_strategy_input(
             stats_at_utc=iso(last_stats) if last_stats else None,
         ),
         now=iso(view.decision_time),
+        devig_method=devig_method,
         **player_extra,
     )
 
@@ -314,9 +343,10 @@ def input_stamps(inp: StrategyInput) -> tuple[tuple[str, dt.datetime], ...]:
     """Every dated value in the input, named by its field, for the leakage checks.
 
     Covers the same timestamps as ``input_observation_times`` in the core (lineup, role,
-    statistics, formation, formation history, squad, availability, set pieces, zones, role
-    instructions, minutes history and prices). In-play data is named ``live.*`` so a leakage
-    check can refuse it: a pre-match backtest must never carry it.
+    statistics, formation, formation history, squad, availability, set pieces, zones, the opponent's
+    lineup and goalkeepers, the referee, role instructions, minutes history and prices). In-play
+    data is named ``live.*`` so a leakage check can refuse it: a pre-match backtest must never
+    carry it.
     """
     out: list[tuple[str, str | None]] = [
         ("lineup", inp.timestamps.lineup_at_utc),
@@ -347,6 +377,18 @@ def input_stamps(inp: StrategyInput) -> tuple[tuple[str, dt.datetime], ...]:
             ("set_piece_volume", team.set_piece_volume.observed_at_utc),
         ]
     out += [("zone_weakness", z.observed_at_utc) for z in inp.opponent.zone_weakness]
+    if inp.opponent.lineup is not None:
+        out += [
+            ("opponent_lineup.published", inp.opponent.lineup.published_at_utc),
+            ("opponent_lineup", inp.opponent.lineup.observed_at_utc),
+        ]
+    out += [("goalkeepers", g.observed_at_utc) for g in inp.opponent.goalkeepers]
+    if inp.referee is not None:
+        out += [
+            ("referee.assigned", inp.referee.assigned_at_utc),
+            ("referee.window_end", inp.referee.window_end_utc),
+            ("referee", inp.referee.observed_at_utc),
+        ]
     out += [("role_instructions", i.observed_at_utc) for i in inp.role_instructions]
     for m in inp.minutes_history:
         out += [("minutes_history.kickoff", m.kickoff_utc), ("minutes_history", m.observed_at_utc)]
@@ -475,7 +517,9 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                 if not entry.is_starter:
                     continue
                 history = view.stats_history(entry.player_id, exclude_fixture=fx.id)
-                inp = build_strategy_input(view, fx, lineup, entry, history, extras)
+                inp = build_strategy_input(
+                    view, fx, lineup, entry, history, extras, devig_method=settings.picks.devig_method
+                )
                 if inp is None:
                     continue
                 refuse_in_play(inp)
@@ -702,9 +746,22 @@ def _evaluate_estimates(
             sensitivity=sensitivity,
         )
         confidence = compute_confidence(conf_inputs)
+        # Same decision probability as the engine: a model skill's estimate blended with the fair
+        # probability of the complete market (the user's margin removal method), market-derived
+        # skills unchanged. The record keeps the model's own probability for scoring.
+        decision_p = est.probability
+        if cfg.blend is not None:
+            fair = (
+                fair_probabilities([_plain(best.odds), _plain(opposite.odds)], settings.picks.devig_method)[0]
+                if opposite
+                else None
+            )
+            decision_p = blend_estimate(
+                est.probability, fair, market_derived=is_market_derived_skill(skill.key), params=cfg.blend
+            ).probability
         opp_input = OpportunityInput(
             estimate=OpportunityEstimate(
-                market=est.market, line=est.line, selection=est.selection, probability=est.probability
+                market=est.market, line=est.line, selection=est.selection, probability=decision_p
             ),
             quote=oq,
             comparable_quotes=comparable,
@@ -715,6 +772,8 @@ def _evaluate_estimates(
             ),
             confidence=confidence,
             settings=settings,
+            # Same value gates as the engine: the skill's EV floor, odds bands, cap and fair edge.
+            strategy_key=skill.key,
         )
         decision = evaluate_opportunity(opp_input)
         kind: OutcomeKind = decision.kind
@@ -740,8 +799,9 @@ def _evaluate_estimates(
             ev=ev,
             consensus_probability=consensus.probability if consensus else None,
             consensus_books=consensus.books if consensus else 0,
+            decision_probability=dec(decision_p),
         )
-        out.append(_Pending(rec, best, dec(est.probability), best.odds))
+        out.append(_Pending(rec, best, dec(decision_p), best.odds))
     return out
 
 
@@ -813,6 +873,7 @@ def _make_record(
     stake: Decimal = Decimal(0),
     consensus_probability: Decimal | None = None,
     consensus_books: int = 0,
+    decision_probability: Decimal | None = None,
 ) -> DecisionRecord:
     return DecisionRecord(
         record_id=record_id,
@@ -832,6 +893,7 @@ def _make_record(
         stake=stake,
         consensus_probability=consensus_probability,
         consensus_books=consensus_books,
+        decision_probability=decision_probability,
         **common,  # type: ignore[arg-type]
     )
 
@@ -915,6 +977,8 @@ def _stake_for(
     cfg: BacktestConfig, ledger: _Ledger, rec: DecisionRecord, settings: Settings, currency: str
 ) -> Decimal:
     assert rec.probability is not None and rec.odds is not None
+    # Stake on the probability the value check used (the blend for a model skill), as the engine.
+    probability = rec.decision_probability if rec.decision_probability is not None else rec.probability
     max_open = dec(settings.money.limits.max_open_exposure)
     free = min(ledger.bankroll - ledger.exposure(), max_open - ledger.exposure())
     free = max(free, Decimal(0))
@@ -923,7 +987,7 @@ def _stake_for(
             settings=settings,
             bankroll=Money(amount=fmt_money(max(ledger.bankroll, Decimal(0))), currency=currency),
             available=Money(amount=fmt_money(free), currency=currency),
-            probability=rec.probability,
+            probability=probability,
             odds=rec.odds,
         )
     )

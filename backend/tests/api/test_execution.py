@@ -193,12 +193,39 @@ def _with_odds(env: ApiEnv, source: Any) -> None:
 def test_odds_that_rose_are_accepted_at_the_better_price(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
+    # A fixed stake (the tip's own amount) does not change with the price, so only the better odds
+    # are tested here.
+    fixed = {"method": "FIXED", "fixedAmount": rec.proposed_stake.amount}
+    res = env.client.patch("/v1/settings", json={"money": {"stake": fixed}})
+    assert res.status_code == 200
     better = str(Decimal(rec.quote.odds) + Decimal("0.10"))
     _with_odds(env, MovedOdds(better))
     _, out = accept(env, rec)
     assert out["outcome"] == "SUBMITTED"
     assert out["betIntent"]["acceptedOdds"] == better
     assert out["betIntent"]["state"] == "BOOKMAKER_ACCEPTED"
+
+
+def test_better_odds_that_raise_a_kelly_stake_ask_again(env_factory: Make) -> None:
+    """Quarter Kelly (the default) stakes more at a better price. A stake above the one the user
+    saw is never placed silently: ACCEPT BET asks again and stores no bet intent."""
+    env = env_factory(seeded=True)
+    tips = awaiting_tips(env)
+    assert tips
+    for rec in tips:
+        better = str(Decimal(rec.quote.odds) + Decimal("0.10"))
+        _with_odds(env, MovedOdds(better))
+        _, out = accept(env, rec, key=str(uuid.uuid4()))
+        if out["outcome"] == "NEEDS_REAPPROVAL":
+            assert Decimal(out["newStake"]["amount"]) > Decimal(rec.proposed_stake.amount)
+            assert "more than the" in out["reason"]
+            assert "Nothing was placed" in out["reason"]
+            assert intents_for(env, rec.id) == []
+            return
+        assert out["outcome"] == "SUBMITTED"
+        # A stake already at a cap cannot grow, so the bet is placed at the same stake.
+        assert out["betIntent"]["stake"] == rec.proposed_stake.model_dump(by_alias=True)
+    pytest.skip("every DEMO tip is already at a stake cap")
 
 
 def test_a_suspended_market_is_blocked(env_factory: Make) -> None:
@@ -362,7 +389,13 @@ def test_enforces_the_daily_bet_count_limit(env_factory: Make) -> None:
 def test_enforces_the_open_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     tips = awaiting_tips(env)
-    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": "7.00"}}})
+    # Room for the first stake but not for both (the stakes depend on the stake method).
+    first = Decimal(tips[0].proposed_stake.amount)
+    second = Decimal(tips[1].proposed_stake.amount)
+    limit = first + second - Decimal("0.01")
+    assert limit >= first
+    res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
+    assert res.status_code == 200, res.text
     assert outcome(accept(env, tips[0])[1]) == "SUBMITTED"
     _, out = accept(env, tips[1])
     assert out["outcome"] == "BLOCKED" and out["code"] == "MAX_EXPOSURE"

@@ -195,6 +195,9 @@ def test_old_input_still_validates_with_empty_defaults() -> None:
     assert inp.team.set_piece_orders == []
     assert inp.team.set_piece_volume is None
     assert inp.opponent.zone_weakness == []
+    assert inp.opponent.lineup is None
+    assert inp.opponent.goalkeepers == []
+    assert inp.referee is None
     assert inp.history["DEFENSIVE"].passes is None
     assert inp.history["DEFENSIVE"].key_passes is None
 
@@ -203,7 +206,15 @@ def test_existing_skill_output_is_unchanged_by_new_fields() -> None:
     base = DEFENDER_TO_ATTACKER.evaluate(demo_strategy_input())
     extended = DEFENDER_TO_ATTACKER.evaluate(StrategyInput.model_validate(_extended_data()))
     assert isinstance(base, StrategySignalResult)
-    assert base == extended
+    assert isinstance(extended, StrategySignalResult)
+    # The one past match is a bench appearance and he starts this one, so the minutes mixture still
+    # sits at his expected minutes: the probabilities do not move. Only the minutes source (HISTORY
+    # instead of POINT) and the minutes evidence are new.
+    assert base.estimates == extended.estimates
+    assert {f.key: f.value for f in extended.features}["minutes.source"] == "HISTORY"
+    assert [f for f in base.features if f.key != "minutes.source"] == [
+        f for f in extended.features if f.key != "minutes.source"
+    ]
 
 
 def test_new_fields_validate_and_round_trip() -> None:
@@ -256,3 +267,76 @@ def test_observation_times_cover_new_fields_and_catch_leakage() -> None:
     future["oddsSnapshots"][0]["capturedAtUtc"] = "2026-11-29T23:00:00Z"
     leaked = input_observation_times(StrategyInput.model_validate(future))
     assert any(t > NOW for t in leaked)
+
+
+def _keeper_and_referee_data() -> dict[str, Any]:
+    data = _extended_data()
+    data["opponent"]["lineup"] = {
+        "status": "CONFIRMED",
+        "starterIds": ["pl-ev-gk2"],
+        "substituteIds": [],
+        "source": "DEMO official team sheet",
+        "publishedAtUtc": "2026-11-29T17:40:00Z",
+        "observedAtUtc": "2026-11-29T17:41:00Z",
+    }
+    data["opponent"]["goalkeepers"] = [
+        {
+            "playerId": "pl-ev-gk2",
+            "playerName": "Ansel Brightwater",
+            "isUsualStarter": False,
+            "startsLast10": 0,
+            "windowMatches": 10,
+            "matchesInGoal": 0,
+            "shotsOnTargetFaced": 0,
+            "goalsConceded": 0,
+            "source": "DEMO lineups and match statistics",
+            "observedAtUtc": "2026-11-27T21:00:00Z",
+        }
+    ]
+    data["referee"] = {
+        "refereeId": "ref-demo-1",
+        "name": "Corin Ashdale",
+        "assignedAtUtc": "2026-11-26T19:00:00Z",
+        "matches": 4,
+        "penaltiesAwarded": 8,
+        "leagueMatches": 30,
+        "leaguePenaltiesPerMatch": "0.8000",
+        "windowStartUtc": "2026-09-01T15:00:00Z",
+        "windowEndUtc": "2026-11-20T15:00:00Z",
+        "source": "DEMO referee assignments and match events",
+        "observedAtUtc": "2026-11-26T19:00:00Z",
+    }
+    return data
+
+
+def test_keeper_and_referee_fields_validate_round_trip_and_count_for_leakage() -> None:
+    inp = StrategyInput.model_validate(_keeper_and_referee_data())
+    assert inp.referee is not None and inp.referee.league_penalties_per_match == Decimal("0.8")
+    assert inp.opponent.goalkeepers[0].is_usual_starter is False
+    assert StrategyInput.model_validate(inp.model_dump(by_alias=True, mode="json")) == inp
+    times = input_observation_times(inp)
+    for stamp in (
+        "2026-11-29T17:41:00Z",
+        "2026-11-27T21:00:00Z",
+        "2026-11-26T19:00:00Z",
+        "2026-11-20T15:00:00Z",
+    ):
+        assert stamp in times
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("referee", "leaguePenaltiesPerMatch"), 0.8),
+        (("referee", "assignedAtUtc"), "last week"),
+        (("opponent", "goalkeepers", 0, "startsLast10"), "ten"),
+    ],
+)
+def test_bad_keeper_and_referee_values_are_rejected(path: tuple[Any, ...], value: Any) -> None:
+    data = _keeper_and_referee_data()
+    target: Any = data
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    with pytest.raises(ValidationError):
+        StrategyInput.model_validate(data)

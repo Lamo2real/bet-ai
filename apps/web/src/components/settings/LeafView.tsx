@@ -144,7 +144,7 @@ function Control(props: ControlProps<unknown>) {
     case 'number':
       return <NumberLeaf {...(props as ControlProps<number>)} />;
     case 'decimal':
-      return <DecimalLeaf {...(props as ControlProps<string>)} />;
+      return <DecimalLeaf {...(props as ControlProps<string | null>)} />;
     case 'select':
       return <SelectLeaf {...(props as ControlProps<string>)} />;
     case 'chips':
@@ -381,11 +381,13 @@ function NumberLeaf({ leaf, value, settings, disabled, labelId, describedBy, onE
   );
 }
 
-function DecimalLeaf({ leaf, value, settings, disabled, labelId, describedBy, onError }: ControlProps<string>) {
+function DecimalLeaf({ leaf, value, settings, disabled, labelId, describedBy, onError }: ControlProps<string | null>) {
   const { request } = useEditor();
   const spec = leaf.control.type === 'decimal' ? leaf.control : null;
-  const { draft, change, flush } = useDraft<string>(value, (v) => request(leaf, v.trim()));
-  const error = useValidation(leaf, draft, settings, onError);
+  // Optional boxes (for example "no limit") save null when left empty.
+  const toValue = (v: string): string | null => (spec?.optional && v.trim() === '' ? null : v.trim());
+  const { draft, change, flush } = useDraft<string>(value ?? '', (v) => request(leaf, toValue(v)));
+  const error = useValidation(leaf, toValue(draft), settings, onError);
   const pattern = new RegExp(`^\\d{0,4}(\\.\\d{0,${spec?.decimals ?? 2}})?$`);
   return (
     <div className={['st-number', error ? 'is-invalid' : ''].join(' ')}>
@@ -394,6 +396,7 @@ function DecimalLeaf({ leaf, value, settings, disabled, labelId, describedBy, on
         inputMode="decimal"
         autoComplete="off"
         value={draft}
+        placeholder={spec?.placeholder}
         disabled={disabled}
         aria-labelledby={labelId}
         aria-describedby={describedBy}
@@ -411,7 +414,7 @@ function DecimalLeaf({ leaf, value, settings, disabled, labelId, describedBy, on
         }
         }}
       />
-      {spec ? (
+      {spec?.suffix ? (
         <span className="st-number__suffix" aria-hidden="true">
           {spec.suffix}
         </span>

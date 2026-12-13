@@ -207,3 +207,21 @@ def test_warns_when_the_per_bet_bankroll_cap_goes_above_5_percent() -> None:
     assert "6%" in warnings[0]["message"]
     fine = merge_settings(DEFAULT_SETTINGS, {"money": {"limits": {"maxStakePercentOfBankroll": "5"}}})
     assert settings_warnings(fine, DEFAULT_SETTINGS) == []
+
+
+def test_devig_method_defaults_to_shin_and_accepts_every_method() -> None:
+    assert default_settings().picks.devig_method == "SHIN"
+    for method in ("PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"):
+        merged = merge_settings(default_settings(), {"picks": {"devigMethod": method}})
+        assert merged.picks.devig_method == method
+
+
+def test_devig_method_rejects_unknown_methods() -> None:
+    with pytest.raises(ValidationError):
+        merge_settings(default_settings(), {"picks": {"devigMethod": "MAGIC"}})
+
+
+def test_settings_stored_before_devig_method_existed_get_the_default() -> None:
+    wire = default_settings().model_dump(by_alias=True, mode="json")
+    del wire["picks"]["devigMethod"]
+    assert Settings.model_validate(wire).picks.devig_method == "SHIN"

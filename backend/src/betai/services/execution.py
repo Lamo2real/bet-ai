@@ -362,6 +362,9 @@ def _stake_for(
             settings=settings,
             bankroll=Money(amount=wallet_balance, currency=currency),
             available=Money(amount=wallet_available, currency=currency),
+            # The stored decision probability: the blend of model and market when the tip had one
+            # (a database check keeps estimated_probability equal to it), so the stake is worked out
+            # from the same number as when the tip was made.
             probability=rec.estimated_probability,
             odds=odds,
         )
@@ -786,12 +789,22 @@ def _transaction_one(
             open_stakes_today=Money(amount=ctx.open_stakes_today, currency=cur),
             bets_today=ctx.bets_today,
             confidence=rec.confidence,
+            # Same stored decision probability as the tip (blended when it was blended).
             expected_value=expected_value(rec.estimated_probability, accepted_odds),
             recommendation_created_at=rec.created_at_utc,
             now=iso(now),
             bookmaker=rec.quote.bookmaker,
             competition=rec.fixture.competition,
             market=rec.market.type,
+            # Value gates, the same as when the tip was made: odds cap on the price the bet would
+            # be placed at, odds band on the lower of the tip's price and that price (a better
+            # price never moves the bet into a stricter band), edge over the fair price stored with
+            # the tip, and the floor of the skill whose estimate the tip uses (the first strategy).
+            odds=accepted_odds,
+            band_odds=(rec.quote.odds if dec(rec.quote.odds) < dec(accepted_odds) else accepted_odds),
+            estimated_probability=rec.estimated_probability,
+            fair_probability=rec.margin_adjusted_probability,
+            strategy_key=rec.strategies[0].key if rec.strategies else None,
         )
     )
     if not risk.ok:

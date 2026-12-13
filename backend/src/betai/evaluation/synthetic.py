@@ -28,7 +28,15 @@ Scenarios for every pre-match strategy skill (each one also has cases where it a
 * market-lag: in some matches the official lineup comes out 45 minutes before kickoff,
   one bookmaker reacts within a minute and the other keeps its old price;
 * odds-comparison: in most matches both bookmakers have a fresh price just before the
-  decision.
+  decision, and two more bookmakers price those matches too (a consensus needs 3 others);
+* goalkeeper-change: the usual goalkeeper is sometimes out injured and the club's stand-in
+  keeper starts. Shots on target against the stand-in go in more often (hidden truth), and a
+  bookmaker that has not caught up prices the attackers for the usual keeper;
+* referees (penalty-responsibility): every match has a fictional referee, assigned three days
+  before kickoff. Some referees give more penalties than others (hidden truth).
+
+The goalkeeper and referee scenarios draw from their own seeded streams (see ``_side_rng``), so
+adding them did not change the draws of the main generator.
 
 Match events (shots with a pitch zone, penalties, corners and free kicks with the taker) and
 tactical observations (availability news, role instructions) are recorded with the time they
@@ -41,6 +49,7 @@ probabilities or prices: Poisson sampling uses Decimal inverse transform.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import random
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -65,6 +74,10 @@ from .records import (
 DEMO_BANNER = "DEMO DATA, NOT EVIDENCE OF AN EDGE"
 COMPETITION = "Demo Premier Division (fictional)"
 BOOKMAKERS = ("Demo Book Alpha", "Demo Book Beta")
+#: Two more made-up bookmakers that price only the fresh-price matches, so odds-comparison has the
+#: 3 other bookmakers it needs for a leave-one-out consensus. They draw from their own seeded
+#: stream (see ``_extra_rng``), so adding them does not change any other generated value.
+EXTRA_BOOKMAKERS = ("Demo Book Gamma", "Demo Book Delta")
 
 _CLUBS = (
     "Brindle Hollow", "Quillfern United", "Marrowgate", "Tolliver Park", "Skerrin Wanderers",
@@ -159,6 +172,19 @@ _ZONE_USAGE: dict[str, tuple[int, ...]] = {
 _WEAK_ZONE_FACTOR = Decimal("1.8")
 _SOT_SHARE = Decimal("0.36")
 _GOAL_PER_SOT = Decimal("0.30")
+#: Shots on target against a stand-in goalkeeper go in this many times as often (hidden truth).
+_BACKUP_KEEPER_GOAL_FACTOR = Decimal("1.25")
+#: Fictional referees and how much each one scales the chance of a penalty (hidden truth).
+REFEREES: tuple[tuple[str, str], ...] = (
+    ("Orrin Vale (DEMO referee)", "0.60"),
+    ("Edda Marsh (DEMO referee)", "0.80"),
+    ("Tamsin Roe (DEMO referee)", "1.00"),
+    ("Bram Quiller (DEMO referee)", "1.00"),
+    ("Ilse Dunmore (DEMO referee)", "1.40"),
+    ("Corrick Hale (DEMO referee)", "1.80"),
+)
+#: A referee is assigned this long before kickoff.
+_REFEREE_LEAD = dt.timedelta(days=3)
 #: Converted defenders in the hidden truth are somewhat less sharp than natural attackers.
 _CONVERT_FACTOR = Decimal("0.8")
 #: A full-back told to push high and wide shoots and creates more (hidden truth).
@@ -217,8 +243,10 @@ class SyntheticConfig:
     fresh_price_prob: str = "0.60"
     #: Chance a substitute comes on.
     substitute_appearance_prob: str = "0.65"
-    #: Chance per team and match of a penalty.
+    #: Chance per team and match of a penalty (scaled by the referee, hidden truth).
     penalty_prob: str = "0.30"
+    #: Chance per team and match that the usual goalkeeper is out injured and the stand-in starts.
+    keeper_injured_prob: str = "0.10"
     start: dt.datetime = dt.datetime(2025, 8, 9, 15, 0, tzinfo=dt.UTC)
 
 
@@ -272,7 +300,12 @@ def _round_robin(n: int) -> list[list[tuple[int, int]]]:
 
 
 def _prob_from_lambda(
-    market: str, line: str | None, selection: str, lam_shots: Decimal, lam_assist: Decimal
+    market: str,
+    line: str | None,
+    selection: str,
+    lam_shots: Decimal,
+    lam_assist: Decimal,
+    goal_factor: Decimal = Decimal(1),
 ) -> Decimal:
     lam_sot = lam_shots * _SOT_SHARE
     if market == "PLAYER_SHOTS":
@@ -282,7 +315,7 @@ def _prob_from_lambda(
         assert line is not None
         p = poisson_at_least(lam_sot, int(Decimal(line)) + 1)
     elif market == "ANYTIME_GOALSCORER":
-        p = poisson_at_least(lam_sot * _GOAL_PER_SOT, 1)
+        p = poisson_at_least(lam_sot * _GOAL_PER_SOT * goal_factor, 1)
     else:
         p = poisson_at_least(lam_assist, 1)
     return p if selection in ("OVER", "YES") else Decimal(1) - p
@@ -313,6 +346,8 @@ class _Side:
     starting_subs: set[str] = field(default_factory=set)
     #: Players we publish prices for.
     featured: set[str] = field(default_factory=set)
+    #: True when the stand-in goalkeeper starts instead of the usual one.
+    backup_keeper: bool = False
 
 
 @dataclass
@@ -346,6 +381,15 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
             skill[pid] = Decimal(80 + rng.below(41)) / 100
         squads.append(squad)
         players.extend(squad)
+    # One stand-in goalkeeper per club. Built without the main generator, so no earlier draw changes.
+    backups: list[PlayerRecord] = []
+    for ti, club in enumerate(clubs):
+        name_rng = _side_rng("backup-keeper-name", club)
+        pid = f"demo-p-{ti:02d}-gk2"
+        name = f"{name_rng.pick(_FIRST)} {name_rng.pick(_LAST)} (DEMO {ti:02d}.GK2)"
+        backups.append(PlayerRecord(id=pid, name=name, team=club, usual_position="GK"))
+        skill[pid] = Decimal(1)
+    players.extend(backups)
 
     # Hidden team strengths, exposed as dated indices (known from the start of each season).
     attack = [Decimal(80 + rng.below(46)) / 100 for _ in clubs]
@@ -377,6 +421,8 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
                 fx_n += 1
                 fid = f"demo-fx-{fx_n:04d}"
                 postponed = rng.chance(cfg.postpone_prob)
+                ref_i = _side_rng("referee", str(cfg.seed), fid).below(len(REFEREES))
+                ref_name, ref_mult = REFEREES[ref_i]
                 fixtures.append(
                     FixtureRecord(
                         fid,
@@ -386,19 +432,28 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
                         kickoff,
                         "POSTPONED" if postponed else "FINISHED",
                         "DEMO",
+                        f"demo-ref-{ref_i:02d}",
+                        ref_name,
+                        kickoff - _REFEREE_LEAD,
                     )
                 )
                 lag_match = rng.chance(cfg.market_lag_prob)
                 fresh = rng.chance(cfg.fresh_price_prob)
                 side = {
-                    ti: _build_side(rng, cfg, fid, kickoff, clubs[ti], squads[ti], world, lag_match)
+                    ti: _build_side(
+                        rng, cfg, fid, kickoff, clubs[ti], squads[ti], world, lag_match, backups[ti]
+                    )
                     for ti in (hi, ai)
                 }
                 for ti, opp in ((hi, ai), (ai, hi)):
                     sd = side[ti]
                     ctx = attack[ti] * weak[opp]
+                    keeper_factor = _BACKUP_KEEPER_GOAL_FACTOR if side[opp].backup_keeper else Decimal(1)
                     if not postponed:
-                        _play(rng, cfg, fid, kickoff, clubs[ti], sd, skill, ctx, weak_zone[opp], world)
+                        _play(
+                            rng, cfg, fid, kickoff, clubs[ti], sd, skill, ctx, weak_zone[opp], world,
+                            keeper_factor=keeper_factor, penalty_scale=Decimal(ref_mult),
+                        )  # fmt: skip
                     for pl, pos in sd.xi:
                         if pl.id not in sd.featured:
                             continue
@@ -411,8 +466,13 @@ def generate(config: SyntheticConfig | None = None) -> InMemoryHistoryStore:  # 
                         lag_minutes = _SUB_MINUTES if pl.id in sd.starting_subs else Decimal(85)
                         lam_lag = _lambdas(pl.usual_position, skill[pl.id], ctx, False, lag_minutes)
                         knows = lam_true == lam_lag or rng.chance(cfg.book_knows_prob)
+                        # A stand-in keeper: the book may still price the goals for the usual one.
+                        book_rng = _side_rng("keeper-book", str(cfg.seed), fid, pl.id)
+                        knows_keeper = keeper_factor == 1 or book_rng.chance(cfg.book_knows_prob)
+                        book_factor = keeper_factor if knows_keeper else Decimal(1)
                         _odds_for(
-                            rng, margin, fid, kickoff, pl.id, lam_true, lam_true if knows else lam_lag,
+                            rng, margin, fid, kickoff, pl.id, (*lam_true, keeper_factor),
+                            (*(lam_true if knows else lam_lag), book_factor),
                             world.odds, lag_match=lag_match, fresh=fresh,
                         )  # fmt: skip
             date += dt.timedelta(days=7)
@@ -473,9 +533,18 @@ def _build_side(  # noqa: C901
     squad: list[PlayerRecord],
     world: _World,
     lag_match: bool,
+    backup: PlayerRecord,
 ) -> _Side:
     xi: list[tuple[PlayerRecord, Position]] = [(p, p.usual_position) for p in squad[:11]]
     absent: set[str] = set()
+    # The usual goalkeeper is out injured and the stand-in starts (its own stream, see _side_rng).
+    backup_keeper = _side_rng("keeper", str(cfg.seed), fid, clubname).chance(cfg.keeper_injured_prob)
+    if backup_keeper:
+        keeper = squad[0]
+        xi[0] = (backup, "GK")
+        absent.add(keeper.id)
+        _observe(world, fid, clubname, keeper, "AVAILABILITY_INJURED", f"{keeper.name} is out injured.",
+                 "CONFIRMED", "DEMO club news", kickoff - dt.timedelta(hours=5))  # fmt: skip
 
     def in_xi(p: PlayerRecord) -> bool:
         return any(p.id == q.id for q, _ in xi)
@@ -565,6 +634,9 @@ def _build_side(  # noqa: C901
         if in_xi(squad[idx]) and squad[idx].id not in converted:
             featured.add(squad[idx].id)
     bench = [p for p in squad if not in_xi(p) and p.id not in absent]
+    # The stand-in keeper sits on the bench when he does not start. He never comes on, so he is
+    # listed in the lineups but not in ``bench`` (which decides who may play).
+    listed_bench = bench if backup_keeper else [*bench, backup]
     expected = tuple(
         LineupEntry(
             p.id,
@@ -582,11 +654,11 @@ def _build_side(  # noqa: C901
     )
     expected_subs = tuple(
         LineupEntry(p.id, p.usual_position, "Expected substitute", "INFERRED", False, 20, Decimal("0.6"))
-        for p in bench
+        for p in listed_bench
     )
     subs = tuple(
         LineupEntry(p.id, p.usual_position, "Substitute", "CONFIRMED", False, 20, Decimal("0.6"))
-        for p in bench
+        for p in listed_bench
     )
     world.lineups.append(
         LineupRecord(
@@ -602,7 +674,7 @@ def _build_side(  # noqa: C901
     world.lineups.append(
         LineupRecord(fid, clubname, "CONFIRMED", published, "demo-feed", confirmed + subs, formation)
     )
-    return _Side(squad, xi, bench, formation, converted, overlapping, starting_subs, featured)
+    return _Side(squad, xi, bench, formation, converted, overlapping, starting_subs, featured, backup_keeper)
 
 
 def _play(  # noqa: C901
@@ -616,8 +688,17 @@ def _play(  # noqa: C901
     ctx: Decimal,
     opp_weak_zone: str | None,
     world: _World,
+    *,
+    keeper_factor: Decimal = Decimal(1),
+    penalty_scale: Decimal = Decimal(1),
 ) -> None:
-    """Statistics and match events for one team in one finished match (recorded 3 hours after kickoff)."""
+    """Statistics and match events for one team in one finished match (recorded 3 hours after kickoff).
+
+    ``keeper_factor`` lifts goals per shot on target when the opponent's stand-in keeper plays.
+    ``penalty_scale`` is the referee's effect on the chance of a penalty. Both use their own
+    seeded stream where they add draws, so the main generator draws the same numbers as before.
+    """
+    side = _side_rng("play", str(cfg.seed), fid, club)
     recorded = kickoff + dt.timedelta(hours=3)
     # Who played and how long: starters 60 to 90 minutes, substitutes sometimes come on late.
     lines: list[tuple[PlayerRecord, Position, int]] = []
@@ -636,7 +717,7 @@ def _play(  # noqa: C901
         )  # fmt: skip
         shots = _poisson_sample(rng, lam_s * frac)
         sot = _binomial_sample(rng, shots, _SOT_SHARE)
-        goals = _binomial_sample(rng, sot, _GOAL_PER_SOT)
+        goals = _binomial_sample(rng, sot, _GOAL_PER_SOT * keeper_factor)
         assists = _poisson_sample(rng, lam_a * frac)
         passes = int(Decimal(_PASSES90[pos]) * frac * (Decimal(80 + rng.below(41)) / 100))
         tackles = _poisson_sample(rng, Decimal(_TACKLES90[pos]) * frac)
@@ -676,28 +757,41 @@ def _play(  # noqa: C901
             return b
         return a if a in on_pitch else None
 
-    # Penalties: the striker takes most, the right winger some.
+    # Penalties: the striker takes most, the right winger some. The main draws are made as before;
+    # the referee then cancels some (a lenient one) or adds some (a strict one) from his own stream.
+    base_p = Decimal(cfg.penalty_prob)
+    penalty: tuple[str, bool, int] | None = None
     if rng.chance(cfg.penalty_prob):
         pid = taker(_ST, 75, _RW)
         if pid is not None:
             scored = rng.below(100) < _PENALTY_SCORED_PER_100
-            world.events.append(
-                MatchEventRecord(
-                    fid,
-                    club,
-                    pid,
-                    1 + rng.below(90),
-                    "PENALTY",
-                    "SCORED" if scored else "MISSED",
-                    None,
-                    recorded,
-                )  # fmt: skip
-            )
-            r = row[pid]
-            r["shots"] += 1
-            if scored:
-                r["sot"] += 1
-                r["goals"] += 1
+            minute = 1 + rng.below(90)
+            if penalty_scale >= 1 or side.unit() < penalty_scale:
+                penalty = (pid, scored, minute)
+    elif penalty_scale > 1 and side.unit() < base_p * (penalty_scale - 1) / (1 - base_p):
+        first, second = sd.squad[_ST].id, sd.squad[_RW].id
+        pid = first if first in on_pitch else (second if second in on_pitch else None)
+        if pid is not None:
+            penalty = (pid, side.below(100) < _PENALTY_SCORED_PER_100, 1 + side.below(90))
+    if penalty is not None:
+        pid, scored, minute = penalty
+        world.events.append(
+            MatchEventRecord(
+                fid,
+                club,
+                pid,
+                minute,
+                "PENALTY",
+                "SCORED" if scored else "MISSED",
+                None,
+                recorded,
+            )  # fmt: skip
+        )
+        r = row[pid]
+        r["shots"] += 1
+        if scored:
+            r["sot"] += 1
+            r["goals"] += 1
     # Corners: the set-piece midfielder takes most, the left winger the rest.
     for _ in range(_poisson_sample(rng, Decimal(5))):
         pid = taker(_CM_SP, 85, _LW)
@@ -758,22 +852,37 @@ def _schedule(lag_match: bool, fresh: bool) -> list[tuple[int, Decimal, Decimal]
     return out
 
 
+def _extra_rng(fid: str, player_id: str, book: str) -> _Rng:
+    """A stream of its own per fixture, player and extra bookmaker (deterministic, no floats)."""
+    digest = hashlib.sha256(f"{fid}|{player_id}|{book}".encode()).digest()
+    return _Rng(int.from_bytes(digest[:8], "big"))
+
+
+def _side_rng(*parts: str) -> _Rng:
+    """A stream of its own for the goalkeeper and referee scenarios (deterministic, no floats)."""
+    digest = hashlib.sha256("|".join(("side", *parts)).encode()).digest()
+    return _Rng(int.from_bytes(digest[:8], "big"))
+
+
 def _odds_for(
     rng: _Rng,
     margin: Decimal,
     fid: str,
     kickoff: dt.datetime,
     player_id: str,
-    lam_true: tuple[Decimal, Decimal],
-    lam_lag: tuple[Decimal, Decimal],
+    lam_true: tuple[Decimal, Decimal, Decimal],
+    lam_lag: tuple[Decimal, Decimal, Decimal],
     out: list[OddsRecord],
     *,
     lag_match: bool,
     fresh: bool,
 ) -> None:
     schedule = _schedule(lag_match, fresh)
-    for bi, book in enumerate(BOOKMAKERS):
-        noise = Decimal(95 + rng.below(11)) / 100  # +-5% per bookmaker
+    books: list[tuple[int, str, _Rng]] = [(bi, book, rng) for bi, book in enumerate(BOOKMAKERS)]
+    if fresh and not lag_match:
+        books += [(1, book, _extra_rng(fid, player_id, book)) for book in EXTRA_BOOKMAKERS]
+    for bi, book, book_rng in books:
+        noise = Decimal(95 + book_rng.below(11)) / 100  # +-5% per bookmaker
         for market, line, sel_a, sel_b in _MARKETS:
             p_true = _prob_from_lambda(market, line, sel_a, *lam_true)
             p_lag = _prob_from_lambda(market, line, sel_a, *lam_lag)
@@ -781,7 +890,7 @@ def _odds_for(
                 w = w_alpha if bi == 0 else w_beta
                 p = (p_lag + w * (p_true - p_lag)) * noise
                 p = min(Decimal("0.97"), max(Decimal("0.03"), p))
-                status = "SUSPENDED" if (seconds == 600 and rng.below(100) < 3) else "OPEN"
+                status = "SUSPENDED" if (seconds == 600 and book_rng.below(100) < 3) else "OPEN"
                 at = kickoff - dt.timedelta(seconds=seconds)
                 for sel, prob in ((sel_a, p), (sel_b, Decimal(1) - p)):
                     q = prob * (1 + margin)

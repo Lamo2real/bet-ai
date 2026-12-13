@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more; `0006_referees.py` adds `referees` and the nullable `fixtures.referee_id` and `fixtures.referee_assigned_at`, both set or both empty, with an index on `fixtures.referee_id`; `0007_benter_blend.py` adds `recommendations.model_probability` (backfilled from `estimated_probability`, then NOT NULL), `market_probability`, `blended_probability` and `blend_version`, with the check `recommendations_blend_chk`; `0008_recommendation_stake_explanation.py` adds `recommendations.stake_explanation` and `stake_capped_by`, with the check `recommendations_stake_capped_by_chk`). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` and `referees` came later (37 tables now).
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -162,9 +162,17 @@ erDiagram
         text status
         integer home_goals
         integer away_goals
+        text referee_id FK
+        timestamptz referee_assigned_at
         text data_source
         timestamptz created_at
         timestamptz updated_at
+    }
+    referees {
+        text id PK
+        text name
+        text data_source
+        timestamptz created_at
     }
     lineup_players {
         text id PK
@@ -270,6 +278,8 @@ erDiagram
         integer tackles
         integer crosses
         integer key_passes
+        numeric xg
+        numeric npxg
         timestamptz recorded_at
         text data_source
     }
@@ -335,8 +345,13 @@ erDiagram
         text tactical_headline
         jsonb comparable_prices
         numeric_18_8 estimated_probability
+        numeric_18_8 model_probability
+        numeric_18_8 market_probability
+        numeric_18_8 blended_probability
+        text blend_version
         numeric_18_8 implied_probability
         numeric_18_8 margin_adjusted_probability
+        text devig_method
         numeric_18_8 expected_value
         integer confidence
         jsonb confidence_factors
@@ -456,6 +471,7 @@ erDiagram
     competitions ||--o{ fixtures : "competition_id"
     teams ||--o{ fixtures : "home_team_id"
     seasons ||--o{ fixtures : "season_id"
+    referees ||--o{ fixtures : "referee_id"
     lineups ||--o{ lineup_players : "lineup_id"
     players ||--o{ lineup_players : "player_id"
     fixtures ||--o{ lineups : "fixture_id"
@@ -508,7 +524,7 @@ erDiagram
 | Table | What it holds |
 |---|---|
 | `users` | One row per person. `auth_subject` is the Cognito `sub` (or `local-user` in dev sign-in) and is unique. |
-| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
+| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN, or the value gates `picks.minEdgeOverFair` "0.02", `picks.oddsBands` and `picks.maxOdds` null, or the staking fields `money.stake.roundTo` null and `money.limits.maxStakePercentOfBankroll` "1.00") is filled in when an older document is read, so no migration is needed. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
 | `risk_limits` | History of the Money & Safety limits (`maxStakePerBet`, `maxOpenExposure`, `maxDailyLoss`, `maxBetsPerDay`, `maxStakePercentOfBankroll`). A row is added whenever a limit changes, so we can see which limits were in force at any moment. `currency` is empty for `maxBetsPerDay` (a count) and `maxStakePercentOfBankroll` (a percentage). |
 
 ### Providers and identifiers
@@ -526,12 +542,13 @@ erDiagram
 | `teams` | Clubs, with an attacking strength index and a defensive weakness index (1.0 = league average). |
 | `players` | Players with their usual position (core `Position`). |
 | `player_position_history` | Positions a player has been registered in over time. |
-| `fixtures` | Matches. `status` is `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED` or `CANCELLED` (check constraint). Goals are filled when finished. |
+| `fixtures` | Matches. `status` is `SCHEDULED`, `LIVE`, `FINISHED`, `POSTPONED` or `CANCELLED` (check constraint). Goals are filled when finished. `referee_id` and `referee_assigned_at` (when the assignment was published, used point in time so a referee is never known before then) are both NULL until a referee is assigned. |
+| `referees` | Match officials (fictional DEMO names in the seed). Read only for the penalty rate in `penalty-responsibility`; there are no card events or card markets. |
 | `lineups` | Lineups per match and team. `status` is `CONFIRMED` (official) or `EXPECTED`. Unique per `(fixture, team, status)`. No row means the lineup is UNKNOWN. |
 | `lineup_players` | Who is in a lineup, where (`position`), the role in words, how sure we are (`certainty`: `CONFIRMED`, `INFERRED`, `UNCERTAIN`), expected minutes and how sure we are about them. Unique per `(lineup, player)`. |
 | `tactical_observations` | Notes about tactics, for example a role change, with source and certainty. Kinds the engine reads: `AVAILABILITY_<STATUS>` (for example `AVAILABILITY_INJURED`, a player's availability) and `INSTRUCTION_<FLAG>` (for example `INSTRUCTION_OVERLAPPING`, a role instruction). Only rows with `observed_at` at or before the decision time are read. |
 | `match_events` | Events by minute: `GOAL`, `SHOT` (detail `ON_TARGET` or `OFF_TARGET`), `PENALTY` (detail `SCORED` or `NOT_SCORED`), `CORNER` and `FREE_KICK`. Optional `zone` (LEFT_WING, LEFT_HALF_SPACE, CENTRE, RIGHT_HALF_SPACE, RIGHT_WING; check constraint) and `recorded_at` (when the event became known). The engine reads only events with `recorded_at` at or before the decision time, for set-piece takers, opponent zone weakness and player zone usage. |
-| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, crosses and key passes (optional), the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
+| `player_match_statistics` | One row per player per finished match: minutes, shots, shots on target, goals, assists, passes, tackles, crosses and key passes (optional), expected goals `xg` and non-penalty expected goals `npxg` (optional numeric, NULL = not supplied; the DEMO seed fills fictional values), the position actually played and when the numbers were recorded (`recorded_at`, used to prevent data leakage). Unique per `(fixture, player)`. |
 
 ### Markets and odds
 
@@ -539,7 +556,7 @@ erDiagram
 |---|---|
 | `markets` | One bet type for one player in one match at one bookmaker, with its line and settlement rules. Unique per `(fixture, player, bookmaker, market_type, line)` with NULLs treated as equal. |
 | `market_selections` | The sides of a market (`YES`/`NO` or `OVER`/`UNDER`). Unique per `(market, selection)`. A market is "complete" when every side is priced; only then is a margin-adjusted probability computed. |
-| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). |
+| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). The performance page reads `bet_closing_lines` first (raw CLV, fair CLV, margin) for its evidence figures and only works out raw CLV itself for a bet without a row. |
 
 ### Strategies and models
 
@@ -554,7 +571,7 @@ erDiagram
 
 | Table | What it holds |
 |---|---|
-| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities, expected value, confidence and its factors, proposed stake, how the stake was sized (`stake_explanation`, one short line, and `stake_capped_by`: `MAX_STAKE_PER_BET`, `BANKROLL_PERCENT`, `AVAILABLE_BALANCE` or NULL; both NULL on tips made before migration 0003), reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
+| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities (with `devig_method`, the margin removal method behind `margin_adjusted_probability`: `PROPORTIONAL`, `SHIN`, `POWER` or `ODDS_RATIO`, NULL when there is none or for rows from before migration 0004; `estimated_probability` is the decision probability, `model_probability` the skill's own estimate, `market_probability` and `blended_probability` the fair market probability and the Benter-style blend (`betai.core.blend`) with its `blend_version`, NULL when no blend was made; the check `recommendations_blend_chk` keeps `estimated_probability` equal to the blend when there is one and to the model probability otherwise, so ACCEPT BET re-checks with the same number), expected value, confidence and its factors, proposed stake, how the stake was sized (`stake_explanation`, one short line, and `stake_capped_by`: `MAX_STAKE_PER_BET`, `BANKROLL_PERCENT`, `AVAILABLE_BALANCE` or NULL; both NULL on tips made before migration 0008), reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
 | `recommendation_evidence` | **Immutable.** The evidence lines shown with a tip, in order, each marked `FACT`, `INFERENCE`, `STATISTIC` or `MARKET`. |
 | `recommendation_decisions` | The user's decision: `ACCEPT` (with the odds the user saw) or `REJECT` (with an optional reason and note). **At most one per recommendation** (unique). |
 

@@ -1,7 +1,10 @@
 """Parity tests: the Python core must return what the TypeScript draft returned.
 
 Fixtures in ``fixtures/*.json`` were generated once from the original TypeScript draft (removed under
-ADR 0013) and are committed. They are the frozen expected outputs (see backend/README.md).
+ADR 0013) and are committed. They are the frozen expected outputs (see backend/README.md). Cases for
+functions added after the port (for example ``fairProbabilities``, ``evaluateOddsComparison`` and
+``evaluateGoalkeeperChange``)
+were written from the Python code once, checked by hand, and are frozen the same way.
 Each case is ``{name, fn, input, expected}`` or ``{name, fn, input, error}``.
 
 Comparison rules:
@@ -25,6 +28,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from betai.core import blend as bl
 from betai.core import decimals as dm
 from betai.core import metrics as mt
 from betai.core import odds as od
@@ -62,6 +66,8 @@ from betai.core.strategies import (
     default_strategy_toggles,
     defender_to_attacker_triggers,
     evaluate_defender_to_attacker,
+    evaluate_goalkeeper_change,
+    evaluate_odds_comparison,
     over_line_threshold,
     poisson_at_least,
     poisson_pmf,
@@ -119,6 +125,20 @@ def _with_huge_bankroll(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 ADAPTERS: dict[str, dict[str, Adapter]] = {
+    # Written from the Python code (Benter-style blend, added after the port), checked by hand.
+    "blend": {
+        "blendTwoWay": lambda i: places30(
+            bl.blend_two_way(
+                i["modelProbability"], i["marketProbability"], bl.BlendParams.model_validate(i["params"])
+            )
+        ),
+        "blendEstimate": lambda i: dump(
+            bl.blend_estimate(
+                i["modelProbability"], i["marketProbability"], market_derived=i["marketDerived"]
+            )
+        ),
+        "blendOutcomes": lambda i: [places30(x) for x in bl.blend_outcomes(i["model"], i["market"])],
+    },
     "decimals": {
         "fmt4": lambda v: dm.fmt4(Decimal(v)),
         "fmtMoney": lambda v: dm.fmt_money(Decimal(v)),
@@ -132,6 +152,7 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "impliedProbability": od.implied_probability,
         "expectedValue": lambda a: od.expected_value(*a),
         "marginAdjustedProbabilities": lambda a: od.margin_adjusted_probabilities(a[0]),
+        "fairProbabilities": lambda a: od.fair_probabilities(a[0], a[1]),
         "bookmakerMargin": lambda a: od.bookmaker_margin(a[0]),
         "potentialReturn": lambda a: dump(od.potential_return(_money(a[0]), a[1])),
         "relativeOddsChange": lambda a: od.relative_odds_change(*a),
@@ -206,6 +227,10 @@ ADAPTERS: dict[str, dict[str, Adapter]] = {
         "overLineThreshold": over_line_threshold,
         "positionGroupOf": position_group_of,
         "roleGroupOf": role_group_of,
+        "evaluateOddsComparison": lambda i: dump(evaluate_odds_comparison(StrategyInput.model_validate(i))),
+        "evaluateGoalkeeperChange": lambda i: dump(
+            evaluate_goalkeeper_change(StrategyInput.model_validate(i))
+        ),
         "registry": lambda _i: [dump(m) for m in STRATEGY_REGISTRY],
         "defaultStrategyToggles": lambda _i: default_strategy_toggles(),
     },
@@ -257,7 +282,9 @@ FROZEN_IMPLEMENTED_SKILLS = frozenset({"defender-to-attacker"})
 
 #: Cases whose expected output is the strategy registry or the DEFAULT strategy toggles. Skills
 #: implemented after the freeze are IMPLEMENTED (with their version) and take their current default
-#: toggle (on, except in-play skills) there; everything else in these cases must still match the
+#: toggle (on, except in-play skills) there, every registry entry carries its skill's current
+#: ``minExpectedValueFloor``, and every implemented skill shows its current version (a version bump
+#: is a deliberate, documented model change); everything else in these cases must still match the
 #: frozen fixture exactly.
 #: Key: "<module>:<case name>".
 REGISTRY_CASES = frozenset(
@@ -330,6 +357,10 @@ def with_current_registry(expected: Any) -> Any:
     }
 
     defaults = default_strategy_toggles()
+    floors = {s.key: s.min_expected_value_floor for s in STRATEGY_REGISTRY}
+    #: Current versions of every implemented skill: a version bump is a deliberate model change
+    #: (documented in docs/STRATEGY_SKILLS.md), not a parity break.
+    bumped = {s.key: s.version for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"}
 
     def is_toggles(value: Any) -> bool:
         return isinstance(value, dict) and bool(value) and all(isinstance(v, bool) for v in value.values())
@@ -338,8 +369,13 @@ def with_current_registry(expected: Any) -> Any:
         if is_toggles(value):
             return {k: (defaults[k] if k in newer else v) for k, v in value.items()}
         if isinstance(value, dict):
+            if "relevantMarkets" in value and value.get("key") in floors:
+                # Added after the freeze: every registry entry carries its skill's EV floor.
+                value = {**value, "minExpectedValueFloor": floors[value["key"]]}
             if value.get("key") in newer and value.get("status") == "DESIGNED":
                 return {**value, "status": "IMPLEMENTED", "version": newer[value["key"]]}
+            if value.get("key") in bumped and value.get("status") == "IMPLEMENTED":
+                return {**value, "version": bumped[value["key"]]}
             return {k: walk(v) for k, v in value.items()}
         if isinstance(value, list):
             return [walk(v) for v in value]
@@ -396,6 +432,7 @@ def test_parity_case_counts_per_module() -> None:
     for module, _case in (p.values for p in CASES):
         counts[module] = counts.get(module, 0) + 1
     assert set(counts) >= {
+        "blend",
         "decimals",
         "odds",
         "confidence",

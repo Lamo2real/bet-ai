@@ -8,7 +8,7 @@ import { formatMoney, formatOdds, formatPercent, formatProbabilityPlain, timeAgo
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { Meter } from '../common/Meter';
-import { CONFIDENCE_FACTOR_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
+import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
 import { useNow, useTimeZone } from '../common/hooks';
 import { formatClock } from './recFormat';
 
@@ -110,16 +110,28 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
         </div>
         <div>
           <dt>
+            Our model and the market <InfoTip term="combinedChance" />
+          </dt>
+          <dd className="tabular">
+            {rec.blendedProbability && rec.marketProbability
+              ? `Our model ${formatPercent(rec.modelProbability, { dp: 0 })}, market ${formatPercent(rec.marketProbability, { dp: 0 })}, combined ${formatPercent(rec.blendedProbability, { dp: 0 })}`
+              : 'Not combined: this pick uses one estimate as it is (see why we picked it).'}
+          </dd>
+        </div>
+        <div>
+          <dt>
             Bookmaker's price implies <InfoTip term="impliedProbability" />
           </dt>
           <dd className="tabular">{formatProbabilityPlain(rec.impliedProbability)}</dd>
         </div>
         <div>
           <dt>
-            Price without the bookmaker's extra <InfoTip term="margin" />
+            Price without the bookmaker's extra <InfoTip term="fairChance" />
           </dt>
           <dd className="tabular">
-            {margin ? formatProbabilityPlain(margin) : 'Not available: we need prices for every possible result to work this out.'}
+            {margin
+              ? `${formatProbabilityPlain(margin)}${rec.devigMethod ? ` (margin removed with the ${DEVIG_METHOD_NAME[rec.devigMethod] ?? rec.devigMethod})` : ''}`
+              : 'Not available: we need prices for every possible result to work this out.'}
           </dd>
         </div>
         <div>

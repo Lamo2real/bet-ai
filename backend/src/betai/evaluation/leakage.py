@@ -38,10 +38,12 @@ from .splits import SplitPlan
 #: snapshots that the pre-match skills read, all observed before the decision time.
 #: ``change.`` holds position-mismatch's relative rate changes between the usual and the new
 #: position, computed from pre-match history and fixed priors.
+#: ``referee.`` holds the assigned referee's penalty rate (penalty-responsibility), from an
+#: assignment published and matches played before the decision time.
 #: ``live.`` (in-play) is not on the list: a pre-match backtest never sees in-play data.
 ALLOWED_FEATURE_PREFIXES = (
     "role.", "lineup.", "history.", "model.", "minutes.", "context.", "setpiece.",
-    "formation.", "opponent.", "team.", "player.", "market.", "change.",
+    "formation.", "opponent.", "team.", "player.", "market.", "change.", "referee.",
 )  # fmt: skip
 #: Input timestamp names with this prefix are in-play data (refused in a pre-match backtest).
 IN_PLAY_INPUT_PREFIX = "live"

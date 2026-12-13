@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from betai.core.odds import fair_probabilities_dec
 from betai.core.opportunity import OpportunityEstimate
 from betai.core.schemas import Evidence
 from betai.core.strategies import (
@@ -132,9 +133,10 @@ def feature(r: StrategySignalResult, key: str) -> Any:
     return next(f.value for f in r.features if f.key == key)
 
 
-def fair(yes_odds: list[str], no_odds: list[str]) -> Decimal:
+def fair(yes_odds: list[str], no_odds: list[str], method: str = "SHIN") -> Decimal:
+    """Mean fair probability with the given margin removal method (SHIN is the default setting)."""
     parts = [
-        (1 / Decimal(y)) / ((1 / Decimal(y)) + (1 / Decimal(n)))
+        fair_probabilities_dec([y, n], method)[0]  # type: ignore[arg-type]
         for y, n in zip(yes_odds, no_odds, strict=True)
     ]
     return sum(parts, Decimal(0)) / len(parts)
@@ -172,8 +174,27 @@ def test_estimate_is_the_margin_free_consensus_of_the_bookmakers_that_moved() ->
     assert re.fullmatch(r"\d\.\d{4}", e.probability)
     assert Decimal("0") <= Decimal(e.probability) <= Decimal("1")
     OpportunityEstimate.model_validate(e.model_dump(by_alias=True))
-    # The fair chance is above what the lagging price implies (1 / 5.00 = 0.20), which is the point.
-    assert Decimal(e.probability) > Decimal("0.2")
+    # With proportional margin removal the fair chance is above what the lagging price implies
+    # (1 / 5.00 = 0.20). Shin puts more of the margin on this longshot, so there it is below: the
+    # method matters, and the value check against the price decides.
+    proportional = signal(make(devigMethod="PROPORTIONAL")).estimates[0]
+    assert Decimal(proportional.probability) > Decimal("0.2")
+    assert Decimal(e.probability) < Decimal("0.2")
+
+
+@pytest.mark.parametrize("method", ["PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"])
+def test_estimate_follows_the_devig_method(method: str) -> None:
+    r = signal(make(devigMethod=method))
+    assert r.estimates[0].probability == f"{fair(['4.50', '4.70'], ['1.18', '1.17'], method):.4f}"
+    assert feature(r, "market.devig_method") == method
+    stats = next(e for e in r.evidence if e.kind == "STATISTIC")
+    assert "method" in stats.text
+
+
+def test_shin_shades_the_longshot_below_proportional() -> None:
+    shin = Decimal(signal(make()).estimates[0].probability)
+    proportional = Decimal(signal(make(devigMethod="PROPORTIONAL")).estimates[0].probability)
+    assert shin < proportional
 
 
 def test_evidence_separates_fact_market_statistic_and_inference() -> None:
@@ -196,11 +217,11 @@ def test_evidence_separates_fact_market_statistic_and_inference() -> None:
     inferences = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(inferences) == 1
     assert "not a confirmed fact" in inferences[0].text
-    assert inferences[0].source == "market-lag v1.0.1"
+    assert inferences[0].source == "market-lag v1.1.0"
     stats = [e for e in r.evidence if e.kind == "STATISTIC"]
     assert len(stats) == 1 and "margin removed" in stats[0].text
     # Nothing our skill concludes is labelled as a fact.
-    assert all(e.source != "market-lag v1.0.1" for e in facts + market)
+    assert all(e.source != "market-lag v1.1.0" for e in facts + market)
 
 
 def test_substitute_and_unlisted_players_are_described_as_the_lineup_says() -> None:
@@ -552,10 +573,10 @@ def test_abstains_on_an_invalid_decision_time() -> None:
 def test_registered_as_implemented_and_switched_on_by_default() -> None:
     meta = get_strategy_meta("market-lag")
     assert meta is not None
-    assert meta.status == "IMPLEMENTED" and meta.version == "1.0.1" == MARKET_LAG.version
+    assert meta.status == "IMPLEMENTED" and meta.version == "1.1.0" == MARKET_LAG.version
     assert list(meta.relevant_markets) == list(MARKET_LAG.relevant_markets)
     assert IMPLEMENTED_SKILLS["market-lag"] is MARKET_LAG
     assert get_strategy_skill("market-lag") is MARKET_LAG
     assert default_strategy_toggles()["market-lag"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
     assert re.search("[–—]|--", MARKET_LAG.description + MARKET_LAG.plain_description) is None

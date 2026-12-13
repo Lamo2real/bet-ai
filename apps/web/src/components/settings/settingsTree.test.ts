@@ -201,6 +201,83 @@ describe('danger rules', () => {
   });
 });
 
+describe('margin removal method', () => {
+  it('is a picks leaf with every core method, Shin first and the default', () => {
+    const found = allLeaves().find((l) => l.leaf.path === 'picks.devigMethod');
+    expect(found).toBeDefined();
+    const leaf = found!.leaf;
+    expect(leaf.title).toBe("How we remove the bookmaker's margin");
+    expect(leaf.control.type).toBe('select');
+    const options = leaf.control.type === 'select' ? leaf.control.options.map((o) => o.value) : [];
+    expect(options).toEqual(['SHIN', 'PROPORTIONAL', 'POWER', 'ODDS_RATIO']);
+    expect(S.picks.devigMethod).toBe('SHIN');
+    expect(leaf.summary('SHIN', S)).toBe('Shin (default)');
+    for (const v of options) expect(leaf.fruit(v, S)).toMatch(/margin/);
+    expect(searchLeaves('devig').some((l) => l.leaf.id === 'picks-devigMethod')).toBe(true);
+  });
+});
+
+describe('value gates', () => {
+  const leafAt = (path: string) => {
+    const found = allLeaves().find((l) => l.leaf.path === path);
+    expect(found, path).toBeDefined();
+    return found!.leaf;
+  };
+  const withPicks = (picks: Partial<Settings['picks']>): Settings => ({ ...S, picks: { ...S.picks, ...picks } });
+
+  it('has leaves for the lead over the fair price, the odds cap and every odds band value', () => {
+    for (const path of [
+      'picks.minEdgeOverFair',
+      'picks.maxOdds',
+      'picks.oddsBands.shortUpTo',
+      'picks.oddsBands.midUpTo',
+      'picks.oddsBands.shortMultiplier',
+      'picks.oddsBands.midMultiplier',
+      'picks.oddsBands.longMultiplier',
+    ]) {
+      leafAt(path);
+    }
+    expect(S.picks.minEdgeOverFair).toBe('0.02');
+    expect(S.picks.maxOdds).toBeNull();
+  });
+
+  it('the lead over the fair price is a slider in points', () => {
+    const leaf = leafAt('picks.minEdgeOverFair');
+    expect(leaf.summary('0.02', S)).toBe('2 points or more');
+    expect(leaf.fruit('0.02', S)).toContain('32%');
+    expect(leaf.fruit('0', S)).toMatch(/any amount/);
+    const prompt = dangerFor(leaf, '0.005', S);
+    expect(prompt?.message).toMatch(/fair price/);
+  });
+
+  it('an empty odds cap means no limit', () => {
+    const leaf = leafAt('picks.maxOdds');
+    expect(leaf.control.type === 'decimal' && leaf.control.optional).toBe(true);
+    expect(leaf.summary(null, S)).toBe('No limit');
+    expect(leaf.validate?.(null, S)).toBeNull();
+    expect(leaf.validate?.('8.00', S)).toBeNull();
+    expect(leaf.validate?.('1.00', S)).toMatch(/smallest/);
+    expect(leaf.fruit('8.00', S)).toBe('We never suggest odds above 8.00.');
+  });
+
+  it('band edges stay in order and multipliers stay between 1 and 10', () => {
+    expect(leafAt('picks.oddsBands.shortUpTo').validate?.('6.00', S)).toMatch(/below where middle odds end/);
+    expect(leafAt('picks.oddsBands.midUpTo').validate?.('3.00', S)).toMatch(/above where short odds end/);
+    expect(leafAt('picks.oddsBands.midUpTo').validate?.('7.00', S)).toBeNull();
+    const mult = leafAt('picks.oddsBands.longMultiplier');
+    expect(mult.validate?.('0.5', S)).toMatch(/smallest/);
+    expect(mult.validate?.('11', S)).toMatch(/biggest/);
+    expect(mult.summary('2.00', S)).toBe('2 times');
+  });
+
+  it('fruit shows the edge each band needs, with decimals only', () => {
+    expect(leafAt('picks.oddsBands.longMultiplier').fruit('2.00', S)).toBe('These odds need 2 times your smallest edge: 10% or more.');
+    expect(leafAt('picks.oddsBands.midUpTo').fruit('6.00', withPicks({ minExpectedValue: '0.04' }))).toBe(
+      'Odds above 3.00 and up to 6.00 need 6% or more. Above 6.00 need 8% or more.',
+    );
+  });
+});
+
 describe('paths and decimals', () => {
   it('builds nested patches and keeps hyphenated keys', () => {
     expect(patchFor('picks.strategies.defender-to-attacker', false)).toEqual({ picks: { strategies: { 'defender-to-attacker': false } } });

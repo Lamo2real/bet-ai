@@ -239,6 +239,18 @@ class PlayerPositionHistory(Base):
     data_source: Mapped[str] = _data_source()
 
 
+class Referee(Base):
+    """A match official. DEMO referees are fictional people."""
+
+    __tablename__ = "referees"
+    __table_args__ = (_data_source_check("referees"),)
+
+    id: Mapped[str] = _id()
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    data_source: Mapped[str] = _data_source()
+    created_at: Mapped[dt.datetime] = _created_at()
+
+
 class Fixture(Base):
     __tablename__ = "fixtures"
     __table_args__ = (
@@ -246,8 +258,12 @@ class Fixture(Base):
         CheckConstraint(
             "status in ('SCHEDULED','LIVE','FINISHED','POSTPONED','CANCELLED')", name="fixtures_status_chk"
         ),
+        CheckConstraint(
+            "(referee_id is null) = (referee_assigned_at is null)", name="fixtures_referee_assigned_chk"
+        ),
         Index("fixtures_kickoff_idx", "kickoff_at"),
         Index("fixtures_status_kickoff_idx", "status", "kickoff_at"),
+        Index("fixtures_referee_idx", "referee_id"),
     )
 
     id: Mapped[str] = _id()
@@ -259,6 +275,10 @@ class Fixture(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
     home_goals: Mapped[int | None] = mapped_column(Integer)
     away_goals: Mapped[int | None] = mapped_column(Integer)
+    #: The assigned referee, and when the assignment was published (both or neither). The engine
+    #: reads the referee only when ``referee_assigned_at`` is at or before the decision time.
+    referee_id: Mapped[str | None] = _fk("referees.id", required=False)
+    referee_assigned_at: Mapped[dt.datetime | None] = _ts(required=False)
     data_source: Mapped[str] = _data_source()
     created_at: Mapped[dt.datetime] = _created_at()
     updated_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False, server_default=func.now())
@@ -351,6 +371,7 @@ class PlayerMatchStatistic(Base):
     __tablename__ = "player_match_statistics"
     __table_args__ = (
         _data_source_check("player_match_statistics"),
+        CheckConstraint("(xg is null or xg >= 0) and (npxg is null or npxg >= 0)", name="pms_xg_chk"),
         Index("pms_fixture_player_uq", "fixture_id", "player_id", unique=True),
         Index("pms_player_idx", "player_id"),
     )
@@ -370,6 +391,9 @@ class PlayerMatchStatistic(Base):
     #: Crosses attempted and key passes (passes leading straight to a shot). NULL = not supplied.
     crosses: Mapped[int | None] = mapped_column(Integer)
     key_passes: Mapped[int | None] = mapped_column(Integer)
+    #: Expected goals and non-penalty expected goals for the match (numeric). NULL = not supplied.
+    xg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
+    npxg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     recorded_at: Mapped[dt.datetime] = _ts()
     data_source: Mapped[str] = _data_source()
 
@@ -602,6 +626,17 @@ class Recommendation(Base):
             "('MAX_STAKE_PER_BET','BANKROLL_PERCENT','AVAILABLE_BALANCE')",
             name="recommendations_stake_capped_by_chk",
         ),
+        CheckConstraint(
+            "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
+            name="recommendations_devig_method_chk",
+        ),
+        # The decision probability is the blend when there is one, otherwise the model's own.
+        CheckConstraint(
+            "(blended_probability is null and estimated_probability = model_probability) or "
+            "(blended_probability is not null and market_probability is not null "
+            "and blend_version is not null and estimated_probability = blended_probability)",
+            name="recommendations_blend_chk",
+        ),
         Index("recommendations_user_status_idx", "user_id", "status", "created_at"),
         Index("recommendations_fixture_idx", "fixture_id"),
     )
@@ -625,15 +660,27 @@ class Recommendation(Base):
     tactical_headline: Mapped[str] = mapped_column(Text, nullable=False)
     # Snapshot of other bookmakers' prices at creation (OddsQuote[]).
     comparable_prices: Mapped[Any] = mapped_column(JSONB, nullable=False)
+    # The probability EV, value gates and stake use (and the one ACCEPT BET re-checks with): the
+    # blended probability when there is one, otherwise the model probability (see recommendations_blend_chk).
     estimated_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
+    # The skill's own estimate, before any blend with the market.
+    model_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
+    # Fair market probability the blend used. NULL when no blend was made.
+    market_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # Benter-style blend of model and market (betai.core.blend). NULL when no blend was made.
+    blended_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    blend_version: Mapped[str | None] = mapped_column(Text)
     implied_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     margin_adjusted_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # How the margin was removed for margin_adjusted_probability (PROPORTIONAL, SHIN, POWER,
+    # ODDS_RATIO). NULL when there is no margin-adjusted probability, or for rows from before 0003.
+    devig_method: Mapped[str | None] = mapped_column(Text)
     expected_value: Mapped[Decimal] = mapped_column(Numeric(18, 8, asdecimal=True), nullable=False)
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)
     proposed_stake: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     # Short plain line on how the stake was sized ("Quarter Kelly: 3.5% of bankroll, cut to the
-    # 1% cap") and which cap cut it. NULL on tips made before migration 0003.
+    # 1% cap") and which cap cut it. NULL on tips made before migration 0008.
     stake_explanation: Mapped[str | None] = mapped_column(Text)
     stake_capped_by: Mapped[str | None] = mapped_column(Text)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)

@@ -131,6 +131,7 @@ def _recommendation(c: Chain, rid: str) -> m.Recommendation:
         tactical_headline="Demo headline",
         comparable_prices=[],
         estimated_probability=Decimal("0.55000000"),
+        model_probability=Decimal("0.55000000"),
         implied_probability=Decimal("0.47619048"),
         expected_value=Decimal("0.15500000"),
         confidence=60,

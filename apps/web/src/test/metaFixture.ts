@@ -56,7 +56,17 @@ export const META_FIXTURE: Meta = {
         "opponent-weakness": true,
         "market-lag": true,
         "odds-comparison": true
-      }
+      },
+      "devigMethod": "SHIN",
+      "minEdgeOverFair": "0.02",
+      "oddsBands": {
+        "shortUpTo": "3.00",
+        "midUpTo": "6.00",
+        "shortMultiplier": "1.00",
+        "midMultiplier": "1.50",
+        "longMultiplier": "2.00"
+      },
+      "maxOdds": null
     },
     "alerts": {
       "inApp": true,
@@ -188,7 +198,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_ASSIST",
         "PLAYER_PASSES",
         "PLAYER_TACKLES"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "defender-to-attacker",
@@ -201,7 +212,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_SHOTS_ON_TARGET",
         "ANYTIME_GOALSCORER",
         "PLAYER_ASSIST"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "advanced-full-back",
@@ -213,7 +225,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_ASSIST",
         "PLAYER_SHOTS",
         "PLAYER_PASSES"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "formation-change",
@@ -226,7 +239,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_PASSES",
         "PLAYER_TACKLES",
         "PLAYER_ASSIST"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "penalty-responsibility",
@@ -237,7 +251,8 @@ export const META_FIXTURE: Meta = {
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS_ON_TARGET"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "set-piece-responsibility",
@@ -249,7 +264,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_ASSIST",
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "expected-minutes-mismatch",
@@ -263,7 +279,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_PASSES",
         "PLAYER_TACKLES",
         "ANYTIME_GOALSCORER"
-      ]
+      ],
+      "minExpectedValueFloor": "0.05"
     },
     {
       "key": "substitution-tactical-change",
@@ -275,7 +292,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_SHOTS",
         "PLAYER_SHOTS_ON_TARGET",
         "ANYTIME_GOALSCORER"
-      ]
+      ],
+      "minExpectedValueFloor": "0"
     },
     {
       "key": "opponent-weakness",
@@ -288,14 +306,15 @@ export const META_FIXTURE: Meta = {
         "PLAYER_SHOTS_ON_TARGET",
         "ANYTIME_GOALSCORER",
         "PLAYER_ASSIST"
-      ]
+      ],
+      "minExpectedValueFloor": "0"
     },
     {
       "key": "market-lag",
       "name": "Market lag",
       "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
       "status": "IMPLEMENTED",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
@@ -303,14 +322,15 @@ export const META_FIXTURE: Meta = {
         "PLAYER_ASSIST",
         "PLAYER_PASSES",
         "PLAYER_TACKLES"
-      ]
+      ],
+      "minExpectedValueFloor": "0"
     },
     {
       "key": "odds-comparison",
       "name": "Odds comparison",
       "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
       "status": "IMPLEMENTED",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
@@ -318,7 +338,8 @@ export const META_FIXTURE: Meta = {
         "PLAYER_ASSIST",
         "PLAYER_PASSES",
         "PLAYER_TACKLES"
-      ]
+      ],
+      "minExpectedValueFloor": "0"
     }
   ],
   "safeLimitRules": [
@@ -423,6 +444,14 @@ export const META_FIXTURE: Meta = {
       "threshold": "0.10",
       "onlyWhen": null,
       "message": "Bets would go through even if the odds drop by more than 10%. Are you sure?"
+    },
+    {
+      "path": "picks.minEdgeOverFair",
+      "rule": "below 0.01",
+      "kind": "lessThan",
+      "threshold": "0.01",
+      "onlyWhen": null,
+      "message": "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
     }
   ]
 };

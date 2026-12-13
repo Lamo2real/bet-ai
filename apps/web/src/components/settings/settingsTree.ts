@@ -79,8 +79,11 @@ export type ControlSpec =
   | { type: 'slider'; min: number; max: number; step: number; store: 'int' | 'fraction'; format: (n: number) => string }
   | { type: 'money' }
   | { type: 'number'; min: number; max: number; suffix?: string }
-  /** Decimal string typed by the user, with a unit after it ("1.00" %). */
-  | { type: 'decimal'; min: string; max: string; suffix: string; decimals: number }
+  /**
+   * Decimal string typed by the user, with a unit after it ("1.00" %). `optional`: an empty box
+   * saves null (for example "no limit").
+   */
+  | { type: 'decimal'; min: string; max: string; suffix: string; decimals: number; optional?: boolean; placeholder?: string }
   | { type: 'select'; options: ChoiceOption[] }
   /** Pick several. emptyMeansAll: no chip chosen = everything allowed. */
   | { type: 'chips'; source: 'markets' | 'competitions' | 'bookmakers'; emptyMeansAll: boolean }
@@ -209,6 +212,30 @@ function roundDownText(s: Settings, amount: string, step: string): string {
   return money(s, a.dividedBy(st).floor().times(st).toFixed(2, Decimal.ROUND_DOWN));
 }
 
+/** Plain check for a typed decimal between min and max (inclusive). */
+function validateDecimalRange(value: string, min: string, max: string, example: string): string | null {
+  if (value.trim() === '') return `Type a number, for example ${example}.`;
+  const d = safeDec(value);
+  if (!d) return `That is not a number. Use digits and a dot, for example ${example}.`;
+  if (d.lt(min)) return `The smallest you can choose is ${min}.`;
+  if (d.gt(max)) return `The biggest you can choose is ${max}.`;
+  return null;
+}
+
+/** "1.50" -> "1.5". */
+function plainNumber(v: string): string {
+  const d = safeDec(v);
+  return d ? d.toString() : v;
+}
+
+/** Required edge for the minimum EV times a band multiplier, as percent text. */
+function bandEdgeText(s: Settings, multiplier: string): string {
+  const min = safeDec(s.picks.minExpectedValue);
+  const m = safeDec(multiplier);
+  if (!min || !m) return fractionToPercentText(s.picks.minExpectedValue);
+  return fractionToPercentText(min.gt(0) ? min.times(m).toString() : min.toString());
+}
+
 function validateMoney(value: string): string | null {
   if (value.trim() === '') return 'Type an amount, for example 10.00.';
   const d = safeDec(value);
@@ -257,6 +284,26 @@ export function timeZoneCity(tz: string): string {
 // ---------------------------------------------------------------------------
 // Orchard 1: Money & Safety
 // ---------------------------------------------------------------------------
+
+/** Margin removal methods (core DevigMethod), plain name first. */
+export const DEVIG_METHOD_LABEL: Record<string, string> = {
+  SHIN: 'Shin (default)',
+  PROPORTIONAL: 'Proportional (simplest)',
+  POWER: 'Power',
+  ODDS_RATIO: 'Odds ratio',
+};
+
+const DEVIG_METHOD_OPTIONS: ChoiceOption[] = ['SHIN', 'PROPORTIONAL', 'POWER', 'ODDS_RATIO'].map((value) => ({
+  value,
+  label: DEVIG_METHOD_LABEL[value] ?? value,
+}));
+
+const DEVIG_METHOD_FRUIT: Record<string, string> = {
+  SHIN: 'We take more of the margin off unlikely results, where bookmakers tend to hide more of it.',
+  PROPORTIONAL: 'We take the same share of the margin off every price.',
+  POWER: 'We take more of the margin off unlikely results, with the power formula (often a little more than Shin).',
+  ODDS_RATIO: 'We take more of the margin off unlikely results, with the odds ratio formula (often a little less than Shin).',
+};
 
 const STAKE_METHOD_LABEL: Record<string, string> = {
   FIXED: 'Same amount every time',
@@ -438,6 +485,7 @@ const moneyOrchard: Orchard = {
               description: 'How much of the Kelly amount to use.',
               help: 'Kelly is a formula that bets more when the edge looks bigger. Our chances are estimates, and full Kelly bets too much when they are a bit off, so a quarter to a half is the usual choice. A quarter is the default.',
               synonyms: ['stake', 'bet size', 'kelly', 'fraction'],
+              glossary: 'kelly',
               control: { type: 'slider', min: 5, max: 100, step: 5, store: 'fraction', format: (n) => `${n}%` },
               visibleWhen: (s) => s.money.stake.method === 'FRACTIONAL_KELLY',
               dangerTitle: 'Use more than half Kelly?',
@@ -704,6 +752,115 @@ function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
                 `Only picks with an estimated edge of at least +${fractionToPercentText(v)} (about ${new Decimal(1).plus(safeDec(v) ?? 0).toFixed(2)} back per 1 ${s.money.currency}, on average).`,
               summary: (v) => `+${fractionToPercentText(v)} or more`,
             }),
+            leaf<string>({
+              id: 'picks-devigMethod',
+              path: 'picks.devigMethod',
+              title: "How we remove the bookmaker's margin",
+              description: 'The way we turn odds into a fair chance before we compare prices.',
+              help: "Every bookmaker builds a fee (the margin) into its odds, so the chances add up to more than 100%. To find the fair chance we take that fee out. Bookmakers tend to hide more of their fee in unlikely results (long shots), so Shin, our default, takes more off those. Proportional takes the same share off every price. Changing this changes our fair chances a little, never the bookmaker's odds.",
+              synonyms: ['margin', 'devig', 'vig', 'overround', 'fair price', 'fair odds', 'shin', 'power', 'odds ratio', 'proportional'],
+              glossary: 'margin',
+              control: {
+                type: 'select',
+                options: DEVIG_METHOD_OPTIONS,
+              },
+              fruit: (v) => DEVIG_METHOD_FRUIT[v] ?? `We use the ${v} method.`,
+              summary: (v) => DEVIG_METHOD_LABEL[v] ?? v,
+            }),
+            leaf<string>({
+              id: 'picks-minEdgeOverFair',
+              path: 'picks.minEdgeOverFair',
+              title: 'Lead over the fair price',
+              description: 'How much more likely than the fair price our estimate must say.',
+              help: "When we can see every result of a market, we take the bookmaker's margin out to get a fair chance. Our own estimate must be at least this many points higher, or we skip the pick. Example: fair chance 30%, ours must be at least 32% with 2 points. This only works when the whole market is known.",
+              synonyms: ['edge', 'fair', 'fair price', 'margin', 'lead', 'beat the market', 'points'],
+              glossary: 'margin',
+              control: { type: 'slider', min: 0, max: 10, step: 0.5, store: 'fraction', format: (n) => `${n} ${n === 1 ? 'point' : 'points'}` },
+              dangerTitle: 'Show picks that barely beat the fair price?',
+              dangerConfirm: 'Yes, show them',
+              fruit: (v) => {
+                const points = safeDec(v)?.times(100).toString() ?? v;
+                return safeDec(v)?.isZero()
+                  ? 'Our estimate only has to be above the fair chance, by any amount.'
+                  : `Our estimate must be at least ${points} ${points === '1' ? 'point' : 'points'} above the fair chance (for example 30% fair needs ${safeDec(v) ? new Decimal(30).plus(safeDec(v)!.times(100)).toString() : '30'}% or more).`;
+              },
+              summary: (v) => `${safeDec(v)?.times(100).toString() ?? v} points or more`,
+            }),
+          ],
+        },
+        {
+          id: 'longOdds',
+          title: 'Longer odds need a bigger edge',
+          description: 'Long shots win rarely, so a small mistake costs more. We ask for more on them.',
+          leaves: [
+            leaf<string | null>({
+              id: 'picks-maxOdds',
+              path: 'picks.maxOdds',
+              title: 'Longest odds',
+              description: 'Never suggest bets with odds above this. Leave empty for no limit.',
+              help: 'Odds of 10.00 mean the bookmaker thinks it happens about 1 time in 10. The longer the odds, the harder they are to price well. Leave the box empty to allow any odds.',
+              synonyms: ['odds', 'long shot', 'longshot', 'cap', 'limit', 'maximum', 'max odds'],
+              glossary: 'odds',
+              control: { type: 'decimal', min: '1.01', max: '1000', suffix: '', decimals: 2, optional: true, placeholder: 'No limit' },
+              validate: (v) => (v === null ? null : validateDecimalRange(v, '1.01', '1000', '8.00')),
+              fruit: (v) => (v === null ? 'Any odds can be suggested.' : `We never suggest odds above ${v}.`),
+              summary: (v) => (v === null ? 'No limit' : `Up to ${v}`),
+            }),
+            leaf<string>({
+              id: 'picks-oddsBands-shortUpTo',
+              path: 'picks.oddsBands.shortUpTo',
+              title: 'Short odds go up to',
+              description: 'Odds up to this are short odds.',
+              help: 'Short odds are likely results. They use the first multiplier below, usually 1, so your smallest edge applies as it is.',
+              synonyms: ['odds', 'band', 'short', 'favourite', 'favorite'],
+              glossary: 'odds',
+              control: { type: 'decimal', min: '1.01', max: '1000', suffix: '', decimals: 2 },
+              validate: (v, s) => {
+                const range = validateDecimalRange(v, '1.01', '1000', '3.00');
+                if (range) return range;
+                return safeDec(v)!.gte(safeDec(s.picks.oddsBands.midUpTo) ?? 0) ? `This must be below where middle odds end (${s.picks.oddsBands.midUpTo}).` : null;
+              },
+              fruit: (v, s) => `Odds up to ${v} need an edge of ${bandEdgeText(s, s.picks.oddsBands.shortMultiplier)} or more.`,
+              summary: (v) => `Up to ${v}`,
+            }),
+            leaf<string>({
+              id: 'picks-oddsBands-midUpTo',
+              path: 'picks.oddsBands.midUpTo',
+              title: 'Middle odds go up to',
+              description: 'Odds above short odds and up to this are middle odds. Anything longer is long odds.',
+              help: 'Middle odds win less often than short odds, so we ask for a bit more edge on them. Anything above this counts as long odds.',
+              synonyms: ['odds', 'band', 'middle', 'long', 'long shot'],
+              glossary: 'odds',
+              control: { type: 'decimal', min: '1.01', max: '1000', suffix: '', decimals: 2 },
+              validate: (v, s) => {
+                const range = validateDecimalRange(v, '1.01', '1000', '6.00');
+                if (range) return range;
+                return safeDec(v)!.lte(safeDec(s.picks.oddsBands.shortUpTo) ?? 0) ? `This must be above where short odds end (${s.picks.oddsBands.shortUpTo}).` : null;
+              },
+              fruit: (v, s) => `Odds above ${s.picks.oddsBands.shortUpTo} and up to ${v} need ${bandEdgeText(s, s.picks.oddsBands.midMultiplier)} or more. Above ${v} need ${bandEdgeText(s, s.picks.oddsBands.longMultiplier)} or more.`,
+              summary: (v) => `Up to ${v}`,
+            }),
+            ...(
+              [
+                ['shortMultiplier', 'Short odds multiplier', 'How many times your smallest edge short odds need.', '1.00'],
+                ['midMultiplier', 'Middle odds multiplier', 'How many times your smallest edge middle odds need.', '1.50'],
+                ['longMultiplier', 'Long odds multiplier', 'How many times your smallest edge long odds need.', '2.00'],
+              ] as const
+            ).map(([key, title, description, example]) =>
+              leaf<string>({
+                id: `picks-oddsBands-${key}`,
+                path: `picks.oddsBands.${key}`,
+                title,
+                description,
+                help: 'Your smallest edge is multiplied by this number for these odds. 1 keeps it as it is, 2 doubles it. It can only raise the bar, never lower it.',
+                synonyms: ['multiplier', 'odds', 'band', 'edge', 'expected value', 'long shot'],
+                glossary: 'expectedValue',
+                control: { type: 'decimal', min: '1', max: '10', suffix: '×', decimals: 2 },
+                validate: (v) => validateDecimalRange(v, '1', '10', example),
+                fruit: (v, s) => `These odds need ${plainNumber(v)} times your smallest edge: ${bandEdgeText(s, v)} or more.`,
+                summary: (v) => `${plainNumber(v)} times`,
+              }),
+            ),
           ],
         },
       ],

@@ -1,4 +1,4 @@
-"""Strategy skill: position-mismatch, v1.0.0.
+"""Strategy skill: position-mismatch, v1.1.0.
 
 Plain idea: a player is picked in a different position group (GK, DEF, MID, FWD) from his usual
 one, in any direction. His job on the pitch changes, so his shots, assists, passes and tackles
@@ -16,6 +16,13 @@ This is the general version of defender-to-attacker and reuses its blending help
     rate90  = w * playerRate90(new role group) + (1 - w) * personal
     w       = groupMinutes / (groupMinutes + 900)   (same shrinkage as defender-to-attacker)
     change  = rate90 / usual90 - 1
+
+Goals: shots times conversion by default. When every role group used carries non-penalty
+expected goals (npxG), goals per 90 are blended the same way from npxG90 and the positional
+goals prior (prior shots times prior conversion), and P(score) = 1 - exp(-lambda).
+
+Probabilities are averaged over a minutes mixture from his recent matches and the lineup
+(``minutes.py``) instead of one expected minutes value (no Jensen bias).
 
 The positional prior for the new role is scaled to the player (``personal``), so a quiet
 winger moved to midfield is not lifted to an average midfielder's numbers. The player factor
@@ -51,14 +58,28 @@ from .defender_to_attacker import (
     context_multiplier,
     defender_to_attacker_triggers,
     empty_role_history,
+    has_npxg,
     history_weight,
     lineup_role_evidence,
+    minutes_evidence,
+    no_minutes_reason,
+    npxg_per90,
     per90,
     sum_role_history,
+    xg_evidence,
 )
-from .poisson import over_line_threshold, poisson_at_least
+from .minutes import (
+    MinutesDistribution,
+    build_minutes_distribution,
+    describe_distribution,
+    mean_minutes,
+    prob_at_least_mixture,
+    scale_minutes,
+)
+from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of, role_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleGroup,
     RoleHistory,
@@ -72,7 +93,7 @@ from .types import (
 )
 
 POSITION_MISMATCH_KEY = "position-mismatch"
-POSITION_MISMATCH_VERSION = "1.0.0"
+POSITION_MISMATCH_VERSION = "1.1.0"
 
 
 class _Thresholds(NamedTuple):
@@ -229,9 +250,17 @@ def _counts(hist: RoleHistory) -> dict[str, int | None]:
 
 
 def _blend_all(
-    hist: RoleHistory, weight: Decimal, priors: dict[str, Decimal | None], conversion: Decimal
+    hist: RoleHistory,
+    weight: Decimal,
+    priors: dict[str, Decimal | None],
+    conversion: Decimal,
+    goals_prior: Decimal | None = None,
 ) -> dict[str, Decimal | None]:
-    """Blend each counted metric (None when the history or the prior lacks it), then derive goals."""
+    """Blend each counted metric (None when the history or the prior lacks it), then derive goals.
+
+    With ``goals_prior`` (the npxG path), goals per 90 blend his own npxG per 90 with that prior;
+    otherwise goals are shots times conversion.
+    """
     counts = _counts(hist)
     out: dict[str, Decimal | None] = {}
     for name in _COUNTED:
@@ -241,8 +270,27 @@ def _blend_all(
         )
     shots = out["shots"] or Decimal(0)
     out["shots_on_target"] = min_dec(out["shots_on_target"] or Decimal(0), shots)
-    out["goals"] = shots * conversion
+    if goals_prior is None:
+        out["goals"] = shots * conversion
+    else:
+        out["goals"] = blend_rate(npxg_per90(hist), goals_prior, weight)
     return out
+
+
+def _prior_goals(prior: PositionPrior) -> Decimal:
+    """Positional goals per 90: prior shots times prior conversion."""
+    return prior.shots * prior.conversion
+
+
+def uses_npxg(inp: StrategyInput) -> bool:
+    """The npxG path: his usual role group has npxG, and the new group has it too when it has
+    minutes (a group without minutes gets weight 0 anyway)."""
+    usual = inp.history.get(role_group_of(inp.player.usual_position)) or empty_role_history()
+    if not has_npxg(usual):
+        return False
+    group = role_group_of(inp.match_role.position)
+    new = inp.history.get(group) or empty_role_history()
+    return new.minutes <= 0 or new.npxg is not None
 
 
 def _prior_rate(prior: PositionPrior, name: str) -> Decimal:
@@ -250,7 +298,7 @@ def _prior_rate(prior: PositionPrior, name: str) -> Decimal:
     return value
 
 
-def _usual_rates(inp: StrategyInput, total: RoleHistory) -> _Rates:
+def _usual_rates(inp: StrategyInput, total: RoleHistory, xg: bool = False) -> _Rates:
     """Baseline: his usual role group history blended with the prior for his usual position."""
     position = inp.player.usual_position
     prior = POSITION_PRIORS[position]
@@ -263,10 +311,13 @@ def _usual_rates(inp: StrategyInput, total: RoleHistory) -> _Rates:
         # bare positional prior must not stand in for it (spec: every group used supplies them).
         for name in _OPTIONAL:
             priors[name] = None
-    return _Rates(_blend_all(hist, weight, priors, conversion), conversion, weight, hist.minutes)
+    goals_prior = _prior_goals(prior) if xg else None
+    return _Rates(_blend_all(hist, weight, priors, conversion, goals_prior), conversion, weight, hist.minutes)
 
 
-def _new_rates(inp: StrategyInput, total: RoleHistory, usual: _Rates, scale: Decimal = Decimal(1)) -> _Rates:
+def _new_rates(
+    inp: StrategyInput, total: RoleHistory, usual: _Rates, scale: Decimal = Decimal(1), xg: bool = False
+) -> _Rates:
     """New role: his new role group history blended with a personal prior for the new position.
 
     Personal prior = prior for the new position times his player factor (usual rate / prior for
@@ -293,7 +344,14 @@ def _new_rates(inp: StrategyInput, total: RoleHistory, usual: _Rates, scale: Dec
     hist = empty_role_history() if same_group else inp.history.get(group) or empty_role_history()
     weight = history_weight(hist.minutes)
     conversion = blended_conversion(total, new_prior.conversion * scale)
-    return _Rates(_blend_all(hist, weight, priors, conversion), conversion, weight, hist.minutes)
+    goals_prior: Decimal | None = None
+    usual_goals = usual.per90["goals"]
+    if xg and usual_goals is not None:
+        # Same player factor idea as the counted metrics: his usual goals rate over the prior.
+        factor = usual_goals / _prior_goals(usual_prior)
+        factor = max_dec(t.player_factor_min, min_dec(t.player_factor_max, factor))
+        goals_prior = _prior_goals(new_prior) * factor * scale
+    return _Rates(_blend_all(hist, weight, priors, conversion, goals_prior), conversion, weight, hist.minutes)
 
 
 def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
@@ -345,8 +403,8 @@ def _change(new: Decimal | None, usual: Decimal | None) -> Decimal | None:
     return new / usual - 1
 
 
-def _probability(lam: Decimal, line: str | None, selection: Selection) -> Decimal:
-    p_over = poisson_at_least(lam, 1 if line is None else over_line_threshold(line))
+def _probability(rate: Decimal, dist: MinutesDistribution, line: str | None, selection: Selection) -> Decimal:
+    p_over = prob_at_least_mixture(rate, dist, 1 if line is None else over_line_threshold(line))
     return p_over if selection in ("OVER", "YES") else Decimal(1) - p_over
 
 
@@ -360,12 +418,14 @@ def _with_article(words: str) -> str:
     return f"{'an' if words[:1].lower() in 'aeiou' else 'a'} {words}"
 
 
-def _probabilities(picks: list[_Pick], rates: _Rates, minutes: Decimal, ctx: Decimal) -> list[Decimal]:
+def _probabilities(
+    picks: list[_Pick], rates: _Rates, dist: MinutesDistribution, ctx: Decimal
+) -> list[Decimal]:
     out: list[Decimal] = []
     for pick in picks:
         rate = rates.per90[pick.metric.name] or Decimal(0)
-        lam = rate * minutes / 90 * (ctx if pick.metric.uses_context else Decimal(1))
-        out.append(_probability(lam, pick.line, pick.selection))
+        scaled = rate * (ctx if pick.metric.uses_context else Decimal(1))
+        out.append(_probability(scaled, dist, pick.line, pick.selection))
     return out
 
 
@@ -394,6 +454,8 @@ def _build_evidence(
     usual: _Rates,
     changes: dict[str, Decimal | None],
     moved: list[_Metric],
+    dist: MinutesDistribution,
+    p_goal: Decimal | None,
 ) -> list[Evidence]:
     p = inp.player
     pos = inp.match_role.position
@@ -448,6 +510,9 @@ def _build_evidence(
             observed_at_utc=inp.now,
         )
     )
+    if p_goal is not None:
+        evidence.extend(xg_evidence(inp, usual_hist, _GROUP_WORDS[usual_group], p_goal, skill_source))
+    evidence.extend(minutes_evidence(inp, dist, skill_source))
     return evidence
 
 
@@ -481,11 +546,16 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
         )
     total = sum_role_history(inp)
     reasons = _abstain_reasons(inp, total)
-    if reasons:
+    dist = build_minutes_distribution(inp)
+    if dist is None and not reasons:
+        # Only when nothing else explains it (today the no-lineup reason always does).
+        reasons.append(no_minutes_reason())
+    if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 
-    usual = _usual_rates(inp, total)
-    new = _new_rates(inp, total, usual)
+    xg = uses_npxg(inp)
+    usual = _usual_rates(inp, total, xg)
+    new = _new_rates(inp, total, usual, xg=xg)
     changes = {m.name: _change(new.per90[m.name], usual.per90[m.name]) for m in _METRICS}
     picks = _picks(changes)
     if not picks:
@@ -499,7 +569,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
 
     ctx = context_multiplier(inp)
     minutes = inp.expected_minutes.minutes
-    base = _probabilities(picks, new, minutes, ctx)
+    base = _probabilities(picks, new, dist, ctx)
     estimates = [
         MarketEstimate(
             market=pk.metric.market,
@@ -511,19 +581,18 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
     ]
 
     # Sensitivity: nudge minutes by 15% and priors by 20% both ways; keep the largest relative move.
-    low = _probabilities(picks, _new_rates(inp, total, usual, Decimal("0.8")), minutes * Decimal("0.85"), ctx)
+    low = _probabilities(
+        picks, _new_rates(inp, total, usual, Decimal("0.8"), xg), scale_minutes(dist, Decimal("0.85")), ctx
+    )
     high = _probabilities(
-        picks,
-        _new_rates(inp, total, usual, Decimal("1.2")),
-        min(Decimal(90), minutes * Decimal("1.15")),
-        ctx,
+        picks, _new_rates(inp, total, usual, Decimal("1.2"), xg), scale_minutes(dist, Decimal("1.15")), ctx
     )
     sensitivity = Decimal(0)
     for b, lo, hi in zip(base, low, high, strict=True):
         s = abs(hi - lo) / (b * 2) if b > 0 else Decimal(1)
         sensitivity = max(sensitivity, s)
 
-    exposure = minutes / 90 * ctx
+    exposure = mean_minutes(dist) / 90 * ctx
     features = [
         StrategyFeature(key="role.usual_group", value=position_group_of(usual_pos)),
         StrategyFeature(key="role.match_group", value=position_group_of(pos)),
@@ -545,8 +614,12 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
         features.append(StrategyFeature(key=f"change.{m.name}", value=fmt4(change)))
     features += [
         StrategyFeature(key="model.conversion", value=fmt4(new.conversion)),
+        StrategyFeature(key="model.goal_model", value="NPXG" if xg else "SHOTS_X_CONVERSION"),
         StrategyFeature(key="minutes.expected", value=minutes),
         StrategyFeature(key="minutes.certainty", value=inp.expected_minutes.certainty),
+        StrategyFeature(key="minutes.distribution", value=describe_distribution(dist)),
+        StrategyFeature(key="minutes.source", value=dist.source),
+        StrategyFeature(key="minutes.did_not_play_share", value=fmt4(dist.did_not_play_share)),
         StrategyFeature(key="context.multiplier", value=fmt4(ctx)),
         StrategyFeature(key="model.lambda_shots", value=fmt4((new.per90["shots"] or Decimal(0)) * exposure)),
         StrategyFeature(key="model.lambda_goals", value=fmt4((new.per90["goals"] or Decimal(0)) * exposure)),
@@ -554,6 +627,9 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
     ]
 
     moved = [m for m in _METRICS if any(pk.metric is m for pk in picks)]
+    p_goal: Decimal | None = None
+    if xg:
+        p_goal = prob_at_least_mixture((new.per90["goals"] or Decimal(0)) * ctx, dist, 1)
     return StrategySignalResult(
         kind="SIGNAL",
         signals=[
@@ -565,7 +641,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
                 ),
             )
         ],
-        evidence=_build_evidence(inp, total, new, usual, changes, moved),
+        evidence=_build_evidence(inp, total, new, usual, changes, moved, dist, p_goal),
         features=features,
         estimates=estimates,
     )
@@ -595,4 +671,5 @@ POSITION_MISMATCH = StrategySkill(
         "PLAYER_TACKLES",
     ),
     evaluate=evaluate_position_mismatch,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

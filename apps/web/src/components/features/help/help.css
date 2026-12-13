@@ -25,3 +25,4 @@
 .help-faq .disclosure__panel p { max-inline-size: 65ch; }
 .help-safety { margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: 70ch; }
 .help-safety li::marker { color: var(--color-accent); }
+.help-edge .disclosure__panel:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-2); }

@@ -20,9 +20,10 @@ from typing import Any, cast
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from betai.core.blend import DEFAULT_BLEND, BlendOutcome, blend_estimate
 from betai.core.confidence import ConfidenceInputs, ConfidenceInsufficient, ConfidenceOk, compute_confidence
 from betai.core.decimals import dec, dec_to_string, fmt4
-from betai.core.odds import potential_return
+from betai.core.odds import fair_probabilities, potential_return
 from betai.core.opportunity import (
     CompleteMarketOdds,
     OpportunityEstimate,
@@ -44,7 +45,9 @@ from betai.core.strategies import (
     ExpectedMinutes,
     FormationObservation,
     FormationRecord,
+    GoalkeeperProfile,
     MarketEstimate,
+    MatchMinutes,
     OpponentContext,
     PlayerAvailability,
     RoleGroup,
@@ -58,8 +61,10 @@ from betai.core.strategies import (
     TeamContext,
     TeamLineup,
     ZoneWeakness,
+    expected_start_minutes,
     get_strategy_skill,
     is_in_play_skill,
+    is_market_derived_skill,
     role_group_of,
     specificity_rank,
 )
@@ -170,6 +175,8 @@ def _history_for(
     totals: dict[RoleGroup, dict[str, int]] = {}
     #: Optional totals per group; None once any match in the group did not supply the number.
     extras: dict[RoleGroup, dict[str, int | None]] = {}
+    #: Expected goals totals per group (numeric); None once any match in the group lacks them.
+    xgs: dict[RoleGroup, dict[str, Decimal | None]] = {}
     stats_at: dt.datetime | None = None
     matches = 0
     for s, kickoff, status in rows:
@@ -191,6 +198,11 @@ def _history_for(
             value = cast(int | None, getattr(s, name))
             current = x[name]
             x[name] = None if value is None or current is None else current + value
+        xs = xgs.setdefault(group, {"xg": Decimal(0), "npxg": Decimal(0)})
+        for name in xs:
+            amount = cast(Decimal | None, getattr(s, name))
+            so_far = xs[name]
+            xs[name] = None if amount is None or so_far is None else so_far + amount
         matches += 1
         if stats_at is None or s.recorded_at > stats_at:
             stats_at = s.recorded_at
@@ -206,10 +218,33 @@ def _history_for(
             tackles=extras[g]["tackles"],
             crosses=extras[g]["crosses"],
             key_passes=extras[g]["key_passes"],
+            xg=xgs[g]["xg"],
+            npxg=xgs[g]["npxg"],
         )
         for g, t in totals.items()
     }
     return history, stats_at, matches
+
+
+def _expected_minutes(
+    provider_minutes: int | None,
+    provider_certainty: Decimal | None,
+    history: list[MatchMinutes],
+    now: dt.datetime,
+) -> ExpectedMinutes:
+    """Expected minutes for a starter.
+
+    The provider's number when it gives one. Otherwise the average of his recent starts (no
+    invented default). With neither, minutes and certainty are 0, so the minutes based skills
+    abstain ("too unsure how long he will play") instead of pricing a guess.
+    """
+    certainty = Decimal("0.6") if provider_certainty is None else provider_certainty
+    if provider_minutes is not None:
+        return ExpectedMinutes(minutes=Decimal(provider_minutes), certainty=certainty)
+    derived = expected_start_minutes(history, iso(now))
+    if derived is None:
+        return ExpectedMinutes(minutes=Decimal(0), certainty=Decimal(0))
+    return ExpectedMinutes(minutes=derived, certainty=certainty)
 
 
 def _snapshots_up_to(session: Session, selection_id: str, now: dt.datetime) -> list[m.OddsSnapshot]:
@@ -318,6 +353,9 @@ class _Candidate:
     contributions: list[_Contribution]
     #: Run recorder for the kept estimate.
     record: Callable[[str, list[str]], None]
+    #: Model, market and blended probability; ``blend.probability`` is the one EV, value gates and
+    #: stake use, and it is stored as the recommendation's ``estimated_probability``.
+    blend: BlendOutcome
 
 
 def _bet_key(e: MarketEstimate) -> tuple[str, str | None, str]:
@@ -357,6 +395,48 @@ def _merge_features(contributions: list[_Contribution]) -> list[StrategyFeature]
                 seen.add(feat.key)
                 merged.append(feat)
     return merged
+
+
+#: Feature key that records the margin removal method behind a fair probability.
+DEVIG_METHOD_FEATURE = "market.devig_method"
+
+
+def _note_devig_method(features: list[StrategyFeature], method: str) -> None:
+    """Add the margin removal method to the run's features (once; a skill may already name it)."""
+    if not any(f.key == DEVIG_METHOD_FEATURE for f in features):
+        features.append(StrategyFeature(key=DEVIG_METHOD_FEATURE, value=method))
+
+
+#: Feature keys that record the Benter-style blend of model and market (docs/STRATEGY_SKILLS.md).
+BLEND_FEATURES = (
+    "blend.kind",
+    "blend.version",
+    "blend.model_probability",
+    "blend.market_probability",
+    "blend.probability",
+)
+
+
+def _note_blend(features: list[StrategyFeature], blend: BlendOutcome) -> None:
+    """Record how the decision probability was made, with the run's features (once)."""
+    values = (
+        blend.kind,
+        blend.version,
+        blend.model_probability,
+        blend.market_probability,
+        blend.probability,
+    )
+    have = {f.key for f in features}
+    for key, value in zip(BLEND_FEATURES, values, strict=True):
+        if key not in have and value is not None:
+            features.append(StrategyFeature(key=key, value=value))
+
+
+def _market_probability(complete: CompleteMarketOdds | None, method: Any) -> str | None:
+    """Fair probability of our selection, worked out exactly as ``evaluate_opportunity`` does."""
+    if complete is None or len(complete.odds) < 2 or not 0 <= complete.selection_index < len(complete.odds):
+        return None
+    return fair_probabilities(complete.odds, method)[complete.selection_index]
 
 
 def _sensitivity(features: list[StrategyFeature]) -> Decimal:
@@ -410,6 +490,8 @@ class _TeamData:
     set_pieces: si.SetPieceData
     #: How weak this team is per zone, read by the other team's players.
     zone_weakness: list[ZoneWeakness]
+    #: This team's keeper in goal and usual starter, read by the other team's players.
+    goalkeepers: list[GoalkeeperProfile]
 
 
 def _team_data(
@@ -429,6 +511,7 @@ def _team_data(
         availability=si.availability(session, fixture_id, team_id, now),
         set_pieces=si.set_piece_data(session, team_id, now, data_source),
         zone_weakness=si.zone_weakness(session, team_id, competition_id, now, data_source),
+        goalkeepers=si.goalkeepers(session, team_id, lineup.players, now, data_source) if lineup else [],
     )
 
 
@@ -476,6 +559,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
             )
             for team_id in ((f.home_team_id, f.away_team_id) if starters else ())
         }
+        referee = si.referee_profile(session, fixture_row, now, opts.data_source) if starters else None
 
         for lp, lineup in starters:
             person = people.get(lp.player_id)
@@ -497,17 +581,17 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
             opp_id = f.away_team_id if lineup.team_id == f.home_team_id else f.home_team_id
             opponent = team_by_id.get(opp_id)
             mine, theirs = team_data[lineup.team_id], team_data[opp_id]
-            minutes_certainty = Decimal("0.6") if lp.minutes_certainty is None else lp.minutes_certainty
+            minutes_history = si.minutes_history(session, player.id, lineup.team_id, now)
+            expected_minutes = _expected_minutes(
+                lp.expected_minutes, lp.minutes_certainty, minutes_history, now
+            )
             strategy_input = StrategyInput(
                 fixture=FixtureSummary.model_validate(f.summary.model_dump(by_alias=True, mode="json")),
                 player=player,
                 match_role=match_role,
                 lineup_status=cast(Any, lineup.status),
                 history=history,
-                expected_minutes=ExpectedMinutes(
-                    minutes=Decimal(80 if lp.expected_minutes is None else lp.expected_minutes),
-                    certainty=minutes_certainty,
-                ),
+                expected_minutes=expected_minutes,
                 team=TeamContext(
                     name=own.name if own else player.team,
                     attack_index=own.attack_index if own and own.attack_index else None,
@@ -526,6 +610,8 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         else None
                     ),
                     zone_weakness=theirs.zone_weakness,
+                    lineup=theirs.lineup,
+                    goalkeepers=theirs.goalkeepers,
                 ),
                 timestamps=StrategyTimestamps(
                     lineup_at_utc=iso(lineup.published_at),
@@ -533,9 +619,11 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                 ),
                 now=iso(now),
                 role_instructions=si.role_instructions(session, fixture_id, player.id, now),
-                minutes_history=si.minutes_history(session, player.id, lineup.team_id, now),
+                minutes_history=minutes_history,
                 zone_usage=si.zone_usage(session, player.id, lineup.team_id, now, opts.data_source),
                 odds_snapshots=si.odds_snapshots(session, fixture_id, player.id, now),
+                devig_method=settings.picks.devig_method,
+                referee=referee,
             )
 
             def base_for(
@@ -698,7 +786,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     lineup_age_minutes=_minutes(now, lineup.published_at),
                     stats_age_minutes=_minutes(now, stats_at) if stats_at else None,
                     stats_completeness=Decimal(1 if matches > 0 else 0),
-                    minutes_certainty=minutes_certainty,
+                    minutes_certainty=expected_minutes.certainty,
                     sample_size=matches,
                     model_brier=None,
                     baseline_brier=None,
@@ -707,19 +795,36 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     sensitivity=_sensitivity(features),
                 )
                 confidence = compute_confidence(conf_inputs)
+                complete_market = _complete_market(session, best, now)
+                if complete_market is not None:
+                    # The fair probability below uses the user's margin removal method; record it
+                    # with the run so the evidence says how it was worked out.
+                    _note_devig_method(features, settings.picks.devig_method)
+                # Benter-style blend (research report, "The Benter method"): for skills built on our
+                # own model, the probability checked against the price is our model combined with
+                # the fair market probability. Skills that read the prices are not blended again.
+                blend = blend_estimate(
+                    estimate.probability,
+                    _market_probability(complete_market, settings.picks.devig_method),
+                    market_derived=is_market_derived_skill(primary.skill.key),
+                    params=DEFAULT_BLEND,
+                )
+                _note_blend(features, blend)
                 opp = evaluate_opportunity(
                     OpportunityInput(
                         estimate=OpportunityEstimate(
                             market=estimate.market,
                             line=estimate.line,
                             selection=estimate.selection,
-                            probability=estimate.probability,
+                            probability=blend.probability,
                         ),
                         quote=best.quote,
                         comparable_quotes=comparable,
-                        complete_market_odds=_complete_market(session, best, now),
+                        complete_market_odds=complete_market,
                         confidence=confidence,
                         settings=settings,
+                        # The primary skill's EV floor applies (model skills need more cushion).
+                        strategy_key=primary.skill.key,
                     )
                 )
                 if opp.kind == "NO_BET":
@@ -742,6 +847,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         confidence.factors,
                         contributions=list(contributions),
                         record=record_primary,
+                        blend=blend,
                     )
                 )
 
@@ -802,7 +908,8 @@ def _stake_for(settings: Settings, wallet_state: Any, c: _Candidate) -> StakeRes
             settings=settings,
             bankroll=bankroll,
             available=available,
-            probability=c.estimate.probability,
+            # The same probability the value check used (blended when a fair market exists).
+            probability=c.blend.probability,
             odds=c.best.quote.odds,
         )
     )
@@ -851,9 +958,17 @@ def _write_recommendation(
             match_role=match_role.model_dump(by_alias=True, mode="json"),
             tactical_headline=signals_headline,
             comparable_prices=_dump(c.comparable),
-            estimated_probability=Decimal(c.estimate.probability),
+            # The decision probability. ACCEPT BET re-checks value and stake with this exact number.
+            estimated_probability=Decimal(c.blend.probability),
+            model_probability=Decimal(c.blend.model_probability),
+            market_probability=_dec_or_none(c.blend.market_probability),
+            blended_probability=_dec_or_none(c.blend.blended_probability),
+            blend_version=c.blend.version,
             implied_probability=Decimal(c.opp.implied_probability),
             margin_adjusted_probability=_dec_or_none(c.opp.margin_adjusted_probability),
+            devig_method=(
+                settings.picks.devig_method if c.opp.margin_adjusted_probability is not None else None
+            ),
             expected_value=Decimal(c.opp.expected_value),
             confidence=c.opp.confidence,
             confidence_factors=_dump(list(c.factors)),
@@ -862,7 +977,7 @@ def _write_recommendation(
             stake_capped_by=stake.capped_by,
             potential_return=Decimal(ret.amount),
             currency=stake.stake.currency,
-            reasons=[*c.opp.reasons, stake.explanation],
+            reasons=[*c.opp.reasons, c.blend.note, stake.explanation],
             risks=list(c.opp.risks),
             strategies=strategies,
             lineup_at=lineup.published_at,
@@ -876,7 +991,7 @@ def _write_recommendation(
     session.flush()
     q = c.best.quote
     implied_pct = _round_pct(c.opp.implied_probability)
-    est_pct = _round_pct(c.estimate.probability)
+    est_pct = _round_pct(c.blend.probability)
     evidence: list[Evidence] = [
         *merged_evidence(c.contributions),
         Evidence.model_validate(

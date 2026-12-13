@@ -104,6 +104,7 @@ CANDIDATES: dict[str, list[object]] = {
     "picks.minConfidence": [60, 40, 39, 10],
     "picks.minExpectedValue": ["0.05", "0.02", "0.0199", "0.0"],
     "picks.maxOddsMovement": ["0.03", "0.10", "0.11", "0.5"],
+    "picks.minEdgeOverFair": ["0.02", "0.01", "0.0099", "0"],
 }
 METHODS = ["FIXED", "PERCENT_OF_BANKROLL", "FRACTIONAL_KELLY"]
 

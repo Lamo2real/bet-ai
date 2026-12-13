@@ -1,7 +1,7 @@
 """recommendation stake explanation: how the stake was sized and which cap cut it
 
-Revision ID: 0004
-Revises: 0003_clv
+Revision ID: 0008_stake
+Revises: 0007_blend
 Create Date: 2026-12-13 09:00:00.000000
 
 Adds two columns to ``recommendations`` (docs/DATA_MODEL.md):
@@ -19,8 +19,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0004"
-down_revision: str | None = "0003_clv"
+revision: str = "0008_stake"
+down_revision: str | None = "0007_blend"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

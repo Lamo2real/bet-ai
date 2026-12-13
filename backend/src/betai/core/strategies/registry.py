@@ -13,6 +13,7 @@ from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .expected_minutes_mismatch import EXPECTED_MINUTES_MISMATCH
 from .formation_change import FORMATION_CHANGE
+from .goalkeeper_change import GOALKEEPER_CHANGE
 from .market_lag import MARKET_LAG
 from .odds_comparison import ODDS_COMPARISON
 from .opponent_weakness import OPPONENT_WEAKNESS
@@ -39,6 +40,7 @@ def _meta(
     markets: list[MarketType],
     status: StrategyStatus = "DESIGNED",
     version: str = "0.1.0",
+    min_expected_value_floor: str = "0",
 ) -> StrategySkillMeta:
     return StrategySkillMeta(
         key=key,
@@ -47,6 +49,7 @@ def _meta(
         status=status,
         version=version,
         relevant_markets=markets,
+        min_expected_value_floor=min_expected_value_floor,
     )
 
 
@@ -58,6 +61,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(POSITION_MISMATCH.relevant_markets),
         status="IMPLEMENTED",
         version=POSITION_MISMATCH.version,
+        min_expected_value_floor=POSITION_MISMATCH.min_expected_value_floor,
     ),
     _meta(
         DEFENDER_TO_ATTACKER.key,
@@ -66,6 +70,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(DEFENDER_TO_ATTACKER.relevant_markets),
         status="IMPLEMENTED",
         version=DEFENDER_TO_ATTACKER.version,
+        min_expected_value_floor=DEFENDER_TO_ATTACKER.min_expected_value_floor,
     ),
     _meta(
         ADVANCED_FULL_BACK.key,
@@ -74,6 +79,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(ADVANCED_FULL_BACK.relevant_markets),
         status="IMPLEMENTED",
         version=ADVANCED_FULL_BACK.version,
+        min_expected_value_floor=ADVANCED_FULL_BACK.min_expected_value_floor,
     ),
     _meta(
         FORMATION_CHANGE.key,
@@ -82,6 +88,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(FORMATION_CHANGE.relevant_markets),
         status="IMPLEMENTED",
         version=FORMATION_CHANGE.version,
+        min_expected_value_floor=FORMATION_CHANGE.min_expected_value_floor,
     ),
     _meta(
         PENALTY_RESPONSIBILITY.key,
@@ -90,6 +97,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(PENALTY_RESPONSIBILITY.relevant_markets),
         status="IMPLEMENTED",
         version=PENALTY_RESPONSIBILITY.version,
+        min_expected_value_floor=PENALTY_RESPONSIBILITY.min_expected_value_floor,
     ),
     _meta(
         SET_PIECE_RESPONSIBILITY.key,
@@ -98,6 +106,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(SET_PIECE_RESPONSIBILITY.relevant_markets),
         status="IMPLEMENTED",
         version=SET_PIECE_RESPONSIBILITY.version,
+        min_expected_value_floor=SET_PIECE_RESPONSIBILITY.min_expected_value_floor,
     ),
     _meta(
         EXPECTED_MINUTES_MISMATCH.key,
@@ -106,6 +115,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(EXPECTED_MINUTES_MISMATCH.relevant_markets),
         status="IMPLEMENTED",
         version=EXPECTED_MINUTES_MISMATCH.version,
+        min_expected_value_floor=EXPECTED_MINUTES_MISMATCH.min_expected_value_floor,
     ),
     _meta(
         SUBSTITUTION_TACTICAL_CHANGE.key,
@@ -114,6 +124,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(SUBSTITUTION_TACTICAL_CHANGE.relevant_markets),
         status="IMPLEMENTED",
         version=SUBSTITUTION_TACTICAL_CHANGE.version,
+        min_expected_value_floor=SUBSTITUTION_TACTICAL_CHANGE.min_expected_value_floor,
     ),
     _meta(
         OPPONENT_WEAKNESS.key,
@@ -122,6 +133,15 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(OPPONENT_WEAKNESS.relevant_markets),
         status="IMPLEMENTED",
         version=OPPONENT_WEAKNESS.version,
+        min_expected_value_floor=OPPONENT_WEAKNESS.min_expected_value_floor,
+    ),
+    _meta(
+        GOALKEEPER_CHANGE.key,
+        GOALKEEPER_CHANGE.name,
+        GOALKEEPER_CHANGE.plain_description,
+        list(GOALKEEPER_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=GOALKEEPER_CHANGE.version,
     ),
     _meta(
         MARKET_LAG.key,
@@ -130,6 +150,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(MARKET_LAG.relevant_markets),
         status="IMPLEMENTED",
         version=MARKET_LAG.version,
+        min_expected_value_floor=MARKET_LAG.min_expected_value_floor,
     ),
     _meta(
         ODDS_COMPARISON.key,
@@ -138,6 +159,7 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         list(ODDS_COMPARISON.relevant_markets),
         status="IMPLEMENTED",
         version=ODDS_COMPARISON.version,
+        min_expected_value_floor=ODDS_COMPARISON.min_expected_value_floor,
     ),
 )
 
@@ -155,6 +177,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         MARKET_LAG.key: MARKET_LAG,
         OPPONENT_WEAKNESS.key: OPPONENT_WEAKNESS,
         SET_PIECE_RESPONSIBILITY.key: SET_PIECE_RESPONSIBILITY,
+        GOALKEEPER_CHANGE.key: GOALKEEPER_CHANGE,
     }
 )
 
@@ -170,11 +193,24 @@ def is_in_play_skill(key: str) -> bool:
     return key in IN_PLAY_SKILL_KEYS
 
 
+#: Implemented skills whose probability is read from market prices (a sharp bookmaker, an
+#: exchange or the consensus of other books), not from our own model of the player. The engine
+#: does not blend their estimate with the market again (see :mod:`betai.core.blend`): that would
+#: count the market twice.
+MARKET_DERIVED_SKILL_KEYS: frozenset[str] = frozenset({ODDS_COMPARISON.key, MARKET_LAG.key})
+
+
+def is_market_derived_skill(key: str) -> bool:
+    return key in MARKET_DERIVED_SKILL_KEYS
+
+
 #: How specific each skill's trigger is, most specific first (docs/STRATEGY_SKILLS.md, "Combining
 #: skills"). When several skills estimate the same bet for the same player, the engine checks the
 #: estimate of the most specific one against the price and adds the others' evidence to it.
 #: A named duty of this exact player comes first, then a role change of this player, then his
-#: playing time, then the team and the opponent, and last readings of the prices alone.
+#: playing time, then the team and the opponent, and last readings of the prices alone. Among the
+#: opponent skills an official goalkeeper change (a named player on the team sheet) comes before
+#: a zone weakness read from statistics.
 SPECIFICITY_ORDER: tuple[str, ...] = (
     PENALTY_RESPONSIBILITY.key,
     SET_PIECE_RESPONSIBILITY.key,
@@ -184,6 +220,7 @@ SPECIFICITY_ORDER: tuple[str, ...] = (
     SUBSTITUTION_TACTICAL_CHANGE.key,
     EXPECTED_MINUTES_MISMATCH.key,
     FORMATION_CHANGE.key,
+    GOALKEEPER_CHANGE.key,
     OPPONENT_WEAKNESS.key,
     MARKET_LAG.key,
     ODDS_COMPARISON.key,

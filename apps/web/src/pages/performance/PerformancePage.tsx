@@ -1,5 +1,5 @@
 import { ChartNoAxesColumn, Hourglass } from 'lucide-react';
-import type { StrategyPerformance } from '../../api/types';
+import type { EdgeSummary, EvidenceVerdict, StrategyPerformance } from '../../api/types';
 import Decimal from 'decimal.js';
 import { usePerformance, useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
@@ -9,8 +9,18 @@ import { InfoTip } from '../../components/ui/InfoTip';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { CalibrationChart } from '../../components/features/charts/CalibrationChart';
 import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { Meter } from '../../components/features/common/Meter';
 import { formatPercent } from '../../lib/format';
-import { notTakenByStrategy } from '../../lib/performance';
+import {
+  VERDICT_TEXT,
+  betsNeededBasisText,
+  betsNeededText,
+  marginText,
+  notTakenByStrategy,
+  progressPercent,
+  rangeText,
+  withRange,
+} from '../../lib/performance';
 import './performance.css';
 
 const EARLY = 'Too early to tell';
@@ -35,6 +45,115 @@ function metric(s: StrategyPerformance, value: string): string {
 
 function EarlyChip() {
   return <StatusChip tone="neutral" label={EARLY} icon={<Hourglass aria-hidden="true" />} size="sm" title="Not enough finished bets yet to judge" />;
+}
+
+function VerdictChip({ verdict }: { verdict: EvidenceVerdict }) {
+  const v = VERDICT_TEXT[verdict.code];
+  return <StatusChip tone={v.tone} label={v.label} size="sm" />;
+}
+
+/** "Finished bets: 4 of about 4,800 needed" with a bar and where the number comes from. */
+function Progress({ e }: { e: Pick<EdgeSummary, 'settled' | 'betsNeeded' | 'betsNeededBasis' | 'betsNeededEdge' | 'avgOdds' | 'progress'> }) {
+  return (
+    <Meter
+      label="Finished bets"
+      valueText={betsNeededText(e.settled, e.betsNeeded)}
+      percent={progressPercent(e.progress)}
+      extra={<InfoTip term="betsNeeded" />}
+      note={betsNeededBasisText(e.betsNeededBasis, e.betsNeededEdge, e.avgOdds)}
+      size="sm"
+    />
+  );
+}
+
+function clvText(count: number, warning: boolean, value: string | null, interval: EdgeSummary['clvInterval']): string {
+  if (count === 0) return 'Not available yet';
+  if (warning) return `${EARLY} (${count} so far)`;
+  return withRange(value, interval);
+}
+
+function fairText(count: number, warning: boolean, value: string | null, beats: boolean | null): string {
+  if (count === 0 || value === null) return 'Not available yet';
+  if (warning) return `${EARLY} (${count} so far)`;
+  return `${formatPercent(value, { signed: true })}, ${marginText(beats).toLowerCase()}`;
+}
+
+function winRateText(s: StrategyPerformance): string {
+  if (s.settled === 0) return 'No finished bets yet';
+  const base = `${s.wins} of ${s.settled}`;
+  if (s.sampleSizeWarning || s.winRateInterval === null) return base;
+  return `${base} (likely ${formatPercent(s.winRateInterval.lower)} to ${formatPercent(s.winRateInterval.upper)})`;
+}
+
+function roiText(s: StrategyPerformance): string {
+  if (s.sampleSizeWarning) return EARLY;
+  if (s.roi === null) return 'Not available';
+  const range = rangeText(s.roiInterval);
+  const v = formatPercent(s.roi, { signed: true });
+  return range ? `${v} (${range})` : v;
+}
+
+function logLossText(s: StrategyPerformance): string {
+  if (s.sampleSizeWarning) return EARLY;
+  if (s.logLoss === null) return 'Not available';
+  try {
+    return new Decimal(s.logLoss).toFixed(3);
+  } catch {
+    return 'Not available';
+  }
+}
+
+/** Per strategy: how far along the evidence is and what it says so far. */
+function EvidenceCard({ s }: { s: StrategyPerformance }) {
+  return (
+    <LiquidGlass as="article" variant="card" className="perf-evidence" aria-label={`Evidence for ${s.strategyName}`}>
+      <header className="perf-card__top">
+        <h3 className="perf-card__name">{s.strategyName}</h3>
+        <VerdictChip verdict={s.verdict} />
+      </header>
+      <Progress e={s} />
+      <p className="perf-evidence__reason">{s.verdict.reason}</p>
+      <dl className="f-facts perf-evidence__facts">
+        <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" />}>
+          {clvText(s.clvCount, s.clvSampleWarning, s.avgClosingLineValue, s.clvInterval)}
+        </Fact>
+        <Fact label="After the margin" extra={<InfoTip term="fairClosingLineValue" align="end" />}>
+          {fairText(s.fairClvCount, s.fairClvSampleWarning, s.fairClv, s.beatsMargin)}
+        </Fact>
+        <Fact label="ROI" extra={<InfoTip title="ROI">Profit divided by money bet, on finished bets. The range shows how much luck can still move it.</InfoTip>}>
+          {roiText(s)}
+        </Fact>
+        <Fact label="Won">{winRateText(s)}</Fact>
+        <Fact label="Log loss" extra={<InfoTip term="logLoss" align="end" />}>
+          {logLossText(s)}
+        </Fact>
+      </dl>
+    </LiquidGlass>
+  );
+}
+
+/** "Is there an edge?" over every finished bet, each counted once. */
+function EdgePanel({ e }: { e: EdgeSummary }) {
+  return (
+    <LiquidGlass as="section" variant="card" className="perf-edge" aria-labelledby="perf-edge-title">
+      <header className="perf-card__top">
+        <h2 className="perf-card__name" id="perf-edge-title">
+          Is there an edge?
+        </h2>
+        <VerdictChip verdict={e.verdict} />
+      </header>
+      <p className="perf-evidence__reason">{e.verdict.reason}</p>
+      <Progress e={e} />
+      <dl className="f-facts">
+        <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" />}>
+          {clvText(e.clvCount, e.clvSampleWarning, e.avgClosingLineValue, e.clvInterval)}
+        </Fact>
+        <Fact label="After the margin" extra={<InfoTip term="fairClosingLineValue" align="end" />}>
+          {fairText(e.fairClvCount, e.fairClvSampleWarning, e.fairClv, e.beatsMargin)}
+        </Fact>
+      </dl>
+    </LiquidGlass>
+  );
 }
 
 function StrategyCard({ s, skipped }: { s: StrategyPerformance; skipped: Map<string, number> }) {
@@ -125,8 +244,10 @@ export default function PerformancePage() {
   if (recs.isError)
     return <QueryError error={recs.error} onRetry={() => void recs.refetch()} retrying={recs.isFetching} title="Results didn't load" />;
 
-  const { strategies, calibration } = perf.data;
+  const { strategies, calibration, overall } = perf.data;
   const skipped = notTakenByStrategy(recs.data);
+  const withBets = strategies.filter((s) => s.settled > 0);
+  const withoutBets = strategies.length - withBets.length;
   const totalNotTaken = recs.data.filter((r) => r.status === 'REJECTED' || r.status === 'EXPIRED').length;
 
   return (
@@ -134,8 +255,11 @@ export default function PerformancePage() {
       <Notice icon={<ChartNoAxesColumn />} title="How to read this page">
         Each strategy is one way the AI looks for picks. Results only count bets you accepted and that are finished. Picks you skipped
         or that ran out of time ({totalNotTaken} so far) are counted on their own and never change your profit or loss. Picks still
-        waiting for you are not counted yet.
+        waiting for you are not counted yet. Luck is big in betting: after a few hundred bets, results still say little about skill.{' '}
+        <InfoTip term="variance" />
       </Notice>
+
+      <EdgePanel e={overall} />
 
       <Section title="Results per strategy" description="Lower Brier score is better. A positive 'Beat the final price' is a good sign even before results come in.">
         {strategies.length === 0 ? (
@@ -154,6 +278,27 @@ export default function PerformancePage() {
           <StrategyTable list={strategies} skipped={skipped} />
         )}
       </Section>
+
+      {strategies.length > 0 ? (
+        <Section
+          title="Evidence per strategy"
+          description="Profit needs thousands of bets to rule out luck. The price you got compared with the final price speaks much sooner."
+        >
+          {withBets.length > 0 ? (
+            <div className="perf-evidence-grid">
+              {withBets.map((s) => (
+                <EvidenceCard key={s.strategyKey} s={s} />
+              ))}
+            </div>
+          ) : null}
+          {withoutBets > 0 ? (
+            <p className="perf-evidence__none">
+              {withoutBets === 1 ? '1 strategy has' : `${withoutBets} strategies have`} no finished bets yet, so there is no evidence to show
+              for {withoutBets === 1 ? 'it' : 'them'}.
+            </p>
+          ) : null}
+        </Section>
+      ) : null}
 
       <Section
         title="Were our chances right?"

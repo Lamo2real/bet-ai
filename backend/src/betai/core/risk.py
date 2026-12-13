@@ -8,6 +8,18 @@ Allowed lists:
 * ``picks.markets``: only listed markets are allowed (an empty list allows none).
 * ``picks.bookmakers`` and ``picks.competitions``: an EMPTY list means "all
   allowed"; a non-empty list allows only the names in it.
+
+Value gates (the same functions :func:`betai.core.opportunity.evaluate_opportunity` uses, from
+:mod:`betai.core.value_gates`, so ACCEPT BET agrees with the pick):
+
+* ``LOW_VALUE``: expected value below ``picks.min_expected_value``.
+* ``LOW_VALUE_FOR_STRATEGY``: above the Settings minimum, but below the skill's own floor.
+* ``LOW_VALUE_FOR_ODDS``: below the minimum after the odds band multiplier (needs ``odds``).
+* ``ODDS_TOO_LONG``: odds above ``picks.max_odds`` (needs ``odds``).
+* ``SMALL_EDGE_OVER_FAIR``: our probability does not beat the fair market probability by
+  ``picks.min_edge_over_fair`` (needs ``estimated_probability`` and ``fair_probability``).
+
+The optional inputs are None only for older callers; ACCEPT BET always passes them.
 """
 
 from __future__ import annotations
@@ -18,9 +30,17 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from .decimals import DecimalInput, core_context, dec, dec_to_string, fmt_stake, to_places
-from .schemas import CamelModel, MarketType, Money, Settings
+from .schemas import CamelModel, DecimalOdds, MarketType, Money, Probability, Settings
 from .stake import bankroll_cap
 from .timeutil import minutes_between
+from .value_gates import (
+    edge_over_fair,
+    low_value_message,
+    odds_too_long,
+    odds_too_long_message,
+    required_value,
+    small_edge_message,
+)
 
 RiskCode = Literal[
     "GLOBAL_STOP",
@@ -33,6 +53,10 @@ RiskCode = Literal[
     "MAX_BETS_PER_DAY",
     "LOW_CONFIDENCE",
     "LOW_VALUE",
+    "LOW_VALUE_FOR_STRATEGY",
+    "LOW_VALUE_FOR_ODDS",
+    "ODDS_TOO_LONG",
+    "SMALL_EDGE_OVER_FAIR",
     "TOO_OLD",
     "BOOKMAKER_NOT_ALLOWED",
     "COMPETITION_NOT_ALLOWED",
@@ -49,6 +73,10 @@ RISK_CODES: tuple[RiskCode, ...] = (
     "MAX_BETS_PER_DAY",
     "LOW_CONFIDENCE",
     "LOW_VALUE",
+    "LOW_VALUE_FOR_STRATEGY",
+    "LOW_VALUE_FOR_ODDS",
+    "ODDS_TOO_LONG",
+    "SMALL_EDGE_OVER_FAIR",
     "TOO_OLD",
     "BOOKMAKER_NOT_ALLOWED",
     "COMPETITION_NOT_ALLOWED",
@@ -90,6 +118,21 @@ class RiskInput(CamelModel):
     bookmaker: str
     competition: str
     market: MarketType
+    #: The odds the bet would be placed at (the accepted price). Turns on the odds band and the
+    #: longest odds gates.
+    odds: DecimalOdds | None = None
+    #: The odds that pick the odds band, when they differ from ``odds``. ACCEPT BET passes the
+    #: lower of the tip's price and the accepted price, so a price that got better between the tip
+    #: and the click never moves the bet into a stricter band (the expected value already rose).
+    #: The longest odds cap always uses ``odds``. None: the band follows ``odds``.
+    band_odds: DecimalOdds | None = None
+    #: Our probability for the bet, and the fair (margin-free) market probability stored with the
+    #: tip. Both together turn on the edge over the fair price gate.
+    estimated_probability: Probability | None = None
+    fair_probability: Probability | None = None
+    #: The skill whose estimate the tip uses (the first strategy of the recommendation). Its floor
+    #: raises the minimum expected value.
+    strategy_key: str | None = None
 
 
 def _fail(code: RiskCode, message: str) -> RiskFail:
@@ -179,6 +222,26 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
             "The price is not good enough. Expected value is "
             f"{dec_to_string(to_places(ev * 100, 1))}%, you asked for at least "
             f"{dec_to_string(to_places(min_ev * 100, 1))}%.",
+        )
+    if input.odds is not None and s.picks.max_odds is not None and odds_too_long(s.picks, input.odds):
+        return _fail("ODDS_TOO_LONG", odds_too_long_message(input.odds, s.picks.max_odds))
+    band_odds = input.band_odds if input.band_odds is not None else input.odds
+    req = required_value(s.picks, band_odds, input.strategy_key)
+    if ev < req.base:
+        return _fail("LOW_VALUE_FOR_STRATEGY", low_value_message(ev, req, band_odds))
+    if ev < req.required:
+        return _fail("LOW_VALUE_FOR_ODDS", low_value_message(ev, req, band_odds))
+    if (
+        input.estimated_probability is not None
+        and input.fair_probability is not None
+        and edge_over_fair(input.estimated_probability, input.fair_probability)
+        < dec(s.picks.min_edge_over_fair)
+    ):
+        return _fail(
+            "SMALL_EDGE_OVER_FAIR",
+            small_edge_message(
+                input.estimated_probability, input.fair_probability, s.picks.min_edge_over_fair
+            ),
         )
     age_minutes = minutes_between(input.recommendation_created_at, input.now)
     if age_minutes is None or age_minutes > s.picks.max_recommendation_age_minutes:

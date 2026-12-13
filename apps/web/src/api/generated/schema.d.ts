@@ -655,6 +655,51 @@ export interface components {
             /** Weight */
             weight: number | string;
         };
+        /**
+         * DecimalInterval
+         * @description A 95% range for a figure, as decimal strings (lower <= upper).
+         */
+        DecimalInterval: {
+            /** Lower */
+            lower: string;
+            /** Upper */
+            upper: string;
+        };
+        /**
+         * EdgeSummary
+         * @description 'Is there an edge?' over every finished paper bet (each bet counted once).
+         */
+        EdgeSummary: {
+            /** Avgclosinglinevalue */
+            avgClosingLineValue: string | null;
+            /** Avgodds */
+            avgOdds: string | null;
+            /** Beatsmargin */
+            beatsMargin: boolean | null;
+            /** Betsneeded */
+            betsNeeded: number | null;
+            /** Betsneededbasis */
+            betsNeededBasis: ("MEASURED_CLV" | "PLANNING_EDGE") | null;
+            /** Betsneedededge */
+            betsNeededEdge: string | null;
+            /** Clvcount */
+            clvCount: number;
+            clvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Clvsamplewarning */
+            clvSampleWarning: boolean;
+            /** Fairclv */
+            fairClv: string | null;
+            /** Fairclvcount */
+            fairClvCount: number;
+            fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Fairclvsamplewarning */
+            fairClvSampleWarning: boolean;
+            /** Progress */
+            progress: string | null;
+            /** Settled */
+            settled: number;
+            verdict: components["schemas"]["EvidenceVerdict"];
+        };
         /** EmailChannel */
         EmailChannel: {
             /** Address */
@@ -675,6 +720,22 @@ export interface components {
             source: string;
             /** Text */
             text: string;
+        };
+        /** EvidenceVerdict */
+        EvidenceVerdict: {
+            /** Basis */
+            basis: ("FAIR_CLV" | "CLV") | null;
+            /** Bets */
+            bets: number;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "TOO_EARLY" | "EDGE_LIKELY" | "WEAK_POSITIVE" | "NO_EDGE" | "NEGATIVE";
+            /** Minbets */
+            minBets: number;
+            /** Reason */
+            reason: string;
         };
         /** Feed */
         Feed: {
@@ -922,6 +983,42 @@ export interface components {
             /** Notifications */
             notifications: components["schemas"]["Notification"][];
         };
+        /**
+         * OddsBandSettings
+         * @description Required expected value by price band.
+         *
+         *     Long odds win rarely, so the estimate behind them is less sure and a small error is a big
+         *     loss of edge. The minimum expected value is multiplied by the band's multiplier: odds up to
+         *     ``short_up_to`` use ``short_multiplier``, odds above that and up to ``mid_up_to`` use
+         *     ``mid_multiplier``, and anything longer uses ``long_multiplier``.
+         */
+        OddsBandSettings: {
+            /**
+             * Longmultiplier
+             * @default 2.00
+             */
+            longMultiplier: string;
+            /**
+             * Midmultiplier
+             * @default 1.50
+             */
+            midMultiplier: string;
+            /**
+             * Midupto
+             * @default 6.00
+             */
+            midUpTo: string;
+            /**
+             * Shortmultiplier
+             * @default 1.00
+             */
+            shortMultiplier: string;
+            /**
+             * Shortupto
+             * @default 3.00
+             */
+            shortUpTo: string;
+        };
         /** OddsQuote */
         OddsQuote: {
             /** Bookmaker */
@@ -973,6 +1070,7 @@ export interface components {
         PerformanceResponse: {
             /** Calibration */
             calibration: components["schemas"]["CalibrationBucketResponse"][];
+            overall: components["schemas"]["EdgeSummary"];
             /** Strategies */
             strategies: components["schemas"]["StrategyPerformance"][];
         };
@@ -985,16 +1083,39 @@ export interface components {
             bookmakers: string[];
             /** Competitions */
             competitions: string[];
+            /**
+             * Devigmethod
+             * @default SHIN
+             * @enum {string}
+             */
+            devigMethod: "PROPORTIONAL" | "SHIN" | "POWER" | "ODDS_RATIO";
             /** Markets */
             markets: ("ANYTIME_GOALSCORER" | "PLAYER_SHOTS" | "PLAYER_SHOTS_ON_TARGET" | "PLAYER_ASSIST" | "PLAYER_PASSES" | "PLAYER_TACKLES")[];
+            /** Maxodds */
+            maxOdds?: string | null;
             /** Maxoddsmovement */
             maxOddsMovement: string;
             /** Maxrecommendationageminutes */
             maxRecommendationAgeMinutes: number;
             /** Minconfidence */
             minConfidence: number;
+            /**
+             * Minedgeoverfair
+             * @default 0.02
+             */
+            minEdgeOverFair: string;
             /** Minexpectedvalue */
             minExpectedValue: string;
+            /**
+             * @default {
+             *       "longMultiplier": "2.00",
+             *       "midMultiplier": "1.50",
+             *       "midUpTo": "6.00",
+             *       "shortMultiplier": "1.00",
+             *       "shortUpTo": "3.00"
+             *     }
+             */
+            oddsBands: components["schemas"]["OddsBandSettings"];
             /** Strategies */
             strategies: {
                 [key: string]: boolean;
@@ -1053,6 +1174,10 @@ export interface components {
         };
         /** Recommendation */
         Recommendation: {
+            /** Blendversion */
+            blendVersion?: string | null;
+            /** Blendedprobability */
+            blendedProbability?: string | null;
             /** Comparableprices */
             comparablePrices: components["schemas"]["OddsQuote"][];
             /** Confidence */
@@ -1066,6 +1191,8 @@ export interface components {
              * @enum {string}
              */
             dataSource: "DEMO" | "LIVE";
+            /** Devigmethod */
+            devigMethod?: ("PROPORTIONAL" | "SHIN" | "POWER" | "ODDS_RATIO") | null;
             /** Estimatedprobability */
             estimatedProbability: string;
             /** Expectedvalue */
@@ -1081,12 +1208,16 @@ export interface components {
             /** Marginadjustedprobability */
             marginAdjustedProbability: string | null;
             market: components["schemas"]["MarketSpec"];
+            /** Marketprobability */
+            marketProbability?: string | null;
             matchRole: components["schemas"]["MatchRole"];
             /**
              * Mode
              * @enum {string}
              */
             mode: "PAPER" | "LIVE";
+            /** Modelprobability */
+            modelProbability: string;
             /** Modelversion */
             modelVersion: string;
             player: components["schemas"]["PlayerSummary"];
@@ -1210,12 +1341,43 @@ export interface components {
             accepted: number;
             /** Avgclosinglinevalue */
             avgClosingLineValue: string | null;
+            /** Avgmarginatclose */
+            avgMarginAtClose: string | null;
+            /** Avgodds */
+            avgOdds: string | null;
+            /** Beatsmargin */
+            beatsMargin: boolean | null;
+            /** Betsneeded */
+            betsNeeded: number | null;
+            /** Betsneededbasis */
+            betsNeededBasis: ("MEASURED_CLV" | "PLANNING_EDGE") | null;
+            /** Betsneedededge */
+            betsNeededEdge: string | null;
             /** Brierscore */
             brierScore: string | null;
+            /** Clvcount */
+            clvCount: number;
+            clvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Clvsamplewarning */
+            clvSampleWarning: boolean;
+            /** Clvsharepositive */
+            clvSharePositive: string | null;
+            /** Fairclv */
+            fairClv: string | null;
+            /** Fairclvcount */
+            fairClvCount: number;
+            fairClvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Fairclvsamplewarning */
+            fairClvSampleWarning: boolean;
+            /** Logloss */
+            logLoss: string | null;
+            /** Progress */
+            progress: string | null;
             /** Recommendations */
             recommendations: number;
             /** Roi */
             roi: string | null;
+            roiInterval: components["schemas"]["DecimalInterval"] | null;
             /** Samplesizewarning */
             sampleSizeWarning: boolean;
             /** Settled */
@@ -1224,6 +1386,8 @@ export interface components {
             strategyKey: string;
             /** Strategyname */
             strategyName: string;
+            verdict: components["schemas"]["EvidenceVerdict"];
+            winRateInterval: components["schemas"]["DecimalInterval"] | null;
             /** Wins */
             wins: number;
         };
@@ -1238,6 +1402,11 @@ export interface components {
         StrategySkillMeta: {
             /** Key */
             key: string;
+            /**
+             * Minexpectedvaluefloor
+             * @default 0
+             */
+            minExpectedValueFloor: string;
             /** Name */
             name: string;
             /** Plaindescription */

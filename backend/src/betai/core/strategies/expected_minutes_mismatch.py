@@ -40,6 +40,7 @@ from ..schemas import Evidence, MarketType, Selection
 from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     MatchMinutes,
     OddsSnapshot,
@@ -777,4 +778,5 @@ EXPECTED_MINUTES_MISMATCH = StrategySkill(
     ),
     relevant_markets=_MARKETS,
     evaluate=evaluate_expected_minutes_mismatch,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

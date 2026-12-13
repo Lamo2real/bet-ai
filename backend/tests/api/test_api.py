@@ -443,7 +443,7 @@ def test_seed_uses_only_fictional_demo_data(env_factory: Make) -> None:
             rows = s.scalars(select(model.data_source)).all()  # type: ignore[attr-defined]
             assert rows and set(rows) == {"DEMO"}, model
         assert s.scalars(select(func.count()).select_from(m.Team)).one() == 6
-        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 72
+        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 73
         names = " ".join(s.scalars(select(m.Team.name)).all())
         assert "Northbridge" in names
         assert SEED_NOW is not None
@@ -460,7 +460,11 @@ def test_seeded_recommendations_come_from_the_engine_not_from_hardcoded_text(env
         pred = s.get(m.ModelPrediction, rec.model_prediction_id)
         assert run is not None and run.outcome == "RECOMMENDED"
         assert run.strategy_key == rec.strategies[0]["key"]
-        assert pred is not None and pred.probability == rec.estimated_probability
+        # The prediction is the skill's own estimate; the tip may use its blend with the market.
+        assert pred is not None and pred.probability == rec.model_probability
+        assert rec.estimated_probability == (
+            rec.blended_probability if rec.blended_probability is not None else rec.model_probability
+        )
         assert rec.model_version == "demo-baseline-0.1.0"
 
 

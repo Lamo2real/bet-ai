@@ -217,7 +217,7 @@ def test_history_based_taker_is_inference_and_missing_usual_taker_is_fact() -> N
     inference = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(inference) == 1
     assert "not a confirmed fact" in inference[0].text
-    assert inference[0].source == "penalty-responsibility v1.0.0"
+    assert inference[0].source == "penalty-responsibility v1.1.0"
     assert any(e.kind == "STATISTIC" and e.source == SOURCE for e in r.evidence)
 
 
@@ -611,7 +611,7 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     meta = get_strategy_meta("penalty-responsibility")
     assert meta is not None
     assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.0"
+    assert meta.version == "1.1.0"
     assert list(meta.relevant_markets) == ["ANYTIME_GOALSCORER", "PLAYER_SHOTS_ON_TARGET"]
     assert get_strategy_skill("penalty-responsibility") is PENALTY_RESPONSIBILITY
     assert IMPLEMENTED_SKILLS["penalty-responsibility"] is PENALTY_RESPONSIBILITY
@@ -620,3 +620,103 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     assert DEFENDER_TO_ATTACKER.key in IMPLEMENTED_SKILLS
     assert re.search("[–—]|--", PENALTY_RESPONSIBILITY.plain_description) is None
     assert re.search("[–—]|--", PENALTY_RESPONSIBILITY.description) is None
+
+
+# ---------------------------------------------------------------------------
+# Referee (v1.1.0): a shrunk, capped factor on the team's penalty rate
+# ---------------------------------------------------------------------------
+
+
+def with_referee(**over: Any) -> Any:
+    def m(d: dict[str, Any]) -> None:
+        ref: dict[str, Any] = {
+            "refereeId": "ref-demo-1",
+            "name": "Corin Ashdale",
+            "assignedAtUtc": "2026-11-26T12:00:00Z",
+            "matches": 20,
+            "penaltiesAwarded": 12,
+            "leagueMatches": 200,
+            "leaguePenaltiesPerMatch": "0.3000",
+            "windowStartUtc": "2026-01-10T15:00:00Z",
+            "windowEndUtc": "2026-11-22T15:00:00Z",
+            "source": "DEMO referee assignments and match events",
+            "observedAtUtc": "2026-11-26T12:00:00Z",
+        }
+        ref.update(over)
+        d["referee"] = ref
+
+    return m
+
+
+def test_without_a_referee_the_factor_is_one_and_v1_0_numbers_stay() -> None:
+    r = signal()
+    assert feature(r, "referee.used") is False
+    assert feature(r, "referee.penalty_factor") == "1.0000"
+    assert not any(f.key == "referee.id" for f in r.features)
+    assert not any("referee" in e.text for e in r.evidence)
+
+
+def test_a_strict_referee_raises_the_penalty_rate_with_shrinkage() -> None:
+    r = signal(with_referee())
+    t = PR_THRESHOLDS
+    league = Decimal("0.3")
+    rate = (Decimal(12) + league * t.referee_prior_matches) / (Decimal(20) + t.referee_prior_matches)
+    factor = rate / league  # 0.45 / 0.3 = 1.5, capped
+    assert factor > t.referee_factor_max
+    assert feature(r, "referee.used") is True
+    assert feature(r, "referee.penalty_factor") == "1.2500"
+    assert feature(r, "referee.penalties_per_match") == "0.4500"
+    assert prob(r, "ANYTIME_GOALSCORER") > prob(signal(), "ANYTIME_GOALSCORER")
+    pens90 = (Decimal(12) + t.prior_penalties_per90 * 10) / (Decimal(6840) / 90 + 10)
+    assert feature(r, "team.penalties_per90") == f"{to_places(pens90 * Decimal('1.25'), 4)}"
+
+
+def test_a_lenient_referee_lowers_the_penalty_rate_but_not_below_the_floor() -> None:
+    mild = signal(with_referee(penaltiesAwarded=4))  # (4 + 6) / 40 = 0.25 -> 0.8333
+    assert feature(mild, "referee.penalty_factor") == "0.8333"
+    floor = signal(with_referee(matches=200, penaltiesAwarded=0))  # shrunk 0.0273 -> floor 0.8
+    assert feature(floor, "referee.penalty_factor") == "0.8000"
+    assert prob(floor, "ANYTIME_GOALSCORER") < prob(signal(), "ANYTIME_GOALSCORER")
+
+
+def test_few_matches_are_pulled_toward_the_league_average() -> None:
+    r = signal(with_referee(matches=2, penaltiesAwarded=2))  # (2 + 6) / 22 = 0.3636 -> 1.2121
+    assert feature(r, "referee.penalty_factor") == "1.2121"
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"leagueMatches": 10},
+        {"leaguePenaltiesPerMatch": "0"},
+        {"observedAtUtc": "2026-10-01T00:00:00Z"},
+        {"matches": 0, "penaltiesAwarded": 0, "windowStartUtc": None, "windowEndUtc": None},
+    ],
+)
+def test_unusable_referee_data_is_ignored_and_never_makes_it_abstain(over: dict[str, Any]) -> None:
+    r = signal(with_referee(**over))
+    assert feature(r, "referee.used") is False
+    assert feature(r, "referee.penalty_factor") == "1.0000"
+    assert not any(f.key == "referee.id" for f in r.features)
+    assert not any("referee" in e.text for e in r.evidence)
+
+
+def test_referee_evidence_separates_fact_statistic_and_inference() -> None:
+    r = signal(with_referee())
+    facts = [e for e in r.evidence if e.kind == "FACT" and "referee" in e.text]
+    assert [e.text for e in facts] == ["Corin Ashdale is the assigned referee."]
+    assert facts[0].observed_at_utc == "2026-11-26T12:00:00Z"
+    stats = [e for e in r.evidence if e.kind == "STATISTIC" and "Corin Ashdale gave" in e.text]
+    assert len(stats) == 1 and "12 penalties in his last 20 matches" in stats[0].text
+    inference = [e for e in r.evidence if e.kind == "INFERENCE" and "typical referee" in e.text]
+    assert len(inference) == 1 and "not a fact" in inference[0].text
+    for e in r.evidence:
+        assert re.search("[–—]|--", e.text) is None
+
+
+@pytest.mark.parametrize(
+    "over",
+    [{"assignedAtUtc": "2026-11-29T18:30:00Z"}, {"observedAtUtc": "2026-11-29T18:30:00Z"}],
+)
+def test_a_referee_assignment_dated_after_now_is_leakage(over: dict[str, Any]) -> None:
+    assert "dated after the decision time" in reasons(with_referee(**over))

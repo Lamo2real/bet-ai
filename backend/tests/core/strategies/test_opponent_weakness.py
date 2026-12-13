@@ -578,7 +578,7 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     assert IMPLEMENTED_SKILLS["opponent-weakness"] is OPPONENT_WEAKNESS
     assert default_strategy_toggles()["opponent-weakness"] is True
     assert list(meta.relevant_markets) == list(OPPONENT_WEAKNESS.relevant_markets)
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
 
 
 def test_thresholds_match_the_spec() -> None:
