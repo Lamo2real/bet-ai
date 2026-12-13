@@ -97,6 +97,8 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Web | Closing line on finished bets (My bets) | Implemented, unit-tested | One line per settled bet: "Opening 2.30, you took 2.40, final 2.20: you beat the final price by 9%", with an explainer that says it only counts when it beats the bookmaker margin, and the margin and fair (margin-free) comparison when known. A full-width row under the bet in the table, a line above "What happened" on cards |
 | Web | New version pop-up (`apps/web/src/app/update`) | Implemented, unit-tested, e2e-tested (mocked `version.json`) | Each build writes `version.json` with its build id (a hash of the built files, so commits that do not change the web app keep the id) and puts the same id in `index.html`. An open, visible tab checks it every 5 minutes and when it becomes visible again; a different id shows "A new version is ready" with Update now (reloads) and Later (hidden for that version until a newer one or the next full load). Waits while any modal (ACCEPT BET sheet, confirmations) is open; while a change is being saved or a DON'T BET can still be undone, Update now waits. While a skip can be undone it also shrinks to one line and, on phones, moves to the top when at the bottom it would cover a button of the skipped row (Undo, reason chips, Send now). e2e sweeps the row through the window at 320 to 480 px: nothing is covered from 360 px up; at 320 x 568 with the sticky decide bar a tall row can reach both ends at some scroll positions, and the card then covers the fewer buttons. Toasts stack above it. Off in development unless `VITE_UPDATE_CHECK=on`. `deploy.yml` uploads `index.html` and `version.json` with `Cache-Control: no-cache` and keeps old hashed assets. **Never seen against a real CloudFront deploy** |
 | Web | Settings orchard | Implemented, unit-tested | Tree, search and editors tested |
+| Web | Help: "How betting edge works" (`apps/web/src/lib/edgeTopics.ts`) | Implemented, unit-tested | Ten plain-word topics from `docs/EDGE_RESEARCH.md`: price versus chance, removing the margin, expected value, closing line value, luck (about 2,500 bets at a 4% edge), fractional Kelly, singles only, no in-play bets, account limits, never accounts in other people's names. No brand names. New glossary words: Fair chance (InfoTip on the pick card), Luck (variance) (InfoTip on Results), Kelly (bet sizing), Single bet. `/help#edge` opens at the section |
+| Web | Safer gambling note (`ResponsibleGamblingNote`) | Implemented, unit-tested | 18+, "set a loss limit before you start and stop when you hit it" and support contacts (UK GamCare, US 1-800-GAMBLER, from the research report) in one constants file, `apps/web/src/lib/responsibleGambling.ts`. **The owner should confirm the contacts are right for their country.** Shown in the ACCEPT BET confirm step, when a bet is blocked by a loss limit (`DAILY_LOSS`, `PROVIDER_DAILY_LOSS_CAP`), in the Home footer and in Help, Staying safe. No change to execution |
 | Web | Dimensional drawings and motion films of every main screen (`docs/design/dimensional/`) | Implemented | Measured from the running app at 390, 834 and 1440 px with `tools/measure.mjs`, rebuilt by script. They are the reference for UI layout and spacing. Films are rendered headless (Playwright frames, ffmpeg) |
 | Web | Liquid-glass renderer with fallbacks | Implemented, unit-tested | Displacement math tested. Visual quality checked by eye only |
 | Web | Cognito sign-in in the browser (`apps/web/src/auth`) | Implemented, unit-tested, mocked | Hosted UI, authorization code flow with PKCE, public client. Reads `/config.json` (written by Terraform) or `VITE_*`. Access token in memory, refresh token in `sessionStorage`, one refresh and retry on a 401. Local dev mode has no sign-in. **Never verified against a real user pool** |
@@ -126,6 +128,19 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | CI | Deploy pipeline (plan on pull request, apply from main) | Implemented, pending credentials | `deploy.yml`, GitHub OIDC, never run. Setup in `docs/CICD.md` |
 | MCP | Project MCP servers | Designed | `docs/MCP_INTEGRATIONS.md`, `docs/DECISIONS/0015`. None built |
 | Docs | Product, architecture, data model, security, tests, runbooks, ADRs | Implemented | Index in `docs/INDEX.md` |
+
+## Deliberate non-goals
+
+Things bet-ai will not do, on purpose. Background in `docs/EDGE_RESEARCH.md`.
+
+| Non-goal | Why |
+|---|---|
+| Horse racing | Pool takes of 15% to 25% and edges that mostly reduce losses; the app is built for football player markets and role changes |
+| Matched betting | Depends on bookmaker promotions that run out and get accounts restricted, and more than half of participants in one study had lost money at some point; it is not an analysis problem |
+| In-play latency betting | Streams run 5 to 8 seconds behind and bookmakers delay acceptance and suspend markets to cover it; the app decides before kick-off only |
+| Courtsiding | Acting on live venue information before feeds update breaks bookmaker terms and is prohibited in many venues and jurisdictions |
+| Multiple accounts or accounts in other people's names | Breaks bookmaker terms and can end with balances confiscated; the app has no feature for it |
+| Accumulators and same-game multiples | The margin multiplies with every leg, so they work against an edge; the app recommends singles only |
 
 ## Pending decisions and credentials
 

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { PageStack, Section } from '../../components/features/common/Page';
@@ -8,7 +9,9 @@ import {
   TrackIllustration,
   WatchIllustration,
 } from '../../components/features/help/StepIllustrations';
+import { EDGE_TOPICS } from '../../lib/edgeTopics';
 import { GLOSSARY } from '../../lib/glossary';
+import { AGE_NOTE, LOSS_LIMIT_ADVICE, SUPPORT_CONTACTS, SUPPORT_INTRO } from '../../lib/responsibleGambling';
 
 const STEPS: { title: string; text: string; art: ReactNode }[] = [
   {
@@ -70,6 +73,14 @@ const FAQ: { q: string; a: string }[] = [
 
 export default function HelpPage() {
   const glossary = Object.values(GLOSSARY).sort((a, b) => a.term.localeCompare(b.term));
+  const { hash } = useLocation();
+
+  // Links such as /help#edge open the page at that section.
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [hash]);
+
   return (
     <PageStack>
       <Section title="How bet-ai works in 4 steps">
@@ -86,6 +97,22 @@ export default function HelpPage() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Section
+        id="edge"
+        title="How betting edge works"
+        description="Why a good price matters more than picking winners. Plain words, not financial advice: no bet is ever sure to win."
+      >
+        <LiquidGlass variant="card" className="f-panel help-faq help-edge">
+          {EDGE_TOPICS.map((t, i) => (
+            <Disclosure key={t.q} summary={t.q} defaultOpen={i === 0}>
+              {t.a.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </Disclosure>
+          ))}
+        </LiquidGlass>
       </Section>
 
       <Section title="Questions people ask">
@@ -105,7 +132,22 @@ export default function HelpPage() {
             <li>Set limits in Settings, Money & Safety: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
             <li>Stop betting blocks every new bet straight away. Use it whenever you want a break.</li>
             <li>Expected return is an average over many bets. It is an estimate, not a promise.</li>
-            <li>If betting stops being fun, take a break and talk to someone you trust. Gambling support services in your country can help.</li>
+            <li>
+              {AGE_NOTE} {LOSS_LIMIT_ADVICE}
+            </li>
+            <li>
+              If betting stops being fun, take a break and talk to someone you trust. {SUPPORT_INTRO}{' '}
+              {SUPPORT_CONTACTS.map((c, i) => (
+                <span key={c.region} className="rg-note__contact">
+                  {c.region}:{' '}
+                  <a href={`tel:${c.tel}`} className="rg-note__link">
+                    {c.label}
+                  </a>
+                  {i < SUPPORT_CONTACTS.length - 1 ? '. ' : '.'}
+                </span>
+              ))}{' '}
+              Support services in your own country can help too.
+            </li>
           </ul>
         </LiquidGlass>
       </Section>

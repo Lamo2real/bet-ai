@@ -449,6 +449,7 @@ const moneyOrchard: Orchard = {
               description: 'How much of the Kelly amount to use.',
               help: 'Kelly is a formula that bets more when the edge looks bigger. Using only part of it (like a quarter) keeps bets calmer if our guesses are a bit off.',
               synonyms: ['stake', 'bet size', 'kelly', 'fraction'],
+              glossary: 'kelly',
               control: { type: 'slider', min: 5, max: 100, step: 5, store: 'fraction', format: (n) => `${n}%` },
               visibleWhen: (s) => s.money.stake.method === 'FRACTIONAL_KELLY',
               dangerTitle: 'Use more than half Kelly?',

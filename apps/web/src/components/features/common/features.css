@@ -173,3 +173,13 @@
 .f-caps__label { font-weight: var(--weight-semibold); }
 .f-caps__explain { font-size: var(--text-sm); color: var(--color-text-muted); }
 .f-caps__row > .status-chip { flex: none; }
+
+/* Safer gambling note (ResponsibleGamblingNote). Small muted type under a hairline, so it reads as a
+   footnote and never competes with ACCEPT BET. Links keep a 24 px target (WCAG 2.5.8). */
+.rg-note { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); border-block-start: 1px solid var(--color-line); }
+.rg-note p { margin: 0; max-inline-size: 70ch; }
+.rg-note--sheet { padding-block-start: var(--space-3); }
+.rg-note--footer { padding-block-start: var(--space-4); }
+.rg-note__age { color: var(--color-text); font-weight: var(--weight-semibold); }
+.rg-note__link { display: inline-flex; align-items: center; min-block-size: 24px; color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em; }
+.rg-note__link:hover { color: var(--color-accent-hover); }
