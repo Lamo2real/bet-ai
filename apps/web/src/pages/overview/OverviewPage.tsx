@@ -10,6 +10,7 @@ import { StatusChip } from '../../components/ui/StatusChip';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { LinkButton, MoreLink, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { RecordChips } from '../../components/features/common/ModeChips';
+import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features/common/labels';
 import { formatKickoff, formatMoney, formatOdds, formatPercent, formatRelative, timeAgo } from '../../lib/format';
@@ -254,6 +255,8 @@ export default function OverviewPage() {
           </LiquidGlass>
         </Section>
       </div>
+
+      <ResponsibleGamblingNote variant="footer" />
     </PageStack>
   );
 }

@@ -153,3 +153,21 @@ def test_every_warning_has_a_path_and_a_plain_message_without_dashes() -> None:
     for w in SAFE_LIMIT_WARNINGS:
         assert w.path
         assert re.search("[–—]|--", w.message(risky)) is None
+
+
+def test_devig_method_defaults_to_shin_and_accepts_every_method() -> None:
+    assert default_settings().picks.devig_method == "SHIN"
+    for method in ("PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"):
+        merged = merge_settings(default_settings(), {"picks": {"devigMethod": method}})
+        assert merged.picks.devig_method == method
+
+
+def test_devig_method_rejects_unknown_methods() -> None:
+    with pytest.raises(ValidationError):
+        merge_settings(default_settings(), {"picks": {"devigMethod": "MAGIC"}})
+
+
+def test_settings_stored_before_devig_method_existed_get_the_default() -> None:
+    wire = default_settings().model_dump(by_alias=True, mode="json")
+    del wire["picks"]["devigMethod"]
+    assert Settings.model_validate(wire).picks.devig_method == "SHIN"

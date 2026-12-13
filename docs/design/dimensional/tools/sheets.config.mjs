@@ -72,6 +72,20 @@ const cardRadius = (extra = []) => radiusTable([
   ['R4', 'pill = h ÷ 2', 'radius-pill'],
   ...extra,
 ]);
+// Safer gambling note in the ACCEPT BET sheet, from the measured part (measure.mjs `parts`).
+function rgRows(data) {
+  const n = (vp) => data[vp].parts?.['.accept-sheet .rg-note'];
+  const p = n('phone');
+  if (!p) return [['RG', 'safer gambling note', '[TBD] not measured']];
+  const link = p.kids.find((k) => /rg-note__link/.test(k.name));
+  return [
+    ['RG', 'note pad-top', String(p.pad[0])],
+    ['RGL', 'note line gap', String(p.gap[0])],
+    ['RGW', 'note w p/t/d', `${p.w} / ${n('tablet')?.w ?? '[TBD]'} / ${n('desktop')?.w ?? '[TBD]'}`],
+    ['RGT', 'note text · link h', `${p.font} · ${link ? link.h : '[TBD]'}`],
+  ];
+}
+
 const std = (extraSpacing = [], extraRadius = [], shadow = ['SHADOW-2', TOKENS.shadow2]) => (data) => [
   shellTable(data),
   spacingTable(data, extraSpacing),
@@ -146,12 +160,13 @@ export const SHEETS = [
       [3, 'FIXED: cards and panels share P1 / P2: 20 / 16 under 480, 20 / 20 from 480, 24 / 24 from 768.'],
       [4, 'Tile grid: one column on phones, three on tablet, four on desktop, gap S2 = 16.'],
       [5, 'Title is fluid: T1 = clamp(36, 1.6rem + 3vw, 60).'],
+      [0, 'Safer gambling footer RG ends the page at S1 = 32: hairline on top, pad-top 16, lines 4 apart, text-sm muted, links at least 24 tall (T5 target).'],
     ],
     marks: [[1, 'phone', 'gap'], [3, 'desktop', 'panel'], [5, 'tablet', 'topbar']],
     details: [{ label: 'DETAIL A · STAT TILE (DESKTOP)', vp: 'desktop' }],
     radii: CARD_RADII,
     keyVars: KV,
-    tables: std([['ST', 'stat tile pad', '20 TILE'], ['S3', 'tile stack gap', '8 = space-2']]),
+    tables: std([['ST', 'stat tile pad', '20 TILE'], ['S3', 'tile stack gap', '8 = space-2'], ['RG', 'safer gambling footer', 'pad-top 16 · gap 4 · text-sm']]),
   },
   {
     key: 'picks', dwg: 'UI-SCR-003', measure: 'picks', title: 'Picks',
@@ -183,11 +198,13 @@ export const SHEETS = [
       [5, 'DON\'T BET turns the card into a skipped card with Undo for 10 s. Nothing is sent during the undo window.'],
       [6, 'FIXED: the skipped card uses P1 / P2 (was 16 all round), so its content lines up with the cards around it.'],
       [0, 'Paper mode only. Nothing here submits or implies real money.'],
+      [0, 'Safer gambling note RG (DETAIL C, measured) sits above the actions in the confirm step, and after the reason (outside the alert) when a loss limit blocks a bet: hairline 1, pad-top 12, lines 4 apart, text-sm 14 muted, links 24 tall, sheet body gap 16.'],
     ],
     marks: [[1, 'phone', 'main'], [2, 'tablet', 'main']],
     details: [
       { label: 'DETAIL A · ACCEPT SHEET (PHONE)', vp: 'phone' },
       { label: 'DETAIL B · SKIPPED CARD (PHONE)', el: (_d, M) => M.screens.decline.phone.detail },
+      { label: 'DETAIL C · RG NOTE', el: (d) => d.phone.parts?.['.accept-sheet .rg-note'], opts: { padCodes: ['RG', 'RG', 'RG'], gapCode: 'RGL' } },
     ],
     radii: [['RP', 28], ['R1', 22], ['R3', 16], ['R4', 22]],
     keyVars: [['NI', 'sheet edge 16'], ['SW', 'sheet w 560 ≥768'], ['SP', 'pad 8·20·20'], ['RP', 'sheet 28'], ['Z', 'close 44'], ['UN', 'undo 10 s'], ['P1 · P2', 'skipped pad = card']],
@@ -202,6 +219,7 @@ export const SHEETS = [
         ['P1', 'skipped pad block', '= card P1'],
         ['P2', 'skipped pad inline', '= card P2'],
         ['UN', 'undo window', '10 s'],
+        ...rgRows(data),
       ]],
       cardRadius(),
       shadowTable('SHADOW-2', TOKENS.shadow2),
@@ -289,11 +307,11 @@ export const SHEETS = [
   },
   {
     key: 'help', dwg: 'UI-SCR-010', measure: 'help', title: 'Help',
-    scope: 'How it works (four steps), questions, safety note and the plain-words glossary.',
+    scope: 'How it works (four steps), how betting edge works, questions, safety note and the plain-words glossary.',
     notes: [
       [1, 'RECORDED: the four steps are the TILE variant, pad 20 at every width (like stat tiles).'],
       [2, 'Steps: one column on phones, two on tablet, four on desktop, gap S2 = 16.'],
-      [3, 'Questions, safety and glossary panels use P1 / P2.'],
+      [3, 'How betting edge works, questions, safety and glossary panels use P1 / P2. Edge topics reuse the question disclosures; answer paragraphs 8 apart.'],
       [0, 'Plain words first, the trade word second.'],
     ],
     marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'gap']],

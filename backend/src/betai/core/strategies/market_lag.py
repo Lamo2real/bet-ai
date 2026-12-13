@@ -1,4 +1,4 @@
-"""Strategy skill: market-lag, v1.0.1.
+"""Strategy skill: market-lag, v1.1.0.
 
 Plain idea: the official lineup is out, most bookmakers have changed a player's
 price, but one bookmaker still shows the old price. That old price may be
@@ -23,7 +23,9 @@ text on both sides we cannot tell that two prices are the same bet.
 
 Only a price drop elsewhere counts: then the unchanged price pays more than the
 market now thinks is fair. The estimate is the consensus fair probability: the
-mean margin-free probability of the peers that price both sides of the market.
+mean margin-free probability of the peers that price both sides of the market
+(the lagging bookmaker is never one of them). The margin is removed with
+:func:`betai.core.odds.fair_probabilities` using ``inp.devig_method``.
 Without a complete market elsewhere there is no estimate (other skills can
 supply one).
 """
@@ -37,7 +39,8 @@ from itertools import pairwise
 from typing import NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, to_places
-from ..schemas import Evidence, MarketType, Selection
+from ..odds import fair_probabilities_dec
+from ..schemas import DevigMethod, Evidence, MarketType, Selection
 from ..timeutil import parse_ms
 from .types import (
     MarketEstimate,
@@ -53,7 +56,7 @@ from .types import (
 )
 
 MARKET_LAG_KEY = "market-lag"
-MARKET_LAG_VERSION = "1.0.1"
+MARKET_LAG_VERSION = "1.1.0"
 
 
 class _Thresholds(NamedTuple):
@@ -127,6 +130,14 @@ _RULES_UNKNOWN_TEXT = (
     "Some bookmakers did not tell us their settlement rules, so we cannot be sure their prices are "
     "for the same bet. Prices with unknown rules are never compared."
 )
+
+
+_METHOD_WORDS: dict[DevigMethod, str] = {
+    "PROPORTIONAL": "proportional method",
+    "SHIN": "Shin method",
+    "POWER": "power method",
+    "ODDS_RATIO": "odds ratio method",
+}
 
 
 class _Key(NamedTuple):
@@ -225,6 +236,7 @@ def _fair_probability(
     peers: Sequence[_Track],
     paths: dict[_Key, dict[str, list[OddsSnapshot]]],
     now_ms: int,
+    method: DevigMethod,
 ) -> tuple[Decimal | None, tuple[str, ...]]:
     """Mean margin-free probability of ``key`` at the peers that price both sides now."""
     opposite = _Key(key.market, key.line, _OPPOSITE[key.selection])
@@ -242,9 +254,7 @@ def _fair_probability(
             continue
         if now_ms - _ms(opp.captured_at_utc) > ML_THRESHOLDS.max_price_age_seconds * 1000:
             continue
-        inv_this = 1 / dec(peer.current.odds, "odds")
-        inv_opp = 1 / dec(opp.odds, "odds")
-        fair.append(inv_this / (inv_this + inv_opp))
+        fair.append(fair_probabilities_dec([peer.current.odds, opp.odds], method)[0])
         used.append(peer.bookmaker)
     if not fair:
         return None, ()
@@ -337,7 +347,7 @@ def _find_lags(inp: StrategyInput, news_ms: int, now_ms: int) -> _Scan:
             # Prices elsewhere must drop by MORE than the tolerance; exactly the tolerance is noise.
             if move >= -t.move_tolerance or any(p.change >= t.move_tolerance for p in peers):
                 continue
-            fair, used = _fair_probability(key, peers, paths, now_ms)
+            fair, used = _fair_probability(key, peers, paths, now_ms, inp.devig_method)
             lags.append(_Lag(key, lagging, peers, move, fair, used))
     return _Scan(lags, problems, comparable_seen, rules_unknown, candidate_compared)
 
@@ -407,8 +417,9 @@ def _build_evidence(
                 Evidence(
                     kind="STATISTIC",
                     text=(
-                        f"With the bookmaker margin removed, {', '.join(lag.fair_bookmakers)} now price "
-                        f"{what} at about {fmt4(lag.fair)} (consensus fair probability)."
+                        f"With the bookmaker margin removed ({_METHOD_WORDS[inp.devig_method]}), "
+                        f"{', '.join(lag.fair_bookmakers)} now price {what} at about {fmt4(lag.fair)} "
+                        "(consensus fair probability)."
                     ),
                     source=skill_source,
                     observed_at_utc=inp.now,
@@ -494,6 +505,7 @@ def evaluate_market_lag(inp: StrategyInput) -> StrategyAbstain | StrategySignalR
         StrategyFeature(key="market.lagging_selections", value=len({lag.key for lag in lags})),
         StrategyFeature(key="market.bookmakers_compared", value=len(compared)),
         StrategyFeature(key="market.has_fair_estimate", value=bool(estimates)),
+        StrategyFeature(key="market.devig_method", value=inp.devig_method),
     ]
 
     books = " and ".join(lagging_books) if len(lagging_books) <= 2 else ", ".join(lagging_books)
@@ -524,7 +536,8 @@ MARKET_LAG = StrategySkill(
         "unchanged for more than 3 minutes while comparable prices (same market, line, selection and "
         "settlement rules, never unknown rules) at other bookmakers dropped by more than 3% on average. "
         "Needs snapshots at least every 60 seconds. "
-        "Estimates are the margin-free consensus of the bookmakers that moved."
+        "Estimates are the margin-free consensus of the bookmakers that moved (margin removed with "
+        "the user's method)."
     ),
     plain_description=(
         "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet."

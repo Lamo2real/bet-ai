@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` came later (36 tables now).
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -339,6 +339,7 @@ erDiagram
         numeric_18_8 estimated_probability
         numeric_18_8 implied_probability
         numeric_18_8 margin_adjusted_probability
+        text devig_method
         numeric_18_8 expected_value
         integer confidence
         jsonb confidence_factors
@@ -508,7 +509,7 @@ erDiagram
 | Table | What it holds |
 |---|---|
 | `users` | One row per person. `auth_subject` is the Cognito `sub` (or `local-user` in dev sign-in) and is unique. |
-| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
+| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN) is filled in when an older document is read. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
 | `risk_limits` | History of the Money & Safety limits (`maxStakePerBet`, `maxOpenExposure`, `maxDailyLoss`, `maxBetsPerDay`). A row is added whenever a limit changes, so we can see which limits were in force at any moment. |
 
 ### Providers and identifiers
@@ -554,7 +555,7 @@ erDiagram
 
 | Table | What it holds |
 |---|---|
-| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities, expected value, confidence and its factors, proposed stake, reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
+| `recommendations` | A tip shown to the user, with the exact price (`odds_snapshot_id`), prediction and strategy run it was built on, all probabilities (with `devig_method`, the margin removal method behind `margin_adjusted_probability`: `PROPORTIONAL`, `SHIN`, `POWER` or `ODDS_RATIO`, NULL when there is none or for rows from before migration 0004), expected value, confidence and its factors, proposed stake, reasons, risks and freshness times. Stored `status` is `AWAITING_USER`, `ACCEPTED`, `REJECTED`, `EXPIRED` or `INVALIDATED`; the API reports `EXPIRED` for an unanswered tip whose `expires_at` has passed. `ACCEPTED` is set only when the bookmaker (or the paper adapter) accepted the bet. |
 | `recommendation_evidence` | **Immutable.** The evidence lines shown with a tip, in order, each marked `FACT`, `INFERENCE`, `STATISTIC` or `MARKET`. |
 | `recommendation_decisions` | The user's decision: `ACCEPT` (with the odds the user saw) or `REJECT` (with an optional reason and note). **At most one per recommendation** (unique). |
 

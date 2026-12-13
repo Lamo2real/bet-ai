@@ -128,7 +128,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -312,7 +313,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -504,7 +506,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -697,7 +700,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -888,7 +892,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -1079,7 +1084,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -1269,7 +1275,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -1469,7 +1476,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -1662,7 +1670,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -1854,7 +1863,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2046,7 +2056,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2230,7 +2241,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2413,7 +2425,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2597,7 +2610,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2772,7 +2786,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -2947,7 +2962,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3123,7 +3139,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3255,7 +3272,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3431,7 +3449,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3606,7 +3625,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3776,7 +3796,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -3951,7 +3972,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -4126,7 +4148,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -4301,7 +4324,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -4485,7 +4509,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -4669,7 +4694,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -4853,7 +4879,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,
@@ -5037,7 +5064,8 @@
             "opponent-weakness": false,
             "market-lag": false,
             "odds-comparison": false
-          }
+          },
+          "devigMethod": "PROPORTIONAL"
         },
         "alerts": {
           "inApp": true,

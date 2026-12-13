@@ -28,6 +28,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | `docs/DATA_MODEL.md` | PostgreSQL schema, constraints and the entity diagram |
 | `docs/STRATEGY_SKILLS.md` | Strategy skill contract, the confidence score, the defender-to-attacker skill |
 | `docs/EVALUATION.md` | Backtests, paper trading and honest model evaluation |
+| `docs/EDGE_RESEARCH.md` | Summary of the owner's research report on where betting edge comes from, how each finding maps to the app, and the safer gambling contacts |
 | `docs/PROVIDERS.md` | Football data and odds clients and the ingestion cycle |
 | `docs/PROVIDER_CAPABILITY_MATRIX.md` | What each data and bookmaker provider allows |
 | `docs/MCP_INTEGRATIONS.md` | Designed MCP servers (none built) |

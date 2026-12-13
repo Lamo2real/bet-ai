@@ -5,6 +5,8 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+import pytest
+
 from betai.core.confidence import ConfidenceInsufficient, ConfidenceOk
 from betai.core.opportunity import (
     OpportunityInput,
@@ -54,9 +56,23 @@ def test_recommends_the_brief_example() -> None:
 
 
 def test_computes_margin_adjusted_probability_only_with_a_complete_market() -> None:
+    # The default method is SHIN: it takes more of the margin off the longshot than PROPORTIONAL.
     r = evaluate_opportunity(make(complete_market_odds={"odds": ["5.00", "1.18"], "selection_index": 0}))
     assert isinstance(r, OpportunityRecommend)
-    assert r.margin_adjusted_probability == "0.1909"
+    assert r.margin_adjusted_probability == "0.1763"
+
+
+@pytest.mark.parametrize(
+    ("method", "expected"),
+    [("PROPORTIONAL", "0.1909"), ("SHIN", "0.1763"), ("POWER", "0.1677"), ("ODDS_RATIO", "0.1750")],
+)
+def test_margin_adjusted_probability_follows_the_devig_setting(method: str, expected: str) -> None:
+    settings = merge_settings(default_settings(), {"picks": {"devigMethod": method}})
+    r = evaluate_opportunity(
+        make(complete_market_odds={"odds": ["5.00", "1.18"], "selection_index": 0}, settings=settings)
+    )
+    assert isinstance(r, OpportunityRecommend)
+    assert r.margin_adjusted_probability == expected
 
 
 def test_no_bet_when_ev_is_below_the_minimum_even_with_high_confidence() -> None:

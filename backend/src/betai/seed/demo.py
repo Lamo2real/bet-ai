@@ -3,7 +3,8 @@
 2 competitions, 6 clubs, 72 players (66 regulars and 6 bench players) with match history, a
 double round of finished matches with confirmed lineups, shot and set-piece events with pitch
 zones, 5 upcoming matches (2 to 72 hours ahead), lineups with role changes, made-up odds from
-"DemoBook Alpha" and "DemoBook Beta", a "Paper wallet" with EUR 500.00, and fictional bookmaker
+"DemoBook Alpha" and "DemoBook Beta" (plus "DemoBook Gamma" and "DemoBook Delta" for the
+odds-comparison scenario), a "Paper wallet" with EUR 500.00, and fictional bookmaker
 accounts.
 
 The upcoming matches hold one fictional scenario per pre-match strategy skill (a defender up
@@ -330,7 +331,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
     ]
     session.add_all([football, paper, *books])
     session.flush()
-    alpha, beta = books
+    alpha, beta, gamma, delta = books
 
     def cap(
         provider: m.DataProvider, capability: str, status: str, notes: str | None
@@ -788,10 +789,15 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         decision_at: dt.datetime,
         closing_at: dt.datetime | None = None,
     ) -> None:
-        """Markets, selections and price history for one player at both fictional bookmakers."""
+        """Markets, selections and price history for one player at the fictional bookmakers."""
         snaps: list[m.OddsSnapshot] = []
         for line in table:
-            for book, prices in ((alpha, line.alpha), (beta, line.beta)):
+            for book, prices in (
+                (alpha, line.alpha),
+                (beta, line.beta),
+                (gamma, line.gamma),
+                (delta, line.delta),
+            ):
                 if prices is None:
                     continue
                 market_id = new_id()

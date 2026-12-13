@@ -1,7 +1,7 @@
 """player xG: expected goals and non-penalty expected goals per match
 
-Revision ID: 0004
-Revises: 0003_clv
+Revision ID: 0005_xg
+Revises: 0004_devig
 Create Date: 2026-12-13 09:00:00.000000
 
 Adds ``player_match_statistics.xg`` and ``npxg`` (numeric, not float). The goal skills read npxG
@@ -15,8 +15,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0004"
-down_revision: str | None = "0003_clv"
+revision: str = "0005_xg"
+down_revision: str | None = "0004_devig"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
