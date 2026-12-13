@@ -34,6 +34,7 @@ from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
     SetPieceTakerOrder,
@@ -758,4 +759,5 @@ SET_PIECE_RESPONSIBILITY = StrategySkill(
     plain_description=("Someone new takes the corners and free kicks, so he may get more assists and shots."),
     relevant_markets=("PLAYER_ASSIST", "PLAYER_SHOTS", "PLAYER_SHOTS_ON_TARGET"),
     evaluate=evaluate_set_piece_responsibility,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

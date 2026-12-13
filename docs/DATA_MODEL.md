@@ -518,7 +518,7 @@ erDiagram
 | Table | What it holds |
 |---|---|
 | `users` | One row per person. `auth_subject` is the Cognito `sub` (or `local-user` in dev sign-in) and is unique. |
-| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN) is filled in when an older document is read. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
+| `user_settings` | One row per user. `settings` is jsonb and is validated with the core `Settings` schema on every read and write. A field added later with a default (such as `picks.devigMethod`, SHIN, or the value gates `picks.minEdgeOverFair` "0.02", `picks.oddsBands` and `picks.maxOdds` null) is filled in when an older document is read, so no migration is needed. If stored settings ever fail validation, the API falls back to safe defaults with STOP BETTING switched on. |
 | `risk_limits` | History of the Money & Safety limits (`maxStakePerBet`, `maxOpenExposure`, `maxDailyLoss`, `maxBetsPerDay`). A row is added whenever a limit changes, so we can see which limits were in force at any moment. |
 
 ### Providers and identifiers
@@ -550,7 +550,7 @@ erDiagram
 |---|---|
 | `markets` | One bet type for one player in one match at one bookmaker, with its line and settlement rules. Unique per `(fixture, player, bookmaker, market_type, line)` with NULLs treated as equal. |
 | `market_selections` | The sides of a market (`YES`/`NO` or `OVER`/`UNDER`). Unique per `(market, selection)`. A market is "complete" when every side is priced; only then is a margin-adjusted probability computed. |
-| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). |
+| `odds_snapshots` | **Immutable.** Every price ever seen, with market status (`OPEN`, `SUSPENDED`, `CLOSED`) and capture time. Odds must be greater than 1 (check constraint). The closing price used for closing line value is the last `OPEN` snapshot captured after the bet was placed and at or before kick-off (`betai.services.closing.closing_snapshot`, the same rule in the performance page, the paper evaluation and `bet_closing_lines`). The performance page reads `bet_closing_lines` first (raw CLV, fair CLV, margin) for its evidence figures and only works out raw CLV itself for a bet without a row. |
 
 ### Strategies and models
 

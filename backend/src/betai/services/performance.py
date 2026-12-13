@@ -6,9 +6,13 @@
   only the ones that became bets), compared with what happened. VOID outcomes are left out.
 * Closing line value compares the odds we took with the closing price of the same selection: the
   last OPEN price after the bet was placed and at or before kick-off (``services.closing``, the same
-  definition the paper evaluation and the per-bet record use).
+  definition the paper evaluation and the per-bet record use). The stored per-bet row
+  (``bet_closing_lines``) is used when it exists, which also carries fair CLV and the margin; a bet
+  without a row falls back to working out the raw CLV here.
+* Evidence (ranges, bets needed, the "Is there an edge?" verdict) comes from ``betai.core.evidence``,
+  per strategy and once over every finished bet (``overall``, each bet counted once).
 
-All math uses the core metric functions.
+All math uses the core metric and evidence functions.
 """
 
 from __future__ import annotations
@@ -21,17 +25,24 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from betai.api.contracts import CalibrationBucketResponse, PerformanceResponse
+from betai.core.bootstrap import Interval
 from betai.core.decimals import dec, fmt4
-from betai.core.metrics import brier_score, calibration_buckets, closing_line_value, roi
-from betai.core.schemas import StrategyPerformance
+from betai.core.evidence import (
+    MIN_CLV_SAMPLE,
+    MIN_SETTLED_SAMPLE,
+    Evidence,
+    EvidenceBet,
+    evidence,
+)
+from betai.core.metrics import brier_score, calibration_buckets, closing_line_value, log_loss, roi
+from betai.core.schemas import EdgeSummary, StrategyPerformance
 from betai.core.strategies import STRATEGY_REGISTRY
 from betai.db import models as m
 from betai.services.closing import closing_snapshot
 from betai.services.markets import StatLine, selection_result
 from betai.util import norm_line
 
-#: Below this many settled bets the UI says "too early to tell".
-MIN_SETTLED_SAMPLE = 30
+__all__ = ["MIN_CLV_SAMPLE", "MIN_SETTLED_SAMPLE", "get_performance"]
 
 _PLACED = ("BOOKMAKER_ACCEPTED", "SETTLED", "VOIDED", "SUBMISSION_UNKNOWN", "SUBMISSION_PENDING")
 
@@ -73,6 +84,60 @@ def _scored_predictions(session: Session, user_id: str) -> list[_Scored]:
     return out
 
 
+_WON = ("WON", "HALF_WON")
+
+
+def _iv(interval: Interval | None) -> dict[str, str] | None:
+    return interval.as_strings() if interval is not None else None
+
+
+def _evidence_bet(session: Session, i: Any, rec: Any) -> EvidenceBet | None:
+    """One settled intent row as an EvidenceBet. None when stake, odds or profit are missing."""
+    if i.stake is None or i.accepted_odds is None or i.profit is None:
+        return None
+    clv: Decimal | None
+    if i.closing_row_id is not None:
+        clv = dec(i.clv) if i.clv is not None else None
+    elif rec is not None and i.placed_at is not None:
+        # No stored row yet (bet settled before the per-bet record existed): work out the raw CLV.
+        closing = closing_snapshot(session, rec.market_selection_id, i.placed_at, rec.kickoff_at)
+        clv = dec(closing_line_value(i.accepted_odds, closing.odds)) if closing is not None else None
+    else:
+        clv = None
+    return EvidenceBet(
+        stake=dec(i.stake),
+        profit=dec(i.profit),
+        odds=dec(i.accepted_odds),
+        won=i.result in _WON,
+        clv=clv,
+        fair_clv=dec(i.fair_clv) if i.fair_clv is not None else None,
+        margin_at_close=dec(i.margin_at_close) if i.margin_at_close is not None else None,
+    )
+
+
+def _summary(ev: Evidence) -> EdgeSummary:
+    return EdgeSummary.model_validate(
+        {
+            "settled": ev.settled,
+            "clvCount": ev.clv_count,
+            "clvSampleWarning": ev.clv_count < MIN_CLV_SAMPLE,
+            "avgClosingLineValue": ev.avg_clv,
+            "clvInterval": _iv(ev.clv_interval),
+            "fairClvCount": ev.fair_clv_count,
+            "fairClvSampleWarning": ev.fair_clv_count < MIN_CLV_SAMPLE,
+            "fairClv": ev.fair_clv,
+            "fairClvInterval": _iv(ev.fair_clv_interval),
+            "beatsMargin": ev.beats_margin,
+            "avgOdds": ev.avg_odds,
+            "betsNeeded": ev.bets_needed,
+            "betsNeededBasis": ev.bets_needed_basis,
+            "betsNeededEdge": ev.bets_needed_edge,
+            "progress": ev.progress,
+            "verdict": ev.verdict,
+        }
+    )
+
+
 def get_performance(session: Session, user_id: str) -> PerformanceResponse:
     rec_rows = session.execute(
         select(
@@ -88,6 +153,7 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
     intents = (
         session.execute(
             select(
+                m.BetIntent.id.label("intent_id"),
                 m.BetIntent.recommendation_id,
                 m.BetIntent.state,
                 m.Bet.accepted_odds,
@@ -95,9 +161,14 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
                 m.Bet.placed_at,
                 m.Settlement.result,
                 m.Settlement.profit,
+                m.BetClosingLine.id.label("closing_row_id"),
+                m.BetClosingLine.clv,
+                m.BetClosingLine.fair_clv,
+                m.BetClosingLine.margin_at_close,
             )
             .outerjoin(m.Bet, m.Bet.bet_intent_id == m.BetIntent.id)
             .outerjoin(m.Settlement, m.Settlement.bet_id == m.Bet.id)
+            .outerjoin(m.BetClosingLine, m.BetClosingLine.bet_id == m.Bet.id)
             .where(m.BetIntent.recommendation_id.in_(rec_ids), m.BetIntent.mode == "PAPER")
         ).all()
         if rec_ids
@@ -111,6 +182,14 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
             if s["key"] not in keys:
                 keys.append(s["key"])
 
+    rec_by_id_all = {r.id: r for r in rec_rows}
+    settled_all = [i for i in intents if i.result is not None and i.result != "VOID"]
+    evidence_bets: dict[str, EvidenceBet] = {}
+    for i in settled_all:
+        bet = _evidence_bet(session, i, rec_by_id_all.get(i.recommendation_id))
+        if bet is not None:
+            evidence_bets[i.intent_id] = bet
+
     strategies: list[StrategyPerformance] = []
     for key in keys:
         meta = next((s for s in STRATEGY_REGISTRY if s.key == key), None)
@@ -119,22 +198,13 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
         mine = [i for i in intents if i.recommendation_id in rec_by_id]
         accepted = len({i.recommendation_id for i in mine if i.state in _PLACED})
         settled = [i for i in mine if i.result is not None and i.result != "VOID"]
-        wins = sum(1 for i in settled if i.result in ("WON", "HALF_WON"))
         profit = sum((dec(i.profit) for i in settled if i.profit is not None), Decimal(0))
         staked = sum((dec(i.stake) for i in settled if i.stake is not None), Decimal(0))
 
         preds = [p for p in predictions if p.strategy_key == key]
-        brier = brier_score([p.probability for p in preds], [p.outcome for p in preds]) if preds else None
-
-        clvs: list[str] = []
-        for i in settled:
-            rec = rec_by_id.get(i.recommendation_id)
-            if rec is None or i.accepted_odds is None or i.placed_at is None:
-                continue
-            closing = closing_snapshot(session, rec.market_selection_id, i.placed_at, rec.kickoff_at)
-            if closing is not None:
-                clvs.append(closing_line_value(i.accepted_odds, closing.odds))
-        avg_clv = fmt4(sum((dec(c) for c in clvs), Decimal(0)) / len(clvs)) if clvs else None
+        probs = [p.probability for p in preds]
+        outcomes = [p.outcome for p in preds]
+        ev = evidence([evidence_bets[i.intent_id] for i in settled if i.intent_id in evidence_bets])
 
         strategies.append(
             StrategyPerformance.model_validate(
@@ -144,14 +214,35 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
                     "recommendations": len(recs),
                     "accepted": accepted,
                     "settled": len(settled),
-                    "wins": wins,
+                    "wins": sum(1 for i in settled if i.result in _WON),
                     "roi": roi(profit, staked),
-                    "brierScore": brier,
-                    "avgClosingLineValue": avg_clv,
+                    "brierScore": brier_score(probs, outcomes) if preds else None,
+                    "avgClosingLineValue": ev.avg_clv,
                     "sampleSizeWarning": len(settled) < MIN_SETTLED_SAMPLE,
+                    "clvCount": ev.clv_count,
+                    "clvSampleWarning": ev.clv_count < MIN_CLV_SAMPLE,
+                    "clvSharePositive": ev.clv_share_positive,
+                    "clvInterval": _iv(ev.clv_interval),
+                    "fairClvCount": ev.fair_clv_count,
+                    "fairClvSampleWarning": ev.fair_clv_count < MIN_CLV_SAMPLE,
+                    "fairClv": ev.fair_clv,
+                    "fairClvInterval": _iv(ev.fair_clv_interval),
+                    "avgMarginAtClose": ev.avg_margin_at_close,
+                    "beatsMargin": ev.beats_margin,
+                    "roiInterval": _iv(ev.roi_interval),
+                    "winRateInterval": ev.win_rate_interval,
+                    "avgOdds": ev.avg_odds,
+                    "betsNeeded": ev.bets_needed,
+                    "betsNeededBasis": ev.bets_needed_basis,
+                    "betsNeededEdge": ev.bets_needed_edge,
+                    "progress": ev.progress,
+                    "logLoss": log_loss(probs, outcomes) if preds else None,
+                    "verdict": ev.verdict,
                 }
             )
         )
+
+    overall = _summary(evidence(list(evidence_bets.values())))
 
     buckets = calibration_buckets([p.probability for p in predictions], [p.outcome for p in predictions], 10)
     calibration = [
@@ -167,4 +258,4 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
         )
         for b in buckets
     ]
-    return PerformanceResponse(strategies=strategies, calibration=calibration)
+    return PerformanceResponse(strategies=strategies, overall=overall, calibration=calibration)

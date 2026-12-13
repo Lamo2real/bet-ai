@@ -776,6 +776,8 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         complete_market_odds=complete_market,
                         confidence=confidence,
                         settings=settings,
+                        # The primary skill's EV floor applies (model skills need more cushion).
+                        strategy_key=primary.skill.key,
                     )
                 )
                 if opp.kind == "NO_BET":

@@ -254,6 +254,8 @@ export interface SettingLink {
 /**
  * Maps a BLOCKED code (core risk + revalidation codes) to the setting that
  * caused it. Market codes (suspended, closed) are not settings, so they get null.
+ * LOW_VALUE_FOR_STRATEGY also gets null: the bar is the strategy's own built-in
+ * minimum, which no setting changes (the block message explains it).
  */
 export function settingForBlockCode(code: string): SettingLink | null {
   switch (code) {
@@ -269,6 +271,9 @@ export function settingForBlockCode(code: string): SettingLink | null {
       return { label: 'Settings > Money & Safety > Currency', to: '/settings/money' };
     case 'LOW_CONFIDENCE':
     case 'LOW_VALUE':
+    case 'LOW_VALUE_FOR_ODDS':
+    case 'ODDS_TOO_LONG':
+    case 'SMALL_EDGE_OVER_FAIR':
     case 'TOO_OLD':
       return { label: 'Settings > Picks & Strategy > Filters', to: '/settings/picks' };
     case 'BOOKMAKER_NOT_ALLOWED':

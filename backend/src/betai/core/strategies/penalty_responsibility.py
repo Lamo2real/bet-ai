@@ -43,6 +43,7 @@ from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PlayerAvailability,
     RefereeProfile,
@@ -758,4 +759,5 @@ PENALTY_RESPONSIBILITY = StrategySkill(
     ),
     relevant_markets=("ANYTIME_GOALSCORER", "PLAYER_SHOTS_ON_TARGET"),
     evaluate=evaluate_penalty_responsibility,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

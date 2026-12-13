@@ -48,6 +48,7 @@ from .minutes import (
 from .poisson import over_line_threshold
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of
 from .types import (
+    MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
     StrategyAbstain,
@@ -624,4 +625,5 @@ DEFENDER_TO_ATTACKER = StrategySkill(
         "PLAYER_ASSIST",
     ),
     evaluate=evaluate_defender_to_attacker,
+    min_expected_value_floor=MODEL_DERIVED_EV_FLOOR,
 )

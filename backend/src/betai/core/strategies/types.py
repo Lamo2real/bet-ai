@@ -503,6 +503,11 @@ StrategyResult = Annotated[StrategyAbstain | StrategySignalResult, Field(discrim
 
 StrategyStatus = Literal["IMPLEMENTED", "DESIGNED"]
 
+#: EV floor for skills whose probability comes from our own model of a player's role, minutes,
+#: duties or opponent (research report, "Stale odds and role changes": bet only with about 5% EV or more,
+#: because the role estimate is uncertain).
+MODEL_DERIVED_EV_FLOOR = "0.05"
+
 
 @dataclass(frozen=True)
 class StrategySkill:
@@ -515,6 +520,11 @@ class StrategySkill:
     plain_description: str
     relevant_markets: tuple[MarketType, ...]
     evaluate: Callable[[StrategyInput], StrategyAbstain | StrategySignalResult]
+    #: Lowest expected value this skill's picks need, whatever Settings says (a decimal fraction,
+    #: "0.05" = +5%). Skills that build their own probability from a model of the player's role
+    #: are less sure than the market, so they need a bigger cushion. Skills that read the prices
+    #: alone use "0" (only the Settings minimum applies).
+    min_expected_value_floor: str = "0"
 
 
 class StrategySkillMeta(CamelModel):
@@ -524,3 +534,5 @@ class StrategySkillMeta(CamelModel):
     status: StrategyStatus
     version: str
     relevant_markets: list[MarketType]
+    #: See :attr:`StrategySkill.min_expected_value_floor`. "0" for designed skills.
+    min_expected_value_floor: DecimalString = "0"

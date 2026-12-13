@@ -2,7 +2,10 @@
 
 The decision is RECOMMEND, NO_BET or INSUFFICIENT_DATA. A tactical signal (for
 example a role change) is never enough on its own: the expected value against
-the actual price must clear the user's minimum.
+the actual price must clear what the pick needs (see :mod:`betai.core.value_gates`:
+the user's minimum, raised to the skill's floor and scaled by the odds band), the
+odds must be inside the user's cap, and when a fair market probability exists our
+probability must beat it by ``picks.min_edge_over_fair``.
 """
 
 from __future__ import annotations
@@ -29,6 +32,14 @@ from .odds import (
     probability_to_fraction,
 )
 from .schemas import CamelModel, MarketType, OddsQuote, Settings
+from .value_gates import (
+    edge_over_fair,
+    low_value_message,
+    odds_too_long,
+    odds_too_long_message,
+    required_value,
+    small_edge_message,
+)
 
 
 class OpportunityEstimate(CamelModel):
@@ -56,6 +67,9 @@ class OpportunityInput(CamelModel):
     complete_market_odds: CompleteMarketOdds | None = None
     confidence: Annotated[ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")]
     settings: Settings
+    #: The skill whose estimate this is. Its ``min_expected_value_floor`` raises the bar. None (or an
+    #: unknown key) means only the Settings minimum applies.
+    strategy_key: str | None = None
 
 
 class OpportunityRecommend(CamelModel):
@@ -123,11 +137,14 @@ def evaluate_opportunity(
         margin_adjusted = fair_probabilities(cm.odds, settings.picks.devig_method)[cm.selection_index]
 
     no_bet: list[str] = []
-    if dec(ev) < dec(settings.picks.min_expected_value):
-        no_bet.append(
-            f"The price is not good enough. We expect {_pct(ev)} per bet on average, "
-            f"but you asked for at least {_pct(settings.picks.min_expected_value)}."
-        )
+    picks = settings.picks
+    if picks.max_odds is not None and odds_too_long(picks, quote.odds):
+        no_bet.append(odds_too_long_message(quote.odds, picks.max_odds))
+    req = required_value(picks, quote.odds, input.strategy_key)
+    if dec(ev) < req.required:
+        no_bet.append(low_value_message(ev, req, quote.odds))
+    if margin_adjusted is not None and edge_over_fair(p, margin_adjusted) < dec(picks.min_edge_over_fair):
+        no_bet.append(small_edge_message(p, margin_adjusted, picks.min_edge_over_fair))
     if confidence.score < settings.picks.min_confidence:
         no_bet.append(
             f"We only trust this analysis {confidence.score} out of 100. "
@@ -151,11 +168,6 @@ def evaluate_opportunity(
     risks = ["This is an estimate, not a guarantee. You can lose the whole stake."]
     if quote.data_source == "DEMO":
         risks.insert(0, "DEMO data: this is a made-up price for practice, not a real bookmaker offer.")
-    if margin_adjusted is not None and dec(margin_adjusted) >= p:
-        risks.append(
-            "The fair market price thinks this is at least as likely as we do, "
-            "so our edge may be smaller than it looks."
-        )
     best: OddsQuote | None = None
     for q in input.comparable_quotes:
         if q.market_status != "OPEN":

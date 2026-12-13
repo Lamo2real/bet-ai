@@ -23,7 +23,9 @@ def default_settings() -> Settings:
 
     Notes on units: ``percent_of_bankroll`` is a PERCENTAGE ("1.00" means 1%),
     ``kelly_fraction`` is a FRACTION ("0.25" is a quarter Kelly), and
-    ``min_expected_value`` and ``max_odds_movement`` are FRACTIONS ("0.05" = 5%).
+    ``min_expected_value``, ``min_edge_over_fair`` and ``max_odds_movement`` are FRACTIONS
+    ("0.05" = 5%). Odds band multipliers multiply ``min_expected_value`` ("1.50" = one and a half
+    times).
     """
     return Settings.model_validate(
         {
@@ -54,6 +56,15 @@ def default_settings() -> Settings:
                 "bookmakers": [],
                 "strategies": default_strategy_toggles(),
                 "devigMethod": "SHIN",
+                "minEdgeOverFair": "0.02",
+                "oddsBands": {
+                    "shortUpTo": "3.00",
+                    "midUpTo": "6.00",
+                    "shortMultiplier": "1.00",
+                    "midMultiplier": "1.50",
+                    "longMultiplier": "2.00",
+                },
+                "maxOdds": None,
             },
             "alerts": {
                 "inApp": True,
@@ -233,6 +244,14 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "above 0.10",
         lambda s: _gt(s.picks.max_odds_movement, "0.10"),
         lambda s: "Bets would go through even if the odds drop by more than 10%. Are you sure?",
+    ),
+    SafeLimitWarning(
+        "picks.minEdgeOverFair",
+        "below 0.01",
+        lambda s: _lt(s.picks.min_edge_over_fair, "0.01"),
+        lambda s: (
+            "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
+        ),
     ),
 )
 

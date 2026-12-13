@@ -29,6 +29,7 @@ from pydantic import (
     Field,
     PlainSerializer,
     StringConstraints,
+    model_validator,
 )
 from pydantic.alias_generators import to_camel
 
@@ -170,6 +171,12 @@ SettingsFraction = Annotated[str, AfterValidator(_bounded("0", "1"))]
 DecimalOdds = Annotated[str, AfterValidator(_check_odds)]
 #: Probability between 0 and 1 inclusive, e.g. "0.2800".
 Probability = Annotated[str, AfterValidator(_check_probability)]
+#: Odds band boundary or odds cap setting: decimal odds from 1.01 to 1000.
+SettingsOdds = Annotated[str, AfterValidator(_bounded("1.01", "1000"))]
+#: Multiplier on the minimum expected value for one odds band, 1 to 10 (a band only raises the bar).
+SettingsEvMultiplier = Annotated[str, AfterValidator(_bounded("1", "10"))]
+#: Smallest gap between our probability and the fair market probability, 0 to 0.5.
+SettingsEdge = Annotated[str, AfterValidator(_bounded("0", "0.5"))]
 IsoUtc = Annotated[str, AfterValidator(_check_iso)]
 CurrencyCode = Annotated[
     str,
@@ -580,6 +587,32 @@ class Overview(CamelModel):
     feeds: list[Feed]
 
 
+#: What the closing line evidence says so far (``betai.core.evidence.clv_verdict``).
+EvidenceVerdictCode = Literal["TOO_EARLY", "EDGE_LIKELY", "WEAK_POSITIVE", "NO_EDGE", "NEGATIVE"]
+#: Which closing line value the verdict used: FAIR_CLV (margin taken out) or CLV (raw).
+ClvBasis = Literal["FAIR_CLV", "CLV"]
+#: Where the edge behind ``bets_needed`` came from: the measured CLV, or the planning edge (4%).
+BetsNeededBasis = Literal["MEASURED_CLV", "PLANNING_EDGE"]
+
+
+class DecimalInterval(CamelModel):
+    """A 95% range for a figure, as decimal strings (lower <= upper)."""
+
+    lower: DecimalString
+    upper: DecimalString
+
+
+class EvidenceVerdict(CamelModel):
+    code: EvidenceVerdictCode
+    #: One plain sentence or two. Never promises profit.
+    reason: str
+    basis: ClvBasis | None
+    #: Bets with a closing price the verdict is based on.
+    bets: int
+    #: Bets with a closing price needed before the verdict can be more than TOO_EARLY.
+    min_bets: int
+
+
 class StrategyPerformance(CamelModel):
     strategy_key: str
     strategy_name: str
@@ -590,8 +623,67 @@ class StrategyPerformance(CamelModel):
     roi: DecimalString | None
     brier_score: DecimalString | None
     avg_closing_line_value: DecimalString | None
-    #: Below this sample size the UI shows "too early to tell".
+    #: Below MIN_SETTLED_SAMPLE finished bets the UI shows "too early to tell" for ROI and scores.
     sample_size_warning: bool
+    #: Finished bets with a closing price (raw CLV known).
+    clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a closing price the UI shows no CLV figure.
+    clv_sample_warning: bool
+    #: Share of those bets that got a better price than the close (0 to 1).
+    clv_share_positive: DecimalString | None
+    #: 95% bootstrap range of the average raw CLV.
+    clv_interval: DecimalInterval | None
+    #: Finished bets whose fair (margin-free) CLV is known.
+    fair_clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a fair CLV the UI shows no fair CLV figure and no margin claim.
+    fair_clv_sample_warning: bool
+    #: Average fair CLV: the price taken against the closing price with the margin taken out.
+    fair_clv: DecimalString | None
+    fair_clv_interval: DecimalInterval | None
+    #: Average bookmaker margin in the closing prices.
+    avg_margin_at_close: DecimalString | None
+    #: True when the average fair CLV is above zero (beats the price after the margin). None when
+    #: fair CLV is known for fewer than MIN_CLV_SAMPLE bets.
+    beats_margin: bool | None
+    #: 95% bootstrap range of the ROI (yield over finished bets).
+    roi_interval: DecimalInterval | None
+    #: 95% Wilson range of the win rate.
+    win_rate_interval: DecimalInterval | None
+    #: Average odds taken on finished bets.
+    avg_odds: DecimalString | None
+    #: About how many finished bets before profit can tell skill from luck (normal approximation).
+    bets_needed: int | None
+    bets_needed_basis: BetsNeededBasis | None
+    #: The edge per bet ``bets_needed`` assumed.
+    bets_needed_edge: DecimalString | None
+    #: settled / bets_needed, 0 to 1.
+    progress: DecimalString | None
+    #: Log loss of the model's chances on finished matches. Lower is better.
+    log_loss: DecimalString | None
+    verdict: EvidenceVerdict
+
+
+class EdgeSummary(CamelModel):
+    """'Is there an edge?' over every finished paper bet (each bet counted once)."""
+
+    settled: int
+    clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a closing price the UI shows no CLV figure.
+    clv_sample_warning: bool
+    avg_closing_line_value: DecimalString | None
+    clv_interval: DecimalInterval | None
+    fair_clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a fair CLV the UI shows no fair CLV figure and no margin claim.
+    fair_clv_sample_warning: bool
+    fair_clv: DecimalString | None
+    fair_clv_interval: DecimalInterval | None
+    beats_margin: bool | None
+    avg_odds: DecimalString | None
+    bets_needed: int | None
+    bets_needed_basis: BetsNeededBasis | None
+    bets_needed_edge: DecimalString | None
+    progress: DecimalString | None
+    verdict: EvidenceVerdict
 
 
 NotificationKind = Literal[
@@ -680,6 +772,28 @@ class MoneySettings(SettingsModel):
     global_stop: bool
 
 
+class OddsBandSettings(SettingsModel):
+    """Required expected value by price band.
+
+    Long odds win rarely, so the estimate behind them is less sure and a small error is a big
+    loss of edge. The minimum expected value is multiplied by the band's multiplier: odds up to
+    ``short_up_to`` use ``short_multiplier``, odds above that and up to ``mid_up_to`` use
+    ``mid_multiplier``, and anything longer uses ``long_multiplier``.
+    """
+
+    short_up_to: SettingsOdds = "3.00"
+    mid_up_to: SettingsOdds = "6.00"
+    short_multiplier: SettingsEvMultiplier = "1.00"
+    mid_multiplier: SettingsEvMultiplier = "1.50"
+    long_multiplier: SettingsEvMultiplier = "2.00"
+
+    @model_validator(mode="after")
+    def _ordered(self) -> OddsBandSettings:
+        if dec(self.mid_up_to) <= dec(self.short_up_to):
+            raise ValueError("The middle price band must end above the short price band.")
+        return self
+
+
 class PicksSettings(SettingsModel):
     """Orchard 2: Picks and Strategy."""
 
@@ -696,6 +810,14 @@ class PicksSettings(SettingsModel):
     #: How the bookmaker's margin is removed to get a fair probability. Settings stored before
     #: this field existed get the default.
     devig_method: DevigMethod = "SHIN"
+    #: Smallest gap between our probability and the fair (margin-free) market probability, as a
+    #: fraction: "0.02" means our estimate must be at least 2 percentage points higher. Only used
+    #: when a fair market probability exists. Settings stored before this field get the default.
+    min_edge_over_fair: SettingsEdge = "0.02"
+    #: Required expected value grows with the odds (see :class:`OddsBandSettings`).
+    odds_bands: OddsBandSettings = OddsBandSettings()
+    #: Longest odds we suggest. None means no cap.
+    max_odds: SettingsOdds | None = None
 
 
 class EmailChannel(SettingsModel):
