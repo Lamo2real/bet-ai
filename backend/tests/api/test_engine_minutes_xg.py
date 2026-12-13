@@ -65,7 +65,9 @@ def test_history_carries_npxg_totals_from_the_seed(env_factory: Make) -> None:
         in_group = [r for r in rows if role_group_of(r.position_played) == group]  # type: ignore[arg-type]
         finished = {
             f.id
-            for f in s.scalars(select(m.Fixture).where(m.Fixture.status == "FINISHED", m.Fixture.kickoff_at < SEED_NOW))
+            for f in s.scalars(
+                select(m.Fixture).where(m.Fixture.status == "FINISHED", m.Fixture.kickoff_at < SEED_NOW)
+            )
         }
         expected = sum((r.npxg or Decimal(0) for r in in_group if r.fixture_id in finished), Decimal(0))
         assert history[group].npxg == expected
