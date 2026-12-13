@@ -245,18 +245,28 @@ export const SHEETS = [
   },
   {
     key: 'performance', dwg: 'UI-SCR-007', measure: 'performance', title: 'Performance',
-    scope: 'Results: notice, strategy cards (phones) or table (768 and up), chart panel.',
+    scope: 'Results: notice, "Is there an edge?" panel, strategy cards (phones) or table (768 and up), evidence cards, chart panel.',
     notes: [
       [1, 'Strategy results: cards under 768, table panel from 768 (TABLE variant pad 8 / 12, RECORDED).'],
       [2, 'FIXED: result cards use P1 / P2.'],
       [3, 'Chart panel uses P1 / P2; the plot FILLs the panel width.'],
-      [0, 'Past results only. Nothing here promises profit.'],
+      [4, 'Edge panel and evidence cards use P1 / P2, R1 = 22, inner gap S3 = 16. Evidence grid: one column under 1180, two on desktop (min 26rem), gap S2 = 16, like the account grid.'],
+      [5, 'Progress is the small meter (label T4 14, value T4, track FILL). Only strategies with finished bets get a card; the rest are one muted line.'],
+      [0, 'Past results only. The verdict is a sign, never a promise of profit.'],
     ],
     marks: [[1, 'tablet', 'panel'], [2, 'phone', 'gap']],
-    details: [{ label: 'DETAIL A · RESULT CARD (PHONE)', vp: 'phone' }],
+    details: [
+      { label: 'DETAIL A · RESULT CARD (PHONE)', vp: 'phone' },
+      // The edge panel (measured as performance-edge) uses the same P1 / P2, R1 and S3 as DETAIL B.
+      { label: 'DETAIL B · EVIDENCE CARD (DESKTOP)', el: (_d, M) => M.screens['performance-evidence']?.desktop?.detail ?? null },
+    ],
     radii: CARD_RADII,
     keyVars: KV,
-    tables: std([['TP', 'table panel pad', '8 / 12 TABLE']]),
+    tables: std([
+      ['TP', 'table panel pad', '8 / 12 TABLE'],
+      ['EG', 'evidence grid cols', '1 · 2 from 1180'],
+      ['EC', 'evidence gap', '16 = space-4'],
+    ]),
   },
   {
     key: 'live', dwg: 'UI-SCR-008', measure: 'live', title: 'Live',

@@ -650,6 +650,8 @@ class EdgeSummary(CamelModel):
 
     settled: int
     clv_count: int
+    #: Below MIN_CLV_SAMPLE bets with a closing price the UI shows no CLV figure.
+    clv_sample_warning: bool
     avg_closing_line_value: DecimalString | None
     clv_interval: DecimalInterval | None
     fair_clv_count: int

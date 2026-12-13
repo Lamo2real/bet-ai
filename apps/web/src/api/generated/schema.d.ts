@@ -685,6 +685,8 @@ export interface components {
             /** Clvcount */
             clvCount: number;
             clvInterval: components["schemas"]["DecimalInterval"] | null;
+            /** Clvsamplewarning */
+            clvSampleWarning: boolean;
             /** Fairclv */
             fairClv: string | null;
             /** Fairclvcount */

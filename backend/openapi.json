@@ -1086,6 +1086,10 @@
               }
             ]
           },
+          "clvSampleWarning": {
+            "title": "Clvsamplewarning",
+            "type": "boolean"
+          },
           "fairClv": {
             "anyOf": [
               {
@@ -1133,6 +1137,7 @@
         "required": [
           "settled",
           "clvCount",
+          "clvSampleWarning",
           "avgClosingLineValue",
           "clvInterval",
           "fairClvCount",

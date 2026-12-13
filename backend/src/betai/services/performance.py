@@ -120,6 +120,7 @@ def _summary(ev: Evidence) -> EdgeSummary:
         {
             "settled": ev.settled,
             "clvCount": ev.clv_count,
+            "clvSampleWarning": ev.clv_count < MIN_CLV_SAMPLE,
             "avgClosingLineValue": ev.avg_clv,
             "clvInterval": _iv(ev.clv_interval),
             "fairClvCount": ev.fair_clv_count,

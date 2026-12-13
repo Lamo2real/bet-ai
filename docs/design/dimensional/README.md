@@ -12,7 +12,7 @@ Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title 
 | UI-SCR-004 | Accept sheet and decline (skipped card) | `sheets/004-accept-decline.html` | `films/004-accept-decline.mp4` |
 | UI-SCR-005 | My bets | `sheets/005-bets.html` | `films/005-bets.mp4` |
 | UI-SCR-006 | Accounts | `sheets/006-accounts.html` | `films/006-accounts.mp4` |
-| UI-SCR-007 | Performance (Results) | `sheets/007-performance.html` | `films/007-performance.mp4` |
+| UI-SCR-007 | Performance (Results): "Is there an edge?" panel and evidence cards (measured as `performance-evidence` and `performance-edge`) | `sheets/007-performance.html` | `films/007-performance.mp4` |
 | UI-SCR-008 | Live | `sheets/008-live.html` | `films/008-live.mp4` |
 | UI-SCR-009 | Health | `sheets/009-health.html` | `films/009-health.mp4` |
 | UI-SCR-010 | Help | `sheets/010-help.html` | `films/010-help.mp4` |
@@ -56,5 +56,6 @@ Everything the drawings showed out of line, and what happened to it. FIXED items
 | 15 | New version pop-up: lead tile aligned to the top of the text block, not centred on the title line | RECORDED: the same as the notice panels |
 | 16 | New version pop-up (2026-12-11): on a 390 px phone the card covered the reason chips of a skipped row while Undo was open | FIXED: one line while a skip can be undone (DETAIL C, measured as `update-skip`), on phones at the top (UT = NI = 16) when at the bottom it would cover a button of the row (Undo, reason chips, Send now) |
 | 17 | One-line pop-up: Update now (a pill, radius 22) sat 8 inside a 22 radius card, so the corners did not nest; the 32 px lead sat 12 from the start but 14 from the top | FIXED: the one-line card is a pill (RC = T1 ÷ 2 + PC = 30) and the lead is 14 from the start, centred in the round end |
+| 18 | Results evidence (2026-12-13): new "Is there an edge?" panel and evidence cards | FOLLOWED: P1 / P2 card padding, R1 = 22, inner gap 16, evidence grid like the account grid (one column, two on desktop, gap 16). Measured with `ONLY=performance,performance-evidence,performance-edge` and merged by key |
 
 No values were invented: anything the source does not define would be marked `[TBD]` on a sheet. The sheets are unbranded and carry no copy, only slot names. All data in the app is DEMO data in paper mode; nothing on the sheets implies real-money betting.

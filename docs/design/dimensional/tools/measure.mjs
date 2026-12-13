@@ -18,6 +18,9 @@ const SCREENS = [
   { key: 'bets', path: '/bets', detail: '.bet-card, .tabs__panel .lg' },
   { key: 'accounts', path: '/accounts', detail: '.acct-grid > *' },
   { key: 'performance', path: '/performance', detail: '.perf-card, .perf-table-panel' },
+  // The evidence card per strategy (progress bar, verdict, CLV, ROI and log loss) and the edge panel.
+  { key: 'performance-evidence', path: '/performance', detail: '.perf-evidence' },
+  { key: 'performance-edge', path: '/performance', detail: '.perf-edge' },
   { key: 'live', path: '/live', detail: '.live-card' },
   { key: 'health', path: '/health', detail: 'main .lg--panel' },
   { key: 'help', path: '/help', detail: '.help-steps > li > *' },
