@@ -13,6 +13,7 @@ from betai.core.metrics import (
     brier_score,
     calibration_buckets,
     closing_line_value,
+    fair_closing_line_value,
     log_loss,
     roi,
     wilson_interval,
@@ -80,3 +81,33 @@ def test_wilson_interval_known_values() -> None:
     assert abs(Decimal(zero["upper"]) - Decimal("0.2775")) < Decimal("0.0005")
     with pytest.raises(RangeError):
         wilson_interval(5, 3)
+
+
+def test_fair_closing_line_value_takes_the_margin_out() -> None:
+    # Took 2.40; the market closed 2.20 / 1.70 (margin 4.28%). Raw CLV +9.09%, fair CLV +4.62%.
+    assert closing_line_value("2.40", "2.20") == "0.0909"
+    assert fair_closing_line_value("2.40", ["2.20", "1.70"], 0) == "0.0462"
+    # The other side of the same market.
+    assert fair_closing_line_value("2.10", ["1.70", "2.20"], 1) == "-0.0846"
+    # A margin-free coin flip at evens: no edge either way.
+    assert fair_closing_line_value("2.00", ["2.00", "2.00"], 1) == "0.0000"
+
+
+def test_fair_closing_line_value_is_below_raw_clv_when_there_is_a_margin() -> None:
+    raw = Decimal(closing_line_value("2.40", "2.20"))
+    fair = Decimal(fair_closing_line_value("2.40", ["2.20", "1.70"], 0))
+    assert fair < raw
+
+
+@pytest.mark.parametrize(
+    ("market", "index"),
+    [(["2.20"], 0), (["2.20", "1.70"], 2), (["2.20", "1.70"], -1), (["2.20", "1.00"], 0)],
+)
+def test_fair_closing_line_value_rejects_bad_markets(market: list[str], index: int) -> None:
+    with pytest.raises(RangeError):
+        fair_closing_line_value("2.40", market, index)
+
+
+def test_fair_closing_line_value_rejects_a_bool_index() -> None:
+    with pytest.raises(RangeError):
+        fair_closing_line_value("2.40", ["2.20", "1.70"], True)

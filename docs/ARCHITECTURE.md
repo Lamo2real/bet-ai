@@ -140,8 +140,8 @@ Taken from `backend/openapi.json`. All paths are under `/v1`. Everything needs s
 | GET | `/v1/recommendations/{id}` | One recommendation with its full evidence |
 | POST | `/v1/recommendations/{id}/accept` | ACCEPT BET (paper mode) |
 | POST | `/v1/recommendations/{id}/reject` | DON'T BET |
-| GET | `/v1/bets` | Bet intents, paper and live |
-| GET | `/v1/bets/{id}` | One bet intent with its state history |
+| GET | `/v1/bets` | Bet intents, paper and live, with the closing line value of settled bets (`BetIntentView`) |
+| GET | `/v1/bets/{id}` | One bet intent with its state history and closing line value |
 | GET | `/v1/fixtures` | Monitored matches with lineups and role changes |
 | GET | `/v1/accounts` | Bookmaker accounts and what each can do |
 | GET | `/v1/performance` | Per-strategy results and calibration buckets |

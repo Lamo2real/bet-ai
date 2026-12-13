@@ -44,6 +44,8 @@ export type RejectRecommendationRequest = S['RejectRecommendationRequest'];
 export type AcceptOutcome = S['SubmittedOutcome'] | S['NeedsReapprovalOutcome'] | S['BlockedOutcome'];
 export type BetIntent = S['BetIntent'];
 export type BetIntentState = BetIntent['state'];
+/** A bet as My bets shows it: the intent plus its closing line value (filled once it settles). */
+export type BetView = S['BetIntentView'];
 export type DataSource = S['MonitoredFixture']['dataSource'];
 
 // Pages

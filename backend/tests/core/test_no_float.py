@@ -19,7 +19,7 @@ from pydantic import ValidationError
 import betai.core
 from betai.core.confidence import ConfidenceInputs
 from betai.core.decimals import dec, odds_dec, prob_dec
-from betai.core.metrics import brier_score, closing_line_value, roi
+from betai.core.metrics import brier_score, closing_line_value, fair_closing_line_value, roi
 from betai.core.odds import (
     bookmaker_margin,
     expected_value,
@@ -104,6 +104,8 @@ def test_float_markers_are_rare() -> None:
         lambda: kelly_fraction(0.3, "3.00"),  # type: ignore[arg-type]
         lambda: brier_score([0.5], [1]),  # type: ignore[list-item]
         lambda: closing_line_value(2.0, "2.5"),  # type: ignore[arg-type]
+        lambda: fair_closing_line_value(2.4, ["2.20", "1.70"], 0),  # type: ignore[arg-type]
+        lambda: fair_closing_line_value("2.40", [2.2, "1.70"], 0),  # type: ignore[list-item]
         lambda: roi(1.0, "10"),  # type: ignore[arg-type]
         lambda: poisson_at_least(1.5, 1),  # type: ignore[arg-type]
     ],
