@@ -140,6 +140,14 @@ Decision rules in `evaluateOpportunity`:
 
 EV is an estimate. It does not include fees, currency conversion, or void and push rules beyond what the market's settlement rules say. The recommendation card lists the settlement rules.
 
+### Closing line value (how a skill is judged before results come in)
+
+Every settled bet gets a closing line record (`bet_closing_lines`, see `docs/DATA_MODEL.md`). The closing price is the last `OPEN` price of the same selection captured after the bet was placed and at or before kick-off (`services/closing.py`; the pure `betai.core.line_history` uses the same rule and also gives the opening price, the price at the decision and the signed moves since the open and in the last hour).
+
+- Raw CLV: `takenOdds / closingOdds - 1`. Positive means the bet got better odds than the final price.
+- Fair CLV: `takenOdds * fairCloseProbability - 1`, where the fair probability removes the margin from the closing prices of the complete market proportionally (`fair_closing_line_value` in `betai.core.metrics`). Raw CLV still contains the margin, so beating the final price only matters when it beats it by more than the margin; fair CLV shows that directly.
+- One bet says little. A skill is only worth trusting when its average CLV over many settled bets stays clearly above zero after the margin. With the DEMO prices of the fictional bookmakers these numbers are illustrations only.
+
 ## Skill specifications
 
 Every skill below follows the same template: purpose, triggers, required fields and freshness, analysis steps and features, markets, output, confidence and uncertainty, reasons to abstain, tests and evaluation plan, version and change history, status.

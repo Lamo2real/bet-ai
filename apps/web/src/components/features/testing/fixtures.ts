@@ -2,7 +2,7 @@
  * Test fixtures. FICTIONAL clubs, players and bookmakers, always DEMO.
  * Used only by tests; never imported by the app.
  */
-import type { BetIntent, Overview, Recommendation } from '../../../api/types';
+import type { BetView, Overview, Recommendation } from '../../../api/types';
 
 const iso = (offsetMin: number) => new Date(Date.now() + offsetMin * 60_000).toISOString();
 
@@ -68,7 +68,7 @@ export function demoRecommendation(over: Partial<Recommendation> = {}): Recommen
   };
 }
 
-export function demoBet(over: Partial<BetIntent> = {}): BetIntent {
+export function demoBet(over: Partial<BetView> = {}): BetView {
   return {
     id: 'bet-demo-1',
     recommendationId: 'rec-demo-1',
@@ -90,6 +90,11 @@ export function demoBet(over: Partial<BetIntent> = {}): BetIntent {
       { from: null, to: 'ACCEPTED_BY_USER', atUtc: iso(-1), reason: null },
       { from: 'ACCEPTED_BY_USER', to: 'BOOKMAKER_ACCEPTED', atUtc: iso(-1), reason: 'Paper bet recorded.' },
     ],
+    openingOdds: null,
+    closingOdds: null,
+    clv: null,
+    fairClv: null,
+    marginAtClose: null,
     ...over,
   };
 }

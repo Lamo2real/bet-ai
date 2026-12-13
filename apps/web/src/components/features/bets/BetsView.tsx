@@ -4,6 +4,7 @@
  */
 import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import Decimal from 'decimal.js';
 import {
   Ban,
   ChevronDown,
@@ -17,10 +18,11 @@ import {
   Send,
   TriangleExclamationPoint,
 } from 'lucide-react';
-import type { BetIntent, BetIntentState, Recommendation } from '../../../api/types';
-import { formatMoney, formatOdds, timeAgo } from '../../../lib/format';
+import type { BetIntent, BetIntentState, BetView, Recommendation } from '../../../api/types';
+import { formatMoney, formatOdds, formatPercent, timeAgo } from '../../../lib/format';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Disclosure } from '../../ui/Disclosure';
+import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { ModeChip } from '../common/ModeChips';
 import { useNow, useTimeZone } from '../common/hooks';
@@ -91,6 +93,71 @@ export function BetHistory({ bet }: { bet: BetIntent }) {
   );
 }
 
+/** Whole percent of a ratio, rounded half up: "0.0909" -> 9 (as a Decimal, never a JS number). */
+function wholePercent(ratio: string): Decimal {
+  return new Decimal(ratio).times(100).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+}
+
+/**
+ * The closing line of a finished bet in one plain sentence:
+ * "Opening 2.30, you took 2.40, final 2.20: you beat the final price by 9%".
+ * Null for bets that are not finished yet.
+ */
+export function closingLineSentence(bet: BetView): string | null {
+  if (bet.state !== 'SETTLED' && bet.state !== 'VOIDED') return null;
+  if (!bet.closingOdds || !bet.clv) return 'No final price was recorded after you bet, so there is nothing to compare.';
+  const took = bet.acceptedOdds ?? bet.requestedOdds;
+  const prices = [
+    ...(bet.openingOdds ? [`Opening ${formatOdds(bet.openingOdds)}`] : []),
+    `you took ${formatOdds(took)}`,
+    `final ${formatOdds(bet.closingOdds)}`,
+  ].join(', ');
+  const lead = prices.charAt(0).toUpperCase() + prices.slice(1);
+  const pct = wholePercent(bet.clv);
+  const size = formatPercent(new Decimal(bet.clv).abs(), { dp: 0 });
+  if (pct.isPositive() && !pct.isZero()) return `${lead}: you beat the final price by ${size}`;
+  if (pct.isNegative() && !pct.isZero()) return `${lead}: the final price was ${size} better than yours`;
+  return `${lead}: you matched the final price`;
+}
+
+function fairSentence(bet: BetView): string | null {
+  if (!bet.marginAtClose || !bet.fairClv) return null;
+  const margin = formatPercent(bet.marginAtClose, { dp: 1 });
+  const fair = new Decimal(bet.fairClv);
+  const size = formatPercent(fair.abs(), { dp: 1 });
+  const rounded = fair.times(100).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
+  const verdict = rounded.isZero()
+    ? 'your odds matched the fair final price'
+    : rounded.isPositive()
+      ? `your odds were ${size} better than the fair final price`
+      : `your odds were ${size} worse than the fair final price`;
+  return `On this market the bookmaker's margin at the close was ${margin}. With the margin taken out, ${verdict}.`;
+}
+
+/** The compact closing line value row of a finished bet, with a plain-words explanation. */
+export function ClosingLine({ bet }: { bet: BetView }) {
+  const text = closingLineSentence(bet);
+  if (!text) return null;
+  const fair = fairSentence(bet);
+  return (
+    <p className="bet-clv" data-testid="bet-clv">
+      <span className="bet-clv__text">{text}</span>
+      <InfoTip title="Beating the final price" align="end" className="bet-clv__tip">
+        <span className="infotip__short">
+          Odds keep moving until kick-off as the market learns more. The final price just before kick-off is the market's
+          best guess. This is called closing line value.
+        </span>
+        <span className="infotip__long">
+          Getting better odds than the final price, again and again, is a sign the picks find value before results come in.
+          It only counts if you beat it by more than the bookmaker's margin (the cut built into every price). One bet says
+          little: look at the average over many bets.
+        </span>
+        {fair ? <span className="infotip__long">{fair}</span> : null}
+      </InfoTip>
+    </p>
+  );
+}
+
 function BetTitle({ bet, rec }: { bet: BetIntent; rec?: Recommendation }) {
   const text = rec ? `${rec.player.name}: ${rec.market.label}` : `Pick ${bet.recommendationId}`;
   return (
@@ -108,7 +175,7 @@ function BetTitle({ bet, rec }: { bet: BetIntent; rec?: Recommendation }) {
 }
 
 export interface BetsListProps {
-  bets: BetIntent[];
+  bets: BetView[];
   recs: ReadonlyMap<string, Recommendation>;
 }
 
@@ -147,9 +214,10 @@ export function BetsTable({ bets, recs }: BetsListProps) {
               const odds = oddsText(b);
               const ret = returnText(b);
               const rowId = `bet-history-${b.id}`;
+              const hasClv = closingLineSentence(b) !== null;
               return (
                 <Fragment key={b.id}>
-                  <tr>
+                  <tr className={hasClv ? 'bets-row--has-clv' : undefined}>
                     <th scope="row">
                       <BetTitle bet={b} rec={recs.get(b.recommendationId)} />
                       <span className="bet-title__sub">Updated {formatClock(b.updatedAtUtc, timeZone)}</span>
@@ -184,6 +252,13 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                       </button>
                     </td>
                   </tr>
+                  {hasClv ? (
+                    <tr className="bets-clv-row">
+                      <td colSpan={9}>
+                        <ClosingLine bet={b} />
+                      </td>
+                    </tr>
+                  ) : null}
                   <tr id={rowId} hidden={!isOpen} className="bets-history-row">
                     <td colSpan={9}>
                       {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
@@ -243,6 +318,7 @@ export function BetCards({ bets, recs }: BetsListProps) {
                   <dd className="f-fact__value f-mono">{b.platformReference ?? 'None yet'}</dd>
                 </div>
               </dl>
+              <ClosingLine bet={b} />
               <Disclosure summary="What happened" meta={`${b.history.length} ${b.history.length === 1 ? 'step' : 'steps'}`}>
                 <BetHistory bet={b} />
               </Disclosure>

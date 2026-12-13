@@ -45,7 +45,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One bet intent with its state history */
+        /** One bet intent with its state history and closing line value */
         get: operations["bet"];
         put?: never;
         post?: never;
@@ -508,10 +508,66 @@ export interface components {
              */
             to: "CREATED" | "AWAITING_USER" | "ACCEPTED_BY_USER" | "REVALIDATING" | "SUBMISSION_PENDING" | "BOOKMAKER_ACCEPTED" | "BOOKMAKER_REJECTED" | "SUBMISSION_UNKNOWN" | "FAILED" | "SETTLED" | "VOIDED";
         };
+        /**
+         * BetIntentView
+         * @description A bet intent as the My bets page and the bet detail show it: the intent plus its closing line.
+         *
+         *     Filled once the bet settles (``bet_closing_lines``); every field is None until then or when the
+         *     price history is not enough to work it out. Ratios are 4 dp decimal strings (``"0.0909"`` = 9.09%).
+         */
+        BetIntentView: {
+            /** Acceptedodds */
+            acceptedOdds: string | null;
+            /** Bookmaker */
+            bookmaker: string;
+            /** Closingodds */
+            closingOdds: string | null;
+            /** Clv */
+            clv: string | null;
+            /** Createdatutc */
+            createdAtUtc: string;
+            /** Fairclv */
+            fairClv: string | null;
+            /** History */
+            history: components["schemas"]["BetIntentHistoryEntry"][];
+            /** Id */
+            id: string;
+            /** Idempotencykey */
+            idempotencyKey: string;
+            /** Marginatclose */
+            marginAtClose: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "PAPER" | "LIVE";
+            /** Openingodds */
+            openingOdds: string | null;
+            payout: components["schemas"]["Money"] | null;
+            /** Platformreference */
+            platformReference: string | null;
+            potentialReturn: components["schemas"]["Money"];
+            /** Recommendationid */
+            recommendationId: string;
+            /** Requestedodds */
+            requestedOdds: string;
+            /** Result */
+            result: ("WON" | "LOST" | "VOID" | "HALF_WON" | "HALF_LOST") | null;
+            stake: components["schemas"]["Money"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "CREATED" | "AWAITING_USER" | "ACCEPTED_BY_USER" | "REVALIDATING" | "SUBMISSION_PENDING" | "BOOKMAKER_ACCEPTED" | "BOOKMAKER_REJECTED" | "SUBMISSION_UNKNOWN" | "FAILED" | "SETTLED" | "VOIDED";
+            /** Statereason */
+            stateReason: string | null;
+            /** Updatedatutc */
+            updatedAtUtc: string;
+        };
         /** BetListResponse */
         BetListResponse: {
             /** Bets */
-            bets: components["schemas"]["BetIntent"][];
+            bets: components["schemas"]["BetIntentView"][];
         };
         /** BlockedOutcome */
         BlockedOutcome: {
@@ -1380,7 +1436,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BetIntent"];
+                    "application/json": components["schemas"]["BetIntentView"];
                 };
             };
             /** @description The request is not valid. Nothing was changed. */
