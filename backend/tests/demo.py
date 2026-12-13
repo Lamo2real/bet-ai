@@ -77,6 +77,7 @@ def demo_recommendation(**over: Any) -> Recommendation:
         "estimatedProbability": "0.2800",
         "impliedProbability": "0.2000",
         "marginAdjustedProbability": None,
+        "devigMethod": None,
         "expectedValue": "0.4000",
         "confidence": 72,
         "confidenceFactors": [],

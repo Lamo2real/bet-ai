@@ -41,6 +41,7 @@ from betai.core.opportunity import (
     evaluate_opportunity,
 )
 from betai.core.schemas import (
+    DevigMethod,
     FixtureSummary,
     MarketStatus,
     MatchRole,
@@ -242,12 +243,16 @@ def build_strategy_input(
     entry: LineupEntry,
     history_rows: list[StatRecord],
     extras: FixtureInputs | None = None,
+    devig_method: DevigMethod = "SHIN",
 ) -> StrategyInput | None:
     """The skill input for one starter, from data known at the view's decision time only.
 
     With ``extras`` the optional fields the newer skills read are filled as the live engine fills
     them (formation, squad, availability, set pieces, zones, minutes, prices). Without it they
     stay empty and those skills abstain. In-play data (``live``) is never filled.
+
+    ``devig_method`` is the user's margin removal method (``picks.devigMethod``), passed as the
+    live engine passes it so the market skills and the value check remove the margin the same way.
     """
     player = view.player(entry.player_id)
     if player is None:
@@ -306,6 +311,7 @@ def build_strategy_input(
             stats_at_utc=iso(last_stats) if last_stats else None,
         ),
         now=iso(view.decision_time),
+        devig_method=devig_method,
         **player_extra,
     )
 
@@ -475,7 +481,9 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                 if not entry.is_starter:
                     continue
                 history = view.stats_history(entry.player_id, exclude_fixture=fx.id)
-                inp = build_strategy_input(view, fx, lineup, entry, history, extras)
+                inp = build_strategy_input(
+                    view, fx, lineup, entry, history, extras, devig_method=settings.picks.devig_method
+                )
                 if inp is None:
                     continue
                 refuse_in_play(inp)

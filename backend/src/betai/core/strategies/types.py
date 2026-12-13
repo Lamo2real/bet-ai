@@ -21,6 +21,7 @@ from ..schemas import (
     DataSource,
     DecimalOdds,
     DecimalString,
+    DevigMethod,
     Evidence,
     FixtureSummary,
     IsoUtc,
@@ -355,6 +356,8 @@ class StrategyInput(CamelModel):
     odds_snapshots: list[OddsSnapshot] = Field(default_factory=list)
     #: In-play state. None before kickoff or without a live feed.
     live: LiveMatchState | None = None
+    #: How market skills remove the bookmaker's margin (the user's ``picks.devigMethod``).
+    devig_method: DevigMethod = "SHIN"
 
 
 def input_observation_times(inp: StrategyInput) -> list[str]:

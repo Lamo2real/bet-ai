@@ -260,6 +260,12 @@ MARKET_TYPES: tuple[MarketType, ...] = (
     "PLAYER_TACKLES",
 )
 Selection = Literal["YES", "NO", "OVER", "UNDER"]
+
+#: How the bookmaker's margin is removed from a complete market to get "fair" probabilities
+#: (see :func:`betai.core.odds.fair_probabilities`). PROPORTIONAL spreads the margin evenly by
+#: price; SHIN, POWER and ODDS_RATIO put more of it on the longshots.
+DevigMethod = Literal["PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"]
+DEVIG_METHODS: tuple[DevigMethod, ...] = ("PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO")
 MarketStatus = Literal["OPEN", "SUSPENDED", "CLOSED"]
 
 
@@ -359,6 +365,8 @@ class Recommendation(CamelModel):
     implied_probability: Probability
     #: Only when the complete comparable market is available.
     margin_adjusted_probability: Probability | None
+    #: How the margin was removed for ``margin_adjusted_probability``. None when there is none.
+    devig_method: DevigMethod | None = None
     #: Expected net return per unit staked, e.g. "0.4000" = +40%.
     expected_value: DecimalString
     confidence: Annotated[int, Field(ge=1, le=100)]
@@ -685,6 +693,9 @@ class PicksSettings(SettingsModel):
     markets: list[MarketType]
     bookmakers: list[str]
     strategies: dict[str, bool]
+    #: How the bookmaker's margin is removed to get a fair probability. Settings stored before
+    #: this field existed get the default.
+    devig_method: DevigMethod = "SHIN"
 
 
 class EmailChannel(SettingsModel):

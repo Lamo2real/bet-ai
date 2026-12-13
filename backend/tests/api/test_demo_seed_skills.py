@@ -68,6 +68,34 @@ def test_every_pre_match_skill_is_the_main_strategy_of_a_seeded_tip(env_factory:
             assert rec.strategies[0]["version"] == IMPLEMENTED_SKILLS[key].version
 
 
+def test_tips_record_the_margin_removal_method(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    tips = _tips(env)
+    with_margin = [(rec, run) for rec, _n, run in tips if rec.margin_adjusted_probability is not None]
+    assert with_margin, "no seeded tip has a margin-adjusted probability"
+    for rec, run in with_margin:
+        assert rec.devig_method == "SHIN"
+        assert {"key": "market.devig_method", "value": "SHIN"} in run.features
+    for rec, _n, _run in tips:
+        if rec.margin_adjusted_probability is None:
+            assert rec.devig_method is None
+    res = env.client.get("/v1/recommendations", params={"status": "AWAITING_USER"})
+    assert res.status_code == 200
+    body = res.json()["recommendations"]
+    assert {r["devigMethod"] for r in body if r["marginAdjustedProbability"] is not None} == {"SHIN"}
+    assert all(r["devigMethod"] is None for r in body if r["marginAdjustedProbability"] is None)
+    # The odds-comparison tip: the generous bookmaker against the consensus of three others.
+    shaw = [
+        run
+        for rec, name, run in tips
+        if name == "Ricky Shaw" and rec.strategies[0]["key"] == "odds-comparison"
+    ]
+    assert shaw
+    feats = {f["key"]: f["value"] for f in shaw[0].features}
+    assert feats["market.consensus_bookmakers:PLAYER_SHOTS:OVER:1.5"] == 3
+    assert feats["market.best_bookmaker:PLAYER_SHOTS:OVER:1.5"] == "DemoBook Alpha"
+
+
 def test_every_pre_match_skill_abstains_somewhere_and_the_in_play_skill_never_runs(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     with env.session() as s:

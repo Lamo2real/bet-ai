@@ -8,7 +8,7 @@ import { formatMoney, formatOdds, formatPercent, formatProbabilityPlain, timeAgo
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { Meter } from '../common/Meter';
-import { CONFIDENCE_FACTOR_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
+import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
 import { useNow, useTimeZone } from '../common/hooks';
 import { formatClock } from './recFormat';
 
@@ -119,7 +119,9 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
             Price without the bookmaker's extra <InfoTip term="margin" />
           </dt>
           <dd className="tabular">
-            {margin ? formatProbabilityPlain(margin) : 'Not available: we need prices for every possible result to work this out.'}
+            {margin
+              ? `${formatProbabilityPlain(margin)}${rec.devigMethod ? ` (margin removed with the ${DEVIG_METHOD_NAME[rec.devigMethod] ?? rec.devigMethod})` : ''}`
+              : 'Not available: we need prices for every possible result to work this out.'}
           </dd>
         </div>
         <div>

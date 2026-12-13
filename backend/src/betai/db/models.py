@@ -597,6 +597,10 @@ class Recommendation(Base):
             name="recommendations_status_chk",
         ),
         CheckConstraint("confidence between 1 and 100", name="recommendations_confidence_chk"),
+        CheckConstraint(
+            "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
+            name="recommendations_devig_method_chk",
+        ),
         Index("recommendations_user_status_idx", "user_id", "status", "created_at"),
         Index("recommendations_fixture_idx", "fixture_id"),
     )
@@ -623,6 +627,9 @@ class Recommendation(Base):
     estimated_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     implied_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     margin_adjusted_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # How the margin was removed for margin_adjusted_probability (PROPORTIONAL, SHIN, POWER,
+    # ODDS_RATIO). NULL when there is no margin-adjusted probability, or for rows from before 0003.
+    devig_method: Mapped[str | None] = mapped_column(Text)
     expected_value: Mapped[Decimal] = mapped_column(Numeric(18, 8, asdecimal=True), nullable=False)
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)
