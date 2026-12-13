@@ -36,6 +36,8 @@ MODEL_DERIVED = {
     "formation-change",
     "penalty-responsibility",
     "set-piece-responsibility",
+    "opponent-weakness",
+    "substitution-tactical-change",
 }
 
 
@@ -78,6 +80,7 @@ def risk(
     *,
     strategy_key: str | None = None,
     fair: str | None = None,
+    band_odds: str | None = None,
 ) -> RiskOk | RiskFail:
     return check_risk(
         RiskInput.model_validate(
@@ -98,6 +101,7 @@ def risk(
                 "estimatedProbability": probability,
                 "fairProbability": fair,
                 "strategyKey": strategy_key,
+                "bandOdds": band_odds,
             }
         )
     )
@@ -293,7 +297,7 @@ def test_reasons_are_plain_and_explain_the_bar() -> None:
     assert isinstance(r, OpportunityNoBet)
     text = r.reasons[0]
     assert "needs at least 7.5%" in text
-    assert "own model of a player's role" in text
+    assert "own model of the player, not from the prices" in text
     assert "above 3.00" in text and "1.5 times" in text
     for bad in ("—", "–", " -- "):
         assert bad not in text
@@ -332,3 +336,23 @@ def test_older_risk_callers_skip_the_gates_that_need_new_inputs() -> None:
         }
     )
     assert check_risk(inp) == RiskOk(ok=True)
+
+
+def test_a_better_price_at_accept_never_moves_the_bet_into_a_stricter_band() -> None:
+    """Tip at 3.00 (short band, needs 2%), price up to 3.10 (mid band, would need 3%)."""
+    s = settings(minExpectedValue="0.02")
+    assert risk_code(risk("0.3400", "3.00", s)) == "OK"  # EV 2%
+    # The engine at 3.10 alone would ask for the mid band: EV 5.4% is above 3%, so lower p.
+    assert risk_code(risk("0.3300", "3.10", s)) == "LOW_VALUE_FOR_ODDS"  # EV 2.3%, needs 3%
+    # ACCEPT BET passes the lower of the tip's price and the accepted price as the band odds.
+    assert risk_code(risk("0.3300", "3.10", s, band_odds="3.00")) == "OK"
+    # The odds cap still applies to the price the bet is placed at.
+    capped = settings(minExpectedValue="0.02", maxOdds="3.05")
+    assert risk_code(risk("0.3300", "3.10", capped, band_odds="3.00")) == "ODDS_TOO_LONG"
+
+
+def test_band_odds_name_the_band_in_the_reason() -> None:
+    s = settings(minExpectedValue="0.02", oddsBands={"midMultiplier": "5"})
+    fail = risk("0.3300", "3.10", s, band_odds="3.05")
+    assert isinstance(fail, RiskFail) and fail.code == "LOW_VALUE_FOR_ODDS"
+    assert "Odds of 3.05 are above 3.00" in fail.message

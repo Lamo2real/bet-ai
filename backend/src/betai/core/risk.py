@@ -115,6 +115,11 @@ class RiskInput(CamelModel):
     #: The odds the bet would be placed at (the accepted price). Turns on the odds band and the
     #: longest odds gates.
     odds: DecimalOdds | None = None
+    #: The odds that pick the odds band, when they differ from ``odds``. ACCEPT BET passes the
+    #: lower of the tip's price and the accepted price, so a price that got better between the tip
+    #: and the click never moves the bet into a stricter band (the expected value already rose).
+    #: The longest odds cap always uses ``odds``. None: the band follows ``odds``.
+    band_odds: DecimalOdds | None = None
     #: Our probability for the bet, and the fair (margin-free) market probability stored with the
     #: tip. Both together turn on the edge over the fair price gate.
     estimated_probability: Probability | None = None
@@ -205,11 +210,12 @@ def check_risk(input: RiskInput) -> RiskOk | RiskFail:
         )
     if input.odds is not None and s.picks.max_odds is not None and odds_too_long(s.picks, input.odds):
         return _fail("ODDS_TOO_LONG", odds_too_long_message(input.odds, s.picks.max_odds))
-    req = required_value(s.picks, input.odds, input.strategy_key)
+    band_odds = input.band_odds if input.band_odds is not None else input.odds
+    req = required_value(s.picks, band_odds, input.strategy_key)
     if ev < req.base:
-        return _fail("LOW_VALUE_FOR_STRATEGY", low_value_message(ev, req, input.odds))
+        return _fail("LOW_VALUE_FOR_STRATEGY", low_value_message(ev, req, band_odds))
     if ev < req.required:
-        return _fail("LOW_VALUE_FOR_ODDS", low_value_message(ev, req, input.odds))
+        return _fail("LOW_VALUE_FOR_ODDS", low_value_message(ev, req, band_odds))
     if (
         input.estimated_probability is not None
         and input.fair_probability is not None

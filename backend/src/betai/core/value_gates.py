@@ -4,8 +4,9 @@ Research report, "Stale odds and role changes": bet only where the offered price
 price by a clear margin. Three gates sit on top of the plain minimum expected value:
 
 * **Required expected value.** The Settings minimum, raised to the skill's own floor (skills built
-  on our model of a player's role need more cushion than skills that read prices), then multiplied
-  by the odds band multiplier (long odds win rarely, so a small error in the estimate costs more).
+  on our own model of the player, such as his role, minutes, duties or opponent, need more cushion
+  than skills that read prices), then multiplied by the odds band multiplier (long odds win
+  rarely, so a small error in the estimate costs more).
 * **Edge over the fair price.** When the margin-free market probability is known, our probability
   must beat it by at least ``picks.min_edge_over_fair``.
 * **Longest odds.** Optional cap ``picks.max_odds``.
@@ -111,9 +112,9 @@ def low_value_message(ev: DecimalInput, req: RequiredValue, odds: DecimalInput |
     ]
     if req.floor_applies:
         parts.append(
-            f"Tips worked out from our own model of a player's role need at least {pct(req.floor)} "
-            f"(more than the {pct(req.setting)} in your Settings), because that estimate is less "
-            "sure than the market."
+            f"Tips worked out from our own model of the player, not from the prices, need at least "
+            f"{pct(req.floor)} (more than the {pct(req.setting)} in your Settings), "
+            "because that estimate is less sure than the market."
         )
     if req.band_applies and req.band is not None and odds is not None:
         above = f" are above {req.band.above}" if req.band.above is not None else ""

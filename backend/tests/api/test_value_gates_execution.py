@@ -35,6 +35,8 @@ MODEL_DERIVED = {
     "formation-change",
     "penalty-responsibility",
     "set-piece-responsibility",
+    "opponent-weakness",
+    "substitution-tactical-change",
 }
 
 
@@ -101,8 +103,21 @@ def test_accept_uses_the_floor_of_the_tips_skill(env_factory: Make) -> None:
     _with_odds(env, MovedOdds(str(lower)))
     _, out = accept(env, rec, odds=str(lower))
     _blocked(out, "LOW_VALUE_FOR_STRATEGY")
-    assert "own model of a player's role" in out["reason"]
+    assert "own model of the player, not from the prices" in out["reason"]
     assert intents_for(env, rec.id) == []
+
+
+def test_a_better_price_across_a_band_edge_is_still_accepted(env_factory: Make) -> None:
+    """The tip's price sits at the top of the short band and the price rises into the mid band."""
+    env = env_factory(seeded=True)
+    rec = next(r for r in awaiting_tips(env) if Decimal(r.quote.odds) < 5)
+    # The tip's odds become the short band's top; the mid band asks for 10 times the minimum.
+    _patch(env, {"oddsBands": {"shortUpTo": rec.quote.odds, "midUpTo": "50.00", "midMultiplier": "10"}})
+    better = str(Decimal(rec.quote.odds) + Decimal("0.05"))
+    _with_odds(env, MovedOdds(better))
+    _, out = accept(env, rec)
+    assert out["outcome"] == "SUBMITTED", out
+    assert out["betIntent"]["acceptedOdds"] == better
 
 
 def test_accept_still_works_with_the_default_gates(env_factory: Make) -> None:
