@@ -278,6 +278,11 @@ PRICES_WEAK_SIDE: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_SHOTS_ON_TARGET", "1.5", ("OVER", "UNDER"), ("3.90", "1.26"), ("3.80", "1.27")),
 )
 
+#: Marco Bellini (goalkeeper-change): his goalscorer price assumes Harbour City's usual keeper.
+PRICES_STAND_IN_KEEPER: tuple[PriceLine, ...] = (
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("5.60", "1.13"), ("5.40", "1.14")),
+)
+
 #: Danny Pryce: only DemoBook Alpha prices him, so odds-comparison has nothing to compare and abstains.
 PRICES_ONE_BOOKMAKER_ONLY: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.50", "2.50"), None),
@@ -309,6 +314,21 @@ DEMO_BENCH: dict[str, tuple[str, Position]] = {
     "RCT": ("Abe Sorrell", "LW"),
     "SGW": ("Vince Harrow", "AM"),
 }
+
+#: A stand-in goalkeeper per club that has one. He sits on the bench as an unused substitute and
+#: never plays in the past matches, so the original statistics stay the same.
+DEMO_RESERVE_KEEPERS: dict[str, str] = {"HCA": "Ansel Brightwater"}
+
+#: Fictional referees (made-up people). The first one gives many penalties, the others few.
+DEMO_REFEREES: tuple[str, ...] = (
+    "Corin Ashdale",
+    "Mirela Tovey",
+    "Bastian Quell",
+    "Elodie Varne",
+    "Rufus Penhallow",
+)
+#: A referee is assigned this many days before kickoff.
+REFEREE_LEAD_DAYS = 3
 
 #: The shape each club usually starts in.
 USUAL_FORMATIONS: dict[str, str] = {

@@ -663,7 +663,7 @@ def test_registry_marks_it_implemented() -> None:
     assert IMPLEMENTED_SKILLS["expected-minutes-mismatch"] is EXPECTED_MINUTES_MISMATCH
     assert get_strategy_skill("expected-minutes-mismatch") is EXPECTED_MINUTES_MISMATCH
     assert default_strategy_toggles()["expected-minutes-mismatch"] is True
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
 
 
 def test_abstains_on_the_plain_demo_input_without_the_new_fields() -> None:

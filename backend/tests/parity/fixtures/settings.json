@@ -46,6 +46,7 @@
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
           "opponent-weakness": true,
+          "goalkeeper-change": true,
           "market-lag": true,
           "odds-comparison": true
         },
@@ -102,6 +103,7 @@
       "expected-minutes-mismatch": false,
       "substitution-tactical-change": false,
       "opponent-weakness": true,
+      "goalkeeper-change": true,
       "market-lag": true,
       "odds-comparison": true
     }
@@ -3795,6 +3797,7 @@
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
           "opponent-weakness": true,
+          "goalkeeper-change": true,
           "market-lag": true,
           "odds-comparison": true
         },
@@ -3970,6 +3973,7 @@
           "expected-minutes-mismatch": false,
           "substitution-tactical-change": false,
           "opponent-weakness": true,
+          "goalkeeper-change": true,
           "market-lag": true,
           "odds-comparison": true
         },

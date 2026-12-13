@@ -13,6 +13,7 @@ from .advanced_full_back import ADVANCED_FULL_BACK
 from .defender_to_attacker import DEFENDER_TO_ATTACKER
 from .expected_minutes_mismatch import EXPECTED_MINUTES_MISMATCH
 from .formation_change import FORMATION_CHANGE
+from .goalkeeper_change import GOALKEEPER_CHANGE
 from .market_lag import MARKET_LAG
 from .odds_comparison import ODDS_COMPARISON
 from .opponent_weakness import OPPONENT_WEAKNESS
@@ -124,6 +125,14 @@ STRATEGY_REGISTRY: tuple[StrategySkillMeta, ...] = (
         version=OPPONENT_WEAKNESS.version,
     ),
     _meta(
+        GOALKEEPER_CHANGE.key,
+        GOALKEEPER_CHANGE.name,
+        GOALKEEPER_CHANGE.plain_description,
+        list(GOALKEEPER_CHANGE.relevant_markets),
+        status="IMPLEMENTED",
+        version=GOALKEEPER_CHANGE.version,
+    ),
+    _meta(
         MARKET_LAG.key,
         MARKET_LAG.name,
         MARKET_LAG.plain_description,
@@ -155,6 +164,7 @@ IMPLEMENTED_SKILLS: MappingProxyType[str, StrategySkill] = MappingProxyType(
         MARKET_LAG.key: MARKET_LAG,
         OPPONENT_WEAKNESS.key: OPPONENT_WEAKNESS,
         SET_PIECE_RESPONSIBILITY.key: SET_PIECE_RESPONSIBILITY,
+        GOALKEEPER_CHANGE.key: GOALKEEPER_CHANGE,
     }
 )
 
@@ -174,7 +184,9 @@ def is_in_play_skill(key: str) -> bool:
 #: skills"). When several skills estimate the same bet for the same player, the engine checks the
 #: estimate of the most specific one against the price and adds the others' evidence to it.
 #: A named duty of this exact player comes first, then a role change of this player, then his
-#: playing time, then the team and the opponent, and last readings of the prices alone.
+#: playing time, then the team and the opponent, and last readings of the prices alone. Among the
+#: opponent skills an official goalkeeper change (a named player on the team sheet) comes before
+#: a zone weakness read from statistics.
 SPECIFICITY_ORDER: tuple[str, ...] = (
     PENALTY_RESPONSIBILITY.key,
     SET_PIECE_RESPONSIBILITY.key,
@@ -184,6 +196,7 @@ SPECIFICITY_ORDER: tuple[str, ...] = (
     SUBSTITUTION_TACTICAL_CHANGE.key,
     EXPECTED_MINUTES_MISMATCH.key,
     FORMATION_CHANGE.key,
+    GOALKEEPER_CHANGE.key,
     OPPONENT_WEAKNESS.key,
     MARKET_LAG.key,
     ODDS_COMPARISON.key,

@@ -42,6 +42,11 @@ class FixtureRecord:
     #: Final status (FINISHED, POSTPONED, CANCELLED). Used for settlement only.
     status: str
     data_source: DataSource = "DEMO"
+    #: The assigned referee and when the assignment was published (all three or none). A decision
+    #: reads the referee only when ``referee_assigned_at`` is at or before the decision time.
+    referee_id: str | None = None
+    referee_name: str | None = None
+    referee_assigned_at: dt.datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

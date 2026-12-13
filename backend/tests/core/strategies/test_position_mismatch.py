@@ -615,7 +615,7 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     assert IMPLEMENTED_SKILLS["position-mismatch"] is POSITION_MISMATCH
     assert default_strategy_toggles()["position-mismatch"] is True
     assert list(meta.relevant_markets) == list(POSITION_MISMATCH.relevant_markets)
-    assert len(STRATEGY_REGISTRY) == 11
+    assert len(STRATEGY_REGISTRY) == 12
 
 
 def test_texts_use_no_dashes_as_punctuation() -> None:
