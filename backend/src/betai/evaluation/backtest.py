@@ -41,6 +41,7 @@ from betai.core.opportunity import (
     evaluate_opportunity,
 )
 from betai.core.schemas import (
+    DevigMethod,
     FixtureSummary,
     MarketStatus,
     MatchRole,
@@ -196,6 +197,7 @@ def _plain(d: Decimal) -> str:
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], [], [], []])
+    xgs: dict[RoleGroup, list[list[Decimal | None]]] = defaultdict(lambda: [[], []])
     for r in rows:
         if r.minutes <= 0:
             continue
@@ -211,6 +213,8 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
         extra[g][1].append(r.tackles)
         extra[g][2].append(r.crosses)
         extra[g][3].append(r.key_passes)
+        xgs[g][0].append(r.xg)
+        xgs[g][1].append(r.npxg)
     return {
         g: RoleHistory(
             appearances=a[0],
@@ -224,9 +228,17 @@ def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
             tackles=_total(extra[g][1]),
             crosses=_total(extra[g][2]),
             key_passes=_total(extra[g][3]),
+            xg=_dec_total(xgs[g][0]),
+            npxg=_dec_total(xgs[g][1]),
         )
         for g, a in acc.items()
     }
+
+
+def _dec_total(values: list[Decimal | None]) -> Decimal | None:
+    if not values or any(v is None for v in values):
+        return None
+    return sum((v for v in values if v is not None), Decimal(0))
 
 
 def _total(values: list[int | None]) -> int | None:
@@ -242,12 +254,16 @@ def build_strategy_input(
     entry: LineupEntry,
     history_rows: list[StatRecord],
     extras: FixtureInputs | None = None,
+    devig_method: DevigMethod = "SHIN",
 ) -> StrategyInput | None:
     """The skill input for one starter, from data known at the view's decision time only.
 
     With ``extras`` the optional fields the newer skills read are filled as the live engine fills
     them (formation, squad, availability, set pieces, zones, minutes, prices). Without it they
     stay empty and those skills abstain. In-play data (``live``) is never filled.
+
+    ``devig_method`` is the user's margin removal method (``picks.devigMethod``), passed as the
+    live engine passes it so the market skills and the value check remove the margin the same way.
     """
     player = view.player(entry.player_id)
     if player is None:
@@ -306,6 +322,7 @@ def build_strategy_input(
             stats_at_utc=iso(last_stats) if last_stats else None,
         ),
         now=iso(view.decision_time),
+        devig_method=devig_method,
         **player_extra,
     )
 
@@ -475,7 +492,9 @@ def run_backtest(store: HistoryStore, config: BacktestConfig | None = None) -> B
                 if not entry.is_starter:
                     continue
                 history = view.stats_history(entry.player_id, exclude_fixture=fx.id)
-                inp = build_strategy_input(view, fx, lineup, entry, history, extras)
+                inp = build_strategy_input(
+                    view, fx, lineup, entry, history, extras, devig_method=settings.picks.devig_method
+                )
                 if inp is None:
                     continue
                 refuse_in_play(inp)

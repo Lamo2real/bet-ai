@@ -47,12 +47,23 @@ from .market_lag import (
     ML_THRESHOLDS,
     evaluate_market_lag,
 )
+from .minutes import (
+    MinutesComponent,
+    MinutesDistribution,
+    build_minutes_distribution,
+    expected_start_minutes,
+    mean_minutes,
+    prob_at_least_mixture,
+    recent_match_minutes,
+)
 from .odds_comparison import (
     OC_THRESHOLDS,
     ODDS_COMPARISON,
     ODDS_COMPARISON_KEY,
     ODDS_COMPARISON_VERSION,
+    OddsComparisonThresholds,
     evaluate_odds_comparison,
+    evaluate_odds_comparison_with,
 )
 from .opponent_weakness import (
     OPPONENT_WEAKNESS,
@@ -184,6 +195,7 @@ __all__ = [
     "ODDS_COMPARISON",
     "ODDS_COMPARISON_KEY",
     "ODDS_COMPARISON_VERSION",
+    "OddsComparisonThresholds",
     "IN_PLAY_SKILL_KEYS",
     "SPECIFICITY_ORDER",
     "PENALTY_RESPONSIBILITY",
@@ -232,6 +244,13 @@ __all__ = [
     "LiveEventKind",
     "LiveMatchState",
     "MatchMinutes",
+    "MinutesComponent",
+    "MinutesDistribution",
+    "build_minutes_distribution",
+    "expected_start_minutes",
+    "mean_minutes",
+    "prob_at_least_mixture",
+    "recent_match_minutes",
     "OddsSnapshot",
     "PitchZone",
     "PlayerAvailability",
@@ -264,6 +283,7 @@ __all__ = [
     "expected_minutes_mismatch_triggers",
     "evaluate_market_lag",
     "evaluate_odds_comparison",
+    "evaluate_odds_comparison_with",
     "evaluate_position_mismatch",
     "evaluate_penalty_responsibility",
     "evaluate_opponent_weakness",

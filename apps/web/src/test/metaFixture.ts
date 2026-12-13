@@ -54,7 +54,8 @@ export const META_FIXTURE: Meta = {
         "opponent-weakness": true,
         "market-lag": true,
         "odds-comparison": true
-      }
+      },
+      "devigMethod": "SHIN"
     },
     "alerts": {
       "inApp": true,
@@ -293,7 +294,7 @@ export const META_FIXTURE: Meta = {
       "name": "Market lag",
       "plainDescription": "Important news (like the official lineup) is out, but the bookmaker has not changed the price yet.",
       "status": "IMPLEMENTED",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",
@@ -308,7 +309,7 @@ export const META_FIXTURE: Meta = {
       "name": "Odds comparison",
       "plainDescription": "Finds which connected bookmaker pays the most for the exact same bet.",
       "status": "IMPLEMENTED",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "relevantMarkets": [
         "ANYTIME_GOALSCORER",
         "PLAYER_SHOTS",

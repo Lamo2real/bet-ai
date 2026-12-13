@@ -117,6 +117,14 @@ export const MARKET_NAME: Record<MarketType, string> = {
   PLAYER_TACKLES: 'Tackles',
 };
 
+/** How the bookmaker's margin was removed (core DevigMethod), plain words first. */
+export const DEVIG_METHOD_NAME: Record<string, string> = {
+  SHIN: 'Shin method',
+  PROPORTIONAL: 'proportional method',
+  POWER: 'power method',
+  ODDS_RATIO: 'odds ratio method',
+};
+
 /** "defender-to-attacker" -> "Defender to attacker". */
 export function strategyName(key: string): string {
   const words = key.replace(/[-_]+/g, ' ').trim();

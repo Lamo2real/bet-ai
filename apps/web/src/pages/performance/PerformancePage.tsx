@@ -255,7 +255,8 @@ export default function PerformancePage() {
       <Notice icon={<ChartNoAxesColumn />} title="How to read this page">
         Each strategy is one way the AI looks for picks. Results only count bets you accepted and that are finished. Picks you skipped
         or that ran out of time ({totalNotTaken} so far) are counted on their own and never change your profit or loss. Picks still
-        waiting for you are not counted yet.
+        waiting for you are not counted yet. Luck is big in betting: after a few hundred bets, results still say little about skill.{' '}
+        <InfoTip term="variance" />
       </Notice>
 
       <EdgePanel e={overall} />

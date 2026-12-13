@@ -811,5 +811,343 @@
       "name": "RangeError",
       "message": "The probability must be between 0 and 1 (got \"-1\")."
     }
+  },
+  {
+    "name": "fairProbabilities PROPORTIONAL three-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.10",
+        "3.40",
+        "3.60"
+      ],
+      "PROPORTIONAL"
+    ],
+    "expected": [
+      "0.4543",
+      "0.2806",
+      "0.2650"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN three-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.10",
+        "3.40",
+        "3.60"
+      ],
+      "SHIN"
+    ],
+    "expected": [
+      "0.4587",
+      "0.2787",
+      "0.2626"
+    ]
+  },
+  {
+    "name": "fairProbabilities POWER three-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.10",
+        "3.40",
+        "3.60"
+      ],
+      "POWER"
+    ],
+    "expected": [
+      "0.4602",
+      "0.2780",
+      "0.2618"
+    ]
+  },
+  {
+    "name": "fairProbabilities ODDS_RATIO three-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.10",
+        "3.40",
+        "3.60"
+      ],
+      "ODDS_RATIO"
+    ],
+    "expected": [
+      "0.4578",
+      "0.2790",
+      "0.2632"
+    ]
+  },
+  {
+    "name": "fairProbabilities PROPORTIONAL two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "5.00",
+        "1.18"
+      ],
+      "PROPORTIONAL"
+    ],
+    "expected": [
+      "0.1909",
+      "0.8091"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "5.00",
+        "1.18"
+      ],
+      "SHIN"
+    ],
+    "expected": [
+      "0.1763",
+      "0.8237"
+    ]
+  },
+  {
+    "name": "fairProbabilities POWER two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "5.00",
+        "1.18"
+      ],
+      "POWER"
+    ],
+    "expected": [
+      "0.1677",
+      "0.8323"
+    ]
+  },
+  {
+    "name": "fairProbabilities ODDS_RATIO two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "5.00",
+        "1.18"
+      ],
+      "ODDS_RATIO"
+    ],
+    "expected": [
+      "0.1750",
+      "0.8250"
+    ]
+  },
+  {
+    "name": "fairProbabilities PROPORTIONAL even two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.90",
+        "1.90"
+      ],
+      "PROPORTIONAL"
+    ],
+    "expected": [
+      "0.5000",
+      "0.5000"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN even two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.90",
+        "1.90"
+      ],
+      "SHIN"
+    ],
+    "expected": [
+      "0.5000",
+      "0.5000"
+    ]
+  },
+  {
+    "name": "fairProbabilities POWER even two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.90",
+        "1.90"
+      ],
+      "POWER"
+    ],
+    "expected": [
+      "0.5000",
+      "0.5000"
+    ]
+  },
+  {
+    "name": "fairProbabilities ODDS_RATIO even two-way",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.90",
+        "1.90"
+      ],
+      "ODDS_RATIO"
+    ],
+    "expected": [
+      "0.5000",
+      "0.5000"
+    ]
+  },
+  {
+    "name": "fairProbabilities PROPORTIONAL zero margin",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.00",
+        "4.00",
+        "4.00"
+      ],
+      "PROPORTIONAL"
+    ],
+    "expected": [
+      "0.5000",
+      "0.2500",
+      "0.2500"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN zero margin",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.00",
+        "4.00",
+        "4.00"
+      ],
+      "SHIN"
+    ],
+    "expected": [
+      "0.5000",
+      "0.2500",
+      "0.2500"
+    ]
+  },
+  {
+    "name": "fairProbabilities POWER zero margin",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.00",
+        "4.00",
+        "4.00"
+      ],
+      "POWER"
+    ],
+    "expected": [
+      "0.5000",
+      "0.2500",
+      "0.2500"
+    ]
+  },
+  {
+    "name": "fairProbabilities ODDS_RATIO zero margin",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.00",
+        "4.00",
+        "4.00"
+      ],
+      "ODDS_RATIO"
+    ],
+    "expected": [
+      "0.5000",
+      "0.2500",
+      "0.2500"
+    ]
+  },
+  {
+    "name": "fairProbabilities PROPORTIONAL heavy favourite",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.30",
+        "4.50",
+        "11.00"
+      ],
+      "PROPORTIONAL"
+    ],
+    "expected": [
+      "0.7107",
+      "0.2053",
+      "0.0840"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN heavy favourite",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.30",
+        "4.50",
+        "11.00"
+      ],
+      "SHIN"
+    ],
+    "expected": [
+      "0.7336",
+      "0.1969",
+      "0.0695"
+    ]
+  },
+  {
+    "name": "fairProbabilities POWER heavy favourite",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.30",
+        "4.50",
+        "11.00"
+      ],
+      "POWER"
+    ],
+    "expected": [
+      "0.7457",
+      "0.1859",
+      "0.0684"
+    ]
+  },
+  {
+    "name": "fairProbabilities ODDS_RATIO heavy favourite",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "1.30",
+        "4.50",
+        "11.00"
+      ],
+      "ODDS_RATIO"
+    ],
+    "expected": [
+      "0.7332",
+      "0.1906",
+      "0.0762"
+    ]
+  },
+  {
+    "name": "fairProbabilities SHIN one price",
+    "fn": "fairProbabilities",
+    "input": [
+      [
+        "2.00"
+      ],
+      "SHIN"
+    ],
+    "error": {
+      "name": "RangeError",
+      "message": "A complete market needs at least 2 prices (for example YES and NO)."
+    }
   }
 ]

@@ -2151,6 +2151,17 @@
             "title": "Competitions",
             "type": "array"
           },
+          "devigMethod": {
+            "default": "SHIN",
+            "enum": [
+              "PROPORTIONAL",
+              "SHIN",
+              "POWER",
+              "ODDS_RATIO"
+            ],
+            "title": "Devigmethod",
+            "type": "string"
+          },
           "markets": {
             "items": {
               "enum": [
@@ -2384,6 +2395,23 @@
             ],
             "title": "Datasource",
             "type": "string"
+          },
+          "devigMethod": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PROPORTIONAL",
+                  "SHIN",
+                  "POWER",
+                  "ODDS_RATIO"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Devigmethod"
           },
           "estimatedProbability": {
             "title": "Estimatedprobability",

@@ -24,8 +24,8 @@ from .decimals import (
 )
 from .odds import (
     expected_value,
+    fair_probabilities,
     implied_probability,
-    margin_adjusted_probabilities,
     probability_to_fraction,
 )
 from .schemas import CamelModel, MarketType, OddsQuote, Settings
@@ -52,7 +52,7 @@ class OpportunityInput(CamelModel):
     comparable_quotes: list[OddsQuote]
     #: Every selection of the same market at the quote's bookmaker, with the index of
     #: ours. Only pass when the market is complete; otherwise the margin-adjusted
-    #: probability is None.
+    #: probability is None. The margin is removed with ``settings.picks.devig_method``.
     complete_market_odds: CompleteMarketOdds | None = None
     confidence: Annotated[ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")]
     settings: Settings
@@ -119,7 +119,8 @@ def evaluate_opportunity(
     margin_adjusted: str | None = None
     cm = input.complete_market_odds
     if cm is not None and len(cm.odds) >= 2 and 0 <= cm.selection_index < len(cm.odds):
-        margin_adjusted = margin_adjusted_probabilities(cm.odds)[cm.selection_index]
+        # The user's chosen method (Settings, "How we remove the bookmaker's margin").
+        margin_adjusted = fair_probabilities(cm.odds, settings.picks.devig_method)[cm.selection_index]
 
     no_bet: list[str] = []
     if dec(ev) < dec(settings.picks.min_expected_value):

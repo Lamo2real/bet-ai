@@ -154,7 +154,14 @@ DEMO_COMPETITIONS = {
     "cup": ("Demo Cup", "Demo Land"),
 }
 
-DEMO_BOOKMAKERS = (("demobook-alpha", "DemoBook Alpha"), ("demobook-beta", "DemoBook Beta"))
+DEMO_BOOKMAKERS = (
+    ("demobook-alpha", "DemoBook Alpha"),
+    ("demobook-beta", "DemoBook Beta"),
+    # Two more made-up bookmakers. They only price the odds-comparison scenario, so its consensus
+    # has the 3 other bookmakers it needs besides the generous one.
+    ("demobook-gamma", "DemoBook Gamma"),
+    ("demobook-delta", "DemoBook Delta"),
+)
 
 
 #: Per-90 rates used to generate the made-up match statistics (not money; plain numbers).
@@ -187,6 +194,9 @@ class PriceLine:
     #: Odds for each selection at each bookmaker; None = this bookmaker does not offer that side.
     alpha: tuple[str, str | None]
     beta: tuple[str, str | None] | None
+    #: DemoBook Gamma and DemoBook Delta, only where a scenario needs more bookmakers.
+    gamma: tuple[str, str | None] | None = None
+    delta: tuple[str, str | None] | None = None
 
 
 #: "Priced like a defender": the made-up bookmakers still price the player as if he were defending.
@@ -236,11 +246,15 @@ PRICES_MIDFIELDER_AT_CENTRE_BACK: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_TACKLES", "2.5", ("OVER", "UNDER"), ("4.00", "1.22"), ("3.90", "1.23")),
 )
 
-#: Ricky Shaw (odds-comparison): DemoBook Alpha is far more generous than DemoBook Beta on one line.
+#: Ricky Shaw (odds-comparison): DemoBook Alpha is far more generous on over 1.5 shots than the
+#: other three bookmakers, whose prices agree with each other (the consensus outlier rule).
 PRICES_ONE_GENEROUS_BOOKMAKER: tuple[PriceLine, ...] = (
     PriceLine("PLAYER_SHOTS", "0.5", ("OVER", "UNDER"), ("1.36", "2.95"), ("1.35", "3.00")),
-    PriceLine("PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("2.70", "1.47"), ("2.10", "1.70")),
-)
+    PriceLine(
+        "PLAYER_SHOTS", "1.5", ("OVER", "UNDER"), ("2.70", "1.47"), ("2.10", "1.70"),
+        gamma=("2.15", "1.68"), delta=("2.05", "1.72"),
+    ),
+)  # fmt: skip
 
 #: Andre Lucas (advanced-full-back): priced like a full-back who stays back.
 PRICES_FULL_BACK_IN_MIDFIELD: tuple[PriceLine, ...] = (
@@ -364,6 +378,29 @@ CROSS_RATES: dict[Position, tuple[float, float]] = {  # float-ok: DEMO statistic
     "CF": (0.5, 0.9),
     "ST": (0.5, 0.8),
 }
+
+#: Average non-penalty expected goals per shot by position played, used to invent DEMO xG.
+#: Decimal strings (fictional values): forwards shoot from better places than defenders.
+NPXG_PER_SHOT: dict[Position, str] = {
+    "GK": "0.02",
+    "CB": "0.08",
+    "LB": "0.05",
+    "RB": "0.05",
+    "LWB": "0.06",
+    "RWB": "0.06",
+    "DM": "0.05",
+    "CM": "0.07",
+    "LM": "0.08",
+    "RM": "0.08",
+    "AM": "0.09",
+    "LW": "0.10",
+    "RW": "0.10",
+    "SS": "0.12",
+    "CF": "0.13",
+    "ST": "0.14",
+}
+#: Expected goals of one penalty kick (fictional DEMO value).
+PENALTY_XG = "0.76"
 
 #: Pitch zones from the attacking player's point of view, in the database's order.
 ZONES: tuple[str, ...] = ("LEFT_WING", "LEFT_HALF_SPACE", "CENTRE", "RIGHT_HALF_SPACE", "RIGHT_WING")

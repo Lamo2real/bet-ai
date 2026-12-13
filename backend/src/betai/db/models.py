@@ -351,6 +351,7 @@ class PlayerMatchStatistic(Base):
     __tablename__ = "player_match_statistics"
     __table_args__ = (
         _data_source_check("player_match_statistics"),
+        CheckConstraint("(xg is null or xg >= 0) and (npxg is null or npxg >= 0)", name="pms_xg_chk"),
         Index("pms_fixture_player_uq", "fixture_id", "player_id", unique=True),
         Index("pms_player_idx", "player_id"),
     )
@@ -370,6 +371,9 @@ class PlayerMatchStatistic(Base):
     #: Crosses attempted and key passes (passes leading straight to a shot). NULL = not supplied.
     crosses: Mapped[int | None] = mapped_column(Integer)
     key_passes: Mapped[int | None] = mapped_column(Integer)
+    #: Expected goals and non-penalty expected goals for the match (numeric). NULL = not supplied.
+    xg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
+    npxg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     recorded_at: Mapped[dt.datetime] = _ts()
     data_source: Mapped[str] = _data_source()
 
@@ -597,6 +601,10 @@ class Recommendation(Base):
             name="recommendations_status_chk",
         ),
         CheckConstraint("confidence between 1 and 100", name="recommendations_confidence_chk"),
+        CheckConstraint(
+            "devig_method is null or devig_method in ('PROPORTIONAL','SHIN','POWER','ODDS_RATIO')",
+            name="recommendations_devig_method_chk",
+        ),
         Index("recommendations_user_status_idx", "user_id", "status", "created_at"),
         Index("recommendations_fixture_idx", "fixture_id"),
     )
@@ -623,6 +631,9 @@ class Recommendation(Base):
     estimated_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     implied_probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     margin_adjusted_probability: Mapped[Decimal | None] = mapped_column(PROB)
+    # How the margin was removed for margin_adjusted_probability (PROPORTIONAL, SHIN, POWER,
+    # ODDS_RATIO). NULL when there is no margin-adjusted probability, or for rows from before 0003.
+    devig_method: Mapped[str | None] = mapped_column(Text)
     expected_value: Mapped[Decimal] = mapped_column(Numeric(18, 8, asdecimal=True), nullable=False)
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)

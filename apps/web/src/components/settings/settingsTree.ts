@@ -249,6 +249,26 @@ export function timeZoneCity(tz: string): string {
 // Orchard 1: Money & Safety
 // ---------------------------------------------------------------------------
 
+/** Margin removal methods (core DevigMethod), plain name first. */
+export const DEVIG_METHOD_LABEL: Record<string, string> = {
+  SHIN: 'Shin (default)',
+  PROPORTIONAL: 'Proportional (simplest)',
+  POWER: 'Power',
+  ODDS_RATIO: 'Odds ratio',
+};
+
+const DEVIG_METHOD_OPTIONS: ChoiceOption[] = ['SHIN', 'PROPORTIONAL', 'POWER', 'ODDS_RATIO'].map((value) => ({
+  value,
+  label: DEVIG_METHOD_LABEL[value] ?? value,
+}));
+
+const DEVIG_METHOD_FRUIT: Record<string, string> = {
+  SHIN: 'We take more of the margin off unlikely results, where bookmakers tend to hide more of it.',
+  PROPORTIONAL: 'We take the same share of the margin off every price.',
+  POWER: 'We take more of the margin off unlikely results, with the power formula (often a little more than Shin).',
+  ODDS_RATIO: 'We take more of the margin off unlikely results, with the odds ratio formula (often a little less than Shin).',
+};
+
 const STAKE_METHOD_LABEL: Record<string, string> = {
   FIXED: 'Same amount every time',
   PERCENT_OF_BANKROLL: 'A share of my money',
@@ -429,6 +449,7 @@ const moneyOrchard: Orchard = {
               description: 'How much of the Kelly amount to use.',
               help: 'Kelly is a formula that bets more when the edge looks bigger. Using only part of it (like a quarter) keeps bets calmer if our guesses are a bit off.',
               synonyms: ['stake', 'bet size', 'kelly', 'fraction'],
+              glossary: 'kelly',
               control: { type: 'slider', min: 5, max: 100, step: 5, store: 'fraction', format: (n) => `${n}%` },
               visibleWhen: (s) => s.money.stake.method === 'FRACTIONAL_KELLY',
               dangerTitle: 'Use more than half Kelly?',
@@ -645,6 +666,21 @@ function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
               fruit: (v, s) =>
                 `Only picks with an estimated edge of at least +${fractionToPercentText(v)} (about ${new Decimal(1).plus(safeDec(v) ?? 0).toFixed(2)} back per 1 ${s.money.currency}, on average).`,
               summary: (v) => `+${fractionToPercentText(v)} or more`,
+            }),
+            leaf<string>({
+              id: 'picks-devigMethod',
+              path: 'picks.devigMethod',
+              title: "How we remove the bookmaker's margin",
+              description: 'The way we turn odds into a fair chance before we compare prices.',
+              help: "Every bookmaker builds a fee (the margin) into its odds, so the chances add up to more than 100%. To find the fair chance we take that fee out. Bookmakers tend to hide more of their fee in unlikely results (long shots), so Shin, our default, takes more off those. Proportional takes the same share off every price. Changing this changes our fair chances a little, never the bookmaker's odds.",
+              synonyms: ['margin', 'devig', 'vig', 'overround', 'fair price', 'fair odds', 'shin', 'power', 'odds ratio', 'proportional'],
+              glossary: 'margin',
+              control: {
+                type: 'select',
+                options: DEVIG_METHOD_OPTIONS,
+              },
+              fruit: (v) => DEVIG_METHOD_FRUIT[v] ?? `We use the ${v} method.`,
+              summary: (v) => DEVIG_METHOD_LABEL[v] ?? v,
             }),
           ],
         },

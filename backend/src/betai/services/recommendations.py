@@ -88,6 +88,7 @@ def _assemble(session: Session, rows: Sequence[m.Recommendation], now: dt.dateti
                     "marginAdjustedProbability": None
                     if r.margin_adjusted_probability is None
                     else prob4(r.margin_adjusted_probability),
+                    "devigMethod": r.devig_method,
                     "expectedValue": prob4(r.expected_value),
                     "confidence": r.confidence,
                     "confidenceFactors": _factor_dicts(r.confidence_factors),

@@ -13,7 +13,8 @@ const VIEWPORTS = { phone: [390, 844], tablet: [834, 1112], desktop: [1440, 900]
 const SCREENS = [
   { key: 'overview', path: '/', detail: '.f-grid--tiles > .lg' },
   { key: 'picks', path: '/picks', detail: 'article.rec-card' },
-  { key: 'accept', path: '/picks', action: 'accept', detail: '.accept-sheet' },
+  // parts: elements too deep for the detail walk, measured with their descendants (the safer gambling note).
+  { key: 'accept', path: '/picks', action: 'accept', detail: '.accept-sheet', parts: ['.accept-sheet .rg-note'] },
   { key: 'decline', path: '/picks', action: 'decline', detail: 'article[aria-label^="Skipped"]' },
   { key: 'bets', path: '/bets', detail: '.bet-card, .tabs__panel .lg' },
   { key: 'accounts', path: '/accounts', detail: '.acct-grid > *' },
@@ -32,7 +33,7 @@ const SCREENS = [
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
-function collect([scopeSel, detailSel]) {
+function collect([scopeSel, detailSel, partSels]) {
   const px = (v) => (v === 'normal' || v === 'auto' || v === '' ? v : Math.round(parseFloat(v) * 100) / 100);
   const name = (el) => {
     const cls = [...el.classList].filter((c) => !c.startsWith('is-')).slice(0, 2).join('.');
@@ -83,8 +84,14 @@ function collect([scopeSel, detailSel]) {
     walkD(dEl, 1);
     detail = { ...info(dEl), kids };
   }
+  const parts = {};
+  for (const sel of partSels ?? []) {
+    const el = [...document.querySelectorAll(sel)].find(vis);
+    parts[sel] = el ? { ...info(el), kids: [...el.querySelectorAll('*')].filter(vis).map((k) => ({ depth: k.parentElement === el ? 1 : 2, ...info(k) })) } : null;
+  }
   return {
     detail,
+    parts,
     viewport: [innerWidth, innerHeight],
     doc: [document.scrollingElement.scrollWidth, document.scrollingElement.scrollHeight],
     nav: nav ? info(nav) : null,
@@ -146,7 +153,7 @@ for (const s of SCREENS) {
       await page.locator('.update-prompt[data-compact]').waitFor();
       await page.waitForTimeout(300);
     }
-    out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null]);
+    out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null, s.parts ?? []]);
     if (s.action === 'update-skip') {
       // Window coordinates (both are measured at the same scroll position): the pop-up is fixed.
       const box = (sel) =>
