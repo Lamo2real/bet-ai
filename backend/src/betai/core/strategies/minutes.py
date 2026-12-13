@@ -17,7 +17,13 @@ How the components are built (all values come from the player's own recent match
 * When he starts: a "full match" component (average minutes of his starts with 85 minutes or more)
   with weight = his share of full matches, and a "taken off" component (average minutes of his
   other starts) with the rest. Needs at least 3 recent starts; with fewer, the start part is one
-  point at the expected minutes we were given.
+  point at the expected minutes we were given. The history gives only the shape: both start
+  components are scaled by (expected minutes / average of his recent starts), capped at 90, so
+  the start part keeps the expected minutes we were given (a provider estimate of 45 for a player
+  back from injury is priced on about 45, not on his usual full matches). When the expected
+  minutes were themselves derived from his history (the engine does this when the provider gives
+  none) the factor is 1 and nothing moves. The cap at 90 can pull the mean slightly below an
+  expected value close to 90.
 * When he does not start: a "came on" component (average minutes when he came on) and a
   "did not play" case at 0 minutes, weighted by how often each happened. With no bench
   appearances in the history, the whole bench part is "did not play".
@@ -116,6 +122,11 @@ def _one_decimal(value: Decimal) -> Decimal:
     return to_places(value, 1)
 
 
+def _anchored(minutes: Decimal, factor: Decimal) -> Decimal:
+    """``minutes`` scaled by ``factor`` (expected minutes / his average start), capped at 90."""
+    return _one_decimal(min_dec(_NINETY, minutes * factor))
+
+
 @core_context
 def expected_start_minutes(records: Sequence[MatchMinutes], now: str) -> Decimal | None:
     """Average minutes of his recent starts (None without any start). Used when a provider gives
@@ -192,10 +203,18 @@ def build_minutes_distribution(inp: StrategyInput) -> MinutesDistribution | None
             full = [m for m in starts if m >= FULL_MATCH_MIN_MINUTES]
             taken_off = [m for m in starts if m < FULL_MATCH_MIN_MINUTES]
             full_share = dec(len(full)) / len(starts)
+            # Anchor the start part to the expected minutes we were given: his history gives the
+            # shape (full match or taken off), the expected minutes give the level. A player back
+            # from injury on a minutes limit is then priced on the limit, not on his usual matches.
+            avg_start = _mean(starts)
+            # Factor 1 when the expected minutes match his history (or there is nothing to scale).
+            same = avg_start <= 0 or _one_decimal(avg_start) == point
+            factor = Decimal(1) if same else point / avg_start
             if full:
-                components.append(MinutesComponent(_one_decimal(_mean(full)), p_start * full_share))
+                full_minutes = _anchored(_mean(full), factor)
+                components.append(MinutesComponent(full_minutes, p_start * full_share))
             if taken_off:
-                sub_minute = _one_decimal(_mean(taken_off))
+                sub_minute = _anchored(_mean(taken_off), factor)
                 components.append(MinutesComponent(sub_minute, p_start * (1 - full_share)))
         else:
             components.append(MinutesComponent(point, p_start))

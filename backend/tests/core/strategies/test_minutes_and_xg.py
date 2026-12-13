@@ -51,6 +51,9 @@ def record(day: int, minutes: int, started: bool = True, observed_day: int | Non
 
 #: Six starts: four full matches, two taken off at 60 and 70 minutes.
 STARTS = [record(1, 90), record(5, 90), record(9, 60), record(13, 90), record(17, 70), record(21, 90)]
+#: Expected minutes equal to the average of STARTS (81.7, as the engine derives them without a
+#: provider estimate), so the history shape is used as it is.
+FROM_HISTORY = {"minutes": "81.7", "certainty": "0.8"}
 
 
 def inp(**over: Any) -> StrategyInput:
@@ -101,7 +104,7 @@ def test_no_history_and_no_lineup_gives_no_distribution() -> None:
 
 
 def test_confirmed_starter_uses_full_match_share_and_typical_substitution_minute() -> None:
-    d = dist_of(minutes_history=STARTS)
+    d = dist_of(minutes_history=STARTS, expected_minutes=FROM_HISTORY)
     assert d.source == "HISTORY"
     assert d.start_chance == 1
     assert d.typical_sub_minute == Decimal("65.0")
@@ -113,6 +116,26 @@ def test_confirmed_starter_uses_full_match_share_and_typical_substitution_minute
         assert weights == [Decimal(4) / 6, Decimal(2) / 6]
         assert sum(weights) == 1
     assert d.matches == 6
+
+
+def test_provider_minutes_anchor_the_start_part() -> None:
+    """A provider estimate far below his history (back from injury on a minutes limit) sets the
+    level; the history only gives the shape. Mean, features and probabilities all use about 45."""
+    limit = {"minutes": "45", "certainty": "0.8"}
+    d = dist_of(minutes_history=STARTS, expected_minutes=limit)
+    assert [c.minutes for c in d.components] == [Decimal("49.6"), Decimal("35.8")]
+    assert abs(mean_minutes(d) - 45) < Decimal("0.1")
+    usual = dta_signal(minutes_history=STARTS, expected_minutes=FROM_HISTORY)
+    limited = dta_signal(minutes_history=STARTS, expected_minutes=limit)
+    assert feature(limited, "minutes.expected") == Decimal(45)
+    assert feature(limited, "minutes.distribution") == "49.6@0.6667|35.8@0.3333"
+    assert prob(limited, "ANYTIME_GOALSCORER") < prob(usual, "ANYTIME_GOALSCORER")
+    assert prob(limited, "PLAYER_SHOTS", "0.5") < prob(usual, "PLAYER_SHOTS", "0.5")
+
+
+def test_provider_minutes_above_the_history_are_capped_at_90() -> None:
+    d = dist_of(minutes_history=STARTS, expected_minutes={"minutes": "90", "certainty": "0.8"})
+    assert [c.minutes for c in d.components] == [Decimal(90), Decimal("71.6")]
 
 
 def test_expected_lineup_adds_a_bench_part_without_the_did_not_play_case() -> None:
@@ -226,7 +249,7 @@ def test_dta_without_history_keeps_the_point_numbers() -> None:
 def test_dta_uses_the_minutes_mixture_from_history() -> None:
     # Same mean minutes as the point (about 81.7), but spread out: the goal chance goes down.
     point = dta_signal(expected_minutes={"minutes": "81.6667", "certainty": "0.8"})
-    mixed = dta_signal(minutes_history=STARTS)
+    mixed = dta_signal(minutes_history=STARTS, expected_minutes=FROM_HISTORY)
     assert feature(mixed, "minutes.source") == "HISTORY"
     assert feature(mixed, "minutes.distribution") == "90@0.6667|65@0.3333"
     assert prob(mixed, "ANYTIME_GOALSCORER") < prob(point, "ANYTIME_GOALSCORER")
@@ -238,7 +261,8 @@ def test_dta_uses_the_minutes_mixture_from_history() -> None:
 def test_dta_abstains_without_minutes_history_and_lineup() -> None:
     r = dta(lineup_status="UNKNOWN")
     assert isinstance(r, StrategyAbstain)
-    assert any("no past minutes and no lineup" in reason for reason in r.reasons)
+    # The no-lineup reason already explains it; the minutes reason is not added on top.
+    assert r.reasons == ["There is no lineup yet, not even an expected one."]
 
 
 def _with_npxg(attacking_npxg: str | None, defensive_npxg: str | None = None) -> dict[str, Any]:
@@ -341,7 +365,7 @@ def test_pm_new_group_without_npxg_keeps_the_shots_path() -> None:
 
 def test_pm_uses_the_minutes_mixture() -> None:
     point = pm(expected_minutes={"minutes": "81.6667", "certainty": "0.8"})
-    mixed = pm(minutes_history=STARTS)
+    mixed = pm(minutes_history=STARTS, expected_minutes=FROM_HISTORY)
     assert feature(mixed, "minutes.distribution") == "90@0.6667|65@0.3333"
     assert prob(mixed, "PLAYER_SHOTS", "0.5") < prob(point, "PLAYER_SHOTS", "0.5")
 
@@ -392,7 +416,7 @@ def afb(**over: Any) -> StrategyAbstain | StrategySignalResult:
 
 def test_afb_uses_the_minutes_mixture() -> None:
     point = afb(expected_minutes={"minutes": "81.6667", "certainty": "0.8"})
-    mixed = afb(minutes_history=STARTS)
+    mixed = afb(minutes_history=STARTS, expected_minutes=FROM_HISTORY)
     assert isinstance(point, StrategySignalResult) and isinstance(mixed, StrategySignalResult)
     assert feature(mixed, "minutes.source") == "HISTORY"
     assert prob(mixed, "PLAYER_ASSIST") < prob(point, "PLAYER_ASSIST")
@@ -402,4 +426,4 @@ def test_afb_uses_the_minutes_mixture() -> None:
 def test_afb_abstains_without_minutes_history_and_lineup() -> None:
     r = afb(lineup_status="UNKNOWN")
     assert isinstance(r, StrategyAbstain)
-    assert any("no past minutes and no lineup" in reason for reason in r.reasons)
+    assert r.reasons == ["There is no lineup yet, not even an expected one."]

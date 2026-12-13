@@ -546,7 +546,8 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
     total = sum_role_history(inp)
     reasons = _abstain_reasons(inp, total)
     dist = build_minutes_distribution(inp)
-    if dist is None:
+    if dist is None and not reasons:
+        # Only when nothing else explains it (today the no-lineup reason always does).
         reasons.append(no_minutes_reason())
     if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)

@@ -596,9 +596,10 @@ def test_lists_every_failing_reason_at_once() -> None:
         timestamps={"lineupAtUtc": "2026-11-29T17:45:00Z", "statsAtUtc": None},
         history={"MIDFIELD": dict(MID_HISTORY, minutes=100)},
     )
-    # No stats date, no lineup, short history, and (no minutes history plus no lineup) no minutes.
-    assert len(r.reasons) == 4
-    assert r.reasons[-1].startswith("We have no past minutes and no lineup")
+    # No stats date, no lineup, short history. No minutes history either, but the no-lineup
+    # reason already covers that, so it is not repeated.
+    assert len(r.reasons) == 3
+    assert not any("no past minutes" in reason for reason in r.reasons)
 
 
 # ---------------------------------------------------------------------------

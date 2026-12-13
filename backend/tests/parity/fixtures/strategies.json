@@ -8606,8 +8606,7 @@
     "expected": {
       "kind": "ABSTAIN",
       "reasons": [
-        "There is no lineup yet, not even an expected one.",
-        "We have no past minutes and no lineup, so we cannot tell how long he will play."
+        "There is no lineup yet, not even an expected one."
       ]
     }
   },
@@ -9395,8 +9394,7 @@
         "There is no lineup yet, not even an expected one.",
         "We are too unsure how long he will play.",
         "He is expected to play fewer than 30 minutes.",
-        "Not enough past playing time to judge him (0 minutes, we need 450).",
-        "We have no past minutes and no lineup, so we cannot tell how long he will play."
+        "Not enough past playing time to judge him (0 minutes, we need 450)."
       ]
     }
   },
@@ -11330,13 +11328,13 @@
         },
         {
           "kind": "STATISTIC",
-          "text": "In his last 6 matches he played the full match in 67% of his starts and was taken off after about 65 minutes otherwise.",
+          "text": "In his last 6 matches he played the full match in 67% of his starts and was taken off after about 63.7 minutes otherwise.",
           "source": "minutes history",
           "observedAtUtc": "2026-11-28T06:00:00Z"
         },
         {
           "kind": "INFERENCE",
-          "text": "We expect one of these if he plays: 90 minutes (67% chance), 65 minutes (33% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
+          "text": "We expect one of these if he plays: 88.2 minutes (67% chance), 63.7 minutes (33% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
           "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
@@ -11408,7 +11406,7 @@
         },
         {
           "key": "minutes.distribution",
-          "value": "90@0.6667|65@0.3333"
+          "value": "88.2@0.6667|63.7@0.3333"
         },
         {
           "key": "minutes.source",
@@ -11424,15 +11422,15 @@
         },
         {
           "key": "model.lambda_shots",
-          "value": "1.8497"
+          "value": "1.8127"
         },
         {
           "key": "model.lambda_goals",
-          "value": "0.2144"
+          "value": "0.2101"
         },
         {
           "key": "model.assumption_sensitivity",
-          "value": "0.2672"
+          "value": "0.2754"
         }
       ],
       "estimates": [
@@ -11440,43 +11438,43 @@
           "market": "PLAYER_SHOTS",
           "line": "0.5",
           "selection": "OVER",
-          "probability": "0.8367"
+          "probability": "0.8308"
         },
         {
           "market": "PLAYER_SHOTS",
           "line": "1.5",
           "selection": "OVER",
-          "probability": "0.5471"
+          "probability": "0.5365"
         },
         {
           "market": "PLAYER_SHOTS",
           "line": "2.5",
           "selection": "OVER",
-          "probability": "0.2839"
+          "probability": "0.2741"
         },
         {
           "market": "PLAYER_SHOTS_ON_TARGET",
           "line": "0.5",
           "selection": "OVER",
-          "probability": "0.5041"
+          "probability": "0.4972"
         },
         {
           "market": "PLAYER_SHOTS_ON_TARGET",
           "line": "1.5",
           "selection": "OVER",
-          "probability": "0.1590"
+          "probability": "0.1541"
         },
         {
           "market": "ANYTIME_GOALSCORER",
           "line": null,
           "selection": "YES",
-          "probability": "0.1926"
+          "probability": "0.1891"
         },
         {
           "market": "PLAYER_ASSIST",
           "line": null,
           "selection": "YES",
-          "probability": "0.0510"
+          "probability": "0.0500"
         }
       ]
     }
@@ -11904,13 +11902,13 @@
         },
         {
           "kind": "STATISTIC",
-          "text": "In his last 7 matches he played the full match in 67% of his starts and was taken off after about 65 minutes otherwise.",
+          "text": "In his last 7 matches he played the full match in 67% of his starts and was taken off after about 63.7 minutes otherwise.",
           "source": "minutes history",
           "observedAtUtc": "2026-11-28T06:00:00Z"
         },
         {
           "kind": "INFERENCE",
-          "text": "We expect one of these if he plays: 90 minutes (57% chance), 65 minutes (28% chance), 20 minutes (15% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
+          "text": "We expect one of these if he plays: 88.2 minutes (57% chance), 63.7 minutes (28% chance), 20 minutes (15% chance). We average the chances over these cases instead of using one minutes number. This is our estimate, not a fact.",
           "source": "defender-to-attacker v1.1.0",
           "observedAtUtc": "2026-11-29T18:00:00Z"
         }
@@ -11986,7 +11984,7 @@
         },
         {
           "key": "minutes.distribution",
-          "value": "90@0.5667|65@0.2833|20@0.1500"
+          "value": "88.2@0.5667|63.7@0.2833|20@0.1500"
         },
         {
           "key": "minutes.source",
@@ -12002,15 +12000,15 @@
         },
         {
           "key": "model.lambda_shots",
-          "value": "1.6402"
+          "value": "1.6088"
         },
         {
           "key": "model.lambda_goals",
-          "value": "0.2250"
+          "value": "0.2207"
         },
         {
           "key": "model.assumption_sensitivity",
-          "value": "0.1879"
+          "value": "0.1951"
         }
       ],
       "estimates": [
@@ -12018,43 +12016,43 @@
           "market": "PLAYER_SHOTS",
           "line": "0.5",
           "selection": "OVER",
-          "probability": "0.7658"
+          "probability": "0.7608"
         },
         {
           "market": "PLAYER_SHOTS",
           "line": "1.5",
           "selection": "OVER",
-          "probability": "0.4765"
+          "probability": "0.4675"
         },
         {
           "market": "PLAYER_SHOTS",
           "line": "2.5",
           "selection": "OVER",
-          "probability": "0.2430"
+          "probability": "0.2347"
         },
         {
           "market": "PLAYER_SHOTS_ON_TARGET",
           "line": "0.5",
           "selection": "OVER",
-          "probability": "0.4523"
+          "probability": "0.4464"
         },
         {
           "market": "PLAYER_SHOTS_ON_TARGET",
           "line": "1.5",
           "selection": "OVER",
-          "probability": "0.1371"
+          "probability": "0.1330"
         },
         {
           "market": "ANYTIME_GOALSCORER",
           "line": null,
           "selection": "YES",
-          "probability": "0.1991"
+          "probability": "0.1957"
         },
         {
           "market": "PLAYER_ASSIST",
           "line": null,
           "selection": "YES",
-          "probability": "0.0452"
+          "probability": "0.0444"
         }
       ]
     }
@@ -12124,8 +12122,7 @@
     "expected": {
       "kind": "ABSTAIN",
       "reasons": [
-        "There is no lineup yet, not even an expected one.",
-        "We have no past minutes and no lineup, so we cannot tell how long he will play."
+        "There is no lineup yet, not even an expected one."
       ]
     }
   },
