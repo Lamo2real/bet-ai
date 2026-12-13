@@ -103,6 +103,9 @@ class StatRecord:
     tackles: int | None = None
     crosses: int | None = None
     key_passes: int | None = None
+    #: Expected goals and non-penalty expected goals (Decimal). None = not supplied.
+    xg: Decimal | None = None
+    npxg: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)

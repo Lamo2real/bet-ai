@@ -45,6 +45,7 @@ from betai.core.strategies import (
     FormationObservation,
     FormationRecord,
     MarketEstimate,
+    MatchMinutes,
     OpponentContext,
     PlayerAvailability,
     RoleGroup,
@@ -58,6 +59,7 @@ from betai.core.strategies import (
     TeamContext,
     TeamLineup,
     ZoneWeakness,
+    expected_start_minutes,
     get_strategy_skill,
     is_in_play_skill,
     role_group_of,
@@ -170,6 +172,8 @@ def _history_for(
     totals: dict[RoleGroup, dict[str, int]] = {}
     #: Optional totals per group; None once any match in the group did not supply the number.
     extras: dict[RoleGroup, dict[str, int | None]] = {}
+    #: Expected goals totals per group (numeric); None once any match in the group lacks them.
+    xgs: dict[RoleGroup, dict[str, Decimal | None]] = {}
     stats_at: dt.datetime | None = None
     matches = 0
     for s, kickoff, status in rows:
@@ -191,6 +195,11 @@ def _history_for(
             value = cast(int | None, getattr(s, name))
             current = x[name]
             x[name] = None if value is None or current is None else current + value
+        xs = xgs.setdefault(group, {"xg": Decimal(0), "npxg": Decimal(0)})
+        for name in xs:
+            amount = cast(Decimal | None, getattr(s, name))
+            so_far = xs[name]
+            xs[name] = None if amount is None or so_far is None else so_far + amount
         matches += 1
         if stats_at is None or s.recorded_at > stats_at:
             stats_at = s.recorded_at
@@ -206,10 +215,33 @@ def _history_for(
             tackles=extras[g]["tackles"],
             crosses=extras[g]["crosses"],
             key_passes=extras[g]["key_passes"],
+            xg=xgs[g]["xg"],
+            npxg=xgs[g]["npxg"],
         )
         for g, t in totals.items()
     }
     return history, stats_at, matches
+
+
+def _expected_minutes(
+    provider_minutes: int | None,
+    provider_certainty: Decimal | None,
+    history: list[MatchMinutes],
+    now: dt.datetime,
+) -> ExpectedMinutes:
+    """Expected minutes for a starter.
+
+    The provider's number when it gives one. Otherwise the average of his recent starts (no
+    invented default). With neither, minutes and certainty are 0, so the minutes based skills
+    abstain ("too unsure how long he will play") instead of pricing a guess.
+    """
+    certainty = Decimal("0.6") if provider_certainty is None else provider_certainty
+    if provider_minutes is not None:
+        return ExpectedMinutes(minutes=Decimal(provider_minutes), certainty=certainty)
+    derived = expected_start_minutes(history, iso(now))
+    if derived is None:
+        return ExpectedMinutes(minutes=Decimal(0), certainty=Decimal(0))
+    return ExpectedMinutes(minutes=derived, certainty=certainty)
 
 
 def _snapshots_up_to(session: Session, selection_id: str, now: dt.datetime) -> list[m.OddsSnapshot]:
@@ -497,17 +529,17 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
             opp_id = f.away_team_id if lineup.team_id == f.home_team_id else f.home_team_id
             opponent = team_by_id.get(opp_id)
             mine, theirs = team_data[lineup.team_id], team_data[opp_id]
-            minutes_certainty = Decimal("0.6") if lp.minutes_certainty is None else lp.minutes_certainty
+            minutes_history = si.minutes_history(session, player.id, lineup.team_id, now)
+            expected_minutes = _expected_minutes(
+                lp.expected_minutes, lp.minutes_certainty, minutes_history, now
+            )
             strategy_input = StrategyInput(
                 fixture=FixtureSummary.model_validate(f.summary.model_dump(by_alias=True, mode="json")),
                 player=player,
                 match_role=match_role,
                 lineup_status=cast(Any, lineup.status),
                 history=history,
-                expected_minutes=ExpectedMinutes(
-                    minutes=Decimal(80 if lp.expected_minutes is None else lp.expected_minutes),
-                    certainty=minutes_certainty,
-                ),
+                expected_minutes=expected_minutes,
                 team=TeamContext(
                     name=own.name if own else player.team,
                     attack_index=own.attack_index if own and own.attack_index else None,
@@ -533,7 +565,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                 ),
                 now=iso(now),
                 role_instructions=si.role_instructions(session, fixture_id, player.id, now),
-                minutes_history=si.minutes_history(session, player.id, lineup.team_id, now),
+                minutes_history=minutes_history,
                 zone_usage=si.zone_usage(session, player.id, lineup.team_id, now, opts.data_source),
                 odds_snapshots=si.odds_snapshots(session, fixture_id, player.id, now),
             )
@@ -698,7 +730,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     lineup_age_minutes=_minutes(now, lineup.published_at),
                     stats_age_minutes=_minutes(now, stats_at) if stats_at else None,
                     stats_completeness=Decimal(1 if matches > 0 else 0),
-                    minutes_certainty=minutes_certainty,
+                    minutes_certainty=expected_minutes.certainty,
                     sample_size=matches,
                     model_brier=None,
                     baseline_brier=None,

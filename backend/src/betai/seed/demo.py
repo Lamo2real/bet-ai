@@ -48,7 +48,9 @@ from betai.seed.world import (
     LAG_AFTER_NEWS,
     LAG_PRICES,
     LEAKY_LEFT_SIDE_TEAM,
+    NPXG_PER_SHOT,
     PENALTY_ROUNDS,
+    PENALTY_XG,
     POSITION_RATES,
     PRICES_BENCH_PLAYER_STARTS,
     PRICES_DEFENDER_STYLE,
@@ -265,6 +267,25 @@ def _round2(value: str, factor: str) -> str:
     return format(max(x, Decimal("1.01")), ".2f")
 
 
+def _add_expected_goals(stats: list[m.PlayerMatchStatistic], events: list[m.MatchEvent], rng: Rng) -> None:
+    """Invent DEMO xG and npxG: shots times a per-position chance quality, nudged 70% to 130%.
+
+    xG adds the fictional value of each penalty he took (npxG leaves penalties out). Decimal only.
+    """
+    penalties: dict[str, int] = {}
+    for e in events:
+        if e.event_type == "PENALTY" and e.player_id is not None:
+            penalties[e.player_id] = penalties.get(e.player_id, 0) + 1
+    for s in stats:
+        taken = penalties.get(s.player_id, 0)
+        open_play_shots = Decimal(max(s.shots - taken, 0))
+        quality = Decimal(NPXG_PER_SHOT[cast(Position, s.position_played)])
+        nudge = Decimal(int_between(rng, 70, 130)) / 100
+        npxg = (open_play_shots * quality * nudge).quantize(Decimal("0.01"))
+        s.npxg = npxg
+        s.xg = npxg + Decimal(PENALTY_XG) * taken
+
+
 def _floor_5min(d: dt.datetime) -> dt.datetime:
     return _EPOCH + ((d - _EPOCH) // (5 * MIN)) * (5 * MIN)
 
@@ -279,6 +300,8 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
     # A second generator for everything added after the first DEMO world (bench players, events,
     # crosses), so the original match statistics, and the past paper bets built on them, stay the same.
     rng2 = make_rng(RNG_SEED + 1)
+    # A third generator for expected goals (added later still), so every earlier number stays the same.
+    rng3 = make_rng(RNG_SEED + 2)
 
     ensure_user(session, user_id=user_id, auth_subject=user_id, display_name=LOCAL_USER.display_name)
     get_settings(session, user_id)
@@ -739,6 +762,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
             s.key_passes = poisson(rng2, (key_pass_rate * s.minutes) / 90)
         events += _shot_events(fixture_id, home, away, stats, recorded_at, rng2)
         events += _set_piece_events(fixture_id, home, away, stats, names, round_index, recorded_at, rng2)
+        _add_expected_goals(stats, events, rng3)
         session.add_all(stats)
         session.add_all(events)
         session.flush()

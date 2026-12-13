@@ -351,6 +351,7 @@ class PlayerMatchStatistic(Base):
     __tablename__ = "player_match_statistics"
     __table_args__ = (
         _data_source_check("player_match_statistics"),
+        CheckConstraint("(xg is null or xg >= 0) and (npxg is null or npxg >= 0)", name="pms_xg_chk"),
         Index("pms_fixture_player_uq", "fixture_id", "player_id", unique=True),
         Index("pms_player_idx", "player_id"),
     )
@@ -370,6 +371,9 @@ class PlayerMatchStatistic(Base):
     #: Crosses attempted and key passes (passes leading straight to a shot). NULL = not supplied.
     crosses: Mapped[int | None] = mapped_column(Integer)
     key_passes: Mapped[int | None] = mapped_column(Integer)
+    #: Expected goals and non-penalty expected goals for the match (numeric). NULL = not supplied.
+    xg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
+    npxg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     recorded_at: Mapped[dt.datetime] = _ts()
     data_source: Mapped[str] = _data_source()
 

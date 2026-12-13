@@ -365,6 +365,29 @@ CROSS_RATES: dict[Position, tuple[float, float]] = {  # float-ok: DEMO statistic
     "ST": (0.5, 0.8),
 }
 
+#: Average non-penalty expected goals per shot by position played, used to invent DEMO xG.
+#: Decimal strings (fictional values): forwards shoot from better places than defenders.
+NPXG_PER_SHOT: dict[Position, str] = {
+    "GK": "0.02",
+    "CB": "0.08",
+    "LB": "0.05",
+    "RB": "0.05",
+    "LWB": "0.06",
+    "RWB": "0.06",
+    "DM": "0.05",
+    "CM": "0.07",
+    "LM": "0.08",
+    "RM": "0.08",
+    "AM": "0.09",
+    "LW": "0.10",
+    "RW": "0.10",
+    "SS": "0.12",
+    "CF": "0.13",
+    "ST": "0.14",
+}
+#: Expected goals of one penalty kick (fictional DEMO value).
+PENALTY_XG = "0.76"
+
 #: Pitch zones from the attacking player's point of view, in the database's order.
 ZONES: tuple[str, ...] = ("LEFT_WING", "LEFT_HALF_SPACE", "CENTRE", "RIGHT_HALF_SPACE", "RIGHT_WING")
 

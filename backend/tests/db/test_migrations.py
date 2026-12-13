@@ -49,7 +49,7 @@ def test_migrations_are_idempotent(make_database: Callable[[], Engine]) -> None:
     migrate(eng)
     migrate(eng)
     with eng.connect() as conn:
-        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0002"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == "0003"
 
 
 def test_downgrade_then_upgrade(make_database: Callable[[], Engine]) -> None:
@@ -83,6 +83,8 @@ def test_every_table_has_the_model_columns(engine: Engine) -> None:
         ("account_balance_snapshots", "balance", 28, 8),
         ("teams", "attack_index", 10, 4),
         ("markets", "line", 10, 2),
+        ("player_match_statistics", "xg", 10, 4),
+        ("player_match_statistics", "npxg", 10, 4),
     ],
 )
 def test_numeric_precision_matches_spec(
