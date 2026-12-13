@@ -20,8 +20,8 @@ from betai.api.contracts import (
 from betai.api.deps import AppContext, get_ctx, get_session
 from betai.core.schemas import (
     ApiError,
-    BetIntent,
     BetIntentState,
+    BetIntentView,
     ExecutionMode,
     HealthReport,
     Notification,
@@ -82,10 +82,14 @@ def bets(
     return BetListResponse(bets=list_bets(session, user.id, mode=mode, state=state))
 
 
-@router.get("/v1/bets/{id}", response_model=BetIntent, summary="One bet intent with its state history")
+@router.get(
+    "/v1/bets/{id}",
+    response_model=BetIntentView,
+    summary="One bet intent with its state history and closing line value",
+)
 def bet(
     id: IdPath, user: AppUser = Depends(require_user), session: Session = Depends(get_session)
-) -> BetIntent:
+) -> BetIntentView:
     return get_bet(session, user.id, id)
 
 

@@ -4,8 +4,9 @@
   never count in ROI.
 * Brier score and calibration use every stored model prediction whose match has finished (not
   only the ones that became bets), compared with what happened. VOID outcomes are left out.
-* Closing line value compares the odds we took with the last stored price before kick-off for
-  the same selection.
+* Closing line value compares the odds we took with the closing price of the same selection: the
+  last OPEN price after the bet was placed and at or before kick-off (``services.closing``, the same
+  definition the paper evaluation and the per-bet record use).
 
 All math uses the core metric functions.
 """
@@ -25,6 +26,7 @@ from betai.core.metrics import brier_score, calibration_buckets, closing_line_va
 from betai.core.schemas import StrategyPerformance
 from betai.core.strategies import STRATEGY_REGISTRY
 from betai.db import models as m
+from betai.services.closing import closing_snapshot
 from betai.services.markets import StatLine, selection_result
 from betai.util import norm_line
 
@@ -90,6 +92,7 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
                 m.BetIntent.state,
                 m.Bet.accepted_odds,
                 m.Bet.stake,
+                m.Bet.placed_at,
                 m.Settlement.result,
                 m.Settlement.profit,
             )
@@ -126,19 +129,11 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
         clvs: list[str] = []
         for i in settled:
             rec = rec_by_id.get(i.recommendation_id)
-            if rec is None or i.accepted_odds is None:
+            if rec is None or i.accepted_odds is None or i.placed_at is None:
                 continue
-            closing = session.scalars(
-                select(m.OddsSnapshot.odds)
-                .where(
-                    m.OddsSnapshot.market_selection_id == rec.market_selection_id,
-                    m.OddsSnapshot.captured_at <= rec.kickoff_at,
-                )
-                .order_by(m.OddsSnapshot.captured_at.desc())
-                .limit(1)
-            ).first()
+            closing = closing_snapshot(session, rec.market_selection_id, i.placed_at, rec.kickoff_at)
             if closing is not None:
-                clvs.append(closing_line_value(i.accepted_odds, closing))
+                clvs.append(closing_line_value(i.accepted_odds, closing.odds))
         avg_clv = fmt4(sum((dec(c) for c in clvs), Decimal(0)) / len(clvs)) if clvs else None
 
         strategies.append(

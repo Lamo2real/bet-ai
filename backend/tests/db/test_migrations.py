@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import pytest
+from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, inspect, text
 
@@ -16,7 +17,8 @@ EXPECTED_TABLES = {
     "bookmaker_accounts", "bookmaker_capabilities", "account_balance_snapshots", "markets",
     "market_selections", "odds_snapshots", "strategy_definitions", "strategy_runs", "model_versions",
     "model_predictions", "recommendations", "recommendation_evidence", "recommendation_decisions",
-    "bet_intents", "bets", "bet_status_events", "settlements", "notifications", "audit_events",
+    "bet_intents", "bets", "bet_status_events", "settlements", "bet_closing_lines", "notifications",
+    "audit_events",
 }  # fmt: skip
 
 EXPECTED_INDEXES = {
@@ -33,8 +35,21 @@ EXPECTED_INDEXES = {
 }
 
 
-def test_expected_table_list_has_35_tables() -> None:
-    assert len(EXPECTED_TABLES) == 35
+def _head() -> str:
+    """The single head revision of the migration scripts (a second head would fail here)."""
+    head = ScriptDirectory.from_config(_script_config()).get_current_head()
+    assert head is not None
+    return head
+
+
+def _script_config() -> Config:
+    cfg = Config()
+    cfg.set_main_option("script_location", str(alembic_dir()))
+    return cfg
+
+
+def test_expected_table_list_has_36_tables() -> None:
+    assert len(EXPECTED_TABLES) == 36
     assert set(Base.metadata.tables) == EXPECTED_TABLES
 
 
@@ -50,11 +65,7 @@ def test_migrations_are_idempotent(make_database: Callable[[], Engine]) -> None:
     migrate(eng)
     migrate(eng)
     with eng.connect() as conn:
-        version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    # One head only (parallel branches must chain their migrations), and the database is at it.
-    heads = ScriptDirectory(str(alembic_dir())).get_heads()
-    assert heads == [version]
-    assert version >= "0003"
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == _head()
 
 
 def test_downgrade_then_upgrade(make_database: Callable[[], Engine]) -> None:

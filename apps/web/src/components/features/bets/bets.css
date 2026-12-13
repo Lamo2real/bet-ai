@@ -39,3 +39,11 @@
 .bet-history__text { flex: 1 1 14rem; min-inline-size: 0; }
 .bet-history__time { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text); }
 .bet-history__reason { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* Closing line value of a finished bet: one compact line under the bet (UI-SCR-005, CL). */
+.bet-clv { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.bet-clv__text { flex: 0 1 auto; min-inline-size: 0; }
+.bet-clv__tip { flex: none; }
+.bets-row--has-clv > th,
+.bets-row--has-clv > td { border-block-end: 0; }
+.bets-clv-row > td { padding-block-start: 0; }

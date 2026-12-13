@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FlaskConical, Inbox, Zap } from 'lucide-react';
-import type { BetIntent, BetIntentState, ExecutionMode, Recommendation } from '../../api/types';
+import type { BetIntentState, BetView, ExecutionMode, Recommendation } from '../../api/types';
 import { useBets, useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { SegmentedControl } from '../../components/ui/Inputs';
@@ -41,7 +41,7 @@ const TAB_EMPTY: Record<TabKey, { title: string; text: string }> = {
 
 const TAB_KEYS = Object.keys(TAB_STATES) as TabKey[];
 
-function sortNewest(a: BetIntent, b: BetIntent) {
+function sortNewest(a: BetView, b: BetView) {
   return b.updatedAtUtc.localeCompare(a.updatedAtUtc);
 }
 

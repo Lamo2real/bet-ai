@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { BetCards, BetsTable, closingLineSentence } from './BetsView';
+import { demoBet } from '../testing/fixtures';
+import { renderWithProviders } from '../testing/render';
+
+const settled = (over: Parameters<typeof demoBet>[0] = {}) =>
+  demoBet({
+    state: 'SETTLED',
+    result: 'WON',
+    acceptedOdds: '2.40',
+    requestedOdds: '2.40',
+    payout: { amount: '12.00', currency: 'EUR' },
+    openingOdds: '2.30',
+    closingOdds: '2.20',
+    clv: '0.0909',
+    fairClv: '0.0462',
+    marginAtClose: '0.0428',
+    closingLineStatus: 'RECORDED',
+    ...over,
+  });
+
+describe('closingLineSentence', () => {
+  it('says how the odds you took compare with the final price', () => {
+    expect(closingLineSentence(settled())).toBe('Opening 2.30, you took 2.40, final 2.20: you beat the final price by 9%');
+  });
+
+  it('says so plainly, from your side, when the final price was better', () => {
+    // 2.00 / 2.20 - 1 = -9.09%: your odds were 9% worse (2.20 is 10% above 2.00, so not "9% better").
+    expect(closingLineSentence(settled({ acceptedOdds: '2.00', closingOdds: '2.20', clv: '-0.0909' }))).toBe(
+      'Opening 2.30, you took 2.00, final 2.20: your odds were 9% worse than the final price',
+    );
+  });
+
+  it('calls a tiny difference a match', () => {
+    expect(closingLineSentence(settled({ closingOdds: '2.39', clv: '0.0042' }))).toBe(
+      'Opening 2.30, you took 2.40, final 2.39: you matched the final price',
+    );
+  });
+
+  it('leaves out an unknown opening price', () => {
+    expect(closingLineSentence(settled({ openingOdds: null }))).toBe('You took 2.40, final 2.20: you beat the final price by 9%');
+  });
+
+  it('explains a missing final price and stays quiet for open bets', () => {
+    expect(closingLineSentence(settled({ closingOdds: null, clv: null }))).toMatch(/No final price was recorded/);
+    expect(closingLineSentence(demoBet())).toBeNull();
+  });
+
+  it('tells a record not worked out yet, or that failed, apart from a missing final price', () => {
+    const blank = { openingOdds: null, closingOdds: null, clv: null, fairClv: null, marginAtClose: null };
+    expect(closingLineSentence(settled({ ...blank, closingLineStatus: 'PENDING' }))).toBe(
+      'The final price for this bet has not been worked out yet.',
+    );
+    expect(closingLineSentence(settled({ ...blank, closingLineStatus: 'FAILED' }))).toBe(
+      'The final price for this bet could not be worked out.',
+    );
+  });
+});
+
+describe('ClosingLine in My bets', () => {
+  it('shows the line on a settled bet card, with an explanation that mentions the margin', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<BetCards bets={[settled(), demoBet({ id: 'bet-open' })]} recs={new Map()} />);
+    const rows = screen.getAllByTestId('bet-clv');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent('you beat the final price by 9%');
+    await user.click(within(rows[0]!).getByRole('button', { name: /Beating the final price/ }));
+    const note = within(rows[0]!).getByRole('note');
+    expect(note).toHaveTextContent(/more than the bookmaker's margin/);
+    expect(note).toHaveTextContent("On this market the bookmaker's margin at the close was 4.3%.");
+    expect(note).toHaveTextContent('your odds were 4.6% better than the fair final price');
+  });
+
+  it('adds a full-width row under a settled bet in the table', () => {
+    renderWithProviders(<BetsTable bets={[settled(), demoBet({ id: 'bet-open' })]} recs={new Map()} />);
+    const table = screen.getByTestId('bets-table');
+    const row = within(table).getByTestId('bet-clv');
+    expect(row.closest('td')).toHaveAttribute('colspan', '9');
+    expect(row).toHaveTextContent('Opening 2.30, you took 2.40, final 2.20');
+  });
+});

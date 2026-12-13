@@ -495,11 +495,234 @@
         "title": "BetIntentHistoryEntry",
         "type": "object"
       },
+      "BetIntentView": {
+        "description": "A bet intent as the My bets page and the bet detail show it: the intent plus its closing line.\n\nFilled once the bet settles (``bet_closing_lines``); every field is None until then or when the\nprice history is not enough to work it out. Ratios are 4 dp decimal strings (``\"0.0909\"`` = 9.09%).",
+        "properties": {
+          "acceptedOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptedodds"
+          },
+          "bookmaker": {
+            "title": "Bookmaker",
+            "type": "string"
+          },
+          "closingLineStatus": {
+            "enum": [
+              "PENDING",
+              "RECORDED",
+              "FAILED"
+            ],
+            "title": "Closinglinestatus",
+            "type": "string"
+          },
+          "closingOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closingodds"
+          },
+          "clv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clv"
+          },
+          "createdAtUtc": {
+            "title": "Createdatutc",
+            "type": "string"
+          },
+          "fairClv": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fairclv"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/BetIntentHistoryEntry"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "title": "Idempotencykey",
+            "type": "string"
+          },
+          "marginAtClose": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marginatclose"
+          },
+          "mode": {
+            "enum": [
+              "PAPER",
+              "LIVE"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "openingOdds": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Openingodds"
+          },
+          "payout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "platformReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platformreference"
+          },
+          "potentialReturn": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "recommendationId": {
+            "title": "Recommendationid",
+            "type": "string"
+          },
+          "requestedOdds": {
+            "title": "Requestedodds",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "enum": [
+                  "WON",
+                  "LOST",
+                  "VOID",
+                  "HALF_WON",
+                  "HALF_LOST"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "stake": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "state": {
+            "enum": [
+              "CREATED",
+              "AWAITING_USER",
+              "ACCEPTED_BY_USER",
+              "REVALIDATING",
+              "SUBMISSION_PENDING",
+              "BOOKMAKER_ACCEPTED",
+              "BOOKMAKER_REJECTED",
+              "SUBMISSION_UNKNOWN",
+              "FAILED",
+              "SETTLED",
+              "VOIDED"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "stateReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statereason"
+          },
+          "updatedAtUtc": {
+            "title": "Updatedatutc",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recommendationId",
+          "idempotencyKey",
+          "mode",
+          "state",
+          "bookmaker",
+          "requestedOdds",
+          "acceptedOdds",
+          "stake",
+          "potentialReturn",
+          "platformReference",
+          "result",
+          "payout",
+          "stateReason",
+          "createdAtUtc",
+          "updatedAtUtc",
+          "history",
+          "openingOdds",
+          "closingOdds",
+          "clv",
+          "fairClv",
+          "marginAtClose",
+          "closingLineStatus"
+        ],
+        "title": "BetIntentView",
+        "type": "object"
+      },
       "BetListResponse": {
         "properties": {
           "bets": {
             "items": {
-              "$ref": "#/components/schemas/BetIntent"
+              "$ref": "#/components/schemas/BetIntentView"
             },
             "title": "Bets",
             "type": "array"
@@ -2801,7 +3024,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BetIntent"
+                  "$ref": "#/components/schemas/BetIntentView"
                 }
               }
             },
@@ -2868,7 +3091,7 @@
             "description": "Something went wrong on our side."
           }
         },
-        "summary": "One bet intent with its state history"
+        "summary": "One bet intent with its state history and closing line value"
       }
     },
     "/v1/fixtures": {
