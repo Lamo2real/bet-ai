@@ -56,6 +56,11 @@ class RoleHistory(CamelModel):
     crosses: int | None = None
     #: Key passes: passes that lead directly to a shot (advanced full-back).
     key_passes: int | None = None
+    #: Expected goals (xG) as the provider measures it, penalties included. A model number for
+    #: the quality of his chances, not a count. None = not supplied.
+    xg: Num | None = None
+    #: Non-penalty expected goals (npxG). The goal skills prefer it to shots times conversion.
+    npxg: Num | None = None
 
 
 _FORMATION_RE = re.compile(r"^[1-9](-[1-9]){2,4}$")

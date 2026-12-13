@@ -506,7 +506,7 @@ def test_registered_as_implemented_and_on_by_default() -> None:
     meta = get_strategy_meta("advanced-full-back")
     assert meta is not None
     assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.0" == ADVANCED_FULL_BACK.version
+    assert meta.version == "1.1.0" == ADVANCED_FULL_BACK.version
     assert list(meta.relevant_markets) == list(ADVANCED_FULL_BACK.relevant_markets)
     assert get_strategy_skill("advanced-full-back") is ADVANCED_FULL_BACK
     assert IMPLEMENTED_SKILLS["advanced-full-back"] is ADVANCED_FULL_BACK

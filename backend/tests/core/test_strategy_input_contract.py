@@ -203,7 +203,15 @@ def test_existing_skill_output_is_unchanged_by_new_fields() -> None:
     base = DEFENDER_TO_ATTACKER.evaluate(demo_strategy_input())
     extended = DEFENDER_TO_ATTACKER.evaluate(StrategyInput.model_validate(_extended_data()))
     assert isinstance(base, StrategySignalResult)
-    assert base == extended
+    assert isinstance(extended, StrategySignalResult)
+    # The one past match is a bench appearance and he starts this one, so the minutes mixture still
+    # sits at his expected minutes: the probabilities do not move. Only the minutes source (HISTORY
+    # instead of POINT) and the minutes evidence are new.
+    assert base.estimates == extended.estimates
+    assert {f.key: f.value for f in extended.features}["minutes.source"] == "HISTORY"
+    assert [f for f in base.features if f.key != "minutes.source"] == [
+        f for f in extended.features if f.key != "minutes.source"
+    ]
 
 
 def test_new_fields_validate_and_round_trip() -> None:
