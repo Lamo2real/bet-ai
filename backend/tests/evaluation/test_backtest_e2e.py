@@ -274,11 +274,16 @@ def test_closing_probability_is_the_margin_free_closing_line_of_both_sides() -> 
 
 
 def test_consensus_needs_enough_other_bookmakers() -> None:
-    # The synthetic league has two bookmakers, so leaving one out never reaches the default minimum.
-    assert all(d.record.consensus_probability is None for d in _result().dataset.decisions)
+    # Most synthetic matches have two bookmakers, so leaving one out never reaches the default
+    # minimum of 3. The fresh-price matches have four, so leaving one out leaves exactly 3.
+    strict = _result().dataset.decisions
+    strict_c = [d for d in strict if d.record.consensus_probability is not None]
+    assert strict_c and all(d.record.consensus_books == 3 for d in strict_c)
+    assert any(d.record.bookmaker is not None and d.record.consensus_probability is None for d in strict)
     loose = _consensus_result().dataset.decisions
     with_c = [d for d in loose if d.record.consensus_probability is not None]
-    assert with_c and all(d.record.consensus_books == 1 for d in with_c)
+    assert len(with_c) > len(strict_c)
+    assert {d.record.consensus_books for d in with_c} == {1, 3}
     for d in with_c:
         assert d.record.bookmaker is not None
         assert any(n == "consensus_quotes" and t <= d.record.decided_at for n, t in d.record.input_timestamps)
