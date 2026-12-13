@@ -24,6 +24,7 @@ export type GlossaryKey =
   | 'globalStop'
   | 'recommendationExpiry'
   | 'fairChance'
+  | 'combinedChance'
   | 'variance'
   | 'kelly'
   | 'singleBet';
@@ -137,6 +138,11 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     term: 'Fair chance',
     short: "The bookmaker's chance with their extra (margin) taken out.",
     long: 'Add up the implied chances of every result, then divide each one by that total. At odds of 2.10, 3.40 and 3.60 the chances add up to 104.8%, so a 47.6% chance becomes a fair 45.4%.',
+  },
+  combinedChance: {
+    term: 'Combined chance',
+    short: 'Our model and the market mixed together. We lean on the market because it is usually right.',
+    long: "A new model is often less accurate than the market. So we mix our model's chance with the market's fair chance and give the market more say. If our model says 30% and the market 22%, the combined chance is about 24%. The value check and the stake use the combined chance. The mix is fixed for now, not learned from real results.",
   },
   variance: {
     term: 'Luck (variance)',

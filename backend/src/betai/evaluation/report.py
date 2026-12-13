@@ -40,6 +40,7 @@ from .baselines import (
     scored,
 )
 from .benchmarks import closing_benchmark, consensus_benchmark
+from .blend_fit import blend_fit_report
 from .calibrate import recalibration_report
 from .dataset import EvaluationDataset, SettledDecision
 from .leakage import label_shuffle_check
@@ -378,6 +379,14 @@ def build_report(
         if headline_split == "TEST"
         else None
     )
+    blend_fit = (
+        blend_fit_report(
+            [d for d in ds if d.record.split == "VALIDATION"],
+            [d for d in ds if d.record.split == "TEST"],
+        )
+        if headline_split == "TEST"
+        else None
+    )
     shuffle = label_shuffle_check(ds, seed=seed)
     data: dict[str, Any] = {
         "title": title or "Evaluation report",
@@ -447,6 +456,7 @@ def build_report(
             "or synthetic sample is noise.",
         },
         "recalibration": recalibration,
+        "blend_fit": blend_fit,
         "walk_forward": walk_forward,
         "label_shuffle": None
         if shuffle is None
@@ -837,6 +847,33 @@ def _benchmarks_md(d: dict[str, Any]) -> list[str]:
                 "",
             ]
         lines += [rc["note"], ""]
+    bf = d.get("blend_fit")
+    if bf:
+        lines += ["## Blend of model and market (offline only)", ""]
+        lw = bf["live_weights"]
+        lines += [
+            f"Live weights ({bf['live_version']}): model {lw['model']}, market {lw['market']} "
+            f"(illustrative, not fitted). Validation rows {bf['n_fit']}, test rows {bf['n_test']}.",
+            "",
+        ]
+        fw = bf["fitted_weights"]
+        if fw:
+            lines += [f"Fitted on the validation split: model {fw['model']}, market {fw['market']}.", ""]
+            rows = [
+                [
+                    name,
+                    _cell((bf["validation_log_loss"] or {}).get(key)),
+                    _cell((bf["test_log_loss"] or {}).get(key)),
+                ]
+                for name, key in (
+                    ("Fitted weights", "fitted"),
+                    ("Live weights", "live"),
+                    ("Market alone", "market_only"),
+                    ("Model alone", "model_only"),
+                )
+            ]
+            lines += _table(["Probability", "Validation log loss", "Test log loss"], rows)
+        lines += [bf["note"], ""]
     wf = d.get("walk_forward")
     if wf:
         lines += ["## Walk-forward folds", ""]
