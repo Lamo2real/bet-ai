@@ -15,6 +15,8 @@ A skill **never** places bets, never talks to bookmakers, never fetches data and
 
 A signal is **not** a recommendation. The value check (`evaluateOpportunity`) compares the skill's estimate with the actual price. If the price is not good enough, there is no bet, however interesting the tactical story is. A role change alone is never a reason to bet.
 
+Why these skills: the research summary in `docs/EDGE_RESEARCH.md` ranks where betting edge comes from. The role-change skills target player markets priced from a player's usual role, `market-lag` targets soft bookmakers that follow the sharp price late after news, and `odds-comparison` uses the average of many bookmakers as the fair price. The same summary explains the deliberate non-goals (no accumulators, no in-play latency betting) listed in `docs/STATUS.md`.
+
 ### Words used in this document
 
 | Word | Meaning |
