@@ -17,6 +17,7 @@ const settled = (over: Parameters<typeof demoBet>[0] = {}) =>
     clv: '0.0909',
     fairClv: '0.0462',
     marginAtClose: '0.0428',
+    closingLineStatus: 'RECORDED',
     ...over,
   });
 
@@ -25,9 +26,10 @@ describe('closingLineSentence', () => {
     expect(closingLineSentence(settled())).toBe('Opening 2.30, you took 2.40, final 2.20: you beat the final price by 9%');
   });
 
-  it('says so plainly when the final price was better', () => {
+  it('says so plainly, from your side, when the final price was better', () => {
+    // 2.00 / 2.20 - 1 = -9.09%: your odds were 9% worse (2.20 is 10% above 2.00, so not "9% better").
     expect(closingLineSentence(settled({ acceptedOdds: '2.00', closingOdds: '2.20', clv: '-0.0909' }))).toBe(
-      'Opening 2.30, you took 2.00, final 2.20: the final price was 9% better than yours',
+      'Opening 2.30, you took 2.00, final 2.20: your odds were 9% worse than the final price',
     );
   });
 
@@ -44,6 +46,16 @@ describe('closingLineSentence', () => {
   it('explains a missing final price and stays quiet for open bets', () => {
     expect(closingLineSentence(settled({ closingOdds: null, clv: null }))).toMatch(/No final price was recorded/);
     expect(closingLineSentence(demoBet())).toBeNull();
+  });
+
+  it('tells a record not worked out yet, or that failed, apart from a missing final price', () => {
+    const blank = { openingOdds: null, closingOdds: null, clv: null, fairClv: null, marginAtClose: null };
+    expect(closingLineSentence(settled({ ...blank, closingLineStatus: 'PENDING' }))).toBe(
+      'The final price for this bet has not been worked out yet.',
+    );
+    expect(closingLineSentence(settled({ ...blank, closingLineStatus: 'FAILED' }))).toBe(
+      'The final price for this bet could not be worked out.',
+    );
   });
 });
 

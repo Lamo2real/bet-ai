@@ -7,7 +7,8 @@ Create Date: 2026-12-13 09:00:00.000000
 Adds ``bet_closing_lines`` (one row per bet, written when the bet settles): opening and closing
 odds of the selection, when the closing price was captured, raw closing line value, fair closing
 line value (bookmaker margin taken out) and the margin at the close. Every number is nullable: NULL
-means unknown, never zero.
+means unknown, never zero. ``failed`` marks a bet whose closing line could not be worked out (an
+error, logged), so it is not retried on every settlement run.
 """
 
 from collections.abc import Sequence
@@ -32,6 +33,7 @@ def upgrade() -> None:
         sa.Column("clv", sa.Numeric(precision=18, scale=8), nullable=True),
         sa.Column("fair_clv", sa.Numeric(precision=18, scale=8), nullable=True),
         sa.Column("margin_at_close", sa.Numeric(precision=18, scale=8), nullable=True),
+        sa.Column("failed", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
         sa.ForeignKeyConstraint(["bet_id"], ["bets.id"], name=op.f("bet_closing_lines_bet_id_fkey")),
         sa.PrimaryKeyConstraint("id", name=op.f("bet_closing_lines_pkey")),

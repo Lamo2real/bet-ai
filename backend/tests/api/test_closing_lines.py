@@ -73,13 +73,15 @@ def test_the_bet_list_and_detail_carry_the_closing_line(env_factory: Make) -> No
             assert b[key] is None or isinstance(b[key], str)
         if b["state"] not in ("SETTLED", "VOIDED"):
             assert b["closingOdds"] is None and b["clv"] is None
+            assert b["closingLineStatus"] == "PENDING"
+        else:
+            assert b["closingLineStatus"] == "RECORDED"
     one = settled[0]
     assert one["closingOdds"] is not None
     assert one["clv"] == closing_line_value(one["acceptedOdds"], one["closingOdds"])
     detail = env.json("GET", f"/v1/bets/{one['id']}")
-    assert {k: detail[k] for k in ("openingOdds", "closingOdds", "clv", "fairClv", "marginAtClose")} == {
-        k: one[k] for k in ("openingOdds", "closingOdds", "clv", "fairClv", "marginAtClose")
-    }
+    keys = ("openingOdds", "closingOdds", "clv", "fairClv", "marginAtClose", "closingLineStatus")
+    assert {k: detail[k] for k in keys} == {k: one[k] for k in keys}
 
 
 def _snap(selection_id: str, odds: str, captured_at: dt.datetime, status: str = "OPEN") -> m.OddsSnapshot:
@@ -163,11 +165,50 @@ def test_a_failing_closing_line_never_breaks_settlement(
     with env.session() as s:
         s.execute(delete(m.BetClosingLine))
         s.commit()
-        safe_record_closing_line(s, bet.id)  # logged, not raised
+        assert safe_record_closing_line(s, bet.id) is False  # logged, not raised
         summary = settle_paper_bets(s, _user_id(s), at(5))
         assert summary.closing_lines_backfilled == 0
         # The session is still usable after the failed savepoints.
         assert s.scalar(select(func.count()).select_from(m.Settlement)) >= 1
+        # Each failure leaves a marker row with no numbers, so it is not retried on every run.
+        rows = s.scalars(select(m.BetClosingLine)).all()
+        assert rows and all(r.failed and r.closing_odds is None and r.clv is None for r in rows)
+        assert {r.bet_id for r in rows} == {b.id for b, *_ in _settled_bets(env)}
+        assert backfill_closing_lines(s) == 0
+        s.commit()
+    failed = [b for b in env.json("GET", "/v1/bets")["bets"] if b["state"] in ("SETTLED", "VOIDED")]
+    assert failed and all(b["closingLineStatus"] == "FAILED" for b in failed)
+
+
+def test_fair_clv_needs_sibling_prices_from_the_same_time(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = env_factory(seeded=True)
+    bet, _intent_id, selection_id, kickoff = _settled_bets(env)[0]
+    monkeypatch.setattr(closing_service, "SIBLING_CLOSE_TOLERANCE", dt.timedelta(seconds=1))
+    with env.session() as s:
+        market_id = s.scalars(
+            select(m.MarketSelection.market_id).where(m.MarketSelection.id == selection_id)
+        ).one()
+        others = s.scalars(
+            select(m.MarketSelection.id).where(
+                m.MarketSelection.market_id == market_id, m.MarketSelection.id != selection_id
+            )
+        ).all()
+        assert others
+        # Only the bet side gets a new last price at kick-off: the other side's close is older.
+        s.execute(delete(m.BetClosingLine).where(m.BetClosingLine.bet_id == bet.id))
+        s.add(_snap(selection_id, "1.90", kickoff))
+        s.flush()
+        row = record_closing_line(s, bet.id)
+        assert row is not None and row.closing_odds == Decimal("1.90") and row.clv is not None
+        assert (row.fair_clv, row.margin_at_close) == (None, None)
+        # Once every side has a price from the same moment, the margin and fair CLV are known.
+        s.execute(delete(m.BetClosingLine).where(m.BetClosingLine.bet_id == bet.id))
+        s.add_all([_snap(sid, "2.00", kickoff) for sid in others])
+        s.flush()
+        row = record_closing_line(s, bet.id)
+        assert row is not None and row.fair_clv is not None and row.margin_at_close is not None
 
 
 def test_live_and_offline_closing_prices_agree(env_factory: Make) -> None:

@@ -72,6 +72,7 @@ erDiagram
         numeric_18_8 clv
         numeric_18_8 fair_clv
         numeric_18_8 margin_at_close
+        boolean failed
         timestamptz created_at
     }
     bet_intents {
@@ -563,7 +564,7 @@ erDiagram
 | `bet_status_events` | Every state change of an intent, numbered by `seq` (unique per intent), with reason and actor. Rebuilds the full history shown in the app. |
 | `bets` | A bet the bookmaker (or the paper adapter) confirmed. One per intent (unique), and unique per `(account, platform_reference)`. `status` is `OPEN`, `SETTLED` or `VOIDED`. |
 | `settlements` | The result of a bet (`WON`, `LOST`, `VOID`, `HALF_WON`, `HALF_LOST`), payout and profit. One per bet (unique). Only settled bets count in profit and loss. Rejected tips never do. |
-| `bet_closing_lines` | Closing line value of a bet, written when it settles (settled bets from before the table existed are backfilled at the next settlement run). One per bet (unique). Opening odds (first `OPEN` price at or before kick-off), closing odds and when that price was captured, `clv` = accepted odds / closing odds - 1, `fair_clv` = accepted odds x fair closing probability - 1 (the closing prices of every selection of the same market with the margin removed proportionally) and `margin_at_close` (sum of 1 / closing odds - 1). Every number is NULL when unknown (no price after the bet, or the other side of the market had no closing price), never zero. Shown on My bets as `openingOdds`, `closingOdds`, `clv`, `fairClv` and `marginAtClose` of `BetIntentView`. |
+| `bet_closing_lines` | Closing line value of a bet, written when it settles (settled bets from before the table existed are backfilled at the next settlement run). One per bet (unique). Opening odds (first `OPEN` price at or before kick-off), closing odds and when that price was captured, `clv` = accepted odds / closing odds - 1, `fair_clv` = accepted odds x fair closing probability - 1 (the closing prices of every selection of the same market with the margin removed proportionally) and `margin_at_close` (sum of 1 / closing odds - 1). Every number is NULL when unknown (no price after the bet, or another selection of the market had no closing price captured within 5 minutes of the bet side's closing price, so the margin and fair CLV would mix prices that never stood together), never zero. `failed` is true when working it out raised an error (logged): the row has no numbers and is not retried on later settlement runs. Shown on My bets as `openingOdds`, `closingOdds`, `clv`, `fairClv`, `marginAtClose` and `closingLineStatus` (`PENDING` no row yet, `RECORDED`, `FAILED`) of `BetIntentView`. |
 | `bookmaker_accounts` | The user's accounts (the paper wallet, and bookmaker accounts once connected). Unique per `(user, provider, mode)`. |
 | `bookmaker_capabilities` | What each provider can do (`ODDS_FEED`, `PLAYER_PROPS`, `BALANCE`, `BET_HISTORY`, `BET_PLACEMENT`, `STATUS_RECONCILIATION`) and the verified status. Unique per `(provider, capability)`. |
 | `account_balance_snapshots` | Balance, available money and open exposure over time. The paper wallet starts with an `OPENING_BALANCE` row and gets a new row after every bet change and settlement. |

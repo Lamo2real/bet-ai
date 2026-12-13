@@ -101,10 +101,13 @@ function wholePercent(ratio: string): Decimal {
 /**
  * The closing line of a finished bet in one plain sentence:
  * "Opening 2.30, you took 2.40, final 2.20: you beat the final price by 9%".
- * Null for bets that are not finished yet.
+ * Null for bets that are not finished yet. The percentage is from your side: how much better (or
+ * worse) your odds were than the final price (clv = your odds / final odds - 1).
  */
 export function closingLineSentence(bet: BetView): string | null {
   if (bet.state !== 'SETTLED' && bet.state !== 'VOIDED') return null;
+  if (bet.closingLineStatus === 'PENDING') return 'The final price for this bet has not been worked out yet.';
+  if (bet.closingLineStatus === 'FAILED') return 'The final price for this bet could not be worked out.';
   if (!bet.closingOdds || !bet.clv) return 'No final price was recorded after you bet, so there is nothing to compare.';
   const took = bet.acceptedOdds ?? bet.requestedOdds;
   const prices = [
@@ -116,7 +119,7 @@ export function closingLineSentence(bet: BetView): string | null {
   const pct = wholePercent(bet.clv);
   const size = formatPercent(new Decimal(bet.clv).abs(), { dp: 0 });
   if (pct.isPositive() && !pct.isZero()) return `${lead}: you beat the final price by ${size}`;
-  if (pct.isNegative() && !pct.isZero()) return `${lead}: the final price was ${size} better than yours`;
+  if (pct.isNegative() && !pct.isZero()) return `${lead}: your odds were ${size} worse than the final price`;
   return `${lead}: you matched the final price`;
 }
 

@@ -520,6 +520,11 @@ export interface components {
             acceptedOdds: string | null;
             /** Bookmaker */
             bookmaker: string;
+            /**
+             * Closinglinestatus
+             * @enum {string}
+             */
+            closingLineStatus: "PENDING" | "RECORDED" | "FAILED";
             /** Closingodds */
             closingOdds: string | null;
             /** Clv */

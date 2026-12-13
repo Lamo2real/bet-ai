@@ -94,6 +94,7 @@ def assemble_intents(session: Session, rows: Sequence[m.BetIntent]) -> list[BetI
                     "clv": _ratio_or_none(c.clv if c else None),
                     "fairClv": _ratio_or_none(c.fair_clv if c else None),
                     "marginAtClose": _ratio_or_none(c.margin_at_close if c else None),
+                    "closingLineStatus": "PENDING" if c is None else "FAILED" if c.failed else "RECORDED",
                 }
             )
         )

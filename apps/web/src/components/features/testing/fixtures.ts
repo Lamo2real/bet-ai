@@ -95,6 +95,7 @@ export function demoBet(over: Partial<BetView> = {}): BetView {
     clv: null,
     fairClv: null,
     marginAtClose: null,
+    closingLineStatus: 'PENDING',
     ...over,
   };
 }

@@ -7,7 +7,13 @@ and at or before kick-off. ``betai.core.line_history`` uses the same rule.
 
 ``record_closing_line`` fills ``bet_closing_lines`` for one bet. ``backfill_closing_lines`` fills it for
 settled bets that have no row yet. Neither ever raises into settlement: a bet without enough price
-history gets a row with NULLs, and an unexpected error is logged and skipped.
+history gets a row with NULLs, and an unexpected error is logged and leaves a row marked ``failed`` (all
+NULLs), so the same bet is not retried and logged again on every settlement run.
+
+The margin and fair CLV need the closing price of every selection of the market. Those prices must
+have stood at the same time as the bet side's closing price: each must be captured within
+``SIBLING_CLOSE_TOLERANCE`` of it, otherwise both stay NULL rather than mixing prices that never
+coexisted.
 
 Nothing here calls a bookmaker adapter. The caller commits.
 """
@@ -29,6 +35,10 @@ from betai.db import models as m
 from betai.util import new_id, utc
 
 log = logging.getLogger(__name__)
+
+#: How far apart the closing prices of the selections of one market may be captured to count as one
+#: closing market (same as the freshness threshold for odds near kick-off).
+SIBLING_CLOSE_TOLERANCE = dt.timedelta(minutes=5)
 
 
 def closing_snapshot(
@@ -92,7 +102,8 @@ def record_closing_line(session: Session, bet_id: str) -> m.BetClosingLine | Non
 
     fair_clv: Decimal | None = None
     margin: Decimal | None = None
-    if closing is not None:
+    if close is not None and closing is not None:
+        closed_at = utc(close.captured_at)
         siblings = session.scalars(
             select(m.MarketSelection.id)
             .where(m.MarketSelection.market_id == market_id)
@@ -106,7 +117,7 @@ def record_closing_line(session: Session, bet_id: str) -> m.BetClosingLine | Non
                 prices.append(closing)
                 continue
             other = closing_snapshot(session, sid, None, kickoff)
-            if other is None:
+            if other is None or abs(utc(other.captured_at) - closed_at) > SIBLING_CLOSE_TOLERANCE:
                 prices = []
                 break
             prices.append(other.odds)
@@ -129,17 +140,35 @@ def record_closing_line(session: Session, bet_id: str) -> m.BetClosingLine | Non
     return record
 
 
-def safe_record_closing_line(session: Session, bet_id: str) -> None:
-    """``record_closing_line`` inside a savepoint. Errors are logged, never raised."""
+def safe_record_closing_line(session: Session, bet_id: str) -> bool:
+    """``record_closing_line`` inside a savepoint. Errors are logged, never raised.
+
+    True when a (non failed) row exists afterwards. On an error a row marked ``failed`` is written in
+    its own savepoint so the bet is not retried forever; if even that fails it is only logged.
+    """
     try:
         with session.begin_nested():
-            record_closing_line(session, bet_id)
+            row = record_closing_line(session, bet_id)
+            return row is not None and not row.failed
     except Exception:  # noqa: BLE001 - closing line value must never block settlement
         log.exception("Could not record the closing line for bet %s", bet_id)
+    try:
+        with session.begin_nested():
+            existing = select(m.BetClosingLine.id).where(m.BetClosingLine.bet_id == bet_id)
+            if session.scalars(existing).first() is None:
+                session.add(m.BetClosingLine(id=new_id(), bet_id=bet_id, failed=True))
+                session.flush()
+    except Exception:  # noqa: BLE001 - same rule: never block settlement
+        log.exception("Could not mark the closing line of bet %s as failed", bet_id)
+    return False
 
 
 def backfill_closing_lines(session: Session, user_id: str | None = None, limit: int = 500) -> int:
-    """Fill ``bet_closing_lines`` for settled or voided bets that have none yet. Returns rows written."""
+    """Fill ``bet_closing_lines`` for settled or voided bets that have none yet.
+
+    Returns the rows worked out (rows marked ``failed`` are not counted). A failed bet gets a marker
+    row, so it is not picked up again.
+    """
     q = (
         select(m.Bet.id)
         .join(m.Settlement, m.Settlement.bet_id == m.Bet.id)
@@ -150,9 +179,4 @@ def backfill_closing_lines(session: Session, user_id: str | None = None, limit: 
     )
     if user_id is not None:
         q = q.join(m.BetIntent, m.BetIntent.id == m.Bet.bet_intent_id).where(m.BetIntent.user_id == user_id)
-    written = 0
-    for bet_id in session.scalars(q).all():
-        safe_record_closing_line(session, bet_id)
-        if session.scalars(select(m.BetClosingLine.id).where(m.BetClosingLine.bet_id == bet_id)).first():
-            written += 1
-    return written
+    return sum(safe_record_closing_line(session, bet_id) for bet_id in session.scalars(q).all())

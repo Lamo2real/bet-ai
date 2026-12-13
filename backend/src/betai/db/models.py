@@ -799,6 +799,7 @@ class BetClosingLine(Base):
     Every number is NULL when it is unknown (for example no price was seen after the bet, or the
     other side of the market had no closing price, so the margin and fair CLV cannot be worked out).
     ``clv`` = taken / closing - 1. ``fair_clv`` = taken * fair closing probability - 1 (margin taken out).
+    ``failed`` is True when working it out raised (logged): every number is NULL and it is not retried.
     """
 
     __tablename__ = "bet_closing_lines"
@@ -812,6 +813,7 @@ class BetClosingLine(Base):
     clv: Mapped[Decimal | None] = mapped_column(PROB)
     fair_clv: Mapped[Decimal | None] = mapped_column(PROB)
     margin_at_close: Mapped[Decimal | None] = mapped_column(PROB)
+    failed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at: Mapped[dt.datetime] = _created_at()
 
 

@@ -480,6 +480,10 @@ class BetIntentView(BetIntent):
     fair_clv: DecimalString | None
     #: Bookmaker margin of the complete market at the close (sum of 1 / odds - 1).
     margin_at_close: DecimalString | None
+    #: PENDING: not worked out yet (bet not settled, or settled before the record existed and not
+    #: backfilled yet). RECORDED: worked out (the numbers above may still be None when the price
+    #: history was not enough). FAILED: working it out raised an error, so nothing is known.
+    closing_line_status: Literal["PENDING", "RECORDED", "FAILED"]
 
 
 class SubmittedOutcome(CamelModel):

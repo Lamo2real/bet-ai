@@ -513,6 +513,15 @@
             "title": "Bookmaker",
             "type": "string"
           },
+          "closingLineStatus": {
+            "enum": [
+              "PENDING",
+              "RECORDED",
+              "FAILED"
+            ],
+            "title": "Closinglinestatus",
+            "type": "string"
+          },
           "closingOdds": {
             "anyOf": [
               {
@@ -703,7 +712,8 @@
           "closingOdds",
           "clv",
           "fairClv",
-          "marginAtClose"
+          "marginAtClose",
+          "closingLineStatus"
         ],
         "title": "BetIntentView",
         "type": "object"
