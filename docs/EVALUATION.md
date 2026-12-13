@@ -237,7 +237,7 @@ The model must beat all of them out of sample.
 
 Skills are compared on the rows where both the model and the baseline have a probability. The
 market comparison leaves out skills whose estimate is the margin-free market consensus itself
-(`MARKET_DERIVED_SKILLS`, today odds-comparison): on those rows it would compare the market with
+(`MARKET_DERIVED_SKILLS`, today odds-comparison and market-lag): on those rows it would compare the market with
 itself and say nothing about the skills.
 
 ## 7. Sample size and verdicts

@@ -227,7 +227,7 @@ The current accept flow walks `CREATED` to `SUBMISSION_PENDING` in one transacti
 
 - Raw implied probability `= 1 / O`.
 - Expected value per unit `= p * O - 1`.
-- Margin-adjusted probability only when every selection of the comparable market is priced: `(1/O_i) / sum(1/O_j)`.
+- Margin-adjusted ("fair") probability only when every selection of the comparable market is priced, with the user's method (`picks.devigMethod`): PROPORTIONAL `(1/O_i) / sum(1/O_j)`, or SHIN (default), POWER or ODDS_RATIO, which put more of the margin on longshots (`betai.core.odds.fair_probabilities`, see "Margin removal" in `docs/STRATEGY_SKILLS.md`). The method is stored on the recommendation.
 - Confidence (1 to 100) is a weighted sum of documented factors. It is **not** a probability. If critical inputs are missing, the engine returns `INSUFFICIENT_DATA` and no recommendation is created. Details in `docs/STRATEGY_SKILLS.md`.
 
 ## 10. Strategy skills

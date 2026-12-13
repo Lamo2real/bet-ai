@@ -919,6 +919,12 @@ export interface components {
             bookmakers: string[];
             /** Competitions */
             competitions: string[];
+            /**
+             * Devigmethod
+             * @default SHIN
+             * @enum {string}
+             */
+            devigMethod: "PROPORTIONAL" | "SHIN" | "POWER" | "ODDS_RATIO";
             /** Markets */
             markets: ("ANYTIME_GOALSCORER" | "PLAYER_SHOTS" | "PLAYER_SHOTS_ON_TARGET" | "PLAYER_ASSIST" | "PLAYER_PASSES" | "PLAYER_TACKLES")[];
             /** Maxoddsmovement */
@@ -1000,6 +1006,8 @@ export interface components {
              * @enum {string}
              */
             dataSource: "DEMO" | "LIVE";
+            /** Devigmethod */
+            devigMethod?: ("PROPORTIONAL" | "SHIN" | "POWER" | "ODDS_RATIO") | null;
             /** Estimatedprobability */
             estimatedProbability: string;
             /** Expectedvalue */

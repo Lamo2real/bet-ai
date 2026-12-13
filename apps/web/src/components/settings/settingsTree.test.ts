@@ -167,6 +167,22 @@ describe('danger rules', () => {
   });
 });
 
+describe('margin removal method', () => {
+  it('is a picks leaf with every core method, Shin first and the default', () => {
+    const found = allLeaves().find((l) => l.leaf.path === 'picks.devigMethod');
+    expect(found).toBeDefined();
+    const leaf = found!.leaf;
+    expect(leaf.title).toBe("How we remove the bookmaker's margin");
+    expect(leaf.control.type).toBe('select');
+    const options = leaf.control.type === 'select' ? leaf.control.options.map((o) => o.value) : [];
+    expect(options).toEqual(['SHIN', 'PROPORTIONAL', 'POWER', 'ODDS_RATIO']);
+    expect(S.picks.devigMethod).toBe('SHIN');
+    expect(leaf.summary('SHIN', S)).toBe('Shin (default)');
+    for (const v of options) expect(leaf.fruit(v, S)).toMatch(/margin/);
+    expect(searchLeaves('devig').some((l) => l.leaf.id === 'picks-devigMethod')).toBe(true);
+  });
+});
+
 describe('paths and decimals', () => {
   it('builds nested patches and keeps hyphenated keys', () => {
     expect(patchFor('picks.strategies.defender-to-attacker', false)).toEqual({ picks: { strategies: { 'defender-to-attacker': false } } });

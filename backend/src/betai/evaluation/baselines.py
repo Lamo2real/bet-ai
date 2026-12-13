@@ -112,7 +112,7 @@ _MIRROR_OF = {"UNDER": "OVER", "NO": "YES"}
 
 #: Skills whose probability is the margin-free market consensus itself. Comparing them with the
 #: market baseline would compare the market with itself, so their rows are left out of it.
-MARKET_DERIVED_SKILLS = frozenset({"odds-comparison"})
+MARKET_DERIVED_SKILLS = frozenset({"odds-comparison", "market-lag"})
 
 
 def _pair_key(d: SettledDecision) -> tuple[object, ...]:

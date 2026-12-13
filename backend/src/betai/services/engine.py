@@ -359,6 +359,16 @@ def _merge_features(contributions: list[_Contribution]) -> list[StrategyFeature]
     return merged
 
 
+#: Feature key that records the margin removal method behind a fair probability.
+DEVIG_METHOD_FEATURE = "market.devig_method"
+
+
+def _note_devig_method(features: list[StrategyFeature], method: str) -> None:
+    """Add the margin removal method to the run's features (once; a skill may already name it)."""
+    if not any(f.key == DEVIG_METHOD_FEATURE for f in features):
+        features.append(StrategyFeature(key=DEVIG_METHOD_FEATURE, value=method))
+
+
 def _sensitivity(features: list[StrategyFeature]) -> Decimal:
     for feat in features:
         if feat.key == "model.assumption_sensitivity":
@@ -536,6 +546,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                 minutes_history=si.minutes_history(session, player.id, lineup.team_id, now),
                 zone_usage=si.zone_usage(session, player.id, lineup.team_id, now, opts.data_source),
                 odds_snapshots=si.odds_snapshots(session, fixture_id, player.id, now),
+                devig_method=settings.picks.devig_method,
             )
 
             def base_for(
@@ -707,6 +718,11 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                     sensitivity=_sensitivity(features),
                 )
                 confidence = compute_confidence(conf_inputs)
+                complete_market = _complete_market(session, best, now)
+                if complete_market is not None:
+                    # The fair probability below uses the user's margin removal method; record it
+                    # with the run so the evidence says how it was worked out.
+                    _note_devig_method(features, settings.picks.devig_method)
                 opp = evaluate_opportunity(
                     OpportunityInput(
                         estimate=OpportunityEstimate(
@@ -717,7 +733,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
                         ),
                         quote=best.quote,
                         comparable_quotes=comparable,
-                        complete_market_odds=_complete_market(session, best, now),
+                        complete_market_odds=complete_market,
                         confidence=confidence,
                         settings=settings,
                     )
@@ -841,6 +857,9 @@ def _write_recommendation(
             estimated_probability=Decimal(c.estimate.probability),
             implied_probability=Decimal(c.opp.implied_probability),
             margin_adjusted_probability=_dec_or_none(c.opp.margin_adjusted_probability),
+            devig_method=(
+                settings.picks.devig_method if c.opp.margin_adjusted_probability is not None else None
+            ),
             expected_value=Decimal(c.opp.expected_value),
             confidence=c.opp.confidence,
             confidence_factors=_dump(list(c.factors)),

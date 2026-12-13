@@ -28,7 +28,7 @@ Scenarios for every pre-match strategy skill (each one also has cases where it a
 * market-lag: in some matches the official lineup comes out 45 minutes before kickoff,
   one bookmaker reacts within a minute and the other keeps its old price;
 * odds-comparison: in most matches both bookmakers have a fresh price just before the
-  decision.
+  decision, and two more bookmakers price those matches too (a consensus needs 3 others).
 
 Match events (shots with a pitch zone, penalties, corners and free kicks with the taker) and
 tactical observations (availability news, role instructions) are recorded with the time they
@@ -41,6 +41,7 @@ probabilities or prices: Poisson sampling uses Decimal inverse transform.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import random
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -65,6 +66,10 @@ from .records import (
 DEMO_BANNER = "DEMO DATA, NOT EVIDENCE OF AN EDGE"
 COMPETITION = "Demo Premier Division (fictional)"
 BOOKMAKERS = ("Demo Book Alpha", "Demo Book Beta")
+#: Two more made-up bookmakers that price only the fresh-price matches, so odds-comparison has the
+#: 3 other bookmakers it needs for a leave-one-out consensus. They draw from their own seeded
+#: stream (see ``_extra_rng``), so adding them does not change any other generated value.
+EXTRA_BOOKMAKERS = ("Demo Book Gamma", "Demo Book Delta")
 
 _CLUBS = (
     "Brindle Hollow", "Quillfern United", "Marrowgate", "Tolliver Park", "Skerrin Wanderers",
@@ -758,6 +763,12 @@ def _schedule(lag_match: bool, fresh: bool) -> list[tuple[int, Decimal, Decimal]
     return out
 
 
+def _extra_rng(fid: str, player_id: str, book: str) -> _Rng:
+    """A stream of its own per fixture, player and extra bookmaker (deterministic, no floats)."""
+    digest = hashlib.sha256(f"{fid}|{player_id}|{book}".encode()).digest()
+    return _Rng(int.from_bytes(digest[:8], "big"))
+
+
 def _odds_for(
     rng: _Rng,
     margin: Decimal,
@@ -772,8 +783,11 @@ def _odds_for(
     fresh: bool,
 ) -> None:
     schedule = _schedule(lag_match, fresh)
-    for bi, book in enumerate(BOOKMAKERS):
-        noise = Decimal(95 + rng.below(11)) / 100  # +-5% per bookmaker
+    books: list[tuple[int, str, _Rng]] = [(bi, book, rng) for bi, book in enumerate(BOOKMAKERS)]
+    if fresh and not lag_match:
+        books += [(1, book, _extra_rng(fid, player_id, book)) for book in EXTRA_BOOKMAKERS]
+    for bi, book, book_rng in books:
+        noise = Decimal(95 + book_rng.below(11)) / 100  # +-5% per bookmaker
         for market, line, sel_a, sel_b in _MARKETS:
             p_true = _prob_from_lambda(market, line, sel_a, *lam_true)
             p_lag = _prob_from_lambda(market, line, sel_a, *lam_lag)
@@ -781,7 +795,7 @@ def _odds_for(
                 w = w_alpha if bi == 0 else w_beta
                 p = (p_lag + w * (p_true - p_lag)) * noise
                 p = min(Decimal("0.97"), max(Decimal("0.03"), p))
-                status = "SUSPENDED" if (seconds == 600 and rng.below(100) < 3) else "OPEN"
+                status = "SUSPENDED" if (seconds == 600 and book_rng.below(100) < 3) else "OPEN"
                 at = kickoff - dt.timedelta(seconds=seconds)
                 for sel, prob in ((sel_a, p), (sel_b, Decimal(1) - p)):
                     q = prob * (1 + margin)
