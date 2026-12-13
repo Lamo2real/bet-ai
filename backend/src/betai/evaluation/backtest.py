@@ -4,7 +4,9 @@ For every fixture, at ``kickoff - decision_lead``, the engine
 
 1. opens a :class:`PointInTimeView` (nothing newer than the decision time is readable);
 2. builds a ``StrategyInput`` for each starter and runs the real strategy skills;
-3. scores confidence with ``compute_confidence`` and decides with ``evaluate_opportunity``;
+3. scores confidence with ``compute_confidence``, blends a model skill's probability with the
+   fair market probability exactly as the engine does (``betai.core.blend``), and decides with
+   ``evaluate_opportunity`` on that decision probability;
 4. lets a simulated user (the user's own Settings: stake method, limits, minimum
    confidence, minimum expected value) accept or reject each recommendation;
 5. settles from the recorded results (void, push, half win and half loss respected).
@@ -30,9 +32,11 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Literal
 
+from betai.core.blend import DEFAULT_BLEND, BlendParams, blend_estimate
 from betai.core.confidence import ConfidenceInputs, compute_confidence
 from betai.core.decimals import CTX, core_context, dec, fmt_money
 from betai.core.metrics import closing_line_value
+from betai.core.odds import fair_probabilities
 from betai.core.opportunity import (
     CompleteMarketOdds,
     OpportunityEstimate,
@@ -57,6 +61,7 @@ from betai.core.strategies import (
     StrategyAbstain,
     StrategyInput,
     is_in_play_skill,
+    is_market_derived_skill,
 )
 from betai.core.strategies.positions import role_group_of
 from betai.core.strategies.types import (
@@ -126,6 +131,9 @@ class BacktestConfig:
     fail_on_leakage: bool = True
     #: Fewest OTHER bookmakers with a complete market for the leave-one-out consensus benchmark.
     consensus_min_books: int = DEFAULT_CONSENSUS_MIN_BOOKS
+    #: Blend of model and market used for decisions and stakes, the same as the live engine's.
+    #: None runs the old unblended rule (the model probability alone), for comparison only.
+    blend: BlendParams | None = DEFAULT_BLEND
 
 
 @dataclass(frozen=True)
@@ -738,9 +746,22 @@ def _evaluate_estimates(
             sensitivity=sensitivity,
         )
         confidence = compute_confidence(conf_inputs)
+        # Same decision probability as the engine: a model skill's estimate blended with the fair
+        # probability of the complete market (the user's margin removal method), market-derived
+        # skills unchanged. The record keeps the model's own probability for scoring.
+        decision_p = est.probability
+        if cfg.blend is not None:
+            fair = (
+                fair_probabilities([_plain(best.odds), _plain(opposite.odds)], settings.picks.devig_method)[0]
+                if opposite
+                else None
+            )
+            decision_p = blend_estimate(
+                est.probability, fair, market_derived=is_market_derived_skill(skill.key), params=cfg.blend
+            ).probability
         opp_input = OpportunityInput(
             estimate=OpportunityEstimate(
-                market=est.market, line=est.line, selection=est.selection, probability=est.probability
+                market=est.market, line=est.line, selection=est.selection, probability=decision_p
             ),
             quote=oq,
             comparable_quotes=comparable,
@@ -778,8 +799,9 @@ def _evaluate_estimates(
             ev=ev,
             consensus_probability=consensus.probability if consensus else None,
             consensus_books=consensus.books if consensus else 0,
+            decision_probability=dec(decision_p),
         )
-        out.append(_Pending(rec, best, dec(est.probability), best.odds))
+        out.append(_Pending(rec, best, dec(decision_p), best.odds))
     return out
 
 
@@ -851,6 +873,7 @@ def _make_record(
     stake: Decimal = Decimal(0),
     consensus_probability: Decimal | None = None,
     consensus_books: int = 0,
+    decision_probability: Decimal | None = None,
 ) -> DecisionRecord:
     return DecisionRecord(
         record_id=record_id,
@@ -870,6 +893,7 @@ def _make_record(
         stake=stake,
         consensus_probability=consensus_probability,
         consensus_books=consensus_books,
+        decision_probability=decision_probability,
         **common,  # type: ignore[arg-type]
     )
 
@@ -953,6 +977,8 @@ def _stake_for(
     cfg: BacktestConfig, ledger: _Ledger, rec: DecisionRecord, settings: Settings, currency: str
 ) -> Decimal:
     assert rec.probability is not None and rec.odds is not None
+    # Stake on the probability the value check used (the blend for a model skill), as the engine.
+    probability = rec.decision_probability if rec.decision_probability is not None else rec.probability
     max_open = dec(settings.money.limits.max_open_exposure)
     free = min(ledger.bankroll - ledger.exposure(), max_open - ledger.exposure())
     free = max(free, Decimal(0))
@@ -961,7 +987,7 @@ def _stake_for(
             settings=settings,
             bankroll=Money(amount=fmt_money(max(ledger.bankroll, Decimal(0))), currency=currency),
             available=Money(amount=fmt_money(free), currency=currency),
-            probability=rec.probability,
+            probability=probability,
             odds=rec.odds,
         )
     )

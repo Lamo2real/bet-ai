@@ -149,7 +149,7 @@ class BlendOutcome(CamelModel):
     probability: str
     #: Our model's probability (the skill's estimate, unchanged).
     model_probability: str
-    #: Fair (margin-free) market probability, None when the market is not complete.
+    #: Fair (margin-free) market probability the blend used, None when no blend was made.
     market_probability: str | None
     #: The blended probability, None when no blend was made.
     blended_probability: str | None
@@ -181,10 +181,11 @@ def blend_estimate(
     q = None if market_probability is None else prob_dec(market_probability, "market probability")
     market_s = None if q is None else fmt4(q)
     if market_derived:
+        # No blend is made, so no market probability is recorded as "used by the blend".
         return BlendOutcome(
             probability=model_s,
             model_probability=model_s,
-            market_probability=market_s,
+            market_probability=None,
             blended_probability=None,
             kind=BLEND_MARKET_SKILL,
             version=None,

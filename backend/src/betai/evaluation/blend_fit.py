@@ -57,7 +57,13 @@ def _rows(decisions: Iterable[SettledDecision]) -> list[_Row]:
     out: list[_Row] = []
     for d in scored(decisions):
         r = d.record
-        if is_market_derived_skill(r.strategy_key) or r.market_probability is None:
+        # Only margin-free market probabilities, as the live blend uses: a RAW_IMPLIED row (1/odds,
+        # one side priced) still holds the bookmaker margin and would bias the market weight.
+        if (
+            is_market_derived_skill(r.strategy_key)
+            or r.market_probability is None
+            or r.market_probability_kind != "MARGIN_ADJUSTED"
+        ):
             continue
         assert r.probability is not None and d.outcome is not None
         m, q = _clamp(r.probability), _clamp(r.market_probability)

@@ -51,8 +51,8 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
   },
   estimatedProbability: {
     term: 'Our estimate',
-    short: 'The chance our model thinks this will happen.',
-    long: 'It is a best guess from data such as lineups, player roles and past matches. It can be wrong. When our estimate is higher than the bookmaker\'s chance, the bet may be good value.',
+    short: 'The chance we use for the value check and the stake.',
+    long: 'When the bookmaker prices every result, it is our model\'s chance mixed with the market\'s fair chance (see Combined chance). Otherwise it is our model\'s chance alone. It is a best guess from data such as lineups, player roles, past matches and prices. It can be wrong. When it is higher than the bookmaker\'s chance, the bet may be good value.',
   },
   confidence: {
     term: 'Confidence',

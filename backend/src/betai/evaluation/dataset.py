@@ -77,6 +77,11 @@ class DecisionRecord:
     consensus_probability: Decimal | None = None
     #: How many bookmakers went into ``consensus_probability`` (0 when it is None).
     consensus_books: int = 0
+    #: The probability the value check and the stake used: for a model skill with a fair market
+    #: price, our model blended with the market (``betai.core.blend``), as in the live engine;
+    #: otherwise the model probability. ``probability`` stays the model's own, for scoring.
+    #: None when no value check ran (no price).
+    decision_probability: Decimal | None = None
 
     def latest_input_at(self) -> dt.datetime | None:
         return max((t for _, t in self.input_timestamps), default=None)

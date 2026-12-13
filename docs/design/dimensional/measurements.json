@@ -87213,7 +87213,7 @@
     ],
     "doc": [
      390,
-     9104
+     9461
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -87270,7 +87270,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -87375,7 +87375,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -87427,11 +87427,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 9104,
+     "h": 9461,
      "pad": [
       16,
       16,
@@ -87457,7 +87457,7 @@
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 8815,
+     "h": 9172,
      "pad": [
       0,
       0,
@@ -87483,7 +87483,7 @@
      "x": 16,
      "y": 190,
      "w": 358,
-     "h": 8815,
+     "h": 9172,
      "pad": [
       0,
       0,
@@ -87511,7 +87511,7 @@
       "x": 16,
       "y": 190,
       "w": 358,
-      "h": 8767,
+      "h": 9124,
       "pad": [
        0,
        0,
@@ -89536,7 +89536,7 @@
       "x": 16,
       "y": 4243,
       "w": 358,
-      "h": 4713,
+      "h": 5070,
       "pad": [
        0,
        0,
@@ -89671,7 +89671,7 @@
       "x": 16,
       "y": 4358,
       "w": 358,
-      "h": 4599,
+      "h": 4956,
       "pad": [
        20,
        16,
@@ -89698,7 +89698,7 @@
       "x": 32,
       "y": 4378,
       "w": 326,
-      "h": 4559,
+      "h": 4916,
       "pad": [
        0,
        0,
@@ -89802,9 +89802,36 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "ConfidenceHow much we trust our own esti",
+      "text": "Combined chanceOur model and the market ",
       "x": 32,
       "y": 5049,
+      "w": 326,
+      "h": 276,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "ConfidenceHow much we trust our own esti",
+      "x": 32,
+      "y": 5341,
       "w": 326,
       "h": 186,
       "pad": [
@@ -89831,7 +89858,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 32,
-      "y": 5251,
+      "y": 5543,
       "w": 326,
       "h": 186,
       "pad": [
@@ -89858,7 +89885,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 32,
-      "y": 5453,
+      "y": 5745,
       "w": 326,
       "h": 164,
       "pad": [
@@ -89885,7 +89912,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 32,
-      "y": 5634,
+      "y": 5926,
       "w": 326,
       "h": 186,
       "pad": [
@@ -89912,7 +89939,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 32,
-      "y": 5836,
+      "y": 6128,
       "w": 326,
       "h": 164,
       "pad": [
@@ -89939,7 +89966,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 32,
-      "y": 6016,
+      "y": 6308,
       "w": 326,
       "h": 208,
       "pad": [
@@ -89966,7 +89993,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 32,
-      "y": 6240,
+      "y": 6532,
       "w": 326,
       "h": 140,
       "pad": [
@@ -89993,7 +90020,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 32,
-      "y": 6396,
+      "y": 6688,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90020,7 +90047,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 32,
-      "y": 6576,
+      "y": 6868,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90047,7 +90074,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 32,
-      "y": 6778,
+      "y": 7070,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90074,7 +90101,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 32,
-      "y": 6981,
+      "y": 7273,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90101,7 +90128,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 32,
-      "y": 7183,
+      "y": 7475,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90126,11 +90153,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
+      "text": "Our estimateThe chance we use for the va",
       "x": 32,
-      "y": 7363,
+      "y": 7655,
       "w": 326,
-      "h": 186,
+      "h": 251,
       "pad": [
        0,
        0,
@@ -90155,7 +90182,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 32,
-      "y": 7565,
+      "y": 7922,
       "w": 326,
       "h": 164,
       "pad": [
@@ -90182,7 +90209,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 32,
-      "y": 7746,
+      "y": 8103,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90209,7 +90236,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 32,
-      "y": 7948,
+      "y": 8305,
       "w": 326,
       "h": 161,
       "pad": [
@@ -90236,7 +90263,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 32,
-      "y": 8125,
+      "y": 8482,
       "w": 326,
       "h": 230,
       "pad": [
@@ -90263,7 +90290,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 32,
-      "y": 8371,
+      "y": 8728,
       "w": 326,
       "h": 208,
       "pad": [
@@ -90290,7 +90317,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 32,
-      "y": 8595,
+      "y": 8952,
       "w": 326,
       "h": 140,
       "pad": [
@@ -90317,7 +90344,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 32,
-      "y": 8750,
+      "y": 9107,
       "w": 326,
       "h": 186,
       "pad": [
@@ -90529,7 +90556,7 @@
       "x": 16,
       "y": 4358,
       "w": 358,
-      "h": 4599,
+      "h": 4956,
       "pad": [
        20,
        16,
@@ -90961,7 +90988,7 @@
     ],
     "doc": [
      834,
-     6454
+     6700
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -91018,7 +91045,7 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "1818 picks waiting for youPicks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -91227,7 +91254,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -91279,11 +91306,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 6454,
+     "h": 6700,
      "pad": [
       16,
       24,
@@ -91309,7 +91336,7 @@
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 6295,
+     "h": 6540,
      "pad": [
       0,
       0,
@@ -91335,7 +91362,7 @@
      "x": 136,
      "y": 160,
      "w": 674,
-     "h": 6295,
+     "h": 6540,
      "pad": [
       0,
       0,
@@ -91363,7 +91390,7 @@
       "x": 136,
       "y": 160,
       "w": 674,
-      "h": 6247,
+      "h": 6492,
       "pad": [
        0,
        0,
@@ -93388,7 +93415,7 @@
       "x": 136,
       "y": 3089,
       "w": 674,
-      "h": 3318,
+      "h": 3563,
       "pad": [
        0,
        0,
@@ -93523,7 +93550,7 @@
       "x": 136,
       "y": 3185,
       "w": 674,
-      "h": 3222,
+      "h": 3467,
       "pad": [
        24,
        24,
@@ -93550,7 +93577,7 @@
       "x": 160,
       "y": 3209,
       "w": 626,
-      "h": 3174,
+      "h": 3419,
       "pad": [
        0,
        0,
@@ -93654,9 +93681,36 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "ConfidenceHow much we trust our own esti",
+      "text": "Combined chanceOur model and the market ",
       "x": 160,
       "y": 3654,
+      "w": 626,
+      "h": 186,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "ConfidenceHow much we trust our own esti",
+      "x": 160,
+      "y": 3856,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93683,7 +93737,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 160,
-      "y": 3788,
+      "y": 3990,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93710,7 +93764,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 160,
-      "y": 3922,
+      "y": 4124,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93737,7 +93791,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 160,
-      "y": 4056,
+      "y": 4258,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93764,7 +93818,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 160,
-      "y": 4190,
+      "y": 4392,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93791,7 +93845,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 160,
-      "y": 4324,
+      "y": 4526,
       "w": 626,
       "h": 140,
       "pad": [
@@ -93818,7 +93872,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 160,
-      "y": 4479,
+      "y": 4682,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93845,7 +93899,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 160,
-      "y": 4613,
+      "y": 4816,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93872,7 +93926,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 160,
-      "y": 4747,
+      "y": 4949,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93899,7 +93953,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 160,
-      "y": 4881,
+      "y": 5083,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93926,7 +93980,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 160,
-      "y": 5015,
+      "y": 5217,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93953,7 +94007,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 160,
-      "y": 5149,
+      "y": 5351,
       "w": 626,
       "h": 118,
       "pad": [
@@ -93978,11 +94032,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
+      "text": "Our estimateThe chance we use for the va",
       "x": 160,
-      "y": 5283,
+      "y": 5485,
       "w": 626,
-      "h": 118,
+      "h": 161,
       "pad": [
        0,
        0,
@@ -94007,7 +94061,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 160,
-      "y": 5417,
+      "y": 5663,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94034,7 +94088,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 160,
-      "y": 5551,
+      "y": 5797,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94061,7 +94115,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 160,
-      "y": 5685,
+      "y": 5931,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94088,7 +94142,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 160,
-      "y": 5819,
+      "y": 6065,
       "w": 626,
       "h": 140,
       "pad": [
@@ -94115,7 +94169,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 160,
-      "y": 5975,
+      "y": 6220,
       "w": 626,
       "h": 140,
       "pad": [
@@ -94142,7 +94196,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 160,
-      "y": 6130,
+      "y": 6376,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94169,7 +94223,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 160,
-      "y": 6264,
+      "y": 6510,
       "w": 626,
       "h": 118,
       "pad": [
@@ -94381,7 +94435,7 @@
       "x": 136,
       "y": 3185,
       "w": 674,
-      "h": 3222,
+      "h": 3467,
       "pad": [
        24,
        24,
@@ -94813,7 +94867,7 @@
     ],
     "doc": [
      1440,
-     4923
+     5012
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -94870,7 +94924,7 @@
      },
      {
       "name": "a.sidebar__item",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks1818 picks waiting for you",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -95079,7 +95133,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -95131,11 +95185,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2222 u",
+     "text": "Plain wordsHelpPaper modeDemo data2020 u",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 4923,
+     "h": 5012,
      "pad": [
       16,
       32,
@@ -95161,7 +95215,7 @@
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 4753,
+     "h": 4843,
      "pad": [
       0,
       0,
@@ -95187,7 +95241,7 @@
      "x": 312,
      "y": 169,
      "w": 1096,
-     "h": 4753,
+     "h": 4843,
      "pad": [
       0,
       0,
@@ -95215,7 +95269,7 @@
       "x": 312,
       "y": 169,
       "w": 1096,
-      "h": 4705,
+      "h": 4795,
       "pad": [
        0,
        0,
@@ -97240,7 +97294,7 @@
       "x": 312,
       "y": 2759,
       "w": 1096,
-      "h": 2115,
+      "h": 2205,
       "pad": [
        0,
        0,
@@ -97375,7 +97429,7 @@
       "x": 312,
       "y": 2857,
       "w": 1096,
-      "h": 2018,
+      "h": 2108,
       "pad": [
        24,
        24,
@@ -97402,7 +97456,7 @@
       "x": 336,
       "y": 2881,
       "w": 1048,
-      "h": 1970,
+      "h": 2060,
       "pad": [
        0,
        0,
@@ -97483,7 +97537,34 @@
       "x": 336,
       "y": 3058,
       "w": 508,
-      "h": 161,
+      "h": 208,
+      "pad": [
+       0,
+       0,
+       16,
+       0
+      ],
+      "gap": [
+       4,
+       4
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "div",
+      "text": "Combined chanceOur model and the market ",
+      "x": 876,
+      "y": 3058,
+      "w": 508,
+      "h": 208,
       "pad": [
        0,
        0,
@@ -97507,10 +97588,10 @@
       "depth": 4,
       "name": "div",
       "text": "ConfidenceHow much we trust our own esti",
-      "x": 876,
-      "y": 3058,
+      "x": 336,
+      "y": 3282,
       "w": 508,
-      "h": 161,
+      "h": 164,
       "pad": [
        0,
        0,
@@ -97534,8 +97615,8 @@
       "depth": 4,
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
-      "x": 336,
-      "y": 3236,
+      "x": 876,
+      "y": 3282,
       "w": 508,
       "h": 164,
       "pad": [
@@ -97561,10 +97642,10 @@
       "depth": 4,
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
-      "x": 876,
-      "y": 3236,
+      "x": 336,
+      "y": 3463,
       "w": 508,
-      "h": 164,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -97588,8 +97669,8 @@
       "depth": 4,
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
-      "x": 336,
-      "y": 3416,
+      "x": 876,
+      "y": 3463,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97615,10 +97696,10 @@
       "depth": 4,
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
-      "x": 876,
-      "y": 3416,
+      "x": 336,
+      "y": 3618,
       "w": 508,
-      "h": 140,
+      "h": 164,
       "pad": [
        0,
        0,
@@ -97642,8 +97723,8 @@
       "depth": 4,
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
-      "x": 336,
-      "y": 3572,
+      "x": 876,
+      "y": 3618,
       "w": 508,
       "h": 164,
       "pad": [
@@ -97669,10 +97750,10 @@
       "depth": 4,
       "name": "div",
       "text": "LineThe number a bet is measured against",
-      "x": 876,
-      "y": 3572,
+      "x": 336,
+      "y": 3799,
       "w": 508,
-      "h": 164,
+      "h": 118,
       "pad": [
        0,
        0,
@@ -97696,10 +97777,10 @@
       "depth": 4,
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
-      "x": 336,
-      "y": 3752,
+      "x": 876,
+      "y": 3799,
       "w": 508,
-      "h": 140,
+      "h": 118,
       "pad": [
        0,
        0,
@@ -97723,8 +97804,8 @@
       "depth": 4,
       "name": "div",
       "text": "Log lossAnother score for how good our e",
-      "x": 876,
-      "y": 3752,
+      "x": 336,
+      "y": 3933,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97750,8 +97831,8 @@
       "depth": 4,
       "name": "div",
       "text": "Luck (variance)How much results swing by",
-      "x": 336,
-      "y": 3908,
+      "x": 876,
+      "y": 3933,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97777,8 +97858,8 @@
       "depth": 4,
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
-      "x": 876,
-      "y": 3908,
+      "x": 336,
+      "y": 4088,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97804,8 +97885,8 @@
       "depth": 4,
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
-      "x": 336,
-      "y": 4064,
+      "x": 876,
+      "y": 4088,
       "w": 508,
       "h": 140,
       "pad": [
@@ -97830,11 +97911,11 @@
      {
       "depth": 4,
       "name": "div",
-      "text": "Our estimateThe chance our model thinks ",
-      "x": 876,
-      "y": 4064,
+      "text": "Our estimateThe chance we use for the va",
+      "x": 336,
+      "y": 4244,
       "w": 508,
-      "h": 140,
+      "h": 183,
       "pad": [
        0,
        0,
@@ -97858,10 +97939,10 @@
       "depth": 4,
       "name": "div",
       "text": "Over / underA bet on whether something w",
-      "x": 336,
-      "y": 4219,
+      "x": 876,
+      "y": 4244,
       "w": 508,
-      "h": 118,
+      "h": 183,
       "pad": [
        0,
        0,
@@ -97885,10 +97966,10 @@
       "depth": 4,
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
-      "x": 876,
-      "y": 4219,
+      "x": 336,
+      "y": 4443,
       "w": 508,
-      "h": 118,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -97912,10 +97993,10 @@
       "depth": 4,
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
-      "x": 336,
-      "y": 4353,
+      "x": 876,
+      "y": 4443,
       "w": 508,
-      "h": 186,
+      "h": 140,
       "pad": [
        0,
        0,
@@ -97939,8 +98020,8 @@
       "depth": 4,
       "name": "div",
       "text": "Price after the marginYour odds compared",
-      "x": 876,
-      "y": 4353,
+      "x": 336,
+      "y": 4599,
       "w": 508,
       "h": 186,
       "pad": [
@@ -97966,10 +98047,10 @@
       "depth": 4,
       "name": "div",
       "text": "Single betOne bet on one result. The app",
-      "x": 336,
-      "y": 4555,
+      "x": 876,
+      "y": 4599,
       "w": 508,
-      "h": 140,
+      "h": 186,
       "pad": [
        0,
        0,
@@ -97993,8 +98074,8 @@
       "depth": 4,
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
-      "x": 876,
-      "y": 4555,
+      "x": 336,
+      "y": 4801,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98020,8 +98101,8 @@
       "depth": 4,
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
-      "x": 336,
-      "y": 4711,
+      "x": 876,
+      "y": 4801,
       "w": 508,
       "h": 140,
       "pad": [
@@ -98233,7 +98314,7 @@
       "x": 312,
       "y": 2857,
       "w": 1096,
-      "h": 2018,
+      "h": 2108,
       "pad": [
        24,
        24,

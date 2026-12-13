@@ -72,3 +72,16 @@ def test_market_derived_and_marketless_rows_are_left_out() -> None:
     ]
     assert fit_blend(market_skill) is None
     assert fit_blend(no_market) is None
+
+
+def test_rows_with_the_margin_still_in_are_left_out() -> None:
+    # RAW_IMPLIED is 1/odds with one side priced: the bookmaker margin is still in, and the live
+    # blend never uses it, so the fit must not either.
+    rows = _rows("VALIDATION", 0)
+    raw = [
+        dataclasses.replace(d, record=dataclasses.replace(d.record, market_probability_kind="RAW_IMPLIED"))
+        for d in rows
+    ]
+    assert fit_blend(raw) is None
+    fit = fit_blend([*rows, *raw])
+    assert fit is not None and fit.n == len(rows)

@@ -368,7 +368,7 @@
     "expected": {
       "probability": "0.4440",
       "modelProbability": "0.4440",
-      "marketProbability": "0.3450",
+      "marketProbability": null,
       "blendedProbability": null,
       "kind": "MARKET_DERIVED",
       "version": null,

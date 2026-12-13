@@ -146,6 +146,8 @@ def test_blend_estimate_skips_market_derived_skills() -> None:
     assert out.kind == BLEND_MARKET_SKILL
     assert out.probability == "0.30"
     assert out.blended_probability is None
+    # No blend was made, so no market probability is recorded as used by the blend.
+    assert out.market_probability is None and out.version is None
 
 
 def test_market_derived_skills_are_the_price_readers() -> None:

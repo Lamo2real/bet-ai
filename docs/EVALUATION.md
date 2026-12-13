@@ -175,13 +175,23 @@ small or synthetic sample would only move noise around.
 The live engine blends a model-derived skill's probability with the fair market probability,
 `sigmoid(a * logit(model) + b * logit(market))`, with the illustrative weights of
 `betai.core.blend.DEFAULT_BLEND` (`a = 0.3`, `b = 0.7`). `blend_fit.fit_blend` fits `a` and `b` on
-VALIDATION rows only: scored rows (one side per two-way event) with a fair market probability,
+VALIDATION rows only: scored rows (one side per two-way event) with a fair (margin-adjusted)
+market probability (rows with only one side priced, `RAW_IMPLIED`, still hold the margin and are
+left out),
 leaving out odds-comparison and market-lag, whose estimate is the market. It searches a coarse grid
 (0 to 1.4 in steps of 0.2) and then a finer one (steps of 0.05) around the best point by log loss,
 all in Decimal; a tie keeps the larger market weight. With at least 50 rows the report shows the
 fitted weights and the log loss of the fitted weights, the live weights, the market alone and the
-model alone on VALIDATION and TEST. The backtest itself decides on the model probability, so its
-numbers stay comparable with earlier runs. The fitted weights are never applied live.
+model alone on VALIDATION and TEST. The fit reads the model's own probability (`probability`) and
+the fair market probability of each record. The fitted weights are never applied live.
+
+The backtest decides exactly like the live engine: for a model-derived skill with both sides of the
+market priced at the chosen bookmaker, the value check and the stake use the blend with the live
+weights (`BacktestConfig.blend`, default `DEFAULT_BLEND`), and the record keeps it as
+`decision_probability`. Without the other side, and for odds-comparison and market-lag, the model
+probability is used. Brier score, log loss and calibration always score the model's own
+`probability`, so they measure the skill, not the market. `BacktestConfig(blend=None)` runs the old
+unblended rule, for comparison only.
 
 ### 3.6 Optional strategy inputs (newer skills)
 

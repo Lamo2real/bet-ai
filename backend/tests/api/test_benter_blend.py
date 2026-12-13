@@ -65,6 +65,8 @@ def test_market_derived_tips_are_not_blended_again(env_factory: Make) -> None:
     assert market, "the DEMO seed should have odds-comparison or market-lag tips"
     for rec in market:
         assert rec.blended_probability is None and rec.blend_version is None
+        # No blend, so no market probability is stored as used by the blend.
+        assert rec.market_probability is None
         assert rec.estimated_probability == rec.model_probability
 
 

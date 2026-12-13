@@ -245,7 +245,11 @@ def _from_recommendation(
         market=mk.market_type,
         line=mk.line,
         selection=sel.selection,
-        probability=rec.estimated_probability,
+        # Score the skill's own estimate. estimated_probability is the decision probability (the
+        # blend with the market for a model skill), which would mix the market into the skill's
+        # Brier score, log loss and market comparison.
+        probability=rec.model_probability,
+        decision_probability=rec.estimated_probability,
         outcome_kind="RECOMMEND",
         bookmaker=book,
         odds=snap.odds,

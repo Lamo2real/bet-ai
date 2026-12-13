@@ -279,8 +279,9 @@ PRICES_WEAK_SIDE: tuple[PriceLine, ...] = (
 )
 
 #: Marco Bellini (goalkeeper-change): his goalscorer price assumes Harbour City's usual keeper.
+#: Long enough (fictional numbers) that the blend with the fair market price still clears the gates.
 PRICES_STAND_IN_KEEPER: tuple[PriceLine, ...] = (
-    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("5.60", "1.13"), ("5.40", "1.14")),
+    PriceLine("ANYTIME_GOALSCORER", None, ("YES", "NO"), ("8.25", "1.12"), ("8.00", "1.13")),
 )
 
 #: Danny Pryce: only DemoBook Alpha prices him, so odds-comparison has nothing to compare and abstains.
