@@ -17,6 +17,7 @@ import { useGlassMode } from './GlassModeContext';
 import { hasRefractSlot, newRefractId, requestRefract, subscribeRefract } from './refractBudget';
 import { installScrollingFlag, isScrolling, subscribeScrolling } from '../../lib/motion/useScrollingFlag';
 import { installPointerRim } from '../../lib/motion/usePointerRim';
+import { isModalOverlayOpen, subscribeModalOverlay } from '../../lib/motion/useModalOverlayFlag';
 import './glass.css';
 
 export type GlassVariant = 'panel' | 'card' | 'pill' | 'navbar';
@@ -24,7 +25,8 @@ export type GlassTint = 'clear' | 'regular' | 'strong';
 /**
  * When the surface may refract (FULL mode only):
  * always = chrome (sidebar, rail, bar, settled sheets and dialogs), in-view = at most one hero card,
- * only while 60 percent visible and the page is not scrolling, never = LITE body with the rim.
+ * only while 60 percent visible, the page is not scrolling and no sheet or dialog covers it,
+ * never = LITE body with the rim.
  */
 export type GlassRefract = 'always' | 'in-view' | 'never';
 
@@ -180,7 +182,9 @@ export function LiquidGlass({
 
   const visible = useMostlyVisible(localRef, capable && inView);
   const scrolling = useSyncExternalStore(capable && inView ? subscribeScrolling : noopSubscribe, isScrolling, () => false);
-  const wants = capable && !settling && (!inView || (visible && !scrolling));
+  // Under a modal overlay (sheet or dialog) in-view content is behind the scrim: it stays LITE.
+  const covered = useSyncExternalStore(capable && inView ? subscribeModalOverlay : noopSubscribe, isModalOverlayOpen, () => false);
+  const wants = capable && !settling && (!inView || (visible && !scrolling && !covered));
 
   // Refraction budget: at most REFRACT_BUDGET surfaces at once.
   const [refractId] = useState(newRefractId);

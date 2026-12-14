@@ -272,10 +272,13 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
 
-  // Every time the sheet opens is a fresh attempt with a fresh key.
-  useEffect(() => {
+  // Every time the sheet opens is a fresh attempt with a fresh key. Set while rendering (not in an
+  // effect), so opening commits the confirm step once instead of drawing the sheet twice.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setStep({ kind: 'confirm', terms: initialTerms(rec) });
-  }, [open]);
+  }
 
   // Still being sent: read the bet again (useBet polls while it is SUBMISSION_PENDING) and show the
   // real answer as soon as it is there. Only the server's state is shown, never a guess.

@@ -13,3 +13,4 @@ export { diffDecimalString, decimalDirection } from './decimalDiff';
 export type { DiffChar, DecimalDirection } from './decimalDiff';
 export { useDeadlineProgress, deadlineProgress } from './useDeadlineProgress';
 export type { DeadlineProgress } from './useDeadlineProgress';
+export { useModalOverlayFlag, isModalOverlayOpen, subscribeModalOverlay, holdModalOverlay } from './useModalOverlayFlag';

@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { RecommendationCard } from './RecommendationCard';
 import { resetDeclines } from './declineStore';
 import { demoBet, demoOverview, demoRecommendation } from '../testing/fixtures';
 import { mockApi, renderWithProviders, type RecordedCall } from '../testing/render';
+import { isModalOverlayOpen } from '../../../lib/motion/useModalOverlayFlag';
 import { SENDING_POLL_FOR_MS } from '../../../api/hooks';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -100,6 +102,52 @@ describe('RecommendationCard', () => {
     expect(confidence).toHaveAttribute('aria-valuetext', '91/100');
     expect(screen.getByText('91/100')).toBeInTheDocument();
     expect(screen.getByText(/It is not the chance of winning/)).toBeInTheDocument();
+  });
+
+  it('ACCEPT: the sheet is built on the first click, covers in-view glass while open, and each opening is a new attempt', async () => {
+    const user = userEvent.setup();
+    const api = setup(() => ({ status: 409, body: { error: { code: 'CONFLICT', message: 'Not this time.' } } }));
+    // No card pays for a closed sheet: nothing of it exists before ACCEPT BET.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(isModalOverlayOpen()).toBe(false);
+
+    await openAndConfirm(user);
+    expect(isModalOverlayOpen()).toBe(true);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    // The sheet's own Close button (the header X carries the same name).
+    await user.click(within(sheet).getAllByRole('button', { name: 'Close' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(isModalOverlayOpen()).toBe(false);
+
+    // Opening again starts at the confirm step with a fresh key.
+    await openAndConfirm(user);
+    await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    const keys = acceptCalls(api.calls).map((c) => (c.body as { idempotencyKey: string }).idempotencyKey);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toMatch(UUID);
+    expect(keys[1]).toMatch(UUID);
+    expect(keys[1]).not.toBe(keys[0]);
+  });
+
+  it('ACCEPT: the open sheet stays when the pick changes status or runs out of time behind it', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+    const rec = demoRecommendation();
+    let setRec: (next: typeof rec) => void = () => undefined;
+    function Harness() {
+      const [current, set] = useState(rec);
+      setRec = set;
+      return <RecommendationCard rec={current} />;
+    }
+    renderWithProviders(<Harness />);
+    await user.click(screen.getByRole('button', { name: /accept bet/i }));
+    await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    // A refetch brings the pick back as no longer waiting, and past its expiry: the card swaps its
+    // buttons for a note, but the sheet (and whatever result it shows) stays where it is.
+    const later = { ...rec, status: 'EXPIRED' as const, expiresAtUtc: new Date(Date.now() - 60_000).toISOString() };
+    act(() => setRec(later));
+    expect(screen.queryByRole('button', { name: /accept bet/i })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Place this paper bet?' })).toBeInTheDocument();
   });
 
   it('ACCEPT: confirms in plain words, shows the check, then PAPER BET PLACED', async () => {
