@@ -17,7 +17,7 @@
     "build": "npm run build -w @bet-ai/web",
     "typecheck": "npm run typecheck -w @bet-ai/web",
     "test": "npm run test -w @bet-ai/web",
-    "test:e2e": "npm run test:e2e -w @bet-ai/web",
+    "test:e2e": "npm run test:e2e -w @bet-ai/web --",
     "test:backend": "node scripts/py.mjs -m pytest",
     "lint:backend": "node scripts/py.mjs -m ruff check .",
     "generate:api": "npm run generate:api -w @bet-ai/web",

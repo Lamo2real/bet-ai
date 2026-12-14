@@ -227,6 +227,7 @@ All commands from the repo root unless stated. First run `npm run setup` (create
 | OpenAPI and generated web types in sync | `npm run check:api` (regenerate with `npm run generate:api`; `backend/scripts/export_openapi.py --check` for the backend side) |
 | E2E and responsive | `npm run test:e2e` (first time run `npx playwright install chromium` with approval) |
 | One viewport project | `npm run test:e2e -- --project=phone-375` |
+| One spec, five times in a row | `npm run test:e2e -- health-motion.spec.ts --repeat-each=5` (the root script ends in `--`, so Playwright flags reach Playwright) |
 | Terraform checks (no credentials) | `npm run terraform:check` (needs Terraform 1.11 or newer on PATH) |
 
 In CI: `backend-ci.yml`, `web-ci.yml` (its Playwright job is non-blocking for now) and `terraform-ci.yml` run these (see `docs/CICD.md`).

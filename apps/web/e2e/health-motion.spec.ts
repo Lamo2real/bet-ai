@@ -65,9 +65,12 @@ test('a feed status icon redraws once when its status changes, not on every refe
   await expect(row.locator('.status-chip')).toContainText('Slow');
   await expect(row.locator('.status-chip')).toHaveClass(/status-chip--warning/);
   await expect.poll(async () => (await animationStarts(page, 'icon-draw', FEED_ROW)).length).toBeGreaterThan(0);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const changed = await animationStarts(page, 'icon-draw', 'main');
+  const mine = (await animationStarts(page, 'icon-draw', FEED_ROW)).filter((t) => t.includes(feedName));
   expect(changed.length).toBeGreaterThan(0);
-  expect(changed.every((t) => t.includes(feedName)), `drew: ${changed.join(' | ')}`).toBe(true);
+  // Every start on the page belongs to this feed's row: no hero icon and no other row redrew.
+  expect(mine, `drew in this row: ${mine.join(' | ')}`).toHaveLength(changed.length);
   // One glyph: each of its strokes starts once.
   const strokes = await row.locator('.status-chip__icon svg :is(path, circle, line, polyline)').count();
   expect(changed).toHaveLength(strokes);
@@ -101,5 +104,10 @@ test('reduced motion: a status change swaps the icon with no draw', async ({ pag
   await health.waitForCall(seen);
   const row = page.locator(`main ${FEED_ROW}`, { hasText: feedName });
   await expect(row.locator('.status-chip')).toContainText('Slow');
+  await expect(row.locator('.status-chip')).toHaveClass(/status-chip--warning/);
+  // A draw was asked for (the chip carries the draw class); reduced motion is what keeps it still.
+  await expect(row.locator('.status-chip')).toHaveClass(/status-chip--draw/);
+  // Give a draw, had one been started for the new icon, a frame to begin before reading.
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   expect(await animationStarts(page, 'icon-draw', 'main')).toEqual([]);
 });

@@ -40,6 +40,7 @@ npx playwright test --project=chromium               # full suite
 npx playwright test --project=firefox --project=webkit   # cross-browser smoke only (tests tagged @cross)
 npx playwright test responsive.spec.ts -g "375x800"  # one viewport
 npx playwright test settings.spec.ts                 # one file
+npx playwright test health-motion.spec.ts --repeat-each=5   # one file, five runs (from the repo root: npm run test:e2e -- health-motion.spec.ts --repeat-each=5)
 npx playwright show-report e2e/.artifacts/html-report
 ```
 
