@@ -31,7 +31,7 @@ export function AppShell() {
       {viewport !== 'phone' ? <AppNavigation viewport={viewport} /> : null}
       <div className="shell__column">
         <TopBar viewport={viewport} />
-        <main id="main" className="shell__main" tabIndex={-1}>
+        <main id="main" className="shell__main vt-page" tabIndex={-1}>
           <Suspense fallback={<PageFallback />}>
             <Outlet />
           </Suspense>

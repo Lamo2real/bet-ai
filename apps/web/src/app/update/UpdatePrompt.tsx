@@ -7,6 +7,8 @@ import { Portal } from '../../components/ui/overlay';
 import { hasUnsentDeclines, usePendingDeclines } from '../../components/features/recommendation/declineStore';
 import { useModalOpen, useUpdateCheck } from './useUpdateCheck';
 import { BUILD_ID, UPDATE_CHECK_ENABLED } from './version';
+import { usePresence } from '../../lib/motion/usePresence';
+import { DUR } from '../../lib/motion/tokens';
 import './update.css';
 
 export interface UpdatePromptProps {
@@ -45,7 +47,7 @@ function useToastLift(ref: RefObject<HTMLElement | null>, active: boolean) {
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(el);
     window.addEventListener('resize', measure);
-    // The rise-in animation starts 12 px lower: measure again once it ends.
+    // The entrance starts 8 px lower: measure again once it ends.
     el.addEventListener('animationend', measure);
     return () => {
       observer?.disconnect();
@@ -183,6 +185,9 @@ export function UpdatePrompt({
   const visible = newId !== null && !modalOpen;
   const edges = useRef<Record<UpdatePlace, HTMLElement | null>>({ top: null, bottom: null });
   const place = useSkipPlace(visible && skipPending, declines, ref, edges);
+  // The same entrance as every dialog and popover (8 px rise, --dur-base), and an exit at 60 percent of
+  // it (140 ms) through usePresence. Focus goes back at the start of the exit (onLater), not after it.
+  const presence = usePresence<HTMLElement>(visible, { exitMs: DUR.exit });
   // At the top it takes no room at the bottom, so toasts keep their usual place.
   useToastLift(ref, visible && place === 'bottom');
 
@@ -232,9 +237,13 @@ export function UpdatePrompt({
             edges.current.bottom = el;
           }}
         />
-        {visible ? (
+        {presence.mounted ? (
           <LiquidGlass
-            ref={ref}
+            ref={(node: HTMLElement | null) => {
+              ref.current = node;
+              presence.ref.current = node;
+            }}
+            data-state={presence.state}
             variant="card"
             tint="strong"
             className="update-prompt"

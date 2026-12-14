@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { LoaderCircle, LockKeyhole } from 'lucide-react';
+import { Ellipsis, LoaderCircle, LockKeyhole } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Button } from '../components/ui/Button';
 import { useAuth } from './AuthProvider';
@@ -55,6 +55,9 @@ export function SigningInScreen() {
     <AuthCard title={COPY.loadingTitle} busy>
       <p className="auth-card__text auth-card__status" role="status">
         <LoaderCircle className="auth-card__spinner" aria-hidden="true" />
+        {/* Reduced motion: no spinning, a still three-dot glyph and the word instead. */}
+        <Ellipsis className="auth-card__dots" aria-hidden="true" />
+        <span className="auth-card__working">Working.</span>
         {COPY.loadingBody}
       </p>
     </AuthCard>

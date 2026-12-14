@@ -1,29 +1,55 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { Link, useLocation, useMatches } from 'react-router-dom';
-import { Bell, Database, FlaskConical, OctagonX, WifiOff } from 'lucide-react';
+import { Bell, OctagonX } from 'lucide-react';
 import { CustomPictureNotice } from '../components/background/CustomPictureNotice';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Tooltip } from '../components/ui/Tooltip';
 import { Badge } from '../components/ui/Badge';
+import { Chip } from '../components/ui/Chip';
 import { Skeleton } from '../components/ui/Skeleton';
+import { ModeStatusChips } from '../components/features/common/ModeChips';
 import { useMarkRead, useNotifications, useOverview, useSettings } from '../api/hooks';
 import { errorMessage } from '../api/client';
 import { timeAgo } from '../lib/format';
+import { usePresence } from '../lib/motion/usePresence';
+import { DUR } from '../lib/motion/tokens';
 import type { ViewportClass } from './useViewport';
 
 export interface RouteHandle {
   title: string;
-  /** Empty means no eyebrow: used where it would only repeat the title. */
-  eyebrow: string;
+  /** A short line above the title. Only when it adds something: never a repeat of the title. */
+  eyebrow?: string;
 }
 
 function useRouteHandle(): RouteHandle {
   const matches = useMatches();
   for (let i = matches.length - 1; i >= 0; i--) {
     const h = matches[i]?.handle as Partial<RouteHandle> | undefined;
-    if (h?.title) return { title: h.title, eyebrow: h.eyebrow ?? 'bet-ai' };
+    if (h?.title) return { title: h.title, eyebrow: h.eyebrow };
   }
-  return { title: 'bet-ai', eyebrow: 'bet-ai' };
+  return { title: 'bet-ai' };
+}
+
+/** Explanations behind the PAPER and DEMO chips (tap, hover or focus). */
+const CHIP_TIPS = {
+  paper: 'Practice mode. Bets are pretend and no real money moves. Nothing is sent to a bookmaker.',
+  demo: 'These clubs, players, odds and bookmakers are made up for testing. None of it is real.',
+  unknown: "We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.",
+} as const;
+
+/** Writes the top bar's height to --topbar-h on <html>, so keyboard focus scrolls clear of the sticky bar. */
+function useTopbarHeight(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty('--topbar-h', `${Math.ceil(el.getBoundingClientRect().height) + 16}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--topbar-h');
+    };
+  }, [ref]);
 }
 
 function NotificationsButton() {
@@ -35,6 +61,7 @@ function NotificationsButton() {
   const panelId = useId();
   const { pathname } = useLocation();
   const unread = (data ?? []).filter((n) => !n.read).length;
+  const presence = usePresence<HTMLElement>(open, { exitMs: DUR.exit });
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -65,14 +92,25 @@ function NotificationsButton() {
         className="icon-button notif__button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         onClick={() => setOpen((v) => !v)}
       >
+        {/* Named by its content, not aria-label: the visible "9+" stays part of an honest name
+            ("Notifications, 21 unread" from the hidden words, WCAG 2.5.3). */}
+        <span className="visually-hidden">Notifications{unread > 0 ? ',' : ''}</span>
         <Bell aria-hidden="true" />
-        <Badge count={unread} label="unread" className="notif__badge" />
+        <Badge count={unread} max={9} label="unread" className="notif__badge" />
       </button>
-      {open ? (
-        <LiquidGlass variant="card" tint="strong" className="notif__panel" id={panelId} role="region" aria-label="Notifications">
+      {presence.mounted ? (
+        <LiquidGlass
+          ref={presence.ref}
+          variant="card"
+          tint="strong"
+          className="notif__panel"
+          id={panelId}
+          role="region"
+          aria-label="Notifications"
+          data-state={presence.state}
+        >
           <p className="notif__heading">Notifications</p>
           {isLoading ? (
             <div className="notif__list">
@@ -89,7 +127,12 @@ function NotificationsButton() {
                 <li key={n.id} className={['notif__item', n.read ? '' : 'is-unread'].join(' ')}>
                   <div className="notif__text">
                     <p className="notif__title">
-                      {!n.read ? <span className="visually-hidden">Unread: </span> : null}
+                      {!n.read ? (
+                        <>
+                          <span className="notif__dot" aria-hidden="true" />
+                          <span className="visually-hidden">Unread: </span>
+                        </>
+                      ) : null}
                       {n.link ? (
                         <Link to={n.link} onClick={() => !n.read && markRead.mutate(n.id)}>
                           {n.title}
@@ -116,12 +159,19 @@ function NotificationsButton() {
   );
 }
 
-/** Page header: mono eyebrow, heavy title, safety chips and notifications. */
+/**
+ * Page header on the page spine: the title (and an eyebrow only when it adds something) on the left;
+ * the stop chip, the PAPER and DEMO chips and the bell in a fixed column on the right, aligned on the
+ * last baseline. The chip slot is reserved from the first paint ("Checking" chips of the same size),
+ * so the bar has the same shape on every page and never shows an empty slot.
+ */
 export function TopBar({ viewport }: { viewport: ViewportClass }) {
   const handle = useRouteHandle();
   const overview = useOverview();
   const settings = useSettings();
-  const isDemo = overview.data?.dataSource === 'DEMO';
+  const ref = useRef<HTMLElement>(null);
+  useTopbarHeight(ref);
+  const isDemo = overview.data ? overview.data.dataSource === 'DEMO' : undefined;
   const mode = settings.data?.money.mode ?? overview.data?.mode;
   const stopped = settings.data?.money.globalStop ?? overview.data?.globalStop ?? false;
   // The API is down and nothing was loaded before: we cannot say paper or real, so we say that instead of showing nothing.
@@ -129,57 +179,34 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
 
   return (
     <>
-    <header className={['topbar', `topbar--${viewport}`].join(' ')}>
-      <div className="topbar__titles">
-        {handle.eyebrow ? <p className="eyebrow">{handle.eyebrow}</p> : null}
-        <h1 className="topbar__title">{handle.title}</h1>
-      </div>
-      <div className="topbar__status">
-        {stopped ? (
-          <Tooltip content="Stop betting is on. No bet can be placed until you turn it off in Settings, Money and safety.">
-            <button type="button" className="chip chip--danger chip--mono stop-chip">
-              <span className="chip__icon">
-                <OctagonX aria-hidden="true" />
-              </span>
-              <span>Stop betting on</span>
-            </button>
-          </Tooltip>
-        ) : null}
-        {modeUnknown ? (
-          <Tooltip content="We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.">
-            <button type="button" className="chip chip--glass chip--mono mode-unknown-chip">
-              <span className="chip__icon">
-                <WifiOff aria-hidden="true" />
-              </span>
-              <span>Mode unknown (offline)</span>
-            </button>
-          </Tooltip>
-        ) : null}
-        {mode === 'PAPER' ? (
-          <Tooltip content="Practice mode. Bets are pretend and no real money moves. Nothing is sent to a bookmaker.">
-            <button type="button" className="chip chip--accent chip--mono">
-              <span className="chip__icon">
-                <FlaskConical aria-hidden="true" />
-              </span>
-              <span>Paper mode</span>
-            </button>
-          </Tooltip>
-        ) : null}
-        {isDemo ? (
-          <Tooltip content="These clubs, players, odds and bookmakers are made up for testing. None of it is real.">
-            <button type="button" className="chip chip--glass chip--mono">
-              <span className="chip__icon">
-                <Database aria-hidden="true" />
-              </span>
-              <span>Demo data</span>
-            </button>
-          </Tooltip>
-        ) : null}
-        <NotificationsButton />
-      </div>
-    </header>
-    <CustomPictureNotice />
+      <header ref={ref} className={['topbar', `topbar--${viewport}`, viewport === 'phone' ? '' : 'scroll-depth'].join(' ')}>
+        <div className="topbar__titles">
+          {/* The eyebrow line is always there (empty when there is nothing to add), so the bar keeps one
+              shape on every page and the chips never jump between routes. */}
+          {handle.eyebrow ? (
+            <p className="eyebrow topbar__eyebrow">{handle.eyebrow}</p>
+          ) : (
+            <span className="topbar__eyebrow" aria-hidden="true" />
+          )}
+          <h1 className="topbar__title">{handle.title}</h1>
+        </div>
+        <div className="topbar__status">
+          <div className="topbar__chips">
+            {stopped ? (
+              <Tooltip content="Stop betting is on. No bet can be placed until you turn it off in Settings, Money and safety.">
+                <button type="button" className="chip-tip stop-chip">
+                  <Chip variant="danger" icon={<OctagonX aria-hidden="true" />}>
+                    Stop betting on
+                  </Chip>
+                </button>
+              </Tooltip>
+            ) : null}
+            <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} tips={CHIP_TIPS} />
+          </div>
+          <NotificationsButton />
+        </div>
+      </header>
+      <CustomPictureNotice />
     </>
   );
 }
-

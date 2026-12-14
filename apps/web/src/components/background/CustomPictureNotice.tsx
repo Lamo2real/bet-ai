@@ -17,7 +17,7 @@ function wasDismissed(): boolean {
 
 /**
  * FR-151: a custom picture lives on one device only. When the saved setting says "my own picture" but this
- * device has none (another browser, cleared data), the app shows the blue stripes. Say so, once.
+ * device has none (another browser, cleared data), the app shows the default (Night lines). Say so, once.
  */
 export function CustomPictureNotice() {
   const { appearance, loaded } = useAppearance();
@@ -40,7 +40,7 @@ export function CustomPictureNotice() {
     <div className="picture-notice" role="status" data-testid="custom-picture-notice">
       <ImageOff className="picture-notice__icon" aria-hidden="true" />
       <p className="picture-notice__text">
-        <strong>Your own picture is not on this device.</strong> Pictures are saved on one device only, so you see the blue stripes here.
+        <strong>Your own picture is not on this device.</strong> Pictures are saved on one device only, so you see the default Night lines backdrop here.
       </p>
       <Link to="/settings/appearance/background" className="btn btn--secondary btn--sm picture-notice__choose" onClick={dismiss}>
         <span className="btn__label">Choose a picture</span>

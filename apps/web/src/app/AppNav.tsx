@@ -1,22 +1,43 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
+import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useOverview } from '../api/hooks';
 import { MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, isActive, type NavItem } from './nav';
+import { useRouteTransition } from './useRouteTransition';
 import type { ViewportClass } from './useViewport';
 
+/** Picks waiting. 0 until the overview loads, and a badge or count is never shown for 0. */
 function usePicksWaiting(): number {
   const { data } = useOverview();
   return data?.awaitingRecommendations ?? 0;
 }
 
+/** The active item carries aria-current="page" (NavLink sets it). It is the only source of truth for the pill. */
+const ACTIVE = '[aria-current="page"]';
+
+/**
+ * Corner badge on the bar and the rail: neutral glass, mono number, "9+" above nine. The spoken label
+ * always has the full count ("19 picks waiting for you").
+ */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks') return null;
-  return <Badge count={waiting} label="picks waiting for you" className="nav-badge" />;
+  return <Badge count={waiting} max={9} label="picks waiting for you" className="nav-badge" />;
+}
+
+/** Sidebar count: quiet mono text after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
+function ItemCount({ item, waiting }: { item: NavItem; waiting: number }) {
+  if (item.key !== 'picks' || waiting <= 0) return null;
+  return (
+    <span className="sidebar__count">
+      <span aria-hidden="true">{waiting}</span>
+      <span className="visually-hidden">{`${waiting} picks waiting for you`}</span>
+    </span>
+  );
 }
 
 /** Phones: glass bottom bar with 4 tabs and More. Labels always under icons. */
@@ -24,46 +45,58 @@ export function BottomNav() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
+  const transition = useRouteTransition();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = PHONE_MORE.some((i) => isActive(i, pathname));
   const MoreIcon = MORE_ICON;
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setMoreOpen(false), [pathname]);
 
   return (
     <>
       <LiquidGlass as="nav" variant="navbar" tint="regular" className="bottom-nav" aria-label="Main">
-        <ul className="bottom-nav__list">
-          {PHONE_PRIMARY.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li key={item.key}>
-                <NavLink to={item.to} end={item.to === '/'} className="bottom-nav__item">
-                  <span className="bottom-nav__icon">
-                    <Icon aria-hidden="true" />
-                    <ItemBadge item={item} waiting={waiting} />
-                  </span>
-                  <span className="bottom-nav__label">{item.short}</span>
-                </NavLink>
-              </li>
-            );
-          })}
-          <li>
-            <button
-              type="button"
-              className={['bottom-nav__item', moreActive ? 'active' : ''].join(' ')}
-              aria-haspopup="dialog"
-              aria-expanded={moreOpen}
-              aria-current={moreActive ? 'page' : undefined}
-              onClick={() => setMoreOpen(true)}
-            >
-              <span className="bottom-nav__icon">
-                <MoreIcon aria-hidden="true" />
-              </span>
-              <span className="bottom-nav__label">More</span>
-            </button>
-          </li>
-        </ul>
+        {/* The pill sits beside the list (a list holds only items) in one positioned track. */}
+        <div className="bottom-nav__track nav-track" ref={trackRef}>
+          <SlidingIndicator
+            containerRef={trackRef}
+            selector={ACTIVE}
+            selectedKey={`${pathname}|${moreActive}`}
+            axis="x"
+            className="nav-pill"
+          />
+          <ul className="bottom-nav__list">
+            {PHONE_PRIMARY.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.key}>
+                  <NavLink to={item.to} end={item.to === '/'} className="bottom-nav__item" viewTransition={transition}>
+                    <span className="bottom-nav__icon">
+                      <Icon aria-hidden="true" />
+                      <ItemBadge item={item} waiting={waiting} />
+                    </span>
+                    <span className="bottom-nav__label">{item.short}</span>
+                  </NavLink>
+                </li>
+              );
+            })}
+            <li>
+              <button
+                type="button"
+                className={['bottom-nav__item', moreActive ? 'active' : ''].join(' ')}
+                aria-haspopup="dialog"
+                aria-expanded={moreOpen}
+                aria-current={moreActive ? 'page' : undefined}
+                onClick={() => setMoreOpen(true)}
+              >
+                <span className="bottom-nav__icon">
+                  <MoreIcon aria-hidden="true" />
+                </span>
+                <span className="bottom-nav__label">More</span>
+              </button>
+            </li>
+          </ul>
+        </div>
       </LiquidGlass>
       <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
         <ul className="more-list">
@@ -71,7 +104,7 @@ export function BottomNav() {
             const Icon = item.icon;
             return (
               <li key={item.key}>
-                <NavLink to={item.to} className="more-list__item" onClick={() => setMoreOpen(false)}>
+                <NavLink to={item.to} className="more-list__item" viewTransition={transition} onClick={() => setMoreOpen(false)}>
                   <span className="more-list__icon">
                     <Icon aria-hidden="true" />
                   </span>
@@ -105,29 +138,35 @@ export function BottomNav() {
 
 /** Tablets: compact rail, icon with a short label under it. */
 export function NavRail() {
+  const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
+  const transition = useRouteTransition();
+  const trackRef = useRef<HTMLDivElement>(null);
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
       <div className="nav-rail__brand" aria-hidden="true">
         <span className="brand-mark" />
       </div>
-      <ul className="nav-rail__list">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
-            <li key={item.key}>
-              <NavLink to={item.to} end={item.to === '/'} className="nav-rail__item">
-                <span className="nav-rail__icon">
-                  <Icon aria-hidden="true" />
-                  <ItemBadge item={item} waiting={waiting} />
-                </span>
-                <span className="nav-rail__label">{item.short}</span>
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="nav-rail__track nav-track" ref={trackRef}>
+        <SlidingIndicator containerRef={trackRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
+        <ul className="nav-rail__list">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.key}>
+                <NavLink to={item.to} end={item.to === '/'} className="nav-rail__item" viewTransition={transition}>
+                  <span className="nav-rail__icon">
+                    <Icon aria-hidden="true" />
+                    <ItemBadge item={item} waiting={waiting} />
+                  </span>
+                  <span className="nav-rail__label">{item.short}</span>
+                </NavLink>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       {auth.mode === 'cognito' ? (
         <button type="button" className="nav-rail__item nav-rail__signout" onClick={auth.signOut}>
           <span className="nav-rail__icon">
@@ -142,8 +181,11 @@ export function NavRail() {
 
 /** Desktops: sidebar with sections and full labels. */
 export function Sidebar() {
+  const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
+  const transition = useRouteTransition();
+  const sectionsRef = useRef<HTMLDivElement>(null);
   const sections = (['today', 'money', 'system'] as const).map((s) => ({
     key: s,
     label: SECTION_LABELS[s],
@@ -158,27 +200,31 @@ export function Sidebar() {
           <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
         </span>
       </div>
-      {sections.map((section) => (
-        <div key={section.key} className="sidebar__section">
-          <p className="sidebar__section-label" id={`nav-section-${section.key}`}>
-            {section.label}
-          </p>
-          <ul className="sidebar__list" aria-labelledby={`nav-section-${section.key}`}>
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.key}>
-                  <NavLink to={item.to} end={item.to === '/'} className="sidebar__item">
-                    <Icon className="sidebar__icon" aria-hidden="true" />
-                    <span className="sidebar__label">{item.label}</span>
-                    <ItemBadge item={item} waiting={waiting} />
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {/* One positioned track for all sections, so the pill glides between them too. */}
+      <div className="sidebar__sections nav-track" ref={sectionsRef}>
+        <SlidingIndicator containerRef={sectionsRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
+        {sections.map((section) => (
+          <div key={section.key} className="sidebar__section">
+            <p className="sidebar__section-label" id={`nav-section-${section.key}`}>
+              {section.label}
+            </p>
+            <ul className="sidebar__list" aria-labelledby={`nav-section-${section.key}`}>
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.key}>
+                    <NavLink to={item.to} end={item.to === '/'} className="sidebar__item" viewTransition={transition}>
+                      <Icon className="sidebar__icon" aria-hidden="true" />
+                      <span className="sidebar__label">{item.label}</span>
+                      <ItemCount item={item} waiting={waiting} />
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
       {auth.mode === 'cognito' ? (
         <div className="sidebar__user">
           <button type="button" className="sidebar__item sidebar__signout" onClick={auth.signOut}>

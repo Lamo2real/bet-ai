@@ -57,6 +57,23 @@ export function formatRelative(target: string | Date, now: Date = new Date()): s
   return diff > 0 ? `in ${formatDuration(diff)}` : `${formatDuration(diff)} ago`;
 }
 
+export interface TimeLeft {
+  /** "Open for 2 h 15 min", "Closes in under a minute", "Ran out of time" or "Closing time not known". */
+  text: string;
+  /** True once the moment has passed. */
+  expired: boolean;
+}
+
+/** How long a pick stays open, in words that read right at every point, including after the end. */
+export function formatTimeLeft(target: string | Date, now: Date = new Date()): TimeLeft {
+  const t = parseIso(target);
+  if (!t) return { text: 'Closing time not known', expired: false };
+  const diff = t.getTime() - now.getTime();
+  if (diff <= 0) return { text: 'Ran out of time', expired: true };
+  if (diff < 60000) return { text: 'Closes in under a minute', expired: false };
+  return { text: `Open for ${formatDuration(diff)}`, expired: false };
+}
+
 export interface KickoffText {
   /** "Sat 30 Nov, 15:00" in the user's time zone. */
   absolute: string;

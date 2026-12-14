@@ -34,19 +34,25 @@
   grid-template-columns: auto 1fr;
   gap: var(--space-3) var(--space-3);
   padding: var(--card-pad-block) var(--card-pad-inline);
-  animation: rise-in var(--dur-slow) var(--ease-out);
 }
+/* One entrance for dialogs, popovers and this card: 8 px rise and a fade over --dur-base. The exit runs
+   at 60 percent (--dur-exit) on --ease-exit. Under reduced motion the rise is 0 (a short fade). */
+.update-prompt[data-state='entering'] { animation: update-in var(--dur-base) var(--ease-out) both; }
+.update-prompt[data-state='closing'] { animation: update-out var(--dur-exit) var(--ease-exit) both; pointer-events: none; }
+@keyframes update-in { from { opacity: 0; transform: translateY(var(--rise-md)); } }
+@keyframes update-out { to { opacity: 0; transform: translateY(var(--rise-md)); } }
 .update-prompt__icon {
   display: grid;
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
   border-radius: calc(44px * var(--tile-ratio));
-  background: var(--color-accent-soft);
-  color: var(--color-accent-hover);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+  /* Neutral tile, no glow: amber is kept for our estimate and the primary action. */
+  background: var(--surface-track);
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-line);
 }
-.update-prompt__icon svg { inline-size: 22px; block-size: 22px; }
+.update-prompt__icon svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
 .update-prompt__body { min-inline-size: 0; align-self: center; }
 .update-prompt__title { font-weight: var(--weight-semibold); }
 .update-prompt__desc { font-size: var(--text-sm); color: var(--color-text-muted); }

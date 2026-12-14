@@ -244,30 +244,48 @@ html[data-motion='reduced'] .skeleton::after {
 /* Plate band: a full-width dark band under text that sits on the bare backdrop. Active only while the
    backdrop is busy: AppearanceProvider sets html[data-backdrop] to "busy" for every preset except the
    calm default (STRIPES), for a chosen colour and for every custom picture. On the calm default the
-   text sits directly on the backdrop. .plate-band--always opts in regardless. */
+   text sits directly on the backdrop. .plate-band--always opts in regardless.
+   The tint, the 1px line and the blur live on a ::before layer, never on the element itself: an
+   element with backdrop-filter becomes a backdrop root, and then any glass inside it (a popover, the
+   notifications panel) could only blur the band and would show the page through. The line is an
+   inset shadow, so it takes no room. The band adds only block padding: its inline padding is the
+   element's own, so a section head keeps --card-pad-inline and its title stays on the card's inner
+   edge. An element without inline padding of its own sets one next to its own rule. */
 :root[data-backdrop='busy'] .plate-band,
 .plate-band--always {
-  display: block;
+  /* No display here: a band keeps its own layout (grid heads stay grids). */
+  position: relative;
+  isolation: isolate;
   inline-size: 100%;
-  padding: var(--space-3) var(--space-4);
-  background: var(--plate-tint);
-  border: 1px solid var(--color-line);
+  padding-block: var(--space-3);
   border-radius: var(--radius-lg);
+}
+:root[data-backdrop='busy'] .plate-band::before,
+.plate-band--always::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--plate-tint);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+  pointer-events: none;
 }
 
 /* ---------- View transitions (route change) ----------
- * The root cross-fades quickly; main content rises 8 px on enter only. Chrome (top bar, nav, mode chips,
- * safer gambling note) carries vt-static and never blinks. Without the API: an instant cut. */
+ * The root's old and new images cross-fade over the same 180 ms on the same curve. They are blended
+ * with plus-lighter, so their opacities always add up to 1 and every unchanged pixel (the navigation,
+ * the chips, the backdrop) stays exactly still: nothing blinks, and nothing needs a name for it.
+ * main (.vt-page) and the page title are named only while a transition runs (app/shell.css), because a
+ * named element is a backdrop root and glass inside it would stop blurring. main rises 8 px on enter
+ * only. Without the API: an instant cut. */
 ::view-transition-old(root) {
-  animation: vt-fade-out 80ms var(--ease-exit) both;
+  animation: vt-fade-out 180ms linear both;
 }
 ::view-transition-new(root) {
-  animation: vt-fade-in 180ms var(--ease-out) both;
-}
-.vt-page {
-  view-transition-name: vt-page;
+  animation: vt-fade-in 180ms linear both;
 }
 ::view-transition-old(vt-page) {
   animation: vt-fade-out 80ms var(--ease-exit) both;
@@ -356,6 +374,8 @@ html[data-motion='reduced']::view-transition-new(root) {
   animation: enter-rise var(--dur-base) var(--ease-out) both;
   animation-delay: min(calc(var(--i, 0) * var(--stagger-step)), var(--stagger-cap));
 }
+/* A child that mounts after the first arrival (a refetch brought it) does not rise. */
+.enter-stagger > [data-enter='none'] { animation: none; }
 @keyframes enter-rise {
   from { opacity: 0; transform: translateY(var(--rise-md)); }
 }
@@ -375,10 +395,6 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
  * TODO(graduated-glass): each area branch moves its headers to .plate-band (full width) or .page-head and
  * removes its class from this list; the list is deleted in the last area merge. Until then the existing
  * plates keep muted text at 4.5:1 and the big title at 3:1 on any picture, even pure white. */
-.topbar__titles,
-.ov-hello,
-.f-section__titles,
-.f-more-link,
 .f-page > p.muted,
 .breadcrumbs,
 .tabs__list {
@@ -389,18 +405,11 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
 }
-.topbar__titles,
-.ov-hello,
-.f-section__titles,
 .f-page > p.muted,
 .breadcrumbs { padding: var(--space-3) var(--space-4); }
-.topbar__titles,
-.ov-hello,
-.f-section__titles,
 .f-page > p.muted,
 .breadcrumbs { inline-size: fit-content; max-inline-size: 100%; }
-.f-more-link { padding-inline: var(--space-4); border-radius: var(--radius-pill); }
 .tabs__list { padding-inline: var(--space-2); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar__titles, .ov-hello, .f-section__titles, .f-more-link, .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
+  .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
 }

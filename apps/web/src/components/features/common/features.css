@@ -8,12 +8,21 @@
 }
 
 /* ---------- Section ---------- */
-.f-section { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
-.f-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.f-section { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+/* Title and action on one row, centred in one 44 px band; the title starts on the card's inner padding edge. */
+.f-section__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  /* One height for every head (the action is a 44 px target), so heads side by side line up. */
+  min-block-size: var(--touch-min);
+  padding-inline: var(--card-pad-inline);
+}
 .f-section__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
 .f-section__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
 .f-section__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
-.f-section__action { flex: none; }
+.f-section__action { grid-column: 2; grid-row: 1; flex: none; }
 
 .f-more-link {
   display: inline-flex;
@@ -110,6 +119,7 @@
 }
 .f-notice__icon { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; flex: none; }
 .f-notice__icon svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
+.f-notice--neutral .f-notice__icon { background: var(--surface-selected); color: var(--color-text-muted); }
 .f-notice--info .f-notice__icon { background: var(--color-info-soft); color: var(--color-info); }
 .f-notice--warning .f-notice__icon { background: var(--color-warning-soft); color: var(--color-warning); }
 .f-notice--danger { border-color: var(--color-negative-line); }
@@ -190,6 +200,13 @@
 .rg-note__age { color: var(--color-text); font-weight: var(--weight-semibold); }
 .rg-note__link { display: inline-flex; align-items: center; min-block-size: 24px; color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em; }
 .rg-note__link:hover { color: var(--color-accent-hover); }
+
+/* The PAPER and DEMO slots keep one width from the first paint to the real chip, so nothing beside them
+   moves when "Checking" turns into the answer. Mono text-xs at 0.02em: n ch + n x 0.02em, plus
+   padding 8 + 8, icon 12, gap 4 and the 1 px border on each side (34). */
+.mode-chips__slot { justify-content: center; }
+.mode-chips__slot--mode { min-inline-size: calc(10ch + 0.2em + 34px); }
+.mode-chips__slot--data { min-inline-size: calc(9ch + 0.18em + 34px); }
 
 /* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
    fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */

@@ -1,7 +1,9 @@
+import type { ReactElement } from 'react';
 import { Database, FlaskConical, Loader, WifiOff, Zap } from 'lucide-react';
 import './features.css';
 import type { DataSource, ExecutionMode } from '../../../api/types';
 import { Chip } from '../../ui/Chip';
+import { Tooltip } from '../../ui/Tooltip';
 
 /** "DEMO" chip for any record built from made-up data. */
 export function DemoChip() {
@@ -45,46 +47,81 @@ export interface ModeStatusChipsProps {
   isDemo?: boolean;
   /** Nothing loaded and the API is unreachable: say so instead of guessing. */
   modeUnknown?: boolean;
+  /**
+   * Explanations shown on tap, hover or focus (the top bar passes them). With tips each known chip is
+   * the face of a small button that opens its tooltip; without them the chips are plain labels.
+   */
+  tips?: { paper: string; demo: string; unknown: string };
+}
+
+/** A chip, wrapped in a button and tooltip when there is an explanation for it. */
+function Explained({ tip, children }: { tip?: string; children: ReactElement }) {
+  if (!tip) return children;
+  return (
+    <Tooltip content={tip}>
+      <button type="button" className="chip-tip">
+        {children}
+      </button>
+    </Tooltip>
+  );
 }
 
 /**
  * The PAPER and DEMO chips for the page head. Their slot is reserved from the very first paint: until
- * the mode is known each shows a neutral "checking" chip of the same size, then cross-fades
+ * the mode is known each shows a neutral "checking" chip of the same width, then cross-fades
  * (--dur-fast) to the real one. Never an empty slot. "Mode unknown (offline)" stays as the fallback.
  */
-export function ModeStatusChips({ mode, isDemo, modeUnknown = false }: ModeStatusChipsProps) {
+export function ModeStatusChips({ mode, isDemo, modeUnknown = false, tips }: ModeStatusChipsProps) {
   if (modeUnknown) {
     return (
       <span className="f-chips mode-chips">
-        <Chip variant="glass" icon={<WifiOff aria-hidden="true" />} className="mode-unknown-chip">
-          Mode unknown (offline)
-        </Chip>
+        <Explained tip={tips?.unknown}>
+          <Chip variant="glass" icon={<WifiOff aria-hidden="true" />} className="mode-unknown-chip mode-chips__in">
+            Mode unknown (offline)
+          </Chip>
+        </Explained>
       </span>
     );
   }
   return (
     <span className="f-chips mode-chips">
       {mode === undefined ? (
-        <Chip variant="checking" icon={<Loader aria-hidden="true" />} className="mode-chips__slot">
-          Checking mode
+        <Chip variant="checking" icon={<Loader aria-hidden="true" />} className="mode-chips__slot mode-chips__slot--mode">
+          Checking<span className="visually-hidden"> mode</span>
         </Chip>
       ) : mode === 'LIVE' ? (
-        <span className="mode-chips__slot mode-chips__in">
+        <span className="mode-chips__slot mode-chips__slot--mode mode-chips__in">
           <ModeChip mode="LIVE" />
         </span>
       ) : (
-        <Chip variant="glass" caps icon={<FlaskConical aria-hidden="true" />} className="mode-chips__slot mode-chips__in" title="Practice mode, no real money">
-          Paper mode
-        </Chip>
+        <Explained tip={tips?.paper}>
+          <Chip
+            variant="glass"
+            caps
+            icon={<FlaskConical aria-hidden="true" />}
+            className="mode-chips__slot mode-chips__slot--mode mode-chips__in"
+            title={tips ? undefined : 'Practice mode, no real money'}
+          >
+            Paper mode
+          </Chip>
+        </Explained>
       )}
       {isDemo === undefined ? (
-        <Chip variant="checking" icon={<Loader aria-hidden="true" />} className="mode-chips__slot">
-          Checking data
+        <Chip variant="checking" icon={<Loader aria-hidden="true" />} className="mode-chips__slot mode-chips__slot--data">
+          Checking<span className="visually-hidden"> data</span>
         </Chip>
       ) : isDemo ? (
-        <Chip variant="glass" caps icon={<Database aria-hidden="true" />} className="mode-chips__slot mode-chips__in" title="Made-up practice data">
-          Demo data
-        </Chip>
+        <Explained tip={tips?.demo}>
+          <Chip
+            variant="glass"
+            caps
+            icon={<Database aria-hidden="true" />}
+            className="mode-chips__slot mode-chips__slot--data mode-chips__in"
+            title={tips ? undefined : 'Made-up practice data'}
+          >
+            Demo data
+          </Chip>
+        </Explained>
       ) : null}
     </span>
   );

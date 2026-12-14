@@ -8,14 +8,15 @@ import type { RouteHandle } from './TopBar';
 /**
  * Page modules are lazy loaded. CONTRACT for page files in src/pages/<area>/:
  * the file must `export default` a component with no props. Page titles and
- * eyebrows shown in the top bar come from `handle` below, not from the page.
+ * eyebrows (only where they add something) shown in the top bar come from `handle` below, not from the page.
  */
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => {
   const mod = await load();
   return { Component: mod.default };
 };
 
-const h = (title: string, eyebrow: string): RouteHandle => ({ title, eyebrow });
+/** Title and an optional eyebrow. An eyebrow must add something: never a repeat of the title. */
+const h = (title: string, eyebrow?: string): RouteHandle => ({ title, eyebrow });
 
 export const routes: RouteObject[] = [
   // Cognito sends the browser back here. It sits outside RequireAuth on purpose.
@@ -29,7 +30,7 @@ export const routes: RouteObject[] = [
     ),
     errorElement: <RouteError />,
     children: [
-      { index: true, handle: h('Home', 'Overview'), lazy: page(() => import('../pages/overview/OverviewPage')) },
+      { index: true, handle: h('Home'), lazy: page(() => import('../pages/overview/OverviewPage')) },
       { path: 'picks', handle: h('Picks', 'AI suggestions'), lazy: page(() => import('../pages/picks/PicksPage')) },
       {
         path: 'picks/:id',

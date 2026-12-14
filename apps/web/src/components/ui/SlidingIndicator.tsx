@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useMotionPreference } from '../../lib/motion/preference';
 import { DUR, EASE } from '../../lib/motion/tokens';
 
@@ -36,6 +36,10 @@ export function SlidingIndicator({ containerRef, selector, selectedKey, axis = '
   const [box, setBox] = useState<Box | null>(null);
   const prev = useRef<Box | null>(null);
   const enabled = motion === 'full';
+  // The indicator is a child of its container, and React attaches a parent's ref after its children's
+  // layout effects. So on the first commit the container is not known yet: measure again once mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -61,7 +65,7 @@ export function SlidingIndicator({ containerRef, selector, selectedKey, axis = '
       ro.disconnect();
       container.removeAttribute('data-indicator');
     };
-  }, [containerRef, selector, selectedKey, axis, inset, enabled]);
+  }, [containerRef, selector, selectedKey, axis, inset, enabled, mounted]);
 
   // Glide from the previous box to this one. Transform only.
   useLayoutEffect(() => {

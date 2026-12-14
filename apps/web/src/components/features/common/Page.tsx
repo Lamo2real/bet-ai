@@ -23,12 +23,16 @@ export interface SectionProps {
   id?: string;
 }
 
-/** A titled block of a page. */
+/**
+ * A titled block of a page. The title starts on the card's inner padding edge, 12 above its card, and
+ * the action sits on the same last baseline. On a busy backdrop the head gets one full-width plate band
+ * (never a shrink-wrapped pill); on the calm default it sits straight on the backdrop.
+ */
 export function Section({ title, description, action, children, className, id }: SectionProps) {
   const headingId = id ? `${id}-title` : undefined;
   return (
     <section className={['f-section', className ?? ''].join(' ')} aria-labelledby={headingId} id={id}>
-      <div className="f-section__head">
+      <div className="f-section__head plate-band">
         <div className="f-section__titles">
           <h2 className="f-section__title" id={headingId}>
             {title}
@@ -124,7 +128,8 @@ export function Notice({
   icon: ReactNode;
   title: string;
   children?: ReactNode;
-  tone?: 'info' | 'warning' | 'danger';
+  /** neutral: a fact about the app (paper mode, demo data), not a status. Graphite tile, no colour. */
+  tone?: 'neutral' | 'info' | 'warning' | 'danger';
   action?: ReactNode;
 }) {
   return (

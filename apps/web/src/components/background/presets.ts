@@ -19,7 +19,7 @@ export interface PresetMeta {
 }
 
 export const PRESETS: Record<PresetKey, PresetMeta> = {
-  STRIPES: { key: 'STRIPES', name: 'Blue light stripes', description: 'Diagonal beams of blue light.', base: '#040a24' },
+  STRIPES: { key: 'STRIPES', name: 'Night lines', description: 'Calm dark grey with faint lines, like a drafting table at night.', base: '#08090c' },
   CITY: { key: 'CITY', name: 'City at night', description: 'A skyline with lit windows and traffic.', base: '#04060d' },
   SILK: { key: 'SILK', name: 'Silk', description: 'Soft folds of dark coloured fabric.', base: '#070614' },
   EMBER: { key: 'EMBER', name: 'Embers', description: 'Warm glowing sparks in the dark.', base: '#0a0606' },
@@ -40,12 +40,18 @@ export function rng(seed: number): () => number {
 
 type Draw = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 
+/**
+ * "Night lines", the calm default (key STRIPES, kept for the API and saved settings). A graphite field
+ * with the same seeded diagonal beams at half their old strength and no colour cast, under a faint
+ * drafting grid: a 1 px line every 40 px and a minor tick every 4 px along it, both at 3% white,
+ * snapped to whole device pixels so they stay crisp at 1x and 2x. Text may sit straight on it.
+ */
 const drawStripes: Draw = (ctx, w, h) => {
   const rand = rng(7);
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, '#020616');
-  bg.addColorStop(0.45, '#061a5e');
-  bg.addColorStop(1, '#02040f');
+  bg.addColorStop(0, '#08090c');
+  bg.addColorStop(0.45, '#101217');
+  bg.addColorStop(1, '#050608');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
@@ -58,37 +64,62 @@ const drawStripes: Draw = (ctx, w, h) => {
   while (x < diag / 2) {
     const bandW = 14 + rand() * 70;
     const gap = 10 + rand() * 60;
-    const intensity = 0.18 + rand() * 0.55;
+    // Half the old beam strength (0.18 to 0.73 before).
+    const intensity = (0.18 + rand() * 0.55) / 2;
     const g = ctx.createLinearGradient(x, 0, x + bandW, 0);
     const hue = 214 + rand() * 18;
-    g.addColorStop(0, `hsla(${hue}, 100%, 55%, 0)`);
-    g.addColorStop(0.5, `hsla(${hue}, 100%, ${58 + rand() * 18}%, ${intensity})`);
-    g.addColorStop(1, `hsla(${hue}, 100%, 55%, 0)`);
+    const light = 58 + rand() * 18;
+    g.addColorStop(0, `hsla(${hue}, 8%, 55%, 0)`);
+    g.addColorStop(0.5, `hsla(${hue}, 8%, ${light}%, ${intensity})`);
+    g.addColorStop(1, `hsla(${hue}, 8%, 55%, 0)`);
     ctx.fillStyle = g;
     ctx.fillRect(x, -diag / 2, bandW, diag);
     // thin bright core on some beams
     if (rand() > 0.6) {
-      ctx.fillStyle = `hsla(${hue - 6}, 100%, 82%, ${0.25 + rand() * 0.35})`;
+      ctx.fillStyle = `hsla(${hue - 6}, 6%, 82%, ${(0.25 + rand() * 0.35) / 2})`;
       ctx.fillRect(x + bandW / 2 - 1, -diag / 2, 2, diag);
     }
     x += bandW + gap;
   }
   ctx.restore();
 
-  // Fade beams towards the bottom so dark navy holds the lower screen.
+  // Fade the beams towards the bottom so plain graphite holds the lower screen.
   const fade = ctx.createLinearGradient(0, 0, 0, h);
-  fade.addColorStop(0, 'rgba(2,4,15,0.25)');
-  fade.addColorStop(0.55, 'rgba(2,4,15,0)');
-  fade.addColorStop(1, 'rgba(2,4,15,0.85)');
+  fade.addColorStop(0, 'rgba(5,6,8,0.3)');
+  fade.addColorStop(0.55, 'rgba(5,6,8,0)');
+  fade.addColorStop(1, 'rgba(5,6,8,0.85)');
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, w, h);
 
-  const glow = ctx.createRadialGradient(w * 0.75, h * 0.2, 0, w * 0.75, h * 0.2, Math.max(w, h) * 0.6);
-  glow.addColorStop(0, 'rgba(70,140,255,0.28)');
-  glow.addColorStop(1, 'rgba(70,140,255,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  drawTickGrid(ctx, w, h);
 };
+
+/** Grid pitch and minor tick spacing, in CSS px (the 4 px grid and 10 steps of it). */
+export const TICK_GRID = { major: 40, minor: 4, tick: 4, alpha: 0.03 } as const;
+
+/**
+ * The drafting grid of the default backdrop: 1 device px lines every 40 px, and along each horizontal
+ * line a 4 px tick every 4 px. Positions are rounded to whole device pixels (the canvas transform
+ * carries the device pixel ratio), so lines never blur across two pixels.
+ */
+export function drawTickGrid(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  const dpr = typeof ctx.getTransform === 'function' ? ctx.getTransform().a || 1 : 1;
+  const px = 1 / dpr;
+  const snap = (v: number) => Math.round(v * dpr) / dpr;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(255,255,255,${TICK_GRID.alpha})`;
+  for (let gx = TICK_GRID.major; gx < w; gx += TICK_GRID.major) ctx.fillRect(snap(gx), 0, px, h);
+  for (let gy = TICK_GRID.major; gy < h; gy += TICK_GRID.major) {
+    const y = snap(gy);
+    ctx.fillRect(0, y, w, px);
+    for (let tx = 0; tx < w; tx += TICK_GRID.minor) {
+      if (tx % TICK_GRID.major === 0) continue;
+      ctx.fillRect(snap(tx), y - TICK_GRID.tick, px, TICK_GRID.tick);
+    }
+  }
+  ctx.restore();
+}
 
 const drawCity: Draw = (ctx, w, h) => {
   const rand = rng(42);
