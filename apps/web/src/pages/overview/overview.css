@@ -3,6 +3,8 @@
 
 /* ---------- Lead ---------- */
 .ov-lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+/* On its band (busy backdrop only) the lead text starts on the card's inner padding edge, like the section titles. */
+:root[data-backdrop='busy'] .ov-lead.plate-band { padding-inline: var(--card-pad-inline); }
 .ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .ov-lead__headline {
   font-size: var(--text-2xl);
@@ -58,16 +60,21 @@
 
 /* ---------- Desk: 8/4 on a 12 column grid with a 24 gutter ---------- */
 .ov-desk { display: grid; gap: var(--space-8); min-inline-size: 0; }
-.ov-desk__side { display: grid; gap: var(--space-8); align-content: start; min-inline-size: 0; }
+/* Reading order (DOM, keyboard and screen readers) is the phone order on every width: money, the
+   picks, then the feeds. Money is the summary and must be in the first phone viewport; the picks are
+   the main task, so they come before the feeds. From 1024 the picks take the 8 columns on the left,
+   across both rows, and money and the feeds stack in the 4 on the right. Row 2 is 1fr so a tall
+   picks list never opens a gap between money and the feeds (DESIGN_SYSTEM 6.1). */
 @media (min-width: 1024px) {
   .ov-desk {
     grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
     column-gap: var(--space-6);
     align-items: start;
   }
-  /* Money first in the reading order (a summary), placed on the right of the picks. */
-  .ov-desk__main { grid-column: 1 / span 8; grid-row: 1; }
-  .ov-desk__side { grid-column: 9 / span 4; grid-row: 1; }
+  .ov-desk__main { grid-column: 1 / span 8; grid-row: 1 / span 2; }
+  .ov-money { grid-column: 9 / span 4; grid-row: 1; }
+  .ov-feeds { grid-column: 9 / span 4; grid-row: 2; }
 }
 
 /* ---------- Picks waiting ---------- */
@@ -171,4 +178,14 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   .ov-fact:nth-child(-n + 2) { padding-block-start: 0; }
   .ov-fact:nth-last-child(-n + 2) { padding-block-end: 0; box-shadow: none; }
 }
-.ov-pick__time { font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.ov-pick__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ov-pick__time svg { inline-size: 12px; block-size: 12px; flex: none; stroke-width: 1.5; }
+/* Expiry is a state, not an exit: the row stays in place at 60% with a clock and the words. */
+.ov-pick--expired { opacity: 0.6; }

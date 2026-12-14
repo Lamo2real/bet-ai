@@ -326,13 +326,21 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .topbar__chips .f-chips { gap: var(--space-2); }
 
 /* A busy backdrop (any preset but the calm default, any picture or colour): the whole bar sits on one
-   full-width band, never a shrink-wrapped pill under the title. */
-:root[data-backdrop='busy'] .topbar {
-  padding-inline: var(--space-4);
+   full-width band, never a shrink-wrapped pill under the title. The tint and the blur are on ::after,
+   not on .topbar: backdrop-filter on the bar would make it a backdrop root, and the notifications
+   panel (a child of the bar) would then blur only the band and show the page text through. */
+:root[data-backdrop='busy'] .topbar { padding-inline: var(--space-4); }
+:root[data-backdrop='busy'] .topbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--plate-tint);
   box-shadow: inset 0 0 0 1px var(--color-line);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+  pointer-events: none;
 }
 
 @media (min-width: 768px) {
@@ -356,6 +364,17 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   @media (min-width: 768px) {
     .topbar { background: var(--color-base-raised); padding-inline: var(--space-4); }
   }
+}
+
+/* Tablet and desktop: the chips sit on the title's last baseline. Only the chip row takes part in
+   baseline alignment (so the column's baseline is the last chip's text, not the bell's); the 44 px bell
+   is centred on the 28 px chips and gives back 8 above and below, so it never sets the row height.
+   Its hit area stays 44. */
+.topbar:not(.topbar--phone) .topbar__status { align-items: last baseline; }
+.topbar:not(.topbar--phone) .topbar__chips { align-self: last baseline; }
+.topbar:not(.topbar--phone) .topbar__status > .notif {
+  align-self: center;
+  margin-block: calc(-1 * var(--space-2));
 }
 
 /* Phones: the chips and the bell on the first row, the title under them. Not sticky. */

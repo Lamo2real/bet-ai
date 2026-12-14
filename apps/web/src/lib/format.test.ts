@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatTimeLeft,
   formatDuration,
   formatEv,
   formatKickoff,
@@ -169,5 +170,22 @@ describe('formatEv', () => {
     expect(formatEv('0.4000')).toBe('+40% expected return per 1 EUR, an estimate');
     expect(formatEv('-0.12', 'SEK')).toBe('-12% expected return per 1 SEK, an estimate');
     expect(formatEv(undefined)).toBe('Not available');
+  });
+});
+
+describe('formatTimeLeft', () => {
+  const now = new Date('2026-01-10T12:00:00Z');
+  it('says how long is left while more than a minute remains', () => {
+    expect(formatTimeLeft('2026-01-10T13:30:00Z', now)).toEqual({ text: 'Open for 1 h 30 min', expired: false });
+  });
+  it('says under a minute in the last minute', () => {
+    expect(formatTimeLeft('2026-01-10T12:00:30Z', now)).toEqual({ text: 'Closes in under a minute', expired: false });
+  });
+  it('turns into the expiry state once the time has passed', () => {
+    expect(formatTimeLeft('2026-01-10T12:00:00Z', now)).toEqual({ text: 'Ran out of time', expired: true });
+    expect(formatTimeLeft('2026-01-10T11:57:00Z', now)).toEqual({ text: 'Ran out of time', expired: true });
+  });
+  it('never prints a broken sentence for a bad timestamp', () => {
+    expect(formatTimeLeft('not a date', now)).toEqual({ text: 'Closing time not known', expired: false });
   });
 });

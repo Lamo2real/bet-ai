@@ -162,7 +162,8 @@
   /* Sizes */
   --touch-min: 44px;
   --touch-comfy: 48px;
-  --bottom-nav-h: 68px;
+  /* The bar: a 56 tab plus 8 padding above and below. Everything that clears the bar reads this. */
+  --bottom-nav-h: calc(var(--nav-tab-h) + 2 * var(--space-2));
   --topbar-h: 64px;
   --rail-w: 96px;
   --sidebar-w: 264px;

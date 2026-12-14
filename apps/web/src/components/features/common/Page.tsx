@@ -128,7 +128,8 @@ export function Notice({
   icon: ReactNode;
   title: string;
   children?: ReactNode;
-  tone?: 'info' | 'warning' | 'danger';
+  /** neutral: a fact about the app (paper mode, demo data), not a status. Graphite tile, no colour. */
+  tone?: 'neutral' | 'info' | 'warning' | 'danger';
   action?: ReactNode;
 }) {
   return (

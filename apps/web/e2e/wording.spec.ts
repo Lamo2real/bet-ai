@@ -76,11 +76,65 @@ test.describe('the default backdrop is "Night lines" and calm', () => {
     await openPage(page, '/', 'Home');
     await expect(page.locator('html')).toHaveAttribute('data-backdrop', 'busy');
     const band = await page.locator('header.topbar').evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { bg: s.backgroundColor, width: el.getBoundingClientRect().width, main: document.querySelector('main')!.getBoundingClientRect().width };
+      // The fill and the blur are on the bar's ::after layer, never on the bar itself (see the next test).
+      const layer = getComputedStyle(el, '::after');
+      return {
+        bg: layer.backgroundColor,
+        layerWidth: Number.parseFloat(layer.width),
+        width: el.getBoundingClientRect().width,
+        main: document.querySelector('main')!.getBoundingClientRect().width,
+      };
     });
     expect(band.bg, 'the band has a fill').not.toBe('rgba(0, 0, 0, 0)');
     expect(Math.abs(band.width - band.main), 'the band is as wide as the page, not a pill under the title').toBeLessThanOrEqual(1);
+    expect(Math.abs(band.layerWidth - band.width), 'the fill covers the whole bar').toBeLessThanOrEqual(1);
+  });
+
+  test('on a busy backdrop section titles stay on the card\'s inner padding edge', async ({ page }) => {
+    await patchSettings({ appearance: { background: 'CITY' } });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, '/', 'Home');
+    await expect(page.locator('html')).toHaveAttribute('data-backdrop', 'busy');
+    await expect(page.locator('.ov-pick').first()).toBeVisible();
+    const pairs = await page.locator('.ov-desk > .f-section').evaluateAll((sections) =>
+      sections.map((s) => {
+        const left = (el: Element) => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          return r.getBoundingClientRect().left;
+        };
+        const card = s.querySelector('.f-panel')!;
+        const pad = Number.parseFloat(getComputedStyle(card).paddingInlineStart);
+        return { title: s.querySelector('.f-section__title')!.textContent, x: left(s.querySelector('.f-section__title')!), edge: card.getBoundingClientRect().left + pad };
+      }),
+    );
+    expect(pairs.length).toBeGreaterThan(1);
+    for (const p of pairs) expect(Math.abs(p.x - p.edge), `${p.title} starts on the card's inner edge`).toBeLessThanOrEqual(1);
+  });
+
+  test('on a busy backdrop the notifications panel still hides the page under it', async ({ page }) => {
+    await patchSettings({ appearance: { background: 'CITY' } });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, '/', 'Home');
+    await expect(page.locator('html')).toHaveAttribute('data-backdrop', 'busy');
+    // backdrop-filter on the bar (or any ancestor of the panel) would make it a backdrop root, and the
+    // panel's glass could then blur only the bar: the page text would show through the notifications.
+    const roots = await page.locator('header.topbar').evaluate((el) => {
+      const found: string[] = [];
+      for (let n: Element | null = el; n && n !== document.documentElement; n = n.parentElement) {
+        const s = getComputedStyle(n);
+        const bf = s.backdropFilter || s.getPropertyValue('-webkit-backdrop-filter');
+        if ((bf && bf !== 'none') || s.filter !== 'none' || Number(s.opacity) < 1) found.push(n.className || n.tagName);
+      }
+      return found;
+    });
+    expect(roots, 'no backdrop root between the page and the notifications panel').toEqual([]);
+    await page.locator('.notif__button').click();
+    const panel = page.locator('.notif__panel');
+    await expect(panel).toBeVisible();
+    // With no backdrop root above it, the panel's own blur reaches the page under it.
+    const blur = await panel.evaluate((el) => getComputedStyle(el).backdropFilter);
+    expect(blur, 'the panel blurs what is under it').toContain('blur');
   });
 });
 

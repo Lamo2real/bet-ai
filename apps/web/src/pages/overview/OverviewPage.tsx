@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Database, FlaskConical, Inbox, MinusCircle, OctagonX, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, Clock, Database, FlaskConical, Inbox, MinusCircle, OctagonX, TrendingDown, TrendingUp } from 'lucide-react';
 import type { Overview, Recommendation } from '../../api/types';
 
 type Feed = Overview['feeds'][number];
@@ -17,7 +17,7 @@ import { PriceScale } from '../../components/features/common/PriceScale';
 import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features/common/labels';
-import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatRelative, timeAgo } from '../../lib/format';
+import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
 import { useRouteTransition } from '../../app/useRouteTransition';
 import './overview.css';
@@ -102,13 +102,18 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   neutral: <MinusCircle aria-hidden="true" />,
 };
 
-function RecentPick({ rec, index, transition }: { rec: Recommendation; index: number; transition: boolean }) {
+function RecentPick({ rec, index, transition, enter }: { rec: Recommendation; index: number; transition: boolean; enter: boolean }) {
   const now = useNow();
   const timeZone = useTimeZone();
   const kickoff = formatKickoff(rec.fixture.kickoffUtc, timeZone, now);
+  const left = formatTimeLeft(rec.expiresAtUtc, now);
   return (
-    <li style={{ '--i': index } as CSSProperties}>
-      <Link to={`/picks/${encodeURIComponent(rec.id)}`} className="ov-pick" viewTransition={transition}>
+    <li style={{ '--i': index } as CSSProperties} data-enter={enter ? undefined : 'none'}>
+      <Link
+        to={`/picks/${encodeURIComponent(rec.id)}`}
+        className={['ov-pick', left.expired ? 'ov-pick--expired' : ''].join(' ')}
+        viewTransition={transition}
+      >
         <span className="ov-pick__main">
           <span className="ov-pick__title">
             {rec.player.name}: {rec.market.label}
@@ -116,7 +121,10 @@ function RecentPick({ rec, index, transition }: { rec: Recommendation; index: nu
           <span className="ov-pick__sub">
             {rec.fixture.homeTeam} vs {rec.fixture.awayTeam}, {kickoff.absolute}
           </span>
-          <span className="ov-pick__time">Open for {formatRelative(rec.expiresAtUtc, now).replace(/^in /, '')}</span>
+          <span className="ov-pick__time">
+            {left.expired ? <Clock aria-hidden="true" /> : null}
+            {left.text}
+          </span>
         </span>
         <span className="ov-pick__price">
           <span className="ov-pick__odds figure">
@@ -231,10 +239,15 @@ export function MoneyFacts({ o, loading }: { o: Overview | undefined; loading: b
 
 function PicksList({ transition }: { transition: boolean }) {
   const recent = useRecommendations({ status: 'AWAITING_USER' });
-  // The list staggers in on its first data arrival only, never on a refetch.
-  const firstArrival = useRef<boolean | null>(null);
-  if (firstArrival.current === null && recent.isPending) firstArrival.current = true;
-  const stagger = firstArrival.current === true;
+  // The list staggers in on its first data arrival only, never on a refetch: the ids on screen when
+  // the first data lands are remembered, and a pick that arrives later mounts without the rise.
+  const sawPending = useRef(false);
+  const firstIds = useRef<ReadonlySet<string> | null>(null);
+  if (recent.isPending) sawPending.current = true;
+  if (sawPending.current && firstIds.current === null && recent.data) {
+    firstIds.current = new Set(recent.data.slice(0, HOME_PICKS).map((r) => r.id));
+  }
+  const stagger = firstIds.current !== null;
   if (recent.isPending) {
     return (
       <ul className="ov-picks" aria-busy="true" aria-label="Loading picks">
@@ -264,7 +277,7 @@ function PicksList({ transition }: { transition: boolean }) {
   return (
     <ul className={['ov-picks', stagger ? 'enter-stagger' : ''].join(' ')}>
       {items.map((r, i) => (
-        <RecentPick key={r.id} rec={r} index={i} transition={transition} />
+        <RecentPick key={r.id} rec={r} index={i} transition={transition} enter={stagger && firstIds.current!.has(r.id)} />
       ))}
     </ul>
   );
@@ -341,12 +354,12 @@ export default function OverviewPage() {
           {/* Tablets and desktops: both notes in full. */}
           <div className="ov-notices">
             {o.mode === 'PAPER' ? (
-              <Notice icon={<FlaskConical />} title="You are in paper mode">
+              <Notice tone="neutral" icon={<FlaskConical />} title="You are in paper mode">
                 Every bet is practice. No real money is used.
               </Notice>
             ) : null}
             {o.dataSource === 'DEMO' ? (
-              <Notice icon={<Database />} title="This is demo data">
+              <Notice tone="neutral" icon={<Database />} title="This is demo data">
                 Clubs, players, bookmakers and prices are made up so you can try the app. They are not real.
               </Notice>
             ) : null}
@@ -356,46 +369,9 @@ export default function OverviewPage() {
 
       <div className="ov-desk">
         {!overview.isError ? (
-          <div className="ov-desk__side">
-            <Section title="Your money" className="ov-money">
-              <MoneyFacts o={o} loading={overview.isPending} />
-            </Section>
-            <Section title="Data feeds" description="Where the app gets lineups and prices." action={<MoreLink to="/health">System health</MoreLink>}>
-              <LiquidGlass variant="card" className="f-panel">
-                {overview.isPending ? (
-                  <ul className="f-rows" aria-busy="true" aria-label="Loading data feeds">
-                    {Array.from({ length: 2 }, (_, i) => (
-                      <li key={i} className="f-row" aria-hidden="true">
-                        <div className="f-row__main">
-                          <Skeleton width="70%" height="1rem" radius="4px" />
-                          <Skeleton width="45%" height="0.875rem" radius="4px" />
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                ) : o && o.feeds.length > 0 ? (
-                  <ul className="f-rows">
-                    {o.feeds.map((f) => {
-                      const info = FEED_STATUS_INFO[f.status] ?? FEED_STATUS_INFO.NOT_CONFIGURED!;
-                      return (
-                        <li key={f.name} className="f-row">
-                          <div className="f-row__main">
-                            <span className="f-row__title">{f.name}</span>
-                            <span className="f-row__sub">Last update: {timeAgo(f.lastUpdateUtc, now)}</span>
-                          </div>
-                          <div className="f-row__end">
-                            <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p className="muted">No data feeds are set up yet.</p>
-                )}
-              </LiquidGlass>
-            </Section>
-          </div>
+          <Section title="Your money" className="ov-money">
+            <MoneyFacts o={o} loading={overview.isPending} />
+          </Section>
         ) : null}
 
         <Section title="Picks waiting for you" className="ov-desk__main" action={<MoreLink to="/picks">All picks</MoreLink>}>
@@ -407,6 +383,44 @@ export default function OverviewPage() {
             </p>
           </LiquidGlass>
         </Section>
+
+        {!overview.isError ? (
+          <Section title="Data feeds" className="ov-feeds" description="Where the app gets lineups and prices." action={<MoreLink to="/health">System health</MoreLink>}>
+            <LiquidGlass variant="card" className="f-panel">
+              {overview.isPending ? (
+                <ul className="f-rows" aria-busy="true" aria-label="Loading data feeds">
+                  {Array.from({ length: 2 }, (_, i) => (
+                    <li key={i} className="f-row" aria-hidden="true">
+                      <div className="f-row__main">
+                        <Skeleton width="70%" height="1rem" radius="4px" />
+                        <Skeleton width="45%" height="0.875rem" radius="4px" />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : o && o.feeds.length > 0 ? (
+                <ul className="f-rows">
+                  {o.feeds.map((f) => {
+                    const info = FEED_STATUS_INFO[f.status] ?? FEED_STATUS_INFO.NOT_CONFIGURED!;
+                    return (
+                      <li key={f.name} className="f-row">
+                        <div className="f-row__main">
+                          <span className="f-row__title">{f.name}</span>
+                          <span className="f-row__sub">Last update: {timeAgo(f.lastUpdateUtc, now)}</span>
+                        </div>
+                        <div className="f-row__end">
+                          <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="muted">No data feeds are set up yet.</p>
+              )}
+            </LiquidGlass>
+          </Section>
+        ) : null}
       </div>
 
       <ResponsibleGamblingNote variant="footer" />
