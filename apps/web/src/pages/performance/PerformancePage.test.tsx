@@ -91,7 +91,9 @@ describe('PerformancePage evidence', () => {
     const panel = await screen.findByRole('region', { name: 'Is there an edge?' });
     expect(within(panel).getByText('Too early to tell')).toBeInTheDocument();
     expect(within(panel).getByText('312 of about 2,500 needed')).toBeInTheDocument();
-    expect(within(panel).getByRole('meter', { name: 'Finished bets' })).toHaveAttribute('aria-valuenow', '13');
+    // The sample-size ruler: one log scale up to the target, the count said in words.
+    expect(within(panel).getByRole('img', { name: /Finished bets, on a scale from 1 to about 2,500 needed\. You are here: 312 finished bets/ })).toBeInTheDocument();
+    expect(within(panel).queryByRole('meter')).toBeNull();
     expect(within(panel).getByText('+4.2% (likely +3.0% to +5.4%)')).toBeInTheDocument();
     expect(within(panel).getByText('+1.2%, beats the margin')).toBeInTheDocument();
   });
@@ -140,5 +142,28 @@ describe('PerformancePage evidence', () => {
     const panel = await screen.findByRole('region', { name: 'Is there an edge?' });
     expect(within(panel).getByText('Worse than the market')).toBeInTheDocument();
     expect(within(panel).getByText('+1.2%, does not beat the margin')).toBeInTheDocument();
+  });
+});
+
+describe('PerformancePage strategy table', () => {
+  it('says "too early" once per row in one spanning cell, with the chip only by the name', async () => {
+    setup(1440, [strategy({ settled: 3, wins: 3, sampleSizeWarning: true, betsNeeded: 7712 })]);
+    const table = await screen.findByRole('table', { name: 'Results per strategy' });
+    const cell = within(table).getByText('Too early to tell: 3 of about 7,700 finished bets');
+    expect(cell.tagName).toBe('TD');
+    expect(cell).toHaveAttribute('colspan', '3');
+    // The chip in the name cell, and no other "Too early to tell" cell in the row.
+    expect(within(table).getAllByText('Too early to tell')).toHaveLength(1);
+    for (const name of ['ROI', 'Brier score', 'Beat the final price']) {
+      expect(within(table).getByRole('columnheader', { name })).toHaveClass('num');
+    }
+  });
+
+  it('shows the figures when there are enough finished bets', async () => {
+    setup(1440, [strategy()]);
+    const table = await screen.findByRole('table', { name: 'Results per strategy' });
+    expect(within(table).getByText('+3.1%')).toBeInTheDocument();
+    expect(within(table).getByText('0.230')).toBeInTheDocument();
+    expect(within(table).queryByText(/Too early to tell:/)).toBeNull();
   });
 });
