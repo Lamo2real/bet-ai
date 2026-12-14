@@ -95,6 +95,12 @@ async function api(path: string, init?: RequestInit): Promise<unknown> {
     }
   }
   if (!res) throw new Error(`no response from ${path}`);
+  // The API allows 300 requests a minute per client (the browser and these helpers share the limit).
+  // A fast run can touch it: wait out the window like openPage does, then ask once more.
+  for (let wait = 0; res.status === 429 && wait < 5; wait++) {
+    await new Promise((r) => setTimeout(r, 10_000));
+    res = await fetch(`${API_URL}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
+  }
   if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status} ${await res.text()}`);
   return res.json();
 }
