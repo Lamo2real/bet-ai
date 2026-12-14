@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/ui/States';
 import { Button } from '../../components/ui/Button';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
-import { useNow } from '../../components/features/common/hooks';
+import { useNowEvery } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import {
   EMPTY_FILTERS,
@@ -66,7 +66,7 @@ function useSlow(pending: boolean, ms: number): boolean {
 
 export default function PicksPage() {
   const viewport = useViewport();
-  const now = useNow();
+  const now = useNowEvery(15_000);
   const [filters, setFilters] = useFilterParams();
   const apiFilter = toApiFilter(filters);
   const filterKey = JSON.stringify(apiFilter);

@@ -7,7 +7,7 @@
  * (one view transition, rec-{id}); an odds change rolls only the changed digits and says which way it
  * went for 3 seconds; a pick that runs out of time stays in place, dimmed, until the next refresh.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -38,7 +38,7 @@ import { TickFigure } from '../../ui/TickFigure';
 import { TimeLeftLine } from '../../ui/TimeLeftLine';
 import { Meter } from '../common/Meter';
 import { RecordChips } from '../common/ModeChips';
-import { useNow, useTimeZone } from '../common/hooks';
+import { useNow, useNowEvery, useTimeZone } from '../common/hooks';
 import {
   CERTAINTY_INFO,
   MARKET_NAME,
@@ -49,8 +49,8 @@ import {
   settingForBlockCode,
 } from '../common/labels';
 import { AcceptSheet, type AcceptResultKind } from './AcceptSheet';
-import { PriceScale } from './PriceScale';
-import { ModelDetails, TheNumbers, WhatCouldGoWrong, WhyWePicked } from './RecommendationSections';
+import { PriceInstrument as PriceInstrumentImpl } from './PriceInstrument';
+import * as Sections from './RecommendationSections';
 import { UNDO_WINDOW_MS, setDeclineReason, sendDeclineNow, type PendingDecline } from './declineStore';
 import { morphPicks, recTransitionName } from './listMorph';
 import { betTitle, matchTitle } from './recFormat';
@@ -63,6 +63,13 @@ const CERTAINTY_ICON = {
   INFERRED: <Lightbulb aria-hidden="true" />,
   UNCERTAIN: <CircleHelp aria-hidden="true" />,
 } as const;
+
+// The heavy, pick-only parts are memoised: opening the accept sheet (card state) does not redraw them.
+const PriceInstrument = memo(PriceInstrumentImpl);
+const WhyWePicked = memo(Sections.WhyWePicked);
+const WhatCouldGoWrong = memo(Sections.WhatCouldGoWrong);
+const TheNumbers = memo(Sections.TheNumbers);
+const ModelDetails = memo(Sections.ModelDetails);
 
 /** How long "Price went up from 6.40" stays after an odds change. */
 export const PRICE_MOVE_MS = 3_000;
@@ -103,6 +110,65 @@ export function usePriceMove(odds: string): PriceMove | null {
     return () => clearTimeout(t);
   }, [odds]);
   return move;
+}
+
+/**
+ * True from the moment the pick runs out of time. One timer at the deadline, no polling, so the card
+ * body does not re-render on every clock tick.
+ */
+export function useRanOut(expiresAtUtc: string): boolean {
+  const at = new Date(expiresAtUtc).getTime();
+  const [ranOut, setRanOut] = useState(() => Number.isFinite(at) && at <= Date.now());
+  useEffect(() => {
+    if (!Number.isFinite(at)) return;
+    const left = at - Date.now();
+    if (left <= 0) {
+      setRanOut(true);
+      return;
+    }
+    setRanOut(false);
+    // setTimeout caps at about 24.8 days; a pick never lives that long, but stay safe.
+    const t = setTimeout(() => setRanOut(true), Math.min(left, 2_147_000_000));
+    return () => clearTimeout(t);
+  }, [at]);
+  return ranOut;
+}
+
+/** "Kick-off Sat 30 Nov, 15:00 (in 2 h 10 min)". Its own small clock (30 s steps). */
+function KickoffLine({ kickoffUtc, timeZone }: { kickoffUtc: string; timeZone: string }) {
+  const now = useNowEvery(30_000);
+  const kickoff = formatKickoff(kickoffUtc, timeZone, now);
+  return (
+    <span>
+      Kick-off {kickoff.absolute} <span className="muted">({kickoff.relative})</span>
+    </span>
+  );
+}
+
+/** Freshness and expiry lines. Their own small clock (15 s steps), so the card body stays still. */
+function CardMeta({ rec, expired }: { rec: Recommendation; expired: boolean }) {
+  const now = useNowEvery(15_000);
+  const expiresMs = new Date(rec.expiresAtUtc).getTime() - now.getTime();
+  const soon = !expired && expiresMs < 10 * 60_000;
+  return (
+    <ul className="rec-card__meta">
+      <li>
+        <RefreshCw aria-hidden="true" />
+        <span>
+          Odds checked {timeAgo(rec.freshness.oddsCheckedAtUtc, now)}
+          {rec.freshness.lineupAtUtc ? ` · lineup ${timeAgo(rec.freshness.lineupAtUtc, now)}` : ' · no lineup yet'}
+          {rec.freshness.statsAtUtc ? ` · stats ${timeAgo(rec.freshness.statsAtUtc, now)}` : ''}
+        </span>
+      </li>
+      <li className={expired ? 'is-expired' : soon ? 'is-soon' : ''}>
+        <Timer aria-hidden="true" />
+        <span>
+          {expired ? `Closed ${formatRelative(rec.expiresAtUtc, now)}` : `Expires ${formatRelative(rec.expiresAtUtc, now)}`}
+          <InfoTip term="recommendationExpiry" align="end" />
+        </span>
+      </li>
+    </ul>
+  );
 }
 
 /** The undo window in whole seconds, never more than 10 and never below 0. */
@@ -199,8 +265,7 @@ function morphScope(wrap: HTMLElement | null): ParentNode | null {
   return wrap?.closest('.picks-list') ?? wrap?.parentElement ?? null;
 }
 
-export function RecommendationCard({ rec, expanded = false, hero = false, className }: RecommendationCardProps) {
-  const now = useNow();
+function RecommendationCardImpl({ rec, expanded = false, hero = false, className }: RecommendationCardProps) {
   const timeZone = useTimeZone();
   const overview = useOverview();
   const titleId = useId();
@@ -215,6 +280,7 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
   const chipsRef = useRef<HTMLDivElement>(null);
   const refreshPicks = useRefreshRecommendations();
   const move = usePriceMove(rec.quote.odds);
+  const expired = useRanOut(rec.expiresAtUtc);
 
   // The skipped row shows once the morph has run (the store is already updated before it starts).
   const [showSkipped, setShowSkipped] = useState(() => Boolean(pending));
@@ -265,10 +331,6 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
     );
   }
 
-  const kickoff = formatKickoff(rec.fixture.kickoffUtc, timeZone, now);
-  const expiresMs = new Date(rec.expiresAtUtc).getTime() - now.getTime();
-  const expired = expiresMs <= 0;
-  const soon = !expired && expiresMs < 10 * 60_000;
   const certainty = CERTAINTY_INFO[rec.matchRole.certainty];
   const change = roleChangeText(rec.player.usualPosition, rec.matchRole.position);
   const statusInfo = RECOMMENDATION_STATUS_INFO[rec.status];
@@ -338,9 +400,7 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
             </span>
             <span className="rec-card__kickoff">
               <Clock aria-hidden="true" />
-              <span>
-                Kick-off {kickoff.absolute} <span className="muted">({kickoff.relative})</span>
-              </span>
+              <KickoffLine kickoffUtc={rec.fixture.kickoffUtc} timeZone={timeZone} />
             </span>
           </p>
           <div className="rec-card__chips" ref={chipsRef} style={sharedStyle('chips')}>
@@ -403,7 +463,7 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
           </div>
         </div>
 
-        <PriceScale rec={rec} className="rec-card__chances" />
+        <PriceInstrument rec={rec} className="rec-card__chances" />
 
         <div className="rec-card__confidence">
           <Meter
@@ -439,23 +499,7 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
           </div>
         </dl>
 
-        <ul className="rec-card__meta">
-          <li>
-            <RefreshCw aria-hidden="true" />
-            <span>
-              Odds checked {timeAgo(rec.freshness.oddsCheckedAtUtc, now)}
-              {rec.freshness.lineupAtUtc ? ` · lineup ${timeAgo(rec.freshness.lineupAtUtc, now)}` : ' · no lineup yet'}
-              {rec.freshness.statsAtUtc ? ` · stats ${timeAgo(rec.freshness.statsAtUtc, now)}` : ''}
-            </span>
-          </li>
-          <li className={expired ? 'is-expired' : soon ? 'is-soon' : ''}>
-            <Timer aria-hidden="true" />
-            <span>
-              {expired ? `Closed ${formatRelative(rec.expiresAtUtc, now)}` : `Expires ${formatRelative(rec.expiresAtUtc, now)}`}
-              <InfoTip term="recommendationExpiry" align="end" />
-            </span>
-          </li>
-        </ul>
+        <CardMeta rec={rec} expired={expired} />
 
         {awaiting || acceptBlock ? (
           <div className="rec-card__decide" ref={barRef}>
@@ -540,3 +584,9 @@ export function RecommendationCard({ rec, expanded = false, hero = false, classN
     </div>
   );
 }
+
+/**
+ * Memoised: the list re-renders on every clock tick and refetch, but a card only re-renders when its
+ * own pick (react-query keeps unchanged picks as the same object) or its own state changes.
+ */
+export const RecommendationCard = memo(RecommendationCardImpl);

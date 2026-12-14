@@ -109,10 +109,12 @@ export function useStickyBarActive(
 ): boolean {
   const passed = useBetPassed(betRef, barRef, enabled);
   const supported = typeof IntersectionObserver !== 'undefined';
-  const activeId = useSyncExternalStore(
+  // A boolean snapshot: when the active card changes only the two cards involved re-render, not the
+  // whole list (that cost about 200 ms per change at 4x CPU throttle on a phone).
+  const isActive = useSyncExternalStore(
     subscribe,
-    () => active,
-    () => null,
+    () => active === id,
+    () => false,
   );
 
   useEffect(() => {
@@ -132,5 +134,5 @@ export function useStickyBarActive(
     };
   }, [ref, id, supported, enabled]);
 
-  return (!supported || activeId === id) && passed;
+  return (!supported || isActive) && passed;
 }

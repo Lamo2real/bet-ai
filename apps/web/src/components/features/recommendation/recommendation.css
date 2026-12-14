@@ -52,7 +52,7 @@
   gap: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgb(4 5 6 / 0.36);
+  background: color-mix(in srgb, var(--color-base-sunken) 36%, transparent);
   box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong);
 }
 .rec-card__bet-main { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; flex: 1 1 12rem; }
@@ -92,23 +92,23 @@
 }
 .rec-card__odds .tick-figure { font-weight: inherit; letter-spacing: inherit; }
 
-/* ---------- The price instrument (PriceScale) ---------- */
-.price-scale { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
-.price-scale__legend { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
-.price-scale__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
-.price-scale__row dt { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.price-scale__row--ours dt { color: var(--color-text); }
-.price-scale__row dd { margin: 0; font-size: var(--text-sm); text-align: end; }
-.price-scale__row--ours dd { color: var(--color-text); }
-.price-scale__row:not(.price-scale__row--ours) dd { color: var(--color-text-muted); }
+/* ---------- The price instrument (PriceInstrument around the shared PriceScale) ---------- */
+.price-instrument { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.price-instrument__legend { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.price-instrument__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.price-instrument__row dt { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.price-instrument__row--ours dt { color: var(--color-text); }
+.price-instrument__row dd { margin: 0; font-size: var(--text-sm); text-align: end; }
+.price-instrument__row--ours dd { color: var(--color-text); }
+.price-instrument__row:not(.price-instrument__row--ours) dd { color: var(--color-text-muted); }
 /* Legend keys: the same 2 px markers as on the ruler, so the eye links word and mark. */
-.price-scale__key { inline-size: 2px; block-size: 12px; border-radius: 1px; flex: none; }
-.price-scale__key--ours { background: var(--color-accent); }
-.price-scale__key--plain { background: var(--plain-fill); block-size: 8px; }
-.price-scale__ruler .tick-scale__marker--accent { z-index: 1; }
-.price-scale__ruler .tick-scale__gap { color: var(--color-text); font-size: var(--text-sm); }
-.price-scale__ev { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.price-scale__ev strong { color: var(--color-text); }
+.price-instrument__key { inline-size: 2px; block-size: 12px; border-radius: 1px; flex: none; }
+.price-instrument__key--ours { background: var(--color-accent); }
+.price-instrument__key--plain { background: var(--plain-fill); block-size: 8px; }
+.price-instrument__ruler .tick-scale__marker--accent { z-index: 1; }
+.price-instrument__ruler .tick-scale__gap { color: var(--color-text); font-size: var(--text-sm); }
+.price-instrument__ev { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.price-instrument__ev strong { color: var(--color-text); }
 
 /* ---------- Confidence, money ---------- */
 .rec-card__confidence { padding-block-start: var(--space-4); box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
@@ -287,14 +287,14 @@
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-line-strong);
-  background: rgb(255 255 255 / 0.06);
+  background: var(--surface-hover);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 .rec-reason svg { inline-size: 16px; block-size: 16px; }
-.rec-reason:hover { background: rgb(255 255 255 / 0.12); }
-.rec-reason.is-on { border-color: var(--color-text); background: rgb(255 255 255 / 0.16); }
+.rec-reason:hover { background: var(--surface-selected); }
+.rec-reason.is-on { border-color: var(--color-text); background: var(--surface-selected); box-shadow: inset 0 0 0 1px var(--color-text); }
 
 /* ---------- Accept sheet ---------- */
 @media (min-width: 768px) {
@@ -319,7 +319,7 @@
   margin: 0;
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgb(4 5 6 / 0.4);
+  background: color-mix(in srgb, var(--color-base-sunken) 40%, transparent);
   box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong);
 }
 .accept-summary > div { display: contents; }

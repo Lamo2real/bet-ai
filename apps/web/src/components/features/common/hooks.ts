@@ -39,6 +39,22 @@ export function useNow(): Date {
   return new Date(t);
 }
 
+/**
+ * The shared clock, re-read only every `stepMs`. A component re-renders only when the step changes, so a
+ * list of pick cards does not re-render every second for labels like "in 2 h 10 min" (that cost about
+ * 390 ms per tick on a phone at 4x CPU throttle).
+ */
+export function useNowEvery(stepMs: number): Date {
+  const step = Math.max(TICK_MS, stepMs);
+  // Subscribe to the step (that decides when to re-render), but read the exact time.
+  useSyncExternalStore(
+    subscribe,
+    () => Math.floor(now / step),
+    () => Math.floor(now / step),
+  );
+  return new Date(Math.max(now, Date.now()));
+}
+
 /** The user's time zone from Settings, or Europe/Stockholm while loading. */
 export function useTimeZone(): string {
   const { data } = useSettings();

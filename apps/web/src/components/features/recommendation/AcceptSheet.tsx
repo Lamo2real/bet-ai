@@ -7,7 +7,8 @@
  *    (NEEDS_REAPPROVAL, shows old vs new), or blocked (with the setting that
  *    caused it).
  *
- * Motion: the sheet enters as one block (16 px over 220 ms, LITE glass, then the refraction blooms)
+ * Motion: the sheet enters as one block (16 px over 220 ms, LITE glass, then the refraction blooms;
+ * on phones it stays LITE, for the frame budget)
  * and nothing inside it moves after it can be read. The figures you confirm are frozen. Only a price
  * change plays once: the new terms table rolls the changed digits when it mounts, and its confirm
  * control (present and placed from the first frame, never moved) takes a click once the roll is over.
@@ -27,6 +28,7 @@ import { formatMoney, formatOdds } from '../../../lib/format';
 import { useMotionPreference } from '../../../lib/motion/preference';
 import { DUR } from '../../../lib/motion/tokens';
 import { BottomSheet } from '../../ui/BottomSheet';
+import { useViewport } from '../../../app/useViewport';
 import { Button } from '../../ui/Button';
 import { TickFigure } from '../../ui/TickFigure';
 import { newIdempotencyKey } from '../common/hooks';
@@ -256,6 +258,9 @@ function Working() {
 
 export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) {
   const accept = useAcceptRecommendation();
+  // Phones keep the settled sheet LITE: its refraction plus the bottom bar's cost 33 ms frames at 4x
+  // CPU throttle right after it settled (budget 16.7). Tablets and desktops keep the bloom.
+  const phone = useViewport() === 'phone';
   const [step, setStep] = useState<Step>(() => ({ kind: 'confirm', terms: initialTerms(rec) }));
   const busy = step.kind === 'submitting';
   const isPaper = rec.mode === 'PAPER';
@@ -500,7 +505,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   }
 
   return (
-    <BottomSheet open={open} onClose={closeIfIdle} title={title} className="accept-sheet" tintFloor="money" stickyFooter={actions ?? undefined}>
+    <BottomSheet open={open} onClose={closeIfIdle} title={title} className="accept-sheet" tintFloor="money" refract={phone ? 'never' : undefined} stickyFooter={actions ?? undefined}>
       <div className="accept-body" aria-live="polite">
         {body}
       </div>

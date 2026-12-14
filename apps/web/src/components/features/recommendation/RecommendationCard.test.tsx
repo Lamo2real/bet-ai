@@ -88,12 +88,10 @@ describe('RecommendationCard', () => {
   it('shows chance of winning and confidence as separate, labelled values', () => {
     setup();
     // One price scale: our estimate and the bookmaker's chance on the same ruler, with the gap in words.
-    const scale = screen.getByRole('img', { name: /^Chance it wins, our estimate against the bookmaker's price/ });
-    expect(scale).toHaveAccessibleName(
-      "Chance it wins, our estimate against the bookmaker's price, on a scale from 0 to 100 percent. Our estimate 28%, about 1 in 4. Bookmaker's price implies 20%, about 1 in 5. 8 points above the price",
-    );
+    const scale = screen.getByRole('img', { name: /^Chance it wins, from 0 to 100 percent/ });
+    expect(scale).toHaveAccessibleName('Chance it wins, from 0 to 100 percent. The price says 20%. Our estimate 28%. 8 points above the price');
     // The figures are printed too, each next to its label.
-    const legend = scale.closest('.price-scale')!;
+    const legend = scale.closest('.price-instrument')!;
     expect(within(legend as HTMLElement).getByText('Chance it wins (our estimate)').closest('div')).toHaveTextContent('28%, about 1 in 4');
     expect(within(legend as HTMLElement).getByText("Bookmaker's price implies").closest('div')).toHaveTextContent('20%, about 1 in 5');
     expect(within(legend as HTMLElement).getByText('8 points above the price')).toBeInTheDocument();

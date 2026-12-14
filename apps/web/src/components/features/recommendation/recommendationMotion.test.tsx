@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import type { Recommendation } from '../../../api/types';
 import { RecommendationCard, PRICE_MOVE_MS } from './RecommendationCard';
-import { priceGapWords } from './PriceScale';
 import { morphPicks, recTransitionName } from './listMorph';
 import { UNDO_WINDOW_MS, resetDeclines } from './declineStore';
 import { demoOverview, demoRecommendation } from '../testing/fixtures';
@@ -26,24 +25,6 @@ function api() {
     'POST /v1/recommendations/rec-demo-1/reject': () => ({ body: { ok: true } }),
   });
 }
-
-describe('priceGapWords (Decimal maths, plain words)', () => {
-  it('says how far our estimate is from the price, in whole points', () => {
-    expect(priceGapWords('0.47', '0.45')).toBe('2 points above the price');
-    expect(priceGapWords('0.30', '0.29')).toBe('1 point above the price');
-    expect(priceGapWords('0.12', '0.20')).toBe('8 points below the price');
-    expect(priceGapWords('0.4501', '0.45')).toBe('Level with the price');
-  });
-  it('rounds half up on the exact decimal, never through floats', () => {
-    // 0.285 - 0.280 = 0.005 -> 0.5 points -> 1 (a float sum would give 0.49999...)
-    expect(priceGapWords('0.285', '0.28')).toBe('1 point above the price');
-  });
-  it('says nothing when a chance is missing or not a number', () => {
-    expect(priceGapWords(null, '0.2')).toBeNull();
-    expect(priceGapWords('0.2', undefined)).toBeNull();
-    expect(priceGapWords('abc', '0.2')).toBeNull();
-  });
-});
 
 describe('listMorph', () => {
   it('makes a valid view-transition name from any id', () => {
