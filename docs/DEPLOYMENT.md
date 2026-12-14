@@ -87,7 +87,7 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
    CREATE USER betai_execution; GRANT rds_iam TO betai_execution;
    ```
 
-   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The migration tooling is delivered by the backend work package.
+   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The execution Lambda (queued paper bets, ADR 0018) and the reconciliation Lambda both log in as `betai_execution`: they read users, settings, recommendations, markets and selections, update `bet_intents` (state and submit claim) and `recommendations.status`, and insert into `bets`, `bet_status_events`, `audit_events`, `notifications` and the wallet snapshot table. The migration tooling is delivered by the backend work package.
 3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
 4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
 5. **Confirm the SNS email subscription** and check the budget in the Billing console.

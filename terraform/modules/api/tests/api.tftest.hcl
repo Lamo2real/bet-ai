@@ -159,9 +159,13 @@ run "lambda_runtime_environment_and_placeholder" {
   assert {
     condition = toset(keys(aws_lambda_function.this.environment[0].variables)) == toset([
       "AUTH_MODE", "COGNITO_USER_POOL_ID", "COGNITO_CLIENT_ID", "DB_HOST", "DB_NAME", "DB_USER", "DB_REGION",
-      "WEB_ORIGIN", "SEED_DEMO", "LOG_LEVEL", "STAGE", "EXECUTION_QUEUE_URL",
+      "WEB_ORIGIN", "SEED_DEMO", "LOG_LEVEL", "STAGE", "EXECUTION_HANDOFF", "EXECUTION_QUEUE_URL",
     ])
-    error_message = "Environment variable names must match docs/MIGRATION_PYTHON_TERRAFORM.md (plus EXECUTION_QUEUE_URL)."
+    error_message = "Environment variable names must match docs/MIGRATION_PYTHON_TERRAFORM.md (plus EXECUTION_HANDOFF and EXECUTION_QUEUE_URL)."
+  }
+  assert {
+    condition     = aws_lambda_function.this.environment[0].variables["EXECUTION_HANDOFF"] == "queue" && aws_lambda_function.this.environment[0].variables["EXECUTION_QUEUE_URL"] == var.execution_queue_url
+    error_message = "On AWS accepted paper bets are handed to the execution queue (intent id only), never placed inside the API."
   }
   assert {
     condition     = aws_lambda_function.this.environment[0].variables["AUTH_MODE"] == "cognito-gateway" && aws_lambda_function.this.environment[0].variables["STAGE"] == "dev" && aws_lambda_function.this.environment[0].variables["SEED_DEMO"] == "false"

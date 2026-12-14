@@ -126,7 +126,9 @@ resource "aws_lambda_function" "this" {
       SEED_DEMO            = "false"
       LOG_LEVEL            = var.log_level
       STAGE                = var.stage
-      # Not in the shared list: the API needs it to enqueue accepted bets.
+      # Not in the shared list: accepted paper bets go to the execution queue (intent id only) and
+      # the execution Lambda places them. backend/src/betai/api/config.py refuses queue without a URL.
+      EXECUTION_HANDOFF   = "queue"
       EXECUTION_QUEUE_URL = var.execution_queue_url
     }
   }

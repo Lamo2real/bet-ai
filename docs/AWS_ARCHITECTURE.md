@@ -62,7 +62,7 @@ The `api` module writes `config.json` (stage, API URL, Cognito ids and hosted do
 
 ### Lambda environment
 
-`AUTH_MODE=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO=false`, `LOG_LEVEL`, `STAGE`, as listed in `docs/MIGRATION_PYTHON_TERRAFORM.md`, plus `EXECUTION_QUEUE_URL` for the API and `BOOKMAKER_SECRET_PREFIX` for the execution Lambda. `DATABASE_URL` is for local development only. No password or secret is ever an environment variable.
+`AUTH_MODE=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO=false`, `LOG_LEVEL`, `STAGE`, as listed in `docs/MIGRATION_PYTHON_TERRAFORM.md`, plus `EXECUTION_HANDOFF=queue` and `EXECUTION_QUEUE_URL` for the API (accepted paper bets go to the execution queue, ADR 0018; the API refuses to start in queue mode without a valid queue URL) and `BOOKMAKER_SECRET_PREFIX` for the execution Lambda (unused: the paper worker reads no secret). `DATABASE_URL` is for local development only. No password or secret is ever an environment variable.
 
 ## 3. Network
 
@@ -97,7 +97,7 @@ The execution module also creates `bet-ai-<stage>-reconcile`: a Python 3.13 arm6
 
 ### Why the queue tries a bet only once
 
-The execution queue has `maxReceiveCount = 1`. If processing fails, times out or is throttled, the message goes to the DLQ and the DLQ alarm fires. A person reconciles before anything else happens. A blind retry could place a bet twice, which is worse than a bet that waits for a human (hard safety rule 1, state `SUBMISSION_UNKNOWN`). Reserved concurrency 1 processes bets strictly one at a time. Because a throttled message also counts as a receive, a burst can send a message to the DLQ even though nothing was submitted. That is the safe direction. If it becomes annoying, switch to a FIFO queue with one message group (the backend then sets a message group id and uses the idempotency key as the deduplication id).
+The execution queue has `maxReceiveCount = 1`. If processing fails, times out or is throttled, the message goes to the DLQ and the DLQ alarm fires. A person reconciles before anything else happens. The worker (`betai.execution.lambda_handler.handler`, ADR 0018) reports a message as failed only when it is malformed, names no known intent, or processing raised; a duplicate or late message is reported as done and does nothing, because the submit claim (`bet_intents.submit_claimed_at`, committed before the adapter call) and the state are checked under the per-user lock. A message is placed only while its intent is younger than 2 minutes, so a redrive from the DLQ never places an old bet. A blind retry could place a bet twice, which is worse than a bet that waits for a human (hard safety rule 1, state `SUBMISSION_UNKNOWN`). Reserved concurrency 1 processes bets strictly one at a time. Because a throttled message also counts as a receive, a burst can send a message to the DLQ even though nothing was submitted. That is the safe direction. If it becomes annoying, switch to a FIFO queue with one message group (the backend then sets a message group id and uses the idempotency key as the deduplication id).
 
 ## 5. Encryption and TLS
 

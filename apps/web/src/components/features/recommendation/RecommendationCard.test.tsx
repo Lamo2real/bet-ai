@@ -213,6 +213,69 @@ describe('RecommendationCard', () => {
     expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
   });
 
+  it('ACCEPT: a bet still being sent says so, reads it again and then shows the real answer', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    let reads = 0;
+    const api = mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => {
+        reads += 1;
+        return { body: reads < 2 ? pending : demoBet() };
+      },
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    expect(sheet).toHaveTextContent('Your OK is saved and the paper bet is being placed.');
+    expect(sheet).toHaveTextContent('It can never be placed twice.');
+    // Never claims it is placed, and never "not sure", while the server says it is being sent.
+    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    expect(sheet).not.toHaveTextContent('Not sure yet');
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' }, { timeout: 6000 })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path === '/v1/bets/bet-demo-1').length).toBeGreaterThanOrEqual(2);
+    expect(acceptCalls(api.calls)).toHaveLength(1);
+  }, 10_000);
+
+  it('ACCEPT: a bet being sent locks the card until it has an answer', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: pending }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    await user.click(within(sheet).getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
+    expect(screen.getByText('Your bet is being sent. You will see the answer in My bets in a moment.')).toBeInTheDocument();
+  });
+
+  it('ACCEPT: a queued bet that was stopped before sending says it was not placed', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    const failed = demoBet({
+      state: 'FAILED',
+      acceptedOdds: null,
+      platformReference: null,
+      stateReason: 'Stopped by STOP BETTING. Nothing was placed.',
+    });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: failed }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Bet not placed' }, { timeout: 6000 });
+    expect(sheet).toHaveTextContent('Stopped by STOP BETTING. Nothing was placed.');
+    expect(sheet).toHaveTextContent('No money was used.');
+  }, 10_000);
+
   it('ACCEPT: a lost connection is treated as unknown and retries with the same key', async () => {
     const user = userEvent.setup();
     let n = 0;

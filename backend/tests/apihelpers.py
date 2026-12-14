@@ -62,6 +62,7 @@ def make_env(
     adapters: AdapterRegistry | None = None,
     verifier: TokenVerifier | None = None,
     rate_limits: RateLimits | None = None,
+    handoff: Any = None,
 ) -> ApiEnv:
     engine = create_engine(url)
     factory = sessionmaker(engine, expire_on_commit=False)
@@ -79,6 +80,7 @@ def make_env(
             accept_per_user_per_minute=100_000,
             reject_per_user_per_minute=100_000,
         ),
+        handoff=handoff,
     )
     return ApiEnv(TestClient(app), engine, factory, url)
 

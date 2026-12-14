@@ -34,6 +34,7 @@ from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
 from betai.api.routes import recommendations as recommendation_routes
 from betai.api.routes import settings as settings_routes
+from betai.services.execution import IntentHandoff
 from betai.services.oddssource import DemoOddsSource, OddsSource
 from betai.util import system_clock
 from betai.version import API_VERSION
@@ -45,6 +46,15 @@ DESCRIPTION = (
     "ever sent anywhere. All money, odds and probabilities are decimal strings. Nothing here is "
     "financial advice and nothing is guaranteed profit."
 )
+
+
+def _default_handoff(cfg: AppConfig) -> IntentHandoff | None:
+    """The queue sender when ``EXECUTION_HANDOFF=queue`` (AWS), otherwise None (in process)."""
+    if cfg.execution_handoff != "queue" or cfg.execution_queue_url is None:
+        return None
+    from betai.execution.queue import SqsIntentHandoff
+
+    return SqsIntentHandoff(cfg.execution_queue_url)
 
 
 def _default_session_factory() -> sessionmaker[Session]:
@@ -66,6 +76,7 @@ def create_app(
     adapters: AdapterRegistry | None = None,
     token_verifier: TokenVerifier | None = None,
     rate_limits: RateLimits | None = None,
+    handoff: IntentHandoff | None = None,
 ) -> FastAPI:
     cfg = config or load_config()
     configure_logging(cfg.log_level_number)
@@ -83,6 +94,7 @@ def create_app(
         users=UserResolver(cfg, verifier),
         limiter=RateLimiter(),
         rate_limits=rate_limits or RateLimits(),
+        handoff=handoff if handoff is not None else _default_handoff(cfg),
     )
 
     @asynccontextmanager

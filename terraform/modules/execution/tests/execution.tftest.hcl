@@ -162,6 +162,10 @@ run "lambda_is_separate_python_arm64_with_reserved_concurrency_one" {
     error_message = "Without a zip the placeholder handler is used."
   }
   assert {
+    condition     = var.handler == "betai.execution.lambda_handler.handler"
+    error_message = "The real handler is the paper execution worker betai.execution.lambda_handler.handler."
+  }
+  assert {
     condition     = aws_lambda_function.this.environment[0].variables["BOOKMAKER_SECRET_PREFIX"] == "bet-ai/dev/bookmaker/" && !contains(keys(aws_lambda_function.this.environment[0].variables), "DB_PASSWORD")
     error_message = "The prefix is passed, no password is."
   }

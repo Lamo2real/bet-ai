@@ -78,7 +78,9 @@ def recommendation(
     description=(
         "The only way a bet intent is created. Checks the price, the market terms, the limits and the "
         "STOP BETTING switch again, then places a PAPER bet. The answer says what really happened: "
-        "SUBMITTED (with the intent and its state), NEEDS_REAPPROVAL (nothing placed) or BLOCKED."
+        "SUBMITTED (with the intent and its state), NEEDS_REAPPROVAL (nothing placed) or BLOCKED. "
+        "On AWS the bet is placed by the execution worker, so SUBMITTED can carry an intent that is "
+        "still SUBMISSION_PENDING: read GET /v1/bets/{id} until it moves on."
     ),
     responses={429: {"model": ApiError, **RATE_LIMITED_RESPONSE}},
 )
@@ -92,7 +94,9 @@ def accept(
 ) -> AcceptOutcome:
     # First line on purpose: after body validation (a 400 never uses up a click), before any write.
     accept_rate_limit(request, user, ctx)
-    deps = ExecutionDeps(session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now)
+    deps = ExecutionDeps(
+        session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now, handoff=ctx.handoff
+    )
     return accept_recommendation(deps, user.id, id, body)
 
 
