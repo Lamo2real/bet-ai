@@ -2,7 +2,7 @@
 
 Last updated 2026-11-30, after the TypeScript draft was removed (ADR 0013). This is the honest per-feature status. When code or docs change, update this file in the same branch.
 
-Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected, 1,647 passed and 6 skipped (the skipped ones are live contract tests that need real provider keys); web 187 (vitest, 22 files); Playwright end-to-end and responsive suite 314 passed on chromium against the real Python API with DEMO data (`apps/web/e2e`, about 13 minutes); Terraform: 12 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. Nothing has been run against real AWS, a real Cognito pool, a real data provider or a real bookmaker.
+Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected, 1,647 passed and 6 skipped (the skipped ones are live contract tests that need real provider keys); web 187 (vitest, 22 files); Playwright end-to-end and responsive suite 314 passed on chromium against the real Python API with DEMO data (`apps/web/e2e`, about 13 minutes); Terraform: 13 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. Nothing has been run against real AWS, a real Cognito pool, a real data provider or a real bookmaker.
 
 ## Status words
 
@@ -123,13 +123,13 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 
 | Area | Feature | Status | Notes |
 |---|---|---|---|
-| Infra | Modules: network, database, auth, web, execution, api, ingestion, monitoring | Implemented, integration-tested, mocked | `terraform fmt`, `validate` and `terraform test` with a mocked AWS provider. Checks configuration, not real AWS behaviour |
+| Infra | Modules: network, database, auth, web, execution, api, ingestion, monitoring, waf | Implemented, integration-tested, mocked | `terraform fmt`, `validate` and `terraform test` with a mocked AWS provider. Checks configuration, not real AWS behaviour |
 | Infra | Stage roots dev, test, prod and the state bootstrap | Implemented, integration-tested, mocked | Never applied |
 | Infra | Execution isolation (only the execution role reads bookmaker secrets) | Implemented, integration-tested, mocked | Asserted on the planned policies |
 | Infra | Execution queue with DLQ and `maxReceiveCount` 1 | Implemented, integration-tested, mocked | Plus DLQ alarm |
 | Infra | Budgets and alarms | Implemented, integration-tested, mocked | 50, 80, 100 percent alerts |
 | Infra | Deployment to AWS | Blocked | No valid credentials, spend and deploy approval pending |
-| Infra | WAF | Designed | Planned before LIVE mode |
+| Infra | WAF | Implemented, integration-tested, mocked; off by default; never deployed | `terraform/modules/waf`: web ACL with scope CLOUDFRONT in us-east-1 on the web distribution, AWS managed rule groups Common, KnownBadInputs and AmazonIpReputationList, per IP rate limits (1000 per 5 minutes on everything, 300 on `/v1/` paths), 16 KB body limit, metrics and sampled requests, short-retention log with `authorization` and `cookie` redacted. Switch `waf_enabled` is false in dev, test and prod (planned before LIVE mode). **Does not protect the HTTP API** (AWS WAF cannot attach to HTTP APIs and the SPA calls the API on its own address); the API relies on throttling, the JWT authorizer and backend limits |
 
 ### CI and tooling
 

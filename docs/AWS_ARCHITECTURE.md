@@ -9,6 +9,7 @@ Everything here is serverless: Lambda, API Gateway HTTP API, Aurora Serverless v
 ```mermaid
 flowchart LR
   user([Owner's browser]) -->|HTTPS| cf[CloudFront + security headers]
+  waf[AWS WAF web ACL<br/>optional, us-east-1] -.->|inspects| cf
   cf -->|Origin Access Control| s3web[(S3 site bucket, private)]
   user -->|sign in, PKCE| cog[Cognito user pool]
   user -->|Bearer JWT| apigw[API Gateway HTTP API]
@@ -46,11 +47,12 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 | `execution` | The bet execution Lambda with its own role, the execution queue and DLQ, the queue KMS key and the bookmaker KMS key. | Only this service may submit bets or read bookmaker secrets. |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, and the SPA `config.json`. | The dashboard backend. |
 | `ingestion` | EventBridge Scheduler (3 schedules, created DISABLED), placeholder worker Lambda, ingestion DLQ. | Stage 2 enables it. |
+| `waf` | Optional AWS WAF web ACL (scope CLOUDFRONT, us-east-1) for the web distribution: AWS managed rule groups Common, KnownBadInputs and AmazonIpReputationList, two per IP rate rules, a body size rule, metrics and sampled requests, and a short-retention log with `authorization` and `cookie` redacted. Off by default in every stage (`waf_enabled`). | Edge filtering before LIVE mode (Stage 7). It cannot protect the HTTP API (section 10). |
 | `monitoring` | CloudWatch alarms (including the stuck bet alarm from the reconcile log metric filters), SNS topic, AWS Budgets. | Failures, stuck bets and cost are visible. |
 
 Stage roots live in `terraform/envs/{dev,test,prod}` and wire the modules together with per-stage settings (the `locals.config` block of each `main.tf`). `terraform/bootstrap` creates the remote state bucket.
 
-Dependency order (Terraform derives it): network, database, web, auth, execution, api, ingestion, monitoring. The web module comes before auth and api because its CloudFront domain is the CORS origin and the Cognito callback URL.
+Dependency order (Terraform derives it): network, database, waf (when enabled), web, auth, execution, api, ingestion, monitoring. The web module comes before auth and api because its CloudFront domain is the CORS origin and the Cognito callback URL.
 
 ### Placeholder Lambdas before the backend exists
 
@@ -144,6 +146,22 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 - A budget without cost filters covers the whole account.
 - The CSP API origin is a wildcard until a second apply.
 - NAT is 0 in dev and test. Stage 2 ingestion and any bookmaker call need `nat_gateway_count = 1`.
-- No WAF yet (Stage 7).
+- WAF exists in Terraform but is off by default in every stage, and it covers CloudFront only, not the HTTP API (section 10).
 - The RDS-managed admin secret is named by RDS (`rds!cluster-...`), unlike the old `bet-ai/<stage>/db`.
 - Lock files in `terraform/envs/*` pin provider hashes for the platform that created them. Run `terraform providers lock` for more platforms in CI.
+
+## 10. AWS WAF
+
+Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). Nothing is deployed.
+
+| Item | Setting |
+|---|---|
+| Scope and region | `CLOUDFRONT`, created in `us-east-1` (required for CloudFront). The pinned provider (aws 6.x) has a per-resource `region` argument, so the module sets `region = "us-east-1"` on its resources instead of using an aliased provider |
+| Attachment | The stage root passes the ACL ARN to the `web` module, which sets `web_acl_id` on the distribution. The `web` module rejects a regional ACL ARN |
+| Default action | Allow |
+| Rules | `AWSManagedRulesCommonRuleSet` (10), `AWSManagedRulesKnownBadInputsRuleSet` (20), `AWSManagedRulesAmazonIpReputationList` (30), all with override `none`; `rate-limit-api-per-ip` (40, block, 300 requests per IP in 5 minutes on paths starting with `/v1/`); `rate-limit-per-ip` (50, block, 1000 requests per IP in 5 minutes on everything); `max-body-size` (60, block bodies over 16 KB, oversize counts as a match) |
+| Capacity | About 930 WCU (Common 700, KnownBadInputs 200, IP reputation 25, the rest a few units each), inside the 1,500 WCU included per web ACL |
+| Metrics | CloudWatch metrics and sampled requests on the ACL and on every rule |
+| Logs | `aws-waf-logs-bet-ai-<stage>-web` in us-east-1, 7 days (dev, test) or 14 days (prod). `authorization` and `cookie` headers redacted. Only BLOCK and COUNT decisions are kept unless `log_all_requests` is set in the module |
+
+**What it does not cover.** AWS WAF can be associated with CloudFront, API Gateway REST APIs and load balancers, but not with API Gateway HTTP APIs. The SPA calls the HTTP API on its `execute-api` address (section 6), so API traffic does not pass through CloudFront and the web ACL never sees it. The `/v1/` rate rule only counts requests that reach CloudFront and is there for the day the API is served through it. The API stays protected by stage throttling, the JWT authorizer and the backend limits (`docs/SECURITY.md`). Routing the API through CloudFront would need a `/v1/*` behavior with the API as origin, which conflicts with the current order (CloudFront first, for the CORS origin and the Cognito callback), and the `execute-api` address would stay reachable unless CloudFront adds an origin check. That is an open design item.

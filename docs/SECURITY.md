@@ -28,7 +28,7 @@ flowchart TB
     IDB[(IndexedDB<br/>background image, UI prefs)]
   end
   subgraph TB1["Boundary 1: AWS edge (public)"]
-    CF[CloudFront + S3 static files]
+    CF[CloudFront + S3 static files<br/>optional AWS WAF]
     COG[Cognito hosted sign-in]
     APIGW[API Gateway HTTP API<br/>JWT authorizer, throttling]
   end
@@ -108,6 +108,7 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 | Secure session management | Short-lived access tokens (60 min), refresh rotation, tokens held in memory, sign-out revokes refresh token | designed |
 | Input validation and output encoding | pydantic on every request, response and external payload; React escaping; no HTML from feeds | designed (pydantic schemas implemented) |
 | Rate limiting | API Gateway throttles plus a global in-memory sliding-window limit per client address in `backend/src/betai/api/middleware.py` (implemented, tested). ACCEPT BET also has a per-user limit keyed by the signed-in user id and DON'T BET a separate per-user bucket (`backend/src/betai/api/limits.py`, implemented, tested). All counts are in memory per Lambda instance, so they are best effort, not a shared quota | implemented (per instance) |
+| Edge filtering (WAF) | `terraform/modules/waf`: AWS WAF web ACL on CloudFront (scope CLOUDFRONT, us-east-1) with the AWS managed rule groups Common, KnownBadInputs and AmazonIpReputationList, a per IP rate limit on all requests (1000 in 5 minutes) and on `/v1/` paths (300), a 16 KB body limit, CloudWatch metrics and sampled requests, and a 7 to 14 day log with the `authorization` and `cookie` headers redacted (only blocked and counted requests are logged). Off by default in every stage (`waf_enabled`), planned before LIVE mode. **It does not protect the HTTP API**: AWS WAF cannot be attached to an API Gateway HTTP API, and the SPA calls the API on its `execute-api` address, not through CloudFront. The API relies on API Gateway throttling, the JWT authorizer and the backend limits above | implemented in Terraform (off by default, not deployed) |
 | CSRF protections | Bearer tokens in `Authorization` header, no cookies for API auth, strict CORS allowlist (FastAPI CORS middleware, single `WEB_ORIGIN`), so classic CSRF does not apply; re-evaluate if cookies are introduced | designed |
 | Audit logging | Append-only `audit_events`; CloudTrail for AWS control plane | designed |
 | Sensitive-data redaction | Redacting log filter in `backend/src/betai/api/logs.py` (section 7) and adapter allowlists | partly implemented |
@@ -170,7 +171,7 @@ Other Python specifics:
 - **Database.** On AWS the Lambda connects with IAM authentication (`DB_HOST DB_NAME DB_USER DB_REGION`, token per connection, SSL required, no password anywhere). `DATABASE_URL` is for local use only.
 - **Operations events.** The Lambda handler runs migrations or the DEMO seed only for a direct `Lambda:Invoke` with `{"betaiAction": ...}`; an HTTP event can never trigger one, and seeding is refused when `STAGE=prod`.
 
-Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** the scheduled reconciliation job exists but its schedule is disabled by default and has not run on AWS; the stuck bet alarm (`UnknownIntents`, `OldestUnknownIntentMinutes`) exists in Terraform but can only fire while that schedule runs. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances.
+Open gaps (honest list): **G1** the user's approved terms are not stored as their own approval record, and the market terms shown in a recommendation are read live from the market rows, so a change of settlement rules between the moment the tip was made and the click is only caught when the price source reports different terms (the real feed will). **G2** the scheduled reconciliation job exists but its schedule is disabled by default and has not run on AWS; the stuck bet alarm (`UnknownIntents`, `OldestUnknownIntentMinutes`) exists in Terraform but can only fire while that schedule runs. **G3** `x-settings-warnings` and the rate limit are not signed or shared across Lambda instances. **G4** the WAF web ACL (off by default) covers only CloudFront; the HTTP API has no WAF because AWS WAF cannot attach to HTTP APIs, and serving the API through CloudFront is not designed yet.
 
 ### 5b. Browser sign-in (Cognito, `apps/web/src/auth`)
 
