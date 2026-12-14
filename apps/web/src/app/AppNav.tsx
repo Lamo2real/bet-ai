@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronRight, LogOut } from 'lucide-react';
+import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
@@ -9,6 +9,7 @@ import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useOverview } from '../api/hooks';
 import { MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
+import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
 
 /** Picks waiting. 0 until the overview loads, and a badge or count is never shown for 0. */
@@ -50,6 +51,8 @@ export function BottomNav() {
   const moreActive = PHONE_MORE.some((i) => isActive(i, pathname));
   const MoreIcon = MORE_ICON;
   const trackRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const palette = usePalette();
 
   useEffect(() => setMoreOpen(false), [pathname]);
 
@@ -82,6 +85,7 @@ export function BottomNav() {
             })}
             <li>
               <button
+                ref={moreRef}
                 type="button"
                 className={['bottom-nav__item', moreActive ? 'active' : ''].join(' ')}
                 aria-haspopup="dialog"
@@ -100,6 +104,29 @@ export function BottomNav() {
       </LiquidGlass>
       <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
         <ul className="more-list">
+          {palette ? (
+            <li>
+              <button
+                type="button"
+                className="more-list__item more-list__item--button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setMoreOpen(false);
+                  // After the sheet has handed focus back to More, so the palette keeps it.
+                  setTimeout(() => palette.open({ returnFocus: moreRef.current }), 0);
+                }}
+              >
+                <span className="more-list__icon">
+                  <Search aria-hidden="true" />
+                </span>
+                <span className="more-list__text">
+                  <span className="more-list__label">Search</span>
+                  <span className="more-list__desc">Find any page or setting and go straight there.</span>
+                </span>
+                <ChevronRight className="more-list__chevron" aria-hidden="true" />
+              </button>
+            </li>
+          ) : null}
           {PHONE_MORE.map((item) => {
             const Icon = item.icon;
             return (

@@ -14,6 +14,7 @@ import { timeAgo } from '../lib/format';
 import { usePresence } from '../lib/motion/usePresence';
 import { DUR } from '../lib/motion/tokens';
 import type { ViewportClass } from './useViewport';
+import { PaletteTrigger } from './palette/PaletteTrigger';
 
 export interface RouteHandle {
   title: string;
@@ -161,7 +162,7 @@ function NotificationsButton() {
 
 /**
  * Page header on the page spine: the title (and an eyebrow only when it adds something) on the left;
- * the stop chip, the PAPER and DEMO chips and the bell in a fixed column on the right, aligned on the
+ * the stop chip, the PAPER and DEMO chips, the search trigger (tablet and desktop) and the bell in a fixed column on the right, aligned on the
  * last baseline. The chip slot is reserved from the first paint ("Checking" chips of the same size),
  * so the bar has the same shape on every page and never shows an empty slot.
  */
@@ -203,6 +204,7 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
             ) : null}
             <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} tips={CHIP_TIPS} />
           </div>
+          <PaletteTrigger viewport={viewport} />
           <NotificationsButton />
         </div>
       </header>

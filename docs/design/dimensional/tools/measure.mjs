@@ -30,6 +30,8 @@ const SCREENS = [
   { key: 'update', path: '/', action: 'update', detail: '.update-prompt' },
   // The same pop-up while a DON'T BET can still be undone: one line, away from the skipped row.
   { key: 'update-skip', path: '/picks', action: 'update-skip', detail: '.update-prompt' },
+  // The command palette (Cmd or Ctrl+K) over Home: the top bar trigger on tablet and desktop, More on phones.
+  { key: 'palette', path: '/', action: 'palette', detail: '.palette' },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
@@ -133,6 +135,17 @@ for (const s of SCREENS) {
       await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
       await page.getByRole('button', { name: 'Undo' }).first().waitFor();
       scope = 'article[aria-label^="Skipped"]';
+    }
+    if (s.action === 'palette') {
+      if (vp === 'phone') {
+        await page.getByRole('button', { name: 'More' }).click();
+        await page.getByRole('dialog', { name: 'More' }).getByRole('button', { name: /Search/ }).click();
+      } else {
+        await page.getByRole('banner').getByRole('button', { name: 'Search' }).click();
+      }
+      await page.locator('.palette[data-state="open"]').waitFor();
+      await page.waitForTimeout(300);
+      scope = '.palette';
     }
     if (s.action === 'update' || s.action === 'update-skip') {
       await page.route('**/version.json*', (route) =>
