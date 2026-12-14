@@ -26,7 +26,7 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
   const Icon = tree.icon;
   return (
     <section className="st-tree" aria-labelledby={`tree-${orchard.id}-${tree.id}`} style={{ ['--orchard' as string]: orchard.accent }}>
-      <header className="st-tree__head">
+      <header className="st-tree__head plate-band">
         <span className="st-tree__icon" aria-hidden="true">
           <Icon />
         </span>

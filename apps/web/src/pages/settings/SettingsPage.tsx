@@ -231,7 +231,7 @@ function PhoneSettings({ orchardId, treeId, highlight }: { orchardId?: OrchardId
           </Link>
           <Breadcrumbs items={[{ label: 'Settings', to: '/settings' }, { label: orchard.title }]} />
         </div>
-        <header className="st-drill__head">
+        <header className="st-drill__head plate-band">
           <OrchardBadge orchard={orchard} size="lg" />
           <div>
             <h2 className="st-drill__title">

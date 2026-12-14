@@ -118,6 +118,15 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     ],
   },
   {
+    path: '/bets',
+    h1: 'My bets',
+    targets: [
+      ...COMMON,
+      { name: 'intro', selector: '.bets-intro', min: AA },
+      { name: 'tab (not selected)', selector: '.tabs__tab:not(.is-selected)', min: AA },
+    ],
+  },
+  {
     path: '/settings/appearance/background',
     h1: 'Settings',
     targets: [...COMMON, EYEBROW, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],
