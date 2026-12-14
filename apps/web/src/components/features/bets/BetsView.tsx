@@ -27,7 +27,7 @@ import { Disclosure } from '../../ui/Disclosure';
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { ModeChip } from '../common/ModeChips';
-import { useOverflowHint } from '../common/TableScroll';
+import { TableScroll } from '../common/TableScroll';
 import { useNow, useTimeZone } from '../common/hooks';
 import { BET_RESULT_INFO, BET_STATE_INFO } from '../common/labels';
 import { formatClock } from '../recommendation/recFormat';
@@ -271,20 +271,18 @@ export interface BetsListProps {
 export function BetsTable({ bets, recs }: BetsListProps) {
   const [open, setOpen] = useState<string | null>(null);
   const timeZone = useTimeZone();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const overflow = useOverflowHint(wrapRef);
   const stagger = useFirstLoadStagger('bets-table');
   const cols = 7;
   return (
     <LiquidGlass variant="card" className="bets-table-panel">
-      <div
-        ref={wrapRef}
-        className="f-table-wrap bets-table-wrap"
-        data-overflow={overflow === 'none' ? undefined : overflow}
-        // A box that scrolls sideways must be reachable by keyboard.
-        tabIndex={overflow === 'none' ? undefined : 0}
-        role={overflow === 'none' ? undefined : 'region'}
-        aria-label={overflow === 'none' ? undefined : 'Your bets (scrolls sideways)'}
+      <TableScroll
+        label="Your bets"
+        className="bets-table-wrap"
+        hint={(overflow) => (
+          <p className="bets-scroll-hint" aria-hidden="true">
+            {overflow === 'more' ? 'Scroll for more' : 'End of the table'}
+          </p>
+        )}
       >
         <table className="f-table bets-table" data-testid="bets-table">
           <caption className="visually-hidden">Your bets</caption>
@@ -379,12 +377,7 @@ export function BetsTable({ bets, recs }: BetsListProps) {
             })}
           </tbody>
         </table>
-      </div>
-      {overflow !== 'none' ? (
-        <p className="bets-scroll-hint" aria-hidden="true">
-          {overflow === 'more' ? 'Scroll for more' : 'End of the table'}
-        </p>
-      ) : null}
+      </TableScroll>
     </LiquidGlass>
   );
 }

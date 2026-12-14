@@ -140,7 +140,7 @@ axe-core with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`
 | --- | --- |
 | Pages | Home, Picks, Pick details, Live matches, My bets, Accounts, Results, Settings, a settings leaf (Limits), System health, Help, Page not found, the sign-in screen (fake `/config.json`, nothing sent) |
 | Open states | ACCEPT BET sheet (closed with Escape, nothing placed), DON'T BET undo row (undone afterwards), new version pop-up, notifications panel, "What does this mean?" tip, the "Allow betting again?" confirmation (cancelled), the More menu on a phone |
-| Contrast | A second `color-contrast` pass with the 1 px decorative glass rims (`.lg::before`, `.lg::after`) hidden, because axe marks any text under a pseudo element as "needs review" instead of measuring it. Text and surface colours are unchanged |
+| Contrast | A second `color-contrast` pass with the 1 px decorative glass rims (`.lg::before`, `.lg::after`) hidden, because axe marks any text under a pseudo element as "needs review" instead of measuring it. Text and surface colours are unchanged. A small remainder (bgOverlap, partly covered elements, gradients, very short text) is still "needs review" after this pass (3 to about 100 nodes per scan in a December 2026 run); each scan logs and annotates that count, and the remainder is left to the manual contrast check below |
 
 Limits: axe cannot read the canvas backdrop pixels under translucent glass, so contrast over the moving backdrop is still a manual check; the scan runs in Chromium only.
 

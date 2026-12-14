@@ -32,21 +32,35 @@ export function useOverflowHint(ref: RefObject<HTMLElement | null>): Overflow {
 /**
  * The sideways scrolling box around a table. While the table is wider than the box, the box is a
  * named region in the Tab order, so a keyboard user can scroll it with the arrow keys (WCAG 2.1.1).
+ * `hint` renders under the box only while it scrolls (for example "Scroll for more").
  */
-export function TableScroll({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+export function TableScroll({
+  label,
+  className,
+  hint,
+  children,
+}: {
+  label: string;
+  className?: string;
+  hint?: (overflow: Exclude<Overflow, 'none'>) => ReactNode;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const overflow = useOverflowHint(ref);
   const scrolls = overflow !== 'none';
   return (
-    <div
-      ref={ref}
-      className={className ? `f-table-wrap ${className}` : 'f-table-wrap'}
-      data-overflow={scrolls ? overflow : undefined}
-      tabIndex={scrolls ? 0 : undefined}
-      role={scrolls ? 'region' : undefined}
-      aria-label={scrolls ? `${label} (scrolls sideways)` : undefined}
-    >
-      {children}
-    </div>
+    <>
+      <div
+        ref={ref}
+        className={className ? `f-table-wrap ${className}` : 'f-table-wrap'}
+        data-overflow={scrolls ? overflow : undefined}
+        tabIndex={scrolls ? 0 : undefined}
+        role={scrolls ? 'region' : undefined}
+        aria-label={scrolls ? `${label} (scrolls sideways)` : undefined}
+      >
+        {children}
+      </div>
+      {hint && overflow !== 'none' ? hint(overflow) : null}
+    </>
   );
 }

@@ -42,6 +42,12 @@ async function scan(page: Page): Promise<string[]> {
   const rims = await page.addStyleTag({ content: '.lg::before, .lg::after { content: none !important; }' });
   const contrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
   await rims.evaluate((el) => (el as Element).remove());
+  // A small remainder stays "needs review" even then (text over overlapping boxes, partly covered
+  // text, gradients, very short text). It is covered by the manual contrast check; the count is
+  // recorded so a rise shows up in the report and the logs.
+  const unjudged = contrast.incomplete.reduce((sum, r) => sum + r.nodes.length, 0);
+  test.info().annotations.push({ type: 'contrast needs review', description: `${unjudged} nodes on ${page.url()}` });
+  console.log(`axe contrast needs review: ${unjudged} nodes on ${page.url()}`);
   return [...results.violations, ...contrast.violations].map(
     (v) => `${v.id} [${v.impact}] ${v.help} (${v.nodes.length}): ${v.nodes
       .slice(0, 3)
