@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BetCards, BetsTable, closingLineSentence } from './BetsView';
+import { BetCards, BetsTable, closingLineSentence, resetBetsStagger } from './BetsView';
 import { demoBet } from '../testing/fixtures';
 import { renderWithProviders } from '../testing/render';
+import { MemoryRouter } from 'react-router-dom';
+import { render } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const settled = (over: Parameters<typeof demoBet>[0] = {}) =>
   demoBet({
@@ -77,7 +80,52 @@ describe('ClosingLine in My bets', () => {
     renderWithProviders(<BetsTable bets={[settled(), demoBet({ id: 'bet-open' })]} recs={new Map()} />);
     const table = screen.getByTestId('bets-table');
     const row = within(table).getByTestId('bet-clv');
-    expect(row.closest('td')).toHaveAttribute('colspan', '9');
+    expect(row.closest('td')).toHaveAttribute('colspan', '8');
     expect(row).toHaveTextContent('Opening 2.30, you took 2.40, final 2.20');
+  });
+});
+
+describe('BetsTable motion and layout', () => {
+  it('staggers rows on the first data of the session only, never again (refetch, tab switch)', () => {
+    resetBetsStagger();
+    const first = renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
+    expect(first.container.querySelector('tbody')).toHaveClass('enter-stagger');
+    first.unmount();
+    const again = renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
+    expect(again.container.querySelector('tbody')).not.toHaveClass('enter-stagger');
+  });
+
+  it('says the state once as plain text and keeps the result as the one chip', () => {
+    renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
+    const table = screen.getByTestId('bets-table');
+    expect(within(table).getByText('Finished').closest('.bet-state')).not.toBeNull();
+    expect(within(table).getByText('Won').closest('.status-chip')).not.toBeNull();
+    expect(table.querySelectorAll('tbody tr:first-child .status-chip')).toHaveLength(1);
+  });
+
+  it('cross-fades a result that changed on a refetch, and nothing on the first paint', () => {
+    const open = demoBet({ id: 'bet-x', state: 'BOOKMAKER_ACCEPTED', result: null });
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const ui = (b: ReturnType<typeof demoBet>) => (
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <BetsTable bets={[b]} recs={new Map()} />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+    const { container, rerender } = render(ui(open));
+    expect(container.querySelector('.bets-swap')).toBeNull();
+    rerender(ui({ ...settled({ id: 'bet-x' }) }));
+    const swapped = [...container.querySelectorAll('.bets-swap')];
+    expect(swapped.length).toBeGreaterThan(0);
+    expect(swapped.some((el) => el.textContent?.includes('Won'))).toBe(true);
+  });
+
+  it('right-aligns the figures in mono and keeps the exact strings', () => {
+    renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
+    const table = screen.getByTestId('bets-table');
+    const odds = within(table).getByText('2.40', { selector: '.figure' });
+    expect(odds.closest('td')).toHaveClass('num');
+    expect(within(table).getByText('EUR 12.00', { selector: '.figure' })).toBeInTheDocument();
   });
 });

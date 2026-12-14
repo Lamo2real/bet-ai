@@ -44,7 +44,11 @@ describe('BetsPage', () => {
     setup(1440);
     const table = await screen.findByTestId('bets-table');
     expect(screen.queryByTestId('bet-cards')).toBeNull();
-    expect(within(table).getByRole('columnheader', { name: 'Odds' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'Your odds' })).toHaveClass('num');
+    expect(within(table).getByRole('columnheader', { name: 'Stake' })).toHaveClass('num');
+    expect(within(table).getByRole('columnheader', { name: 'Return' })).toHaveClass('num');
+    // Bookmaker moved into the bet's subline, so nothing clips.
+    expect(within(table).queryByRole('columnheader', { name: 'Bookmaker' })).toBeNull();
     const toggle = within(table).getByRole('button', { name: 'History' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);

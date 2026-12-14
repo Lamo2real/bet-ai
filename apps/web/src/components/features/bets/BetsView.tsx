@@ -1,8 +1,10 @@
 /**
- * Bet intents as a table (tablets, desktops) or stacked cards (phones).
- * State is always an icon + a word. The full state history sits in an expander.
+ * Bet intents as a table (desktops) or stacked cards (phones and tablets).
+ * The result is the one strong status chip of a row (icon + word); the state is plain text with an
+ * icon, said once. Figures (odds, stake, return) are mono tabular and right-aligned. The full state
+ * history sits in an expander. Rows rise in once, on the first data of the session, never on refetch.
  */
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import Decimal from 'decimal.js';
 import {
@@ -50,6 +52,39 @@ export function BetStateChip({ state, size = 'sm' }: { state: BetIntentState; si
   return <StatusChip tone={info.tone} label={info.label} icon={STATE_ICON[state]} size={size} title={info.explain} />;
 }
 
+/** The state as quiet text: icon + word, no chip. The result chip is the strong status of a row. */
+export function BetStateText({ state }: { state: BetIntentState }) {
+  const info = BET_STATE_INFO[state];
+  return (
+    <span className="bet-state" title={info.explain}>
+      <span className="bet-state__icon">{STATE_ICON[state]}</span>
+      <span>{info.label}</span>
+    </span>
+  );
+}
+
+/**
+ * True when `value` differs from what it was on the first render. Used to cross-fade a chip that
+ * changed on a refetch (and never on the first paint).
+ */
+function useChangedSinceMount(value: string): boolean {
+  const first = useRef(value);
+  return first.current !== value;
+}
+
+/**
+ * Wraps a status that can change on a refetch. When it changes, the new one cross-fades in over
+ * --dur-fast (keyed remount, opacity only). Nothing moves on the first paint.
+ */
+function Swap({ value, children }: { value: string; children: ReactNode }) {
+  const changed = useChangedSinceMount(value);
+  return (
+    <span key={value} className={changed ? 'bets-swap' : undefined} data-value={value}>
+      {children}
+    </span>
+  );
+}
+
 export function BetResultText({ bet }: { bet: BetIntent }) {
   if (!bet.result) {
     if (bet.state === 'BOOKMAKER_ACCEPTED') return <span className="muted">Waiting for the match</span>;
@@ -57,6 +92,51 @@ export function BetResultText({ bet }: { bet: BetIntent }) {
   }
   const info = BET_RESULT_INFO[bet.result] ?? { label: bet.result, tone: 'neutral' as const, explain: '' };
   return <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />;
+}
+
+/** Lists that already rose in this session: rows stagger on the first data only, never on refetch. */
+const staggeredLists = new Set<string>();
+
+/** Test helper. */
+export function resetBetsStagger(): void {
+  staggeredLists.clear();
+}
+
+function useFirstLoadStagger(key: string): boolean {
+  const [play] = useState(() => !staggeredLists.has(key));
+  useEffect(() => {
+    staggeredLists.add(key);
+  }, [key]);
+  return play;
+}
+
+type Overflow = 'none' | 'more' | 'end';
+
+/**
+ * Whether a horizontally scrolling box has more to the right. Drives the edge fade and the
+ * "Scroll for more" hint, so a clipped column is never silent.
+ */
+export function useOverflowHint(ref: RefObject<HTMLElement | null>): Overflow {
+  const [state, setState] = useState<Overflow>('none');
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const over = el.scrollWidth - el.clientWidth > 1;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      setState(!over ? 'none' : atEnd ? 'end' : 'more');
+    };
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    ro?.observe(el);
+    if (el.firstElementChild) ro?.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener('scroll', check);
+      ro?.disconnect();
+    };
+  }, [ref]);
+  return state;
 }
 
 /** What came back, or what could come back. */
@@ -161,7 +241,7 @@ export function ClosingLine({ bet }: { bet: BetView }) {
   );
 }
 
-function BetTitle({ bet, rec }: { bet: BetIntent; rec?: Recommendation }) {
+function BetTitle({ bet, rec, children }: { bet: BetIntent; rec?: Recommendation; children?: ReactNode }) {
   const text = rec ? `${rec.player.name}: ${rec.market.label}` : `Pick ${bet.recommendationId}`;
   return (
     <span className="bet-title">
@@ -173,7 +253,18 @@ function BetTitle({ bet, rec }: { bet: BetIntent; rec?: Recommendation }) {
           {rec.fixture.homeTeam} vs {rec.fixture.awayTeam}
         </span>
       ) : null}
+      {children}
     </span>
+  );
+}
+
+/** A right-aligned figure with an optional small note under it ("asked for", "if it wins"). */
+function FigureCell({ value, note }: { value: string; note?: string }) {
+  return (
+    <>
+      <span className="figure">{value}</span>
+      {note ? <span className="bets-sub">{note}</span> : null}
+    </>
   );
 }
 
@@ -185,18 +276,29 @@ export interface BetsListProps {
 export function BetsTable({ bets, recs }: BetsListProps) {
   const [open, setOpen] = useState<string | null>(null);
   const timeZone = useTimeZone();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const overflow = useOverflowHint(wrapRef);
+  const stagger = useFirstLoadStagger('bets-table');
+  const cols = 8;
   return (
     <LiquidGlass variant="card" className="bets-table-panel">
-      <div className="f-table-wrap">
+      <div
+        ref={wrapRef}
+        className="f-table-wrap bets-table-wrap"
+        data-overflow={overflow === 'none' ? undefined : overflow}
+        // A box that scrolls sideways must be reachable by keyboard.
+        tabIndex={overflow === 'none' ? undefined : 0}
+        role={overflow === 'none' ? undefined : 'region'}
+        aria-label={overflow === 'none' ? undefined : 'Your bets (scrolls sideways)'}
+      >
         <table className="f-table bets-table" data-testid="bets-table">
           <caption className="visually-hidden">Your bets</caption>
           <thead>
             <tr>
               <th scope="col">Bet</th>
               <th scope="col">State</th>
-              <th scope="col">Bookmaker</th>
               <th scope="col" className="num">
-                Odds
+                Your odds
               </th>
               <th scope="col" className="num">
                 Stake
@@ -211,35 +313,42 @@ export function BetsTable({ bets, recs }: BetsListProps) {
               </th>
             </tr>
           </thead>
-          <tbody>
-            {bets.map((b) => {
+          <tbody className={stagger ? 'enter-stagger' : undefined}>
+            {bets.map((b, i) => {
               const isOpen = open === b.id;
               const odds = oddsText(b);
               const ret = returnText(b);
               const rowId = `bet-history-${b.id}`;
               const hasClv = closingLineSentence(b) !== null;
+              const enter = { '--i': i } as CSSProperties;
               return (
                 <Fragment key={b.id}>
-                  <tr className={hasClv ? 'bets-row--has-clv' : undefined}>
+                  <tr className={hasClv ? 'bets-row--has-clv' : undefined} style={enter}>
                     <th scope="row">
-                      <BetTitle bet={b} rec={recs.get(b.recommendationId)} />
-                      <span className="bet-title__sub">Updated {formatClock(b.updatedAtUtc, timeZone)}</span>
+                      <BetTitle bet={b} rec={recs.get(b.recommendationId)}>
+                        <span className="bet-title__sub">
+                          {b.bookmaker}, updated {formatClock(b.updatedAtUtc, timeZone)}
+                        </span>
+                      </BetTitle>
                     </th>
                     <td>
-                      <BetStateChip state={b.state} />
+                      <Swap value={b.state}>
+                        <BetStateText state={b.state} />
+                      </Swap>
                     </td>
-                    <td>{b.bookmaker}</td>
                     <td className="num">
-                      {odds.value}
-                      <span className="bets-sub">{odds.note}</span>
+                      <FigureCell value={odds.value} note={odds.note === 'got' ? undefined : odds.note} />
                     </td>
-                    <td className="num">{formatMoney(b.stake)}</td>
+                    <td className="num">
+                      <FigureCell value={formatMoney(b.stake)} />
+                    </td>
                     <td>
-                      <BetResultText bet={b} />
+                      <Swap value={b.result ?? b.state}>
+                        <BetResultText bet={b} />
+                      </Swap>
                     </td>
                     <td className="num">
-                      {ret.value}
-                      <span className="bets-sub">{ret.note}</span>
+                      <FigureCell value={ret.value} note={ret.note} />
                     </td>
                     <td className="f-mono bets-ref">{b.platformReference ?? <span className="muted">None yet</span>}</td>
                     <td>
@@ -256,14 +365,14 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                     </td>
                   </tr>
                   {hasClv ? (
-                    <tr className="bets-clv-row">
-                      <td colSpan={9}>
+                    <tr className="bets-clv-row" style={enter}>
+                      <td colSpan={cols}>
                         <ClosingLine bet={b} />
                       </td>
                     </tr>
                   ) : null}
                   <tr id={rowId} hidden={!isOpen} className="bets-history-row">
-                    <td colSpan={9}>
+                    <td colSpan={cols}>
                       {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
                       <BetHistory bet={b} />
                     </td>
@@ -274,43 +383,48 @@ export function BetsTable({ bets, recs }: BetsListProps) {
           </tbody>
         </table>
       </div>
+      {overflow !== 'none' ? (
+        <p className="bets-scroll-hint" aria-hidden="true">
+          {overflow === 'more' ? 'Scroll for more' : 'End of the table'}
+        </p>
+      ) : null}
     </LiquidGlass>
   );
 }
 
 export function BetCards({ bets, recs }: BetsListProps) {
+  const stagger = useFirstLoadStagger('bet-cards');
   return (
-    <ul className="bet-cards" data-testid="bet-cards">
-      {bets.map((b) => {
+    <ul className={['bet-cards', stagger ? 'enter-stagger' : ''].join(' ')} data-testid="bet-cards">
+      {bets.map((b, i) => {
         const odds = oddsText(b);
         const ret = returnText(b);
         return (
-          <li key={b.id}>
+          <li key={b.id} style={{ '--i': i } as CSSProperties}>
             <LiquidGlass as="article" variant="card" className="bet-card">
               <div className="bet-card__top">
-                <BetStateChip state={b.state} size="md" />
+                <Swap value={b.state}>
+                  <BetStateText state={b.state} />
+                </Swap>
+                <Swap value={b.result ?? b.state}>
+                  <BetResultText bet={b} />
+                </Swap>
                 <ModeChip mode={b.mode} />
               </div>
               <BetTitle bet={b} rec={recs.get(b.recommendationId)} />
               {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
               <dl className="f-facts bet-card__facts">
                 <div className="f-fact">
-                  <dt className="f-fact__label">Odds ({odds.note})</dt>
-                  <dd className="f-fact__value">{odds.value}</dd>
+                  <dt className="f-fact__label">{odds.note === 'got' ? 'Your odds' : `Your odds (${odds.note})`}</dt>
+                  <dd className="f-fact__value figure">{odds.value}</dd>
                 </div>
                 <div className="f-fact">
                   <dt className="f-fact__label">Stake</dt>
-                  <dd className="f-fact__value">{formatMoney(b.stake)}</dd>
+                  <dd className="f-fact__value figure">{formatMoney(b.stake)}</dd>
                 </div>
                 <div className="f-fact">
                   <dt className="f-fact__label">Return ({ret.note})</dt>
-                  <dd className="f-fact__value">{ret.value}</dd>
-                </div>
-                <div className="f-fact">
-                  <dt className="f-fact__label">Result</dt>
-                  <dd className="f-fact__value">
-                    <BetResultText bet={b} />
-                  </dd>
+                  <dd className="f-fact__value figure">{ret.value}</dd>
                 </div>
                 <div className="f-fact">
                   <dt className="f-fact__label">Bookmaker</dt>

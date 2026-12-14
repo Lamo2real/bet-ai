@@ -2,7 +2,7 @@
 .bets-table th,
 .bets-table td { vertical-align: middle; }
 .bets-table tbody th { min-inline-size: 14rem; }
-.bets-sub { display: block; font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-regular); }
+.bets-sub { display: block; font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-regular); font-family: var(--font-sans); }
 .bets-ref { font-size: var(--text-xs); white-space: nowrap; word-break: normal; }
 .bets-expand {
   display: inline-flex;
@@ -19,8 +19,8 @@
 }
 .bets-expand svg { inline-size: 16px; block-size: 16px; transition: transform var(--dur-base) var(--ease-out); }
 .bets-expand[aria-expanded='true'] svg { transform: rotate(180deg); }
-.bets-expand:hover { background: rgb(255 255 255 / 0.08); }
-.bets-history-row > td { background: rgb(0 0 0 / 0.18); }
+.bets-expand:hover { background: var(--surface-hover); }
+.bets-history-row > td { background: var(--surface-press); }
 .bets-reason { font-size: var(--text-sm); color: var(--color-text-muted); }
 
 .bet-title { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
@@ -30,8 +30,10 @@
 
 .bet-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .bet-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--card-pad-block) var(--card-pad-inline); }
-.bet-card__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.bet-card__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.bet-card__top > :last-child { margin-inline-start: auto; }
 .bet-card__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .bet-card__facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .bet-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .bet-history__item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); }
@@ -47,3 +49,24 @@
 .bets-row--has-clv > th,
 .bets-row--has-clv > td { border-block-end: 0; }
 .bets-clv-row > td { padding-block-start: 0; }
+
+/* State: quiet text with a 16 px icon, said once per row. The result chip is the strong status. */
+.bet-state { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); white-space: nowrap; }
+.bet-state__icon { display: inline-flex; flex: none; inline-size: 16px; block-size: 16px; }
+.bet-state__icon svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; translate: 0 -0.5px; }
+
+/* Figures: Geist Mono tabular, right-aligned in their columns, on one baseline. */
+.bets-table .num .figure { display: block; font-size: var(--text-sm); color: var(--color-text); }
+.bets-table th.num,
+.bets-table td.num { text-align: end; }
+
+/* A status that changed on a refetch cross-fades in (opacity only). Reduced motion: --dur-fast is instant. */
+.bets-swap { display: contents; }
+.bets-swap > * { animation: fade-in var(--dur-fast) var(--ease-out); }
+
+/* Sideways overflow is never silent: an edge fade while there is more, plus a hint under the table. */
+.bets-table-wrap[data-overflow='more'] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+.bets-table-wrap[data-overflow]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.bets-scroll-hint { margin: 0; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--text-xs); color: var(--color-text-faint); text-align: end; }
