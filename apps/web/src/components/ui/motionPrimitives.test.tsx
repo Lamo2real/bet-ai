@@ -219,3 +219,46 @@ describe('Toast deadline window (no duration given)', () => {
     expect(line.style.getPropertyValue('--tll-delay')).toBe('-4000ms');
   });
 });
+
+describe('SlidingIndicator on first mount', () => {
+  it('measures the selected item on the first render, not only after a change', async () => {
+    const { useRef } = await import('react');
+    const { SlidingIndicator } = await import('./SlidingIndicator');
+    document.documentElement.dataset.motion = 'full';
+    function Track() {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref}>
+          <SlidingIndicator containerRef={ref} selector='[aria-current="page"]' selectedKey="/" axis="y" />
+          <a href="/" aria-current="page">
+            Home
+          </a>
+        </div>
+      );
+    }
+    const { container } = render(<Track />);
+    await act(async () => {});
+    expect(container.querySelector('.sliding-indicator')).not.toBeNull();
+    expect(container.firstElementChild).toHaveAttribute('data-indicator');
+  });
+
+  it('renders nothing under reduced motion (the per-item fill swaps instantly)', async () => {
+    const { useRef } = await import('react');
+    const { SlidingIndicator } = await import('./SlidingIndicator');
+    document.documentElement.dataset.motion = 'reduced';
+    function Track() {
+      const ref = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={ref}>
+          <SlidingIndicator containerRef={ref} selector='[aria-current="page"]' selectedKey="/" />
+          <a href="/" aria-current="page">
+            Home
+          </a>
+        </div>
+      );
+    }
+    const { container } = render(<Track />);
+    await act(async () => {});
+    expect(container.querySelector('.sliding-indicator')).toBeNull();
+  });
+});

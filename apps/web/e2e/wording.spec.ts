@@ -43,16 +43,45 @@ test('Settings summaries use plain words, not "edge"', async ({ page }) => {
 test('the paper mode chip and Review picks are glass, not solid orange', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openPage(page, '/', 'Home');
+  await expect(page.locator('.topbar__status .mode-chips__slot--mode')).toHaveText(/Paper mode/i);
   const colours = await page.evaluate(() => {
     const pick = (sel: string) => {
       const el = document.querySelector(sel);
       return el ? getComputedStyle(el).backgroundColor : null;
     };
-    return { chip: pick('.topbar__status .chip--accent'), cta: pick('.ov-hello__cta') };
+    return { chip: pick('.topbar__status .mode-chips__slot--mode'), cta: pick('.ov-lead__cta') };
   });
   expect(colours.chip, 'paper chip found').not.toBeNull();
   expect(colours.cta, 'Review picks found').not.toBeNull();
   for (const c of [colours.chip, colours.cta]) expect(c).not.toBe('rgb(255, 90, 31)');
+});
+
+test.describe('the default backdrop is "Night lines" and calm', () => {
+  test.afterEach(async () => {
+    await patchSettings({ appearance: { background: 'STRIPES' } });
+  });
+
+  test('the picker names it in plain words, and text sits on it without a band', async ({ page }) => {
+    await patchSettings({ appearance: { background: 'STRIPES' } });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openPage(page, '/settings/appearance/background', 'Settings');
+    await expect(page.locator('.st-bg__name', { hasText: 'Night lines' })).toBeVisible();
+    await expect(page.getByText(/Blue light stripes/)).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('data-backdrop', 'calm');
+  });
+
+  test('any other preset is busy, so the top bar gets one full-width band', async ({ page }) => {
+    await patchSettings({ appearance: { background: 'CITY' } });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openPage(page, '/', 'Home');
+    await expect(page.locator('html')).toHaveAttribute('data-backdrop', 'busy');
+    const band = await page.locator('header.topbar').evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, width: el.getBoundingClientRect().width, main: document.querySelector('main')!.getBoundingClientRect().width };
+    });
+    expect(band.bg, 'the band has a fill').not.toBe('rgba(0, 0, 0, 0)');
+    expect(Math.abs(band.width - band.main), 'the band is as wide as the page, not a pill under the title').toBeLessThanOrEqual(1);
+  });
 });
 
 test.describe('a custom picture is saved on this device only', () => {

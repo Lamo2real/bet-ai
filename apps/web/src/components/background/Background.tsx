@@ -3,6 +3,7 @@ import type { BackgroundPreset } from '../../api/types';
 import { DRAWERS, PRESETS, type PresetKey } from './presets';
 import { colorCss, useColorBackground } from './colorBackground';
 import { useCustomPicture, useEffectiveDim } from './useCustomPicture';
+import { backdropBusyness } from './busyness';
 import './background.css';
 
 export interface BackgroundProps {
@@ -81,7 +82,8 @@ function CustomImage({ url }: { url: string }) {
  * Fixed full-screen backdrop behind the whole app. Decorative only
  * (aria-hidden). The dim layer keeps text readable on busy pictures, and it is
  * raised automatically for bright custom pictures (see luminance.ts).
- * CUSTOM falls back to STRIPES until a picture is saved.
+ * CUSTOM falls back to the default (Night lines) until a picture is saved. It also tells the page
+ * whether text needs a plate band (html[data-backdrop], see busyness.ts).
  */
 export function Background({ preset, dim }: BackgroundProps) {
   const picture = useCustomPicture(preset === 'CUSTOM');
@@ -91,6 +93,12 @@ export function Background({ preset, dim }: BackgroundProps) {
   const showPreset: PresetKey = preset === 'CUSTOM' || preset === 'COLOR' ? 'STRIPES' : preset;
   const showCanvas = (preset !== 'CUSTOM' && preset !== 'COLOR') || customMissing;
   const clampedDim = Math.max(0, Math.min(80, effective));
+  const backdrop = backdropBusyness(preset, { customMissing });
+
+  // html[data-backdrop]: "busy" turns on the plate band under bare text (global.css).
+  useEffect(() => {
+    document.documentElement.dataset.backdrop = backdrop;
+  }, [backdrop]);
 
   return (
     <div className="bg" aria-hidden="true" data-background={preset} data-dim={clampedDim} data-auto-dim={adjusted ? 'on' : 'off'}>

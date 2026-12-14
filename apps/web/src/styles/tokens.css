@@ -171,7 +171,7 @@
   --nav-inset: var(--space-4);
   /* Stacked nav tabs (icon over word): bottom bar and rail. */
   --nav-tab-h: 56px;
-  --nav-tab-icon: 24px;
+  --nav-tab-icon: 20px;
   /* Card padding (glass cards and feature panels). Phones under 480 px keep more line width. */
   --card-pad-block: var(--space-5);
   --card-pad-inline: var(--space-4);

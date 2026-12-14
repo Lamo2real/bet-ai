@@ -11,7 +11,7 @@ const BASE = process.argv[2] ?? 'http://localhost:5173';
 const VIEWPORTS = { phone: [390, 844], tablet: [834, 1112], desktop: [1440, 900] };
 
 const SCREENS = [
-  { key: 'overview', path: '/', detail: '.f-grid--tiles > .lg' },
+  { key: 'overview', path: '/', detail: '.ov-facts-panel, .ov-picks-panel' },
   { key: 'picks', path: '/picks', detail: 'article.rec-card' },
   // parts: elements too deep for the detail walk, measured with their descendants (the safer gambling note).
   { key: 'accept', path: '/picks', action: 'accept', detail: '.accept-sheet', parts: ['.accept-sheet .rg-note'] },

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, Radio, Settings, Ticket, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, Settings, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -17,7 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Home', short: 'Home', icon: House, description: 'Your money and what needs you today.', section: 'today' },
   { key: 'picks', to: '/picks', label: 'Picks', short: 'Picks', icon: Inbox, description: 'Bets the AI suggests. You decide yes or no.', section: 'today' },
-  { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Radio, description: 'Matches we are watching, with lineups.', section: 'today' },
+  { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Timer, description: 'Matches we are watching, with lineups.', section: 'today' },
   { key: 'bets', to: '/bets', label: 'My bets', short: 'Bets', icon: Ticket, description: 'Every bet you accepted and how it went.', section: 'money' },
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
   { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },

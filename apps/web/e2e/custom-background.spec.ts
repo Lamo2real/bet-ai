@@ -79,9 +79,10 @@ async function measure(page: Page, selector: string): Promise<{ count: number; w
 
 const COMMON: Target[] = [
   { name: 'page title', selector: 'h1', min: AA_LARGE },
-  { name: 'eyebrow', selector: '.topbar .eyebrow', min: AA },
   { name: 'mode chips', selector: '.topbar__status .chip', min: AA },
 ];
+/** The eyebrow over the title, on pages that have one (Home has none: it would only repeat the title). */
+const EYEBROW: Target = { name: 'eyebrow', selector: '.topbar .eyebrow', min: AA };
 
 const PAGES: { path: string; h1: string; targets: Target[] }[] = [
   {
@@ -89,9 +90,11 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     h1: 'Home',
     targets: [
       ...COMMON,
-      { name: 'greeting', selector: '.ov-hello__greeting', min: AA },
-      { name: 'summary', selector: '.ov-hello__summary', min: AA },
-      { name: 'Review picks button', selector: '.ov-hello__cta', min: AA },
+      // The greeting became a context line (the date and when prices were checked).
+      { name: 'context line', selector: '.ov-lead__context', min: AA },
+      { name: 'summary', selector: '.ov-lead__headline', min: AA },
+      { name: 'Review picks button', selector: '.ov-lead__cta', min: AA },
+      { name: 'section title', selector: '.f-section__title', min: AA },
     ],
   },
   {
@@ -99,6 +102,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     h1: 'Picks',
     targets: [
       ...COMMON,
+      EYEBROW,
       { name: 'intro (summary)', selector: '.picks-head__summary', min: AA },
       { name: 'intro (hint)', selector: '.picks-head__hint', min: AA },
       { name: 'card competition line', selector: '.rec-card__competition', min: AA },
@@ -107,7 +111,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
   {
     path: '/settings/appearance/background',
     h1: 'Settings',
-    targets: [...COMMON, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],
+    targets: [...COMMON, EYEBROW, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],
   },
 ];
 

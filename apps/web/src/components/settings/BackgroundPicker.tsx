@@ -310,8 +310,8 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
       </div>
 
       <p className="st-bg__local" data-testid="picture-local-note">
-        Your picture and your colours are saved on this device only. On another phone, computer or browser you will see the blue
-        stripes until you choose them there too.
+        Your picture and your colours are saved on this device only. On another phone, computer or browser you will see the default
+        Night lines backdrop until you choose them there too.
       </p>
 
       <ConfirmDialog
@@ -319,7 +319,7 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
         title="Remove your picture?"
         description={
           value === 'CUSTOM'
-            ? 'Your picture is deleted from this device and the app goes back to Blue light stripes. You can add a picture again any time.'
+            ? 'Your picture is deleted from this device and the app goes back to Night lines, the default backdrop. You can add a picture again any time.'
             : 'Your picture is deleted from this device. You can add a picture again any time.'
         }
         confirmLabel="Yes, remove it"

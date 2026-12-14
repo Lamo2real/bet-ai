@@ -247,7 +247,7 @@ html[data-motion='reduced'] .skeleton::after {
    text sits directly on the backdrop. .plate-band--always opts in regardless. */
 :root[data-backdrop='busy'] .plate-band,
 .plate-band--always {
-  display: block;
+  /* No display here: a band keeps its own layout (grid heads stay grids). */
   inline-size: 100%;
   padding: var(--space-3) var(--space-4);
   background: var(--plate-tint);
@@ -258,16 +258,17 @@ html[data-motion='reduced'] .skeleton::after {
 }
 
 /* ---------- View transitions (route change) ----------
- * The root cross-fades quickly; main content rises 8 px on enter only. Chrome (top bar, nav, mode chips,
- * safer gambling note) carries vt-static and never blinks. Without the API: an instant cut. */
+ * The root's old and new images cross-fade over the same 180 ms on the same curve. They are blended
+ * with plus-lighter, so their opacities always add up to 1 and every unchanged pixel (the navigation,
+ * the chips, the backdrop) stays exactly still: nothing blinks, and nothing needs a name for it.
+ * main (.vt-page) and the page title are named only while a transition runs (app/shell.css), because a
+ * named element is a backdrop root and glass inside it would stop blurring. main rises 8 px on enter
+ * only. Without the API: an instant cut. */
 ::view-transition-old(root) {
-  animation: vt-fade-out 80ms var(--ease-exit) both;
+  animation: vt-fade-out 180ms linear both;
 }
 ::view-transition-new(root) {
-  animation: vt-fade-in 180ms var(--ease-out) both;
-}
-.vt-page {
-  view-transition-name: vt-page;
+  animation: vt-fade-in 180ms linear both;
 }
 ::view-transition-old(vt-page) {
   animation: vt-fade-out 80ms var(--ease-exit) both;
@@ -375,11 +376,7 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
  * TODO(graduated-glass): each area branch moves its headers to .plate-band (full width) or .page-head and
  * removes its class from this list; the list is deleted in the last area merge. Until then the existing
  * plates keep muted text at 4.5:1 and the big title at 3:1 on any picture, even pure white. */
-.topbar__titles,
-.ov-hello,
 .picks-head__text,
-.f-section__titles,
-.f-more-link,
 .f-page > p.muted,
 .live-intro,
 .st-tree__head,
@@ -393,25 +390,18 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
 }
-.topbar__titles,
-.ov-hello,
 .picks-head__text,
-.f-section__titles,
 .live-intro,
 .f-page > p.muted,
 .st-tree__head,
 .breadcrumbs { padding: var(--space-3) var(--space-4); }
-.topbar__titles,
-.ov-hello,
 .picks-head__text,
-.f-section__titles,
 .f-page > p.muted,
 .breadcrumbs,
 .st-two__crumbs { inline-size: fit-content; max-inline-size: 100%; }
-.f-more-link { padding-inline: var(--space-4); border-radius: var(--radius-pill); }
 .tabs__list { padding-inline: var(--space-2); }
 .st-two__crumbs { padding: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar__titles, .ov-hello, .picks-head__text, .f-section__titles, .f-more-link, .f-page > p.muted, .live-intro,
+  .picks-head__text, .f-page > p.muted, .live-intro,
   .st-tree__head, .breadcrumbs, .st-two__crumbs, .tabs__list { background: var(--glass-solid); }
 }
