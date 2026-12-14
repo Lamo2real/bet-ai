@@ -61,7 +61,7 @@ terraform plan -out tfplan
 terraform apply tfplan
 ```
 
-Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1).
+Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1), `waf_enabled` (AWS WAF on CloudFront, off by default, section 6 step 9).
 
 Run `test` and `prod` the same way from their folders. Prod: read the plan twice.
 
@@ -94,6 +94,8 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
 6. **Smoke test:** open `web_url`, check `GET <api_url>/v1/health` answers, and that another `/v1/` route answers 401 without a token.
 7. **Reconciliation schedule** (optional): the `bet-ai-<stage>-reconcile` schedule is created DISABLED. To switch it on, set `reconcile_schedule_enabled = true` for the stage and apply in a reviewed change. In dev and test it keeps Aurora from pausing (`docs/COST_ESTIMATE.md`). It only sends status queries.
 8. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
+
+9. **AWS WAF** (optional, planned before LIVE mode): set `waf_enabled = true` for the stage and apply in a reviewed change. The plan creates a web ACL, a log group `aws-waf-logs-bet-ai-<stage>-web` and a logging configuration, all in us-east-1, and updates the CloudFront distribution in place (`web_acl_id`). The deploying role needs WAFv2 permissions in us-east-1 plus `logs:PutResourcePolicy` and `logs:DescribeResourcePolicies` (WAF adds the log group resource policy itself). It costs about USD 11 a month per stage (`docs/COST_ESTIMATE.md`); raise the prod budget first. After the apply, check the web app still loads and look at the ACL's sampled requests in the WAF console. It does not cover the HTTP API (`docs/AWS_ARCHITECTURE.md` section 10). To remove it, set `waf_enabled = false` and apply: the distribution is detached first, then the ACL is deleted.
 
 The Aurora database pauses after 300 seconds idle in dev and test. The first request after a pause can take several seconds.
 

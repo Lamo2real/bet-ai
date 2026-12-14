@@ -30,6 +30,13 @@ locals {
       throttle_burst_limit = 40
       lambda_memory_mb     = 512
     }
+    # AWS WAF on CloudFront. Off by default in every stage: the design plans it before LIVE mode (Stage 7).
+    waf = {
+      enabled               = false
+      rate_limit_per_ip     = 1000
+      api_rate_limit_per_ip = 300
+      log_retention_days    = 7
+    }
     log_retention_days = 7
     monthly_budget_usd = 50
   }
@@ -37,6 +44,7 @@ locals {
   cognito_domain_prefix = coalesce(var.cognito_domain_prefix, local.config.auth.domain_prefix)
   nat_gateway_count     = var.nat_gateway_count != null ? var.nat_gateway_count : local.config.network.nat_gateway_count
   monthly_budget_usd    = var.monthly_budget_usd != null ? var.monthly_budget_usd : local.config.monthly_budget_usd
+  waf_enabled           = var.waf_enabled != null ? var.waf_enabled : local.config.waf.enabled
 
   # Deterministic name so the execution queue policy can name the API role without a dependency cycle.
   api_role_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/bet-ai-${local.stage}-api"
@@ -85,6 +93,17 @@ module "database" {
   log_retention_days        = local.config.log_retention_days
 }
 
+# CloudFront web ACL. Its resources set region = "us-east-1" themselves (a CLOUDFRONT scope rule).
+module "waf" {
+  source = "../../modules/waf"
+  count  = local.waf_enabled ? 1 : 0
+
+  stage                 = local.stage
+  rate_limit_per_ip     = local.config.waf.rate_limit_per_ip
+  api_rate_limit_per_ip = local.config.waf.api_rate_limit_per_ip
+  log_retention_days    = local.config.waf.log_retention_days
+}
+
 # The web module goes first: its CloudFront domain is the CORS origin and the Cognito callback.
 module "web" {
   source = "../../modules/web"
@@ -96,6 +115,7 @@ module "web" {
   custom_domain_name     = var.web_domain_name
   custom_certificate_arn = var.web_certificate_arn
   protect_data           = local.config.database.protect_data
+  web_acl_arn            = local.waf_enabled ? module.waf[0].web_acl_arn : ""
 }
 
 module "auth" {

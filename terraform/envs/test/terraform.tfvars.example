@@ -3,3 +3,4 @@
 # cognito_domain_prefix = "bet-ai-test-yourname"   # must be unique in the region
 # alarm_email           = "you@example.com"
 # monthly_budget_usd    = 50
+# waf_enabled           = true                  # AWS WAF on CloudFront (off by default, costs about USD 11 a month)
