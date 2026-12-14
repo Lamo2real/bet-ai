@@ -41,3 +41,14 @@ variable "protect_data" {
   type        = bool
   default     = false
 }
+
+variable "web_acl_arn" {
+  description = "Optional AWS WAF web ACL ARN (scope CLOUDFRONT, us-east-1, from the waf module). Empty means no WAF."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.web_acl_arn == "" || can(regex("^arn:aws:wafv2:us-east-1:[0-9]{12}:global/webacl/", var.web_acl_arn))
+    error_message = "web_acl_arn must be a WAFv2 web ACL with scope CLOUDFRONT (arn:aws:wafv2:us-east-1:<account>:global/webacl/...)."
+  }
+}
