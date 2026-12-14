@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './features.css';
 
 export interface BandSectionProps {
   /** Used for the heading id (`${id}-title`) and as the section id (for #links). */

@@ -731,7 +731,9 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
    passes AA as measured. On a busy backdrop (every other preset, colour or picture) it gets a full
    width band, never a shrink-wrapped pill. */
 .st-tree__desc,
-.st-drill__desc {
+.st-drill__desc,
+.st-tree__where,
+.st-page .breadcrumbs a {
   color: var(--color-text);
 }
 .st-page .breadcrumbs {
