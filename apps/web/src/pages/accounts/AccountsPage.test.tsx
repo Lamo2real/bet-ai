@@ -59,4 +59,30 @@ describe('AccountsPage', () => {
     expect(within(row).queryByText('Demo account')).toBeNull();
     expect(screen.queryByRole('button', { name: /^(connect|remove access)$/i })).toBeNull();
   });
+
+  it('shows only practice (DEMO) accounts, with no hint of a later real-money stage', async () => {
+    mockViewport(390);
+    mockApi({
+      'GET /v1/accounts': () => ({
+        body: {
+          accounts: [
+            account({}),
+            account({
+              id: 'locked-live',
+              provider: 'Locked Live Book',
+              displayName: 'Locked Live Book (read only)',
+              currency: 'USDT',
+              dataSource: 'LIVE',
+            }),
+          ],
+        },
+      }),
+    });
+    renderWithProviders(<AccountsPage />, { route: '/accounts' });
+    await screen.findByRole('article', { name: 'DemoBook Alpha (fictional)' });
+    expect(screen.queryByRole('article', { name: 'Locked Live Book (read only)' })).toBeNull();
+    const text = document.body.textContent ?? '';
+    expect(text).not.toMatch(/Locked Live Book|USDT/);
+    expect(text).not.toMatch(/later stage|real bookmaker account/i);
+  });
 });

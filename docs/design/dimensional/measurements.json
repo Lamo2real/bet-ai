@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-14T04:43:15.555Z",
+ "measuredAt": "2026-12-14T07:11:23.726Z",
  "base": "http://localhost:5221",
  "screens": {
   "overview": {
@@ -33379,547 +33379,7 @@
   },
   "bets": {
    "phone": {
-    "detail": {
-     "name": "article.lg.lg--card",
-     "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-     "x": 16,
-     "y": 459,
-     "w": 358,
-     "h": 506,
-     "pad": [
-      20,
-      16,
-      20,
-      16
-     ],
-     "gap": [
-      16,
-      16
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": 0,
-     "display": "flex",
-     "gtc": "none",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.bet-card__top",
-       "text": "FinishedWonPaper",
-       "x": 32,
-       "y": 479,
-       "w": 326,
-       "h": 28,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span",
-       "text": "Finished",
-       "x": 32,
-       "y": 480,
-       "w": 78,
-       "h": 27,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span",
-       "text": "Won",
-       "x": 122,
-       "y": 481,
-       "w": 58,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.chip.chip--glass",
-       "text": "Paper",
-       "x": 287,
-       "y": 479,
-       "w": 71,
-       "h": 28,
-       "pad": [
-        0,
-        8,
-        0,
-        8
-       ],
-       "gap": [
-        4,
-        4
-       ],
-       "radius": 999,
-       "border": 1,
-       "font": 12,
-       "weight": "540",
-       "lh": 18.6,
-       "minH": 28,
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "span.bet-title",
-       "text": "Callum Reade: Over 1.5 shotsNorthbridge ",
-       "x": 32,
-       "y": 523,
-       "w": 326,
-       "h": 45,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "a.bet-title__link",
-       "text": "Callum Reade: Over 1.5 shots",
-       "x": 32,
-       "y": 523,
-       "w": 326,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "600",
-       "lh": 24.8,
-       "minH": 24,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.bet-title__sub",
-       "text": "Northbridge FC vs Harbour City Athletic",
-       "x": 32,
-       "y": 550,
-       "w": 326,
-       "h": 19,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 12,
-       "weight": "420",
-       "lh": 18.6,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.bets-reason",
-       "text": "Won. Paid EUR 26.72.",
-       "x": 32,
-       "y": 584,
-       "w": 326,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "dl.f-facts.bet-card__facts",
-       "text": "Your odds5.10StakeEUR 5.24Return (paid b",
-       "x": 32,
-       "y": 622,
-       "w": 326,
-       "h": 166,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        12,
-        24
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "grid",
-       "gtc": "151px 151px"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "Your odds5.10",
-       "x": 32,
-       "y": 622,
-       "w": 151,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "StakeEUR 5.24",
-       "x": 207,
-       "y": 622,
-       "w": 151,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "Return (paid back)EUR 26.72",
-       "x": 32,
-       "y": 683,
-       "w": 151,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "BookmakerDemoBook Beta",
-       "x": 207,
-       "y": 683,
-       "w": 151,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "ReferencePAPER-a3b1d414",
-       "x": 32,
-       "y": 743,
-       "w": 151,
-       "h": 45,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.bet-clv",
-       "text": "Opening 5.20, you took 5.10, final 4.74:",
-       "x": 32,
-       "y": 804,
-       "w": 326,
-       "h": 75,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        8
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.bet-clv__text",
-       "text": "Opening 5.20, you took 5.10, final 4.74:",
-       "x": 32,
-       "y": 804,
-       "w": 326,
-       "h": 43,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.infotip.bet-clv__tip",
-       "text": "?",
-       "x": 32,
-       "y": 856,
-       "w": 24,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.disclosure",
-       "text": "What happened7 stepsCreatedFri 4 Dec, 13",
-       "x": 32,
-       "y": 896,
-       "w": 326,
-       "h": 49,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 1,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "button.disclosure__trigger",
-       "text": "What happened7 steps",
-       "x": 32,
-       "y": 897,
-       "w": 326,
-       "h": 48,
-       "pad": [
-        8,
-        0,
-        8,
-        0
-       ],
-       "gap": [
-        12,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "600",
-       "lh": 24.8,
-       "minH": 48,
-       "display": "flex",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      390,
@@ -33927,7 +33387,7 @@
     ],
     "doc": [
      390,
-     2148
+     844
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -33984,7 +33444,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -34089,7 +33549,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -34141,11 +33601,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)Whic",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 2148,
+     "h": 828,
      "pad": [
       16,
       16,
@@ -34167,11 +33627,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 1857,
+     "h": 536,
      "pad": [
       0,
       0,
@@ -34193,11 +33653,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 1857,
+     "h": 536,
      "pad": [
       0,
       0,
@@ -34221,11 +33681,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Which betsPaper bets (3)Real money (0)Pa",
+      "text": "Which betsPaper betsReal moneyPaper bets",
       "x": 16,
       "y": 191,
       "w": 358,
-      "h": 1809,
+      "h": 488,
       "pad": [
        0,
        0,
@@ -34248,7 +33708,7 @@
      {
       "depth": 1,
       "name": "fieldset.segmented",
-      "text": "Which betsPaper bets (3)Real money (0)",
+      "text": "Which betsPaper betsReal money",
       "x": 16,
       "y": 191,
       "w": 358,
@@ -34302,7 +33762,7 @@
      {
       "depth": 2,
       "name": "div.segmented__track",
-      "text": "Paper bets (3)Real money (0)",
+      "text": "Paper betsReal money",
       "x": 16,
       "y": 191,
       "w": 358,
@@ -34329,7 +33789,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Paper bets (3)",
+      "text": "Paper bets",
       "x": 21,
       "y": 196,
       "w": 169,
@@ -34384,7 +33844,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 41,
+      "x": 53,
       "y": 208,
       "w": 16,
       "h": 16,
@@ -34410,10 +33870,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Paper bets (3)",
-      "x": 65,
+      "text": "Paper bets",
+      "x": 77,
       "y": 204,
-      "w": 105,
+      "w": 82,
       "h": 25,
       "pad": [
        0,
@@ -34437,7 +33897,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Real money (0)",
+      "text": "Real money",
       "x": 194,
       "y": 196,
       "w": 175,
@@ -34492,7 +33952,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 213,
+      "x": 226,
       "y": 208,
       "w": 16,
       "h": 16,
@@ -34518,10 +33978,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Real money (0)",
-      "x": 237,
+      "text": "Real money",
+      "x": 250,
       "y": 204,
-      "w": 112,
+      "w": 88,
       "h": 25,
       "pad": [
        0,
@@ -34571,12 +34031,120 @@
      },
      {
       "depth": 1,
-      "name": "div.tabs",
-      "text": "Accepted3Waiting0Problems0Open0Settled3F",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 16,
       "y": 381,
       "w": 358,
-      "h": 1619,
+      "h": 299,
+      "pad": [
+       40,
+       24,
+       40,
+       24
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__refract",
+      "text": "",
+      "x": 16,
+      "y": 381,
+      "w": 358,
+      "h": 299,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 16,
+      "y": 381,
+      "w": 358,
+      "h": 299,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 167,
+      "y": 421,
+      "w": 56,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "56px"
+     },
+     {
+      "depth": 3,
+      "name": "svg.lucide.lucide-circle-exclamation-point",
+      "text": "",
+      "x": 183,
+      "y": 437,
+      "w": 24,
+      "h": 24,
       "pad": [
        0,
        0,
@@ -34597,447 +34165,96 @@
       "gtc": "none"
      },
      {
+      "depth": 4,
+      "name": "circle",
+      "text": "",
+      "x": 185,
+      "y": 439,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
       "depth": 2,
-      "name": "div.tabs__list",
-      "text": "Bet groups",
-      "x": 16,
-      "y": 381,
-      "w": 358,
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 100,
+      "y": 489,
+      "w": 189,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "600",
+      "lh": 25,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 40,
+      "y": 526,
+      "w": 310,
       "h": 50,
       "pad": [
        0,
-       8,
        0,
-       8
+       0,
+       0
       ],
       "gap": [
-       4,
-       4
+       "normal",
+       "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Accepted3",
-      "x": 25,
-      "y": 382,
-      "w": 133,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 41,
-      "y": 394,
-      "w": 74,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 123,
-      "y": 397,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Waiting0",
-      "x": 162,
-      "y": 382,
-      "w": 117,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 178,
-      "y": 394,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 244,
-      "y": 397,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Problems0",
-      "x": 284,
-      "y": 382,
-      "w": 132,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 300,
-      "y": 394,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 380,
-      "y": 397,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Open0",
-      "x": 419,
-      "y": 382,
-      "w": 100,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 435,
-      "y": 394,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 484,
-      "y": 397,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Settled3",
-      "x": 523,
-      "y": 382,
-      "w": 115,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 539,
-      "y": 394,
-      "w": 56,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 604,
-      "y": 397,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.tabs__panel",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 16,
-      "y": 431,
-      "w": 358,
-      "h": 1569,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 126,
+      "y": 596,
+      "w": 138,
+      "h": 44,
       "pad": [
-       20,
+       0,
        0,
        0,
        0
@@ -35051,18 +34268,45 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": 0,
+      "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "ul.bet-cards.enter-stagger",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 16,
-      "y": 451,
-      "w": 358,
-      "h": 1549,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 126,
+      "y": 596,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       20,
+       0,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 147,
+      "y": 608,
+      "w": 18,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -35070,26 +34314,26 @@
        0
       ],
       "gap": [
-       16,
-       16
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": "auto",
       "display": "flex",
       "gtc": "none"
      },
      {
       "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 16,
-      "y": 459,
-      "w": 358,
-      "h": 506,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 173,
+      "y": 609,
+      "w": 70,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -35103,225 +34347,94 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
-      "x": 16,
-      "y": 981,
-      "w": 358,
-      "h": 506,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
-      "x": 16,
-      "y": 1503,
-      "w": 358,
-      "h": 506,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
+      "display": "block",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 16,
-      "y": 459,
+      "y": 381,
       "w": 358,
-      "h": 506,
+      "h": 299,
       "pad": [
-       20,
-       16,
-       20,
-       16
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
-       16,
-       16
+       12,
+       12
       ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
-      "x": 16,
-      "y": 981,
-      "w": 358,
-      "h": 506,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
-      "x": 16,
-      "y": 1503,
-      "w": 358,
-      "h": 506,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
+      "minH": "auto",
       "display": "flex",
       "gtc": "none"
      }
     ],
-    "headings": [],
+    "headings": [
+     {
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 100,
+      "y": 489,
+      "w": 189,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "600",
+      "lh": 25,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
     "buttons": [
      {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 287,
-      "y": 479,
-      "w": 71,
-      "h": 28,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 126,
+      "y": 596,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
-       8,
+       20,
        0,
-       8
+       20
       ],
       "gap": [
-       4,
-       4
+       8,
+       8
       ],
       "radius": 999,
       "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 287,
-      "y": 1001,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 287,
-      "y": 1523,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
       "gtc": "none"
      }
     ],
@@ -35382,547 +34495,7 @@
     "under44": []
    },
    "tablet": {
-    "detail": {
-     "name": "article.lg.lg--card",
-     "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-     "x": 136,
-     "y": 404,
-     "w": 674,
-     "h": 405,
-     "pad": [
-      24,
-      24,
-      24,
-      24
-     ],
-     "gap": [
-      16,
-      16
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": 0,
-     "display": "flex",
-     "gtc": "none",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.bet-card__top",
-       "text": "FinishedWonPaper",
-       "x": 160,
-       "y": 428,
-       "w": 626,
-       "h": 28,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span",
-       "text": "Finished",
-       "x": 160,
-       "y": 429,
-       "w": 78,
-       "h": 27,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span",
-       "text": "Won",
-       "x": 250,
-       "y": 430,
-       "w": 58,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.chip.chip--glass",
-       "text": "Paper",
-       "x": 715,
-       "y": 428,
-       "w": 71,
-       "h": 28,
-       "pad": [
-        0,
-        8,
-        0,
-        8
-       ],
-       "gap": [
-        4,
-        4
-       ],
-       "radius": 999,
-       "border": 1,
-       "font": 12,
-       "weight": "540",
-       "lh": 18.6,
-       "minH": 28,
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "span.bet-title",
-       "text": "Callum Reade: Over 1.5 shotsNorthbridge ",
-       "x": 160,
-       "y": 472,
-       "w": 626,
-       "h": 45,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "a.bet-title__link",
-       "text": "Callum Reade: Over 1.5 shots",
-       "x": 160,
-       "y": 472,
-       "w": 626,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "600",
-       "lh": 24.8,
-       "minH": 24,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.bet-title__sub",
-       "text": "Northbridge FC vs Harbour City Athletic",
-       "x": 160,
-       "y": 499,
-       "w": 626,
-       "h": 19,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 12,
-       "weight": "420",
-       "lh": 18.6,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.bets-reason",
-       "text": "Won. Paid EUR 26.72.",
-       "x": 160,
-       "y": 533,
-       "w": 626,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "dl.f-facts.bet-card__facts",
-       "text": "Your odds5.10StakeEUR 5.24Return (paid b",
-       "x": 160,
-       "y": 571,
-       "w": 626,
-       "h": 109,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        12,
-        24
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "grid",
-       "gtc": "192.656px 192.672px 192.672px"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "Your odds5.10",
-       "x": 160,
-       "y": 571,
-       "w": 193,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "StakeEUR 5.24",
-       "x": 377,
-       "y": 571,
-       "w": 193,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "Return (paid back)EUR 26.72",
-       "x": 593,
-       "y": 571,
-       "w": 193,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "BookmakerDemoBook Beta",
-       "x": 160,
-       "y": 632,
-       "w": 193,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.f-fact",
-       "text": "ReferencePAPER-a3b1d414",
-       "x": 377,
-       "y": 632,
-       "w": 193,
-       "h": 48,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        2,
-        2
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.bet-clv",
-       "text": "Opening 5.20, you took 5.10, final 4.74:",
-       "x": 160,
-       "y": 696,
-       "w": 626,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        8
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.bet-clv__text",
-       "text": "Opening 5.20, you took 5.10, final 4.74:",
-       "x": 160,
-       "y": 697,
-       "w": 439,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.infotip.bet-clv__tip",
-       "text": "?",
-       "x": 607,
-       "y": 696,
-       "w": 24,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.disclosure",
-       "text": "What happened7 stepsCreatedFri 4 Dec, 13",
-       "x": 160,
-       "y": 736,
-       "w": 626,
-       "h": 49,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 1,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "button.disclosure__trigger",
-       "text": "What happened7 steps",
-       "x": 160,
-       "y": 737,
-       "w": 626,
-       "h": 48,
-       "pad": [
-        8,
-        0,
-        8,
-        0
-       ],
-       "gap": [
-        12,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "600",
-       "lh": 24.8,
-       "minH": 48,
-       "display": "flex",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      834,
@@ -35930,7 +34503,7 @@
     ],
     "doc": [
      834,
-     1691
+     1112
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -35987,7 +34560,7 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -36196,7 +34769,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -36248,11 +34821,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)Whic",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 1691,
+     "h": 651,
      "pad": [
       16,
       24,
@@ -36274,11 +34847,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 1530,
+     "h": 490,
      "pad": [
       0,
       0,
@@ -36300,11 +34873,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 1530,
+     "h": 490,
      "pad": [
       0,
       0,
@@ -36328,11 +34901,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Which betsPaper bets (3)Real money (0)Pa",
+      "text": "Which betsPaper betsReal moneyPaper bets",
       "x": 136,
       "y": 161,
       "w": 674,
-      "h": 1482,
+      "h": 442,
       "pad": [
        0,
        0,
@@ -36355,7 +34928,7 @@
      {
       "depth": 1,
       "name": "fieldset.segmented",
-      "text": "Which betsPaper bets (3)Real money (0)",
+      "text": "Which betsPaper betsReal money",
       "x": 136,
       "y": 161,
       "w": 674,
@@ -36409,7 +34982,7 @@
      {
       "depth": 2,
       "name": "div.segmented__track",
-      "text": "Paper bets (3)Real money (0)",
+      "text": "Paper betsReal money",
       "x": 136,
       "y": 161,
       "w": 674,
@@ -36436,7 +35009,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Paper bets (3)",
+      "text": "Paper bets",
       "x": 141,
       "y": 166,
       "w": 327,
@@ -36491,7 +35064,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 240,
+      "x": 252,
       "y": 178,
       "w": 16,
       "h": 16,
@@ -36517,10 +35090,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Paper bets (3)",
-      "x": 264,
+      "text": "Paper bets",
+      "x": 276,
       "y": 174,
-      "w": 105,
+      "w": 82,
       "h": 25,
       "pad": [
        0,
@@ -36544,7 +35117,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Real money (0)",
+      "text": "Real money",
       "x": 472,
       "y": 166,
       "w": 333,
@@ -36599,7 +35172,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 570,
+      "x": 583,
       "y": 178,
       "w": 16,
       "h": 16,
@@ -36625,10 +35198,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Real money (0)",
-      "x": 594,
+      "text": "Real money",
+      "x": 607,
       "y": 174,
-      "w": 112,
+      "w": 88,
       "h": 25,
       "pad": [
        0,
@@ -36678,12 +35251,39 @@
      },
      {
       "depth": 1,
-      "name": "div.tabs",
-      "text": "Accepted3Waiting0Problems0Open0Settled3F",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 136,
       "y": 326,
       "w": 674,
-      "h": 1317,
+      "h": 277,
+      "pad": [
+       40,
+       24,
+       40,
+       24
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__refract",
+      "text": "",
+      "x": 136,
+      "y": 326,
+      "w": 674,
+      "h": 277,
       "pad": [
        0,
        0,
@@ -36694,77 +35294,23 @@
        "normal",
        "normal"
       ],
-      "radius": 0,
+      "radius": 28,
       "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.tabs__list",
-      "text": "Bet groups",
-      "x": 136,
-      "y": 326,
-      "w": 674,
-      "h": 50,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
       "minH": 0,
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Accepted3",
-      "x": 145,
-      "y": 327,
-      "w": 133,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 161,
-      "y": 339,
-      "w": 74,
-      "h": 25,
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 136,
+      "y": 326,
+      "w": 674,
+      "h": 277,
       "pad": [
        0,
        0,
@@ -36775,320 +35321,50 @@
        "normal",
        "normal"
       ],
-      "radius": 0,
+      "radius": 28,
       "border": 0,
       "font": 16,
-      "weight": "600",
+      "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 243,
-      "y": 342,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Waiting0",
-      "x": 282,
-      "y": 327,
-      "w": 117,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 298,
-      "y": 339,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 364,
-      "y": 342,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Problems0",
-      "x": 404,
-      "y": 327,
-      "w": 132,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 420,
-      "y": 339,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 500,
-      "y": 342,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Open0",
-      "x": 539,
-      "y": 327,
-      "w": 100,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 555,
-      "y": 339,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 604,
-      "y": 342,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Settled3",
-      "x": 643,
-      "y": 327,
-      "w": 115,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 659,
-      "y": 339,
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 445,
+      "y": 366,
       "w": 56,
-      "h": 25,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "56px"
+     },
+     {
+      "depth": 3,
+      "name": "svg.lucide.lucide-circle-exclamation-point",
+      "text": "",
+      "x": 461,
+      "y": 382,
+      "w": 24,
+      "h": 24,
       "pad": [
        0,
        0,
@@ -37102,7 +35378,7 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "600",
+      "weight": "420",
       "lh": 24.8,
       "minH": "auto",
       "display": "block",
@@ -37110,42 +35386,150 @@
      },
      {
       "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 724,
-      "y": 342,
-      "w": 19,
-      "h": 19,
+      "name": "circle",
+      "text": "",
+      "x": 463,
+      "y": 384,
+      "w": 20,
+      "h": 20,
       "pad": [
        0,
-       6,
        0,
-       6
+       0,
+       0
       ],
       "gap": [
        "normal",
        "normal"
       ],
-      "radius": 999,
+      "radius": 0,
       "border": 0,
-      "font": 12,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 366,
+      "y": 434,
+      "w": 214,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 22.6,
       "weight": "600",
-      "lh": 18.6,
+      "lh": 28.26,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.tabs__panel",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 136,
-      "y": 376,
-      "w": 674,
-      "h": 1267,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 302,
+      "y": 474,
+      "w": 342,
+      "h": 25,
       "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 404,
+      "y": 519,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 404,
+      "y": 519,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
        20,
        0,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 425,
+      "y": 532,
+      "w": 18,
+      "h": 18,
+      "pad": [
+       0,
+       0,
        0,
        0
       ],
@@ -37156,47 +35540,20 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "ul.bet-cards.enter-stagger",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 136,
-      "y": 396,
-      "w": 674,
-      "h": 1247,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": "auto",
       "display": "flex",
       "gtc": "none"
      },
      {
       "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
-      "x": 136,
-      "y": 404,
-      "w": 674,
-      "h": 405,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 451,
+      "y": 532,
+      "w": 70,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -37210,225 +35567,94 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
-      "x": 136,
-      "y": 825,
-      "w": 674,
-      "h": 405,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
-      "x": 136,
-      "y": 1246,
-      "w": 674,
-      "h": 405,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
+      "display": "block",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 136,
-      "y": 404,
+      "y": 326,
       "w": 674,
-      "h": 405,
+      "h": 277,
       "pad": [
+       40,
        24,
-       24,
-       24,
+       40,
        24
       ],
       "gap": [
-       16,
-       16
+       12,
+       12
       ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
-      "x": 136,
-      "y": 825,
-      "w": 674,
-      "h": 405,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "article.lg.lg--card",
-      "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
-      "x": 136,
-      "y": 1246,
-      "w": 674,
-      "h": 405,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
+      "minH": "auto",
       "display": "flex",
       "gtc": "none"
      }
     ],
-    "headings": [],
+    "headings": [
+     {
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 366,
+      "y": 434,
+      "w": 214,
+      "h": 28,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 22.6,
+      "weight": "600",
+      "lh": 28.26,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
     "buttons": [
      {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 715,
-      "y": 428,
-      "w": 71,
-      "h": 28,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 404,
+      "y": 519,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
-       8,
+       20,
        0,
-       8
+       20
       ],
       "gap": [
-       4,
-       4
+       8,
+       8
       ],
       "radius": 999,
       "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 715,
-      "y": 849,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--glass",
-      "text": "Paper",
-      "x": 715,
-      "y": 1270,
-      "w": 71,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
       "gtc": "none"
      }
     ],
@@ -37489,88 +35715,7 @@
     "under44": []
    },
    "desktop": {
-    "detail": {
-     "name": "div.lg.lg--card",
-     "text": "Your betsBetStateYour oddsStakeResultRet",
-     "x": 312,
-     "y": 406,
-     "w": 1096,
-     "h": 438,
-     "pad": [
-      8,
-      12,
-      8,
-      12
-     ],
-     "gap": [
-      "normal",
-      "normal"
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": 0,
-     "display": "block",
-     "gtc": "none",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.f-table-wrap.bets-table-wrap",
-       "text": "Your betsBetStateYour oddsStakeResultRet",
-       "x": 324,
-       "y": 414,
-       "w": 1072,
-       "h": 422,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 12,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "table.f-table.bets-table",
-       "text": "Your betsBetStateYour oddsStakeResultRet",
-       "x": 324,
-       "y": 414,
-       "w": 1072,
-       "h": 422,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": 0,
-       "display": "table",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      1440,
@@ -37635,7 +35780,7 @@
      },
      {
       "name": "a.sidebar__item",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -37844,7 +35989,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -37896,11 +36041,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "HistoryMy betsPaper modeDemo data2121 un",
+     "text": "HistoryMy betsMode unknown (offline)Whic",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 892,
+     "h": 663,
      "pad": [
       16,
       32,
@@ -37922,11 +36067,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 721,
+     "h": 492,
      "pad": [
       0,
       0,
@@ -37948,11 +36093,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Which betsPaper bets (3)Real money (0)Pa",
+     "text": "Which betsPaper betsReal moneyPaper bets",
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 721,
+     "h": 492,
      "pad": [
       0,
       0,
@@ -37976,11 +36121,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Which betsPaper bets (3)Real money (0)Pa",
+      "text": "Which betsPaper betsReal moneyPaper bets",
       "x": 312,
       "y": 171,
       "w": 1096,
-      "h": 673,
+      "h": 444,
       "pad": [
        0,
        0,
@@ -38003,7 +36148,7 @@
      {
       "depth": 1,
       "name": "fieldset.segmented",
-      "text": "Which betsPaper bets (3)Real money (0)",
+      "text": "Which betsPaper betsReal money",
       "x": 312,
       "y": 171,
       "w": 1096,
@@ -38057,7 +36202,7 @@
      {
       "depth": 2,
       "name": "div.segmented__track",
-      "text": "Paper bets (3)Real money (0)",
+      "text": "Paper betsReal money",
       "x": 312,
       "y": 171,
       "w": 1096,
@@ -38084,7 +36229,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Paper bets (3)",
+      "text": "Paper bets",
       "x": 317,
       "y": 176,
       "w": 538,
@@ -38112,7 +36257,7 @@
       "depth": 4,
       "name": "input.visually-hidden",
       "text": "",
-      "x": 585,
+      "x": 586,
       "y": 195,
       "w": 1,
       "h": 1,
@@ -38139,7 +36284,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 521,
+      "x": 533,
       "y": 188,
       "w": 16,
       "h": 16,
@@ -38165,10 +36310,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Paper bets (3)",
-      "x": 545,
+      "text": "Paper bets",
+      "x": 557,
       "y": 184,
-      "w": 105,
+      "w": 82,
       "h": 25,
       "pad": [
        0,
@@ -38192,7 +36337,7 @@
      {
       "depth": 3,
       "name": "label.segmented__option",
-      "text": "Real money (0)",
+      "text": "Real money",
       "x": 859,
       "y": 176,
       "w": 544,
@@ -38220,7 +36365,7 @@
       "depth": 4,
       "name": "input.visually-hidden",
       "text": "",
-      "x": 1130,
+      "x": 1131,
       "y": 195,
       "w": 1,
       "h": 1,
@@ -38247,7 +36392,7 @@
       "depth": 4,
       "name": "span",
       "text": "",
-      "x": 1063,
+      "x": 1075,
       "y": 188,
       "w": 16,
       "h": 16,
@@ -38273,10 +36418,10 @@
      {
       "depth": 4,
       "name": "span",
-      "text": "Real money (0)",
-      "x": 1087,
+      "text": "Real money",
+      "x": 1099,
       "y": 184,
-      "w": 112,
+      "w": 88,
       "h": 25,
       "pad": [
        0,
@@ -38326,525 +36471,39 @@
      },
      {
       "depth": 1,
-      "name": "div.tabs",
-      "text": "Accepted3Waiting0Problems0Open0Settled3Y",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 312,
       "y": 336,
       "w": 1096,
-      "h": 508,
+      "h": 279,
       "pad": [
-       0,
-       0,
-       0,
-       0
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.tabs__list",
-      "text": "Bet groups",
-      "x": 312,
-      "y": 336,
-      "w": 1096,
-      "h": 50,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Accepted3",
-      "x": 321,
-      "y": 337,
-      "w": 133,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 337,
-      "y": 348,
-      "w": 74,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 419,
-      "y": 351,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Waiting0",
-      "x": 458,
-      "y": 337,
-      "w": 117,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 474,
-      "y": 348,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 540,
-      "y": 351,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Problems0",
-      "x": 580,
-      "y": 337,
-      "w": 132,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 596,
-      "y": 348,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 676,
-      "y": 351,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Open0",
-      "x": 715,
-      "y": 337,
-      "w": 100,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 731,
-      "y": 348,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 780,
-      "y": 351,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.tabs__tab",
-      "text": "Settled3",
-      "x": 819,
-      "y": 337,
-      "w": 115,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       16
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 835,
-      "y": 348,
-      "w": 56,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 900,
-      "y": 351,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.tabs__panel",
-      "text": "Your betsBetStateYour oddsStakeResultRet",
-      "x": 312,
-      "y": 386,
-      "w": 1096,
-      "h": 458,
-      "pad": [
-       20,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.lg.lg--card",
-      "text": "Your betsBetStateYour oddsStakeResultRet",
-      "x": 312,
-      "y": 406,
-      "w": 1096,
-      "h": 438,
-      "pad": [
-       8,
        12,
-       8,
        12
       ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": 0,
-      "display": "block",
+      "minH": "auto",
+      "display": "flex",
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "div.f-table-wrap.bets-table-wrap",
-      "text": "Your betsBetStateYour oddsStakeResultRet",
-      "x": 324,
-      "y": 414,
-      "w": 1072,
-      "h": 422,
+      "depth": 2,
+      "name": "span.lg__refract",
+      "text": "",
+      "x": 312,
+      "y": 336,
+      "w": 1096,
+      "h": 279,
       "pad": [
        0,
        0,
@@ -38855,51 +36514,375 @@
        "normal",
        "normal"
       ],
-      "radius": 12,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
       "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 312,
+      "y": 336,
+      "w": 1096,
+      "h": 279,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 832,
+      "y": 376,
+      "w": 56,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "56px"
+     },
+     {
+      "depth": 3,
+      "name": "svg.lucide.lucide-circle-exclamation-point",
+      "text": "",
+      "x": 848,
+      "y": 392,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "circle",
+      "text": "",
+      "x": 850,
+      "y": 394,
+      "w": 20,
+      "h": 20,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 746,
+      "y": 444,
+      "w": 227,
+      "h": 30,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 24,
+      "weight": "600",
+      "lh": 30,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 689,
+      "y": 486,
+      "w": 342,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 791,
+      "y": 531,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 791,
+      "y": 531,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       20,
+       0,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 812,
+      "y": 543,
+      "w": 18,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 838,
+      "y": 544,
+      "w": 70,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": "auto",
       "display": "block",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "div.lg.lg--card",
-      "text": "Your betsBetStateYour oddsStakeResultRet",
+      "name": "div.lg.lg--panel",
+      "text": "Your bets didn't loadCan't reach the ser",
       "x": 312,
-      "y": 406,
+      "y": 336,
       "w": 1096,
-      "h": 438,
+      "h": 279,
       "pad": [
-       8,
+       40,
+       24,
+       40,
+       24
+      ],
+      "gap": [
        12,
-       8,
        12
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     }
+    ],
+    "headings": [
+     {
+      "name": "h2.state__title",
+      "text": "Your bets didn't load",
+      "x": 746,
+      "y": 444,
+      "w": 227,
+      "h": 30,
+      "pad": [
+       0,
+       0,
+       0,
+       0
       ],
       "gap": [
        "normal",
        "normal"
       ],
-      "radius": 22,
+      "radius": 0,
       "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
+      "font": 24,
+      "weight": "600",
+      "lh": 30,
+      "minH": "auto",
       "display": "block",
       "gtc": "none"
      }
     ],
-    "headings": [],
-    "buttons": [],
+    "buttons": [
+     {
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 791,
+      "y": 531,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       20,
+       0,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     }
+    ],
     "smallTargets": [
      {
       "name": "input.visually-hidden",
       "text": "",
-      "x": 585,
+      "x": 586,
       "y": 195,
       "w": 1,
       "h": 1,
@@ -38925,7 +36908,7 @@
      {
       "name": "input.visually-hidden",
       "text": "",
-      "x": 1130,
+      "x": 1131,
       "y": 195,
       "w": 1,
       "h": 1,
@@ -38954,169 +36937,7 @@
   },
   "accounts": {
    "phone": {
-    "detail": {
-     "name": "div.lg.lg--card",
-     "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-     "x": 16,
-     "y": 521,
-     "w": 358,
-     "h": 128,
-     "pad": [
-      20,
-      20,
-      20,
-      20
-     ],
-     "gap": [
-      8,
-      8
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": "auto",
-     "display": "grid",
-     "gtc": "318px",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.stat-tile__head",
-       "text": "Balance",
-       "x": 36,
-       "y": 541,
-       "w": 318,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        8
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 24,
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.stat-tile__label",
-       "text": "Balance",
-       "x": 36,
-       "y": 542,
-       "w": 54,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "540",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.stat-tile__row",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 36,
-       "y": 573,
-       "w": 318,
-       "h": 27,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.stat-tile__value.tabular",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 36,
-       "y": 573,
-       "w": 127,
-       "h": 27,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 24.29,
-       "weight": "600",
-       "lh": 26.72,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.stat-tile__hint",
-       "text": "Checked Mon 14 Dec, 07:24 (11 min ago)",
-       "x": 36,
-       "y": 607,
-       "w": 318,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      390,
@@ -39124,7 +36945,7 @@
     ],
     "doc": [
      390,
-     2184
+     844
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -39181,7 +37002,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -39286,7 +37107,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -39338,11 +37159,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 2184,
+     "h": 638,
      "pad": [
       16,
       16,
@@ -39364,11 +37185,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 1893,
+     "h": 347,
      "pad": [
       0,
       0,
@@ -39390,11 +37211,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 1893,
+     "h": 347,
      "pad": [
       0,
       0,
@@ -39418,11 +37239,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Only practice accounts for nowbet-ai can",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 16,
       "y": 191,
       "w": 358,
-      "h": 1845,
+      "h": 299,
       "pad": [
        0,
        0,
@@ -39444,24 +37265,24 @@
      },
      {
       "depth": 1,
-      "name": "div.f-notice.f-notice--info",
-      "text": "Only practice accounts for nowbet-ai can",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 16,
       "y": 191,
       "w": 358,
-      "h": 126,
+      "h": 299,
       "pad": [
-       16,
-       16,
-       16,
-       16
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 16,
-      "border": 1,
+      "radius": 28,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -39471,12 +37292,12 @@
      },
      {
       "depth": 2,
-      "name": "span.f-notice__icon",
+      "name": "span.lg__refract",
       "text": "",
-      "x": 33,
-      "y": 208,
-      "w": 36,
-      "h": 36,
+      "x": 16,
+      "y": 191,
+      "w": 358,
+      "h": 299,
       "pad": [
        0,
        0,
@@ -39487,21 +37308,102 @@
        "normal",
        "normal"
       ],
-      "radius": 50,
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 16,
+      "y": 191,
+      "w": 358,
+      "h": 299,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 167,
+      "y": 231,
+      "w": 56,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
       "display": "grid",
-      "gtc": "36px"
+      "gtc": "56px"
      },
      {
       "depth": 3,
-      "name": "svg.lucide.lucide-lock",
+      "name": "svg.lucide.lucide-circle-exclamation-point",
       "text": "",
-      "x": 41,
-      "y": 216,
+      "x": 183,
+      "y": 247,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "circle",
+      "text": "",
+      "x": 185,
+      "y": 249,
       "w": 20,
       "h": 20,
       "pad": [
@@ -39519,72 +37421,18 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "rect",
-      "text": "",
-      "x": 44,
-      "y": 226,
-      "w": 15,
-      "h": 9,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "inline",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "path",
-      "text": "",
-      "x": 47,
-      "y": 218,
-      "w": 8,
-      "h": 8,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
       "minH": 0,
       "display": "inline",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-notice__body",
-      "text": "Only practice accounts for nowbet-ai can",
-      "x": 81,
-      "y": 208,
-      "w": 276,
-      "h": 92,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 100,
+      "y": 299,
+      "w": 190,
+      "h": 25,
       "pad": [
        0,
        0,
@@ -39592,8 +37440,35 @@
        0
       ],
       "gap": [
-       2,
-       2
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 20,
+      "weight": "600",
+      "lh": 25,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 40,
+      "y": 336,
+      "w": 310,
+      "h": 50,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -39601,17 +37476,71 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 126,
+      "y": 406,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "p.f-notice__title",
-      "text": "Only practice accounts for now",
-      "x": 81,
-      "y": 208,
-      "w": 276,
-      "h": 25,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 126,
+      "y": 406,
+      "w": 138,
+      "h": 44,
+      "pad": [
+       0,
+       20,
+       0,
+       20
+      ],
+      "gap": [
+       8,
+       8
+      ],
+      "radius": 999,
+      "border": 1,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 147,
+      "y": 419,
+      "w": 18,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -39626,730 +37555,58 @@
       "border": 0,
       "font": 16,
       "weight": "600",
-      "lh": 24.8,
+      "lh": 17.6,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 173,
+      "y": 419,
+      "w": 70,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
       "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-notice__text",
-      "text": "bet-ai can never move money on its own. ",
-      "x": 81,
-      "y": 235,
-      "w": 276,
-      "h": 65,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 16,
-      "y": 349,
-      "w": 358,
-      "h": 719,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 16,
-      "y": 349,
-      "w": 358,
-      "h": 98,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 16,
-      "y": 349,
-      "w": 358,
-      "h": 98,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 33,
-      "y": 362,
-      "w": 324,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 20,
-      "weight": "560",
-      "lh": 25,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "Tracked like a real account, but no real",
-      "x": 33,
-      "y": 391,
-      "w": 324,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.acct-money-list",
-      "text": "Paper walletPaper tradingDemoBalanceEUR ",
-      "x": 16,
-      "y": 464,
-      "w": 358,
-      "h": 605,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       32,
-       32
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "article.acct-money",
-      "text": "Paper wallet",
-      "x": 16,
-      "y": 464,
-      "w": 358,
-      "h": 605,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "header.acct-money__head",
-      "text": "Paper walletPaper tradingDemo",
-      "x": 16,
-      "y": 464,
-      "w": 358,
-      "h": 45,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.acct-tiles",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-      "x": 16,
-      "y": 521,
-      "w": 358,
-      "h": 417,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "358px"
-     },
-     {
-      "depth": 4,
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 16,
-      "y": 950,
-      "w": 358,
-      "h": 119,
-      "pad": [
-       20,
-       16,
-       20,
-       16
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 16,
-      "y": 1100,
-      "w": 358,
-      "h": 936,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 16,
-      "y": 1100,
-      "w": 358,
-      "h": 98,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 16,
-      "y": 1100,
-      "w": 358,
-      "h": 98,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 33,
-      "y": 1113,
-      "w": 324,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 20,
-      "weight": "560",
-      "lh": 25,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "No money is held in these. Each row says",
-      "x": 33,
-      "y": 1142,
-      "w": 324,
-      "h": 43,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 16,
-      "y": 1215,
-      "w": 358,
-      "h": 822,
-      "pad": [
-       4,
-       16,
-       4,
-       16
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 32,
-      "y": 1219,
-      "w": 326,
-      "h": 814,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 32,
-      "y": 1219,
-      "w": 326,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Beta (fictional)DemoBook Beta, ",
-      "x": 32,
-      "y": 1377,
-      "w": 326,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Delta (fictional)DemoBook Delta",
-      "x": 32,
-      "y": 1536,
-      "w": 326,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Gamma (fictional)DemoBook Gamma",
-      "x": 32,
-      "y": 1694,
-      "w": 326,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "Cloudbet (read only)Cloudbet, USDTNot se",
-      "x": 32,
-      "y": 1852,
-      "w": 326,
-      "h": 180,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "div.lg.lg--card",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 16,
-      "y": 521,
+      "y": 191,
       "w": 358,
-      "h": 128,
+      "h": 299,
       "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "318px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Free to betEUR 545.88EUR 545.88Not tied ",
-      "x": 16,
-      "y": 665,
-      "w": 358,
-      "h": 128,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "318px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "In open bets?EUR 0.00EUR 0.00On bets tha",
-      "x": 16,
-      "y": 809,
-      "w": 358,
-      "h": 128,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "318px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 16,
-      "y": 950,
-      "w": 358,
-      "h": 119,
-      "pad": [
-       20,
-       16,
-       20,
-       16
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
@@ -40357,41 +37614,15 @@
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 16,
-      "y": 1215,
-      "w": 358,
-      "h": 822,
-      "pad": [
-       4,
-       16,
-       4,
-       16
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
      }
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 33,
-      "y": 362,
-      "w": 324,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 100,
+      "y": 299,
+      "w": 190,
       "h": 25,
       "pad": [
        0,
@@ -40406,190 +37637,8 @@
       "radius": 0,
       "border": 0,
       "font": 20,
-      "weight": "560",
+      "weight": "600",
       "lh": 25,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-card__name",
-      "text": "Paper wallet",
-      "x": 16,
-      "y": 464,
-      "w": 98,
-      "h": 21,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 17,
-      "weight": "540",
-      "lh": 21.25,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 33,
-      "y": 1113,
-      "w": 324,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 20,
-      "weight": "560",
-      "lh": 25,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Alpha (fictional)",
-      "x": 32,
-      "y": 1235,
-      "w": 200,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Beta (fictional)",
-      "x": 32,
-      "y": 1393,
-      "w": 192,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Delta (fictional)",
-      "x": 32,
-      "y": 1552,
-      "w": 196,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Gamma (fictional)",
-      "x": 32,
-      "y": 1710,
-      "w": 214,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "Cloudbet (read only)",
-      "x": 32,
-      "y": 1868,
-      "w": 147,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
@@ -40597,133 +37646,29 @@
     ],
     "buttons": [
      {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 310,
-      "y": 464,
-      "w": 64,
-      "h": 28,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 126,
+      "y": 406,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
-       8,
+       20,
        0,
-       8
+       20
       ],
       "gap": [
-       4,
-       4
+       8,
+       8
       ],
       "radius": 999,
       "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 294,
-      "y": 1235,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 294,
-      "y": 1393,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 294,
-      "y": 1552,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 294,
-      "y": 1710,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
       "gtc": "none"
      }
     ],
@@ -40731,169 +37676,7 @@
     "under44": []
    },
    "tablet": {
-    "detail": {
-     "name": "div.lg.lg--card",
-     "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-     "x": 136,
-     "y": 430,
-     "w": 214,
-     "h": 155,
-     "pad": [
-      20,
-      20,
-      20,
-      20
-     ],
-     "gap": [
-      8,
-      8
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": "auto",
-     "display": "grid",
-     "gtc": "174px",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.stat-tile__head",
-       "text": "Balance",
-       "x": 156,
-       "y": 450,
-       "w": 174,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        8
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 24,
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.stat-tile__label",
-       "text": "Balance",
-       "x": 156,
-       "y": 451,
-       "w": 54,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "540",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.stat-tile__row",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 156,
-       "y": 482,
-       "w": 174,
-       "h": 32,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.stat-tile__value.tabular",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 156,
-       "y": 482,
-       "w": 153,
-       "h": 32,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 29.17,
-       "weight": "600",
-       "lh": 32.09,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.stat-tile__hint",
-       "text": "Checked Mon 14 Dec, 07:24 (11 min ago)",
-       "x": 156,
-       "y": 522,
-       "w": 174,
-       "h": 43,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      834,
@@ -40901,7 +37684,7 @@
     ],
     "doc": [
      834,
-     1700
+     1112
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -40958,7 +37741,7 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -41167,7 +37950,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -41219,11 +38002,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 1700,
+     "h": 486,
      "pad": [
       16,
       24,
@@ -41245,11 +38028,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 1539,
+     "h": 325,
      "pad": [
       0,
       0,
@@ -41271,11 +38054,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 1539,
+     "h": 325,
      "pad": [
       0,
       0,
@@ -41299,11 +38082,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Only practice accounts for nowbet-ai can",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 136,
       "y": 161,
       "w": 674,
-      "h": 1491,
+      "h": 277,
       "pad": [
        0,
        0,
@@ -41325,24 +38108,24 @@
      },
      {
       "depth": 1,
-      "name": "div.f-notice.f-notice--info",
-      "text": "Only practice accounts for nowbet-ai can",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 136,
       "y": 161,
       "w": 674,
-      "h": 82,
+      "h": 277,
       "pad": [
-       16,
-       16,
-       16,
-       16
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 16,
-      "border": 1,
+      "radius": 28,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -41352,12 +38135,12 @@
      },
      {
       "depth": 2,
-      "name": "span.f-notice__icon",
+      "name": "span.lg__refract",
       "text": "",
-      "x": 153,
-      "y": 178,
-      "w": 36,
-      "h": 36,
+      "x": 136,
+      "y": 161,
+      "w": 674,
+      "h": 277,
       "pad": [
        0,
        0,
@@ -41368,21 +38151,102 @@
        "normal",
        "normal"
       ],
-      "radius": 50,
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 136,
+      "y": 161,
+      "w": 674,
+      "h": 277,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 445,
+      "y": 201,
+      "w": 56,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
       "display": "grid",
-      "gtc": "36px"
+      "gtc": "56px"
      },
      {
       "depth": 3,
-      "name": "svg.lucide.lucide-lock",
+      "name": "svg.lucide.lucide-circle-exclamation-point",
       "text": "",
-      "x": 161,
-      "y": 186,
+      "x": 461,
+      "y": 217,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "circle",
+      "text": "",
+      "x": 463,
+      "y": 219,
       "w": 20,
       "h": 20,
       "pad": [
@@ -41400,72 +38264,18 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "rect",
-      "text": "",
-      "x": 164,
-      "y": 195,
-      "w": 15,
-      "h": 9,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "inline",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "path",
-      "text": "",
-      "x": 167,
-      "y": 188,
-      "w": 8,
-      "h": 8,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
       "minH": 0,
       "display": "inline",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-notice__body",
-      "text": "Only practice accounts for nowbet-ai can",
-      "x": 201,
-      "y": 178,
-      "w": 592,
-      "h": 48,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 365,
+      "y": 269,
+      "w": 215,
+      "h": 28,
       "pad": [
        0,
        0,
@@ -41473,25 +38283,25 @@
        0
       ],
       "gap": [
-       2,
-       2
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "font": 22.6,
+      "weight": "600",
+      "lh": 28.26,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 3,
-      "name": "p.f-notice__title",
-      "text": "Only practice accounts for now",
-      "x": 201,
-      "y": 178,
-      "w": 592,
+      "depth": 2,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 302,
+      "y": 309,
+      "w": 342,
       "h": 25,
       "pad": [
        0,
@@ -41506,182 +38316,20 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-notice__text",
-      "text": "bet-ai can never move money on its own. ",
-      "x": 201,
-      "y": 205,
-      "w": 592,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 136,
-      "y": 276,
-      "w": 674,
-      "h": 449,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 136,
-      "y": 276,
-      "w": 674,
-      "h": 80,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 136,
-      "y": 276,
-      "w": 375,
-      "h": 80,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 153,
-      "y": 289,
-      "w": 341,
-      "h": 28,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 22.6,
-      "weight": "560",
-      "lh": 28.26,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "Tracked like a real account, but no real",
-      "x": 153,
-      "y": 321,
-      "w": 341,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.acct-money-list",
-      "text": "Paper walletPaper tradingDemoBalanceEUR ",
-      "x": 136,
-      "y": 372,
-      "w": 674,
-      "h": 353,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 404,
+      "y": 354,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
        0,
@@ -41689,8 +38337,8 @@
        0
       ],
       "gap": [
-       32,
-       32
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -41698,206 +38346,71 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "article.acct-money",
-      "text": "Paper wallet",
-      "x": 136,
-      "y": 372,
-      "w": 674,
-      "h": 353,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 404,
+      "y": 354,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
+       20,
        0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "header.acct-money__head",
-      "text": "Paper walletPaper tradingDemo",
-      "x": 136,
-      "y": 372,
-      "w": 674,
-      "h": 46,
-      "pad": [
-       0,
-       0,
-       0,
-       0
+       20
       ],
       "gap": [
        8,
-       12
+       8
       ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.acct-tiles",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-      "x": 136,
-      "y": 430,
-      "w": 674,
-      "h": 155,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "214px 214px 214px"
-     },
-     {
-      "depth": 4,
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 136,
-      "y": 598,
-      "w": 674,
-      "h": 127,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 136,
-      "y": 756,
-      "w": 674,
-      "h": 896,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 136,
-      "y": 756,
-      "w": 674,
-      "h": 80,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 136,
-      "y": 756,
-      "w": 482,
-      "h": 80,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
+      "radius": 999,
       "border": 1,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 425,
+      "y": 367,
+      "w": 18,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
      },
      {
       "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 153,
-      "y": 769,
-      "w": 448,
-      "h": 28,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 451,
+      "y": 367,
+      "w": 70,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -41910,327 +38423,33 @@
       ],
       "radius": 0,
       "border": 0,
-      "font": 22.6,
-      "weight": "560",
-      "lh": 28.26,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
       "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "No money is held in these. Each row says",
-      "x": 153,
-      "y": 801,
-      "w": 448,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 136,
-      "y": 852,
-      "w": 674,
-      "h": 800,
-      "pad": [
-       4,
-       24,
-       4,
-       24
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 160,
-      "y": 856,
-      "w": 626,
-      "h": 792,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 160,
-      "y": 856,
-      "w": 626,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Beta (fictional)DemoBook Beta, ",
-      "x": 160,
-      "y": 1015,
-      "w": 626,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Delta (fictional)DemoBook Delta",
-      "x": 160,
-      "y": 1173,
-      "w": 626,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Gamma (fictional)DemoBook Gamma",
-      "x": 160,
-      "y": 1331,
-      "w": 626,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "Cloudbet (read only)Cloudbet, USDTNot se",
-      "x": 160,
-      "y": 1490,
-      "w": 626,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "div.lg.lg--card",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 136,
-      "y": 430,
-      "w": 214,
-      "h": 155,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "174px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Free to betEUR 545.88EUR 545.88Not tied ",
-      "x": 366,
-      "y": 430,
-      "w": 214,
-      "h": 155,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "174px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "In open bets?EUR 0.00EUR 0.00On bets tha",
-      "x": 596,
-      "y": 430,
-      "w": 214,
-      "h": 155,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "174px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 136,
-      "y": 598,
+      "y": 161,
       "w": 674,
-      "h": 127,
+      "h": 277,
       "pad": [
+       40,
        24,
-       24,
-       24,
+       40,
        24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
@@ -42238,41 +38457,15 @@
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 136,
-      "y": 852,
-      "w": 674,
-      "h": 800,
-      "pad": [
-       4,
-       24,
-       4,
-       24
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
      }
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 153,
-      "y": 289,
-      "w": 341,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 365,
+      "y": 269,
+      "w": 215,
       "h": 28,
       "pad": [
        0,
@@ -42287,190 +38480,8 @@
       "radius": 0,
       "border": 0,
       "font": 22.6,
-      "weight": "560",
+      "weight": "600",
       "lh": 28.26,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-card__name",
-      "text": "Paper wallet",
-      "x": 136,
-      "y": 372,
-      "w": 104,
-      "h": 23,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 18.18,
-      "weight": "540",
-      "lh": 22.73,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 153,
-      "y": 769,
-      "w": 448,
-      "h": 28,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 22.6,
-      "weight": "560",
-      "lh": 28.26,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Alpha (fictional)",
-      "x": 160,
-      "y": 872,
-      "w": 200,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Beta (fictional)",
-      "x": 160,
-      "y": 1031,
-      "w": 192,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Delta (fictional)",
-      "x": 160,
-      "y": 1189,
-      "w": 196,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Gamma (fictional)",
-      "x": 160,
-      "y": 1347,
-      "w": 214,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "Cloudbet (read only)",
-      "x": 160,
-      "y": 1506,
-      "w": 147,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
@@ -42478,133 +38489,29 @@
     ],
     "buttons": [
      {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 746,
-      "y": 372,
-      "w": 64,
-      "h": 28,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 404,
+      "y": 354,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
-       8,
+       20,
        0,
-       8
+       20
       ],
       "gap": [
-       4,
-       4
+       8,
+       8
       ],
       "radius": 999,
       "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 722,
-      "y": 872,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 722,
-      "y": 1031,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 722,
-      "y": 1189,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 722,
-      "y": 1347,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
       "gtc": "none"
      }
     ],
@@ -42612,169 +38519,7 @@
     "under44": []
    },
    "desktop": {
-    "detail": {
-     "name": "div.lg.lg--card",
-     "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-     "x": 312,
-     "y": 443,
-     "w": 355,
-     "h": 137,
-     "pad": [
-      20,
-      20,
-      20,
-      20
-     ],
-     "gap": [
-      8,
-      8
-     ],
-     "radius": 22,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": "auto",
-     "display": "grid",
-     "gtc": "314.656px",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "div.stat-tile__head",
-       "text": "Balance",
-       "x": 332,
-       "y": 463,
-       "w": 315,
-       "h": 24,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        8
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 24,
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "span.stat-tile__label",
-       "text": "Balance",
-       "x": 332,
-       "y": 464,
-       "w": 54,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "540",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.stat-tile__row",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 332,
-       "y": 495,
-       "w": 315,
-       "h": 35,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        8,
-        12
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "div.stat-tile__value.tabular",
-       "text": "EUR 545.88EUR 545.88",
-       "x": 332,
-       "y": 495,
-       "w": 168,
-       "h": 35,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 32,
-       "weight": "600",
-       "lh": 35.2,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.stat-tile__hint",
-       "text": "Checked Mon 14 Dec, 07:24 (11 min ago)",
-       "x": 332,
-       "y": 538,
-       "w": 315,
-       "h": 22,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 14,
-       "weight": "420",
-       "lh": 21.7,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      }
-     ]
-    },
+    "detail": null,
     "parts": {},
     "viewport": [
      1440,
@@ -42782,7 +38527,7 @@
     ],
     "doc": [
      1440,
-     1696
+     900
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -42839,7 +38584,7 @@
      },
      {
       "name": "a.sidebar__item",
-      "text": "Picks1919 picks waiting for you",
+      "text": "Picks",
       "x": 28,
       "y": 167,
       "w": 240,
@@ -43048,7 +38793,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -43100,11 +38845,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "BookmakersAccountsPaper modeDemo data212",
+     "text": "BookmakersAccountsMode unknown (offline)",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 1696,
+     "h": 498,
      "pad": [
       16,
       32,
@@ -43126,11 +38871,11 @@
     },
     "main": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 1525,
+     "h": 327,
      "pad": [
       0,
       0,
@@ -43152,11 +38897,11 @@
     },
     "scope": {
      "name": "main.shell__main",
-     "text": "Only practice accounts for nowbet-ai can",
+     "text": "Accounts didn't loadCan't reach the serv",
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 1525,
+     "h": 327,
      "pad": [
       0,
       0,
@@ -43180,11 +38925,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "Only practice accounts for nowbet-ai can",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 312,
       "y": 171,
       "w": 1096,
-      "h": 1477,
+      "h": 279,
       "pad": [
        0,
        0,
@@ -43206,24 +38951,24 @@
      },
      {
       "depth": 1,
-      "name": "div.f-notice.f-notice--info",
-      "text": "Only practice accounts for nowbet-ai can",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 312,
       "y": 171,
       "w": 1096,
-      "h": 82,
+      "h": 279,
       "pad": [
-       16,
-       16,
-       16,
-       16
+       40,
+       24,
+       40,
+       24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 16,
-      "border": 1,
+      "radius": 28,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -43233,12 +38978,12 @@
      },
      {
       "depth": 2,
-      "name": "span.f-notice__icon",
+      "name": "span.lg__refract",
       "text": "",
-      "x": 329,
-      "y": 188,
-      "w": 36,
-      "h": 36,
+      "x": 312,
+      "y": 171,
+      "w": 1096,
+      "h": 279,
       "pad": [
        0,
        0,
@@ -43249,21 +38994,102 @@
        "normal",
        "normal"
       ],
-      "radius": 50,
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.lg__lite",
+      "text": "",
+      "x": 312,
+      "y": 171,
+      "w": 1096,
+      "h": 279,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 28,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.state__icon.state__icon--error",
+      "text": "",
+      "x": 832,
+      "y": 211,
+      "w": 56,
+      "h": 56,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 16.8,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
       "display": "grid",
-      "gtc": "36px"
+      "gtc": "56px"
      },
      {
       "depth": 3,
-      "name": "svg.lucide.lucide-lock",
+      "name": "svg.lucide.lucide-circle-exclamation-point",
       "text": "",
-      "x": 337,
-      "y": 196,
+      "x": 848,
+      "y": 227,
+      "w": 24,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "circle",
+      "text": "",
+      "x": 850,
+      "y": 229,
       "w": 20,
       "h": 20,
       "pad": [
@@ -43281,72 +39107,18 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "rect",
-      "text": "",
-      "x": 340,
-      "y": 205,
-      "w": 15,
-      "h": 9,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "inline",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "path",
-      "text": "",
-      "x": 343,
-      "y": 198,
-      "w": 8,
-      "h": 8,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
       "minH": 0,
       "display": "inline",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-notice__body",
-      "text": "Only practice accounts for nowbet-ai can",
-      "x": 377,
-      "y": 188,
-      "w": 1014,
-      "h": 48,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 746,
+      "y": 279,
+      "w": 228,
+      "h": 30,
       "pad": [
        0,
        0,
@@ -43354,25 +39126,25 @@
        0
       ],
       "gap": [
-       2,
-       2
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "font": 24,
+      "weight": "600",
+      "lh": 30,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 3,
-      "name": "p.f-notice__title",
-      "text": "Only practice accounts for now",
-      "x": 377,
-      "y": 188,
-      "w": 1014,
+      "depth": 2,
+      "name": "p.state__desc",
+      "text": "Can't reach the server. Check that it is",
+      "x": 689,
+      "y": 321,
+      "w": 342,
       "h": 25,
       "pad": [
        0,
@@ -43387,182 +39159,20 @@
       "radius": 0,
       "border": 0,
       "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-notice__text",
-      "text": "bet-ai can never move money on its own. ",
-      "x": 377,
-      "y": 215,
-      "w": 1014,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 312,
-      "y": 285,
-      "w": 1096,
-      "h": 433,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 312,
-      "y": 285,
-      "w": 1096,
-      "h": 82,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Practice moneyTracked like a real accoun",
-      "x": 312,
-      "y": 285,
-      "w": 375,
-      "h": 82,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 329,
-      "y": 298,
-      "w": 341,
-      "h": 30,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24,
-      "weight": "560",
-      "lh": 30,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "Tracked like a real account, but no real",
-      "x": 329,
-      "y": 332,
-      "w": 341,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.acct-money-list",
-      "text": "Paper walletPaper tradingDemoBalanceEUR ",
-      "x": 312,
-      "y": 383,
-      "w": 1096,
-      "h": 335,
+      "name": "div.state__action",
+      "text": "Try again",
+      "x": 791,
+      "y": 366,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
        0,
@@ -43570,8 +39180,8 @@
        0
       ],
       "gap": [
-       32,
-       32
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -43579,206 +39189,71 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "article.acct-money",
-      "text": "Paper wallet",
-      "x": 312,
-      "y": 383,
-      "w": 1096,
-      "h": 335,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 791,
+      "y": 366,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
+       20,
        0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "header.acct-money__head",
-      "text": "Paper walletPaper tradingDemo",
-      "x": 312,
-      "y": 383,
-      "w": 1096,
-      "h": 47,
-      "pad": [
-       0,
-       0,
-       0,
-       0
+       20
       ],
       "gap": [
        8,
-       12
+       8
       ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.acct-tiles",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
-      "x": 312,
-      "y": 443,
-      "w": 1096,
-      "h": 137,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "354.656px 354.672px 354.656px 0px"
-     },
-     {
-      "depth": 4,
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 312,
-      "y": 591,
-      "w": 1096,
-      "h": 127,
-      "pad": [
-       24,
-       24,
-       24,
-       24
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "section.f-section",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 312,
-      "y": 750,
-      "w": 1096,
-      "h": 898,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.f-section__head",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 312,
-      "y": 750,
-      "w": 1096,
-      "h": 82,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Bookmaker accountsNo money is held in th",
-      "x": 312,
-      "y": 750,
-      "w": 482,
-      "h": 82,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
+      "radius": 999,
       "border": 1,
       "font": 16,
-      "weight": "420",
-      "lh": 24.8,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.btn__icon",
+      "text": "",
+      "x": 812,
+      "y": 379,
+      "w": 18,
+      "h": 18,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
      },
      {
       "depth": 4,
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 329,
-      "y": 763,
-      "w": 448,
-      "h": 30,
+      "name": "span.btn__label",
+      "text": "Try again",
+      "x": 838,
+      "y": 379,
+      "w": 70,
+      "h": 18,
       "pad": [
        0,
        0,
@@ -43791,327 +39266,33 @@
       ],
       "radius": 0,
       "border": 0,
-      "font": 24,
-      "weight": "560",
-      "lh": 30,
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
       "minH": "auto",
       "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "p.f-section__desc",
-      "text": "No money is held in these. Each row says",
-      "x": 329,
-      "y": 797,
-      "w": 448,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 14,
-      "weight": "420",
-      "lh": 21.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 312,
-      "y": 848,
-      "w": 1096,
-      "h": 800,
-      "pad": [
-       4,
-       24,
-       4,
-       24
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 336,
-      "y": 852,
-      "w": 1048,
-      "h": 792,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 336,
-      "y": 852,
-      "w": 1048,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Beta (fictional)DemoBook Beta, ",
-      "x": 336,
-      "y": 1010,
-      "w": 1048,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Delta (fictional)DemoBook Delta",
-      "x": 336,
-      "y": 1169,
-      "w": 1048,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "DemoBook Gamma (fictional)DemoBook Gamma",
-      "x": 336,
-      "y": 1327,
-      "w": 1048,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li.acct-row",
-      "text": "Cloudbet (read only)Cloudbet, USDTNot se",
-      "x": 336,
-      "y": 1485,
-      "w": 1048,
-      "h": 158,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
       "gtc": "none"
      }
     ],
     "panels": [
      {
-      "name": "div.lg.lg--card",
-      "text": "BalanceEUR 545.88EUR 545.88Checked Mon 1",
+      "name": "div.lg.lg--panel",
+      "text": "Accounts didn't loadCan't reach the serv",
       "x": 312,
-      "y": 443,
-      "w": 355,
-      "h": 137,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "314.656px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Free to betEUR 545.88EUR 545.88Not tied ",
-      "x": 683,
-      "y": 443,
-      "w": 355,
-      "h": 137,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "314.672px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "In open bets?EUR 0.00EUR 0.00On bets tha",
-      "x": 1053,
-      "y": 443,
-      "w": 355,
-      "h": 137,
-      "pad": [
-       20,
-       20,
-       20,
-       20
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "grid",
-      "gtc": "314.656px"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "Demo account. Nothing to connect.What th",
-      "x": 312,
-      "y": 591,
+      "y": 171,
       "w": 1096,
-      "h": 127,
+      "h": 279,
       "pad": [
+       40,
        24,
-       24,
-       24,
+       40,
        24
       ],
       "gap": [
        12,
        12
       ],
-      "radius": 22,
+      "radius": 28,
       "border": 0,
       "font": 16,
       "weight": "420",
@@ -44119,41 +39300,15 @@
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
-     },
-     {
-      "name": "div.lg.lg--card",
-      "text": "DemoBook Alpha (fictional)DemoBook Alpha",
-      "x": 312,
-      "y": 848,
-      "w": 1096,
-      "h": 800,
-      "pad": [
-       4,
-       24,
-       4,
-       24
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
      }
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
-      "text": "Practice money",
-      "x": 329,
-      "y": 298,
-      "w": 341,
+      "name": "h2.state__title",
+      "text": "Accounts didn't load",
+      "x": 746,
+      "y": 279,
+      "w": 228,
       "h": 30,
       "pad": [
        0,
@@ -44168,190 +39323,8 @@
       "radius": 0,
       "border": 0,
       "font": 24,
-      "weight": "560",
+      "weight": "600",
       "lh": 30,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-card__name",
-      "text": "Paper wallet",
-      "x": 312,
-      "y": 383,
-      "w": 109,
-      "h": 24,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 19,
-      "weight": "540",
-      "lh": 23.75,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h2.f-section__title",
-      "text": "Bookmaker accounts",
-      "x": 329,
-      "y": 763,
-      "w": 448,
-      "h": 30,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 24,
-      "weight": "560",
-      "lh": 30,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Alpha (fictional)",
-      "x": 336,
-      "y": 868,
-      "w": 200,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Beta (fictional)",
-      "x": 336,
-      "y": 1026,
-      "w": 192,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Delta (fictional)",
-      "x": 336,
-      "y": 1185,
-      "w": 196,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "DemoBook Gamma (fictional)",
-      "x": 336,
-      "y": 1343,
-      "w": 214,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "name": "h3.acct-row__name",
-      "text": "Cloudbet (read only)",
-      "x": 336,
-      "y": 1501,
-      "w": 147,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "540",
-      "lh": 20,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
@@ -44359,133 +39332,29 @@
     ],
     "buttons": [
      {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1344,
-      "y": 383,
-      "w": 64,
-      "h": 28,
+      "name": "button.btn.btn--secondary",
+      "text": "Try again",
+      "x": 791,
+      "y": 366,
+      "w": 138,
+      "h": 44,
       "pad": [
        0,
-       8,
+       20,
        0,
-       8
+       20
       ],
       "gap": [
-       4,
-       4
+       8,
+       8
       ],
       "radius": 999,
       "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1320,
-      "y": 868,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1320,
-      "y": 1026,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1320,
-      "y": 1185,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "name": "span.chip.chip--outline",
-      "text": "Demo",
-      "x": 1320,
-      "y": 1343,
-      "w": 64,
-      "h": 28,
-      "pad": [
-       0,
-       8,
-       0,
-       8
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 12,
-      "weight": "540",
-      "lh": 18.6,
-      "minH": 28,
-      "display": "flex",
+      "font": 16,
+      "weight": "600",
+      "lh": 17.6,
+      "minH": 44,
+      "display": "inline-flex",
       "gtc": "none"
      }
     ],

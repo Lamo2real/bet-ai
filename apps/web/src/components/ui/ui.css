@@ -950,11 +950,11 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .tick-scale[data-draw='play'] .tick-scale__caption { animation: fade-in var(--dur-fast) var(--ease-out) var(--dur-base) backwards; }
 /* Draw-in, once on first view: ticks grow from the start, then markers and fill fade in place. */
 .tick-scale[data-draw='pending'] .tick-scale__ticks { transform: scaleX(0); }
-.tick-scale[data-draw='pending'] :is(.tick-scale__marker, .tick-scale__fill) { opacity: 0; }
+.tick-scale[data-draw='pending'] :is(.tick-scale__marker, .tick-scale__fill, .tick-scale__stub) { opacity: 0; }
 /* Fill mode backwards (not both): once drawn, nothing keeps overriding the fill, so a changed value
    goes through its transition. */
 .tick-scale[data-draw='play'] .tick-scale__ticks { animation: ticks-in var(--dur-base) var(--ease-out) backwards; }
-.tick-scale[data-draw='play'] :is(.tick-scale__marker, .tick-scale__fill) {
+.tick-scale[data-draw='play'] :is(.tick-scale__marker, .tick-scale__fill, .tick-scale__stub) {
   animation: fade-in var(--dur-fast) var(--ease-out) var(--dur-base) backwards;
 }
 @keyframes ticks-in { from { transform: scaleX(0); } }

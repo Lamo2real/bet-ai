@@ -46,14 +46,17 @@ describe('BetsPage', () => {
     expect(screen.queryByTestId('bet-cards')).toBeNull();
     expect(within(table).getByRole('columnheader', { name: 'Your odds' })).toHaveClass('num');
     expect(within(table).getByRole('columnheader', { name: 'Stake' })).toHaveClass('num');
-    expect(within(table).getByRole('columnheader', { name: 'Return' })).toHaveClass('num');
-    // Bookmaker moved into the bet's subline, so nothing clips.
+    // The sub-label sits in the header, so a paid-back figure carries no note of its own.
+    expect(within(table).getByRole('columnheader', { name: 'Return paid back' })).toHaveClass('num');
+    // Bookmaker moved into the bet's subline and the reference into History, so nothing clips.
     expect(within(table).queryByRole('columnheader', { name: 'Bookmaker' })).toBeNull();
+    expect(within(table).queryByRole('columnheader', { name: 'Reference' })).toBeNull();
     const toggle = within(table).getByRole('button', { name: 'History' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(table).getByText('Paper bet recorded.')).toBeVisible();
+    expect(within(table).getAllByText('PAPER-0001')[0]).toBeVisible();
   });
 
   it('puts unknown submissions under Problems and keeps paper and real money apart', async () => {

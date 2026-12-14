@@ -1,9 +1,9 @@
 .bets-table-panel { padding: var(--space-2) var(--space-3); }
+/* Baseline, not middle: a note under one figure ("if it wins") never lifts that figure off the row's line. */
 .bets-table th,
-.bets-table td { vertical-align: middle; }
+.bets-table td { vertical-align: baseline; }
 .bets-table tbody th { min-inline-size: 14rem; }
 .bets-sub { display: block; font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-regular); font-family: var(--font-sans); }
-.bets-ref { font-size: var(--text-xs); white-space: nowrap; word-break: normal; }
 .bets-expand {
   display: inline-flex;
   align-items: center;
@@ -56,6 +56,7 @@
 .bet-state__icon svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; translate: 0 -0.5px; }
 
 /* Figures: Geist Mono tabular, right-aligned in their columns, on one baseline. */
+.bets-table thead .bets-sub { font-weight: var(--weight-regular); }
 .bets-table .num .figure { display: block; font-size: var(--text-sm); color: var(--color-text); }
 .bets-table th.num,
 .bets-table td.num { text-align: end; }
@@ -70,3 +71,7 @@
 }
 .bets-table-wrap[data-overflow]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .bets-scroll-hint { margin: 0; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--text-xs); color: var(--color-text-faint); text-align: end; }
+
+/* The words of the state and the result chip give their row its baseline (not the icon box), so
+   "Finished", "Won" and every figure of a row sit on one line. */
+.bets-table :is(.bet-state, .status-chip) > :last-child { align-self: baseline; }

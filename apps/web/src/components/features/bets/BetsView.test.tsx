@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BetCards, BetsTable, closingLineSentence, resetBetsStagger } from './BetsView';
 import { demoBet } from '../testing/fixtures';
 import { renderWithProviders } from '../testing/render';
 import { MemoryRouter } from 'react-router-dom';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const settled = (over: Parameters<typeof demoBet>[0] = {}) =>
@@ -80,7 +80,7 @@ describe('ClosingLine in My bets', () => {
     renderWithProviders(<BetsTable bets={[settled(), demoBet({ id: 'bet-open' })]} recs={new Map()} />);
     const table = screen.getByTestId('bets-table');
     const row = within(table).getByTestId('bet-clv');
-    expect(row.closest('td')).toHaveAttribute('colspan', '8');
+    expect(row.closest('td')).toHaveAttribute('colspan', '7');
     expect(row).toHaveTextContent('Opening 2.30, you took 2.40, final 2.20');
   });
 });
@@ -93,6 +93,41 @@ describe('BetsTable motion and layout', () => {
     first.unmount();
     const again = renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
     expect(again.container.querySelector('tbody')).not.toHaveClass('enter-stagger');
+  });
+
+  it('drops the stagger class once the first rise is over, so a row added later never rises', () => {
+    vi.useFakeTimers();
+    try {
+      resetBetsStagger();
+      const { container } = renderWithProviders(<BetCards bets={[settled()]} recs={new Map()} />);
+      expect(container.querySelector('.bet-cards')).toHaveClass('enter-stagger');
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(container.querySelector('.bet-cards')).not.toHaveClass('enter-stagger');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps every figure of a row free of a note that repeats the header', () => {
+    renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
+    const ret = within(screen.getByTestId('bets-table')).getByText('EUR 12.00', { selector: '.figure' });
+    expect(ret.closest('td')?.querySelector('.bets-sub')).toBeNull();
+  });
+
+  it('says a finished card\'s status once: no reason sentence that repeats the result and payout', () => {
+    renderWithProviders(
+      <BetCards
+        bets={[
+          settled({ stateReason: 'Won. Paid EUR 12.00.' }),
+          demoBet({ id: 'bet-u', state: 'SUBMISSION_UNKNOWN', acceptedOdds: null, stateReason: 'No answer yet.' }),
+        ]}
+        recs={new Map()}
+      />,
+    );
+    expect(screen.queryByText('Won. Paid EUR 12.00.')).toBeNull();
+    expect(screen.getByText('No answer yet.')).toBeInTheDocument();
   });
 
   it('says the state once as plain text and keeps the result as the one chip', () => {

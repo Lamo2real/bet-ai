@@ -1,8 +1,8 @@
 /**
  * Bet intents as a table (desktops) or stacked cards (phones and tablets).
  * The result is the one strong status chip of a row (icon + word); the state is plain text with an
- * icon, said once. Figures (odds, stake, return) are mono tabular and right-aligned. The full state
- * history sits in an expander. Rows rise in once, on the first data of the session, never on refetch.
+ * icon, said once. Figures (odds, stake, return) are mono tabular, right-aligned and on one baseline;
+ * sub-labels sit in the headers. The full state history and the reference sit in an expander. Rows rise in once, on the first data of the session, never on refetch.
  */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
@@ -102,11 +102,20 @@ export function resetBetsStagger(): void {
   staggeredLists.clear();
 }
 
+/**
+ * Longest first-load rise: the stagger cap (200 ms) plus one entrance (220 ms), with headroom.
+ * After it the class comes off, so a row added by a refetch or a history row shown later never rises.
+ */
+const STAGGER_DONE_MS = 600;
+
 function useFirstLoadStagger(key: string): boolean {
-  const [play] = useState(() => !staggeredLists.has(key));
+  const [play, setPlay] = useState(() => !staggeredLists.has(key));
   useEffect(() => {
     staggeredLists.add(key);
-  }, [key]);
+    if (!play) return;
+    const t = window.setTimeout(() => setPlay(false), STAGGER_DONE_MS);
+    return () => window.clearTimeout(t);
+  }, [key, play]);
   return play;
 }
 
@@ -137,6 +146,20 @@ export function useOverflowHint(ref: RefObject<HTMLElement | null>): Overflow {
     };
   }, [ref]);
   return state;
+}
+
+/** States whose reason sentence says something the row does not already say (a problem or a hold). */
+const REASON_STATES: ReadonlySet<BetIntentState> = new Set<BetIntentState>([
+  'AWAITING_USER',
+  'BOOKMAKER_REJECTED',
+  'SUBMISSION_UNKNOWN',
+  'FAILED',
+  'VOIDED',
+]);
+
+/** The state reason, only where it adds to the state, result and figures shown (said once per row). */
+export function rowReason(bet: BetIntent): string | null {
+  return bet.stateReason && REASON_STATES.has(bet.state) ? bet.stateReason : null;
 }
 
 /** What came back, or what could come back. */
@@ -279,7 +302,7 @@ export function BetsTable({ bets, recs }: BetsListProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const overflow = useOverflowHint(wrapRef);
   const stagger = useFirstLoadStagger('bets-table');
-  const cols = 8;
+  const cols = 7;
   return (
     <LiquidGlass variant="card" className="bets-table-panel">
       <div
@@ -305,9 +328,9 @@ export function BetsTable({ bets, recs }: BetsListProps) {
               </th>
               <th scope="col">Result</th>
               <th scope="col" className="num">
-                Return
+                Return{' '}
+                <span className="bets-sub">paid back</span>
               </th>
-              <th scope="col">Reference</th>
               <th scope="col">
                 <span className="visually-hidden">History</span>
               </th>
@@ -348,9 +371,8 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                       </Swap>
                     </td>
                     <td className="num">
-                      <FigureCell value={ret.value} note={ret.note} />
+                      <FigureCell value={ret.value} note={ret.note === 'paid back' ? undefined : ret.note} />
                     </td>
-                    <td className="f-mono bets-ref">{b.platformReference ?? <span className="muted">None yet</span>}</td>
                     <td>
                       <button
                         type="button"
@@ -373,6 +395,9 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                   ) : null}
                   <tr id={rowId} hidden={!isOpen} className="bets-history-row">
                     <td colSpan={cols}>
+                      <p className="bets-reason">
+                        Reference: <span className="f-mono">{b.platformReference ?? 'None yet'}</span>
+                      </p>
                       {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
                       <BetHistory bet={b} />
                     </td>
@@ -412,7 +437,7 @@ export function BetCards({ bets, recs }: BetsListProps) {
                 <ModeChip mode={b.mode} />
               </div>
               <BetTitle bet={b} rec={recs.get(b.recommendationId)} />
-              {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
+              {rowReason(b) ? <p className="bets-reason">{rowReason(b)}</p> : null}
               <dl className="f-facts bet-card__facts">
                 <div className="f-fact">
                   <dt className="f-fact__label">{odds.note === 'got' ? 'Your odds' : `Your odds (${odds.note})`}</dt>

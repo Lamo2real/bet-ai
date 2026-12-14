@@ -146,15 +146,18 @@ export default function AccountsPage() {
     );
   }
 
-  const withMoney = accounts.data.filter((a) => a.balance !== null);
-  const others = accounts.data.filter((a) => a.balance === null);
+  // Paper mode: only made-up (DEMO) accounts are shown. A locked real bookmaker adapter is never
+  // listed here, so nothing on this page points at real-money betting.
+  const shown = accounts.data.filter((a) => a.dataSource === 'DEMO');
+  const withMoney = shown.filter((a) => a.balance !== null);
+  const others = shown.filter((a) => a.balance === null);
 
   return (
     <PageStack>
       <Notice icon={<Lock />} title="Only practice accounts for now">
         bet-ai can never move money on its own. {PRACTICE}
       </Notice>
-      {accounts.data.length === 0 ? (
+      {shown.length === 0 ? (
         <EmptyState
           icon={<Landmark />}
           title="No accounts yet"
