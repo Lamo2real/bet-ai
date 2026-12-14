@@ -5,6 +5,7 @@ import { RecommendationCard } from './RecommendationCard';
 import { resetDeclines } from './declineStore';
 import { demoBet, demoOverview, demoRecommendation } from '../testing/fixtures';
 import { mockApi, renderWithProviders, type RecordedCall } from '../testing/render';
+import { SENDING_POLL_FOR_MS } from '../../../api/hooks';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -254,6 +255,25 @@ describe('RecommendationCard', () => {
     expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
     expect(screen.getByText('Your bet is being sent. You will see the answer in My bets in a moment.')).toBeInTheDocument();
   });
+
+  it('ACCEPT: an open sheet says it is taking longer once the sending window ends', async () => {
+    const user = userEvent.setup();
+    // Changed just under 3 minutes ago: the polling window ends about 1.5 s after the click.
+    const since = new Date(Date.now() - (SENDING_POLL_FOR_MS - 1_500)).toISOString();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null, updatedAtUtc: since });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: pending }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    expect(sheet).toHaveTextContent('You can close this.');
+    await waitFor(() => expect(sheet).toHaveTextContent('This is taking longer than usual.'), { timeout: 5000 });
+    expect(sheet).not.toHaveTextContent('You can close this.');
+    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+  }, 10_000);
 
   it('ACCEPT: a queued bet that was stopped before sending says it was not placed', async () => {
     const user = userEvent.setup();

@@ -144,14 +144,18 @@ run "only_the_execution_role_can_read_the_bookmaker_secret_prefix" {
   }
 }
 
-run "lambda_is_separate_python_arm64_with_reserved_concurrency_one" {
+run "lambda_is_separate_python_arm64_with_matching_concurrency" {
   assert {
     condition     = aws_lambda_function.this.runtime == "python3.13" && one(aws_lambda_function.this.architectures) == "arm64"
     error_message = "Execution runs on python3.13 arm64."
   }
   assert {
-    condition     = aws_lambda_function.this.reserved_concurrent_executions == 1
-    error_message = "Reserved concurrency must be 1."
+    condition     = aws_lambda_function.this.reserved_concurrent_executions == 2
+    error_message = "Reserved concurrency defaults to 2."
+  }
+  assert {
+    condition     = one(aws_lambda_event_source_mapping.this.scaling_config).maximum_concurrency == aws_lambda_function.this.reserved_concurrent_executions
+    error_message = "The queue's maximum_concurrency must equal the reserved concurrency, so pollers never cause throttles."
   }
   assert {
     condition     = aws_lambda_event_source_mapping.this.batch_size == 1 && contains(aws_lambda_event_source_mapping.this.function_response_types, "ReportBatchItemFailures")
@@ -293,4 +297,14 @@ run "reconcile_schedule_expression_is_validated" {
   }
 
   expect_failures = [var.reconcile_schedule_expression]
+}
+
+run "reserved_concurrency_below_two_is_rejected" {
+  command = plan
+
+  variables {
+    reserved_concurrency = 1
+  }
+
+  expect_failures = [var.reserved_concurrency]
 }

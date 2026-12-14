@@ -24,7 +24,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleHelp, CircleX, LoaderCircle, OctagonX, TriangleExclamationPoint } from 'lucide-react';
 import type { AcceptOutcome, BetIntent, Money, Recommendation } from '../../../api/types';
-import { isStillSending, useAcceptRecommendation, useBet } from '../../../api/hooks';
+import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, useBet } from '../../../api/hooks';
 import { ApiClientError, errorMessage } from '../../../api/client';
 import { formatMoney, formatOdds } from '../../../lib/format';
 import { useMotionPreference } from '../../../lib/motion/preference';
@@ -285,6 +285,19 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
     setStep({ kind: 'done', terms: step.terms, intent: polled });
     onResultRef.current?.(intentResult(polled));
   }, [polled]);
+
+  // The "still sending" wording depends on the clock, not only on data: a refetch that returns the
+  // same SUBMISSION_PENDING bet causes no render. Render once more when the polling window ends, so
+  // an open sheet stops the spinner and says it is taking longer than usual.
+  const [, setWindowEnded] = useState(0);
+  const sendingSince = sendingId !== undefined && step.kind === 'done' ? step.intent.updatedAtUtc : undefined;
+  useEffect(() => {
+    if (sendingSince === undefined) return;
+    const left = Date.parse(sendingSince) + SENDING_POLL_FOR_MS - Date.now();
+    if (!Number.isFinite(left) || left <= 0) return;
+    const timer = setTimeout(() => setWindowEnded((n) => n + 1), left + 50);
+    return () => clearTimeout(timer);
+  }, [sendingSince]);
 
   /**
    * `recheck` is true for "Check again" after an unclear answer. The earlier request may have
