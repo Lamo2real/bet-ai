@@ -40,3 +40,6 @@
 .sample-ruler--lg .sample-ruler__scale .tick-scale__caption { line-height: 1.5rem; }
 .sample-ruler--lg .sample-ruler__scale .tick-scale__label { font-size: var(--text-xs); }
 .perf-edge .sample-ruler { padding-block: var(--space-2); }
+/* A label that wraps ("Skipped or expired") must not push its figure down: figures share one baseline. */
+.perf-row__facts .f-fact { display: grid; grid-template-rows: 1fr auto; }
+.perf-row__facts .f-fact__label { align-self: start; }
