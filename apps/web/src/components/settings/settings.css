@@ -205,6 +205,8 @@
 /* ---------- Leaf ---------- */
 .st-leaf {
   position: relative;
+  /* Own stacking context, so the found-by-search ring (z-index -1) paints behind the leaf's text and controls. */
+  isolation: isolate;
   display: grid;
   gap: var(--space-3);
   padding-block: var(--space-5);
@@ -223,6 +225,7 @@
   box-shadow: inset 0 0 0 2px var(--rim-strong);
   opacity: 0;
   pointer-events: none;
+  z-index: -1;
 }
 .st-branch__leaves > .st-leaf:not(:first-child)::before { inset-block-start: calc(var(--space-2) * -1); }
 .st-branch__leaves > .st-leaf:not(:last-child)::before { inset-block-end: calc(var(--space-2) * -1); }
@@ -538,8 +541,11 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   position: absolute;
   inset: 0;
   z-index: -1;
+  /* Neutral, high-frequency stripes at two angles, so the bend shows without spending amber (amber
+     means our estimate and the primary action only). */
+  --st-sample-stripe: rgb(255 255 255 / 0.55);
   background:
-    repeating-linear-gradient(115deg, color-mix(in srgb, var(--color-accent) 75%, transparent) 0 8px, transparent 8px 32px),
+    repeating-linear-gradient(115deg, var(--st-sample-stripe) 0 4px, transparent 4px 20px),
     repeating-linear-gradient(25deg, var(--color-text-faint) 0 12px, var(--color-base-raised) 12px 40px);
 }
 .st-glass-sample__panel { display: grid; gap: var(--space-1); padding: var(--space-5) var(--space-6); min-inline-size: min(18rem, 100%); text-align: center; }
@@ -711,8 +717,9 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 .st-row__text { display: grid; gap: 2px; min-inline-size: 0; }
 .st-row__name { font-weight: var(--weight-medium); font-size: var(--text-md); }
 .st-row__desc { color: var(--color-text-muted); font-size: var(--text-sm); }
-/* Summary line: quiet muted text, never a status-like colour. */
-.st-row__value { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+/* Summary line (the current value): full text colour at the medium weight with tabular figures, so it
+   reads apart from the muted description above it. Never a status-like colour. */
+.st-row__value { color: var(--color-text); font-size: var(--text-sm); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums slashed-zero; }
 .st-row__chev { inline-size: 20px; block-size: 20px; color: var(--color-text-muted); }
 
 /* ---------- Confirm dialog: what changes ---------- */

@@ -5,7 +5,8 @@ import { useFixtures } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { StatusChip } from '../../components/ui/StatusChip';
-import { LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { BandSection } from '../../components/features/common/BandSection';
 import { DemoChip } from '../../components/features/common/ModeChips';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import {
@@ -40,10 +41,24 @@ const SAID_BY_SECTION = new Set(['LIVE', 'SCHEDULED']);
  * Lineup freshness: a hairline that fills toward the moment the lineup news goes stale, stepping once
  * a minute. aria-hidden: the words next to it say the same. At expiry it says "Expired" with an icon.
  */
-function LineupFreshness({ updatedIso, kickoffIso, now, lineupExplain }: { updatedIso: string | null; kickoffIso: string; now: Date; lineupExplain: string }) {
+function LineupFreshness({
+  updatedIso,
+  kickoffIso,
+  status,
+  now,
+  lineupExplain,
+}: {
+  updatedIso: string | null;
+  kickoffIso: string;
+  status: string;
+  now: Date;
+  lineupExplain: string;
+}) {
   if (!updatedIso) return <span className="live-card__updated">{lineupExplain}</span>;
-  const f = lineupFreshness(updatedIso, kickoffIso, now.getTime());
+  const f = lineupFreshness(updatedIso, kickoffIso, now.getTime(), status);
   const ago = timeAgo(updatedIso, now);
+  // Once a match has kicked off (or is over or moved) the lineup cannot go stale: just say when it came in.
+  if (!f.tracked) return <span className="live-card__updated">Updated {ago}</span>;
   return (
     <span className={['live-fresh', f.expired ? 'is-expired' : ''].join(' ')}>
       <span className="live-fresh__words">
@@ -106,7 +121,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
           size="sm"
           title={lineup.explain}
         />
-        <LineupFreshness updatedIso={m.lineupUpdatedAtUtc} kickoffIso={f.kickoffUtc} now={now} lineupExplain={lineup.explain} />
+        <LineupFreshness updatedIso={m.lineupUpdatedAtUtc} kickoffIso={f.kickoffUtc} status={f.status} now={now} lineupExplain={lineup.explain} />
       </div>
 
       <dl className="live-card__formations" aria-label="Formations">
@@ -199,15 +214,15 @@ export default function LivePage() {
   const upcoming = list.filter((m) => m.fixture.status === 'SCHEDULED');
   const other = list.filter((m) => m.fixture.status !== 'LIVE' && m.fixture.status !== 'SCHEDULED');
 
-  const group = (title: string, desc: string, items: MonitoredFixture[]) =>
+  const group = (id: string, title: string, desc: string, items: MonitoredFixture[]) =>
     items.length > 0 ? (
-      <Section title={title} description={desc}>
+      <BandSection id={id} title={title} description={desc}>
         <div className="live-grid">
           {items.map((m) => (
             <FixtureCard key={m.fixture.id} m={m} />
           ))}
         </div>
-      </Section>
+      </BandSection>
     ) : null;
 
   return (
@@ -215,9 +230,9 @@ export default function LivePage() {
       <p className="live-intro plate-band">
         These are the matches we watch. We look for players who play in an unusual role, for example a defender playing as a striker.
       </p>
-      {group('Playing now', 'Matches that have kicked off.', live)}
-      {group('Coming up', 'Matches that have not started yet, soonest first.', upcoming)}
-      {group('Finished or moved', 'Matches that are over, postponed or cancelled.', other)}
+      {group('live-now', 'Playing now', 'Matches that have kicked off.', live)}
+      {group('live-upcoming', 'Coming up', 'Matches that have not started yet, soonest first.', upcoming)}
+      {group('live-other', 'Finished or moved', 'Matches that are over, postponed or cancelled.', other)}
     </PageStack>
   );
 }

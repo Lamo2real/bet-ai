@@ -3,7 +3,9 @@
  * for, so it alone carries amber: a 2 px rule on the row's inline start. Everything else is graphite,
  * hairlines and words. Nothing here loops or pulses.
  */
-.live-intro { max-inline-size: 65ch; color: var(--color-text-muted); }
+/* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
+   bright stripe. Full text colour, as for the BandSection descriptions. */
+.live-intro { max-inline-size: 65ch; color: var(--color-text); }
 :root[data-backdrop='busy'] .live-intro { max-inline-size: none; }
 
 .live-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; }

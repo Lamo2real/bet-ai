@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-14T06:36:52.624Z",
+ "measuredAt": "2026-12-14T07:19:31.352Z",
  "base": "http://localhost:5221",
  "screens": {
   "overview": {
@@ -74566,7 +74566,7 @@
      "name": "article.lg.lg--card",
      "text": "Northbridge FC vs Harbour City Athletic",
      "x": 16,
-     "y": 390,
+     "y": 360,
      "w": 358,
      "h": 711,
      "pad": [
@@ -74593,7 +74593,7 @@
        "name": "header.live-card__top",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 32,
-       "y": 410,
+       "y": 380,
        "w": 326,
        "h": 110,
        "pad": [
@@ -74620,7 +74620,7 @@
        "name": "div.live-card__titles",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 32,
-       "y": 410,
+       "y": 380,
        "w": 308,
        "h": 70,
        "pad": [
@@ -74647,7 +74647,7 @@
        "name": "div.f-chips",
        "text": "Demo",
        "x": 32,
-       "y": 492,
+       "y": 462,
        "w": 64,
        "h": 28,
        "pad": [
@@ -74672,9 +74672,9 @@
       {
        "depth": 1,
        "name": "div.live-card__lineup",
-       "text": "Lineup confirmedUpdated 25 min ago",
+       "text": "Lineup confirmedUpdated 12 min ago",
        "x": 32,
-       "y": 536,
+       "y": 506,
        "w": 326,
        "h": 28,
        "pad": [
@@ -74701,7 +74701,7 @@
        "name": "span.status-chip.status-chip--positive",
        "text": "Lineup confirmed",
        "x": 32,
-       "y": 539,
+       "y": 509,
        "w": 132,
        "h": 22,
        "pad": [
@@ -74726,9 +74726,9 @@
       {
        "depth": 2,
        "name": "span.live-fresh",
-       "text": "Updated 25 min ago",
+       "text": "Updated 12 min ago",
        "x": 176,
-       "y": 536,
+       "y": 506,
        "w": 182,
        "h": 28,
        "pad": [
@@ -74755,7 +74755,7 @@
        "name": "dl.live-card__formations",
        "text": "Formations",
        "x": 32,
-       "y": 580,
+       "y": 550,
        "w": 326,
        "h": 73,
        "pad": [
@@ -74782,7 +74782,7 @@
        "name": "div",
        "text": "Northbridge FC4-4-2",
        "x": 48,
-       "y": 592,
+       "y": 562,
        "w": 141,
        "h": 49,
        "pad": [
@@ -74809,7 +74809,7 @@
        "name": "div",
        "text": "Harbour City Athletic4-3-3",
        "x": 201,
-       "y": 592,
+       "y": 562,
        "w": 141,
        "h": 49,
        "pad": [
@@ -74836,7 +74836,7 @@
        "name": "div.live-card__changes",
        "text": "Players in a new roleCallum Reade (North",
        "x": 32,
-       "y": 669,
+       "y": 639,
        "w": 326,
        "h": 413,
        "pad": [
@@ -74863,7 +74863,7 @@
        "name": "h4.live-card__subtitle",
        "text": "Players in a new role",
        "x": 32,
-       "y": 669,
+       "y": 639,
        "w": 326,
        "h": 20,
        "pad": [
@@ -74890,7 +74890,7 @@
        "name": "ul.live-roles",
        "text": "Callum Reade (Northbridge FC)Defender pl",
        "x": 32,
-       "y": 697,
+       "y": 667,
        "w": 326,
        "h": 385,
        "pad": [
@@ -74921,7 +74921,7 @@
     ],
     "doc": [
      390,
-     3374
+     3344
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -75139,7 +75139,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 3374,
+     "h": 3344,
      "pad": [
       16,
       16,
@@ -75165,7 +75165,7 @@
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 3082,
+     "h": 3052,
      "pad": [
       0,
       0,
@@ -75191,7 +75191,7 @@
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 3082,
+     "h": 3052,
      "pad": [
       0,
       0,
@@ -75219,7 +75219,7 @@
       "x": 16,
       "y": 191,
       "w": 358,
-      "h": 3034,
+      "h": 3004,
       "pad": [
        0,
        0,
@@ -75268,12 +75268,12 @@
      },
      {
       "depth": 1,
-      "name": "section.f-section",
+      "name": "section.band-section",
       "text": "Coming upMatches that have not started y",
       "x": 16,
       "y": 298,
       "w": 358,
-      "h": 2928,
+      "h": 2898,
       "pad": [
        0,
        0,
@@ -75281,8 +75281,8 @@
        0
       ],
       "gap": [
-       16,
-       16
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -75290,70 +75290,43 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-section__head",
+      "name": "div.section-head.plate-band",
       "text": "Coming upMatches that have not started y",
       "x": 16,
       "y": 298,
       "w": 358,
-      "h": 77,
+      "h": 51,
       "pad": [
        0,
+       16,
        0,
-       0,
-       0
+       16
       ],
       "gap": [
-       12,
-       12
+       4,
+       16
       ],
       "radius": 0,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
+      "minH": 0,
+      "display": "grid",
+      "gtc": "310px 0px"
      },
      {
       "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Coming upMatches that have not started y",
-      "x": 16,
-      "y": 298,
-      "w": 341,
-      "h": 77,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 33,
-      "y": 311,
-      "w": 307,
+      "x": 32,
+      "y": 298,
+      "w": 310,
       "h": 25,
       "pad": [
        0,
@@ -75375,12 +75348,12 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "p.f-section__desc",
+      "depth": 3,
+      "name": "p.section-head__desc",
       "text": "Matches that have not started yet, soone",
-      "x": 33,
-      "y": 340,
-      "w": 307,
+      "x": 32,
+      "y": 327,
+      "w": 310,
       "h": 22,
       "pad": [
        0,
@@ -75406,7 +75379,7 @@
       "name": "div.live-grid",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 16,
-      "y": 390,
+      "y": 360,
       "w": 358,
       "h": 2835,
       "pad": [
@@ -75424,7 +75397,7 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "grid",
       "gtc": "358px"
      },
@@ -75433,7 +75406,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 16,
-      "y": 390,
+      "y": 360,
       "w": 358,
       "h": 711,
       "pad": [
@@ -75460,7 +75433,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 32,
-      "y": 410,
+      "y": 380,
       "w": 326,
       "h": 110,
       "pad": [
@@ -75485,9 +75458,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup confirmedUpdated 25 min ago",
+      "text": "Lineup confirmedUpdated 12 min ago",
       "x": 32,
-      "y": 536,
+      "y": 506,
       "w": 326,
       "h": 28,
       "pad": [
@@ -75514,7 +75487,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 32,
-      "y": 580,
+      "y": 550,
       "w": 326,
       "h": 73,
       "pad": [
@@ -75541,7 +75514,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleCallum Reade (North",
       "x": 32,
-      "y": 669,
+      "y": 639,
       "w": 326,
       "h": 413,
       "pad": [
@@ -75568,7 +75541,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 16,
-      "y": 1117,
+      "y": 1087,
       "w": 358,
       "h": 748,
       "pad": [
@@ -75595,7 +75568,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 32,
-      "y": 1137,
+      "y": 1107,
       "w": 326,
       "h": 110,
       "pad": [
@@ -75620,9 +75593,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 32,
-      "y": 1263,
+      "y": 1233,
       "w": 326,
       "h": 28,
       "pad": [
@@ -75649,7 +75622,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 32,
-      "y": 1306,
+      "y": 1276,
       "w": 326,
       "h": 73,
       "pad": [
@@ -75676,7 +75649,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleJonah Whitlock (Eas",
       "x": 32,
-      "y": 1395,
+      "y": 1365,
       "w": 326,
       "h": 450,
       "pad": [
@@ -75703,7 +75676,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 16,
-      "y": 1881,
+      "y": 1851,
       "w": 358,
       "h": 376,
       "pad": [
@@ -75730,7 +75703,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 32,
-      "y": 1901,
+      "y": 1871,
       "w": 326,
       "h": 110,
       "pad": [
@@ -75755,9 +75728,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 32,
-      "y": 2027,
+      "y": 1997,
       "w": 326,
       "h": 28,
       "pad": [
@@ -75784,7 +75757,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 32,
-      "y": 2070,
+      "y": 2040,
       "w": 326,
       "h": 73,
       "pad": [
@@ -75811,7 +75784,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 32,
-      "y": 2159,
+      "y": 2129,
       "w": 326,
       "h": 78,
       "pad": [
@@ -75838,7 +75811,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 16,
-      "y": 2273,
+      "y": 2243,
       "w": 358,
       "h": 416,
       "pad": [
@@ -75865,7 +75838,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionRedcliff Town vs St",
       "x": 32,
-      "y": 2293,
+      "y": 2263,
       "w": 326,
       "h": 110,
       "pad": [
@@ -75892,7 +75865,7 @@
       "name": "div.live-card__lineup",
       "text": "No lineup yetNobody knows who plays yet.",
       "x": 32,
-      "y": 2418,
+      "y": 2388,
       "w": 326,
       "h": 73,
       "pad": [
@@ -75919,7 +75892,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 32,
-      "y": 2507,
+      "y": 2477,
       "w": 326,
       "h": 68,
       "pad": [
@@ -75946,7 +75919,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 32,
-      "y": 2592,
+      "y": 2562,
       "w": 326,
       "h": 78,
       "pad": [
@@ -75973,7 +75946,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 16,
-      "y": 2705,
+      "y": 2675,
       "w": 358,
       "h": 520,
       "pad": [
@@ -76000,7 +75973,7 @@
       "name": "header.live-card__top",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 32,
-      "y": 2725,
+      "y": 2695,
       "w": 326,
       "h": 110,
       "pad": [
@@ -76025,9 +75998,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 32,
-      "y": 2851,
+      "y": 2821,
       "w": 326,
       "h": 28,
       "pad": [
@@ -76054,7 +76027,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 32,
-      "y": 2895,
+      "y": 2865,
       "w": 326,
       "h": 73,
       "pad": [
@@ -76081,7 +76054,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleDanny Pryce (Stoneg",
       "x": 32,
-      "y": 2983,
+      "y": 2953,
       "w": 326,
       "h": 222,
       "pad": [
@@ -76109,7 +76082,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 16,
-      "y": 390,
+      "y": 360,
       "w": 358,
       "h": 711,
       "pad": [
@@ -76135,7 +76108,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 16,
-      "y": 1117,
+      "y": 1087,
       "w": 358,
       "h": 748,
       "pad": [
@@ -76161,7 +76134,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 16,
-      "y": 1881,
+      "y": 1851,
       "w": 358,
       "h": 376,
       "pad": [
@@ -76187,7 +76160,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 16,
-      "y": 2273,
+      "y": 2243,
       "w": 358,
       "h": 416,
       "pad": [
@@ -76213,7 +76186,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 16,
-      "y": 2705,
+      "y": 2675,
       "w": 358,
       "h": 520,
       "pad": [
@@ -76238,11 +76211,11 @@
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 33,
-      "y": 311,
-      "w": 307,
+      "x": 32,
+      "y": 298,
+      "w": 310,
       "h": 25,
       "pad": [
        0,
@@ -76267,7 +76240,7 @@
       "name": "h3.live-card__match",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 32,
-      "y": 433,
+      "y": 403,
       "w": 308,
       "h": 21,
       "pad": [
@@ -76293,7 +76266,7 @@
       "name": "h3.live-card__match",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 32,
-      "y": 1160,
+      "y": 1130,
       "w": 278,
       "h": 21,
       "pad": [
@@ -76319,7 +76292,7 @@
       "name": "h3.live-card__match",
       "text": "Millbrook United vs Redcliff Town",
       "x": 32,
-      "y": 1924,
+      "y": 1894,
       "w": 259,
       "h": 21,
       "pad": [
@@ -76345,7 +76318,7 @@
       "name": "h3.live-card__match",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 32,
-      "y": 2316,
+      "y": 2286,
       "w": 300,
       "h": 21,
       "pad": [
@@ -76371,7 +76344,7 @@
       "name": "h3.live-card__match",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 32,
-      "y": 2748,
+      "y": 2718,
       "w": 314,
       "h": 21,
       "pad": [
@@ -76399,7 +76372,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 32,
-      "y": 492,
+      "y": 462,
       "w": 64,
       "h": 28,
       "pad": [
@@ -76425,7 +76398,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 32,
-      "y": 1219,
+      "y": 1189,
       "w": 64,
       "h": 28,
       "pad": [
@@ -76451,7 +76424,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 32,
-      "y": 1983,
+      "y": 1953,
       "w": 64,
       "h": 28,
       "pad": [
@@ -76477,7 +76450,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 32,
-      "y": 2374,
+      "y": 2344,
       "w": 64,
       "h": 28,
       "pad": [
@@ -76503,7 +76476,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 32,
-      "y": 2807,
+      "y": 2777,
       "w": 64,
       "h": 28,
       "pad": [
@@ -76534,7 +76507,7 @@
      "name": "article.lg.lg--card",
      "text": "Northbridge FC vs Harbour City Athletic",
      "x": 136,
-     "y": 339,
+     "y": 309,
      "w": 674,
      "h": 557,
      "pad": [
@@ -76561,7 +76534,7 @@
        "name": "header.live-card__top",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 160,
-       "y": 363,
+       "y": 333,
        "w": 626,
        "h": 71,
        "pad": [
@@ -76588,7 +76561,7 @@
        "name": "div.live-card__titles",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 160,
-       "y": 363,
+       "y": 333,
        "w": 329,
        "h": 71,
        "pad": [
@@ -76615,7 +76588,7 @@
        "name": "div.f-chips",
        "text": "Demo",
        "x": 722,
-       "y": 363,
+       "y": 333,
        "w": 64,
        "h": 28,
        "pad": [
@@ -76640,9 +76613,9 @@
       {
        "depth": 1,
        "name": "div.live-card__lineup",
-       "text": "Lineup confirmedUpdated 25 min ago",
+       "text": "Lineup confirmedUpdated 12 min ago",
        "x": 160,
-       "y": 450,
+       "y": 420,
        "w": 626,
        "h": 28,
        "pad": [
@@ -76669,7 +76642,7 @@
        "name": "span.status-chip.status-chip--positive",
        "text": "Lineup confirmed",
        "x": 160,
-       "y": 453,
+       "y": 423,
        "w": 132,
        "h": 22,
        "pad": [
@@ -76694,9 +76667,9 @@
       {
        "depth": 2,
        "name": "span.live-fresh",
-       "text": "Updated 25 min ago",
+       "text": "Updated 12 min ago",
        "x": 304,
-       "y": 450,
+       "y": 420,
        "w": 482,
        "h": 28,
        "pad": [
@@ -76723,7 +76696,7 @@
        "name": "dl.live-card__formations",
        "text": "Formations",
        "x": 160,
-       "y": 493,
+       "y": 463,
        "w": 626,
        "h": 75,
        "pad": [
@@ -76750,7 +76723,7 @@
        "name": "div",
        "text": "Northbridge FC4-4-2",
        "x": 176,
-       "y": 505,
+       "y": 475,
        "w": 291,
        "h": 51,
        "pad": [
@@ -76777,7 +76750,7 @@
        "name": "div",
        "text": "Harbour City Athletic4-3-3",
        "x": 479,
-       "y": 505,
+       "y": 475,
        "w": 291,
        "h": 51,
        "pad": [
@@ -76804,7 +76777,7 @@
        "name": "div.live-card__changes",
        "text": "Players in a new roleCallum Reade (North",
        "x": 160,
-       "y": 584,
+       "y": 554,
        "w": 626,
        "h": 288,
        "pad": [
@@ -76831,7 +76804,7 @@
        "name": "h4.live-card__subtitle",
        "text": "Players in a new role",
        "x": 160,
-       "y": 584,
+       "y": 554,
        "w": 626,
        "h": 20,
        "pad": [
@@ -76858,7 +76831,7 @@
        "name": "ul.live-roles",
        "text": "Callum Reade (Northbridge FC)Defender pl",
        "x": 160,
-       "y": 612,
+       "y": 582,
        "w": 626,
        "h": 260,
        "pad": [
@@ -76889,7 +76862,7 @@
     ],
     "doc": [
      834,
-     2650
+     2620
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -77211,7 +77184,7 @@
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 2650,
+     "h": 2620,
      "pad": [
       16,
       24,
@@ -77237,7 +77210,7 @@
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 2489,
+     "h": 2459,
      "pad": [
       0,
       0,
@@ -77263,7 +77236,7 @@
      "x": 136,
      "y": 161,
      "w": 674,
-     "h": 2489,
+     "h": 2459,
      "pad": [
       0,
       0,
@@ -77291,7 +77264,7 @@
       "x": 136,
       "y": 161,
       "w": 674,
-      "h": 2441,
+      "h": 2411,
       "pad": [
        0,
        0,
@@ -77340,12 +77313,12 @@
      },
      {
       "depth": 1,
-      "name": "section.f-section",
+      "name": "section.band-section",
       "text": "Coming upMatches that have not started y",
       "x": 136,
       "y": 243,
       "w": 674,
-      "h": 2359,
+      "h": 2329,
       "pad": [
        0,
        0,
@@ -77353,8 +77326,8 @@
        0
       ],
       "gap": [
-       16,
-       16
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -77362,70 +77335,43 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-section__head",
+      "name": "div.section-head.plate-band",
       "text": "Coming upMatches that have not started y",
       "x": 136,
       "y": 243,
       "w": 674,
-      "h": 80,
+      "h": 54,
       "pad": [
        0,
+       24,
        0,
-       0,
-       0
+       24
       ],
       "gap": [
-       12,
-       12
+       4,
+       16
       ],
       "radius": 0,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
+      "minH": 0,
+      "display": "grid",
+      "gtc": "610px 0px"
      },
      {
       "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Coming upMatches that have not started y",
-      "x": 136,
-      "y": 243,
-      "w": 341,
-      "h": 80,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 153,
-      "y": 256,
-      "w": 307,
+      "x": 160,
+      "y": 243,
+      "w": 610,
       "h": 28,
       "pad": [
        0,
@@ -77447,12 +77393,12 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "p.f-section__desc",
+      "depth": 3,
+      "name": "p.section-head__desc",
       "text": "Matches that have not started yet, soone",
-      "x": 153,
-      "y": 288,
-      "w": 307,
+      "x": 160,
+      "y": 275,
+      "w": 605,
       "h": 22,
       "pad": [
        0,
@@ -77478,7 +77424,7 @@
       "name": "div.live-grid",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 136,
-      "y": 339,
+      "y": 309,
       "w": 674,
       "h": 2263,
       "pad": [
@@ -77496,7 +77442,7 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "grid",
       "gtc": "674px"
      },
@@ -77505,7 +77451,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 136,
-      "y": 339,
+      "y": 309,
       "w": 674,
       "h": 557,
       "pad": [
@@ -77532,7 +77478,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 160,
-      "y": 363,
+      "y": 333,
       "w": 626,
       "h": 71,
       "pad": [
@@ -77557,9 +77503,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup confirmedUpdated 25 min ago",
+      "text": "Lineup confirmedUpdated 12 min ago",
       "x": 160,
-      "y": 450,
+      "y": 420,
       "w": 626,
       "h": 28,
       "pad": [
@@ -77586,7 +77532,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 160,
-      "y": 493,
+      "y": 463,
       "w": 626,
       "h": 75,
       "pad": [
@@ -77613,7 +77559,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleCallum Reade (North",
       "x": 160,
-      "y": 584,
+      "y": 554,
       "w": 626,
       "h": 288,
       "pad": [
@@ -77640,7 +77586,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 136,
-      "y": 912,
+      "y": 882,
       "w": 674,
       "h": 557,
       "pad": [
@@ -77667,7 +77613,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 160,
-      "y": 936,
+      "y": 906,
       "w": 626,
       "h": 71,
       "pad": [
@@ -77692,9 +77638,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 160,
-      "y": 1023,
+      "y": 993,
       "w": 626,
       "h": 28,
       "pad": [
@@ -77721,7 +77667,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 160,
-      "y": 1067,
+      "y": 1037,
       "w": 626,
       "h": 75,
       "pad": [
@@ -77748,7 +77694,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleJonah Whitlock (Eas",
       "x": 160,
-      "y": 1157,
+      "y": 1127,
       "w": 626,
       "h": 288,
       "pad": [
@@ -77775,7 +77721,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 136,
-      "y": 1485,
+      "y": 1455,
       "w": 674,
       "h": 322,
       "pad": [
@@ -77802,7 +77748,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 160,
-      "y": 1509,
+      "y": 1479,
       "w": 626,
       "h": 71,
       "pad": [
@@ -77827,9 +77773,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 160,
-      "y": 1596,
+      "y": 1566,
       "w": 626,
       "h": 28,
       "pad": [
@@ -77856,7 +77802,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 160,
-      "y": 1640,
+      "y": 1610,
       "w": 626,
       "h": 75,
       "pad": [
@@ -77883,7 +77829,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 160,
-      "y": 1731,
+      "y": 1701,
       "w": 626,
       "h": 53,
       "pad": [
@@ -77910,7 +77856,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 136,
-      "y": 1824,
+      "y": 1794,
       "w": 674,
       "h": 339,
       "pad": [
@@ -77937,7 +77883,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionRedcliff Town vs St",
       "x": 160,
-      "y": 1848,
+      "y": 1818,
       "w": 626,
       "h": 71,
       "pad": [
@@ -77964,7 +77910,7 @@
       "name": "div.live-card__lineup",
       "text": "No lineup yetNobody knows who plays yet.",
       "x": 160,
-      "y": 1935,
+      "y": 1905,
       "w": 626,
       "h": 51,
       "pad": [
@@ -77991,7 +77937,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 160,
-      "y": 2002,
+      "y": 1972,
       "w": 626,
       "h": 68,
       "pad": [
@@ -78018,7 +77964,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 160,
-      "y": 2086,
+      "y": 2056,
       "w": 626,
       "h": 53,
       "pad": [
@@ -78045,7 +77991,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 136,
-      "y": 2179,
+      "y": 2149,
       "w": 674,
       "h": 423,
       "pad": [
@@ -78072,7 +78018,7 @@
       "name": "header.live-card__top",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 160,
-      "y": 2203,
+      "y": 2173,
       "w": 626,
       "h": 71,
       "pad": [
@@ -78097,9 +78043,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 160,
-      "y": 2290,
+      "y": 2260,
       "w": 626,
       "h": 28,
       "pad": [
@@ -78126,7 +78072,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 160,
-      "y": 2334,
+      "y": 2304,
       "w": 626,
       "h": 75,
       "pad": [
@@ -78153,7 +78099,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleDanny Pryce (Stoneg",
       "x": 160,
-      "y": 2424,
+      "y": 2394,
       "w": 626,
       "h": 154,
       "pad": [
@@ -78181,7 +78127,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 136,
-      "y": 339,
+      "y": 309,
       "w": 674,
       "h": 557,
       "pad": [
@@ -78207,7 +78153,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 136,
-      "y": 912,
+      "y": 882,
       "w": 674,
       "h": 557,
       "pad": [
@@ -78233,7 +78179,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 136,
-      "y": 1485,
+      "y": 1455,
       "w": 674,
       "h": 322,
       "pad": [
@@ -78259,7 +78205,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 136,
-      "y": 1824,
+      "y": 1794,
       "w": 674,
       "h": 339,
       "pad": [
@@ -78285,7 +78231,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 136,
-      "y": 2179,
+      "y": 2149,
       "w": 674,
       "h": 423,
       "pad": [
@@ -78310,11 +78256,11 @@
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 153,
-      "y": 256,
-      "w": 307,
+      "x": 160,
+      "y": 243,
+      "w": 610,
       "h": 28,
       "pad": [
        0,
@@ -78339,7 +78285,7 @@
       "name": "h3.live-card__match",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 160,
-      "y": 385,
+      "y": 355,
       "w": 329,
       "h": 23,
       "pad": [
@@ -78365,7 +78311,7 @@
       "name": "h3.live-card__match",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 160,
-      "y": 959,
+      "y": 929,
       "w": 298,
       "h": 23,
       "pad": [
@@ -78391,7 +78337,7 @@
       "name": "h3.live-card__match",
       "text": "Millbrook United vs Redcliff Town",
       "x": 160,
-      "y": 1532,
+      "y": 1502,
       "w": 277,
       "h": 23,
       "pad": [
@@ -78417,7 +78363,7 @@
       "name": "h3.live-card__match",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 160,
-      "y": 1870,
+      "y": 1840,
       "w": 321,
       "h": 23,
       "pad": [
@@ -78443,7 +78389,7 @@
       "name": "h3.live-card__match",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 160,
-      "y": 2225,
+      "y": 2195,
       "w": 336,
       "h": 23,
       "pad": [
@@ -78471,7 +78417,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 722,
-      "y": 363,
+      "y": 333,
       "w": 64,
       "h": 28,
       "pad": [
@@ -78497,7 +78443,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 722,
-      "y": 936,
+      "y": 906,
       "w": 64,
       "h": 28,
       "pad": [
@@ -78523,7 +78469,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 722,
-      "y": 1509,
+      "y": 1479,
       "w": 64,
       "h": 28,
       "pad": [
@@ -78549,7 +78495,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 722,
-      "y": 1848,
+      "y": 1818,
       "w": 64,
       "h": 28,
       "pad": [
@@ -78575,7 +78521,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 722,
-      "y": 2203,
+      "y": 2173,
       "w": 64,
       "h": 28,
       "pad": [
@@ -78606,7 +78552,7 @@
      "name": "article.lg.lg--card",
      "text": "Northbridge FC vs Harbour City Athletic",
      "x": 312,
-     "y": 350,
+     "y": 320,
      "w": 540,
      "h": 560,
      "pad": [
@@ -78633,7 +78579,7 @@
        "name": "header.live-card__top",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 336,
-       "y": 374,
+       "y": 344,
        "w": 492,
        "h": 72,
        "pad": [
@@ -78660,7 +78606,7 @@
        "name": "div.live-card__titles",
        "text": "Demo Premier DivisionNorthbridge FC vs H",
        "x": 336,
-       "y": 374,
+       "y": 344,
        "w": 344,
        "h": 72,
        "pad": [
@@ -78687,7 +78633,7 @@
        "name": "div.f-chips",
        "text": "Demo",
        "x": 764,
-       "y": 374,
+       "y": 344,
        "w": 64,
        "h": 28,
        "pad": [
@@ -78712,9 +78658,9 @@
       {
        "depth": 1,
        "name": "div.live-card__lineup",
-       "text": "Lineup confirmedUpdated 25 min ago",
+       "text": "Lineup confirmedUpdated 12 min ago",
        "x": 336,
-       "y": 462,
+       "y": 432,
        "w": 492,
        "h": 28,
        "pad": [
@@ -78741,7 +78687,7 @@
        "name": "span.status-chip.status-chip--positive",
        "text": "Lineup confirmed",
        "x": 336,
-       "y": 465,
+       "y": 435,
        "w": 132,
        "h": 22,
        "pad": [
@@ -78766,9 +78712,9 @@
       {
        "depth": 2,
        "name": "span.live-fresh",
-       "text": "Updated 25 min ago",
+       "text": "Updated 12 min ago",
        "x": 480,
-       "y": 462,
+       "y": 432,
        "w": 348,
        "h": 28,
        "pad": [
@@ -78795,7 +78741,7 @@
        "name": "dl.live-card__formations",
        "text": "Formations",
        "x": 336,
-       "y": 506,
+       "y": 476,
        "w": 492,
        "h": 76,
        "pad": [
@@ -78822,7 +78768,7 @@
        "name": "div",
        "text": "Northbridge FC4-4-2",
        "x": 352,
-       "y": 518,
+       "y": 488,
        "w": 224,
        "h": 52,
        "pad": [
@@ -78849,7 +78795,7 @@
        "name": "div",
        "text": "Harbour City Athletic4-3-3",
        "x": 588,
-       "y": 518,
+       "y": 488,
        "w": 224,
        "h": 52,
        "pad": [
@@ -78876,7 +78822,7 @@
        "name": "div.live-card__changes",
        "text": "Players in a new roleCallum Reade (North",
        "x": 336,
-       "y": 598,
+       "y": 568,
        "w": 492,
        "h": 288,
        "pad": [
@@ -78903,7 +78849,7 @@
        "name": "h4.live-card__subtitle",
        "text": "Players in a new role",
        "x": 336,
-       "y": 598,
+       "y": 568,
        "w": 492,
        "h": 20,
        "pad": [
@@ -78930,7 +78876,7 @@
        "name": "ul.live-roles",
        "text": "Callum Reade (Northbridge FC)Defender pl",
        "x": 336,
-       "y": 626,
+       "y": 596,
        "w": 492,
        "h": 260,
        "pad": [
@@ -78961,7 +78907,7 @@
     ],
     "doc": [
      1440,
-     1777
+     1747
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -79283,7 +79229,7 @@
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 1777,
+     "h": 1747,
      "pad": [
       16,
       32,
@@ -79309,7 +79255,7 @@
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 1606,
+     "h": 1576,
      "pad": [
       0,
       0,
@@ -79335,7 +79281,7 @@
      "x": 312,
      "y": 171,
      "w": 1096,
-     "h": 1606,
+     "h": 1576,
      "pad": [
       0,
       0,
@@ -79363,7 +79309,7 @@
       "x": 312,
       "y": 171,
       "w": 1096,
-      "h": 1558,
+      "h": 1528,
       "pad": [
        0,
        0,
@@ -79412,12 +79358,12 @@
      },
      {
       "depth": 1,
-      "name": "section.f-section",
+      "name": "section.band-section",
       "text": "Coming upMatches that have not started y",
       "x": 312,
       "y": 253,
       "w": 1096,
-      "h": 1477,
+      "h": 1447,
       "pad": [
        0,
        0,
@@ -79425,8 +79371,8 @@
        0
       ],
       "gap": [
-       16,
-       16
+       "normal",
+       "normal"
       ],
       "radius": 0,
       "border": 0,
@@ -79434,70 +79380,43 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "flex",
+      "display": "block",
       "gtc": "none"
      },
      {
       "depth": 2,
-      "name": "div.f-section__head",
+      "name": "div.section-head.plate-band",
       "text": "Coming upMatches that have not started y",
       "x": 312,
       "y": 253,
       "w": 1096,
-      "h": 82,
+      "h": 56,
       "pad": [
        0,
+       24,
        0,
-       0,
-       0
+       24
       ],
       "gap": [
-       12,
-       12
+       4,
+       16
       ],
       "radius": 0,
       "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
+      "minH": 0,
+      "display": "grid",
+      "gtc": "1032px 0px"
      },
      {
       "depth": 3,
-      "name": "div.f-section__titles",
-      "text": "Coming upMatches that have not started y",
-      "x": 312,
-      "y": 253,
-      "w": 341,
-      "h": 82,
-      "pad": [
-       12,
-       16,
-       12,
-       16
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 22,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 329,
-      "y": 266,
-      "w": 307,
+      "x": 336,
+      "y": 253,
+      "w": 1032,
       "h": 30,
       "pad": [
        0,
@@ -79519,12 +79438,12 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "p.f-section__desc",
+      "depth": 3,
+      "name": "p.section-head__desc",
       "text": "Matches that have not started yet, soone",
-      "x": 329,
-      "y": 300,
-      "w": 307,
+      "x": 336,
+      "y": 287,
+      "w": 605,
       "h": 22,
       "pad": [
        0,
@@ -79550,7 +79469,7 @@
       "name": "div.live-grid",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 312,
-      "y": 350,
+      "y": 320,
       "w": 1096,
       "h": 1379,
       "pad": [
@@ -79568,7 +79487,7 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "grid",
       "gtc": "540px 540px"
      },
@@ -79577,7 +79496,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 312,
-      "y": 350,
+      "y": 320,
       "w": 540,
       "h": 560,
       "pad": [
@@ -79604,7 +79523,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionNorthbridge FC vs H",
       "x": 336,
-      "y": 374,
+      "y": 344,
       "w": 492,
       "h": 72,
       "pad": [
@@ -79629,9 +79548,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup confirmedUpdated 25 min ago",
+      "text": "Lineup confirmedUpdated 12 min ago",
       "x": 336,
-      "y": 462,
+      "y": 432,
       "w": 492,
       "h": 28,
       "pad": [
@@ -79658,7 +79577,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 336,
-      "y": 506,
+      "y": 476,
       "w": 492,
       "h": 76,
       "pad": [
@@ -79685,7 +79604,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleCallum Reade (North",
       "x": 336,
-      "y": 598,
+      "y": 568,
       "w": 492,
       "h": 288,
       "pad": [
@@ -79712,7 +79631,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 868,
-      "y": 350,
+      "y": 320,
       "w": 540,
       "h": 560,
       "pad": [
@@ -79739,7 +79658,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionEastvale Rovers vs ",
       "x": 892,
-      "y": 374,
+      "y": 344,
       "w": 492,
       "h": 72,
       "pad": [
@@ -79764,9 +79683,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 892,
-      "y": 462,
+      "y": 432,
       "w": 492,
       "h": 28,
       "pad": [
@@ -79793,7 +79712,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 892,
-      "y": 506,
+      "y": 476,
       "w": 492,
       "h": 76,
       "pad": [
@@ -79820,7 +79739,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleJonah Whitlock (Eas",
       "x": 892,
-      "y": 598,
+      "y": 568,
       "w": 492,
       "h": 288,
       "pad": [
@@ -79847,7 +79766,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 312,
-      "y": 926,
+      "y": 896,
       "w": 540,
       "h": 325,
       "pad": [
@@ -79874,7 +79793,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionMillbrook United vs",
       "x": 336,
-      "y": 950,
+      "y": 920,
       "w": 492,
       "h": 72,
       "pad": [
@@ -79899,9 +79818,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 336,
-      "y": 1038,
+      "y": 1008,
       "w": 492,
       "h": 28,
       "pad": [
@@ -79928,7 +79847,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 336,
-      "y": 1081,
+      "y": 1051,
       "w": 492,
       "h": 76,
       "pad": [
@@ -79955,7 +79874,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 336,
-      "y": 1174,
+      "y": 1144,
       "w": 492,
       "h": 53,
       "pad": [
@@ -79982,7 +79901,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 868,
-      "y": 926,
+      "y": 896,
       "w": 540,
       "h": 362,
       "pad": [
@@ -80009,7 +79928,7 @@
       "name": "header.live-card__top",
       "text": "Demo Premier DivisionRedcliff Town vs St",
       "x": 892,
-      "y": 950,
+      "y": 920,
       "w": 492,
       "h": 72,
       "pad": [
@@ -80036,7 +79955,7 @@
       "name": "div.live-card__lineup",
       "text": "No lineup yetNobody knows who plays yet.",
       "x": 892,
-      "y": 1038,
+      "y": 1008,
       "w": 492,
       "h": 73,
       "pad": [
@@ -80063,7 +79982,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 892,
-      "y": 1127,
+      "y": 1097,
       "w": 492,
       "h": 68,
       "pad": [
@@ -80090,7 +80009,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleNo role changes spo",
       "x": 892,
-      "y": 1211,
+      "y": 1181,
       "w": 492,
       "h": 53,
       "pad": [
@@ -80117,7 +80036,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 312,
-      "y": 1304,
+      "y": 1274,
       "w": 540,
       "h": 426,
       "pad": [
@@ -80144,7 +80063,7 @@
       "name": "header.live-card__top",
       "text": "Demo CupStonegate Wanderers vs Northbrid",
       "x": 336,
-      "y": 1328,
+      "y": 1298,
       "w": 492,
       "h": 72,
       "pad": [
@@ -80169,9 +80088,9 @@
      {
       "depth": 4,
       "name": "div.live-card__lineup",
-      "text": "Lineup expectedUpdated 38 min ago",
+      "text": "Lineup expectedUpdated 25 min ago",
       "x": 336,
-      "y": 1416,
+      "y": 1386,
       "w": 492,
       "h": 28,
       "pad": [
@@ -80198,7 +80117,7 @@
       "name": "dl.live-card__formations",
       "text": "Formations",
       "x": 336,
-      "y": 1460,
+      "y": 1430,
       "w": 492,
       "h": 76,
       "pad": [
@@ -80225,7 +80144,7 @@
       "name": "div.live-card__changes",
       "text": "Players in a new roleDanny Pryce (Stoneg",
       "x": 336,
-      "y": 1552,
+      "y": 1522,
       "w": 492,
       "h": 154,
       "pad": [
@@ -80253,7 +80172,7 @@
       "name": "article.lg.lg--card",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 312,
-      "y": 350,
+      "y": 320,
       "w": 540,
       "h": 560,
       "pad": [
@@ -80279,7 +80198,7 @@
       "name": "article.lg.lg--card",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 868,
-      "y": 350,
+      "y": 320,
       "w": 540,
       "h": 560,
       "pad": [
@@ -80305,7 +80224,7 @@
       "name": "article.lg.lg--card",
       "text": "Millbrook United vs Redcliff Town",
       "x": 312,
-      "y": 926,
+      "y": 896,
       "w": 540,
       "h": 325,
       "pad": [
@@ -80331,7 +80250,7 @@
       "name": "article.lg.lg--card",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 868,
-      "y": 926,
+      "y": 896,
       "w": 540,
       "h": 362,
       "pad": [
@@ -80357,7 +80276,7 @@
       "name": "article.lg.lg--card",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 312,
-      "y": 1304,
+      "y": 1274,
       "w": 540,
       "h": 426,
       "pad": [
@@ -80382,11 +80301,11 @@
     ],
     "headings": [
      {
-      "name": "h2.f-section__title",
+      "name": "h2.section-head__title",
       "text": "Coming up",
-      "x": 329,
-      "y": 266,
-      "w": 307,
+      "x": 336,
+      "y": 253,
+      "w": 1032,
       "h": 30,
       "pad": [
        0,
@@ -80411,7 +80330,7 @@
       "name": "h3.live-card__match",
       "text": "Northbridge FC vs Harbour City Athletic",
       "x": 336,
-      "y": 397,
+      "y": 367,
       "w": 344,
       "h": 24,
       "pad": [
@@ -80437,7 +80356,7 @@
       "name": "h3.live-card__match",
       "text": "Eastvale Rovers vs Millbrook United",
       "x": 892,
-      "y": 397,
+      "y": 367,
       "w": 311,
       "h": 24,
       "pad": [
@@ -80463,7 +80382,7 @@
       "name": "h3.live-card__match",
       "text": "Millbrook United vs Redcliff Town",
       "x": 336,
-      "y": 972,
+      "y": 942,
       "w": 290,
       "h": 24,
       "pad": [
@@ -80489,7 +80408,7 @@
       "name": "h3.live-card__match",
       "text": "Redcliff Town vs Stonegate Wanderers",
       "x": 892,
-      "y": 972,
+      "y": 942,
       "w": 335,
       "h": 24,
       "pad": [
@@ -80515,7 +80434,7 @@
       "name": "h3.live-card__match",
       "text": "Stonegate Wanderers vs Northbridge FC",
       "x": 336,
-      "y": 1350,
+      "y": 1320,
       "w": 351,
       "h": 24,
       "pad": [
@@ -80543,7 +80462,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 764,
-      "y": 374,
+      "y": 344,
       "w": 64,
       "h": 28,
       "pad": [
@@ -80569,7 +80488,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1320,
-      "y": 374,
+      "y": 344,
       "w": 64,
       "h": 28,
       "pad": [
@@ -80595,7 +80514,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 764,
-      "y": 950,
+      "y": 920,
       "w": 64,
       "h": 28,
       "pad": [
@@ -80621,7 +80540,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 1320,
-      "y": 950,
+      "y": 920,
       "w": 64,
       "h": 28,
       "pad": [
@@ -80647,7 +80566,7 @@
       "name": "span.chip.chip--outline",
       "text": "Demo",
       "x": 764,
-      "y": 1328,
+      "y": 1298,
       "w": 64,
       "h": 28,
       "pad": [
@@ -80702,33 +80621,6 @@
      "display": "flex",
      "gtc": "none",
      "kids": [
-      {
-       "depth": 1,
-       "name": "span.lg__refract",
-       "text": "",
-       "x": 16,
-       "y": 191,
-       "w": 358,
-       "h": 147,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 28,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
       {
        "depth": 1,
        "name": "span.lg__lite",
@@ -81270,33 +81162,6 @@
       "lh": 24.8,
       "minH": "auto",
       "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "span.lg__refract",
-      "text": "",
-      "x": 16,
-      "y": 191,
-      "w": 358,
-      "h": 147,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
       "gtc": "none"
      },
      {
@@ -82841,7 +82706,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
+      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
       "x": 32,
       "y": 4271,
       "w": 326,
@@ -82868,7 +82733,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
+      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
       "x": 32,
       "y": 4390,
       "w": 326,
@@ -85882,7 +85747,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
+      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
       "x": 160,
       "y": 3471,
       "w": 626,
@@ -85909,7 +85774,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
+      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
       "x": 160,
       "y": 3568,
       "w": 626,
@@ -88923,7 +88788,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
+      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
       "x": 336,
       "y": 2565,
       "w": 1048,
@@ -88950,7 +88815,7 @@
      {
       "depth": 4,
       "name": "li.f-row.health-event",
-      "text": "Bet finishedWon. Paid EUR 25.50.Fri 27 N",
+      "text": "Bet finishedWon. Paid EUR 8.90.Fri 27 No",
       "x": 336,
       "y": 2662,
       "w": 1048,
@@ -89701,7 +89566,7 @@
      "name": "div.lg.lg--card",
      "text": "1 We watch the lineupsAbout an hour befo",
      "x": 16,
-     "y": 228,
+     "y": 202,
      "w": 358,
      "h": 312,
      "pad": [
@@ -89728,7 +89593,7 @@
        "name": "div.help-step__art",
        "text": "",
        "x": 32,
-       "y": 248,
+       "y": 222,
        "w": 326,
        "h": 162,
        "pad": [
@@ -89755,7 +89620,7 @@
        "name": "svg.help-ill",
        "text": "",
        "x": 85,
-       "y": 260,
+       "y": 234,
        "w": 220,
        "h": 138,
        "pad": [
@@ -89782,7 +89647,7 @@
        "name": "h3.help-step__title",
        "text": "1 We watch the lineups",
        "x": 32,
-       "y": 422,
+       "y": 395,
        "w": 326,
        "h": 21,
        "pad": [
@@ -89809,7 +89674,7 @@
        "name": "span.help-step__num",
        "text": "1",
        "x": 32,
-       "y": 425,
+       "y": 398,
        "w": 8,
        "h": 18,
        "pad": [
@@ -89836,7 +89701,7 @@
        "name": "p.help-step__text",
        "text": "About an hour before kick-off, teams ann",
        "x": 32,
-       "y": 455,
+       "y": 429,
        "w": 326,
        "h": 65,
        "pad": [
@@ -89867,7 +89732,7 @@
     ],
     "doc": [
      390,
-     9313
+     9286
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -90029,11 +89894,11 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unread",
      "x": 16,
      "y": 16,
      "w": 358,
-     "h": 175,
+     "h": 149,
      "pad": [
       8,
       0,
@@ -90057,7 +89922,7 @@
      "name": "h1.topbar__title",
      "text": "Help",
      "x": 33,
-     "y": 120,
+     "y": 93,
      "w": 80,
      "h": 39,
      "pad": [
@@ -90081,11 +89946,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unreadHow be",
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 9313,
+     "h": 9286,
      "pad": [
       16,
       16,
@@ -90109,7 +89974,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 16,
-     "y": 191,
+     "y": 165,
      "w": 358,
      "h": 9022,
      "pad": [
@@ -90135,7 +90000,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 16,
-     "y": 191,
+     "y": 165,
      "w": 358,
      "h": 9022,
      "pad": [
@@ -90163,7 +90028,7 @@
       "name": "div.f-page",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 16,
-      "y": 191,
+      "y": 165,
       "w": 358,
       "h": 8974,
       "pad": [
@@ -90190,7 +90055,7 @@
       "name": "section.band-section",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 16,
-      "y": 191,
+      "y": 165,
       "w": 358,
       "h": 1332,
       "pad": [
@@ -90217,7 +90082,7 @@
       "name": "div.section-head.plate-band",
       "text": "How bet-ai works in 4 steps",
       "x": 16,
-      "y": 191,
+      "y": 165,
       "w": 358,
       "h": 25,
       "pad": [
@@ -90244,7 +90109,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 32,
-      "y": 191,
+      "y": 165,
       "w": 310,
       "h": 25,
       "pad": [
@@ -90271,7 +90136,7 @@
       "name": "ol.help-steps",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 16,
-      "y": 228,
+      "y": 202,
       "w": 358,
       "h": 1295,
       "pad": [
@@ -90298,7 +90163,7 @@
       "name": "li",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 16,
-      "y": 228,
+      "y": 202,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90325,7 +90190,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 16,
-      "y": 228,
+      "y": 202,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90352,7 +90217,7 @@
       "name": "li",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 16,
-      "y": 556,
+      "y": 530,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90379,7 +90244,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 16,
-      "y": 556,
+      "y": 530,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90406,7 +90271,7 @@
       "name": "li",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 16,
-      "y": 884,
+      "y": 857,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90433,7 +90298,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 16,
-      "y": 884,
+      "y": 857,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90460,7 +90325,7 @@
       "name": "li",
       "text": "4 We check, place and trackBefore placin",
       "x": 16,
-      "y": 1212,
+      "y": 1185,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90487,7 +90352,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 16,
-      "y": 1212,
+      "y": 1185,
       "w": 358,
       "h": 312,
       "pad": [
@@ -90514,7 +90379,7 @@
       "name": "section.band-section",
       "text": "How betting edge worksWhy a good price m",
       "x": 16,
-      "y": 1556,
+      "y": 1529,
       "w": 358,
       "h": 1161,
       "pad": [
@@ -90541,7 +90406,7 @@
       "name": "div.section-head.plate-band",
       "text": "How betting edge worksWhy a good price m",
       "x": 16,
-      "y": 1556,
+      "y": 1529,
       "w": 358,
       "h": 94,
       "pad": [
@@ -90568,7 +90433,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 32,
-      "y": 1556,
+      "y": 1529,
       "w": 310,
       "h": 25,
       "pad": [
@@ -90595,7 +90460,7 @@
       "name": "p.section-head__desc",
       "text": "Why a good price matters more than picki",
       "x": 32,
-      "y": 1585,
+      "y": 1558,
       "w": 310,
       "h": 65,
       "pad": [
@@ -90622,7 +90487,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 16,
-      "y": 1662,
+      "y": 1635,
       "w": 358,
       "h": 1055,
       "pad": [
@@ -90649,7 +90514,7 @@
       "name": "div.disclosure",
       "text": "The price matters more than picking winn",
       "x": 32,
-      "y": 1682,
+      "y": 1655,
       "w": 326,
       "h": 289,
       "pad": [
@@ -90676,7 +90541,7 @@
       "name": "button.disclosure__trigger",
       "text": "The price matters more than picking winn",
       "x": 32,
-      "y": 1683,
+      "y": 1656,
       "w": 326,
       "h": 66,
       "pad": [
@@ -90703,7 +90568,7 @@
       "name": "div.disclosure__panel",
       "text": "Winning at betting is not about guessing",
       "x": 32,
-      "y": 1748,
+      "y": 1722,
       "w": 326,
       "h": 222,
       "pad": [
@@ -90730,7 +90595,7 @@
       "name": "div.disclosure",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 32,
-      "y": 1987,
+      "y": 1960,
       "w": 326,
       "h": 67,
       "pad": [
@@ -90757,7 +90622,7 @@
       "name": "button.disclosure__trigger",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 32,
-      "y": 1988,
+      "y": 1961,
       "w": 326,
       "h": 66,
       "pad": [
@@ -90784,7 +90649,7 @@
       "name": "div.disclosure",
       "text": "Expected value: what a bet is worth on a",
       "x": 32,
-      "y": 2069,
+      "y": 2043,
       "w": 326,
       "h": 67,
       "pad": [
@@ -90811,7 +90676,7 @@
       "name": "button.disclosure__trigger",
       "text": "Expected value: what a bet is worth on a",
       "x": 32,
-      "y": 2070,
+      "y": 2044,
       "w": 326,
       "h": 66,
       "pad": [
@@ -90838,7 +90703,7 @@
       "name": "div.disclosure",
       "text": "Beating the final price (closing line va",
       "x": 32,
-      "y": 2152,
+      "y": 2125,
       "w": 326,
       "h": 67,
       "pad": [
@@ -90865,7 +90730,7 @@
       "name": "button.disclosure__trigger",
       "text": "Beating the final price (closing line va",
       "x": 32,
-      "y": 2153,
+      "y": 2126,
       "w": 326,
       "h": 66,
       "pad": [
@@ -90892,7 +90757,7 @@
       "name": "div.disclosure",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 32,
-      "y": 2234,
+      "y": 2208,
       "w": 326,
       "h": 67,
       "pad": [
@@ -90919,7 +90784,7 @@
       "name": "button.disclosure__trigger",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 32,
-      "y": 2235,
+      "y": 2209,
       "w": 326,
       "h": 66,
       "pad": [
@@ -90946,7 +90811,7 @@
       "name": "div.disclosure",
       "text": "How big each bet should be (fractional K",
       "x": 32,
-      "y": 2317,
+      "y": 2290,
       "w": 326,
       "h": 67,
       "pad": [
@@ -90973,7 +90838,7 @@
       "name": "button.disclosure__trigger",
       "text": "How big each bet should be (fractional K",
       "x": 32,
-      "y": 2318,
+      "y": 2291,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91000,7 +90865,7 @@
       "name": "div.disclosure",
       "text": "Why the app only suggests single betsAn ",
       "x": 32,
-      "y": 2400,
+      "y": 2373,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91027,7 +90892,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why the app only suggests single bets",
       "x": 32,
-      "y": 2401,
+      "y": 2374,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91054,7 +90919,7 @@
       "name": "div.disclosure",
       "text": "Why there are no bets during the match (",
       "x": 32,
-      "y": 2482,
+      "y": 2456,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91081,7 +90946,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why there are no bets during the match (",
       "x": 32,
-      "y": 2483,
+      "y": 2457,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91108,7 +90973,7 @@
       "name": "div.disclosure",
       "text": "Why winning accounts get limitedMany boo",
       "x": 32,
-      "y": 2565,
+      "y": 2538,
       "w": 326,
       "h": 49,
       "pad": [
@@ -91135,7 +91000,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why winning accounts get limited",
       "x": 32,
-      "y": 2566,
+      "y": 2539,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91162,7 +91027,7 @@
       "name": "div.disclosure",
       "text": "Never use accounts in other people's nam",
       "x": 32,
-      "y": 2630,
+      "y": 2603,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91189,7 +91054,7 @@
       "name": "button.disclosure__trigger",
       "text": "Never use accounts in other people's nam",
       "x": 32,
-      "y": 2631,
+      "y": 2604,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91216,7 +91081,7 @@
       "name": "section.band-section",
       "text": "Questions people askCan it bet on its ow",
       "x": 16,
-      "y": 2748,
+      "y": 2722,
       "w": 358,
       "h": 724,
       "pad": [
@@ -91243,7 +91108,7 @@
       "name": "div.section-head.plate-band",
       "text": "Questions people ask",
       "x": 16,
-      "y": 2748,
+      "y": 2722,
       "w": 358,
       "h": 25,
       "pad": [
@@ -91270,7 +91135,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 32,
-      "y": 2748,
+      "y": 2722,
       "w": 310,
       "h": 25,
       "pad": [
@@ -91297,7 +91162,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 16,
-      "y": 2785,
+      "y": 2759,
       "w": 358,
       "h": 687,
       "pad": [
@@ -91324,7 +91189,7 @@
       "name": "div.disclosure",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 32,
-      "y": 2805,
+      "y": 2779,
       "w": 326,
       "h": 139,
       "pad": [
@@ -91351,7 +91216,7 @@
       "name": "button.disclosure__trigger",
       "text": "Can it bet on its own?",
       "x": 32,
-      "y": 2806,
+      "y": 2780,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91378,7 +91243,7 @@
       "name": "div.disclosure__panel",
       "text": "No. The AI can only suggest. A bet is on",
       "x": 32,
-      "y": 2854,
+      "y": 2828,
       "w": 326,
       "h": 90,
       "pad": [
@@ -91405,7 +91270,7 @@
       "name": "div.disclosure",
       "text": "Is real money used?Not right now. Every ",
       "x": 32,
-      "y": 2961,
+      "y": 2934,
       "w": 326,
       "h": 49,
       "pad": [
@@ -91432,7 +91297,7 @@
       "name": "button.disclosure__trigger",
       "text": "Is real money used?",
       "x": 32,
-      "y": 2962,
+      "y": 2935,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91459,7 +91324,7 @@
       "name": "div.disclosure",
       "text": "Are the clubs and prices real?While you ",
       "x": 32,
-      "y": 3026,
+      "y": 2999,
       "w": 326,
       "h": 49,
       "pad": [
@@ -91486,7 +91351,7 @@
       "name": "button.disclosure__trigger",
       "text": "Are the clubs and prices real?",
       "x": 32,
-      "y": 3027,
+      "y": 3000,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91513,7 +91378,7 @@
       "name": "div.disclosure",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 32,
-      "y": 3091,
+      "y": 3064,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91540,7 +91405,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 32,
-      "y": 3092,
+      "y": 3065,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91567,7 +91432,7 @@
       "name": "div.disclosure",
       "text": "Why did a pick disappear?Picks expire af",
       "x": 32,
-      "y": 3173,
+      "y": 3147,
       "w": 326,
       "h": 49,
       "pad": [
@@ -91594,7 +91459,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why did a pick disappear?",
       "x": 32,
-      "y": 3174,
+      "y": 3148,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91621,7 +91486,7 @@
       "name": "div.disclosure",
       "text": "What happens if the price changes after ",
       "x": 32,
-      "y": 3238,
+      "y": 3212,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91648,7 +91513,7 @@
       "name": "button.disclosure__trigger",
       "text": "What happens if the price changes after ",
       "x": 32,
-      "y": 3239,
+      "y": 3213,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91675,7 +91540,7 @@
       "name": "div.disclosure",
       "text": "What does \"Not sure yet\" mean on a bet?S",
       "x": 32,
-      "y": 3321,
+      "y": 3294,
       "w": 326,
       "h": 67,
       "pad": [
@@ -91702,7 +91567,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does \"Not sure yet\" mean on a bet?",
       "x": 32,
-      "y": 3322,
+      "y": 3295,
       "w": 326,
       "h": 66,
       "pad": [
@@ -91729,7 +91594,7 @@
       "name": "div.disclosure",
       "text": "How do I stop all betting right away?Tur",
       "x": 32,
-      "y": 3404,
+      "y": 3377,
       "w": 326,
       "h": 49,
       "pad": [
@@ -91756,7 +91621,7 @@
       "name": "button.disclosure__trigger",
       "text": "How do I stop all betting right away?",
       "x": 32,
-      "y": 3405,
+      "y": 3378,
       "w": 326,
       "h": 48,
       "pad": [
@@ -91783,7 +91648,7 @@
       "name": "section.band-section",
       "text": "Staying safeOnly bet money you can affor",
       "x": 16,
-      "y": 3505,
+      "y": 3478,
       "w": 358,
       "h": 588,
       "pad": [
@@ -91810,7 +91675,7 @@
       "name": "div.section-head.plate-band",
       "text": "Staying safe",
       "x": 16,
-      "y": 3505,
+      "y": 3478,
       "w": 358,
       "h": 25,
       "pad": [
@@ -91837,7 +91702,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 32,
-      "y": 3505,
+      "y": 3478,
       "w": 310,
       "h": 25,
       "pad": [
@@ -91864,7 +91729,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 16,
-      "y": 3542,
+      "y": 3515,
       "w": 358,
       "h": 551,
       "pad": [
@@ -91891,7 +91756,7 @@
       "name": "ul.help-safety",
       "text": "Only bet money you can afford to lose. A",
       "x": 32,
-      "y": 3562,
+      "y": 3535,
       "w": 326,
       "h": 511,
       "pad": [
@@ -91918,7 +91783,7 @@
       "name": "li",
       "text": "Only bet money you can afford to lose. A",
       "x": 52,
-      "y": 3562,
+      "y": 3535,
       "w": 306,
       "h": 74,
       "pad": [
@@ -91945,7 +91810,7 @@
       "name": "li",
       "text": "Set limits in Settings, Money & Safety: ",
       "x": 52,
-      "y": 3644,
+      "y": 3617,
       "w": 306,
       "h": 74,
       "pad": [
@@ -91972,7 +91837,7 @@
       "name": "li",
       "text": "Stop betting blocks every new bet straig",
       "x": 52,
-      "y": 3726,
+      "y": 3700,
       "w": 306,
       "h": 74,
       "pad": [
@@ -91999,7 +91864,7 @@
       "name": "li",
       "text": "Expected return is an average over many ",
       "x": 52,
-      "y": 3809,
+      "y": 3782,
       "w": 306,
       "h": 50,
       "pad": [
@@ -92026,7 +91891,7 @@
       "name": "li",
       "text": "18+ only. Set a loss limit before you st",
       "x": 52,
-      "y": 3866,
+      "y": 3840,
       "w": 306,
       "h": 50,
       "pad": [
@@ -92053,7 +91918,7 @@
       "name": "li",
       "text": "If betting stops being fun, take a break",
       "x": 52,
-      "y": 3924,
+      "y": 3897,
       "w": 306,
       "h": 149,
       "pad": [
@@ -92080,7 +91945,7 @@
       "name": "section.band-section",
       "text": "Words explainedThe betting words used in",
       "x": 16,
-      "y": 4125,
+      "y": 4098,
       "w": 358,
       "h": 5040,
       "pad": [
@@ -92107,7 +91972,7 @@
       "name": "div.section-head.plate-band",
       "text": "Words explainedThe betting words used in",
       "x": 16,
-      "y": 4125,
+      "y": 4098,
       "w": 358,
       "h": 72,
       "pad": [
@@ -92134,7 +91999,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 32,
-      "y": 4125,
+      "y": 4098,
       "w": 310,
       "h": 25,
       "pad": [
@@ -92161,7 +92026,7 @@
       "name": "p.section-head__desc",
       "text": "The betting words used in the app, in pl",
       "x": 32,
-      "y": 4154,
+      "y": 4127,
       "w": 310,
       "h": 43,
       "pad": [
@@ -92188,7 +92053,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 16,
-      "y": 4209,
+      "y": 4183,
       "w": 358,
       "h": 4956,
       "pad": [
@@ -92215,7 +92080,7 @@
       "name": "dl.help-glossary",
       "text": "Bets neededAbout how many finished bets ",
       "x": 32,
-      "y": 4229,
+      "y": 4203,
       "w": 326,
       "h": 4916,
       "pad": [
@@ -92242,7 +92107,7 @@
       "name": "div",
       "text": "Bets neededAbout how many finished bets ",
       "x": 32,
-      "y": 4229,
+      "y": 4203,
       "w": 326,
       "h": 208,
       "pad": [
@@ -92269,7 +92134,7 @@
       "name": "div",
       "text": "Brier scoreA score for how good our esti",
       "x": 32,
-      "y": 4453,
+      "y": 4426,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92296,7 +92161,7 @@
       "name": "div",
       "text": "Closing line valueDid you get better odd",
       "x": 32,
-      "y": 4655,
+      "y": 4628,
       "w": 326,
       "h": 230,
       "pad": [
@@ -92323,7 +92188,7 @@
       "name": "div",
       "text": "Combined chanceOur model and the market ",
       "x": 32,
-      "y": 4901,
+      "y": 4874,
       "w": 326,
       "h": 276,
       "pad": [
@@ -92350,7 +92215,7 @@
       "name": "div",
       "text": "ConfidenceHow much we trust our own esti",
       "x": 32,
-      "y": 5193,
+      "y": 5166,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92377,7 +92242,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 32,
-      "y": 5395,
+      "y": 5368,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92404,7 +92269,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 32,
-      "y": 5597,
+      "y": 5570,
       "w": 326,
       "h": 164,
       "pad": [
@@ -92431,7 +92296,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 32,
-      "y": 5777,
+      "y": 5751,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92458,7 +92323,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 32,
-      "y": 5979,
+      "y": 5953,
       "w": 326,
       "h": 164,
       "pad": [
@@ -92485,7 +92350,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 32,
-      "y": 6160,
+      "y": 6133,
       "w": 326,
       "h": 208,
       "pad": [
@@ -92512,7 +92377,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 32,
-      "y": 6384,
+      "y": 6357,
       "w": 326,
       "h": 140,
       "pad": [
@@ -92539,7 +92404,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 32,
-      "y": 6539,
+      "y": 6513,
       "w": 326,
       "h": 164,
       "pad": [
@@ -92566,7 +92431,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 32,
-      "y": 6720,
+      "y": 6693,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92593,7 +92458,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 32,
-      "y": 6922,
+      "y": 6895,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92620,7 +92485,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 32,
-      "y": 7124,
+      "y": 7098,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92647,7 +92512,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 32,
-      "y": 7326,
+      "y": 7300,
       "w": 326,
       "h": 164,
       "pad": [
@@ -92674,7 +92539,7 @@
       "name": "div",
       "text": "Our estimateThe chance we use for the va",
       "x": 32,
-      "y": 7507,
+      "y": 7480,
       "w": 326,
       "h": 251,
       "pad": [
@@ -92701,7 +92566,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 32,
-      "y": 7774,
+      "y": 7747,
       "w": 326,
       "h": 164,
       "pad": [
@@ -92728,7 +92593,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 32,
-      "y": 7954,
+      "y": 7928,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92755,7 +92620,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 32,
-      "y": 8157,
+      "y": 8130,
       "w": 326,
       "h": 161,
       "pad": [
@@ -92782,7 +92647,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 32,
-      "y": 8334,
+      "y": 8307,
       "w": 326,
       "h": 230,
       "pad": [
@@ -92809,7 +92674,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 32,
-      "y": 8579,
+      "y": 8553,
       "w": 326,
       "h": 208,
       "pad": [
@@ -92836,7 +92701,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 32,
-      "y": 8803,
+      "y": 8777,
       "w": 326,
       "h": 140,
       "pad": [
@@ -92863,7 +92728,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 32,
-      "y": 8959,
+      "y": 8932,
       "w": 326,
       "h": 186,
       "pad": [
@@ -92891,7 +92756,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 16,
-      "y": 228,
+      "y": 202,
       "w": 358,
       "h": 312,
       "pad": [
@@ -92917,7 +92782,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 16,
-      "y": 556,
+      "y": 530,
       "w": 358,
       "h": 312,
       "pad": [
@@ -92943,7 +92808,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 16,
-      "y": 884,
+      "y": 857,
       "w": 358,
       "h": 312,
       "pad": [
@@ -92969,7 +92834,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 16,
-      "y": 1212,
+      "y": 1185,
       "w": 358,
       "h": 312,
       "pad": [
@@ -92995,7 +92860,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 16,
-      "y": 1662,
+      "y": 1635,
       "w": 358,
       "h": 1055,
       "pad": [
@@ -93021,7 +92886,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 16,
-      "y": 2785,
+      "y": 2759,
       "w": 358,
       "h": 687,
       "pad": [
@@ -93047,7 +92912,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 16,
-      "y": 3542,
+      "y": 3515,
       "w": 358,
       "h": 551,
       "pad": [
@@ -93073,7 +92938,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 16,
-      "y": 4209,
+      "y": 4183,
       "w": 358,
       "h": 4956,
       "pad": [
@@ -93101,7 +92966,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 32,
-      "y": 191,
+      "y": 165,
       "w": 310,
       "h": 25,
       "pad": [
@@ -93127,7 +92992,7 @@
       "name": "h3.help-step__title",
       "text": "1 We watch the lineups",
       "x": 32,
-      "y": 422,
+      "y": 395,
       "w": 326,
       "h": 21,
       "pad": [
@@ -93153,7 +93018,7 @@
       "name": "h3.help-step__title",
       "text": "2 We compare the chances",
       "x": 32,
-      "y": 750,
+      "y": 723,
       "w": 326,
       "h": 21,
       "pad": [
@@ -93179,7 +93044,7 @@
       "name": "h3.help-step__title",
       "text": "3 You decide",
       "x": 32,
-      "y": 1078,
+      "y": 1051,
       "w": 326,
       "h": 21,
       "pad": [
@@ -93205,7 +93070,7 @@
       "name": "h3.help-step__title",
       "text": "4 We check, place and track",
       "x": 32,
-      "y": 1405,
+      "y": 1379,
       "w": 326,
       "h": 21,
       "pad": [
@@ -93231,7 +93096,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 32,
-      "y": 1556,
+      "y": 1529,
       "w": 310,
       "h": 25,
       "pad": [
@@ -93257,7 +93122,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 32,
-      "y": 2748,
+      "y": 2722,
       "w": 310,
       "h": 25,
       "pad": [
@@ -93283,7 +93148,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 32,
-      "y": 3505,
+      "y": 3478,
       "w": 310,
       "h": 25,
       "pad": [
@@ -93309,7 +93174,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 32,
-      "y": 4125,
+      "y": 4098,
       "w": 310,
       "h": 25,
       "pad": [
@@ -93341,7 +93206,7 @@
      "name": "div.lg.lg--card",
      "text": "1 We watch the lineupsAbout an hour befo",
      "x": 136,
-     "y": 201,
+     "y": 175,
      "w": 329,
      "h": 335,
      "pad": [
@@ -93368,7 +93233,7 @@
        "name": "div.help-step__art",
        "text": "",
        "x": 160,
-       "y": 221,
+       "y": 195,
        "w": 281,
        "h": 162,
        "pad": [
@@ -93395,7 +93260,7 @@
        "name": "svg.help-ill",
        "text": "",
        "x": 191,
-       "y": 233,
+       "y": 207,
        "w": 220,
        "h": 138,
        "pad": [
@@ -93422,7 +93287,7 @@
        "name": "h3.help-step__title",
        "text": "1 We watch the lineups",
        "x": 160,
-       "y": 395,
+       "y": 368,
        "w": 281,
        "h": 23,
        "pad": [
@@ -93449,7 +93314,7 @@
        "name": "span.help-step__num",
        "text": "1",
        "x": 160,
-       "y": 399,
+       "y": 372,
        "w": 8,
        "h": 18,
        "pad": [
@@ -93476,7 +93341,7 @@
        "name": "p.help-step__text",
        "text": "About an hour before kick-off, teams ann",
        "x": 160,
-       "y": 430,
+       "y": 403,
        "w": 281,
        "h": 87,
        "pad": [
@@ -93507,7 +93372,7 @@
     ],
     "doc": [
      834,
-     6573
+     6547
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -93773,11 +93638,11 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unread",
      "x": 136,
      "y": 16,
      "w": 674,
-     "h": 145,
+     "h": 119,
      "pad": [
       16,
       0,
@@ -93801,7 +93666,7 @@
      "name": "h1.topbar__title",
      "text": "Help",
      "x": 153,
-     "y": 72,
+     "y": 45,
      "w": 108,
      "h": 53,
      "pad": [
@@ -93825,11 +93690,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unreadHow be",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 6573,
+     "h": 6547,
      "pad": [
       16,
       24,
@@ -93853,7 +93718,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 136,
-     "y": 161,
+     "y": 135,
      "w": 674,
      "h": 6412,
      "pad": [
@@ -93879,7 +93744,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 136,
-     "y": 161,
+     "y": 135,
      "w": 674,
      "h": 6412,
      "pad": [
@@ -93907,7 +93772,7 @@
       "name": "div.f-page",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 136,
-      "y": 161,
+      "y": 135,
       "w": 674,
       "h": 6364,
       "pad": [
@@ -93934,7 +93799,7 @@
       "name": "section.band-section",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 136,
-      "y": 161,
+      "y": 135,
       "w": 674,
       "h": 726,
       "pad": [
@@ -93961,7 +93826,7 @@
       "name": "div.section-head.plate-band",
       "text": "How bet-ai works in 4 steps",
       "x": 136,
-      "y": 161,
+      "y": 135,
       "w": 674,
       "h": 28,
       "pad": [
@@ -93988,7 +93853,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 160,
-      "y": 161,
+      "y": 135,
       "w": 610,
       "h": 28,
       "pad": [
@@ -94015,7 +93880,7 @@
       "name": "ol.help-steps",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 136,
-      "y": 201,
+      "y": 175,
       "w": 674,
       "h": 686,
       "pad": [
@@ -94042,7 +93907,7 @@
       "name": "li",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 136,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94069,7 +93934,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 136,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94096,7 +93961,7 @@
       "name": "li",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 481,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94123,7 +93988,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 481,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94150,7 +94015,7 @@
       "name": "li",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 136,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94177,7 +94042,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 136,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94204,7 +94069,7 @@
       "name": "li",
       "text": "4 We check, place and trackBefore placin",
       "x": 481,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94231,7 +94096,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 481,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -94258,7 +94123,7 @@
       "name": "section.band-section",
       "text": "How betting edge worksWhy a good price m",
       "x": 136,
-      "y": 919,
+      "y": 893,
       "w": 674,
       "h": 918,
       "pad": [
@@ -94285,7 +94150,7 @@
       "name": "div.section-head.plate-band",
       "text": "How betting edge worksWhy a good price m",
       "x": 136,
-      "y": 919,
+      "y": 893,
       "w": 674,
       "h": 76,
       "pad": [
@@ -94312,7 +94177,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 160,
-      "y": 919,
+      "y": 893,
       "w": 610,
       "h": 28,
       "pad": [
@@ -94339,7 +94204,7 @@
       "name": "p.section-head__desc",
       "text": "Why a good price matters more than picki",
       "x": 160,
-      "y": 952,
+      "y": 925,
       "w": 605,
       "h": 43,
       "pad": [
@@ -94366,7 +94231,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 136,
-      "y": 1007,
+      "y": 980,
       "w": 674,
       "h": 830,
       "pad": [
@@ -94393,7 +94258,7 @@
       "name": "div.disclosure",
       "text": "The price matters more than picking winn",
       "x": 160,
-      "y": 1031,
+      "y": 1004,
       "w": 626,
       "h": 197,
       "pad": [
@@ -94420,7 +94285,7 @@
       "name": "button.disclosure__trigger",
       "text": "The price matters more than picking winn",
       "x": 160,
-      "y": 1032,
+      "y": 1005,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94447,7 +94312,7 @@
       "name": "div.disclosure__panel",
       "text": "Winning at betting is not about guessing",
       "x": 160,
-      "y": 1080,
+      "y": 1053,
       "w": 626,
       "h": 148,
       "pad": [
@@ -94474,7 +94339,7 @@
       "name": "div.disclosure",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 160,
-      "y": 1244,
+      "y": 1217,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94501,7 +94366,7 @@
       "name": "button.disclosure__trigger",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 160,
-      "y": 1245,
+      "y": 1218,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94528,7 +94393,7 @@
       "name": "div.disclosure",
       "text": "Expected value: what a bet is worth on a",
       "x": 160,
-      "y": 1309,
+      "y": 1282,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94555,7 +94420,7 @@
       "name": "button.disclosure__trigger",
       "text": "Expected value: what a bet is worth on a",
       "x": 160,
-      "y": 1310,
+      "y": 1283,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94582,7 +94447,7 @@
       "name": "div.disclosure",
       "text": "Beating the final price (closing line va",
       "x": 160,
-      "y": 1374,
+      "y": 1347,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94609,7 +94474,7 @@
       "name": "button.disclosure__trigger",
       "text": "Beating the final price (closing line va",
       "x": 160,
-      "y": 1375,
+      "y": 1348,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94636,7 +94501,7 @@
       "name": "div.disclosure",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 160,
-      "y": 1439,
+      "y": 1412,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94663,7 +94528,7 @@
       "name": "button.disclosure__trigger",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 160,
-      "y": 1440,
+      "y": 1413,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94690,7 +94555,7 @@
       "name": "div.disclosure",
       "text": "How big each bet should be (fractional K",
       "x": 160,
-      "y": 1504,
+      "y": 1477,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94717,7 +94582,7 @@
       "name": "button.disclosure__trigger",
       "text": "How big each bet should be (fractional K",
       "x": 160,
-      "y": 1505,
+      "y": 1478,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94744,7 +94609,7 @@
       "name": "div.disclosure",
       "text": "Why the app only suggests single betsAn ",
       "x": 160,
-      "y": 1569,
+      "y": 1542,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94771,7 +94636,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why the app only suggests single bets",
       "x": 160,
-      "y": 1570,
+      "y": 1543,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94798,7 +94663,7 @@
       "name": "div.disclosure",
       "text": "Why there are no bets during the match (",
       "x": 160,
-      "y": 1634,
+      "y": 1607,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94825,7 +94690,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why there are no bets during the match (",
       "x": 160,
-      "y": 1635,
+      "y": 1608,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94852,7 +94717,7 @@
       "name": "div.disclosure",
       "text": "Why winning accounts get limitedMany boo",
       "x": 160,
-      "y": 1699,
+      "y": 1672,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94879,7 +94744,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why winning accounts get limited",
       "x": 160,
-      "y": 1700,
+      "y": 1673,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94906,7 +94771,7 @@
       "name": "div.disclosure",
       "text": "Never use accounts in other people's nam",
       "x": 160,
-      "y": 1764,
+      "y": 1737,
       "w": 626,
       "h": 49,
       "pad": [
@@ -94933,7 +94798,7 @@
       "name": "button.disclosure__trigger",
       "text": "Never use accounts in other people's nam",
       "x": 160,
-      "y": 1765,
+      "y": 1738,
       "w": 626,
       "h": 48,
       "pad": [
@@ -94960,7 +94825,7 @@
       "name": "section.band-section",
       "text": "Questions people askCan it bet on its ow",
       "x": 136,
-      "y": 1869,
+      "y": 1842,
       "w": 674,
       "h": 658,
       "pad": [
@@ -94987,7 +94852,7 @@
       "name": "div.section-head.plate-band",
       "text": "Questions people ask",
       "x": 136,
-      "y": 1869,
+      "y": 1842,
       "w": 674,
       "h": 28,
       "pad": [
@@ -95014,7 +94879,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 160,
-      "y": 1869,
+      "y": 1842,
       "w": 610,
       "h": 28,
       "pad": [
@@ -95041,7 +94906,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 136,
-      "y": 1909,
+      "y": 1883,
       "w": 674,
       "h": 618,
       "pad": [
@@ -95068,7 +94933,7 @@
       "name": "div.disclosure",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 160,
-      "y": 1933,
+      "y": 1907,
       "w": 626,
       "h": 115,
       "pad": [
@@ -95095,7 +94960,7 @@
       "name": "button.disclosure__trigger",
       "text": "Can it bet on its own?",
       "x": 160,
-      "y": 1934,
+      "y": 1908,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95122,7 +94987,7 @@
       "name": "div.disclosure__panel",
       "text": "No. The AI can only suggest. A bet is on",
       "x": 160,
-      "y": 1982,
+      "y": 1956,
       "w": 626,
       "h": 66,
       "pad": [
@@ -95149,7 +95014,7 @@
       "name": "div.disclosure",
       "text": "Is real money used?Not right now. Every ",
       "x": 160,
-      "y": 2064,
+      "y": 2037,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95176,7 +95041,7 @@
       "name": "button.disclosure__trigger",
       "text": "Is real money used?",
       "x": 160,
-      "y": 2065,
+      "y": 2038,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95203,7 +95068,7 @@
       "name": "div.disclosure",
       "text": "Are the clubs and prices real?While you ",
       "x": 160,
-      "y": 2129,
+      "y": 2102,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95230,7 +95095,7 @@
       "name": "button.disclosure__trigger",
       "text": "Are the clubs and prices real?",
       "x": 160,
-      "y": 2130,
+      "y": 2103,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95257,7 +95122,7 @@
       "name": "div.disclosure",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 160,
-      "y": 2194,
+      "y": 2167,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95284,7 +95149,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 160,
-      "y": 2195,
+      "y": 2168,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95311,7 +95176,7 @@
       "name": "div.disclosure",
       "text": "Why did a pick disappear?Picks expire af",
       "x": 160,
-      "y": 2259,
+      "y": 2232,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95338,7 +95203,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why did a pick disappear?",
       "x": 160,
-      "y": 2260,
+      "y": 2233,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95365,7 +95230,7 @@
       "name": "div.disclosure",
       "text": "What happens if the price changes after ",
       "x": 160,
-      "y": 2324,
+      "y": 2297,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95392,7 +95257,7 @@
       "name": "button.disclosure__trigger",
       "text": "What happens if the price changes after ",
       "x": 160,
-      "y": 2325,
+      "y": 2298,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95419,7 +95284,7 @@
       "name": "div.disclosure",
       "text": "What does \"Not sure yet\" mean on a bet?S",
       "x": 160,
-      "y": 2389,
+      "y": 2362,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95446,7 +95311,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does \"Not sure yet\" mean on a bet?",
       "x": 160,
-      "y": 2390,
+      "y": 2363,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95473,7 +95338,7 @@
       "name": "div.disclosure",
       "text": "How do I stop all betting right away?Tur",
       "x": 160,
-      "y": 2454,
+      "y": 2427,
       "w": 626,
       "h": 49,
       "pad": [
@@ -95500,7 +95365,7 @@
       "name": "button.disclosure__trigger",
       "text": "How do I stop all betting right away?",
       "x": 160,
-      "y": 2455,
+      "y": 2428,
       "w": 626,
       "h": 48,
       "pad": [
@@ -95527,7 +95392,7 @@
       "name": "section.band-section",
       "text": "Staying safeOnly bet money you can affor",
       "x": 136,
-      "y": 2559,
+      "y": 2532,
       "w": 674,
       "h": 401,
       "pad": [
@@ -95554,7 +95419,7 @@
       "name": "div.section-head.plate-band",
       "text": "Staying safe",
       "x": 136,
-      "y": 2559,
+      "y": 2532,
       "w": 674,
       "h": 28,
       "pad": [
@@ -95581,7 +95446,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 160,
-      "y": 2559,
+      "y": 2532,
       "w": 610,
       "h": 28,
       "pad": [
@@ -95608,7 +95473,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 136,
-      "y": 2599,
+      "y": 2573,
       "w": 674,
       "h": 361,
       "pad": [
@@ -95635,7 +95500,7 @@
       "name": "ul.help-safety",
       "text": "Only bet money you can afford to lose. A",
       "x": 160,
-      "y": 2623,
+      "y": 2597,
       "w": 626,
       "h": 313,
       "pad": [
@@ -95662,7 +95527,7 @@
       "name": "li",
       "text": "Only bet money you can afford to lose. A",
       "x": 180,
-      "y": 2623,
+      "y": 2597,
       "w": 606,
       "h": 50,
       "pad": [
@@ -95689,7 +95554,7 @@
       "name": "li",
       "text": "Set limits in Settings, Money & Safety: ",
       "x": 180,
-      "y": 2681,
+      "y": 2654,
       "w": 606,
       "h": 50,
       "pad": [
@@ -95716,7 +95581,7 @@
       "name": "li",
       "text": "Stop betting blocks every new bet straig",
       "x": 180,
-      "y": 2738,
+      "y": 2712,
       "w": 606,
       "h": 50,
       "pad": [
@@ -95743,7 +95608,7 @@
       "name": "li",
       "text": "Expected return is an average over many ",
       "x": 180,
-      "y": 2796,
+      "y": 2769,
       "w": 606,
       "h": 25,
       "pad": [
@@ -95770,7 +95635,7 @@
       "name": "li",
       "text": "18+ only. Set a loss limit before you st",
       "x": 180,
-      "y": 2829,
+      "y": 2802,
       "w": 606,
       "h": 25,
       "pad": [
@@ -95797,7 +95662,7 @@
       "name": "li",
       "text": "If betting stops being fun, take a break",
       "x": 180,
-      "y": 2862,
+      "y": 2835,
       "w": 606,
       "h": 74,
       "pad": [
@@ -95824,7 +95689,7 @@
       "name": "section.band-section",
       "text": "Words explainedThe betting words used in",
       "x": 136,
-      "y": 2992,
+      "y": 2965,
       "w": 674,
       "h": 3533,
       "pad": [
@@ -95851,7 +95716,7 @@
       "name": "div.section-head.plate-band",
       "text": "Words explainedThe betting words used in",
       "x": 136,
-      "y": 2992,
+      "y": 2965,
       "w": 674,
       "h": 54,
       "pad": [
@@ -95878,7 +95743,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 160,
-      "y": 2992,
+      "y": 2965,
       "w": 610,
       "h": 28,
       "pad": [
@@ -95905,7 +95770,7 @@
       "name": "p.section-head__desc",
       "text": "The betting words used in the app, in pl",
       "x": 160,
-      "y": 3024,
+      "y": 2998,
       "w": 605,
       "h": 22,
       "pad": [
@@ -95932,7 +95797,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 136,
-      "y": 3058,
+      "y": 3031,
       "w": 674,
       "h": 3467,
       "pad": [
@@ -95959,7 +95824,7 @@
       "name": "dl.help-glossary",
       "text": "Bets neededAbout how many finished bets ",
       "x": 160,
-      "y": 3082,
+      "y": 3055,
       "w": 626,
       "h": 3419,
       "pad": [
@@ -95986,7 +95851,7 @@
       "name": "div",
       "text": "Bets neededAbout how many finished bets ",
       "x": 160,
-      "y": 3082,
+      "y": 3055,
       "w": 626,
       "h": 140,
       "pad": [
@@ -96013,7 +95878,7 @@
       "name": "div",
       "text": "Brier scoreA score for how good our esti",
       "x": 160,
-      "y": 3238,
+      "y": 3211,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96040,7 +95905,7 @@
       "name": "div",
       "text": "Closing line valueDid you get better odd",
       "x": 160,
-      "y": 3371,
+      "y": 3345,
       "w": 626,
       "h": 140,
       "pad": [
@@ -96067,7 +95932,7 @@
       "name": "div",
       "text": "Combined chanceOur model and the market ",
       "x": 160,
-      "y": 3527,
+      "y": 3501,
       "w": 626,
       "h": 186,
       "pad": [
@@ -96094,7 +95959,7 @@
       "name": "div",
       "text": "ConfidenceHow much we trust our own esti",
       "x": 160,
-      "y": 3729,
+      "y": 3703,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96121,7 +95986,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 160,
-      "y": 3863,
+      "y": 3837,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96148,7 +96013,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 160,
-      "y": 3997,
+      "y": 3971,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96175,7 +96040,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 160,
-      "y": 4131,
+      "y": 4105,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96202,7 +96067,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 160,
-      "y": 4265,
+      "y": 4239,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96229,7 +96094,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 160,
-      "y": 4399,
+      "y": 4373,
       "w": 626,
       "h": 140,
       "pad": [
@@ -96256,7 +96121,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 160,
-      "y": 4555,
+      "y": 4528,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96283,7 +96148,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 160,
-      "y": 4689,
+      "y": 4662,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96310,7 +96175,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 160,
-      "y": 4823,
+      "y": 4796,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96337,7 +96202,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 160,
-      "y": 4957,
+      "y": 4930,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96364,7 +96229,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 160,
-      "y": 5091,
+      "y": 5064,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96391,7 +96256,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 160,
-      "y": 5225,
+      "y": 5198,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96418,7 +96283,7 @@
       "name": "div",
       "text": "Our estimateThe chance we use for the va",
       "x": 160,
-      "y": 5359,
+      "y": 5332,
       "w": 626,
       "h": 161,
       "pad": [
@@ -96445,7 +96310,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 160,
-      "y": 5536,
+      "y": 5509,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96472,7 +96337,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 160,
-      "y": 5670,
+      "y": 5643,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96499,7 +96364,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 160,
-      "y": 5804,
+      "y": 5777,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96526,7 +96391,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 160,
-      "y": 5938,
+      "y": 5911,
       "w": 626,
       "h": 140,
       "pad": [
@@ -96553,7 +96418,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 160,
-      "y": 6094,
+      "y": 6067,
       "w": 626,
       "h": 140,
       "pad": [
@@ -96580,7 +96445,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 160,
-      "y": 6249,
+      "y": 6223,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96607,7 +96472,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 160,
-      "y": 6383,
+      "y": 6357,
       "w": 626,
       "h": 118,
       "pad": [
@@ -96635,7 +96500,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 136,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -96661,7 +96526,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 481,
-      "y": 201,
+      "y": 175,
       "w": 329,
       "h": 335,
       "pad": [
@@ -96687,7 +96552,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 136,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -96713,7 +96578,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 481,
-      "y": 552,
+      "y": 526,
       "w": 329,
       "h": 335,
       "pad": [
@@ -96739,7 +96604,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 136,
-      "y": 1007,
+      "y": 980,
       "w": 674,
       "h": 830,
       "pad": [
@@ -96765,7 +96630,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 136,
-      "y": 1909,
+      "y": 1883,
       "w": 674,
       "h": 618,
       "pad": [
@@ -96791,7 +96656,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 136,
-      "y": 2599,
+      "y": 2573,
       "w": 674,
       "h": 361,
       "pad": [
@@ -96817,7 +96682,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 136,
-      "y": 3058,
+      "y": 3031,
       "w": 674,
       "h": 3467,
       "pad": [
@@ -96845,7 +96710,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 160,
-      "y": 161,
+      "y": 135,
       "w": 610,
       "h": 28,
       "pad": [
@@ -96871,7 +96736,7 @@
       "name": "h3.help-step__title",
       "text": "1 We watch the lineups",
       "x": 160,
-      "y": 395,
+      "y": 368,
       "w": 281,
       "h": 23,
       "pad": [
@@ -96897,7 +96762,7 @@
       "name": "h3.help-step__title",
       "text": "2 We compare the chances",
       "x": 505,
-      "y": 395,
+      "y": 368,
       "w": 281,
       "h": 23,
       "pad": [
@@ -96923,7 +96788,7 @@
       "name": "h3.help-step__title",
       "text": "3 You decide",
       "x": 160,
-      "y": 746,
+      "y": 719,
       "w": 281,
       "h": 23,
       "pad": [
@@ -96949,7 +96814,7 @@
       "name": "h3.help-step__title",
       "text": "4 We check, place and track",
       "x": 505,
-      "y": 746,
+      "y": 719,
       "w": 281,
       "h": 23,
       "pad": [
@@ -96975,7 +96840,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 160,
-      "y": 919,
+      "y": 893,
       "w": 610,
       "h": 28,
       "pad": [
@@ -97001,7 +96866,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 160,
-      "y": 1869,
+      "y": 1842,
       "w": 610,
       "h": 28,
       "pad": [
@@ -97027,7 +96892,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 160,
-      "y": 2559,
+      "y": 2532,
       "w": 610,
       "h": 28,
       "pad": [
@@ -97053,7 +96918,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 160,
-      "y": 2992,
+      "y": 2965,
       "w": 610,
       "h": 28,
       "pad": [
@@ -97085,7 +96950,7 @@
      "name": "div.lg.lg--card",
      "text": "1 We watch the lineupsAbout an hour befo",
      "x": 312,
-     "y": 213,
+     "y": 186,
      "w": 262,
      "h": 363,
      "pad": [
@@ -97112,7 +96977,7 @@
        "name": "div.help-step__art",
        "text": "",
        "x": 336,
-       "y": 233,
+       "y": 206,
        "w": 214,
        "h": 143,
        "pad": [
@@ -97139,7 +97004,7 @@
        "name": "svg.help-ill",
        "text": "",
        "x": 348,
-       "y": 245,
+       "y": 218,
        "w": 190,
        "h": 119,
        "pad": [
@@ -97166,7 +97031,7 @@
        "name": "h3.help-step__title",
        "text": "1 We watch the lineups",
        "x": 336,
-       "y": 388,
+       "y": 361,
        "w": 214,
        "h": 24,
        "pad": [
@@ -97193,7 +97058,7 @@
        "name": "span.help-step__num",
        "text": "1",
        "x": 336,
-       "y": 393,
+       "y": 366,
        "w": 8,
        "h": 18,
        "pad": [
@@ -97220,7 +97085,7 @@
        "name": "p.help-step__text",
        "text": "About an hour before kick-off, teams ann",
        "x": 336,
-       "y": 423,
+       "y": 397,
        "w": 214,
        "h": 108,
        "pad": [
@@ -97251,7 +97116,7 @@
     ],
     "doc": [
      1440,
-     4859
+     4832
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -97517,11 +97382,11 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unread",
      "x": 312,
      "y": 16,
      "w": 1096,
-     "h": 155,
+     "h": 128,
      "pad": [
       16,
       0,
@@ -97545,7 +97410,7 @@
      "name": "h1.topbar__title",
      "text": "Help",
      "x": 329,
-     "y": 72,
+     "y": 45,
      "w": 128,
      "h": 62,
      "pad": [
@@ -97569,11 +97434,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Plain wordsHelpPaper modeDemo data2121 u",
+     "text": "HelpPaper modeDemo data2121 unreadHow be",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 4859,
+     "h": 4832,
      "pad": [
       16,
       32,
@@ -97597,7 +97462,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 312,
-     "y": 171,
+     "y": 144,
      "w": 1096,
      "h": 4688,
      "pad": [
@@ -97623,7 +97488,7 @@
      "name": "main.shell__main",
      "text": "How bet-ai works in 4 steps1 We watch th",
      "x": 312,
-     "y": 171,
+     "y": 144,
      "w": 1096,
      "h": 4688,
      "pad": [
@@ -97651,7 +97516,7 @@
       "name": "div.f-page",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 312,
-      "y": 171,
+      "y": 144,
       "w": 1096,
       "h": 4640,
       "pad": [
@@ -97678,7 +97543,7 @@
       "name": "section.band-section",
       "text": "How bet-ai works in 4 steps1 We watch th",
       "x": 312,
-      "y": 171,
+      "y": 144,
       "w": 1096,
       "h": 405,
       "pad": [
@@ -97705,7 +97570,7 @@
       "name": "div.section-head.plate-band",
       "text": "How bet-ai works in 4 steps",
       "x": 312,
-      "y": 171,
+      "y": 144,
       "w": 1096,
       "h": 30,
       "pad": [
@@ -97732,7 +97597,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 336,
-      "y": 171,
+      "y": 144,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -97759,7 +97624,7 @@
       "name": "ol.help-steps",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 312,
-      "y": 213,
+      "y": 186,
       "w": 1096,
       "h": 363,
       "pad": [
@@ -97786,7 +97651,7 @@
       "name": "li",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 312,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97813,7 +97678,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 312,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97840,7 +97705,7 @@
       "name": "li",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 590,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97867,7 +97732,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 590,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97894,7 +97759,7 @@
       "name": "li",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 868,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97921,7 +97786,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 868,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97948,7 +97813,7 @@
       "name": "li",
       "text": "4 We check, place and trackBefore placin",
       "x": 1146,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -97975,7 +97840,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 1146,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -98002,7 +97867,7 @@
       "name": "section.band-section",
       "text": "How betting edge worksWhy a good price m",
       "x": 312,
-      "y": 608,
+      "y": 581,
       "w": 1096,
       "h": 919,
       "pad": [
@@ -98029,7 +97894,7 @@
       "name": "div.section-head.plate-band",
       "text": "How betting edge worksWhy a good price m",
       "x": 312,
-      "y": 608,
+      "y": 581,
       "w": 1096,
       "h": 77,
       "pad": [
@@ -98056,7 +97921,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 336,
-      "y": 608,
+      "y": 581,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -98083,7 +97948,7 @@
       "name": "p.section-head__desc",
       "text": "Why a good price matters more than picki",
       "x": 336,
-      "y": 642,
+      "y": 615,
       "w": 605,
       "h": 43,
       "pad": [
@@ -98110,7 +97975,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 312,
-      "y": 697,
+      "y": 670,
       "w": 1096,
       "h": 830,
       "pad": [
@@ -98137,7 +98002,7 @@
       "name": "div.disclosure",
       "text": "The price matters more than picking winn",
       "x": 336,
-      "y": 721,
+      "y": 694,
       "w": 1048,
       "h": 197,
       "pad": [
@@ -98164,7 +98029,7 @@
       "name": "button.disclosure__trigger",
       "text": "The price matters more than picking winn",
       "x": 336,
-      "y": 722,
+      "y": 695,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98191,7 +98056,7 @@
       "name": "div.disclosure__panel",
       "text": "Winning at betting is not about guessing",
       "x": 336,
-      "y": 770,
+      "y": 743,
       "w": 1048,
       "h": 148,
       "pad": [
@@ -98218,7 +98083,7 @@
       "name": "div.disclosure",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 336,
-      "y": 934,
+      "y": 907,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98245,7 +98110,7 @@
       "name": "button.disclosure__trigger",
       "text": "Taking out the bookmaker's extra (margin",
       "x": 336,
-      "y": 935,
+      "y": 908,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98272,7 +98137,7 @@
       "name": "div.disclosure",
       "text": "Expected value: what a bet is worth on a",
       "x": 336,
-      "y": 999,
+      "y": 972,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98299,7 +98164,7 @@
       "name": "button.disclosure__trigger",
       "text": "Expected value: what a bet is worth on a",
       "x": 336,
-      "y": 1000,
+      "y": 973,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98326,7 +98191,7 @@
       "name": "div.disclosure",
       "text": "Beating the final price (closing line va",
       "x": 336,
-      "y": 1064,
+      "y": 1037,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98353,7 +98218,7 @@
       "name": "button.disclosure__trigger",
       "text": "Beating the final price (closing line va",
       "x": 336,
-      "y": 1065,
+      "y": 1038,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98380,7 +98245,7 @@
       "name": "div.disclosure",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 336,
-      "y": 1129,
+      "y": 1102,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98407,7 +98272,7 @@
       "name": "button.disclosure__trigger",
       "text": "Luck: why a few hundred bets prove almos",
       "x": 336,
-      "y": 1130,
+      "y": 1103,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98434,7 +98299,7 @@
       "name": "div.disclosure",
       "text": "How big each bet should be (fractional K",
       "x": 336,
-      "y": 1194,
+      "y": 1167,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98461,7 +98326,7 @@
       "name": "button.disclosure__trigger",
       "text": "How big each bet should be (fractional K",
       "x": 336,
-      "y": 1195,
+      "y": 1168,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98488,7 +98353,7 @@
       "name": "div.disclosure",
       "text": "Why the app only suggests single betsAn ",
       "x": 336,
-      "y": 1259,
+      "y": 1232,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98515,7 +98380,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why the app only suggests single bets",
       "x": 336,
-      "y": 1260,
+      "y": 1233,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98542,7 +98407,7 @@
       "name": "div.disclosure",
       "text": "Why there are no bets during the match (",
       "x": 336,
-      "y": 1324,
+      "y": 1297,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98569,7 +98434,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why there are no bets during the match (",
       "x": 336,
-      "y": 1325,
+      "y": 1298,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98596,7 +98461,7 @@
       "name": "div.disclosure",
       "text": "Why winning accounts get limitedMany boo",
       "x": 336,
-      "y": 1389,
+      "y": 1362,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98623,7 +98488,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why winning accounts get limited",
       "x": 336,
-      "y": 1390,
+      "y": 1363,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98650,7 +98515,7 @@
       "name": "div.disclosure",
       "text": "Never use accounts in other people's nam",
       "x": 336,
-      "y": 1454,
+      "y": 1427,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98677,7 +98542,7 @@
       "name": "button.disclosure__trigger",
       "text": "Never use accounts in other people's nam",
       "x": 336,
-      "y": 1455,
+      "y": 1428,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98704,7 +98569,7 @@
       "name": "section.band-section",
       "text": "Questions people askCan it bet on its ow",
       "x": 312,
-      "y": 1559,
+      "y": 1532,
       "w": 1096,
       "h": 660,
       "pad": [
@@ -98731,7 +98596,7 @@
       "name": "div.section-head.plate-band",
       "text": "Questions people ask",
       "x": 312,
-      "y": 1559,
+      "y": 1532,
       "w": 1096,
       "h": 30,
       "pad": [
@@ -98758,7 +98623,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 336,
-      "y": 1559,
+      "y": 1532,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -98785,7 +98650,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 312,
-      "y": 1601,
+      "y": 1574,
       "w": 1096,
       "h": 618,
       "pad": [
@@ -98812,7 +98677,7 @@
       "name": "div.disclosure",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 336,
-      "y": 1625,
+      "y": 1598,
       "w": 1048,
       "h": 115,
       "pad": [
@@ -98839,7 +98704,7 @@
       "name": "button.disclosure__trigger",
       "text": "Can it bet on its own?",
       "x": 336,
-      "y": 1626,
+      "y": 1599,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98866,7 +98731,7 @@
       "name": "div.disclosure__panel",
       "text": "No. The AI can only suggest. A bet is on",
       "x": 336,
-      "y": 1674,
+      "y": 1647,
       "w": 1048,
       "h": 66,
       "pad": [
@@ -98893,7 +98758,7 @@
       "name": "div.disclosure",
       "text": "Is real money used?Not right now. Every ",
       "x": 336,
-      "y": 1756,
+      "y": 1729,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98920,7 +98785,7 @@
       "name": "button.disclosure__trigger",
       "text": "Is real money used?",
       "x": 336,
-      "y": 1757,
+      "y": 1730,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -98947,7 +98812,7 @@
       "name": "div.disclosure",
       "text": "Are the clubs and prices real?While you ",
       "x": 336,
-      "y": 1821,
+      "y": 1794,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -98974,7 +98839,7 @@
       "name": "button.disclosure__trigger",
       "text": "Are the clubs and prices real?",
       "x": 336,
-      "y": 1822,
+      "y": 1795,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99001,7 +98866,7 @@
       "name": "div.disclosure",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 336,
-      "y": 1886,
+      "y": 1859,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -99028,7 +98893,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does confidence mean? Is 90 a 90% c",
       "x": 336,
-      "y": 1887,
+      "y": 1860,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99055,7 +98920,7 @@
       "name": "div.disclosure",
       "text": "Why did a pick disappear?Picks expire af",
       "x": 336,
-      "y": 1951,
+      "y": 1924,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -99082,7 +98947,7 @@
       "name": "button.disclosure__trigger",
       "text": "Why did a pick disappear?",
       "x": 336,
-      "y": 1952,
+      "y": 1925,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99109,7 +98974,7 @@
       "name": "div.disclosure",
       "text": "What happens if the price changes after ",
       "x": 336,
-      "y": 2016,
+      "y": 1989,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -99136,7 +99001,7 @@
       "name": "button.disclosure__trigger",
       "text": "What happens if the price changes after ",
       "x": 336,
-      "y": 2017,
+      "y": 1990,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99163,7 +99028,7 @@
       "name": "div.disclosure",
       "text": "What does \"Not sure yet\" mean on a bet?S",
       "x": 336,
-      "y": 2081,
+      "y": 2054,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -99190,7 +99055,7 @@
       "name": "button.disclosure__trigger",
       "text": "What does \"Not sure yet\" mean on a bet?",
       "x": 336,
-      "y": 2082,
+      "y": 2055,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99217,7 +99082,7 @@
       "name": "div.disclosure",
       "text": "How do I stop all betting right away?Tur",
       "x": 336,
-      "y": 2146,
+      "y": 2119,
       "w": 1048,
       "h": 49,
       "pad": [
@@ -99244,7 +99109,7 @@
       "name": "button.disclosure__trigger",
       "text": "How do I stop all betting right away?",
       "x": 336,
-      "y": 2147,
+      "y": 2120,
       "w": 1048,
       "h": 48,
       "pad": [
@@ -99271,7 +99136,7 @@
       "name": "section.band-section",
       "text": "Staying safeOnly bet money you can affor",
       "x": 312,
-      "y": 2251,
+      "y": 2224,
       "w": 1096,
       "h": 353,
       "pad": [
@@ -99298,7 +99163,7 @@
       "name": "div.section-head.plate-band",
       "text": "Staying safe",
       "x": 312,
-      "y": 2251,
+      "y": 2224,
       "w": 1096,
       "h": 30,
       "pad": [
@@ -99325,7 +99190,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 336,
-      "y": 2251,
+      "y": 2224,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -99352,7 +99217,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 312,
-      "y": 2293,
+      "y": 2266,
       "w": 1096,
       "h": 311,
       "pad": [
@@ -99379,7 +99244,7 @@
       "name": "ul.help-safety",
       "text": "Only bet money you can afford to lose. A",
       "x": 336,
-      "y": 2317,
+      "y": 2290,
       "w": 745,
       "h": 263,
       "pad": [
@@ -99406,7 +99271,7 @@
       "name": "li",
       "text": "Only bet money you can afford to lose. A",
       "x": 356,
-      "y": 2317,
+      "y": 2290,
       "w": 725,
       "h": 25,
       "pad": [
@@ -99433,7 +99298,7 @@
       "name": "li",
       "text": "Set limits in Settings, Money & Safety: ",
       "x": 356,
-      "y": 2349,
+      "y": 2323,
       "w": 725,
       "h": 50,
       "pad": [
@@ -99460,7 +99325,7 @@
       "name": "li",
       "text": "Stop betting blocks every new bet straig",
       "x": 356,
-      "y": 2407,
+      "y": 2380,
       "w": 725,
       "h": 25,
       "pad": [
@@ -99487,7 +99352,7 @@
       "name": "li",
       "text": "Expected return is an average over many ",
       "x": 356,
-      "y": 2440,
+      "y": 2413,
       "w": 725,
       "h": 25,
       "pad": [
@@ -99514,7 +99379,7 @@
       "name": "li",
       "text": "18+ only. Set a loss limit before you st",
       "x": 356,
-      "y": 2473,
+      "y": 2446,
       "w": 725,
       "h": 25,
       "pad": [
@@ -99541,7 +99406,7 @@
       "name": "li",
       "text": "If betting stops being fun, take a break",
       "x": 356,
-      "y": 2505,
+      "y": 2479,
       "w": 725,
       "h": 74,
       "pad": [
@@ -99568,7 +99433,7 @@
       "name": "section.band-section",
       "text": "Words explainedThe betting words used in",
       "x": 312,
-      "y": 2636,
+      "y": 2609,
       "w": 1096,
       "h": 2175,
       "pad": [
@@ -99595,7 +99460,7 @@
       "name": "div.section-head.plate-band",
       "text": "Words explainedThe betting words used in",
       "x": 312,
-      "y": 2636,
+      "y": 2609,
       "w": 1096,
       "h": 56,
       "pad": [
@@ -99622,7 +99487,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 336,
-      "y": 2636,
+      "y": 2609,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -99649,7 +99514,7 @@
       "name": "p.section-head__desc",
       "text": "The betting words used in the app, in pl",
       "x": 336,
-      "y": 2670,
+      "y": 2643,
       "w": 605,
       "h": 22,
       "pad": [
@@ -99676,7 +99541,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 312,
-      "y": 2703,
+      "y": 2677,
       "w": 1096,
       "h": 2108,
       "pad": [
@@ -99703,7 +99568,7 @@
       "name": "dl.help-glossary",
       "text": "Bets neededAbout how many finished bets ",
       "x": 336,
-      "y": 2727,
+      "y": 2701,
       "w": 1048,
       "h": 2060,
       "pad": [
@@ -99730,7 +99595,7 @@
       "name": "div",
       "text": "Bets neededAbout how many finished bets ",
       "x": 336,
-      "y": 2727,
+      "y": 2701,
       "w": 508,
       "h": 161,
       "pad": [
@@ -99757,7 +99622,7 @@
       "name": "div",
       "text": "Brier scoreA score for how good our esti",
       "x": 876,
-      "y": 2727,
+      "y": 2701,
       "w": 508,
       "h": 161,
       "pad": [
@@ -99784,7 +99649,7 @@
       "name": "div",
       "text": "Closing line valueDid you get better odd",
       "x": 336,
-      "y": 2905,
+      "y": 2878,
       "w": 508,
       "h": 208,
       "pad": [
@@ -99811,7 +99676,7 @@
       "name": "div",
       "text": "Combined chanceOur model and the market ",
       "x": 876,
-      "y": 2905,
+      "y": 2878,
       "w": 508,
       "h": 208,
       "pad": [
@@ -99838,7 +99703,7 @@
       "name": "div",
       "text": "ConfidenceHow much we trust our own esti",
       "x": 336,
-      "y": 3129,
+      "y": 3102,
       "w": 508,
       "h": 164,
       "pad": [
@@ -99865,7 +99730,7 @@
       "name": "div",
       "text": "Expected valueWhat you would win or lose",
       "x": 876,
-      "y": 3129,
+      "y": 3102,
       "w": 508,
       "h": 164,
       "pad": [
@@ -99892,7 +99757,7 @@
       "name": "div",
       "text": "ExposureThe total money in bets that hav",
       "x": 336,
-      "y": 3309,
+      "y": 3283,
       "w": 508,
       "h": 140,
       "pad": [
@@ -99919,7 +99784,7 @@
       "name": "div",
       "text": "Fair chanceThe bookmaker's chance with t",
       "x": 876,
-      "y": 3309,
+      "y": 3283,
       "w": 508,
       "h": 140,
       "pad": [
@@ -99946,7 +99811,7 @@
       "name": "div",
       "text": "Implied probabilityThe bookmaker's chanc",
       "x": 336,
-      "y": 3465,
+      "y": 3438,
       "w": 508,
       "h": 164,
       "pad": [
@@ -99973,7 +99838,7 @@
       "name": "div",
       "text": "Kelly (bet sizing)A formula that makes a",
       "x": 876,
-      "y": 3465,
+      "y": 3438,
       "w": 508,
       "h": 164,
       "pad": [
@@ -100000,7 +99865,7 @@
       "name": "div",
       "text": "LineThe number a bet is measured against",
       "x": 336,
-      "y": 3645,
+      "y": 3619,
       "w": 508,
       "h": 118,
       "pad": [
@@ -100027,7 +99892,7 @@
       "name": "div",
       "text": "Live modeReal money. Bets are sent to yo",
       "x": 876,
-      "y": 3645,
+      "y": 3619,
       "w": 508,
       "h": 118,
       "pad": [
@@ -100054,7 +99919,7 @@
       "name": "div",
       "text": "Log lossAnother score for how good our e",
       "x": 336,
-      "y": 3779,
+      "y": 3753,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100081,7 +99946,7 @@
       "name": "div",
       "text": "Luck (variance)How much results swing by",
       "x": 876,
-      "y": 3779,
+      "y": 3753,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100108,7 +99973,7 @@
       "name": "div",
       "text": "MarginThe extra the bookmaker keeps for ",
       "x": 336,
-      "y": 3935,
+      "y": 3908,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100135,7 +100000,7 @@
       "name": "div",
       "text": "OddsHow much you get back for every 1 yo",
       "x": 876,
-      "y": 3935,
+      "y": 3908,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100162,7 +100027,7 @@
       "name": "div",
       "text": "Our estimateThe chance we use for the va",
       "x": 336,
-      "y": 4091,
+      "y": 4064,
       "w": 508,
       "h": 183,
       "pad": [
@@ -100189,7 +100054,7 @@
       "name": "div",
       "text": "Over / underA bet on whether something w",
       "x": 876,
-      "y": 4091,
+      "y": 4064,
       "w": 508,
       "h": 183,
       "pad": [
@@ -100216,7 +100081,7 @@
       "name": "div",
       "text": "Paper modePractice mode. Bets are preten",
       "x": 336,
-      "y": 4290,
+      "y": 4263,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100243,7 +100108,7 @@
       "name": "div",
       "text": "Pick expiryEach pick is only good for a ",
       "x": 876,
-      "y": 4290,
+      "y": 4263,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100270,7 +100135,7 @@
       "name": "div",
       "text": "Price after the marginYour odds compared",
       "x": 336,
-      "y": 4445,
+      "y": 4419,
       "w": 508,
       "h": 186,
       "pad": [
@@ -100297,7 +100162,7 @@
       "name": "div",
       "text": "Single betOne bet on one result. The app",
       "x": 876,
-      "y": 4445,
+      "y": 4419,
       "w": 508,
       "h": 186,
       "pad": [
@@ -100324,7 +100189,7 @@
       "name": "div",
       "text": "StakeThe amount of money you put on a be",
       "x": 336,
-      "y": 4647,
+      "y": 4621,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100351,7 +100216,7 @@
       "name": "div",
       "text": "Stop bettingOne switch that blocks every",
       "x": 876,
-      "y": 4647,
+      "y": 4621,
       "w": 508,
       "h": 140,
       "pad": [
@@ -100379,7 +100244,7 @@
       "name": "div.lg.lg--card",
       "text": "1 We watch the lineupsAbout an hour befo",
       "x": 312,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -100405,7 +100270,7 @@
       "name": "div.lg.lg--card",
       "text": "UsBookmaker2 We compare the chancesWe es",
       "x": 590,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -100431,7 +100296,7 @@
       "name": "div.lg.lg--card",
       "text": "3 You decideThe pick shows up in Picks w",
       "x": 868,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -100457,7 +100322,7 @@
       "name": "div.lg.lg--card",
       "text": "4 We check, place and trackBefore placin",
       "x": 1146,
-      "y": 213,
+      "y": 186,
       "w": 262,
       "h": 363,
       "pad": [
@@ -100483,7 +100348,7 @@
       "name": "div.lg.lg--card",
       "text": "The price matters more than picking winn",
       "x": 312,
-      "y": 697,
+      "y": 670,
       "w": 1096,
       "h": 830,
       "pad": [
@@ -100509,7 +100374,7 @@
       "name": "div.lg.lg--card",
       "text": "Can it bet on its own?No. The AI can onl",
       "x": 312,
-      "y": 1601,
+      "y": 1574,
       "w": 1096,
       "h": 618,
       "pad": [
@@ -100535,7 +100400,7 @@
       "name": "div.lg.lg--card",
       "text": "Only bet money you can afford to lose. A",
       "x": 312,
-      "y": 2293,
+      "y": 2266,
       "w": 1096,
       "h": 311,
       "pad": [
@@ -100561,7 +100426,7 @@
       "name": "div.lg.lg--card",
       "text": "Bets neededAbout how many finished bets ",
       "x": 312,
-      "y": 2703,
+      "y": 2677,
       "w": 1096,
       "h": 2108,
       "pad": [
@@ -100589,7 +100454,7 @@
       "name": "h2.section-head__title",
       "text": "How bet-ai works in 4 steps",
       "x": 336,
-      "y": 171,
+      "y": 144,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -100615,7 +100480,7 @@
       "name": "h3.help-step__title",
       "text": "1 We watch the lineups",
       "x": 336,
-      "y": 388,
+      "y": 361,
       "w": 214,
       "h": 24,
       "pad": [
@@ -100641,7 +100506,7 @@
       "name": "h3.help-step__title",
       "text": "2 We compare the chances",
       "x": 614,
-      "y": 388,
+      "y": 361,
       "w": 214,
       "h": 48,
       "pad": [
@@ -100667,7 +100532,7 @@
       "name": "h3.help-step__title",
       "text": "3 You decide",
       "x": 892,
-      "y": 388,
+      "y": 361,
       "w": 214,
       "h": 24,
       "pad": [
@@ -100693,7 +100558,7 @@
       "name": "h3.help-step__title",
       "text": "4 We check, place and track",
       "x": 1170,
-      "y": 388,
+      "y": 361,
       "w": 214,
       "h": 48,
       "pad": [
@@ -100719,7 +100584,7 @@
       "name": "h2.section-head__title",
       "text": "How betting edge works",
       "x": 336,
-      "y": 608,
+      "y": 581,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -100745,7 +100610,7 @@
       "name": "h2.section-head__title",
       "text": "Questions people ask",
       "x": 336,
-      "y": 1559,
+      "y": 1532,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -100771,7 +100636,7 @@
       "name": "h2.section-head__title",
       "text": "Staying safe",
       "x": 336,
-      "y": 2251,
+      "y": 2224,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -100797,7 +100662,7 @@
       "name": "h2.section-head__title",
       "text": "Words explained",
       "x": 336,
-      "y": 2636,
+      "y": 2609,
       "w": 1032,
       "h": 30,
       "pad": [
@@ -100833,7 +100698,7 @@
      "x": 16,
      "y": 261,
      "w": 358,
-     "h": 599,
+     "h": 621,
      "pad": [
       8,
       8,
@@ -100860,7 +100725,7 @@
        "x": 16,
        "y": 261,
        "w": 358,
-       "h": 599,
+       "h": 621,
        "pad": [
         0,
         0,
@@ -100887,7 +100752,7 @@
        "x": 16,
        "y": 261,
        "w": 358,
-       "h": 599,
+       "h": 621,
        "pad": [
         0,
         0,
@@ -100914,7 +100779,7 @@
        "x": 24,
        "y": 269,
        "w": 342,
-       "h": 583,
+       "h": 605,
        "pad": [
         0,
         0,
@@ -100968,7 +100833,7 @@
        "x": 24,
        "y": 431,
        "w": 342,
-       "h": 162,
+       "h": 184,
        "pad": [
         0,
         0,
@@ -100993,7 +100858,7 @@
        "name": "li",
        "text": "33. Accounts & AlertsYour bookmaker acco",
        "x": 24,
-       "y": 593,
+       "y": 615,
        "w": 342,
        "h": 141,
        "pad": [
@@ -101020,7 +100885,7 @@
        "name": "li",
        "text": "44. Look & FeelBackground, glass effect,",
        "x": 24,
-       "y": 733,
+       "y": 755,
        "w": 342,
        "h": 119,
        "pad": [
@@ -101051,7 +100916,7 @@
     ],
     "doc": [
      390,
-     1008
+     1030
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -101269,7 +101134,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 1008,
+     "h": 1030,
      "pad": [
       16,
       16,
@@ -101295,7 +101160,7 @@
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 717,
+     "h": 739,
      "pad": [
       0,
       0,
@@ -101321,7 +101186,7 @@
      "x": 16,
      "y": 191,
      "w": 358,
-     "h": 717,
+     "h": 739,
      "pad": [
       0,
       0,
@@ -101349,7 +101214,7 @@
       "x": 16,
       "y": 191,
       "w": 358,
-      "h": 669,
+      "h": 691,
       "pad": [
        0,
        0,
@@ -101538,7 +101403,7 @@
       "x": 16,
       "y": 261,
       "w": 358,
-      "h": 599,
+      "h": 621,
       "pad": [
        8,
        8,
@@ -101565,7 +101430,7 @@
       "x": 16,
       "y": 261,
       "w": 358,
-      "h": 599,
+      "h": 621,
       "pad": [
        0,
        0,
@@ -101592,7 +101457,7 @@
       "x": 16,
       "y": 261,
       "w": 358,
-      "h": 599,
+      "h": 621,
       "pad": [
        0,
        0,
@@ -101619,7 +101484,7 @@
       "x": 24,
       "y": 269,
       "w": 342,
-      "h": 583,
+      "h": 605,
       "pad": [
        0,
        0,
@@ -101700,7 +101565,7 @@
       "x": 24,
       "y": 431,
       "w": 342,
-      "h": 162,
+      "h": 184,
       "pad": [
        0,
        0,
@@ -101727,7 +101592,7 @@
       "x": 24,
       "y": 432,
       "w": 342,
-      "h": 161,
+      "h": 183,
       "pad": [
        12,
        12,
@@ -101752,7 +101617,7 @@
       "name": "li",
       "text": "33. Accounts & AlertsYour bookmaker acco",
       "x": 24,
-      "y": 593,
+      "y": 615,
       "w": 342,
       "h": 141,
       "pad": [
@@ -101779,7 +101644,7 @@
       "name": "a.st-row",
       "text": "33. Accounts & AlertsYour bookmaker acco",
       "x": 24,
-      "y": 594,
+      "y": 616,
       "w": 342,
       "h": 140,
       "pad": [
@@ -101806,7 +101671,7 @@
       "name": "li",
       "text": "44. Look & FeelBackground, glass effect,",
       "x": 24,
-      "y": 733,
+      "y": 755,
       "w": 342,
       "h": 119,
       "pad": [
@@ -101833,7 +101698,7 @@
       "name": "a.st-row",
       "text": "44. Look & FeelBackground, glass effect,",
       "x": 24,
-      "y": 734,
+      "y": 756,
       "w": 342,
       "h": 118,
       "pad": [
@@ -101863,7 +101728,7 @@
       "x": 16,
       "y": 261,
       "w": 358,
-      "h": 599,
+      "h": 621,
       "pad": [
        8,
        8,
@@ -105760,7 +105625,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 92,
       "y": 766,
       "w": 68,
@@ -105865,7 +105730,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "Your rulesSettingsPaper modeDemo data212",
+     "text": "Your rulesSettingsPaper mode",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -105917,7 +105782,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Your rulesSettingsPaper modeDemo data212",
+     "text": "Your rulesSettingsPaper modeBack to Mone",
      "x": 0,
      "y": 0,
      "w": 390,
@@ -107011,7 +106876,7 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "Picks",
+      "text": "1919 picks waiting for youPicks",
       "x": 24,
       "y": 156,
       "w": 80,
@@ -107220,7 +107085,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "Your rulesSettingsPaper mode2121 unread",
+     "text": "Your rulesSettingsPaper modeDemo data212",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -107272,7 +107137,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "Your rulesSettingsPaper mode2121 unreadS",
+     "text": "Your rulesSettingsPaper modeDemo data212",
      "x": 0,
      "y": 0,
      "w": 834,

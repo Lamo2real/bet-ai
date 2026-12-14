@@ -87,4 +87,25 @@ describe('LivePage', () => {
     expect(words.querySelector('svg')).not.toBeNull();
     expect(words.querySelector('.live-fresh__line')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('never says "Expired" on a match that is live or finished: a lineup does not go stale during or after a match', async () => {
+    mockApi({
+      'GET /v1/fixtures': () => ({
+        body: {
+          fixtures: [
+            fixture({ id: 'f4', status: 'LIVE', lineupStatus: 'CONFIRMED', lineupUpdatedAtUtc: iso(-90 * MIN) }),
+            fixture({ id: 'f5', status: 'FINISHED', lineupStatus: 'CONFIRMED', lineupUpdatedAtUtc: iso(-300 * MIN) }),
+          ],
+        },
+      }),
+    });
+    renderWithProviders(<LivePage />, { route: '/live' });
+    const cards = await screen.findAllByRole('article');
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(within(card).queryByText('Expired.')).toBeNull();
+      expect(card.querySelector('.live-fresh__line')).toBeNull();
+      expect(within(card).getByText(/^Updated .+ ago$/)).toBeInTheDocument();
+    }
+  });
 });

@@ -26,6 +26,18 @@ describe('lineupFreshness', () => {
     expect(stale.used).toBe(1);
   });
 
+  it('stops tracking once the match is live, finished or past kick-off: no Expired state', () => {
+    const old = '2026-12-14T09:00:00Z';
+    for (const status of ['LIVE', 'FINISHED', 'POSTPONED', 'CANCELLED']) {
+      const f = lineupFreshness(old, kickoff, at('2026-12-14T13:00:00Z'), status);
+      expect(f.tracked).toBe(false);
+      expect(f.expired).toBe(false);
+    }
+    // A fixture still marked SCHEDULED after its kick-off time is not tracked either.
+    expect(lineupFreshness(old, kickoff, at('2026-12-14T12:30:00Z'), 'SCHEDULED').tracked).toBe(false);
+    expect(lineupFreshness(old, kickoff, at('2026-12-14T11:00:00Z'), 'SCHEDULED').tracked).toBe(true);
+  });
+
   it('never goes below zero for a clock that is slightly behind', () => {
     expect(lineupFreshness('2026-12-14T08:01:00Z', kickoff, at('2026-12-14T08:00:00Z')).used).toBe(0);
   });

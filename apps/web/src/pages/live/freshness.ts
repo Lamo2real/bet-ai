@@ -16,17 +16,25 @@ export interface Freshness {
   used: number;
   expired: boolean;
   windowMs: number;
+  /**
+   * False once the match has kicked off, or when it is live, finished, postponed or cancelled. A lineup
+   * does not go stale during or after a match, so there is no hairline and never an Expired state.
+   */
+  tracked: boolean;
 }
 
-export function lineupFreshness(updatedIso: string, kickoffIso: string, nowMs: number): Freshness {
+export function lineupFreshness(updatedIso: string, kickoffIso: string, nowMs: number, status = 'SCHEDULED'): Freshness {
   const updated = Date.parse(updatedIso);
   const kickoff = Date.parse(kickoffIso);
+  if (status !== 'SCHEDULED' || nowMs >= kickoff) {
+    return { used: 0, expired: false, windowMs: LINEUP_FRESH_NEAR_KICKOFF_MS, tracked: false };
+  }
   const nearKickoff = kickoff - nowMs <= LINEUP_NEAR_WINDOW_MS;
   const windowMs = nearKickoff ? LINEUP_FRESH_NEAR_KICKOFF_MS : LINEUP_FRESH_DEFAULT_MS;
   // Whole minutes only, so the hairline steps once a minute and never twitches every second.
   const ageMs = Math.max(0, Math.floor((nowMs - updated) / MINUTE) * MINUTE);
   const expired = ageMs >= windowMs;
-  return { used: expired ? 1 : ageMs / windowMs, expired, windowMs };
+  return { used: expired ? 1 : ageMs / windowMs, expired, windowMs, tracked: true };
 }
 
 /** Role changes already shown in this tab. Only rows that were not seen before get the entrance. */
