@@ -29,6 +29,11 @@ import './palette.css';
 export interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
+  /**
+   * Closes after a setting was chosen. Focus goes to the main region, not the trigger, so a quick
+   * second Enter does nothing until the Settings page focuses the chosen setting.
+   */
+  onCloseToPage?: () => void;
   /** Called once as the exit starts: the provider puts focus back here. */
   onExitStart?: () => void;
   apple: boolean;
@@ -84,7 +89,7 @@ function OptionLead({ item }: { item: PaletteItem }) {
  * 8 px, a 16 px rise for the phone sheet) and the refraction fades on after. Reduced motion: a 120 ms
  * fade, nothing moves. Nothing here places, skips or changes a bet.
  */
-export function CommandPalette({ open, onClose, onExitStart, apple }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, apple }: CommandPaletteProps) {
   const presence = usePresence<HTMLDivElement>(open, {
     exitMs: DUR.exit,
     onExitStart,
@@ -186,7 +191,8 @@ export function CommandPalette({ open, onClose, onExitStart, apple }: CommandPal
       onClose();
       return;
     }
-    onClose();
+    if (item.kind === 'setting' && onCloseToPage) onCloseToPage();
+    else onClose();
     navigate(item.to, { viewTransition: transition });
   };
 

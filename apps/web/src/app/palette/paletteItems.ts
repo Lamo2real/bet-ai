@@ -7,8 +7,9 @@
  *   the value is changed there, with the same checks and confirmations as always.
  * - preference: set Motion or Glass effect, two appearance settings that never touch money.
  *
- * The palette never offers ACCEPT BET, DON'T BET, a stake, the stop switch or anything else that
- * places, skips or changes a bet. PREFERENCE_PATHS is the whole list of values it may write.
+ * The palette never offers ACCEPT BET, DON'T BET, a stake change, the stop switch (not even as a
+ * setting to open) or anything else that places, skips or changes a bet. PREFERENCE_PATHS is the
+ * whole list of values it may write.
  */
 import type { LucideIcon } from 'lucide-react';
 import { Layers, Waves } from 'lucide-react';
@@ -123,8 +124,18 @@ function pageItems(query: string, pathname: string): PageItem[] {
     }));
 }
 
+/**
+ * Settings the palette never lists, even as a shortcut that only opens the page: the stop switch
+ * (control type 'stop'). Opening it puts focus on the switch, one Enter away from changing it.
+ */
+function offered(leaf: { control: { type: string } }): boolean {
+  return leaf.control.type !== 'stop';
+}
+
 function settingItems(query: string, limit: number): SettingItem[] {
-  return searchLeaves(query, limit).map((hit) => ({
+  // Ask for one more than needed, so dropping a left-out setting still fills the list.
+  const hits = searchLeaves(query, limit + 1).filter((hit) => offered(hit.leaf)).slice(0, limit);
+  return hits.map((hit) => ({
     kind: 'setting',
     id: `setting-${hit.leaf.id}`,
     label: hit.leaf.title,

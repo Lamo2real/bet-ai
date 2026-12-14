@@ -40,6 +40,11 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
     setOpen(true);
   }, []);
   const close = useCallback(() => setOpen(false), []);
+  // After a setting is chosen: focus waits on main#main until the Settings page focuses the setting.
+  const closeToPage = useCallback(() => {
+    returnRef.current = document.getElementById('main');
+    setOpen(false);
+  }, []);
 
   // Focus goes back as the exit starts, not after it (same rule as the sheets and dialogs).
   const onExitStart = useCallback(() => {
@@ -75,7 +80,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   return (
     <PaletteContext.Provider value={api}>
       {children}
-      <CommandPalette open={isOpen} onClose={close} onExitStart={onExitStart} apple={apple} />
+      <CommandPalette open={isOpen} onClose={close} onCloseToPage={closeToPage} onExitStart={onExitStart} apple={apple} />
     </PaletteContext.Provider>
   );
 }

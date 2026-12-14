@@ -88,16 +88,39 @@ test.describe('command palette', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, '/', 'Home');
     await pressModK(page);
-    for (const q of ['accept', 'bet', 'stake', 'stop']) {
+    for (const q of ['accept', 'bet', 'stake', 'stop', 'stop betting', 'pause', 'kill switch']) {
       await box(page).fill(q);
       const labels = await dialog(page).getByRole('option').locator('.palette__label').allTextContents();
-      for (const l of labels) expect(l).not.toMatch(/accept bet|don.?t bet|place bet/i);
+      for (const l of labels) expect(l).not.toMatch(/accept bet|don.?t bet|place bet|stop betting/i);
     }
+    // "stop" still finds other settings (the results have updated), but never the stop switch.
+    await box(page).fill('stop');
+    await expect(dialog(page).getByRole('option').filter({ hasText: 'Data stops coming' })).toHaveCount(1);
+    await expect(dialog(page).getByRole('option').filter({ hasText: /stop betting/i })).toHaveCount(0);
     await box(page).fill('background');
     const settingsGroup = dialog(page).getByRole('group', { name: 'Settings' });
     await settingsGroup.getByRole('option').first().click();
     await expect(page).toHaveURL(/\/settings\/appearance\/[\w-]+#leaf-/);
     await expect(page.locator('h1')).toHaveText('Settings');
+  });
+
+  test('after a setting is chosen, a quick second Enter does not reopen the palette', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, '/', 'Home');
+    await pressModK(page);
+    await box(page).fill('background');
+    await dialog(page).getByRole('group', { name: 'Settings' }).getByRole('option').first().click();
+    // Focus waits on the main region, never on the top bar trigger, so this Enter does nothing.
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/settings\/appearance\/[\w-]+#leaf-/);
+    await expect(dialog(page)).toHaveCount(0);
+  });
+
+  test('desktop: the top bar keeps its height with the trigger', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, '/', 'Home');
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Search' })).toBeVisible();
+    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(102);
   });
 
   test('says when nothing matches, and passes axe while open', async ({ page }) => {
@@ -129,6 +152,7 @@ test.describe('command palette', () => {
     await expect(trigger).toBeVisible();
     const tb = await trigger.boundingBox();
     expect(tb!.height).toBeGreaterThanOrEqual(44);
+    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(97);
     const overflow = await page.evaluate(() => document.scrollingElement!.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

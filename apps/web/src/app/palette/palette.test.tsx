@@ -163,7 +163,11 @@ describe('palette contents', () => {
         // Pages and settings only navigate; the only values the palette can write are two appearance settings.
         if (item.kind === 'preference') expect(PREFERENCE_PATHS).toContain(item.path);
         else expect(item.to.startsWith('/')).toBe(true);
-        expect(item.label).not.toMatch(/accept bet|don.?t bet|place bet/i);
+        expect(item.label).not.toMatch(/accept bet|don.?t bet|place bet|stop betting/i);
+        // The stop switch is never listed, not even as a setting to open.
+        expect(item.id).not.toBe('setting-money-globalStop');
+        // Money settings (stakes, limits) may only be opened, never changed from here.
+        if (item.kind === 'preference') expect(item.path.startsWith('money.')).toBe(false);
       }
     }
     expect([...PREFERENCE_PATHS]).toEqual(['appearance.motion', 'appearance.glass']);
