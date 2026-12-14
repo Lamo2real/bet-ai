@@ -1,6 +1,7 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { usePresence } from '../../lib/motion/usePresence';
+import { useModalOverlayFlag } from '../../lib/motion/useModalOverlayFlag';
 import { DUR } from '../../lib/motion/tokens';
 import { Button } from './Button';
 import { Portal, useBackdropDismiss, useEscapeWhile, useFocusTrap, useScrollLock } from './overlay';
@@ -51,6 +52,8 @@ export function ConfirmDialog({
   const { mounted, state, ref } = usePresence<HTMLDivElement>(open, { exitMs: DUR.exit });
   useFocusTrap(ref, mounted && state === 'open', { onEscape: busy ? undefined : onCancel, initialFocus: cancelRef });
   useScrollLock(mounted);
+  // In-view glass behind the scrim stops refracting while this is on screen (frame budget).
+  useModalOverlayFlag(mounted);
   useEscapeWhile(mounted && state === 'entering', busy ? undefined : onCancel);
   const backdropRef = useRef<HTMLDivElement>(null);
   useBackdropDismiss(backdropRef, busy ? undefined : onCancel, mounted);
