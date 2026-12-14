@@ -1,0 +1,250 @@
+/* ---------- Command palette (Cmd or Ctrl+K) ----------
+ * Tablet and desktop: a glass panel 96 below the top edge, 640 wide at most, one fixed height so it
+ * never jumps while the results change. Phones: the bottom sheet form, on the same edges as the bar
+ * and the sheets (NI = 16), lifted above the on-screen keyboard (--palette-kb, set from visualViewport).
+ * Panel radius RP = 28, list pad 12, option radius RP - 12 = 16 (radius-md). Every step is on 4 px. */
+.palette-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(96px, var(--safe-top)) var(--gutter) var(--space-8);
+  pointer-events: none;
+}
+.palette {
+  pointer-events: auto;
+  inline-size: min(640px, 100%);
+  block-size: min(480px, calc(100dvh - 96px - var(--space-8)));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.palette__handle { display: none; }
+
+.palette__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--color-line);
+}
+.palette__search-icon { flex: none; inline-size: 20px; block-size: 20px; stroke-width: 1.5; color: var(--color-text-muted); }
+/* 16 px text at least, so phones never zoom in on focus. The field's own outline is off: the whole
+   head is the search field, and the ring is drawn on the head below. */
+.palette__input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--touch-min);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-lg);
+  outline: none;
+}
+.palette__input::placeholder { color: var(--color-text-faint); }
+/* The focus ring sits on the head: a 2 px focus-colour rule along its bottom edge (WCAG 2.4.7). */
+.palette__head:has(.palette__input:focus-visible) { box-shadow: inset 0 -2px 0 var(--color-focus); }
+.palette__close { flex: none; }
+
+.palette__list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  scroll-padding-block: var(--space-3);
+}
+.palette__list:empty { display: none; }
+.palette__group + .palette__group { margin-block-start: var(--space-2); }
+.palette__group-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+/* Active option: a neutral raised fill and a 2 px rule on its inline start. No transition, so the
+   highlight is where the keys put it on the same frame. */
+.palette__option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 56px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.palette__option[aria-selected='true'] { background: var(--surface-selected); }
+.palette__option[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--color-text);
+}
+.palette__option[aria-disabled='true'] { cursor: default; }
+.palette__option[aria-disabled='true'] .palette__label { color: var(--color-text-muted); }
+.palette__lead {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: calc(36px * var(--tile-ratio));
+  color: var(--color-text-muted);
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line);
+}
+.palette__lead svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
+.palette__option[aria-selected='true'] .palette__lead { color: var(--color-text); }
+.palette__text { display: grid; gap: 2px; min-inline-size: 0; }
+.palette__label { font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.palette__desc {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.palette__desc svg { flex: none; inline-size: 14px; block-size: 14px; stroke-width: 1.5; color: var(--color-text-faint); }
+.palette__meta { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
+
+.palette__empty {
+  flex: 1 1 auto;
+  padding: var(--space-6) var(--space-5);
+  color: var(--color-text-muted);
+}
+
+.palette__foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  box-shadow: inset 0 var(--hairline) 0 var(--color-line);
+}
+.palette__foot-end { margin-inline-start: auto; }
+.palette kbd,
+.palette-trigger kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding-inline: var(--space-1);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: var(--surface-track);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line);
+}
+
+/* Touch screens have no arrow keys or Esc: the help line goes. */
+@media (pointer: coarse) {
+  .palette__foot { display: none; }
+}
+
+/* ---------- Phones: the bottom sheet form ---------- */
+@media (max-width: 767.98px) {
+  .palette-wrap {
+    align-items: flex-end;
+    padding:
+      var(--safe-top)
+      max(var(--nav-inset), var(--safe-right))
+      calc(max(var(--nav-inset), var(--safe-bottom)) + var(--palette-kb, 0px))
+      max(var(--nav-inset), var(--safe-left));
+  }
+  .palette {
+    inline-size: 100%;
+    block-size: min(560px, calc(var(--palette-vvh, 100dvh) - var(--safe-top) - 2 * var(--nav-inset)));
+  }
+  .palette__handle {
+    display: block;
+    flex: none;
+    align-self: center;
+    inline-size: 36px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--color-line-strong);
+    margin-block: var(--space-2) 0;
+  }
+  .palette__head { padding: var(--space-2) var(--space-3) var(--space-3) var(--space-4); }
+  .palette__list { padding-inline: var(--space-2); }
+  .palette__foot { display: none; }
+}
+
+/* ---------- Motion: glass settles ----------
+ * Enter: opacity and 8 px over --dur-base (phones: the sheet's 16 px), LITE while it moves; the
+ * refraction fades on after (LiquidGlass settling). Exit: opacity and scale 0.98 over 140 ms (phones:
+ * 16 px down). Reduced motion: a 120 ms fade in and out, nothing moves. */
+.palette[data-state='entering'] { animation: rise-in var(--dur-base) var(--ease-out) both; }
+.palette[data-state='closing'] { animation: dialog-out var(--dur-exit) var(--ease-exit) both; }
+.palette[data-state='entering'],
+.palette[data-state='closing'] { pointer-events: none; }
+@media (max-width: 767.98px) {
+  .palette[data-state='entering'] { animation-name: sheet-in; }
+  .palette[data-state='closing'] { animation-name: sheet-out; }
+}
+html[data-motion='reduced'] .palette[data-state='entering'],
+html[data-motion='reduced'] .palette-backdrop[data-state='entering'] {
+  animation: fade-only var(--dur-fade-reduced) linear both;
+}
+html[data-motion='reduced'] .palette[data-state='closing'],
+html[data-motion='reduced'] .palette-backdrop[data-state='closing'] {
+  animation: fade-out var(--dur-fade-reduced) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .palette[data-state='entering'],
+  html[data-motion='system'] .palette-backdrop[data-state='entering'] {
+    animation: fade-only var(--dur-fade-reduced) linear both;
+  }
+  html[data-motion='system'] .palette[data-state='closing'],
+  html[data-motion='system'] .palette-backdrop[data-state='closing'] {
+    animation: fade-out var(--dur-fade-reduced) linear both;
+  }
+}
+
+/* ---------- Top bar trigger ----------
+ * 44 tall (touch-min), pill, the same neutral glass chrome as the bell. Desktop: icon, "Search" and the
+ * shortcut; tablet: icon and the shortcut (the word stays for screen readers). */
+.palette-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: var(--touch-min);
+  padding-inline: var(--space-3) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line);
+  background: var(--surface-hover);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  flex: none;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.palette-trigger svg { flex: none; inline-size: 20px; block-size: 20px; stroke-width: 1.5; color: var(--color-text-muted); }
+.palette-trigger:hover { background: var(--surface-selected); }
+.palette-trigger:active { transform: translateY(1px) scale(var(--press-scale)); transition-duration: var(--dur-instant); }
+.palette-trigger__label { color: var(--color-text-muted); }
+.palette-trigger--desktop { padding-inline-end: var(--space-3); }
+.palette-trigger--desktop .palette-trigger__label { margin-inline-end: var(--space-8); }
+/* In the top bar it is centred on the chips and gives back 8 above and below, like the bell, so it
+   never sets the row height. */
+.topbar:not(.topbar--phone) .topbar__status > .palette-trigger {
+  align-self: center;
+  margin-block: calc(-1 * var(--space-2));
+}
