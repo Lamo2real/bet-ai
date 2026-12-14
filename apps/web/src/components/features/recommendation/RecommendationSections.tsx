@@ -9,7 +9,7 @@ import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { Meter } from '../common/Meter';
 import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
-import { useNow, useTimeZone } from '../common/hooks';
+import { useNowEvery, useTimeZone } from '../common/hooks';
 import { formatClock } from './recFormat';
 
 function EvidenceItem({ item, now, timeZone }: { item: Evidence; now: Date; timeZone: string }) {
@@ -29,7 +29,7 @@ function EvidenceItem({ item, now, timeZone }: { item: Evidence; now: Date; time
 }
 
 export function WhyWePicked({ rec }: { rec: Recommendation }) {
-  const now = useNow();
+  const now = useNowEvery(30_000);
   const timeZone = useTimeZone();
   const evidence = rec.tacticalChange.evidence;
   const facts = evidence.filter((e) => e.kind === 'FACT').length;
@@ -96,7 +96,7 @@ export function WhatCouldGoWrong({ rec }: { rec: Recommendation }) {
 }
 
 export function TheNumbers({ rec }: { rec: Recommendation }) {
-  const now = useNow();
+  const now = useNowEvery(30_000);
   const margin = rec.marginAdjustedProbability;
   const sortedFactors = [...rec.confidenceFactors].sort((a, b) => Number(b.weight) - Number(a.weight));
   return (

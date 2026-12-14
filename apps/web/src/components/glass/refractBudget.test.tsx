@@ -102,3 +102,15 @@ describe('LiquidGlass refract prop', () => {
     expect(container.querySelector('.lg')).not.toHaveAttribute('data-glass-layers');
   });
 });
+
+describe('in-view refraction', () => {
+  it('counts a surface taller than the screen as in view once it fills most of the screen', async () => {
+    const { isMostlyVisible } = await import('./LiquidGlass');
+    expect(isMostlyVisible(0.7, 300, 844)).toBe(true); // a short card, mostly on screen
+    expect(isMostlyVisible(0.3, 300, 844)).toBe(false);
+    // A 1,600 px pick card on an 844 px phone can never be 60 percent visible, but fills the screen.
+    expect(isMostlyVisible(0.52, 844, 844)).toBe(true);
+    expect(isMostlyVisible(0.2, 320, 844)).toBe(false);
+    expect(isMostlyVisible(0.2, 320, undefined)).toBe(false);
+  });
+});

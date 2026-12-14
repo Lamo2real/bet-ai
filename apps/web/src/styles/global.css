@@ -377,7 +377,6 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
  * plates keep muted text at 4.5:1 and the big title at 3:1 on any picture, even pure white. */
 .topbar__titles,
 .ov-hello,
-.picks-head__text,
 .f-section__titles,
 .f-more-link,
 .f-page > p.muted,
@@ -392,18 +391,16 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
 }
 .topbar__titles,
 .ov-hello,
-.picks-head__text,
 .f-section__titles,
 .f-page > p.muted,
 .breadcrumbs { padding: var(--space-3) var(--space-4); }
 .topbar__titles,
 .ov-hello,
-.picks-head__text,
 .f-section__titles,
 .f-page > p.muted,
 .breadcrumbs { inline-size: fit-content; max-inline-size: 100%; }
 .f-more-link { padding-inline: var(--space-4); border-radius: var(--radius-pill); }
 .tabs__list { padding-inline: var(--space-2); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar__titles, .ov-hello, .picks-head__text, .f-section__titles, .f-more-link, .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
+  .topbar__titles, .ov-hello, .f-section__titles, .f-more-link, .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
 }

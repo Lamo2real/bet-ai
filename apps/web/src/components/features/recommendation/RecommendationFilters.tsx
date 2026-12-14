@@ -1,6 +1,8 @@
 /**
- * Inbox filters. A compact glass bar on tablets and desktops; a "Filters"
- * button that opens a bottom sheet on phones.
+ * Inbox filters. One row of compact selects on tablets and desktops (36 px tall with a fine pointer,
+ * 44 px on touch; it wraps to a second row only when the window is too narrow for every choice to show
+ * whole). On phones a "Filters" button opens them in a bottom sheet that can be dragged down by its
+ * handle.
  */
 import { useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
@@ -124,9 +126,15 @@ export function RecommendationFilters({ value, onChange, options, phone, resultC
             Clear
           </Button>
         ) : null}
-        <BottomSheet open={open} onClose={() => setOpen(false)} title="Filter picks" description="Only show the picks you want to see.">
-          <div className="rec-filters__sheet">
-            <FilterFields value={value} onChange={onChange} options={options} />
+        <BottomSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          title="Filter picks"
+          description="Only show the picks you want to see."
+          draggable
+          tintFloor="default"
+          className="rec-filters__bottom-sheet"
+          stickyFooter={
             <div className="rec-filters__sheet-actions">
               <Button variant="secondary" onClick={() => onChange(EMPTY_FILTERS)} disabled={active === 0}>
                 Clear all
@@ -135,6 +143,10 @@ export function RecommendationFilters({ value, onChange, options, phone, resultC
                 {resultCount === undefined ? 'Show picks' : `Show ${resultCount} ${resultCount === 1 ? 'pick' : 'picks'}`}
               </Button>
             </div>
+          }
+        >
+          <div className="rec-filters__sheet">
+            <FilterFields value={value} onChange={onChange} options={options} />
           </div>
         </BottomSheet>
       </div>

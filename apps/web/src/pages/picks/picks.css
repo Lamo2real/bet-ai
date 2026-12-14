@@ -1,9 +1,68 @@
+/* Picks page: one spine. 24 below the head, 24 between cards (one continuous list of tall cards,
+   dimensional audit item 10), 12 from a title to what it labels. */
 .picks-page { gap: var(--space-6); }
 .picks-head { display: flex; flex-direction: column; gap: var(--space-4); }
-.picks-head__text { display: flex; flex-direction: column; gap: var(--space-1); }
-.picks-head__summary { font-size: var(--text-lg); font-weight: var(--weight-semibold); max-inline-size: 60ch; }
-.picks-head__hint { font-size: var(--text-sm); color: var(--color-text-muted); max-inline-size: 65ch; }
+/* Text on the bare backdrop: a full-width band only while the backdrop is busy (.plate-band). */
+.picks-head__text { display: flex; flex-direction: column; }
+.picks-head__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  max-inline-size: 60ch;
+}
+.picks-head__hint { margin-block-start: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); max-inline-size: 65ch; }
+
+.picks-feed { position: relative; display: flex; flex-direction: column; }
 .picks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+/* Picks that came in with a manual refresh: an 8 px rise, 40 ms apart, the first 5 only (heldList.ts). */
+.picks-list__arrived {
+  animation: enter-rise var(--dur-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--stagger-step));
+}
+html[data-motion='reduced'] .picks-list__arrived { animation: fade-only var(--dur-fade-reduced) linear both; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .picks-list__arrived { animation: fade-only var(--dur-fade-reduced) linear both; }
+}
+
+/* New picks held behind a quiet pill. The slot has no height and sticks under the top bar, so the pill
+   floats over the list and never pushes a card. It fades in; it never pulses. */
+.picks-held {
+  position: sticky;
+  inset-block-start: calc(var(--topbar-h) + var(--space-2));
+  z-index: 3;
+  block-size: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.picks-held__pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--plate-tint);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong), var(--shadow-1);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  animation: rise-in var(--dur-base) var(--ease-out) both;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.picks-held__pill:hover { background: var(--color-base-raised); }
+.picks-held__pill svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; }
+/* Compact only with a fine pointer: on touch (tablets included) the pill keeps the 44 px touch size. */
+@media (min-width: 768px) and (pointer: fine) {
+  .picks-held__pill { min-block-size: 36px; }
+}
 
 .detail-page { gap: var(--space-6); }
 .detail-back { align-self: flex-start; }
@@ -16,24 +75,25 @@
   gap: var(--space-3);
   padding-block-end: var(--space-4);
 }
+/* The rail is a hairline, like the tick scales. */
 .timeline__item::before {
   content: '';
   position: absolute;
   inset-inline-start: 9px;
-  inset-block: 18px 0;
-  inline-size: 2px;
+  inset-block: 20px 0;
+  inline-size: 1px;
   background: var(--color-line-strong);
 }
 .timeline__item:last-child::before { display: none; }
 .timeline__dot {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 12px;
+  block-size: 12px;
+  margin: 4px;
   border-radius: 50%;
-  border: 2px solid var(--color-line-strong);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   background: var(--color-base-raised);
-  margin-block-start: 2px;
 }
-.timeline__item.is-done .timeline__dot { border-color: var(--color-accent); background: var(--color-accent-soft); }
-.timeline__item.is-future .timeline__dot { border-style: dashed; }
-.timeline__title { font-weight: var(--weight-semibold); }
+.timeline__item.is-done .timeline__dot { background: var(--color-text-muted); box-shadow: none; }
+.timeline__item.is-future .timeline__dot { background: transparent; box-shadow: inset 0 0 0 1px var(--color-text-faint); }
+.timeline__title { font-weight: var(--weight-medium); }
 .timeline__sub { font-size: var(--text-sm); color: var(--color-text-muted); }

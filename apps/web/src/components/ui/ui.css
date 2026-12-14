@@ -817,7 +817,16 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 /* ---------- Tick figure ----------
  * Only the changed characters roll: the old one leaves 4 px up, the new one arrives from 4 px below. */
 .tick-figure { display: inline-flex; align-items: baseline; gap: var(--space-2); }
-.tick-figure__roll { display: inline-flex; white-space: pre; }
+.tick-figure__roll {
+  display: inline-flex;
+  white-space: pre;
+  /* Pinned in ch: every character one cell, minus the tightened punctuation (see --punct-tighten). */
+  min-inline-size: calc(var(--chars, 0) * 1ch - var(--puncts, 0) * 2 * var(--punct-tighten, 0ch));
+}
+/* Display figures set --punct-tighten (ch per side) so the point, comma and the space after EUR do not
+   open a full mono cell at display size. */
+.tick-figure__char.is-punct,
+.figure__punct { margin-inline: calc(-1 * var(--punct-tighten, 0ch)); }
 .tick-figure__char { position: relative; display: inline-block; }
 .tick-figure__new,
 .tick-figure__old { display: inline-block; }
