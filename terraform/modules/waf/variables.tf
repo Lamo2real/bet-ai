@@ -4,7 +4,7 @@ variable "stage" {
 }
 
 variable "rate_limit_per_ip" {
-  description = "Most requests one client IP may send to the CloudFront distribution in one evaluation window before WAF blocks it."
+  description = "Most requests one client IP may send to the CloudFront distribution in one evaluation window before WAF blocks it. 100 is this module's own floor (stricter than AWS, which accepts lower limits), chosen so a typo cannot lock out normal use."
   type        = number
   default     = 1000
 
@@ -15,7 +15,7 @@ variable "rate_limit_per_ip" {
 }
 
 variable "api_rate_limit_per_ip" {
-  description = "Stricter per IP limit for request paths under api_path_prefix. Only counts requests that reach CloudFront: the HTTP API is called on its own execute-api address today (see README)."
+  description = "Stricter per IP limit for request paths under api_path_prefix. Only counts requests that reach CloudFront: the HTTP API is called on its own execute-api address today (see README). Same floor of 100 as rate_limit_per_ip, set by this module, not by AWS."
   type        = number
   default     = 300
 

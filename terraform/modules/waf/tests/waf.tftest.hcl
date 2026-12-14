@@ -93,7 +93,7 @@ run "rate_limits_block_per_ip" {
   }
 }
 
-run "rate_limit_below_the_aws_minimum_is_rejected" {
+run "rate_limit_below_the_module_floor_is_rejected" {
   command = plan
   variables {
     rate_limit_per_ip = 50
