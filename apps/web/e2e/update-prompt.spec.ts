@@ -23,9 +23,20 @@ async function tabShown(page: Page): Promise<void> {
   await answered;
 }
 
-/** Waits for the rise-in animation (it starts at 98 % scale) so boxes are the final size. */
-async function settled(prompt: Locator): Promise<void> {
-  await prompt.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+/**
+ * Waits for the rise-in animation (it starts at 98 % scale) so boxes are the final size.
+ * The presence state can move from entering to open while the entry animation still runs (a slow CI
+ * runner), which cancels it: `finished` then rejects with AbortError and the element is already at
+ * rest. So a cancelled animation counts as settled, and the check repeats until nothing runs.
+ */
+async function settled(el: Locator): Promise<void> {
+  await el.evaluate(async (node) => {
+    for (let i = 0; i < 20; i += 1) {
+      const running = node.getAnimations().filter((a) => a.playState === 'running' || a.pending);
+      if (running.length === 0) return;
+      await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+    }
+  });
 }
 
 /** Room the card keeps from the skipped row's buttons (PLACE_GAP in UpdatePrompt.tsx). */
@@ -279,7 +290,7 @@ test.describe('new version pop-up', () => {
       await page.getByRole('button', { name: /don.?t bet/i }).first().click();
       const toast = page.locator('.toast').filter({ hasText: 'Skipped' });
       await expect(toast).toBeVisible();
-      await toast.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      await settled(toast);
 
       const t = (await toast.boundingBox())!;
       const p = (await prompt.boundingBox())!;
