@@ -21,7 +21,8 @@
       "SUBMISSION_PENDING": [
         "BOOKMAKER_ACCEPTED",
         "BOOKMAKER_REJECTED",
-        "SUBMISSION_UNKNOWN"
+        "SUBMISSION_UNKNOWN",
+        "FAILED"
       ],
       "SUBMISSION_UNKNOWN": [
         "BOOKMAKER_ACCEPTED",
@@ -3219,7 +3220,7 @@
       "SUBMISSION_PENDING",
       "FAILED"
     ],
-    "expected": false
+    "expected": true
   },
   {
     "name": "transition SUBMISSION_PENDING -> FAILED",
@@ -3261,9 +3262,43 @@
       "reason": "because FAILED",
       "now": "2026-11-29T18:05:00Z"
     },
-    "error": {
-      "name": "IllegalTransitionError",
-      "message": "A bet cannot go from SUBMISSION_PENDING to FAILED."
+    "expected": {
+      "id": "bi-demo-1",
+      "recommendationId": "rec-demo-1",
+      "idempotencyKey": "7f1c2a4e-1111-4222-8333-444455556666",
+      "mode": "PAPER",
+      "state": "FAILED",
+      "bookmaker": "DemoBook Alpha",
+      "requestedOdds": "5.00",
+      "acceptedOdds": null,
+      "stake": {
+        "amount": "5.00",
+        "currency": "EUR"
+      },
+      "potentialReturn": {
+        "amount": "25.00",
+        "currency": "EUR"
+      },
+      "platformReference": null,
+      "result": null,
+      "payout": null,
+      "stateReason": "because FAILED",
+      "createdAtUtc": "2026-11-29T18:00:00Z",
+      "updatedAtUtc": "2026-11-29T18:05:00Z",
+      "history": [
+        {
+          "from": null,
+          "to": "SUBMISSION_PENDING",
+          "atUtc": "2026-11-29T18:00:00Z",
+          "reason": null
+        },
+        {
+          "from": "SUBMISSION_PENDING",
+          "to": "FAILED",
+          "atUtc": "2026-11-29T18:05:00Z",
+          "reason": "because FAILED"
+        }
+      ]
     }
   },
   {

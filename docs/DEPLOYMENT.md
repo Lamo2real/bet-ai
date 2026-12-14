@@ -61,7 +61,7 @@ terraform plan -out tfplan
 terraform apply tfplan
 ```
 
-Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1).
+Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1), `waf_enabled` (AWS WAF on CloudFront, off by default, section 6 step 9).
 
 Run `test` and `prod` the same way from their folders. Prod: read the plan twice.
 
@@ -87,13 +87,29 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
    CREATE USER betai_execution; GRANT rds_iam TO betai_execution;
    ```
 
-   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The migration tooling is delivered by the backend work package.
+   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The execution Lambda (queued paper bets, ADR 0018) and the reconciliation Lambda both log in as `betai_execution`. The worker rebuilds the full tip (`get_recommendation`) and the wallet, so it reads far more than the bet tables. The list below was taken from the SQL these two paths run in `tests/api/test_execution_queue.py` and `tests/api/test_reconcile_job.py` (2026-12-14); a table missing here makes the first queued bet fail with a permission error, which sends it to the DLQ (nothing placed, see `docs/OPERATIONS.md` 2.3a). Ids are text, so no sequence rights are needed.
+
+   ```sql
+   GRANT SELECT ON users, user_settings, bookmaker_accounts, data_providers, competitions, teams,
+     players, fixtures, markets, market_selections, odds_snapshots, recommendations,
+     recommendation_evidence, bet_intents, bet_status_events, bets, bet_closing_lines, settlements,
+     account_balance_snapshots, notifications, audit_events TO betai_execution;
+   GRANT UPDATE ON bet_intents, recommendations TO betai_execution;
+   -- SELECT ... FOR SHARE on user_settings (the STOP BETTING lock) needs UPDATE on at least one column.
+   GRANT UPDATE (updated_at) ON user_settings TO betai_execution;
+   GRANT INSERT ON bets, bet_status_events, audit_events, notifications,
+     account_balance_snapshots TO betai_execution;
+   ```
+
+   When a later change makes these paths read another table, add it here. The migration tooling is delivered by the backend work package.
 3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
 4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
 5. **Confirm the SNS email subscription** and check the budget in the Billing console.
 6. **Smoke test:** open `web_url`, check `GET <api_url>/v1/health` answers, and that another `/v1/` route answers 401 without a token.
 7. **Reconciliation schedule** (optional): the `bet-ai-<stage>-reconcile` schedule is created DISABLED. To switch it on, set `reconcile_schedule_enabled = true` for the stage and apply in a reviewed change. In dev and test it keeps Aurora from pausing (`docs/COST_ESTIMATE.md`). It only sends status queries.
 8. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
+
+9. **AWS WAF** (optional, planned before LIVE mode): set `waf_enabled = true` for the stage and apply in a reviewed change. The plan creates a web ACL, a log group `aws-waf-logs-bet-ai-<stage>-web` and a logging configuration, all in us-east-1, and updates the CloudFront distribution in place (`web_acl_id`). The deploying role needs WAFv2 permissions in us-east-1 plus `logs:PutResourcePolicy` and `logs:DescribeResourcePolicies` (WAF adds the log group resource policy itself). It costs about USD 11 a month per stage (`docs/COST_ESTIMATE.md`); raise the prod budget first. After the apply, check the web app still loads and look at the ACL's sampled requests in the WAF console. It does not cover the HTTP API (`docs/AWS_ARCHITECTURE.md` section 10). To remove it, set `waf_enabled = false` and apply: the distribution is detached first, then the ACL is deleted.
 
 The Aurora database pauses after 300 seconds idle in dev and test. The first request after a pause can take several seconds.
 

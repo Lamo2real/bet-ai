@@ -78,3 +78,13 @@ output "execution_function_name" {
   description = "Execution Lambda name."
   value       = module.execution.function_name
 }
+
+output "waf_web_acl_arn" {
+  description = "AWS WAF web ACL on CloudFront, or null when WAF is off."
+  value       = local.waf_enabled ? module.waf[0].web_acl_arn : null
+}
+
+output "waf_log_group_name" {
+  description = "WAF log group in us-east-1, or null when WAF is off."
+  value       = local.waf_enabled ? module.waf[0].log_group_name : null
+}

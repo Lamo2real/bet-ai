@@ -69,3 +69,9 @@ variable "reconcile_schedule_enabled" {
   type        = bool
   default     = false
 }
+
+variable "waf_enabled" {
+  description = "Attach an AWS WAF web ACL (scope CLOUDFRONT, us-east-1) to the web distribution. Null uses the stage default (off). Costs money while it exists, see docs/COST_ESTIMATE.md."
+  type        = bool
+  default     = null
+}

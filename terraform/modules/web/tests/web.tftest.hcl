@@ -148,3 +148,28 @@ run "domain_without_certificate_is_rejected" {
   }
   expect_failures = [var.custom_certificate_arn]
 }
+
+run "no_waf_by_default" {
+  assert {
+    condition     = aws_cloudfront_distribution.this.web_acl_id == null
+    error_message = "Without web_acl_arn the distribution has no web ACL."
+  }
+}
+
+run "waf_web_acl_is_attached" {
+  variables {
+    web_acl_arn = "arn:aws:wafv2:us-east-1:123456789012:global/webacl/bet-ai-dev-web/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+  }
+  assert {
+    condition     = aws_cloudfront_distribution.this.web_acl_id == "arn:aws:wafv2:us-east-1:123456789012:global/webacl/bet-ai-dev-web/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+    error_message = "The web ACL ARN is passed to CloudFront."
+  }
+}
+
+run "regional_web_acl_is_rejected" {
+  command = plan
+  variables {
+    web_acl_arn = "arn:aws:wafv2:eu-north-1:123456789012:regional/webacl/bet-ai-dev-web/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+  }
+  expect_failures = [var.web_acl_arn]
+}

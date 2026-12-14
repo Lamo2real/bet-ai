@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { demoBet, demoOverview, demoRecommendation } from '../components/features/testing/fixtures';
 import { mockApi } from '../components/features/testing/render';
-import { useAcceptRecommendation, useRecommendations, useRefreshRecommendations } from './hooks';
+import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, useRecommendations, useRefreshRecommendations } from './hooks';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,5 +45,17 @@ describe('pick lists and accepting', () => {
 
     act(() => result.current.refresh());
     await waitFor(() => expect(listCalls()).toBe(2));
+  });
+});
+
+describe('a bet that is still being sent', () => {
+  it('is read again only while it is SUBMISSION_PENDING and changed recently', () => {
+    const now = Date.parse('2026-12-14T12:00:00Z');
+    const at = (msAgo: number) => new Date(now - msAgo).toISOString();
+    expect(isStillSending({ state: 'SUBMISSION_PENDING', updatedAtUtc: at(1_000) }, now)).toBe(true);
+    expect(isStillSending({ state: 'SUBMISSION_PENDING', updatedAtUtc: at(SENDING_POLL_FOR_MS + 1) }, now)).toBe(false);
+    expect(isStillSending({ state: 'BOOKMAKER_ACCEPTED', updatedAtUtc: at(1_000) }, now)).toBe(false);
+    expect(isStillSending({ state: 'SUBMISSION_UNKNOWN', updatedAtUtc: at(1_000) }, now)).toBe(false);
+    expect(isStillSending({ state: 'SUBMISSION_PENDING', updatedAtUtc: 'not a time' }, now)).toBe(false);
   });
 });

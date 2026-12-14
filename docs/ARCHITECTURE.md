@@ -27,7 +27,7 @@ bet-ai/
 │  │  ├─ providers/        Sportmonks and The Odds API clients
 │  │  ├─ ingestion/        one ingestion cycle, Lambda entry point
 │  │  ├─ evaluation/       point-in-time backtests, benchmarks and reports
-│  │  ├─ execution/        execution worker Lambda placeholder (refuses every message)
+│  │  ├─ execution/        execution queue message, SQS sender, paper execution worker Lambda
 │  │  └─ seed/             DEMO world, built through the real engine and execution flow
 │  ├─ tests/               pytest (core, parity, db, api, providers, ingestion, evaluation)
 │  ├─ scripts/             export_openapi.py, build_lambda.py, dev_db.py
@@ -53,7 +53,7 @@ flowchart LR
   apigw -->|JWT authorizer on /v1/*<br/>GET /v1/health is public| apifn[API Lambda<br/>python3.13 arm64<br/>FastAPI via Mangum]
   subgraph vpc [VPC, 2 AZs, private subnets]
     apifn -->|IAM auth token, TLS| aurora[(Aurora Serverless v2<br/>PostgreSQL 16)]
-    exec[Execution Lambda<br/>own role, placeholder] -->|IAM auth| aurora
+    exec[Execution Lambda<br/>own role, paper adapter only] -->|IAM auth| aurora
     worker[Ingestion worker Lambda<br/>placeholder] -.-> aurora
   end
   apifn -->|only the API role may send| q[[Execution SQS queue<br/>maxReceiveCount 1]]
@@ -72,7 +72,7 @@ flowchart LR
 What is real and what is a placeholder today:
 
 - **API Lambda:** the real FastAPI app, built into `backend/dist/api.zip` by `backend/scripts/build_lambda.py`. Without that zip Terraform deploys a placeholder that answers 503 `NOT_DEPLOYED`.
-- **Paper bets are placed inside the API process.** The API calls the execution service and the paper adapter directly. The SQS queue, the dead-letter queue and the execution Lambda are provisioned for Stage 7 but the backend does not send to the queue yet (no code reads `EXECUTION_QUEUE_URL`), and the execution worker (`betai.execution.lambda_handler`) refuses every message.
+- **Paper bets on AWS go through the queue (ADR 0018).** Terraform sets `EXECUTION_HANDOFF=queue` and `EXECUTION_QUEUE_URL` on the API Lambda: ACCEPT BET stores the intent, sends `{"intentId": "<id>"}` and answers with the intent still `SUBMISSION_PENDING`. The execution Lambda (`betai.execution.lambda_handler.handler`, same zip, placeholder that fails every message until the zip exists) places it with the paper adapter only. Locally and in the tests (`EXECUTION_HANDOFF=in-process`, the default) the API calls the paper adapter itself. Tested with a fake SQS client only, never deployed. There is no live adapter.
 - **Ingestion:** `betai.ingestion.handler.handler` is implemented and tested against recorded provider responses, but the Terraform worker is still a placeholder, the schedules are DISABLED and nothing was run against a real provider.
 - **Secrets:** bookmaker secrets would live in Secrets Manager, readable only by the execution role. None exist.
 
@@ -124,7 +124,7 @@ flowchart TB
 - **Hardening** (`api/middleware.py`): security headers, 64 KB body limit, in-memory rate limit per Lambda instance (per address globally; per signed-in user on ACCEPT BET and DON'T BET in `api/limits.py`), CORS limited to `WEB_ORIGIN`, token and secret redaction in logs.
 - **Auth** (`api/auth.py`): on AWS (`AUTH_MODE=cognito-gateway`, ADR 0016) the API Gateway JWT authorizer verifies the token and the Lambda trusts the claims in the gateway event, re-checking issuer, `token_use=access`, client id and expiry. It never fetches the JWKS (no internet route from the isolated subnets). The `cognito` mode verifies a Bearer token against the JWKS and is for non-gateway use. Not run against a real user pool.
 - **Database access on AWS:** psycopg 3 with `NullPool` and an IAM token signed locally for every connection, no password.
-- **Environment variables** (shared by backend, Terraform and docs): `STAGE`, `AUTH_MODE`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DATABASE_URL` (local), `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO`, `LOG_LEVEL`. Full table in `backend/README.md`.
+- **Environment variables** (shared by backend, Terraform and docs): `STAGE`, `AUTH_MODE`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DATABASE_URL` (local), `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO`, `LOG_LEVEL`, plus `EXECUTION_HANDOFF` and `EXECUTION_QUEUE_URL` for the API. Full table in `backend/README.md`.
 
 ## 6. API routes (v1)
 
@@ -192,6 +192,41 @@ sequenceDiagram
   end
 ```
 
+### 7a. The queue path on AWS (`EXECUTION_HANDOFF=queue`, ADR 0018)
+
+Everything up to and including transaction 1 is the same, except that transaction 1 leaves the submit claim (`bet_intents.submit_claimed_at`) empty. In process the claim is set in transaction 1.
+
+```mermaid
+sequenceDiagram
+  participant A as API (execution service)
+  participant D as PostgreSQL
+  participant Q as Execution SQS queue
+  participant E as Execution Lambda
+  participant B as Paper adapter
+  A->>D: Transaction 1: intent SUBMISSION_PENDING, no claim, commit
+  A->>Q: SendMessage {"intentId"} (nothing else)
+  alt send failed
+    A->>D: take the claim under the lock, FAILED "could not pass this paper bet on", commit
+  end
+  A-->>A: SUBMITTED + intent (still SUBMISSION_PENDING)
+  Q->>E: one message (batch size 1, maxReceiveCount 1)
+  E->>D: per-user lock, read the intent again
+  alt not SUBMISSION_PENDING, or already claimed
+    E->>D: audit BET_QUEUE_MESSAGE_IGNORED, nothing else
+  else
+    E->>D: take the claim; PAPER? STOP BETTING? younger than 2 min? tip open? terms hash equal?
+    alt a check fails
+      E->>D: FAILED (never sent), commit
+    else all pass
+      E->>D: commit the claim (before any adapter call)
+      E->>B: submit(stored intent), once
+      E->>D: Transaction 2: BOOKMAKER_ACCEPTED, BOOKMAKER_REJECTED or SUBMISSION_UNKNOWN
+    end
+  end
+```
+
+The worker reads only `intentId` from the message; stake, odds, market and user come from the database. A malformed body or an unknown id is reported as a batch item failure and lands in the DLQ. A database error leaves the intent as it was and the message goes to the DLQ; reconciliation then decides (a stale intent without a claim becomes FAILED, never sent; one with a claim becomes SUBMISSION_UNKNOWN). The web app reads `GET /v1/bets/{id}` every 2 seconds while the bet is SUBMISSION_PENDING (for at most 3 minutes after its last change) and shows "Sending your paper bet" meanwhile.
+
 Every state change goes through the core transition table and writes a status event and an audit event. An exception or a nonsensical adapter answer becomes `SUBMISSION_UNKNOWN`. There are no blind retries: the only call after an unclear answer is a status query (`reconcile_intent`). `reconcile_unresolved` is called by the scheduled job `betai.services.reconcile_job.handler` (EventBridge Scheduler, created DISABLED). The job gets every adapter wrapped status-only (`StatusOnlyRegistry`, `submit` raises), takes the per-user advisory lock for each intent and reads its state again under the lock, so two runs, or a run and a late submit answer, never both act on one intent. The job trusts a NOT_FOUND only from an adapter that declares `not_found_is_definitive = True`; any other NOT_FOUND (the paper adapter's included, since its memory is per process) counts as unclear and the intent keeps blocking. An intent that stays unclear is marked as checked (`updated_at`), so a batch never starves newer intents. A submit answer that arrives after reconciliation already decided is kept as a `BET_LATE_ANSWER` audit event and never overrides the decision. If that late answer says the bookmaker TOOK a bet that reconciliation closed as FAILED or BOOKMAKER_REJECTED, it is escalated instead: a `BET_LATE_ACCEPT_CONFLICT` audit event, an error log line, a notification to the user, and the tip stays blocked for any new ACCEPT BET. Only `BOOKMAKER_ACCEPTED` is shown as a placed bet (in paper mode: **PAPER BET PLACED**). Safety rules in `docs/SECURITY.md` section 5a.
 
 ## 8. Bet intent state machine
@@ -209,7 +244,8 @@ stateDiagram-v2
   REVALIDATING --> FAILED: allowed by the table
   SUBMISSION_PENDING --> BOOKMAKER_ACCEPTED
   SUBMISSION_PENDING --> BOOKMAKER_REJECTED
-  SUBMISSION_PENDING --> SUBMISSION_UNKNOWN: unclear answer, error, stale pending
+  SUBMISSION_PENDING --> SUBMISSION_UNKNOWN: unclear answer, error, stale pending with a claim
+  SUBMISSION_PENDING --> FAILED: never sent (refused before any adapter call, holder of a fresh claim)
   SUBMISSION_UNKNOWN --> BOOKMAKER_ACCEPTED: reconciled
   SUBMISSION_UNKNOWN --> BOOKMAKER_REJECTED: reconciled
   SUBMISSION_UNKNOWN --> FAILED: reconciled, never placed
@@ -221,7 +257,7 @@ stateDiagram-v2
   FAILED --> [*]
 ```
 
-The current accept flow walks `CREATED` to `SUBMISSION_PENDING` in one transaction and answers NEEDS_REAPPROVAL or BLOCKED before any intent exists, so the two edges marked "allowed by the table" are legal but unused today. `SUBMISSION_PENDING`, `SUBMISSION_UNKNOWN`, `BOOKMAKER_ACCEPTED` and `SETTLED` block a new submission for the same recommendation. A database partial unique index allows at most one active intent per recommendation.
+The current accept flow walks `CREATED` to `SUBMISSION_PENDING` in one transaction and answers NEEDS_REAPPROVAL or BLOCKED before any intent exists, so the two edges marked "allowed by the table" are legal but unused today. `SUBMISSION_PENDING` to `FAILED` is used only by whoever has just taken the submit claim in the same transaction, which proves no adapter was called: the queue worker refusing a message (STOP BETTING, LIVE, too late, changed terms, closed tip), a failed send to the queue, or reconciliation closing a stale intent that was never claimed. `SUBMISSION_PENDING`, `SUBMISSION_UNKNOWN`, `BOOKMAKER_ACCEPTED` and `SETTLED` block a new submission for the same recommendation. A database partial unique index allows at most one active intent per recommendation.
 
 ## 9. Probability, value and confidence
 

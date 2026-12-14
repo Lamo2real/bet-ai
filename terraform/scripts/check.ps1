@@ -24,7 +24,7 @@ foreach ($d in 'envs/dev', 'envs/test', 'envs/prod', 'bootstrap') {
 }
 
 Step 'terraform test (child modules, bootstrap, envs)'
-foreach ($d in 'modules/network', 'modules/database', 'modules/auth', 'modules/api', 'modules/execution', 'modules/web', 'modules/monitoring', 'modules/ingestion', 'bootstrap', 'envs/dev', 'envs/test', 'envs/prod') {
+foreach ($d in 'modules/network', 'modules/database', 'modules/auth', 'modules/api', 'modules/execution', 'modules/web', 'modules/monitoring', 'modules/ingestion', 'modules/waf', 'bootstrap', 'envs/dev', 'envs/test', 'envs/prod') {
   Write-Host "-- $d"
   Push-Location $d
   Invoke-Check "init $d" { terraform init -backend=false -input=false | Out-Null }

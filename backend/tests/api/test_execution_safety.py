@@ -492,11 +492,13 @@ def test_live_mode_never_reaches_an_adapter(env_factory: Make) -> None:
     assert adapter.submits == 0 and intents(env, rec.id) == []
 
 
-def test_the_execution_worker_lambda_refuses_every_message() -> None:
-    from betai.execution.lambda_handler import handler
+def test_the_execution_worker_lambda_refuses_anything_that_is_not_an_sqs_event() -> None:
+    # The queue path itself is tested in test_execution_queue.py.
+    from betai.execution.lambda_handler import NotAnSqsEvent, handler
 
-    with pytest.raises(RuntimeError, match="not enabled"):
-        handler({"Records": []}, None)
+    for event in (None, {}, {"Records": "x"}, {"Records": [{"body": "{}"}]}):
+        with pytest.raises(NotAnSqsEvent):
+            handler(event, None, session_scope=lambda: pytest.fail("no database for a bad event"))
 
 
 def test_every_intent_state_change_is_in_the_core_transition_table(env_factory: Make) -> None:

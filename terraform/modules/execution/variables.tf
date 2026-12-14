@@ -47,9 +47,14 @@ variable "timeout_seconds" {
 }
 
 variable "reserved_concurrency" {
-  description = "Reserved concurrency of the execution Lambda. 1 means bets are processed strictly one at a time."
+  description = "Reserved concurrency of the execution Lambda, also the queue's maximum_concurrency. At least 2 (the AWS minimum for maximum_concurrency). Duplicate safety comes from the submit claim and the per-user lock."
   type        = number
-  default     = 1
+  default     = 2
+
+  validation {
+    condition     = var.reserved_concurrency >= 2 && var.reserved_concurrency <= 10
+    error_message = "reserved_concurrency must be between 2 and 10 (maximum_concurrency of an SQS event source is at least 2)."
+  }
 }
 
 variable "db_host" {

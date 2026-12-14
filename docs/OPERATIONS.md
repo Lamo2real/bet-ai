@@ -11,7 +11,8 @@ bet-ai is run by one person. Everything here assumes a single owner who is also 
 | Feed freshness (lineups, odds) | `HealthReport.feeds[].lastUpdateUtc`, CloudWatch custom metric `FeedAgeSeconds` | odds older than 5 min within 3 h of kick-off; lineups older than 15 min within 1 h of kick-off | SEV2 | 2.1, 2.2 |
 | Ingestion failures | Lambda errors, SQS DLQ depth | DLQ depth above 0 for 5 min | SEV2 | 2.1 |
 | `SUBMISSION_UNKNOWN` intents | Reconcile job log metrics `UnknownIntents` and `OldestUnknownIntentMinutes` (namespace `bet-ai/<stage>/reconcile`), alarm `bet-ai-<stage>-stuck-bet` (built) | oldest unclear bet older than 30 min (`stuck_bet_alarm_minutes`) | SEV1 (LIVE), SEV3 (PAPER) | 2.3 |
-| `SUBMISSION_PENDING` age | DB metric | older than 60 s | SEV2 | 2.3 |
+| `SUBMISSION_PENDING` age | DB metric (designed) | older than 60 s | SEV2 | 2.3, 2.3a |
+| Execution queue DLQ | SQS DLQ depth of `bet-ai-<stage>-execution-dlq` (alarm built) | depth above 0 | SEV2 | 2.3a |
 | API 5xx rate | API Gateway metrics | above 2% over 5 min | SEV2 | Check logs, redeploy last good version |
 | `/accept` error rate | API Gateway and Lambda metrics (5xx on the accept route) | any 5xx | SEV1 (LIVE) | 2.3, 2.4 |
 | Global stop toggled | `audit_events` | every change notifies the owner | info | 2.4 |
@@ -80,6 +81,22 @@ Each runbook: **symptom, check, act, verify, follow up.** Commands assume the re
 - **Paper mode:** the paper adapter keeps its simulated bets in the memory of the process that placed them, so the job (a separate process) cannot know whether a paper bet exists. A stuck paper intent stays `SUBMISSION_UNKNOWN`, is counted in `stillUnknown` on every run and keeps blocking its tip. Check the API logs and audit trail for that intent and resolve it by hand (audited); the tip also stops mattering once it expires at kickoff.
 - **Late answers:** a submit answer that arrives after the job decided is recorded as a `BET_LATE_ANSWER` audit event and does not change the decision. If it says the bookmaker took a bet the job had closed as `FAILED` or `BOOKMAKER_REJECTED`, the service writes `BET_LATE_ACCEPT_CONFLICT`, logs an error ("manual review needed"), notifies the user and blocks the tip for any new ACCEPT BET. Check the bet with the bookmaker the same day and record the outcome by hand; until then exposure and daily loss limits do not count that bet.
 - **Fairness:** each run checks at most `RECONCILE_BATCH_LIMIT` intents, least recently checked first, so permanently unclear intents never starve newer ones.
+
+### 2.3a Queued paper bet stuck in SUBMISSION_PENDING, execution DLQ (ADR 0018)
+
+On AWS the API hands an accepted paper bet to the execution queue (`EXECUTION_HANDOFF=queue`, message `{"intentId": "<id>"}` only) and the execution Lambda `bet-ai-<stage>-execution` (handler `betai.execution.lambda_handler.handler`) places it. The column `bet_intents.submit_claimed_at` says whether a submit may have started: it is set, and committed, before the adapter is called.
+
+- **Symptom:** a bet stays "Sending" in My bets (Waiting tab) for more than a minute; the execution DLQ alarm fires (DLQ depth above 0); the tip says "We are still checking whether your earlier bet on this tip went through".
+- **Rule:** never send a message for an intent by hand and never redrive blindly before reading this. A redrive is safe for the money (the worker only acts on an unclaimed SUBMISSION_PENDING intent younger than 2 minutes and never submits twice), but an old message is refused and closes the bet as not placed.
+- **Check:**
+  1. `select id, state, submit_claimed_at, updated_at from bet_intents where state = 'SUBMISSION_PENDING' order by updated_at;`
+  2. In `/aws/lambda/bet-ai-<stage>-execution`, read the `bet execution run finished` and `sent to the dead-letter queue` lines. They hold codes and counts only: `MALFORMED` (body is not `{"intentId": ...}`, possibly forged: keep it, inspect it, tell the owner), `UNKNOWN_INTENT` (no such intent: same), `ERROR_<Class>` (database or code problem; fix it first), `NOT_PENDING` or `ALREADY_CLAIMED` (a duplicate, nothing done, audit event `BET_QUEUE_MESSAGE_IGNORED`), a refusal code such as `GLOBAL_STOP`, `QUEUE_TOO_LATE`, `TERMS_CHANGED`, `TIP_CLOSED` or `LIVE_DISABLED` (the bet was closed as FAILED, nothing placed), or `SUBMITTED`.
+  3. API logs: "a paper bet could not be handed to the execution queue" means the send failed; that intent is already FAILED (nothing placed) unless the worker had claimed it.
+- **Act:**
+  1. `submit_claimed_at` is NULL and the intent is older than 2 minutes: nothing was ever sent. Run the reconciliation job once (section 2.3, Act step 1). It takes the claim and closes the intent as FAILED with "never sent", which frees the stake and lets the user accept again.
+  2. `submit_claimed_at` is set: a submit may have happened. Reconciliation moves it to SUBMISSION_UNKNOWN; follow section 2.3 (for paper, resolve by hand).
+  3. DLQ messages: after the cause is fixed, either delete them (the intents were handled by steps 1 and 2) or redrive them; a redriven message for an intent that already moved on is ignored.
+- **Verify:** no SUBMISSION_PENDING intent older than 2 minutes; DLQ empty; Overview exposure matches the open bets.
 
 ### 2.4 Global stop
 

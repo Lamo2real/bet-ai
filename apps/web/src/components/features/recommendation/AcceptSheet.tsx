@@ -3,7 +3,9 @@
  *
  * 1. Confirm: says exactly what will happen, in plain words.
  * 2. Submitting: "Checking the price again..." (the server revalidates).
- * 3. Result: placed, not sure yet (SUBMISSION_UNKNOWN), needs your OK again
+ * 3. Result: placed, still being sent (SUBMISSION_PENDING: on AWS a separate
+ *    worker places the bet a moment later, so the sheet reads the bet again
+ *    until it moves on), not sure yet (SUBMISSION_UNKNOWN), needs your OK again
  *    (NEEDS_REAPPROVAL, shows old vs new), or blocked (with the setting that
  *    caused it).
  *
@@ -22,7 +24,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleHelp, CircleX, LoaderCircle, OctagonX, TriangleExclamationPoint } from 'lucide-react';
 import type { AcceptOutcome, BetIntent, Money, Recommendation } from '../../../api/types';
-import { useAcceptRecommendation } from '../../../api/hooks';
+import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, useBet } from '../../../api/hooks';
 import { ApiClientError, errorMessage } from '../../../api/client';
 import { formatMoney, formatOdds } from '../../../lib/format';
 import { useMotionPreference } from '../../../lib/motion/preference';
@@ -50,7 +52,7 @@ type Step =
   | { kind: 'blocked'; terms: Terms; reason: string; code: string }
   | { kind: 'error'; terms: Terms; message: string; maybeSent: boolean };
 
-export type AcceptResultKind = 'placed' | 'unknown' | 'refused' | 'blocked' | 'reapproval' | 'error';
+export type AcceptResultKind = 'placed' | 'sending' | 'unknown' | 'refused' | 'blocked' | 'reapproval' | 'error';
 
 export interface AcceptSheetProps {
   rec: Recommendation;
@@ -73,6 +75,8 @@ function intentResult(intent: BetIntent): AcceptResultKind {
     case 'BOOKMAKER_REJECTED':
     case 'FAILED':
       return 'refused';
+    case 'SUBMISSION_PENDING':
+      return 'sending';
     default:
       return 'unknown';
   }
@@ -275,6 +279,29 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
     if (open) setStep({ kind: 'confirm', terms: initialTerms(rec) });
   }
 
+  // Still being sent: read the bet again (useBet polls while it is SUBMISSION_PENDING) and show the
+  // real answer as soon as it is there. Only the server's state is shown, never a guess.
+  const sendingId = step.kind === 'done' && intentResult(step.intent) === 'sending' ? step.intent.id : undefined;
+  const polled = useBet(sendingId).data;
+  useEffect(() => {
+    if (!polled || step.kind !== 'done' || polled.id !== step.intent.id || polled.state === step.intent.state) return;
+    setStep({ kind: 'done', terms: step.terms, intent: polled });
+    onResultRef.current?.(intentResult(polled));
+  }, [polled]);
+
+  // The "still sending" wording depends on the clock, not only on data: a refetch that returns the
+  // same SUBMISSION_PENDING bet causes no render. Render once more when the polling window ends, so
+  // an open sheet stops the spinner and says it is taking longer than usual.
+  const [, setWindowEnded] = useState(0);
+  const sendingSince = sendingId !== undefined && step.kind === 'done' ? step.intent.updatedAtUtc : undefined;
+  useEffect(() => {
+    if (sendingSince === undefined) return;
+    const left = Date.parse(sendingSince) + SENDING_POLL_FOR_MS - Date.now();
+    if (!Number.isFinite(left) || left <= 0) return;
+    const timer = setTimeout(() => setWindowEnded((n) => n + 1), left + 50);
+    return () => clearTimeout(timer);
+  }, [sendingSince]);
+
   /**
    * `recheck` is true for "Check again" after an unclear answer. The earlier request may have
    * placed the bet, so a refusal of the check (for example 429 Too many requests) says nothing
@@ -386,6 +413,32 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
               </Link>
               <Button variant="primary" onClick={onClose}>
                 Done
+              </Button>
+            </div>
+          </div>
+        );
+      } else if (kind === 'sending') {
+        const stillPolling = isStillSending(intent);
+        title = isPaper ? 'Sending your paper bet' : 'Sending your bet';
+        body = (
+          <div className="accept-status" role="status">
+            {stillPolling ? <Working /> : <CircleHelp className="accept-status__icon" aria-hidden="true" />}
+            <p className="accept-big">{BET_STATE_INFO.SUBMISSION_PENDING.label}</p>
+            <p className="accept-lead">
+              Your OK is saved and the {paperWord} is being placed. This usually takes a few seconds.
+              {mode === 'PAPER' ? ' No real money is used.' : ''}
+            </p>
+            <p className="accept-note">
+              {stillPolling
+                ? 'You can close this. The answer will show in My bets. It can never be placed twice.'
+                : 'This is taking longer than usual. We check it before you can try again. The answer will show in My bets.'}
+            </p>
+            <div className="accept-actions">
+              <Link className="btn btn--secondary btn--md" to="/bets?tab=waiting">
+                <span className="btn__label">Open My bets</span>
+              </Link>
+              <Button variant="primary" onClick={onClose}>
+                Got it
               </Button>
             </div>
           </div>

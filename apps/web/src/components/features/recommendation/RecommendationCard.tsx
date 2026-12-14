@@ -341,6 +341,8 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   const overview = useOverview();
   const titleId = useId();
   const [lockedUnknown, setLockedUnknown] = useState(false);
+  // The bet is still being sent (queued on AWS): no second click until it has an answer.
+  const [lockedSending, setLockedSending] = useState(false);
   const { decline, pending, undo } = useDecline(rec);
   const wrapRef = useRef<HTMLDivElement>(null);
   const betRef = useRef<HTMLDivElement>(null);
@@ -411,6 +413,8 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   // redraw with the card.
   const onResult = useCallback((kind: AcceptResultKind) => {
     if (kind === 'unknown') setLockedUnknown(true);
+    // Once the bet has an answer the "being sent" lock goes; an unclear answer keeps its own lock.
+    setLockedSending(kind === 'sending');
   }, []);
 
   if (skipped && rowPending) {
@@ -448,6 +452,11 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
       icon: <CircleHelp aria-hidden="true" />,
       text: "We're not sure yet if the bet went through. We'll check before you can try again.",
     };
+  else if (lockedSending)
+    acceptBlock = {
+      icon: <CircleHelp aria-hidden="true" />,
+      text: 'Your bet is being sent. You will see the answer in My bets in a moment.',
+    };
   else if (globalStop)
     acceptBlock = {
       icon: <OctagonX aria-hidden="true" />,
@@ -467,7 +476,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   // Once a skip exists the card is leaving: for the frame or two before the morph swaps in the skipped
   // row, neither decision can be taken again (no second skip, no accept of a skipped pick).
   const leaving = pending !== undefined;
-  const declineDisabled = !awaiting || expired || lockedUnknown || leaving;
+  const declineDisabled = !awaiting || expired || lockedUnknown || lockedSending || leaving;
 
   return (
     <div className="rec-card-wrap" ref={wrapRef} data-rec-id={rec.id}>
