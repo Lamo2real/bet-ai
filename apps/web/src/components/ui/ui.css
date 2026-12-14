@@ -576,6 +576,14 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   border-color: var(--color-focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 25%, transparent);
 }
+/* Keyboard focus: a solid 2 px ring (the 1 px border plus 1 px), the same weight as the
+   2 px outline on every other control. The soft 25% halo alone was too faint to find. */
+.money-input:has(:focus-visible),
+.select:has(:focus-visible),
+.search:has(:focus-visible) {
+  box-shadow: 0 0 0 1px var(--color-focus);
+  transition: none;
+}
 .field--error .money-input,
 .field--error .select { border-color: var(--color-negative); }
 .money-input input,

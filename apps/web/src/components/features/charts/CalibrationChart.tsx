@@ -23,6 +23,8 @@ const PAD = { top: 16, right: 20, bottom: 52, left: 56 };
 const PW = W - PAD.left - PAD.right;
 const PH = H - PAD.top - PAD.bottom;
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
+/** Hit radius in chart units: 50 units stay at least 24 px across on a 320 px phone (about 0.5 scale). */
+const HIT_R = 25;
 
 function frac(v: string | null): number | null {
   if (v === null) return null;
@@ -133,7 +135,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
                 >
-                  <circle className="calib__hit" cx={p.px} cy={p.py} r={14} />
+                  <circle className="calib__hit" cx={p.px} cy={p.py} r={HIT_R} />
                   <circle className="calib__dot" cx={p.px} cy={p.py} r={5} />
                 </g>
               ))}
