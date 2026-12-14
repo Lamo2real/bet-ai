@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
-import { PageStack, Section } from '../../components/features/common/Page';
+import { BandSection } from '../../components/features/common/BandSection';
+import { PageStack } from '../../components/features/common/Page';
 import {
   CompareIllustration,
   DecideIllustration,
@@ -83,23 +84,23 @@ export default function HelpPage() {
 
   return (
     <PageStack>
-      <Section title="How bet-ai works in 4 steps">
+      <BandSection id="how" title="How bet-ai works in 4 steps">
         <ol className="help-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
               <LiquidGlass variant="card" className="help-step">
                 <div className="help-step__art">{s.art}</div>
                 <h3 className="help-step__title">
-                  <span className="help-step__num">{i + 1}.</span> {s.title}
+                  <span className="help-step__num">{i + 1}</span> {s.title}
                 </h3>
                 <p className="help-step__text">{s.text}</p>
               </LiquidGlass>
             </li>
           ))}
         </ol>
-      </Section>
+      </BandSection>
 
-      <Section
+      <BandSection
         id="edge"
         title="How betting edge works"
         description="Why a good price matters more than picking winners. Plain words, not financial advice: no bet is ever sure to win."
@@ -113,9 +114,9 @@ export default function HelpPage() {
             </Disclosure>
           ))}
         </LiquidGlass>
-      </Section>
+      </BandSection>
 
-      <Section title="Questions people ask">
+      <BandSection id="faq" title="Questions people ask">
         <LiquidGlass variant="card" className="f-panel help-faq">
           {FAQ.map((f, i) => (
             <Disclosure key={f.q} summary={f.q} defaultOpen={i === 0}>
@@ -123,9 +124,9 @@ export default function HelpPage() {
             </Disclosure>
           ))}
         </LiquidGlass>
-      </Section>
+      </BandSection>
 
-      <Section title="Staying safe">
+      <BandSection id="safety" title="Staying safe">
         <LiquidGlass variant="card" className="f-panel">
           <ul className="help-safety">
             <li>Only bet money you can afford to lose. Any single bet can lose, even with high confidence.</li>
@@ -150,9 +151,9 @@ export default function HelpPage() {
             </li>
           </ul>
         </LiquidGlass>
-      </Section>
+      </BandSection>
 
-      <Section title="Words explained" description="The betting words used in the app, in plain language.">
+      <BandSection id="words" title="Words explained" description="The betting words used in the app, in plain language.">
         <LiquidGlass variant="card" className="f-panel">
           <dl className="help-glossary">
             {glossary.map((g) => (
@@ -164,7 +165,7 @@ export default function HelpPage() {
             ))}
           </dl>
         </LiquidGlass>
-      </Section>
+      </BandSection>
     </PageStack>
   );
 }

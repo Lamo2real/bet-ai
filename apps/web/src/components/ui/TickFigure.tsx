@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { decimalDirection, diffDecimalString, type DecimalDirection } from '../../lib/motion/decimalDiff';
 import { useMotionPreference } from '../../lib/motion/preference';
@@ -27,6 +27,30 @@ interface Roll {
   prev: string;
   next: string;
   direction: DecimalDirection;
+}
+
+/**
+ * Display figures (the headline odds, stake and return) tighten the cells of the decimal point, the
+ * thousands comma and the space after the currency, so "6.65" does not read as "6 . 65" in a mono font.
+ * Opt in with `--punct-tighten` (ch per side); the pinned width subtracts the same amount.
+ */
+const PUNCT = new Set(['.', ',', ' ']);
+const isPunct = (ch: string) => PUNCT.has(ch);
+const countPunct = (value: string) => [...value].filter(isPunct).length;
+
+/**
+ * A static figure with the same tightened punctuation as TickFigure, for display sizes. Screen readers
+ * (and text queries) get the whole string in one piece; the split copy is aria-hidden.
+ */
+export function FigureText({ value }: { value: string }) {
+  return (
+    <>
+      <span className="visually-hidden">{value}</span>
+      <span aria-hidden="true">
+        {[...value].map((ch, i) => (isPunct(ch) ? <span key={i} className="figure__punct">{ch}</span> : ch))}
+      </span>
+    </>
+  );
 }
 
 /**
@@ -63,9 +87,14 @@ export function TickFigure({ value, decimal, showDirection = false, announce = f
       <span className="visually-hidden" aria-live={announce ? 'polite' : undefined} aria-atomic={announce ? true : undefined}>
         {value}
       </span>
-      <span className="tick-figure__roll" aria-hidden="true" style={{ minInlineSize: `${value.length}ch` }} key={active?.key ?? 0}>
+      <span
+        className="tick-figure__roll"
+        aria-hidden="true"
+        style={{ '--chars': value.length, '--puncts': countPunct(value) } as CSSProperties}
+        key={active?.key ?? 0}
+      >
         {chars.map((c, i) => (
-          <span key={i} className={['tick-figure__char', c.changed ? 'is-changed' : ''].join(' ')}>
+          <span key={i} className={['tick-figure__char', c.changed ? 'is-changed' : '', isPunct(c.char) ? 'is-punct' : ''].join(' ')}>
             {c.changed && c.prev !== undefined ? <span className="tick-figure__old">{c.prev}</span> : null}
             <span className="tick-figure__new">{c.char}</span>
           </span>

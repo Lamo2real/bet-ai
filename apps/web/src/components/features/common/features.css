@@ -207,3 +207,7 @@
 .mode-chips__slot { justify-content: center; }
 .mode-chips__slot--mode { min-inline-size: calc(10ch + 0.2em + 34px); }
 .mode-chips__slot--data { min-inline-size: calc(9ch + 0.18em + 34px); }
+
+/* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
+   fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */
+.band-section > .section-head .section-head__desc { color: var(--color-text); }

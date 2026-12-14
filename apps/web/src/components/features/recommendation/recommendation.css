@@ -1,4 +1,7 @@
-/* Recommendation card, accept sheet, filters. Phones first. */
+/* Recommendation card, price instrument, skipped row, accept sheet, filters. Phones first.
+   Graduated glass (ADR 0017): graphite surfaces, one amber marker for "our estimate" and the primary
+   action, hairline tick scales, mono tabular figures. Motion conveys state only: nothing loops,
+   pulses or counts up, and nothing on the accept path moves after it can be read. */
 
 .rec-card-wrap { container-type: inline-size; min-inline-size: 0; }
 .rec-card {
@@ -12,11 +15,11 @@
 
 /* ---------- Top: competition, match, kick-off ---------- */
 .rec-card__top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.rec-card__fixture { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.rec-card__competition { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); letter-spacing: 0.02em; }
-.rec-card__match { font-weight: var(--weight-semibold); }
+.rec-card__fixture { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.rec-card__competition { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.rec-card__match { font-weight: var(--weight-medium); justify-self: start; }
 .rec-card__kickoff { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
-.rec-card__kickoff svg { inline-size: 16px; block-size: 16px; color: var(--color-text-muted); flex: none; }
+.rec-card__kickoff svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); flex: none; }
 .rec-card__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* ---------- Player and role change ---------- */
@@ -24,22 +27,23 @@
 .rec-card__name {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-display);
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
-.rec-card__team { font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: 0; color: var(--color-text-muted); }
+.rec-card__team { font-size: var(--text-sm); font-weight: var(--weight-regular); letter-spacing: 0; color: var(--color-text-muted); }
 .rec-card__role { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .rec-card__pos { display: flex; flex-direction: column; gap: 0; min-inline-size: 0; }
 .rec-card__pos-label { font-size: var(--text-xs); color: var(--color-text-muted); }
-.rec-card__pos-value { font-weight: var(--weight-semibold); }
-.rec-card__pos--today .rec-card__pos-value { color: var(--color-accent-hover); }
-.rec-card__arrow { inline-size: 20px; block-size: 20px; color: var(--color-accent); flex: none; }
-.rec-card__headline { font-size: var(--text-md); max-inline-size: 65ch; }
+.rec-card__pos-value { font-weight: var(--weight-medium); }
+/* The arrow says "moved to"; the colour stays neutral (amber means only our estimate and the action). */
+.rec-card__arrow { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); flex: none; }
+.rec-card__headline { font-size: var(--text-md); line-height: 1.55; max-inline-size: 65ch; }
 
-/* ---------- The bet ---------- */
+/* ---------- The bet and its price ---------- */
 .rec-card__bet {
   display: flex;
   flex-wrap: wrap;
@@ -48,60 +52,125 @@
   gap: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgb(0 0 0 / 0.22);
-  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-base-sunken) 36%, transparent);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong);
 }
-.rec-card__bet-main { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; flex: 1 1 14rem; }
-.rec-card__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-semibold); }
-.rec-card__selection { font-size: var(--text-lg); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-heading); overflow-wrap: anywhere; }
+.rec-card__bet-main { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; flex: 1 1 12rem; }
+.rec-card__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.rec-card__selection { font-size: var(--text-lg); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-heading); overflow-wrap: anywhere; }
 .rec-card__market { font-size: var(--text-sm); }
-.rec-card__price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
-.rec-card__odds { font-size: var(--text-3xl); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-display); line-height: 1; font-variant-numeric: normal; }
+.rec-card__price { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); flex: none; }
+/* The label and the "price went up" note share one line: the note replaces the label for 3 s, so nothing below moves. */
+.rec-card__price-head { display: grid; justify-items: end; }
+.rec-card__price-head > * { grid-area: 1 / 1; }
+.rec-card__price-label { transition: opacity var(--dur-fast) var(--ease-out), visibility 0s linear 0s; }
+.rec-card__price-head[data-moved] .rec-card__price-label {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-fast) var(--ease-exit), visibility 0s linear var(--dur-fast);
+}
+.rec-card__move {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  white-space: nowrap;
+  animation: fade-in var(--dur-fast) var(--ease-out) both;
+}
+.rec-card__move svg { inline-size: 12px; block-size: 12px; stroke-width: 1.5; flex: none; }
+/* The headline figure: the one 600 mono figure in the app. Width pinned in ch by TickFigure, so a new
+   price rolls only its changed digits and nothing beside it shifts. */
+.rec-card__odds {
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.rec-card__odds .tick-figure { font-weight: inherit; letter-spacing: inherit; }
+/* Display figures: the point and the space after EUR take 0.56ch instead of a full cell. */
+.rec-card__odds,
+.rec-card__money .rec-card__figure,
+.accept-summary__figure { --punct-tighten: 0.22ch; }
 
-/* ---------- Chances, confidence, money ---------- */
-.rec-card__chances { display: flex; flex-direction: column; gap: var(--space-4); }
-.rec-card__ev { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.rec-card__ev strong { color: var(--color-text); }
-.rec-card__confidence { padding-block-start: var(--space-4); border-block-start: 1px dashed var(--color-line-strong); }
+/* ---------- The price instrument (PriceInstrument around the shared PriceScale) ---------- */
+.price-instrument { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.price-instrument__legend { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
+.price-instrument__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.price-instrument__row dt { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.price-instrument__row--ours dt { color: var(--color-text); }
+.price-instrument__row dd { margin: 0; font-size: var(--text-sm); text-align: end; }
+.price-instrument__row--ours dd { color: var(--color-text); }
+.price-instrument__row:not(.price-instrument__row--ours) dd { color: var(--color-text-muted); }
+/* Legend keys: the same 2 px markers as on the ruler, so the eye links word and mark. */
+.price-instrument__key { inline-size: 2px; block-size: 12px; border-radius: 1px; flex: none; }
+.price-instrument__key--ours { background: var(--color-accent); }
+.price-instrument__key--plain { background: var(--plain-fill); block-size: 8px; }
+.price-instrument__ruler .tick-scale__marker--accent { z-index: 1; }
+.price-instrument__ruler .tick-scale__gap { color: var(--color-text); font-size: var(--text-sm); }
+.price-instrument__ev { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.price-instrument__ev strong { color: var(--color-text); }
+
+/* ---------- Confidence, money ---------- */
+.rec-card__confidence { padding-block-start: var(--space-4); box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
 
 .rec-card__money { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin: 0; }
-.rec-card__money > div { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.rec-card__money > div { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
 .rec-card__money dt { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.rec-card__money dd { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-heading); overflow-wrap: anywhere; }
-.rec-card__money dd.rec-card__estimate { font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: 0; color: var(--color-text-muted); }
+.rec-card__money dd { margin: 0; overflow-wrap: anywhere; }
+.rec-card__money .rec-card__figure { font-size: var(--text-xl); line-height: 1.2; }
+.rec-card__money dd.rec-card__estimate { font-size: var(--text-xs); color: var(--color-text-muted); }
 
 .rec-card__meta { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
 .rec-card__meta li { display: flex; align-items: center; gap: var(--space-2); }
 .rec-card__meta li > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
-.rec-card__meta svg { inline-size: 16px; block-size: 16px; flex: none; }
-.rec-card__meta .is-soon { color: var(--color-warning); font-weight: var(--weight-semibold); }
-.rec-card__meta .is-expired { color: var(--color-negative); font-weight: var(--weight-semibold); }
+.rec-card__meta svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; }
+/* Status is never colour alone: the words ("Expires in 6 min", "Closed 2 min ago") carry it. */
+.rec-card__meta .is-soon { color: var(--color-warning); font-weight: var(--weight-medium); }
+.rec-card__meta .is-expired { color: var(--color-text-muted); }
 
 /* ---------- Decision ---------- */
 .rec-card__decide { display: flex; flex-direction: column; gap: var(--space-3); }
-.rec-card__blocked {
+.rec-card__blocked,
+.rec-card__ran-out {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--color-warning-soft);
-  color: var(--color-text);
   font-size: var(--text-sm);
+  color: var(--color-text);
 }
-.rec-card__blocked svg { inline-size: 18px; block-size: 18px; color: var(--color-warning); flex: none; margin-block-start: 2px; }
+.rec-card__blocked { background: var(--color-warning-soft); }
+.rec-card__blocked svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-warning); flex: none; margin-block-start: 2px; }
+.rec-card__ran-out { background: var(--surface-hover); box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong); }
+.rec-card__ran-out svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); flex: none; margin-block-start: 2px; }
 .rec-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 .rec-card__actions .btn { min-inline-size: 0; padding-inline: var(--space-3); }
+/* DON'T BET inside glass: a solid inset fill, no backdrop filter of its own. */
+.rec-card .btn--decline { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--inset-fill); }
 @container (max-width: 480px) {
   .rec-card__price { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .rec-card__price-head { justify-items: start; }
 }
 @container (max-width: 420px) {
   .rec-card__actions .btn { font-size: var(--text-md); gap: 6px; padding-inline: var(--space-2); }
 }
 
-/* Phones: the two buttons stay on screen while the card is in view. */
+/* ---------- Expiry as a state ----------
+   A pick that ran out of time stays where it is: content at 60 percent, the decision area replaced by
+   one note with a clock and the words. It leaves on the next manual refresh. */
+.rec-card > * { transition: opacity var(--dur-base) var(--ease-standard); }
+.rec-card[data-expired] > :not(.rec-card__decide) { opacity: 0.6; }
+
+/* Phones: the two buttons stay on screen while the card is in view, but only once the price block
+   has scrolled up past the bar (stickyBar.ts), so a stuck bar never covers the odds or the stake.
+   Same box at rest and stuck: only the plate, the top hairline and the blur come and go, so the bar
+   appears in place. */
 @media (max-width: 767.98px) {
-  /* Only the card that is mostly on screen sticks its bar (stickyBar.ts). The bar is sticky inside its own card, so it never leaves it. */
   .rec-card[data-bar='sticky'] .rec-card__decide { position: sticky; }
   .rec-card__decide {
     inset-block-end: calc(var(--bottom-nav-h) + max(var(--nav-inset), var(--safe-bottom)) + var(--space-2));
@@ -109,10 +178,13 @@
     margin-inline: calc(var(--space-2) * -1);
     padding: var(--space-2);
     border-radius: calc(var(--radius-md) + var(--space-2));
-    background: rgb(6 9 20 / 0.78);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
-    box-shadow: var(--shadow-2);
+    transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+  .rec-card[data-bar='sticky'] .rec-card__decide {
+    background: var(--plate-tint);
+    box-shadow: inset 0 var(--hairline) 0 var(--color-line-strong), var(--shadow-1);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 }
 @media (max-width: 359.98px) {
@@ -131,29 +203,44 @@
   justify-self: start;
   min-block-size: var(--touch-min);
   color: var(--color-text);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   text-decoration: none;
 }
-.rec-card__detail-link svg { inline-size: 18px; block-size: 18px; color: var(--color-accent); }
-.rec-card__detail-link:hover { text-decoration: underline; }
+.rec-card__detail-link svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
+.rec-card__detail-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rec-card__detail-link:hover svg { transform: translateX(2px); }
 
-/* Wide cards: facts on the left, numbers and decision on the right. */
+/* Wide cards: the story on the left, the price instrument and the decision on the right, so the odds,
+   the scale, the stake and both buttons sit together (and above the fold on a 1440 x 900 desktop).
+   The player story and the stake each span two rows, interleaved with the bet, the scale and the
+   buttons, so neither column is left with an empty block when the price side is taller than the story
+   (measured on sheet 003: at most a 20 px step between the columns). */
 @container (min-width: 720px) {
   .rec-card {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'top top'
+      'player bet'
+      'player chances'
+      'money chances'
+      'money decide'
+      'confidence meta'
+      'more more'
+      'link link';
     column-gap: var(--space-8);
+    row-gap: var(--space-4);
     align-items: start;
   }
-  .rec-card__top,
-  .rec-card__more,
-  .rec-card__detail-link { grid-column: 1 / -1; }
-  .rec-card__player { grid-column: 1; }
-  .rec-card__bet { grid-column: 1; }
-  .rec-card__money { grid-column: 1; }
-  .rec-card__meta { grid-column: 1; }
-  .rec-card__chances { grid-column: 2; grid-row: 2; }
-  .rec-card__confidence { grid-column: 2; grid-row: 3; }
-  .rec-card__decide { grid-column: 2; grid-row: 4 / span 2; align-self: end; }
+  .rec-card__top { grid-area: top; }
+  .rec-card__player { grid-area: player; }
+  .rec-card__bet { grid-area: bet; }
+  .rec-card__chances { grid-area: chances; }
+  .rec-card__confidence { grid-area: confidence; }
+  .rec-card__money { grid-area: money; }
+  .rec-card__meta { grid-area: meta; }
+  .rec-card__decide { grid-area: decide; }
+  .rec-card__more { grid-area: more; }
+  .rec-card__detail-link { grid-area: link; }
 }
 
 /* ---------- Sections inside expanders ---------- */
@@ -175,10 +262,28 @@
 .rec-numbers dd { margin: 0; font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .rec-factors { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 
-/* ---------- Skipped row (DON'T BET with undo) ---------- */
+/* ---------- Skipped row (DON'T BET with an honest undo line) ---------- */
 .rec-skipped { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad-block) var(--card-pad-inline); }
 .rec-skipped__main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.rec-skipped__text { flex: 1 1 14rem; min-inline-size: 0; }
+.rec-skipped__icon { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); flex: none; }
+.rec-skipped__text { display: flex; flex-wrap: wrap; column-gap: var(--space-2); flex: 1 1 14rem; min-inline-size: 0; }
+.rec-skipped__state { color: var(--color-text-muted); }
+/* The count is 2 ch wide and tabular, so "10" to "9" never shifts the words. */
+.rec-skipped__secs { display: inline-block; min-inline-size: 2ch; text-align: end; }
+/* One slot for Undo and, after the window, the word Skipped: the button never moves. */
+.rec-skipped__slot { display: grid; justify-items: end; align-items: center; min-inline-size: 5.5rem; min-block-size: 36px; }
+.rec-skipped__done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  animation: fade-in var(--dur-fast) var(--ease-out) both;
+}
+.rec-skipped__done svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-positive); }
+/* The undo window as a hairline that drains with the store's deadline (aria-hidden, read only). */
+.rec-skipped__line { inline-size: 100%; }
 .rec-reasons { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .rec-reasons__legend { padding: 0; font-size: var(--text-sm); color: var(--color-text-muted); margin-block-end: var(--space-2); }
 .rec-reasons__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -190,14 +295,14 @@
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-line-strong);
-  background: rgb(255 255 255 / 0.06);
+  background: var(--surface-hover);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
 .rec-reason svg { inline-size: 16px; block-size: 16px; }
-.rec-reason:hover { background: rgb(255 255 255 / 0.12); }
-.rec-reason.is-on { border-color: var(--color-text); background: rgb(255 255 255 / 0.16); }
+.rec-reason:hover { background: var(--surface-selected); }
+.rec-reason.is-on { border-color: var(--color-text); background: var(--surface-selected); box-shadow: inset 0 0 0 1px var(--color-text); }
 
 /* ---------- Accept sheet ---------- */
 @media (min-width: 768px) {
@@ -211,9 +316,10 @@
   }
 }
 .accept-body { display: flex; flex-direction: column; gap: var(--space-4); padding-block-end: var(--space-1); }
-.accept-lead { font-size: var(--text-md); }
+.accept-lead { font-size: var(--text-md); line-height: 1.55; }
+.accept-lead strong { font-weight: var(--weight-semibold); }
 .accept-note { font-size: var(--text-sm); color: var(--color-text-muted); }
-.accept-big { font-size: var(--text-2xl); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-display); line-height: 1.1; }
+.accept-big { font-size: var(--text-2xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); line-height: 1.1; }
 .accept-summary {
   display: grid;
   gap: var(--space-2) var(--space-4);
@@ -221,38 +327,78 @@
   margin: 0;
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgb(0 0 0 / 0.25);
-  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-base-sunken) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong);
 }
 .accept-summary > div { display: contents; }
 .accept-summary dt { font-size: var(--text-sm); color: var(--color-text-muted); }
-.accept-summary dd { margin: 0; font-weight: var(--weight-semibold); text-align: end; overflow-wrap: anywhere; }
+/* Words wrap from the start; only the three figures sit right-aligned in tabular mono. */
+.accept-summary dd { margin: 0; font-weight: var(--weight-medium); text-align: start; overflow-wrap: anywhere; }
+.accept-summary dd.accept-summary__figure { text-align: end; font-family: var(--font-mono); font-weight: var(--weight-figure); }
+.accept-summary__figure .tick-figure { justify-content: flex-end; }
 .accept-actions { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--space-3); }
+/* Phones: stacked, full width, 56 px tall, ACCEPT on top (wrap-reverse). */
 @media (max-width: 479.98px) {
   .accept-actions > * { flex: 1 1 100%; }
+  .accept-sheet .sheet__footer .accept-actions > .btn { min-block-size: 56px; }
 }
 .accept-status,
 .accept-status__alert { display: flex; flex-direction: column; gap: var(--space-3); }
 .accept-status__icon,
-.accept-status__spinner { inline-size: 44px; block-size: 44px; }
-.accept-status__spinner { color: var(--color-accent); animation: spin 0.9s linear infinite; }
+.accept-status__spinner { inline-size: 44px; block-size: 44px; stroke-width: 1.5; }
+.accept-status__spinner { color: var(--color-text-muted); animation: spin var(--dur-spin) linear infinite; }
 .accept-status--positive .accept-status__icon { color: var(--color-positive); }
 .accept-status--negative .accept-status__icon { color: var(--color-negative); }
 .accept-status--warning .accept-status__icon { color: var(--color-warning); }
-.accept-inline-icon { display: inline; inline-size: 1.1em; block-size: 1.1em; vertical-align: -0.15em; color: var(--color-warning); }
-.accept-compare__new { color: var(--color-accent-hover); font-weight: var(--weight-heavy); }
-.accept-setting-link { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-semibold); }
+.accept-inline-icon { display: inline; inline-size: 1em; block-size: 1em; vertical-align: -0.125em; stroke-width: 1.5; color: var(--color-warning); }
+.accept-compare__new { color: var(--color-text); font-weight: var(--weight-semibold); }
+.accept-compare .tick-figure { justify-content: flex-end; }
+.accept-setting-link { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: var(--weight-medium); }
 .accept-setting-link svg { inline-size: 16px; block-size: 16px; }
 
-/* ---------- Filters ---------- */
-.rec-filters { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
-/* Columns are wide enough for the longest choice ("All competitions") and the arrow; narrower windows wrap to more rows. */
-.rec-filters__grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
-.rec-filters .select select { text-overflow: ellipsis; }
+/* ---------- Filters ----------
+   One row of compact selects: 36 px with a fine pointer, 44 px on touch. Columns stay wide enough for
+   the longest choice ("All competitions") and the arrow, so a narrow window wraps instead of clipping. */
+.rec-filters { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
+.rec-filters__grid { display: grid; gap: var(--space-2) var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.rec-filters .select select { text-overflow: ellipsis; font-size: var(--text-sm); padding-inline: var(--space-3) var(--space-8); }
+@media (pointer: fine) {
+  .rec-filters .select select { min-block-size: 36px; block-size: 36px; padding-block: 0; }
+}
+/* Touch (phones in the filter sheet, touch tablets in the row): 44 px, not the 48 px form default. */
+@media (pointer: coarse) {
+  .rec-filters .select select { min-block-size: var(--touch-min); block-size: var(--touch-min); padding-block: 0; }
+}
 .rec-filters__field { gap: var(--space-1); }
-.rec-filters__field .field__label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-semibold); }
+.rec-filters__field .field__label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-medium); }
 .rec-filters__clear { align-self: flex-end; }
 .rec-filters-phone { display: flex; gap: var(--space-2); align-items: center; }
 .rec-filters__sheet { display: flex; flex-direction: column; gap: var(--space-4); }
-.rec-filters__sheet-actions { display: flex; gap: var(--space-3); position: sticky; inset-block-end: 0; padding-block-start: var(--space-2); }
+.rec-filters__sheet-actions { display: flex; gap: var(--space-3); }
 .rec-filters__sheet-actions > .btn { flex: 1; }
+
+/* ---------- Morphs (listMorph.ts) ----------
+   DON'T BET, Undo and a manual refresh: each pick near the screen is one view-transition group that
+   moves over --dur-move on --ease-standard. The page itself does not take part (no rise, no fade), so
+   only the picks move. Reduced motion never starts a transition (an instant cut). */
+html[data-vt='picks']::view-transition-old(root),
+html[data-vt='picks']::view-transition-old(vt-page) { display: none; }
+html[data-vt='picks']::view-transition-new(root),
+html[data-vt='picks']::view-transition-new(vt-page),
+html[data-vt='picks']::view-transition-group(root),
+html[data-vt='picks']::view-transition-group(vt-page) { animation: none; }
+::view-transition-group(*.rec-morph) {
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-standard);
+  overflow: clip;
+  border-radius: var(--radius-lg);
+}
+::view-transition-old(*.rec-morph),
+::view-transition-new(*.rec-morph) {
+  /* Keep text at its own size: crop to the group instead of stretching. */
+  block-size: auto;
+  object-fit: none;
+  object-position: top left;
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-standard);
+}

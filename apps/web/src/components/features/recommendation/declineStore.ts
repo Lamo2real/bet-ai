@@ -97,6 +97,15 @@ export function hasUnsentDeclines(): boolean {
   return false;
 }
 
+/**
+ * Read only: when the undo window of a pending skip ends (epoch ms), or undefined when there is none
+ * or it was already sent. Used by the toast and the time-left line; it never moves the deadline.
+ */
+export function getDeclineDeadline(id: string): number | undefined {
+  const item = pending.get(id);
+  return item && !item.sent ? item.sendAt : undefined;
+}
+
 /** Optional reason chip. Sent together with the decline when the window ends. */
 export function setDeclineReason(id: string, reason: RejectReason | undefined): void {
   const item = pending.get(id);

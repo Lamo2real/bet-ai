@@ -109,6 +109,15 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     ],
   },
   {
+    path: '/live',
+    h1: 'Live matches',
+    targets: [
+      ...COMMON,
+      { name: 'intro', selector: '.live-intro', min: AA },
+      { name: 'section description', selector: '.band-section .section-head__desc', min: AA },
+    ],
+  },
+  {
     path: '/settings/appearance/background',
     h1: 'Settings',
     targets: [...COMMON, EYEBROW, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],

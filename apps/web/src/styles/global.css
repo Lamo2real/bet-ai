@@ -395,12 +395,8 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
  * TODO(graduated-glass): each area branch moves its headers to .plate-band (full width) or .page-head and
  * removes its class from this list; the list is deleted in the last area merge. Until then the existing
  * plates keep muted text at 4.5:1 and the big title at 3:1 on any picture, even pure white. */
-.picks-head__text,
 .f-page > p.muted,
-.live-intro,
-.st-tree__head,
 .breadcrumbs,
-.st-two__crumbs,
 .tabs__list {
   background: var(--plate-tint);
   border: 1px solid var(--color-line);
@@ -409,18 +405,11 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
 }
-.picks-head__text,
-.live-intro,
 .f-page > p.muted,
-.st-tree__head,
 .breadcrumbs { padding: var(--space-3) var(--space-4); }
-.picks-head__text,
 .f-page > p.muted,
-.breadcrumbs,
-.st-two__crumbs { inline-size: fit-content; max-inline-size: 100%; }
+.breadcrumbs { inline-size: fit-content; max-inline-size: 100%; }
 .tabs__list { padding-inline: var(--space-2); }
-.st-two__crumbs { padding: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .picks-head__text, .f-page > p.muted, .live-intro,
-  .st-tree__head, .breadcrumbs, .st-two__crumbs, .tabs__list { background: var(--glass-solid); }
+  .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
 }

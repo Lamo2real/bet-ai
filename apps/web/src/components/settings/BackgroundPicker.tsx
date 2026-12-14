@@ -317,9 +317,10 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
       <ConfirmDialog
         open={confirmRemove}
         title="Remove your picture?"
+        // The default's name comes from presets.ts (owned by the shell area), so a rename shows here too.
         description={
           value === 'CUSTOM'
-            ? 'Your picture is deleted from this device and the app goes back to Night lines, the default backdrop. You can add a picture again any time.'
+            ? `Your picture is deleted from this device and the app goes back to ${PRESETS.STRIPES.name}. You can add a picture again any time.`
             : 'Your picture is deleted from this device. You can add a picture again any time.'
         }
         confirmLabel="Yes, remove it"

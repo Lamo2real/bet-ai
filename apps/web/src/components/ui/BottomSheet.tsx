@@ -1,6 +1,6 @@
 import { useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { LiquidGlass } from '../glass/LiquidGlass';
+import { LiquidGlass, type GlassRefract } from '../glass/LiquidGlass';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
 import { Portal, useBackdropDismiss, useEscapeWhile, useFocusTrap, useScrollLock } from './overlay';
@@ -21,6 +21,8 @@ export interface BottomSheetProps {
   draggable?: boolean;
   /** money (default): the sheet keeps a tint of at least 0.62 even while refracting, so the accept sheet is covered without opting in. */
   tintFloor?: 'default' | 'money';
+  /** When the settled sheet may refract. Default always; the accept sheet passes never on phones (frame budget). */
+  refract?: GlassRefract;
   className?: string;
 }
 
@@ -42,6 +44,7 @@ export function BottomSheet({
   stickyFooter,
   draggable = false,
   tintFloor = 'money',
+  refract,
   className,
 }: BottomSheetProps) {
   const titleId = useId();
@@ -103,6 +106,7 @@ export function BottomSheet({
         variant="panel"
         tint="strong"
         tintFloor={tintFloor}
+        refract={refract}
         settling={state !== 'open'}
         className={['sheet', stickyFooter ? 'sheet--footer' : '', className ?? ''].filter(Boolean).join(' ')}
         role="dialog"

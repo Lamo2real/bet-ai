@@ -48,7 +48,8 @@ export const routes: RouteObject[] = [
       { path: 'settings', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'settings/*', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'health', handle: h('System health', 'Is it working?'), lazy: page(() => import('../pages/health/HealthPage')) },
-      { path: 'help', handle: h('Help', 'Plain words'), lazy: page(() => import('../pages/help/HelpPage')) },
+      // No eyebrow on Help: "Plain words" only repeated what the title already says.
+      { path: 'help', handle: h('Help', ''), lazy: page(() => import('../pages/help/HelpPage')) },
       { path: '*', handle: h('Page not found', 'Error 404'), lazy: page(() => import('./NotFoundPage')) },
     ],
   },

@@ -1,15 +1,20 @@
 /**
  * Calibration chart: what we predicted vs what really happened, per bucket.
- * Single series (no legend box: the title names it), a thin "perfect" guide
- * on the diagonal, 2 px line, 10 px dots with a 2 px surface ring, a hover
- * and focus tooltip per dot, and a table view for screen readers and anyone
- * who prefers numbers.
+ * Single series (no legend box: the title names it), a neutral dashed "perfect"
+ * guide on the diagonal, our series in amber (2 px line, 10 px dots with a
+ * 2 px surface ring), device-pixel hairline gridlines, a hover and focus
+ * tooltip per dot, and a table view for screen readers and anyone who prefers
+ * numbers. It draws in once, the first time it is in view (the series fades on,
+ * dots grow from their centre, 40 ms apart, capped at 200 ms). Transform and
+ * opacity only. Under reduced motion it is static.
  */
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
 import Decimal from 'decimal.js';
 import type { CalibrationBucket } from '../../../api/types';
 import { formatPercent } from '../../../lib/format';
 import { Disclosure } from '../../ui/Disclosure';
+import { hasBeenSeen, useInViewOnce } from '../../../lib/motion/useInViewOnce';
+import { useMotionPreference } from '../../../lib/motion/preference';
 import './charts.css';
 
 const W = 520;
@@ -40,10 +45,17 @@ interface Point {
   observed: number;
 }
 
+const DRAW_ID = 'calibration-chart';
+
 export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) {
   const titleId = useId();
   const descId = useId();
   const [active, setActive] = useState<number | null>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const motion = useMotionPreference();
+  const [seenBefore] = useState(() => hasBeenSeen(DRAW_ID));
+  const seen = useInViewOnce(plotRef, { id: DRAW_ID, threshold: 0.4 });
+  const draw = motion === 'reduced' || seenBefore ? 'done' : seen ? 'play' : 'pending';
 
   const points: Point[] = buckets
     .map((b) => ({ b, p: frac(b.predicted), o: frac(b.observed) }))
@@ -57,7 +69,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
 
   return (
     <figure className="calib">
-      <div className="calib__plot">
+      <div className="calib__plot" ref={plotRef} data-draw={draw}>
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="calib__svg"
@@ -99,7 +111,10 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
 
           {/* Perfect guide */}
           <line className="calib__perfect" x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} />
-          <text className="calib__perfect-label" x={x(0.97)} y={y(0.97) + 18} textAnchor="end">
+          {/* Key for the guide, in the bottom right corner of the plot (high predicted, low won: the
+              emptiest corner), so it never sits on the data near the diagonal. */}
+          <line className="calib__perfect" x1={x(1) - 140} x2={x(1) - 116} y1={y(0) - 16} y2={y(0) - 16} aria-hidden="true" />
+          <text className="calib__perfect-label" x={x(1) - 8} y={y(0) - 16} textAnchor="end" dominantBaseline="middle">
             Perfect estimates
           </text>
 
@@ -110,6 +125,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
                 <g
                   key={p.bucket.bucket}
                   className={['calib__point', active === i ? 'is-active' : ''].join(' ')}
+                  style={{ '--i': Math.min(i, 5) } as CSSProperties}
                   tabIndex={0}
                   role="img"
                   aria-label={`${p.bucket.bucket}: predicted ${formatPercent(p.predicted, { dp: 0 })}, really won ${formatPercent(p.observed, { dp: 0 })}, ${p.bucket.count} bets`}

@@ -1,16 +1,48 @@
-.health-hero { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5); }
+/*
+ * System health. Signature: all good, drawn once. The overall status comes first; its glyph and every
+ * status check draw themselves once when first shown and again only when the status changes.
+ */
+.health-hero { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--card-pad-inline); }
 @media (min-width: 768px) { .health-hero { padding: var(--space-6) var(--space-8); gap: var(--space-6); } }
-.health-hero__icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%; flex: none; }
-.health-hero__icon svg { inline-size: 30px; block-size: 30px; }
-.health-hero--ok .health-hero__icon { background: var(--color-positive-soft); color: var(--color-positive); }
-.health-hero--degraded .health-hero__icon { background: var(--color-warning-soft); color: var(--color-warning); }
-.health-hero--down .health-hero__icon { background: var(--color-negative-soft); color: var(--color-negative); }
-.health-hero__text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.health-hero__status { font-size: var(--text-2xl); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-heading); line-height: 1.1; }
+.health-hero__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong);
+}
+.health-hero__icon svg { inline-size: 28px; block-size: 28px; stroke-width: 1.5; }
+.health-hero--ok .health-hero__icon { color: var(--color-positive); }
+.health-hero--degraded .health-hero__icon { color: var(--color-warning); }
+.health-hero--down .health-hero__icon { color: var(--color-negative); }
+/* The glyph draws once (small SVG, so stroke-dashoffset is cheap). Reduced: static. */
+.health-hero__icon.is-drawing svg :is(path, circle, line, polyline) {
+  stroke-dasharray: 64;
+  animation: icon-draw 300ms var(--ease-out) both;
+}
+html[data-motion='reduced'] .health-hero__icon svg * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .health-hero__icon svg * { animation: none; }
+}
+.health-hero__text { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.health-hero__status { font-size: var(--text-2xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); line-height: var(--leading-snug); }
 .health-hero__explain { color: var(--color-text); }
 .health-hero__time { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+
+/* The basics and Data feeds: 5/7 on desktop. The heads share one row (subgrid), so the two cards start
+   on the same line whatever the length of each description. Each card keeps its own height. */
 .health-columns { display: grid; gap: var(--space-8); }
-@media (min-width: 1024px) { .health-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
-.health-provider { font-size: var(--text-lg); }
+@media (min-width: 1024px) {
+  .health-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; column-gap: var(--space-6); row-gap: 0; align-items: start; }
+  .health-columns > .band-section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+}
+.health-panel { align-self: start; }
+.health-panel .f-facts { grid-template-columns: minmax(0, 1fr); }
+
+.health-provider { font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .health-event { align-items: flex-start; }
-.health-event__icon { inline-size: 18px; block-size: 18px; color: var(--color-text-muted); flex: none; margin-block-start: 3px; }
+.health-event__icon { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); flex: none; margin-block-start: 4px; }

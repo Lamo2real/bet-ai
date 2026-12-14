@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UNDO_WINDOW_MS, flushDeclines, resetDeclines, scheduleDecline, setDeclineReason, undoDecline } from './declineStore';
+import { UNDO_WINDOW_MS, flushDeclines, getDeclineDeadline, resetDeclines, scheduleDecline, setDeclineReason, undoDecline } from './declineStore';
 
 afterEach(() => {
   resetDeclines();
@@ -47,5 +47,24 @@ describe('declineStore', () => {
     expect(a).toHaveBeenCalledWith('a', undefined, { keepalive: true });
     flushDeclines();
     expect(a).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the deadline read only, and nothing once sent or undone', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const send = vi.fn();
+    scheduleDecline('a', send);
+    expect(getDeclineDeadline('a')).toBe(1_000_000 + UNDO_WINDOW_MS);
+    // Reading it twice changes nothing and does not move the send.
+    expect(getDeclineDeadline('a')).toBe(1_000_000 + UNDO_WINDOW_MS);
+    vi.advanceTimersByTime(UNDO_WINDOW_MS - 1);
+    expect(send).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(getDeclineDeadline('a')).toBeUndefined();
+    scheduleDecline('b', vi.fn());
+    undoDecline('b');
+    expect(getDeclineDeadline('b')).toBeUndefined();
+    expect(getDeclineDeadline('missing')).toBeUndefined();
   });
 });
