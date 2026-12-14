@@ -25,7 +25,7 @@ flowchart TB
 | Providers, ingestion, evaluation | pytest, recorded fixtures, no network | `backend/tests/providers`, `backend/tests/ingestion`, `backend/tests/evaluation` | fixtures only |
 | Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.ts(x)` | 125 tests at the last run, seconds |
 | E2E and responsive | `@playwright/test` (Chromium, plus WebKit and Firefox for glass fallback checks) | `apps/web/e2e/` | about 10 flows x 33 viewport projects (21 required widths plus 12 landscape, zoom, text-scale and intermediate), minutes |
-| Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 12 test files, no credentials |
+| Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 13 test files, no credentials |
 
 The whole backend collects 1468 pytest tests (`cd backend && python -m pytest --collect-only -q`). The full run starts a real PostgreSQL and takes several minutes (see `backend/README.md`); `tests/core` and `tests/parity` are the fast subset.
 
@@ -134,7 +134,7 @@ After a run, a script writes `docs/reports/responsive/YYYY-MM-DD.md` with column
 
 ## 6. Terraform tests (`terraform/**/tests/*.tftest.hcl`)
 
-`terraform test` runs plans and assertions against a mocked AWS provider, so no credentials or account are needed. Each child module (network, database, auth, api, execution, web, monitoring, ingestion), the bootstrap module and the three env roots (dev, test, prod) has a test file. `terraform/scripts/check.sh` (or `check.ps1`, or `npm run terraform:check` from the repo root) runs `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for each env and bootstrap, every `terraform test`, and optional tflint and checkov when installed. These are plan-level checks against a mock, not proof of behaviour in a real account.
+`terraform test` runs plans and assertions against a mocked AWS provider, so no credentials or account are needed. Each child module (network, database, auth, api, execution, web, monitoring, ingestion, waf), the bootstrap module and the three env roots (dev, test, prod) has a test file. `terraform/scripts/check.sh` (or `check.ps1`, or `npm run terraform:check` from the repo root) runs `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for each env and bootstrap, every `terraform test`, and optional tflint and checkov when installed. These are plan-level checks against a mock, not proof of behaviour in a real account.
 
 | Assertion area | Why |
 | --- | --- |
@@ -147,6 +147,7 @@ After a run, a script writes `docs/reports/responsive/YYYY-MM-DD.md` with column
 | Budget with notifications exists | Cost |
 | Alarms exist for 5xx, DLQ depth and unknown submissions | Operations |
 | Stage names produce separate resources and secrets | Environment separation |
+| WAF web ACL: scope CLOUDFRONT in us-east-1, Common, KnownBadInputs and AmazonIpReputationList not overridden to count, per IP rate limits (configurable, blocking, API rule scoped to `/v1/`), body size rule, metrics and sampled requests on every rule, log group `aws-waf-logs-*` with short retention, `authorization` and `cookie` redacted; off by default in every stage and attached to CloudFront when switched on; a regional ACL ARN is rejected by the web module | Edge security, privacy of logs |
 
 The exact assertions are in the `*.tftest.hcl` files; read them before relying on a row above.
 
