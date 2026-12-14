@@ -103,6 +103,9 @@ const KV = [
   ['T1', 'touch 44'],
 ];
 
+/** A measured glass surface without its refraction and LITE layers (not slots). */
+const glassFree = (det) => (det ? { ...det, kids: det.kids.filter((k) => !/lg__/.test(k.name)) } : null);
+
 const navDetail = (vp) => (data) => {
   const d = data[vp];
   return { ...d.nav, kids: d.navItems.filter((k) => k.h >= 20).map((k) => ({ depth: 1, ...k })) };
@@ -457,6 +460,73 @@ export const SHEETS = [
           ['R1', 'radius-lg (card)', '22'],
           ['RL', 'lead = Z1 × TR', '13.2'],
           ['R4', 'pill = T1 ÷ 2', '22'],
+        ]),
+        shadowTable('SHADOW-2', TOKENS.shadow2),
+        typeTable(data),
+      ];
+    },
+  },
+  {
+    key: 'palette', dwg: 'UI-SCR-013', measure: 'palette', title: 'Command palette',
+    scope: 'Search and go to (Cmd or Ctrl+K): pages, single settings and two look-and-feel choices over Home. Read-only: it never offers a bet action.',
+    overlay: true,
+    notes: [
+      [1, 'Tablet and desktop: PT = 96, PW = 640, fixed PH = 480.'],
+      [2, 'Phones: sheet form, edges NI = 16, PH 560, above the keyboard.'],
+      [3, 'Head: icon 20, field T1 = 44, Close 44. Pad 12 / 12 / 12 / 20.'],
+      [4, 'Option OH = 56, pad 8 / 12, gap 12, R3 = RP − 12 = 16.'],
+      [5, 'Active: raised fill and a 2 px rule, no transition.'],
+      [6, 'Help line only on pointer: fine. Keys 20 tall, mono.'],
+      [7, 'In 220 LITE, bloom 120, out 140. Reduced: 120 ms fade.'],
+      [0, 'Top bar trigger T1 = 44, gives back 8: H1 unchanged.'],
+    ],
+    marks: [[2, 'phone', 'detail'], [1, 'desktop', 'detail']],
+    planExtra: (S, d, { X, Y, ox, oy, W, vp }) => {
+      const u = d.detail;
+      if (!u) return;
+      if (vp === 'phone') {
+        S.dimH(ox, X(u.x), Y(u.y + 30), Y(u.y + 30), Y(u.y + 30), 'NI', { dx: -2 });
+      } else {
+        S.dimV(oy, Y(u.y), X(u.x + u.w) + 14, null, X(u.x + u.w), 'PT', { side: 'r' });
+        S.dimH(X(u.x), X(u.x + u.w), Y(u.y + u.h) + 12, Y(u.y + u.h), Y(u.y + u.h), 'PW', { below: true });
+      }
+    },
+    details: [
+      { label: 'DETAIL A · PALETTE (DESKTOP)', el: (d) => glassFree(d.desktop.detail), opts: { radiusCode: 'RP' } },
+      { label: 'DETAIL B · SHEET FORM (PHONE)', el: (d) => glassFree(d.phone.detail), opts: { radiusCode: 'RP' } },
+    ],
+    layers: [
+      { name: 'CANVAS · HOME', cls: 'inset', r: 0 },
+      { name: 'SCRIM · BLUR 6', cls: 'phantom', r: 0 },
+      { name: 'GLASS PANEL · RP', cls: 'obj2', r: 18 },
+      { name: 'HEAD · FIELD · CLOSE', cls: 'phantom', r: 18, kids: [[14, 10, 140, 22, 0, 'slot'], [160, 10, 26, 22, 11, 'hug']] },
+      { name: 'OPTIONS · OH 56', cls: 'phantom', r: 18, kids: [[10, 40, 180, 26, 8, 'hug'], [10, 70, 180, 26, 8, 'slot'], [10, 100, 180, 26, 8, 'slot']] },
+    ],
+    radii: [['RP', 28], ['R3', 16], ['RL', 10.8], ['R4', 22]],
+    keyVars: [['PT', 'top 96 t/d'], ['PW', 'w min(640, fill)'], ['PH', 'h 480 t/d · 560 p'], ['NI', 'phone edge 16'], ['OH', 'option 56'], ['T1', 'field, close, trigger 44'], ['RP', 'panel 28']],
+    tables: (data) => {
+      const { phone: P, tablet: T, desktop: D } = data;
+      const opt = (d) => d.detail?.kids.find((k) => /palette__list/.test(k.name));
+      const head = (d) => d.detail?.kids.find((k) => /palette__head/.test(k.name));
+      return [
+        shellTable(data),
+        ['PALETTE', [
+          ['PW', 'w p/t/d', `${P.detail.w} / ${T.detail.w} / ${D.detail.w}`],
+          ['PH', 'h p/t/d FIXED', `${P.detail.h} / ${T.detail.h} / ${D.detail.h}`],
+          ['PT', 'top t / d', `${T.detail.y} / ${D.detail.y}`],
+          ['NI', 'phone edges l / r / b', `${P.detail.x} / ${P.viewport[0] - P.detail.x - P.detail.w} / ${P.viewport[1] - P.detail.y - P.detail.h}`],
+          ['HH', 'head h p / d', `${head(P)?.h ?? '[TBD]'} / ${head(D)?.h ?? '[TBD]'}`],
+          ['LP', 'list pad d', `${opt(D)?.pad.join(' / ') ?? '[TBD]'}`],
+          ['OH', 'option min h', '56'],
+          ['OP', 'option pad · gap', '8 / 12 · 12'],
+          ['ZL', 'lead tile', '36'],
+          ['T1', 'field · close · trigger', '44 = touch-min'],
+        ]],
+        radiusTable([
+          ['RP', 'radius-xl (panel)', '28'],
+          ['R3', 'option = RP − 12', '16'],
+          ['RL', 'lead = 36 × TR', '10.8'],
+          ['R4', 'trigger pill = T1 ÷ 2', '22'],
         ]),
         shadowTable('SHADOW-2', TOKENS.shadow2),
         typeTable(data),
