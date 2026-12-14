@@ -1,27 +1,41 @@
 /**
- * One pick in the inbox. Concise by default: who, what, the price, our chance
- * vs the bookmaker's, how much we trust it, the stake, and two unmistakable
- * buttons. Everything else sits in expanders.
+ * One pick in the inbox. Concise by default: who, what, the price instrument (our chance against the
+ * bookmaker's on one tick scale), how much we trust it, the stake, and two unmistakable buttons.
+ * Everything else sits in expanders.
+ *
+ * Motion (design system 8): the card never moves on its own. DON'T BET morphs it into the skipped row
+ * (one view transition, rec-{id}); an odds change rolls only the changed digits and says which way it
+ * went for 3 seconds; a pick that runs out of time stays in place, dimmed, until the next refresh.
  */
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CircleCheck, CircleHelp, Clock, Lightbulb, Lock, OctagonX, PauseCircle, RefreshCw, Timer } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  Ban,
+  CircleCheck,
+  CircleHelp,
+  Clock,
+  Lightbulb,
+  Lock,
+  OctagonX,
+  PauseCircle,
+  RefreshCw,
+  Timer,
+} from 'lucide-react';
 import type { Recommendation } from '../../../api/types';
 import { useOverview, useRefreshRecommendations } from '../../../api/hooks';
-import {
-  formatKickoff,
-  formatPercent,
-  formatMoney,
-  formatOdds,
-  formatProbabilityPlain,
-  formatRelative,
-  timeAgo,
-} from '../../../lib/format';
+import { formatKickoff, formatMoney, formatOdds, formatRelative, timeAgo } from '../../../lib/format';
+import { decimalDirection } from '../../../lib/motion/decimalDiff';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Button } from '../../ui/Button';
 import { Disclosure } from '../../ui/Disclosure';
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
+import { TickFigure } from '../../ui/TickFigure';
+import { TimeLeftLine } from '../../ui/TimeLeftLine';
 import { Meter } from '../common/Meter';
 import { RecordChips } from '../common/ModeChips';
 import { useNow, useTimeZone } from '../common/hooks';
@@ -35,9 +49,11 @@ import {
   settingForBlockCode,
 } from '../common/labels';
 import { AcceptSheet, type AcceptResultKind } from './AcceptSheet';
+import { PriceScale } from './PriceScale';
 import { ModelDetails, TheNumbers, WhatCouldGoWrong, WhyWePicked } from './RecommendationSections';
 import { UNDO_WINDOW_MS, setDeclineReason, sendDeclineNow, type PendingDecline } from './declineStore';
-import { betTitle, matchTitle, probabilityPercent } from './recFormat';
+import { morphPicks, recTransitionName } from './listMorph';
+import { betTitle, matchTitle } from './recFormat';
 import { useStickyBarActive } from './stickyBar';
 import { useDecline } from './useDecline';
 import './recommendation.css';
@@ -48,37 +64,105 @@ const CERTAINTY_ICON = {
   UNCERTAIN: <CircleHelp aria-hidden="true" />,
 } as const;
 
+/** How long "Price went up from 6.40" stays after an odds change. */
+export const PRICE_MOVE_MS = 3_000;
+
 export interface RecommendationCardProps {
   rec: Recommendation;
-  /** Detail page: all expanders open and no "full details" link. */
+  /** Detail page: all expanders open, no "full details" link, and the shared view-transition names set. */
   expanded?: boolean;
+  /** The first card in view: the only card that may refract (while 60 percent visible and not scrolling). */
+  hero?: boolean;
   className?: string;
+}
+
+export interface PriceMove {
+  /** The previous odds, formatted ("6.40"). */
+  from: string;
+  direction: 'up' | 'down';
+  key: number;
+}
+
+/**
+ * The last odds change of this pick, for PRICE_MOVE_MS. Direction comes from Decimal.cmp on the raw
+ * decimal strings, never from JS numbers.
+ */
+export function usePriceMove(odds: string): PriceMove | null {
+  const previous = useRef(odds);
+  const counter = useRef(0);
+  const [move, setMove] = useState<PriceMove | null>(null);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = odds;
+    if (before === odds) return;
+    const direction = decimalDirection(before, odds);
+    if (direction === 'same') return;
+    counter.current += 1;
+    setMove({ from: formatOdds(before), direction, key: counter.current });
+    const t = setTimeout(() => setMove(null), PRICE_MOVE_MS);
+    return () => clearTimeout(t);
+  }, [odds]);
+  return move;
+}
+
+/** The undo window in whole seconds, never more than 10 and never below 0. */
+function secondsLeft(sendAt: number, nowMs: number): number {
+  return Math.min(UNDO_WINDOW_MS / 1000, Math.max(0, Math.ceil((sendAt - nowMs) / 1000)));
 }
 
 function SkippedRow({ rec, pending, onUndo }: { rec: Recommendation; pending: PendingDecline; onUndo: () => void }) {
   const now = useNow();
-  const left = Math.min(UNDO_WINDOW_MS / 1000, Math.max(0, Math.ceil((pending.sendAt - now.getTime()) / 1000)));
+  const left = secondsLeft(pending.sendAt, now.getTime());
+  // Said once: the status region is filled after it mounts (so it is announced), then only changes
+  // when undo closes. The per-second count is aria-hidden.
+  const [opening] = useState(() => secondsLeft(pending.sendAt, Date.now()));
+  const [spoken, setSpoken] = useState(false);
+  useEffect(() => setSpoken(true), []);
+  const sentence = pending.sent
+    ? 'Undo is no longer possible.'
+    : `No bet placed. Undo is open for ${opening} ${opening === 1 ? 'second' : 'seconds'}.`;
   return (
     <LiquidGlass
       as="article"
       variant="card"
       className="rec-skipped"
       aria-label={`Skipped: ${betTitle(rec)}`}
+      data-sent={pending.sent ? '' : undefined}
       // "A new version is ready" moves away from a skip that can still be undone (app/update).
       data-skip-pending={pending.sent ? undefined : ''}
     >
       <div className="rec-skipped__main">
-        <StatusChip tone="neutral" label="Skipped" />
-        <p className="rec-skipped__text" role="status">
+        <Ban className="rec-skipped__icon" aria-hidden="true" />
+        <p className="rec-skipped__text">
           <strong>{betTitle(rec)}</strong>
-          <span className="muted">{pending.sent ? ' No bet placed.' : ` No bet placed. You can undo for ${left} s.`}</span>
+          <span className="rec-skipped__state">
+            No bet placed.
+            {!pending.sent ? (
+              <span aria-hidden="true">
+                {' '}
+                Undo for <span className="rec-skipped__secs figure">{left}</span> s.
+              </span>
+            ) : null}
+          </span>
         </p>
-        {!pending.sent ? (
-          <Button variant="secondary" size="sm" onClick={onUndo}>
-            Undo
-          </Button>
-        ) : null}
+        <p className="visually-hidden" role="status">
+          {spoken ? sentence : ''}
+        </p>
+        {/* One slot: Undo while the window is open, then the word Skipped in the same place. */}
+        <div className="rec-skipped__slot">
+          {!pending.sent ? (
+            <Button variant="secondary" size="sm" onClick={onUndo}>
+              Undo
+            </Button>
+          ) : (
+            <span className="rec-skipped__done">
+              <CircleCheck aria-hidden="true" />
+              Skipped
+            </span>
+          )}
+        </div>
       </div>
+      {!pending.sent ? <TimeLeftLine deadline={pending.sendAt} windowMs={UNDO_WINDOW_MS} className="rec-skipped__line" /> : null}
       {!pending.sent ? (
         <fieldset className="rec-reasons">
           <legend className="rec-reasons__legend">Why? (optional, helps the picks get better)</legend>
@@ -110,7 +194,12 @@ function SkippedRow({ rec, pending, onUndo }: { rec: Recommendation; pending: Pe
   );
 }
 
-export function RecommendationCard({ rec, expanded = false, className }: RecommendationCardProps) {
+/** The list (or the detail page) the card sits in: the scope of the skip morph. */
+function morphScope(wrap: HTMLElement | null): ParentNode | null {
+  return wrap?.closest('.picks-list') ?? wrap?.parentElement ?? null;
+}
+
+export function RecommendationCard({ rec, expanded = false, hero = false, className }: RecommendationCardProps) {
   const now = useNow();
   const timeZone = useTimeZone();
   const overview = useOverview();
@@ -119,10 +208,62 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
   const [lockedUnknown, setLockedUnknown] = useState(false);
   const { decline, pending, undo } = useDecline(rec);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const barActive = useStickyBarActive(wrapRef, rec.id, !pending);
+  const betRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const oddsRef = useRef<HTMLSpanElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   const refreshPicks = useRefreshRecommendations();
+  const move = usePriceMove(rec.quote.odds);
 
-  if (pending) return <SkippedRow rec={rec} pending={pending} onUndo={undo} />;
+  // The skipped row shows once the morph has run (the store is already updated before it starts).
+  const [showSkipped, setShowSkipped] = useState(() => Boolean(pending));
+  const undoing = useRef(false);
+  const lastPending = useRef<PendingDecline | undefined>(pending);
+  if (pending) lastPending.current = pending;
+  if (!pending && showSkipped && !undoing.current) setShowSkipped(false);
+  const rowPending = pending ?? (undoing.current ? lastPending.current : undefined);
+  const skipped = showSkipped && rowPending !== undefined;
+
+  const barActive = useStickyBarActive(wrapRef, rec.id, !skipped, betRef, barRef);
+
+  const onDecline = () =>
+    decline(() => {
+      const wrap = wrapRef.current;
+      wrap?.setAttribute('data-morphing', '');
+      void morphPicks(morphScope(wrap), () => flushSync(() => setShowSkipped(true))).finally(() =>
+        wrap?.removeAttribute('data-morphing'),
+      );
+    });
+
+  const onUndo = () => {
+    // The store first, at once: the morph can never push an undo past the end of the window.
+    if (!undo()) return;
+    undoing.current = true;
+    const wrap = wrapRef.current;
+    wrap?.setAttribute('data-morphing', '');
+    void morphPicks(morphScope(wrap), () => flushSync(() => setShowSkipped(false))).finally(() => {
+      undoing.current = false;
+      wrap?.removeAttribute('data-morphing');
+    });
+  };
+
+  // Pick to detail: the match title, the odds and the DEMO chip travel to the detail page.
+  const nameShared = (el: HTMLElement | null, part: string) => el?.style.setProperty('view-transition-name', recTransitionName(rec.id, part));
+  const onOpenDetail = () => {
+    nameShared(titleRef.current, 'title');
+    nameShared(oddsRef.current, 'odds');
+    nameShared(chipsRef.current, 'chips');
+  };
+  const sharedStyle = (part: string) => (expanded ? { viewTransitionName: recTransitionName(rec.id, part) } : undefined);
+
+  if (skipped && rowPending) {
+    return (
+      <div className="rec-card-wrap" ref={wrapRef} data-rec-id={rec.id}>
+        <SkippedRow rec={rec} pending={rowPending} onUndo={onUndo} />
+      </div>
+    );
+  }
 
   const kickoff = formatKickoff(rec.fixture.kickoffUtc, timeZone, now);
   const expiresMs = new Date(rec.expiresAtUtc).getTime() - now.getTime();
@@ -134,6 +275,8 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
   const globalStop = overview.data?.globalStop === true;
   const marketOpen = rec.quote.marketStatus === 'OPEN';
   const awaiting = rec.status === 'AWAITING_USER';
+  // A pick whose outcome is unclear keeps saying so; that note wins over running out of time.
+  const ranOut = awaiting && expired && !lockedUnknown;
   const stopLink = settingForBlockCode('GLOBAL_STOP');
 
   // Why ACCEPT BET cannot be clicked, in plain words. First reason wins.
@@ -143,10 +286,10 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
       icon: <Lock aria-hidden="true" />,
       text: `${statusInfo.label}. ${statusInfo.explain}`,
     };
-  else if (expired)
+  else if (expired && !lockedUnknown)
     acceptBlock = {
       icon: <Timer aria-hidden="true" />,
-      text: 'This pick has expired. Prices may have changed, so it can no longer be accepted.',
+      text: 'This pick ran out of time. Prices may have changed, so it can no longer be accepted.',
     };
   else if (lockedUnknown)
     acceptBlock = {
@@ -175,23 +318,24 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
     if (kind === 'unknown') setLockedUnknown(true);
   };
 
-  const estimate = probabilityPercent(rec.estimatedProbability);
-  const implied = probabilityPercent(rec.impliedProbability);
-
   return (
-    <div className="rec-card-wrap" ref={wrapRef}>
+    <div className="rec-card-wrap" ref={wrapRef} data-rec-id={rec.id}>
       <LiquidGlass
         as="article"
         variant="card"
+        refract={hero ? 'in-view' : 'never'}
         className={['rec-card', expanded ? 'rec-card--expanded' : '', className ?? ''].join(' ')}
         aria-labelledby={titleId}
         data-status={rec.status}
+        data-expired={ranOut ? '' : undefined}
         data-bar={barActive ? 'sticky' : 'rest'}
       >
         <header className="rec-card__top">
           <p className="rec-card__fixture">
             <span className="rec-card__competition">{rec.fixture.competition}</span>
-            <span className="rec-card__match">{matchTitle(rec)}</span>
+            <span className="rec-card__match" ref={titleRef} style={sharedStyle('title')}>
+              {matchTitle(rec)}
+            </span>
             <span className="rec-card__kickoff">
               <Clock aria-hidden="true" />
               <span>
@@ -199,7 +343,7 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
               </span>
             </span>
           </p>
-          <div className="rec-card__chips">
+          <div className="rec-card__chips" ref={chipsRef} style={sharedStyle('chips')}>
             {!awaiting ? <StatusChip tone={statusInfo.tone} label={statusInfo.label} size="sm" title={statusInfo.explain} /> : null}
             <RecordChips mode={rec.mode} dataSource={rec.dataSource} />
           </div>
@@ -232,7 +376,7 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
           <p className="rec-card__headline">{rec.tacticalChange.headline}</p>
         </div>
 
-        <div className="rec-card__bet">
+        <div className="rec-card__bet" ref={betRef}>
           <div className="rec-card__bet-main">
             <span className="rec-card__label">The bet</span>
             <p className="rec-card__selection">{rec.market.label}</p>
@@ -242,41 +386,24 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
             </p>
           </div>
           <div className="rec-card__price">
-            <span className="rec-card__label">
-              Odds at {rec.quote.bookmaker} <InfoTip term="odds" align="end" />
+            <span className="rec-card__price-head" data-moved={move ? '' : undefined}>
+              <span className="rec-card__label rec-card__price-label">
+                Odds at {rec.quote.bookmaker} <InfoTip term="odds" align="end" />
+              </span>
+              {move ? (
+                <span key={move.key} className={`rec-card__move rec-card__move--${move.direction}`} aria-hidden="true">
+                  {move.direction === 'up' ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
+                  Price went {move.direction} from {move.from}
+                </span>
+              ) : null}
             </span>
-            <span className="rec-card__odds tabular">{formatOdds(rec.quote.odds)}</span>
+            <span className="rec-card__odds" ref={oddsRef} style={sharedStyle('odds')}>
+              <TickFigure value={formatOdds(rec.quote.odds)} decimal={rec.quote.odds} announce />
+            </span>
           </div>
         </div>
 
-        <div className="rec-card__chances">
-          <Meter
-            label="Chance it wins (our estimate)"
-            extra={<InfoTip term="estimatedProbability" />}
-            ariaLabel="Chance it wins (our estimate)"
-            valueText={formatProbabilityPlain(rec.estimatedProbability)}
-            percent={estimate}
-            tone="accent"
-          />
-          <Meter
-            label="Bookmaker's price implies"
-            extra={<InfoTip term="impliedProbability" />}
-            ariaLabel="Bookmaker's price implies"
-            valueText={formatProbabilityPlain(rec.impliedProbability)}
-            percent={implied}
-            tone="plain"
-          />
-          <p className="rec-card__ev">
-            <span>
-              Expected return:{' '}
-              <strong className="tabular">
-                {formatPercent(rec.expectedValue, { dp: 0, signed: true })} per 1 {rec.proposedStake.currency}
-              </strong>{' '}
-              (estimate)
-            </span>
-            <InfoTip term="expectedValue" align="end" />
-          </p>
-        </div>
+        <PriceScale rec={rec} className="rec-card__chances" />
 
         <div className="rec-card__confidence">
           <Meter
@@ -285,7 +412,9 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
             ariaLabel="Confidence in this analysis"
             valueText={`${rec.confidence}/100`}
             percent={rec.confidence}
-            tone="score"
+            tone="neutral"
+            drawId={`confidence-${rec.id}`}
+            index={1}
             note="How much we trust our own numbers. It is not the chance of winning."
           />
         </div>
@@ -295,7 +424,7 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
             <dt>
               Stake <InfoTip term="stake" />
             </dt>
-            <dd className="tabular">{formatMoney(rec.proposedStake)}</dd>
+            <dd className="rec-card__figure figure">{formatMoney(rec.proposedStake)}</dd>
             <dd className="rec-card__estimate">estimate until accepted</dd>
             {rec.stakeExplanation ? (
               <dd className="rec-card__estimate rec-card__sized" data-testid="stake-explanation">
@@ -305,7 +434,7 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
           </div>
           <div>
             <dt>Pays back if it wins</dt>
-            <dd className="tabular">{formatMoney(rec.potentialReturn)}</dd>
+            <dd className="rec-card__figure figure">{formatMoney(rec.potentialReturn)}</dd>
             <dd className="rec-card__estimate">estimate until accepted</dd>
           </div>
         </dl>
@@ -322,36 +451,49 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
           <li className={expired ? 'is-expired' : soon ? 'is-soon' : ''}>
             <Timer aria-hidden="true" />
             <span>
-              {expired ? 'Expired' : `Expires ${formatRelative(rec.expiresAtUtc, now)}`}
+              {expired ? `Closed ${formatRelative(rec.expiresAtUtc, now)}` : `Expires ${formatRelative(rec.expiresAtUtc, now)}`}
               <InfoTip term="recommendationExpiry" align="end" />
             </span>
           </li>
         </ul>
 
         {awaiting || acceptBlock ? (
-          <div className="rec-card__decide">
-            {acceptBlock ? (
-              <p className="rec-card__blocked">
-                {acceptBlock.icon}
-                <span>{acceptBlock.text}</span>
+          <div className="rec-card__decide" ref={barRef}>
+            {ranOut ? (
+              // Expiry is a state, in place: no buttons, one note with a clock and the words.
+              <p className="rec-card__ran-out">
+                <Clock aria-hidden="true" />
+                <span>
+                  <strong>Ran out of time.</strong> The price may have changed, so this pick can no longer be accepted. It leaves
+                  the list when you refresh it.
+                </span>
               </p>
-            ) : null}
-            {awaiting ? (
-              <div className="rec-card__actions">
-                <Button variant="decline" block onClick={decline} disabled={declineDisabled} aria-describedby={titleId}>
-                  Don't bet
-                </Button>
-                <Button
-                  variant="accept"
-                  block
-                  onClick={() => setSheetOpen(true)}
-                  disabled={acceptBlock !== null}
-                  aria-describedby={titleId}
-                >
-                  Accept bet
-                </Button>
-              </div>
-            ) : null}
+            ) : (
+              <>
+                {acceptBlock ? (
+                  <p className="rec-card__blocked">
+                    {acceptBlock.icon}
+                    <span>{acceptBlock.text}</span>
+                  </p>
+                ) : null}
+                {awaiting ? (
+                  <div className="rec-card__actions">
+                    <Button variant="decline" block onClick={onDecline} disabled={declineDisabled} aria-describedby={titleId}>
+                      Don't bet
+                    </Button>
+                    <Button
+                      variant="accept"
+                      block
+                      onClick={() => setSheetOpen(true)}
+                      disabled={acceptBlock !== null}
+                      aria-describedby={titleId}
+                    >
+                      Accept bet
+                    </Button>
+                  </div>
+                ) : null}
+              </>
+            )}
           </div>
         ) : null}
 
@@ -379,17 +521,21 @@ export function RecommendationCard({ rec, expanded = false, className }: Recomme
         </div>
 
         {!expanded ? (
-          <Link to={`/picks/${encodeURIComponent(rec.id)}`} className="rec-card__detail-link">
+          <Link to={`/picks/${encodeURIComponent(rec.id)}`} className="rec-card__detail-link" viewTransition onClick={onOpenDetail}>
             Open full details and history
             <ArrowRight aria-hidden="true" />
           </Link>
         ) : null}
 
-        <AcceptSheet rec={rec} open={sheetOpen} onClose={() => {
+        <AcceptSheet
+          rec={rec}
+          open={sheetOpen}
+          onClose={() => {
             setSheetOpen(false);
             refreshPicks();
           }}
-          onResult={onResult} />
+          onResult={onResult}
+        />
       </LiquidGlass>
     </div>
   );

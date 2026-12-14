@@ -7,6 +7,12 @@
  *    (NEEDS_REAPPROVAL, shows old vs new), or blocked (with the setting that
  *    caused it).
  *
+ * Motion: the sheet enters as one block (16 px over 220 ms, LITE glass, then the refraction blooms)
+ * and nothing inside it moves after it can be read. The figures you confirm are frozen. Only a price
+ * change plays once: the new terms table rolls the changed digits when it mounts, and its confirm
+ * control (present and placed from the first frame, never moved) takes a click once the roll is over.
+ * There is no drag to dismiss.
+ *
  * One idempotency key per attempt. A retry after a lost connection reuses the
  * same key, so the server can never create a second bet. New terms after a
  * re-approval are a new attempt with a new key.
@@ -18,8 +24,11 @@ import type { AcceptOutcome, BetIntent, Money, Recommendation } from '../../../a
 import { useAcceptRecommendation } from '../../../api/hooks';
 import { ApiClientError, errorMessage } from '../../../api/client';
 import { formatMoney, formatOdds } from '../../../lib/format';
+import { useMotionPreference } from '../../../lib/motion/preference';
+import { DUR } from '../../../lib/motion/tokens';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/Button';
+import { TickFigure } from '../../ui/TickFigure';
 import { newIdempotencyKey } from '../common/hooks';
 import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
 import { BET_STATE_INFO, settingForBlockCode } from '../common/labels';
@@ -76,6 +85,7 @@ function isLossLimitCode(code: string): boolean {
 
 function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
   const ret = returnFor(terms.stake, terms.odds);
+  // Words wrap and read from the start; only the three figures sit right-aligned in tabular mono.
   return (
     <dl className="accept-summary">
       <div>
@@ -94,18 +104,154 @@ function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
       </div>
       <div>
         <dt>Odds</dt>
-        <dd className="tabular">{formatOdds(terms.odds)}</dd>
+        <dd className="accept-summary__figure">
+          <TickFigure value={formatOdds(terms.odds)} decimal={terms.odds} frozen />
+        </dd>
       </div>
       <div>
         <dt>Stake</dt>
-        <dd className="tabular">{formatMoney(terms.stake)}</dd>
+        <dd className="accept-summary__figure">
+          <TickFigure value={formatMoney(terms.stake)} decimal={terms.stake.amount} frozen />
+        </dd>
       </div>
       <div>
         <dt>Pays back if it wins</dt>
-        <dd className="tabular">{formatMoney(ret)}</dd>
+        <dd className="accept-summary__figure">
+          <TickFigure value={formatMoney(ret)} decimal={ret.amount} frozen />
+        </dd>
       </div>
     </dl>
   );
+}
+
+/**
+ * A "Now" figure in the new terms table: rolls once from what you saw to the new value when the table
+ * mounts, and always lands on the exact string. Screen readers get only the final value.
+ */
+function RollOnce({ from, to, decimalFrom, decimalTo }: { from: string; to: string; decimalFrom: string; decimalTo: string }) {
+  const [shown, setShown] = useState({ value: from, decimal: decimalFrom });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setShown({ value: to, decimal: decimalTo }));
+    return () => cancelAnimationFrame(frame);
+  }, [to, decimalTo]);
+  return (
+    <>
+      <span className="visually-hidden">{to}</span>
+      <span aria-hidden="true">
+        <TickFigure value={shown.value} decimal={shown.decimal} />
+      </span>
+    </>
+  );
+}
+
+/** False until the price-moved roll is over (at once under reduced motion). */
+function useRollDone(): boolean {
+  const reduced = useMotionPreference() === 'reduced';
+  const [done, setDone] = useState(reduced);
+  useEffect(() => {
+    if (reduced) {
+      setDone(true);
+      return;
+    }
+    // One frame for the roll to start, then its --dur-base.
+    const t = setTimeout(() => setDone(true), DUR.base + 32);
+    return () => clearTimeout(t);
+  }, [reduced]);
+  return done;
+}
+
+function Reapproval({
+  terms,
+  newOdds,
+  newStake,
+  reason,
+  isPaper,
+}: {
+  terms: Terms;
+  newOdds: string;
+  newStake: Money;
+  reason: string;
+  isPaper: boolean;
+}) {
+  const oldRet = returnFor(terms.stake, terms.odds);
+  const newRet = returnFor(newStake, newOdds);
+  const rows = [
+    { what: 'Odds', old: formatOdds(terms.odds), now: formatOdds(newOdds), oldD: terms.odds, nowD: newOdds },
+    { what: 'Stake', old: formatMoney(terms.stake), now: formatMoney(newStake), oldD: terms.stake.amount, nowD: newStake.amount },
+    { what: 'Pays back if it wins', old: formatMoney(oldRet), now: formatMoney(newRet), oldD: oldRet.amount, nowD: newRet.amount },
+  ];
+  return (
+    <div className="accept-status" role="alert">
+      <p className="accept-lead">
+        <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {reason}
+      </p>
+      <div className="f-table-wrap">
+        <table className="f-table accept-compare">
+          <caption className="visually-hidden">Old and new terms</caption>
+          <thead>
+            <tr>
+              <th scope="col">What</th>
+              <th scope="col" className="num">
+                You saw
+              </th>
+              <th scope="col" className="num">
+                Now
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const changed = r.old !== r.now;
+              return (
+                <tr key={r.what}>
+                  <th scope="row">{r.what}</th>
+                  <td className="num figure">{r.old}</td>
+                  <td className={['num', 'figure', changed ? 'accept-compare__new' : ''].join(' ')}>
+                    {changed ? <RollOnce from={r.old} to={r.now} decimalFrom={r.oldD} decimalTo={r.nowD} /> : r.now}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="accept-lead">
+        Place a {isPaper ? 'PAPER' : 'REAL-MONEY'} bet of <strong>{formatMoney(newStake)}</strong> at odds{' '}
+        <strong>{formatOdds(newOdds)}</strong> instead? {isPaper ? 'No real money is used.' : ''}
+      </p>
+    </div>
+  );
+}
+
+function ReapprovalActions({ onClose, onConfirm }: { onClose: () => void; onConfirm: () => void }) {
+  const ready = useRollDone();
+  return (
+    <div className="accept-actions">
+      <Button variant="secondary" onClick={onClose}>
+        No, leave it
+      </Button>
+      <Button variant="accept" size="md" onClick={onConfirm} disabled={!ready}>
+        Yes, at the new price
+      </Button>
+    </div>
+  );
+}
+
+function Working() {
+  const reduced = useMotionPreference() === 'reduced';
+  if (reduced) {
+    return (
+      <span className="spinner spinner--static accept-status__working" aria-hidden="true">
+        <span className="spinner__dots">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="spinner__word">Working</span>
+      </span>
+    );
+  }
+  return <LoaderCircle className="accept-status__spinner" aria-hidden="true" />;
 }
 
 export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) {
@@ -167,6 +313,8 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   const paperWord = isPaper ? 'paper bet' : 'real-money bet';
   let title: string;
   let body: ReactNode;
+  // The action row lives in the sheet's sticky footer: always visible while the summary scrolls.
+  let actions: ReactNode = null;
 
   switch (step.kind) {
     case 'confirm': {
@@ -184,15 +332,17 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
             you again.
           </p>
           <ResponsibleGamblingNote />
-          <div className="accept-actions">
-            <Button variant="secondary" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button variant="accept" size="md" onClick={() => submit(step.terms)}>
-              {isPaper ? 'Yes, place paper bet' : 'Yes, place real bet'}
-            </Button>
-          </div>
         </>
+      );
+      actions = (
+        <div className="accept-actions">
+          <Button variant="secondary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant="accept" size="md" onClick={() => submit(step.terms)}>
+            {isPaper ? 'Yes, place paper bet' : 'Yes, place real bet'}
+          </Button>
+        </div>
       );
       break;
     }
@@ -200,7 +350,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
       title = 'Checking the price again...';
       body = (
         <div className="accept-status" role="status">
-          <LoaderCircle className="accept-status__spinner" aria-hidden="true" />
+          <Working />
           <p className="accept-lead">Please wait a moment and keep the app open.</p>
           <p className="accept-note">We make sure the price and your limits are still OK before anything is placed.</p>
         </div>
@@ -269,66 +419,15 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
       break;
     }
     case 'reapproval': {
-      const oldRet = returnFor(step.terms.stake, step.terms.odds);
-      const newRet = returnFor(step.newStake, step.newOdds);
+      const next = step;
       title = 'The price changed. Still want it?';
-      body = (
-        <div className="accept-status" role="alert">
-          <p className="accept-lead">
-            <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {step.reason}
-          </p>
-          <div className="f-table-wrap">
-            <table className="f-table accept-compare">
-              <caption className="visually-hidden">Old and new terms</caption>
-              <thead>
-                <tr>
-                  <th scope="col">What</th>
-                  <th scope="col" className="num">
-                    You saw
-                  </th>
-                  <th scope="col" className="num">
-                    Now
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Odds</th>
-                  <td className="num">{formatOdds(step.terms.odds)}</td>
-                  <td className={['num', step.newOdds !== step.terms.odds ? 'accept-compare__new' : ''].join(' ')}>{formatOdds(step.newOdds)}</td>
-                </tr>
-                <tr>
-                  <th scope="row">Stake</th>
-                  <td className="num">{formatMoney(step.terms.stake)}</td>
-                  <td className={['num', step.newStake.amount !== step.terms.stake.amount ? 'accept-compare__new' : ''].join(' ')}>
-                    {formatMoney(step.newStake)}
-                  </td>
-                </tr>
-                <tr>
-                  <th scope="row">Pays back if it wins</th>
-                  <td className="num">{formatMoney(oldRet)}</td>
-                  <td className={['num', newRet.amount !== oldRet.amount ? 'accept-compare__new' : ''].join(' ')}>{formatMoney(newRet)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="accept-lead">
-            Place a {isPaper ? 'PAPER' : 'REAL-MONEY'} bet of <strong>{formatMoney(step.newStake)}</strong> at odds{' '}
-            <strong>{formatOdds(step.newOdds)}</strong> instead? {isPaper ? 'No real money is used.' : ''}
-          </p>
-          <div className="accept-actions">
-            <Button variant="secondary" onClick={onClose}>
-              No, leave it
-            </Button>
-            <Button
-              variant="accept"
-              size="md"
-              onClick={() => submit({ key: newIdempotencyKey(), odds: step.newOdds, stake: step.newStake })}
-            >
-              Yes, at the new price
-            </Button>
-          </div>
-        </div>
+      body = <Reapproval terms={next.terms} newOdds={next.newOdds} newStake={next.newStake} reason={next.reason} isPaper={isPaper} />;
+      actions = (
+        <ReapprovalActions
+          key={`${next.terms.key}-${next.newOdds}-${next.newStake.amount}`}
+          onClose={onClose}
+          onConfirm={() => submit({ key: newIdempotencyKey(), odds: next.newOdds, stake: next.newStake })}
+        />
       );
       break;
     }
@@ -401,7 +500,7 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   }
 
   return (
-    <BottomSheet open={open} onClose={closeIfIdle} title={title} className="accept-sheet">
+    <BottomSheet open={open} onClose={closeIfIdle} title={title} className="accept-sheet" tintFloor="money" stickyFooter={actions ?? undefined}>
       <div className="accept-body" aria-live="polite">
         {body}
       </div>

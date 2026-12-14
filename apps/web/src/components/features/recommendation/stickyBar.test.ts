@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_VISIBLE_PX, pickActive } from './stickyBar';
+import { MIN_VISIBLE_PX, betHasPassed, pickActive } from './stickyBar';
 
 describe('pickActive', () => {
   it('the card with the most of itself on screen wins', () => {
@@ -18,5 +18,14 @@ describe('pickActive', () => {
   });
   it('nothing visible means nothing sticks', () => {
     expect(pickActive(new Map())).toBeNull();
+  });
+});
+
+describe('betHasPassed', () => {
+  it('the bar only sticks once the price block is above its top edge', () => {
+    // Bar zone starts at 700 px from the top of the viewport.
+    expect(betHasPassed(760, 700)).toBe(false); // price still under where the bar would sit
+    expect(betHasPassed(700, 700)).toBe(true);
+    expect(betHasPassed(-40, 700)).toBe(true); // scrolled past the top of the screen
   });
 });

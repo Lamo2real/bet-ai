@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
-import { Inbox, SlidersHorizontal } from 'lucide-react';
+import { ArrowUp, Clock, Inbox, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { EmptyState } from '../../components/ui/States';
 import { Button } from '../../components/ui/Button';
+import { StatusChip } from '../../components/ui/StatusChip';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { useNow } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import {
   EMPTY_FILTERS,
@@ -14,10 +17,15 @@ import {
   type FilterOptions,
   type FilterValues,
 } from '../../components/features/recommendation/RecommendationFilters';
+import { morphPicks } from '../../components/features/recommendation/listMorph';
+import { arrivalIndex, commitHeld, hasRunOut, heldPillLabel, reconcileHeld, type HeldList } from './heldList';
 import '../../components/features/recommendation/recommendation.css';
 import './picks.css';
 
 const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
+
+/** After this long without an answer the intro says the server is slow (the skeleton stays). */
+export const SLOW_AFTER_MS = 4_000;
 
 /** Filters live in the URL, so a filtered inbox can be bookmarked and Back works. */
 function useFilterParams(): [FilterValues, (v: FilterValues) => void] {
@@ -42,13 +50,39 @@ function uniqueSorted(list: string[]): string[] {
   return Array.from(new Set(list.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 }
 
+/** True once `pending` has lasted `ms`. */
+function useSlow(pending: boolean, ms: number): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) {
+      setSlow(false);
+      return;
+    }
+    const t = setTimeout(() => setSlow(true), ms);
+    return () => clearTimeout(t);
+  }, [pending, ms]);
+  return slow;
+}
+
 export default function PicksPage() {
   const viewport = useViewport();
+  const now = useNow();
   const [filters, setFilters] = useFilterParams();
   const apiFilter = toApiFilter(filters);
+  const filterKey = JSON.stringify(apiFilter);
   const list = useRecommendations(apiFilter);
   // Unfiltered list, only to fill the filter menus with what exists.
   const all = useRecommendations();
+  const slow = useSlow(list.isPending, SLOW_AFTER_MS);
+
+  // What is on screen. Background refetches never insert above the card in view (heldList.ts).
+  const [held, setHeld] = useState<HeldList | null>(null);
+  const [arrived, setArrived] = useState<string[]>([]);
+  const listRef = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    if (!list.data) return;
+    setHeld((prev) => reconcileHeld(prev, filterKey, list.data, Date.now()));
+  }, [list.data, filterKey]);
 
   const options: FilterOptions = useMemo(() => {
     const src = all.data ?? list.data ?? [];
@@ -60,11 +94,27 @@ export default function PicksPage() {
   }, [all.data, list.data]);
 
   const filtered = Object.keys(apiFilter).some((k) => k !== 'status') || filters.status !== EMPTY_FILTERS.status;
-  const recs = list.data ?? [];
-  const waiting = recs.filter((r) => r.status === 'AWAITING_USER').length;
+  const current = held && held.key === filterKey ? held : null;
+  const recs = current?.shown ?? list.data ?? [];
+  const nowMs = now.getTime();
+  const ranOut = recs.filter((r) => r.status === 'AWAITING_USER' && hasRunOut(r, nowMs)).length;
+  const waiting = recs.filter((r) => r.status === 'AWAITING_USER' && !hasRunOut(r, nowMs)).length;
+  const pill = heldPillLabel(current?.held.length ?? 0, ranOut);
+
+  const refreshList = () => {
+    const data = list.data;
+    if (!current || !data) return;
+    const { next, arrived: came } = commitHeld(current, data, Date.now());
+    void morphPicks(listRef.current, () =>
+      flushSync(() => {
+        setHeld(next);
+        setArrived(came);
+      }),
+    );
+  };
 
   let summary: string;
-  if (list.isPending) summary = 'Loading your picks...';
+  if (list.isPending) summary = slow ? 'Still loading. The server is slow to answer.' : 'Loading your picks...';
   else if (list.isError) summary = 'Your picks could not be loaded.';
   else if (filters.status === 'AWAITING_USER') {
     summary =
@@ -76,9 +126,10 @@ export default function PicksPage() {
   return (
     <PageStack className="picks-page">
       <div className="picks-head">
-        <div className="picks-head__text">
+        <div className="picks-head__text plate-band">
           <p className="picks-head__summary" aria-live="polite">
-            {summary}
+            {list.isPending && slow ? <StatusChip tone="expected" label="Slow" icon={<Clock aria-hidden="true" />} size="sm" /> : null}
+            <span>{summary}</span>
           </p>
           <p className="picks-head__hint">
             The AI only suggests. Nothing is ever placed until you press Accept bet and confirm.
@@ -122,16 +173,37 @@ export default function PicksPage() {
           />
         )
       ) : (
-        <>
-        <h2 className="visually-hidden">Your picks</h2>
-        <ul className="picks-list" aria-label="Picks">
-          {recs.map((r) => (
-            <li key={r.id}>
-              <RecommendationCard rec={r} />
-            </li>
-          ))}
-        </ul>
-        </>
+        <section className="picks-feed" aria-labelledby="picks-list-title">
+          <h2 id="picks-list-title" className="visually-hidden">
+            Your picks
+          </h2>
+          {/* A zero-height sticky slot: the pill floats over the list and never pushes a card down. */}
+          <div className="picks-held" data-open={pill ? '' : undefined}>
+            {pill ? (
+              <button type="button" className="picks-held__pill" onClick={refreshList}>
+                {(current?.held.length ?? 0) > 0 ? <ArrowUp aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
+                <span>{pill}</span>
+              </button>
+            ) : null}
+          </div>
+          <p className="visually-hidden" aria-live="polite">
+            {(current?.held.length ?? 0) > 0 ? `${pill}.` : ''}
+          </p>
+          <ul className="picks-list" aria-label="Picks" ref={listRef}>
+            {recs.map((r, i) => {
+              const enter = arrivalIndex(arrived, r.id);
+              return (
+                <li
+                  key={r.id}
+                  className={enter !== null ? 'picks-list__arrived' : undefined}
+                  style={enter !== null ? ({ '--i': enter } as CSSProperties) : undefined}
+                >
+                  <RecommendationCard rec={r} hero={i === 0} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </PageStack>
   );

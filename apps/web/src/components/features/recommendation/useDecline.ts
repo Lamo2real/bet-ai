@@ -4,10 +4,14 @@ import { useRejectRecommendation } from '../../../api/hooks';
 import { errorMessage } from '../../../api/client';
 import { useViewport } from '../../../app/useViewport';
 import { useToast } from '../../ui/Toast';
-import { UNDO_WINDOW_MS, clearDecline, scheduleDecline, undoDecline, usePendingDecline } from './declineStore';
+import { UNDO_WINDOW_MS, clearDecline, getDeclineDeadline, scheduleDecline, undoDecline, usePendingDecline } from './declineStore';
 import { betTitle } from './recFormat';
 
-/** DON'T BET: hide now, Undo for 10 s, then send (with the optional reason). */
+/**
+ * DON'T BET: hide now, Undo for 10 s, then send (with the optional reason). `decline` schedules the
+ * skip first and only then calls `onScheduled` (the card's skip morph), so no animation can delay the
+ * store.
+ */
 export function useDecline(rec: Recommendation) {
   const reject = useRejectRecommendation();
   const { toast } = useToast();
@@ -16,7 +20,7 @@ export function useDecline(rec: Recommendation) {
   const title = betTitle(rec);
   const { mutateAsync } = reject;
 
-  const decline = useCallback(() => {
+  const decline = useCallback((onScheduled?: () => void) => {
     scheduleDecline(rec.id, (id, reason, { keepalive }) => {
       mutateAsync({ id, body: reason ? { reason } : {}, keepalive }).catch((err: unknown) => {
         clearDecline(id);
@@ -28,6 +32,7 @@ export function useDecline(rec: Recommendation) {
         });
       });
     });
+    onScheduled?.();
     // On phones the skipped row itself says it, counts down and has Undo and the reason chips. A toast there
     // would sit on top of those chips and the next card's decision bar.
     if (phone) return;
@@ -37,6 +42,10 @@ export function useDecline(rec: Recommendation) {
       title: 'Skipped. No bet placed.',
       description: title,
       duration: UNDO_WINDOW_MS,
+      // The store owns the window: the toast reads its deadline, so it can never offer Undo after the
+      // skip was sent, and hovering it does not stretch the window.
+      deadline: getDeclineDeadline(rec.id),
+      windowMs: UNDO_WINDOW_MS,
       action: {
         label: 'Undo',
         onClick: () => {

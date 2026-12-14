@@ -87,11 +87,17 @@ describe('RecommendationCard', () => {
 
   it('shows chance of winning and confidence as separate, labelled values', () => {
     setup();
-    const ours = screen.getByRole('meter', { name: 'Chance it wins (our estimate)' });
-    const implied = screen.getByRole('meter', { name: "Bookmaker's price implies" });
+    // One price scale: our estimate and the bookmaker's chance on the same ruler, with the gap in words.
+    const scale = screen.getByRole('img', { name: /^Chance it wins, our estimate against the bookmaker's price/ });
+    expect(scale).toHaveAccessibleName(
+      "Chance it wins, our estimate against the bookmaker's price, on a scale from 0 to 100 percent. Our estimate 28%, about 1 in 4. Bookmaker's price implies 20%, about 1 in 5. 8 points above the price",
+    );
+    // The figures are printed too, each next to its label.
+    const legend = scale.closest('.price-scale')!;
+    expect(within(legend as HTMLElement).getByText('Chance it wins (our estimate)').closest('div')).toHaveTextContent('28%, about 1 in 4');
+    expect(within(legend as HTMLElement).getByText("Bookmaker's price implies").closest('div')).toHaveTextContent('20%, about 1 in 5');
+    expect(within(legend as HTMLElement).getByText('8 points above the price')).toBeInTheDocument();
     const confidence = screen.getByRole('meter', { name: 'Confidence in this analysis' });
-    expect(ours).toHaveAttribute('aria-valuetext', '28%, about 1 in 4');
-    expect(implied).toHaveAttribute('aria-valuetext', '20%, about 1 in 5');
     expect(confidence).toHaveAttribute('aria-valuetext', '91/100');
     expect(screen.getByText('91/100')).toBeInTheDocument();
     expect(screen.getByText(/It is not the chance of winning/)).toBeInTheDocument();
@@ -140,7 +146,10 @@ describe('RecommendationCard', () => {
     const table = within(sheet).getByRole('table');
     expect(within(table).getByRole('row', { name: /Odds 5.00 4.40/ })).toBeInTheDocument();
 
-    await user.click(within(sheet).getByRole('button', { name: 'Yes, at the new price' }));
+    // The confirm is in place from the first frame and takes a click once the new figures have landed.
+    const confirm = within(sheet).getByRole('button', { name: 'Yes, at the new price' });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    await user.click(confirm);
     expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
 
     const calls = acceptCalls(api.calls);
