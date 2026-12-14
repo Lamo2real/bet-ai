@@ -9,6 +9,7 @@ import {
 } from '../background/customBackground';
 import {
   COLOR_PALETTES,
+  DEFAULT_COLOR_BACKGROUND,
   clearColorBackground,
   colorCss,
   saveColorBackground,
@@ -79,7 +80,7 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
   const setCount = (n: number) => {
     const base = colors.colors;
     const next = base.slice(0, n);
-    while (next.length < n) next.push(base[base.length - 1] ?? '#1b2a6b');
+    while (next.length < n) next.push(base[base.length - 1] ?? DEFAULT_COLOR_BACKGROUND.colors[0]!);
     setColors({ ...colors, colors: next });
   };
 

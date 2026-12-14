@@ -116,7 +116,7 @@ export default function BetsPage() {
           { value: 'LIVE', label: bets.data ? `Real money (${liveCount})` : 'Real money', icon: <Zap /> },
         ]}
       />
-      <p className="muted">
+      <p className="bets-intro plate-band">
         {mode === 'PAPER'
           ? 'Paper bets are practice. They are tracked like real bets, but no real money moves.'
           : 'Real-money bets use money in your bookmaker account. This is kept apart from paper bets.'}
