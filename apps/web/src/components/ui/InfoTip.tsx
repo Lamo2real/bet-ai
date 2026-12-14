@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { GLOSSARY, type GlossaryKey } from '../../lib/glossary';
+import { usePresence } from '../../lib/motion/usePresence';
+import { DUR } from '../../lib/motion/tokens';
 
 export interface InfoTipProps {
   /** Glossary entry to explain. */
@@ -15,7 +17,7 @@ export interface InfoTipProps {
 /**
  * A small "?" button that opens a plain-language explanation.
  * Click or Enter/Space toggles, Escape or a click elsewhere closes, focus
- * returns to the button.
+ * returns to the button. The bubble enters 8 px from the button (--dur-base) and leaves in 140 ms.
  */
 export function InfoTip({ term, title, children, align = 'start', className }: InfoTipProps) {
   const [open, setOpen] = useState(false);
@@ -24,6 +26,7 @@ export function InfoTip({ term, title, children, align = 'start', className }: I
   const btnRef = useRef<HTMLButtonElement>(null);
   const entry = term ? GLOSSARY[term] : undefined;
   const heading = title ?? entry?.term ?? 'What does this mean?';
+  const presence = usePresence<HTMLSpanElement>(open, { exitMs: DUR.exit });
 
   useEffect(() => {
     if (!open) return;
@@ -57,8 +60,15 @@ export function InfoTip({ term, title, children, align = 'start', className }: I
       >
         <span aria-hidden="true">?</span>
       </button>
-      {open ? (
-        <span id={id} role="note" className={`infotip__bubble infotip__bubble--${align}`}>
+      {presence.mounted ? (
+        <span
+          ref={presence.ref}
+          id={id}
+          role="note"
+          className={`infotip__bubble infotip__bubble--${align}`}
+          data-state={presence.state}
+          aria-hidden={presence.state === 'closing' ? true : undefined}
+        >
           <strong className="infotip__title">{heading}</strong>
           {children ?? (
             <>

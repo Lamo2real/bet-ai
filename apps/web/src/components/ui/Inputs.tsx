@@ -1,5 +1,6 @@
 import { useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
+import { SlidingIndicator } from './SlidingIndicator';
 
 // ---------------------------------------------------------------------------
 // Switch
@@ -227,13 +228,18 @@ export interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
-/** A row of mutually exclusive choices. Native radios underneath: arrow keys work. */
+/**
+ * A row of mutually exclusive choices. Native radios underneath: arrow keys work. One indicator
+ * glides to the chosen option (SlidingIndicator); without it the option's own fill shows.
+ */
 export function SegmentedControl<T extends string>({ label, options, value, onChange, hideLabel, className }: SegmentedControlProps<T>) {
   const name = useId();
+  const trackRef = useRef<HTMLDivElement>(null);
   return (
     <fieldset className={['segmented', className ?? ''].join(' ')}>
       <legend className={hideLabel ? 'visually-hidden' : 'segmented__legend'}>{label}</legend>
-      <div className="segmented__track">
+      <div className="segmented__track" ref={trackRef}>
+        <SlidingIndicator containerRef={trackRef} selector=".segmented__option.is-selected" selectedKey={value} className="segmented__indicator" />
         {options.map((o) => (
           <label key={o.value} className={['segmented__option', o.value === value ? 'is-selected' : ''].join(' ')}>
             <input

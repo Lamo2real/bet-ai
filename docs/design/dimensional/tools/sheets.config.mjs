@@ -198,6 +198,7 @@ export const SHEETS = [
       [5, 'DON\'T BET turns the card into a skipped card with Undo for 10 s. Nothing is sent during the undo window.'],
       [6, 'FIXED: the skipped card uses P1 / P2 (was 16 all round), so its content lines up with the cards around it.'],
       [0, 'Paper mode only. Nothing here submits or implies real money.'],
+      [0, 'Frame budget (2026-12-14, 390 x 844, 4x CPU throttle, rAF): sheet open p50 16.7 ms, p95 33.4 ms, 18 of 171 frames over 20 ms. The entrance itself holds 16.7 ms; the slow frames come after it settles, while the full-size sheet and the bottom bar refract (2 surfaces). OVER BUDGET: open item for the shell and picks branches.'],
       [0, 'Safer gambling note RG (DETAIL C, measured) sits above the actions in the confirm step, and after the reason (outside the alert) when a loss limit blocks a bet: hairline 1, pad-top 12, lines 4 apart, text-sm 14 muted, links 24 tall, sheet body gap 16.'],
     ],
     marks: [[1, 'phone', 'main'], [2, 'tablet', 'main']],

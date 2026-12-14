@@ -1,8 +1,8 @@
 /*
- * Liquid glass surface. The refraction itself is an inline
- * `backdrop-filter: url(#id) ...` set by LiquidGlass.tsx (Chromium, FULL).
- * Everything here is the shared body: tint, lit rim, inner glow, shadow and
- * the LITE / OFF fallbacks.
+ * Liquid glass surface (design system 4, ADR 0008 and 0017).
+ * The refraction itself is a `backdrop-filter: url(#id) ...` on .lg__refract, set by LiquidGlass.tsx
+ * (Chromium, FULL, chrome only). Everything here is the shared body: tint, neutral rim, pointer rim,
+ * shadow, the LITE layer that fades out when the glass settles, and the LITE / OFF fallbacks.
  */
 
 :where(.lg) {
@@ -16,17 +16,15 @@
   box-shadow:
     inset 1px 1px 0 -0.5px var(--glass-rim),
     inset -1px -1px 0 -0.5px var(--glass-rim-soft),
-    inset 0 0 28px var(--glass-glow),
     var(--lg-shadow, var(--shadow-2));
   color: var(--color-text);
-  /* Fallback first: LITE look. FULL overrides inline in Chromium. */
+  /* Fallback first: LITE look on the surface itself. Surfaces that may refract move it to .lg__lite. */
   -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
 }
 
-/* Gradient hairline: brighter at the top-left light source, a faint warm
-   return at the bottom-right. Drawn with a masked pseudo element so it
-   follows the radius exactly. */
+/* Neutral hairline rim: brighter where the light comes from, no warm return. Drawn with a masked
+   pseudo element so it follows the radius exactly. */
 .lg::after {
   content: '';
   position: absolute;
@@ -35,10 +33,9 @@
   padding: 1px;
   background: linear-gradient(
     140deg,
-    rgb(255 255 255 / 0.5) 0%,
-    rgb(255 255 255 / 0.08) 32%,
-    rgb(255 255 255 / 0.02) 60%,
-    rgb(255 150 110 / 0.18) 100%
+    var(--rim-hi) 0%,
+    var(--rim-mid) 32%,
+    var(--rim-lo) 100%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -49,6 +46,47 @@
     linear-gradient(#000 0 0);
   pointer-events: none;
   z-index: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+/* ---------- Layers (surfaces that may refract) ----------
+ * The surface itself runs no backdrop filter (a filtering parent would hide the page from its layers).
+ * .lg__refract (bottom) bends the page; .lg__lite (top) blurs it and fades out over --dur-bloom when
+ * refraction switches on, like a lens coming into focus. Back to LITE is instant. */
+.lg[data-glass-layers] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lg__lite,
+.lg__refract {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.lg__refract {
+  z-index: -2;
+}
+.lg__lite {
+  z-index: -1;
+  -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+}
+/* While a sheet or dialog moves (data-glass-settling), its entrance animates opacity on the surface
+   itself. An ancestor with opacity below 1 is a backdrop root in Chromium, so a child layer would see
+   nothing behind the sheet and the page would show sharp through the tint. So the moving surface
+   keeps the LITE blur on itself, and the layer takes over (same blur, no visible change) once still. */
+.lg[data-glass-layers][data-glass-settling] {
+  -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+}
+.lg[data-glass-settling] > .lg__lite {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.lg[data-glass-render='refract'] > .lg__lite {
+  opacity: 0;
+  transition: opacity var(--dur-bloom) var(--ease-out);
 }
 
 .lg__defs {
@@ -57,6 +95,42 @@
   block-size: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+/* ---------- Pointer-lit rim (fine pointers only) ----------
+ * usePointerRim writes --lx / --ly on the surface under the pointer. A soft highlight follows it along
+ * the 1 px rim. It replaces the fixed light that made every card look identically lit. */
+@media (hover: hover) and (pointer: fine) {
+  .lg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(160px circle at var(--lx, -400px) var(--ly, -400px), var(--rim-pointer), transparent 70%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  .lg[data-rim-lit]::before {
+    opacity: 1;
+  }
+}
+html[data-motion='reduced'] .lg::before {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .lg::before {
+    display: none;
+  }
 }
 
 /* Variants */
@@ -70,11 +144,13 @@
 .lg--tint-regular { --lg-tint: var(--glass-tint); }
 .lg--tint-strong { --lg-tint: var(--glass-tint-strong); }
 
-/* Refracting: the bend does the work, so the tint can be lighter while text
-   still sits on at least --glass-tint. */
-.lg[data-glass-render='refract'].lg--tint-strong { --lg-tint: rgb(6 9 20 / 0.5); }
-.lg[data-glass-render='refract'].lg--tint-regular { --lg-tint: rgb(8 12 26 / 0.3); }
-.lg[data-glass-render='refract'].lg--tint-clear { --lg-tint: rgb(8 12 26 / 0.08); }
+/* Refracting: the bend does some of the work, so the tint can be lighter, but never below the floors:
+   strong stays at 0.58 or more, and money surfaces (tintFloor="money") at 0.62 or more. */
+.lg[data-glass-render='refract'].lg--tint-strong { --lg-tint: var(--glass-tint-floor); }
+.lg[data-glass-render='refract'].lg--tint-regular { --lg-tint: var(--glass-tint-refract); }
+.lg[data-glass-render='refract'].lg--tint-clear { --lg-tint: var(--glass-tint-clear-refract); }
+.lg.lg--floor-money,
+.lg[data-glass-render='refract'].lg--floor-money { --lg-tint: var(--glass-tint-money); }
 
 /* OFF: solid translucent panel, no backdrop work at all. */
 .lg[data-glass-render='off'] {
@@ -83,7 +159,9 @@
   background: var(--glass-solid);
 }
 
-/* Interactive glass */
+/* ---------- Interactive glass ----------
+ * Press sinks 1 px, the shadow drops a step and the rim dims (80 ms), release over 140 ms. No scale:
+ * scaling a refracting surface would re-run its filter every frame. */
 .lg--interactive {
   transition:
     background-color var(--dur-fast) var(--ease-out),
@@ -92,11 +170,17 @@
 }
 @media (hover: hover) {
   .lg--interactive:hover {
-    background-color: rgb(30 40 70 / 0.5);
+    background-color: var(--glass-hover);
   }
 }
 .lg--interactive:active {
-  transform: scale(0.98);
+  --lg-shadow: var(--shadow-1);
+  transform: translateY(1px);
+  transition-duration: var(--dur-instant);
+}
+.lg--interactive:active::after {
+  opacity: 0.7;
+  transition-duration: var(--dur-instant);
 }
 
 /* Browsers without backdrop-filter at all: make the tint carry contrast. */

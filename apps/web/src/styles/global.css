@@ -19,7 +19,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--color-base);
-  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
   scrollbar-width: thin;
 }
 
@@ -62,13 +62,13 @@ textarea {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgb(255 255 255 / 0.18);
+  background: var(--color-line-strong);
   border: 3px solid transparent;
   background-clip: padding-box;
   border-radius: var(--radius-pill);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(255 255 255 / 0.3);
+  background-color: var(--scrollbar-hover);
 }
 
 h1,
@@ -76,7 +76,7 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-snug);
   text-wrap: balance;
@@ -113,10 +113,21 @@ canvas {
 }
 
 /* Numbers in tables and stats line up. */
-.tabular,
 table,
 output {
   font-variant-numeric: tabular-nums;
+}
+.tabular {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Figures: odds, stakes, EUR, percentages and counts. Geist Mono at one weight, so size carries the
+   hierarchy. Right-align them in columns. */
+.figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: var(--weight-figure);
+  letter-spacing: 0;
 }
 
 /* One focus ring, everywhere. */
@@ -141,31 +152,19 @@ output {
   border: 0;
 }
 
-/* Eyebrow: small mono caps label with the orange dot. */
+/* Eyebrow: a quiet sentence case label. No dot, no caps, no glow. Never repeats the page title. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55em;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.eyebrow::before {
-  content: '';
-  inline-size: 6px;
-  block-size: 6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgb(255 90 31 / 0.7);
-  flex: none;
+  letter-spacing: normal;
+  color: var(--color-text-faint);
 }
 
 .display {
   font-size: var(--text-4xl);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
 }
@@ -178,24 +177,204 @@ output {
   color: var(--color-text-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html[data-motion='system'] *,
-  html[data-motion='system'] *::before,
-  html[data-motion='system'] *::after {
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
-}
-html[data-motion='reduced'] *,
-html[data-motion='reduced'] *::before,
-html[data-motion='reduced'] *::after {
-  animation-iteration-count: 1 !important;
+/* ---------- Reduced motion (design system 8.5) ----------
+ * Durations and distances already collapse through the tokens. Here every loop is removed outright
+ * (not run once): spinners stop and show their static glyph, the skeleton band is gone. */
+html[data-motion='reduced'],
+html[data-motion='reduced'] * {
   scroll-behavior: auto !important;
 }
+html[data-motion='reduced'] :is(.btn__spinner, .spinner__ring, .auth-card__spinner, .st-spin, .st-status--saving svg, .accept-status__spinner) {
+  animation: none !important;
+}
+html[data-motion='reduced'] .skeleton::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'],
+  html[data-motion='system'] * {
+    scroll-behavior: auto !important;
+  }
+  html[data-motion='system'] :is(.btn__spinner, .spinner__ring, .auth-card__spinner, .st-spin, .st-status--saving svg, .accept-status__spinner) {
+    animation: none !important;
+  }
+  html[data-motion='system'] .skeleton::after {
+    display: none;
+  }
+}
 
-/* ---------- Text plates (design system 4.4) ----------
- * Text never sits on the bare backdrop. Page headers, intros and section titles get a dark glass plate:
- * a tint solid enough that muted text reaches 4.5:1 and the big title 3:1 on ANY picture, even pure white. */
+/* ---------- Layout primitives ---------- */
+
+/* Page head: title on the left, chips or actions on the right, aligned on the last baseline.
+   24 to the content below (the page spine is 24, 32 between sections, 12 from a section title to its card). */
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: last baseline;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+/* Section head: title, optional description and a right-aligned action on one row. The title starts on
+   the card's inner padding edge, so it lines up with the text inside the card below. */
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: last baseline;
+  gap: var(--space-1) var(--space-4);
+  margin-block-end: var(--space-3);
+  padding-inline: var(--card-pad-inline);
+}
+.section-head__title {
+  font-size: var(--text-xl);
+  font-weight: 560;
+  letter-spacing: var(--tracking-heading);
+}
+.section-head__desc {
+  grid-column: 1;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  max-inline-size: 65ch;
+}
+.section-head__action {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* Plate band: a full-width dark band under text that sits on the bare backdrop. Active only while the
+   backdrop is busy: AppearanceProvider sets html[data-backdrop] to "busy" for every preset except the
+   calm default (STRIPES), for a chosen colour and for every custom picture. On the calm default the
+   text sits directly on the backdrop. .plate-band--always opts in regardless. */
+:root[data-backdrop='busy'] .plate-band,
+.plate-band--always {
+  display: block;
+  inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--plate-tint);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+
+/* ---------- View transitions (route change) ----------
+ * The root cross-fades quickly; main content rises 8 px on enter only. Chrome (top bar, nav, mode chips,
+ * safer gambling note) carries vt-static and never blinks. Without the API: an instant cut. */
+::view-transition-old(root) {
+  animation: vt-fade-out 80ms var(--ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: vt-fade-in 180ms var(--ease-out) both;
+}
+.vt-page {
+  view-transition-name: vt-page;
+}
+::view-transition-old(vt-page) {
+  animation: vt-fade-out 80ms var(--ease-exit) both;
+}
+::view-transition-new(vt-page) {
+  animation: vt-rise-in var(--dur-base) var(--ease-out) both;
+}
+::view-transition-group(vt-static-topbar),
+::view-transition-group(vt-static-nav),
+::view-transition-group(vt-static-modes),
+::view-transition-group(vt-static-rg),
+::view-transition-old(vt-static-topbar),
+::view-transition-new(vt-static-topbar),
+::view-transition-old(vt-static-nav),
+::view-transition-new(vt-static-nav),
+::view-transition-old(vt-static-modes),
+::view-transition-new(vt-static-modes),
+::view-transition-old(vt-static-rg),
+::view-transition-new(vt-static-rg) {
+  animation: none;
+}
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+@keyframes vt-rise-in {
+  from { opacity: 0; transform: translateY(var(--rise-md)); }
+}
+html[data-motion='reduced']::view-transition-group(*),
+html[data-motion='reduced']::view-transition-old(*),
+html[data-motion='reduced']::view-transition-new(*) {
+  animation-duration: 0s !important;
+}
+html[data-motion='reduced']::view-transition-new(root) {
+  animation: vt-fade-in var(--dur-fade-reduced) linear both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system']::view-transition-group(*),
+  html[data-motion='system']::view-transition-old(*),
+  html[data-motion='system']::view-transition-new(*) {
+    animation-duration: 0s !important;
+  }
+  html[data-motion='system']::view-transition-new(root) {
+    animation: vt-fade-in var(--dur-fade-reduced) linear both !important;
+  }
+}
+
+/* ---------- Scroll depth ----------
+ * Elements with .scroll-depth gain their hairline and shadow over the first 80 px of page scroll.
+ * Compositor only (opacity of a pseudo element). Static where scroll timelines are missing, off when reduced. */
+@supports (animation-timeline: scroll()) {
+  .scroll-depth::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--color-line), var(--shadow-1);
+    opacity: 0;
+    pointer-events: none;
+    animation: scroll-depth linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 80px;
+  }
+  html[data-motion='reduced'] .scroll-depth::before {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-motion='system'] .scroll-depth::before {
+      animation: none;
+    }
+  }
+}
+@keyframes scroll-depth {
+  to { opacity: 1; }
+}
+
+/* ---------- Entrance utilities ----------
+ * .enter: one block rises 8 px and fades in. .enter-stagger > *: list children, each delayed by
+ * min(var(--i) * 40 ms, 200 ms). Set --i on each child (0 based). First data arrival only. */
+.enter {
+  animation: enter-rise var(--dur-base) var(--ease-out) both;
+}
+.enter-stagger > * {
+  animation: enter-rise var(--dur-base) var(--ease-out) both;
+  animation-delay: min(calc(var(--i, 0) * var(--stagger-step)), var(--stagger-cap));
+}
+@keyframes enter-rise {
+  from { opacity: 0; transform: translateY(var(--rise-md)); }
+}
+html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
+  animation: fade-only var(--dur-fade-reduced) linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] :is(.enter, .enter-stagger > *) {
+    animation: fade-only var(--dur-fade-reduced) linear both;
+  }
+}
+@keyframes fade-only {
+  from { opacity: 0; }
+}
+
+/* ---------- Legacy text plates (design system 4.4) ----------
+ * TODO(graduated-glass): each area branch moves its headers to .plate-band (full width) or .page-head and
+ * removes its class from this list; the list is deleted in the last area merge. Until then the existing
+ * plates keep muted text at 4.5:1 and the big title at 3:1 on any picture, even pure white. */
 .topbar__titles,
 .ov-hello,
 .picks-head__text,
@@ -210,7 +389,7 @@ html[data-motion='reduced'] *::after {
   background: var(--plate-tint);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), var(--shadow-1);
+  box-shadow: inset 0 1px 0 var(--surface-selected), var(--shadow-1);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
 }

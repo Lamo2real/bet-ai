@@ -1,4 +1,6 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { usePresence } from '../../lib/motion/usePresence';
+import { DUR } from '../../lib/motion/tokens';
 
 export interface TooltipProps {
   content: ReactNode;
@@ -17,6 +19,7 @@ export function Tooltip({ content, children, side = 'bottom', className }: Toolt
   const id = useId();
   const wrapRef = useRef<HTMLSpanElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const presence = usePresence<HTMLSpanElement>(open, { exitMs: DUR.exit });
 
   useEffect(() => {
     if (!open) return;
@@ -72,8 +75,15 @@ export function Tooltip({ content, children, side = 'bottom', className }: Toolt
       }}
     >
       {trigger}
-      {open ? (
-        <span id={id} role="tooltip" className={`tooltip__bubble tooltip__bubble--${side}`}>
+      {presence.mounted ? (
+        <span
+          ref={presence.ref}
+          id={id}
+          role="tooltip"
+          className={`tooltip__bubble tooltip__bubble--${side}`}
+          data-state={presence.state}
+          aria-hidden={presence.state === 'closing' ? true : undefined}
+        >
           {content}
         </span>
       ) : null}

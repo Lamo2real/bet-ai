@@ -20,6 +20,15 @@ export const DEFAULT_APPEARANCE: Appearance = {
   oddsFormat: 'DECIMAL',
 };
 
+/**
+ * How busy the backdrop is behind bare text. Only the calm default (STRIPES) lets text sit straight on
+ * it; every other preset, a chosen colour (it may be light) and every custom picture is busy, which
+ * turns on the full-width .plate-band under that text (design system 4.4).
+ */
+export function backdropBusyness(background: Appearance['background']): 'calm' | 'busy' {
+  return background === 'STRIPES' ? 'calm' : 'busy';
+}
+
 const STORAGE_KEY = 'bet-ai:appearance';
 
 function readCachedAppearance(): Appearance | null {
@@ -83,6 +92,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     root.dataset.motion = appearance.motion.toLowerCase();
     root.dataset.glass = glassMode;
     root.dataset.background = appearance.background.toLowerCase();
+    root.dataset.backdrop = backdropBusyness(appearance.background);
   }, [appearance.textScale, appearance.motion, appearance.background, glassMode]);
 
   const value = useMemo<AppearanceValue>(

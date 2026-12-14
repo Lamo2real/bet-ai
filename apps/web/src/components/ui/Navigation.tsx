@@ -1,6 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { SlidingIndicator } from './SlidingIndicator';
 
 // ---------------------------------------------------------------------------
 // Tabs
@@ -26,6 +27,7 @@ export interface TabsProps<T extends string> {
 export function Tabs<T extends string>({ label, items, value, onChange, className }: TabsProps<T>) {
   const base = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listRef = useRef<HTMLDivElement>(null);
   const index = Math.max(
     0,
     items.findIndex((i) => i.value === value),
@@ -48,7 +50,8 @@ export function Tabs<T extends string>({ label, items, value, onChange, classNam
   const active = items[index];
   return (
     <div className={['tabs', className ?? ''].join(' ')}>
-      <div role="tablist" aria-label={label} className="tabs__list" onKeyDown={onKey}>
+      <div role="tablist" aria-label={label} className="tabs__list" onKeyDown={onKey} ref={listRef}>
+        <SlidingIndicator containerRef={listRef} selector='[aria-selected="true"]' selectedKey={String(value)} inset={12} className="tabs__indicator" />
         {items.map((item, i) => {
           const selected = i === index;
           return (
@@ -73,7 +76,14 @@ export function Tabs<T extends string>({ label, items, value, onChange, classNam
         })}
       </div>
       {active ? (
-        <div role="tabpanel" id={`${base}-panel-${index}`} aria-labelledby={`${base}-tab-${index}`} className="tabs__panel" tabIndex={0}>
+        <div
+          key={index}
+          role="tabpanel"
+          id={`${base}-panel-${index}`}
+          aria-labelledby={`${base}-tab-${index}`}
+          className="tabs__panel"
+          tabIndex={0}
+        >
           {active.content}
         </div>
       ) : null}

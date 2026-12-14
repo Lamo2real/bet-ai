@@ -111,7 +111,8 @@ test('STOP BETTING blocks ACCEPT BET with a plain message, and turning it off un
   await expect(stop).toHaveAttribute('aria-checked', 'false');
   await stop.click();
   await expect(stop).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByText('Betting is STOPPED.')).toBeVisible();
+  // Scoped to the settings line: the same words also appear briefly in the confirmation toast.
+  await expect(page.locator('.st-fruit').getByText('Betting is STOPPED.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Stop betting on' })).toBeVisible();
 
   // On the picks page the decision is blocked and says why.
@@ -258,4 +259,59 @@ test('a custom background picture sits behind the app with a dim layer, and can 
   await expect
     .poll(async () => (await (await fetch(`${API_URL}/v1/settings`)).json()).appearance.background)
     .toBe('STRIPES');
+});
+
+test('the accept sheet is blurred behind the stake and odds while it is still entering', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'needs the Chromium animation domain to slow the entrance');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const betsBefore = (await listBets()).length;
+  await openPage(page, '/picks', 'Picks');
+  const card = page.locator('article.rec-card[data-status="AWAITING_USER"]').first();
+  await expect(card).toBeVisible();
+
+  // Slow every animation to a quarter so the entrance can be sampled half way through.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Animation.enable');
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.25 });
+  const sample = page.evaluate(
+    () =>
+      new Promise<{ state: string | null; opacity: number; ownBlur: boolean; liteBlur: boolean }>((resolve, reject) => {
+        const t0 = performance.now();
+        const tick = () => {
+          const el = document.querySelector<HTMLElement>('.sheet[role="dialog"]');
+          if (el) {
+            const cs = getComputedStyle(el);
+            const opacity = Number(cs.opacity);
+            if (el.getAttribute('data-state') === 'entering' && opacity > 0.05 && opacity < 0.95) {
+              const lite = el.querySelector(':scope > .lg__lite');
+              resolve({
+                state: el.getAttribute('data-state'),
+                opacity,
+                // The surface whose opacity animates must blur the page itself: a child layer under a
+                // translucent parent sees nothing behind it, and the page would show sharp through the tint.
+                ownBlur: (cs.backdropFilter || cs.getPropertyValue('-webkit-backdrop-filter')).includes('blur'),
+                liteBlur: lite ? getComputedStyle(lite).backdropFilter.includes('blur') : false,
+              });
+              return;
+            }
+          }
+          if (performance.now() - t0 > 5000) reject(new Error('the sheet was never seen half way through its entrance'));
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+  await card.getByRole('button', { name: /accept bet/i }).click();
+  const sheet = page.locator('.sheet[role="dialog"]');
+  const mid = await sample;
+  expect(mid.state).toBe('entering');
+  expect(mid.opacity).toBeLessThan(0.95);
+  expect(mid.ownBlur).toBe(true);
+  expect(mid.liteBlur).toBe(false);
+
+  await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 });
+  await expect(sheet).toHaveAttribute('data-state', 'open');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect((await listBets()).length).toBe(betsBefore);
 });

@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ElementType,
   type HTMLAttributes,
@@ -13,10 +14,29 @@ import {
 import { quantizeSize } from './displacement';
 import { getDisplacementMapUrl } from './displacementMap';
 import { useGlassMode } from './GlassModeContext';
+import { hasRefractSlot, newRefractId, requestRefract, subscribeRefract } from './refractBudget';
+import { installScrollingFlag, isScrolling, subscribeScrolling } from '../../lib/motion/useScrollingFlag';
+import { installPointerRim } from '../../lib/motion/usePointerRim';
 import './glass.css';
 
 export type GlassVariant = 'panel' | 'card' | 'pill' | 'navbar';
 export type GlassTint = 'clear' | 'regular' | 'strong';
+/**
+ * When the surface may refract (FULL mode only):
+ * always = chrome (sidebar, rail, bar, settled sheets and dialogs), in-view = at most one hero card,
+ * only while 60 percent visible and the page is not scrolling, never = LITE body with the rim.
+ */
+export type GlassRefract = 'always' | 'in-view' | 'never';
+
+const DEFAULT_REFRACT: Record<GlassVariant, GlassRefract> = {
+  panel: 'always',
+  navbar: 'always',
+  card: 'never',
+  pill: 'never',
+};
+
+/** Share of the surface that must be on screen for in-view refraction. */
+export const IN_VIEW_THRESHOLD = 0.6;
 
 interface VariantRecipe {
   /** Corner radius in px, or 'auto' for a full pill (half the height). */
@@ -51,6 +71,15 @@ export interface LiquidGlassProps extends HTMLAttributes<HTMLElement> {
   strength?: number;
   /** Interactive glass (buttons, links) gets hover and press states. */
   interactive?: boolean;
+  /** When the surface may refract. Default: always for panel and navbar, never for card and pill. */
+  refract?: GlassRefract;
+  /**
+   * True while the surface moves (an entering sheet or dialog). It renders LITE, then the refraction
+   * fades on over --dur-bloom once this turns false. The filter never runs during a transform.
+   */
+  settling?: boolean;
+  /** money: bet path surfaces keep a tint of at least 0.62 even while refracting. */
+  tintFloor?: 'default' | 'money';
   ref?: Ref<HTMLElement>;
   children?: ReactNode;
   [key: `data-${string}`]: unknown;
@@ -65,12 +94,42 @@ function cssSafeId(raw: string): string {
   return `lg-${raw.replace(/[^a-zA-Z0-9_-]/g, '')}`;
 }
 
+const noopSubscribe = () => () => undefined;
+
+/** Tracks whether `el` is at least IN_VIEW_THRESHOLD visible. Only runs when enabled. */
+function useMostlyVisible(ref: { current: HTMLElement | null }, enabled: boolean): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!enabled) return;
+    const el = ref.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1];
+        if (e) setVisible(e.isIntersecting && e.intersectionRatio >= IN_VIEW_THRESHOLD);
+      },
+      { threshold: [0, IN_VIEW_THRESHOLD, 1] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, enabled]);
+  return enabled && visible;
+}
+
 /**
  * A glass surface that refracts what is behind it.
  *
  * FULL (Chromium): an SVG filter built from a per-size edge-lens displacement
- * map is applied through `backdrop-filter: url(#id)`, with the R, G and B
- * channels displaced by slightly different amounts for a chromatic rim.
+ * map is applied through `backdrop-filter: url(#id)` on a layer under the
+ * content, with the R, G and B channels displaced by slightly different
+ * amounts for a chromatic rim. Over it sits a LITE blur layer that fades out
+ * over --dur-bloom once the surface is allowed to refract ("glass settles").
+ * Refraction runs only on chrome, settled overlays and at most one in-view
+ * hero card, and never on more than REFRACT_BUDGET surfaces at once.
  * LITE: blur + saturate. OFF: a solid translucent panel.
  */
 export function LiquidGlass({
@@ -80,6 +139,9 @@ export function LiquidGlass({
   radius,
   strength = 1,
   interactive = false,
+  refract,
+  settling,
+  tintFloor = 'default',
   className,
   style,
   ref,
@@ -93,7 +155,25 @@ export function LiquidGlass({
   const localRef = useRef<HTMLElement | null>(null);
   const [size, setSize] = useState<Size | null>(null);
   const resolvedTint: GlassTint = tint ?? (variant === 'pill' ? 'regular' : 'strong');
-  const full = mode === 'full';
+  const policy: GlassRefract = refract ?? DEFAULT_REFRACT[variant];
+  // The surface may refract at all: FULL mode and a policy other than never. Only these get the layers.
+  const capable = mode === 'full' && policy !== 'never';
+  const inView = policy === 'in-view';
+
+  // One pointer-rim listener and one scrolling flag for the whole app (reference counted).
+  useEffect(() => installPointerRim(), []);
+  useEffect(() => (capable && inView ? installScrollingFlag() : undefined), [capable, inView]);
+
+  const visible = useMostlyVisible(localRef, capable && inView);
+  const scrolling = useSyncExternalStore(capable && inView ? subscribeScrolling : noopSubscribe, isScrolling, () => false);
+  const wants = capable && !settling && (!inView || (visible && !scrolling));
+
+  // Refraction budget: at most REFRACT_BUDGET surfaces at once.
+  const [refractId] = useState(newRefractId);
+  const priority = settling !== undefined ? 0 : policy === 'always' ? 1 : 2;
+  useEffect(() => (wants ? requestRefract(refractId, priority) : undefined), [wants, refractId, priority]);
+  const slot = useSyncExternalStore(subscribeRefract, () => hasRefractSlot(refractId), () => false);
+  const full = wants && slot;
 
   // Measure only when refraction is on. Quantized so small reflows reuse the cached map.
   useLayoutEffect(() => {
@@ -137,12 +217,10 @@ export function LiquidGlass({
 
   const mergedStyle: CSSProperties = {
     ...(radius !== undefined ? { borderRadius: radius } : null),
-    ...(refracting
-      ? {
-          backdropFilter: `url(#${filterId}) blur(${recipe.blur}px) saturate(${recipe.saturate})`,
-        }
-      : null),
     ...style,
+  };
+  const refractStyle: CSSProperties = {
+    backdropFilter: `url(#${filterId}) blur(${recipe.blur}px) saturate(${recipe.saturate})`,
   };
 
   const setRefs = (node: HTMLElement | null) => {
@@ -154,13 +232,29 @@ export function LiquidGlass({
   return (
     <Tag
       ref={setRefs}
-      className={['lg', `lg--${variant}`, `lg--tint-${resolvedTint}`, interactive ? 'lg--interactive' : '', className ?? '']
+      className={[
+        'lg',
+        `lg--${variant}`,
+        `lg--tint-${resolvedTint}`,
+        tintFloor === 'money' ? 'lg--floor-money' : '',
+        interactive ? 'lg--interactive' : '',
+        className ?? '',
+      ]
         .filter(Boolean)
         .join(' ')}
       data-glass-render={refracting ? 'refract' : mode}
+      data-glass-layers={capable ? '' : undefined}
+      data-glass-settling={capable && settling ? '' : undefined}
+      data-refract={policy}
       style={mergedStyle}
       {...rest}
     >
+      {capable ? (
+        <>
+          {refracting ? <span className="lg__refract" aria-hidden="true" style={refractStyle} /> : null}
+          <span className="lg__lite" aria-hidden="true" />
+        </>
+      ) : null}
       {refracting && size && mapUrl ? (
         <svg className="lg__defs" aria-hidden="true" focusable="false" width="0" height="0">
           <filter

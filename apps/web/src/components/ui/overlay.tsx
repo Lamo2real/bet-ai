@@ -81,3 +81,40 @@ export function Portal({ children }: { children: ReactNode }) {
   if (typeof document === 'undefined') return null;
   return createPortal(children, document.body);
 }
+
+/**
+ * Escape while an overlay is still entering (focus has not moved in yet, so the focus trap is not
+ * listening). Use with the same handler as the trap's onEscape.
+ */
+export function useEscapeWhile(active: boolean, onEscape: (() => void) | undefined) {
+  const ref = useRef(onEscape);
+  ref.current = onEscape;
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !ref.current) return;
+      e.stopPropagation();
+      ref.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [active]);
+}
+
+/**
+ * Backdrop dismiss without a click handler in markup: the scrim is a pointer-only convenience
+ * (presentation, aria-hidden). Keyboard users have Escape and the Close button.
+ */
+export function useBackdropDismiss(ref: RefObject<HTMLElement | null>, onDismiss: (() => void) | undefined, mounted: boolean) {
+  const handler = useRef(onDismiss);
+  handler.current = onDismiss;
+  useEffect(() => {
+    const el = ref.current;
+    if (!mounted || !el) return;
+    const onClick = (e: MouseEvent) => {
+      if (e.target === el) handler.current?.();
+    };
+    el.addEventListener('click', onClick);
+    return () => el.removeEventListener('click', onClick);
+  }, [ref, mounted]);
+}
