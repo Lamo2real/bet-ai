@@ -850,6 +850,9 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   block-size: 16px;
   clip-path: inset(0 round var(--meter-radius));
 }
+/* Minor ticks and the baseline are decorative texture (about 1.7:1 on graphite, on purpose, so the
+   ruler stays quiet). Meaning is carried by the 10 percent majors (text-faint, above 3:1), the markers
+   (accent and --plain-fill, above 3:1), the printed figures and the role="img" label in words. */
 .tick-scale__ticks {
   position: absolute;
   inset-inline: 0;
@@ -881,6 +884,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   block-size: 4px;
   transform: scaleX(var(--p, 0));
   transform-origin: 0 50%;
+  transition: transform var(--dur-slow) var(--ease-standard);
 }
 .tick-scale__fill--accent { background: var(--accent-track); }
 .tick-scale__fill--plain { background: var(--surface-selected); }
@@ -910,9 +914,11 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 /* Draw-in, once on first view: ticks grow from the start, then markers and fill fade in place. */
 .tick-scale[data-draw='pending'] .tick-scale__ticks { transform: scaleX(0); }
 .tick-scale[data-draw='pending'] :is(.tick-scale__marker, .tick-scale__fill) { opacity: 0; }
-.tick-scale[data-draw='play'] .tick-scale__ticks { animation: ticks-in var(--dur-base) var(--ease-out) both; }
+/* Fill mode backwards (not both): once drawn, nothing keeps overriding the fill, so a changed value
+   goes through its transition. */
+.tick-scale[data-draw='play'] .tick-scale__ticks { animation: ticks-in var(--dur-base) var(--ease-out) backwards; }
 .tick-scale[data-draw='play'] :is(.tick-scale__marker, .tick-scale__fill) {
-  animation: fade-in var(--dur-fast) var(--ease-out) var(--dur-base) both;
+  animation: fade-in var(--dur-fast) var(--ease-out) var(--dur-base) backwards;
 }
 @keyframes ticks-in { from { transform: scaleX(0); } }
 @media (forced-colors: active) {

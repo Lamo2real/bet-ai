@@ -24,11 +24,26 @@ export interface ToastOptions {
    * line reads this deadline.
    */
   deadline?: number;
+  /**
+   * Full length of the deadline's window in ms (for a 10 s undo window, 10 000), so the line starts at
+   * the right length. When left out, the window is the time from when the toast was raised to the
+   * deadline. Ignored without a deadline.
+   */
+  windowMs?: number;
 }
 
 interface ToastItem extends ToastOptions {
   id: number;
   open: boolean;
+  /** Epoch ms when toast() was called. */
+  createdAt: number;
+}
+
+/** Length of the time-left line's window: explicit, else raised-to-deadline, else the own duration. */
+export function toastWindowMs(item: Pick<ToastItem, 'deadline' | 'windowMs' | 'createdAt'>, duration: number): number {
+  if (item.deadline === undefined) return duration;
+  if (item.windowMs !== undefined && item.windowMs > 0) return item.windowMs;
+  return Math.max(1, item.deadline - item.createdAt);
 }
 
 interface ToastApi {
@@ -164,7 +179,7 @@ function ToastView({
         <TimeLeftLine
           className="toast__time"
           deadline={item.deadline}
-          windowMs={item.deadline !== undefined ? Math.max(1, duration) : duration}
+          windowMs={toastWindowMs(item, duration)}
           paused={paused}
         />
       ) : null}
@@ -191,7 +206,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const open = list.filter((t) => t.open);
       // At most four on screen: the oldest open one leaves.
       const drop = open.length >= 4 ? open[0]?.id : undefined;
-      return [...list.map((t) => (t.id === drop ? { ...t, open: false } : t)), { ...opts, id, open: true }];
+      return [...list.map((t) => (t.id === drop ? { ...t, open: false } : t)), { ...opts, id, open: true, createdAt: Date.now() }];
     });
     return id;
   }, []);

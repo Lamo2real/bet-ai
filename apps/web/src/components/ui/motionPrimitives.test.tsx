@@ -180,3 +180,42 @@ describe('Toast with a deadline', () => {
     expect(screen.queryByText('Skipped. No bet placed.')).toBeNull();
   });
 });
+
+function DeadlineOnlyToast({ deadline, windowMs }: { deadline: number; windowMs?: number }) {
+  const { toast } = useToast();
+  return (
+    <button type="button" onClick={() => toast({ title: 'Undo window', deadline, windowMs, action: { label: 'Undo', onClick: () => undefined } })}>
+      raise
+    </button>
+  );
+}
+
+describe('Toast deadline window (no duration given)', () => {
+  it('sizes the time-left line from raise to deadline, not the 8 s action default', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    render(
+      <ToastProvider>
+        <DeadlineOnlyToast deadline={10_000} />
+      </ToastProvider>,
+    );
+    act(() => screen.getByRole('button', { name: 'raise' }).click());
+    const line = document.querySelector('.toast__time') as HTMLElement;
+    expect(line.style.getPropertyValue('--tll-window')).toBe('10000ms');
+    expect(line.style.getPropertyValue('--tll-delay')).toBe('-0ms');
+  });
+
+  it('uses an explicit windowMs when the toast is raised part way through the window', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(4_000);
+    render(
+      <ToastProvider>
+        <DeadlineOnlyToast deadline={10_000} windowMs={10_000} />
+      </ToastProvider>,
+    );
+    act(() => screen.getByRole('button', { name: 'raise' }).click());
+    const line = document.querySelector('.toast__time') as HTMLElement;
+    expect(line.style.getPropertyValue('--tll-window')).toBe('10000ms');
+    expect(line.style.getPropertyValue('--tll-delay')).toBe('-4000ms');
+  });
+});

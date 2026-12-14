@@ -242,9 +242,10 @@ html[data-motion='reduced'] .skeleton::after {
 }
 
 /* Plate band: a full-width dark band under text that sits on the bare backdrop. Active only while the
-   backdrop is busy (every preset today, every custom picture); a calm backdrop sets data-backdrop="calm"
-   and the text sits directly on it. .plate-band--always opts in regardless. */
-:root:not([data-backdrop='calm']) .plate-band,
+   backdrop is busy: AppearanceProvider sets html[data-backdrop] to "busy" for every preset except the
+   calm default (STRIPES), for a chosen colour and for every custom picture. On the calm default the
+   text sits directly on the backdrop. .plate-band--always opts in regardless. */
+:root[data-backdrop='busy'] .plate-band,
 .plate-band--always {
   display: block;
   inline-size: 100%;

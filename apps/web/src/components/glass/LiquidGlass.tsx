@@ -244,6 +244,7 @@ export function LiquidGlass({
         .join(' ')}
       data-glass-render={refracting ? 'refract' : mode}
       data-glass-layers={capable ? '' : undefined}
+      data-glass-settling={capable && settling ? '' : undefined}
       data-refract={policy}
       style={mergedStyle}
       {...rest}

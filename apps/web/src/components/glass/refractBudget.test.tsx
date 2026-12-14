@@ -64,6 +64,25 @@ describe('LiquidGlass refract prop', () => {
     expect(activeRefractCount()).toBe(0);
   });
 
+  it('keeps the LITE blur on the moving surface itself while settling, then hands it to the layer', () => {
+    const { rerender } = inFull(
+      <LiquidGlass variant="panel" settling>
+        sheet
+      </LiquidGlass>,
+    );
+    const el = document.querySelector('.lg');
+    // The surface owns its blur while its own opacity animates (a child layer would see nothing).
+    expect(el).toHaveAttribute('data-glass-settling');
+    rerender(
+      <GlassModeContext.Provider value="full">
+        <LiquidGlass variant="panel" settling={false}>
+          sheet
+        </LiquidGlass>
+      </GlassModeContext.Provider>,
+    );
+    expect(document.querySelector('.lg')).not.toHaveAttribute('data-glass-settling');
+  });
+
   it('asks for a slot when always and settled', () => {
     inFull(<LiquidGlass variant="panel">sheet</LiquidGlass>);
     expect(activeRefractCount()).toBe(1);

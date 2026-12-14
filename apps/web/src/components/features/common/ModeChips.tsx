@@ -73,7 +73,7 @@ export function ModeStatusChips({ mode, isDemo, modeUnknown = false }: ModeStatu
           <ModeChip mode="LIVE" />
         </span>
       ) : (
-        <Chip variant="accent" caps icon={<FlaskConical aria-hidden="true" />} className="mode-chips__slot mode-chips__in" title="Practice mode, no real money">
+        <Chip variant="glass" caps icon={<FlaskConical aria-hidden="true" />} className="mode-chips__slot mode-chips__in" title="Practice mode, no real money">
           Paper mode
         </Chip>
       )}

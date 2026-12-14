@@ -72,6 +72,18 @@
   -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
   backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
 }
+/* While a sheet or dialog moves (data-glass-settling), its entrance animates opacity on the surface
+   itself. An ancestor with opacity below 1 is a backdrop root in Chromium, so a child layer would see
+   nothing behind the sheet and the page would show sharp through the tint. So the moving surface
+   keeps the LITE blur on itself, and the layer takes over (same blur, no visible change) once still. */
+.lg[data-glass-layers][data-glass-settling] {
+  -webkit-backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-lite)) saturate(var(--glass-saturate));
+}
+.lg[data-glass-settling] > .lg__lite {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .lg[data-glass-render='refract'] > .lg__lite {
   opacity: 0;
   transition: opacity var(--dur-bloom) var(--ease-out);

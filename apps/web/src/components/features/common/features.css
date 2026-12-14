@@ -69,7 +69,9 @@
 }
 .f-meter[data-draw='pending'] .f-meter__fill { transform: scaleX(0); transition: none; }
 .f-meter[data-draw='play'] .f-meter__fill {
-  animation: meter-draw var(--dur-slow) var(--ease-out) calc(var(--meter-i, 0) * var(--stagger-step)) both;
+  /* backwards, not both: the delay is covered, and once it ends the animation stops overriding the
+     transform, so a later value change goes through the transition above instead of jumping. */
+  animation: meter-draw var(--dur-slow) var(--ease-out) calc(var(--meter-i, 0) * var(--stagger-step)) backwards;
 }
 @keyframes meter-draw { from { transform: scaleX(0); } }
 .f-meter--accent .f-meter__fill { background: var(--color-accent); }
