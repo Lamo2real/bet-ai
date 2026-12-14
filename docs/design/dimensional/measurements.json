@@ -1,6 +1,6 @@
 {
- "measuredAt": "2026-12-14T09:49:25.427Z",
- "base": "http://localhost:5291",
+ "measuredAt": "2026-12-14T20:32:09.328Z",
+ "base": "http://localhost:5331",
  "screens": {
   "overview": {
    "phone": {
@@ -33174,7 +33174,7 @@
      "name": "article.lg.lg--card",
      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
      "x": 16,
-     "y": 425,
+     "y": 398,
      "w": 358,
      "h": 468,
      "pad": [
@@ -33201,7 +33201,7 @@
        "name": "div.bet-card__top",
        "text": "FinishedWonPaper",
        "x": 32,
-       "y": 445,
+       "y": 418,
        "w": 326,
        "h": 28,
        "pad": [
@@ -33228,7 +33228,7 @@
        "name": "span",
        "text": "Finished",
        "x": 32,
-       "y": 446,
+       "y": 419,
        "w": 78,
        "h": 27,
        "pad": [
@@ -33255,7 +33255,7 @@
        "name": "span",
        "text": "Won",
        "x": 122,
-       "y": 447,
+       "y": 420,
        "w": 58,
        "h": 25,
        "pad": [
@@ -33282,7 +33282,7 @@
        "name": "span.chip.chip--glass",
        "text": "Paper",
        "x": 287,
-       "y": 445,
+       "y": 418,
        "w": 71,
        "h": 28,
        "pad": [
@@ -33309,7 +33309,7 @@
        "name": "span.bet-title",
        "text": "Callum Reade: Over 1.5 shotsNorthbridge ",
        "x": 32,
-       "y": 489,
+       "y": 462,
        "w": 326,
        "h": 45,
        "pad": [
@@ -33336,7 +33336,7 @@
        "name": "a.bet-title__link",
        "text": "Callum Reade: Over 1.5 shots",
        "x": 32,
-       "y": 489,
+       "y": 462,
        "w": 326,
        "h": 25,
        "pad": [
@@ -33363,7 +33363,7 @@
        "name": "span.bet-title__sub",
        "text": "Northbridge FC vs Harbour City Athletic",
        "x": 32,
-       "y": 516,
+       "y": 489,
        "w": 326,
        "h": 19,
        "pad": [
@@ -33390,7 +33390,7 @@
        "name": "dl.f-facts.bet-card__facts",
        "text": "Your odds5.10StakeEUR 5.24Return (paid b",
        "x": 32,
-       "y": 551,
+       "y": 524,
        "w": 326,
        "h": 166,
        "pad": [
@@ -33417,7 +33417,7 @@
        "name": "div.f-fact",
        "text": "Your odds5.10",
        "x": 32,
-       "y": 551,
+       "y": 524,
        "w": 151,
        "h": 48,
        "pad": [
@@ -33444,7 +33444,7 @@
        "name": "div.f-fact",
        "text": "StakeEUR 5.24",
        "x": 207,
-       "y": 551,
+       "y": 524,
        "w": 151,
        "h": 48,
        "pad": [
@@ -33471,7 +33471,7 @@
        "name": "div.f-fact",
        "text": "Return (paid back)EUR 26.72",
        "x": 32,
-       "y": 611,
+       "y": 584,
        "w": 151,
        "h": 48,
        "pad": [
@@ -33498,7 +33498,7 @@
        "name": "div.f-fact",
        "text": "BookmakerDemoBook Beta",
        "x": 207,
-       "y": 611,
+       "y": 584,
        "w": 151,
        "h": 48,
        "pad": [
@@ -33523,9 +33523,9 @@
       {
        "depth": 2,
        "name": "div.f-fact",
-       "text": "ReferencePAPER-1ab48279",
+       "text": "ReferencePAPER-1bd2dfbc",
        "x": 32,
-       "y": 672,
+       "y": 645,
        "w": 151,
        "h": 45,
        "pad": [
@@ -33552,7 +33552,7 @@
        "name": "p.bet-clv",
        "text": "Opening 5.20, you took 5.10, final 4.74:",
        "x": 32,
-       "y": 733,
+       "y": 706,
        "w": 326,
        "h": 75,
        "pad": [
@@ -33579,7 +33579,7 @@
        "name": "span.bet-clv__text",
        "text": "Opening 5.20, you took 5.10, final 4.74:",
        "x": 32,
-       "y": 733,
+       "y": 706,
        "w": 326,
        "h": 43,
        "pad": [
@@ -33606,7 +33606,7 @@
        "name": "span.infotip.bet-clv__tip",
        "text": "?",
        "x": 32,
-       "y": 785,
+       "y": 758,
        "w": 24,
        "h": 24,
        "pad": [
@@ -33633,7 +33633,7 @@
        "name": "div.disclosure",
        "text": "What happened7 stepsCreatedFri 4 Dec, 13",
        "x": 32,
-       "y": 825,
+       "y": 798,
        "w": 326,
        "h": 49,
        "pad": [
@@ -33660,7 +33660,7 @@
        "name": "button.disclosure__trigger",
        "text": "What happened7 steps",
        "x": 32,
-       "y": 826,
+       "y": 799,
        "w": 326,
        "h": 48,
        "pad": [
@@ -33691,7 +33691,7 @@
     ],
     "doc": [
      390,
-     2006
+     1979
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -33909,7 +33909,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 2006,
+     "h": 1979,
      "pad": [
       16,
       16,
@@ -33935,7 +33935,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 1744,
+     "h": 1717,
      "pad": [
       0,
       0,
@@ -33961,7 +33961,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 1744,
+     "h": 1717,
      "pad": [
       0,
       0,
@@ -33989,7 +33989,7 @@
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 1696,
+      "h": 1669,
       "pad": [
        0,
        0,
@@ -34335,24 +34335,24 @@
      },
      {
       "depth": 1,
-      "name": "p.muted",
+      "name": "p.bets-intro.plate-band",
       "text": "Paper bets are practice. They are tracke",
       "x": 16,
       "y": 240,
       "w": 358,
-      "h": 76,
+      "h": 50,
       "pad": [
-       12,
-       16,
-       12,
-       16
+       0,
+       0,
+       0,
+       0
       ],
       "gap": [
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -34365,9 +34365,9 @@
       "name": "div.tabs",
       "text": "Accepted3Waiting0Problems0Open0Settled3F",
       "x": 16,
-      "y": 347,
+      "y": 321,
       "w": 358,
-      "h": 1506,
+      "h": 1505,
       "pad": [
        0,
        0,
@@ -34389,24 +34389,51 @@
      },
      {
       "depth": 2,
+      "name": "div.tabs__bar.plate-band",
+      "text": "Accepted3Waiting0Problems0Open0Settled3",
+      "x": 16,
+      "y": 321,
+      "w": 358,
+      "h": 49,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
       "name": "div.tabs__list",
       "text": "Bet groups",
       "x": 16,
-      "y": 347,
+      "y": 321,
       "w": 358,
-      "h": 50,
+      "h": 49,
       "pad": [
        0,
-       8,
        0,
-       8
+       0,
+       0
       ],
       "gap": [
        4,
        4
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -34415,11 +34442,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "span.sliding-indicator.sliding-indicator--x",
       "text": "",
-      "x": 37,
-      "y": 394,
+      "x": 28,
+      "y": 367,
       "w": 109,
       "h": 2,
       "pad": [
@@ -34442,11 +34469,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "button.tabs__tab",
       "text": "Accepted3",
-      "x": 25,
-      "y": 348,
+      "x": 16,
+      "y": 321,
       "w": 133,
       "h": 48,
       "pad": [
@@ -34470,64 +34497,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 41,
-      "y": 360,
-      "w": 74,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 123,
-      "y": 363,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Waiting0",
-      "x": 162,
-      "y": 348,
+      "x": 153,
+      "y": 321,
       "w": 117,
       "h": 48,
       "pad": [
@@ -34551,64 +34524,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 178,
-      "y": 360,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 244,
-      "y": 363,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Problems0",
-      "x": 284,
-      "y": 348,
+      "x": 275,
+      "y": 321,
       "w": 132,
       "h": 48,
       "pad": [
@@ -34632,64 +34551,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 300,
-      "y": 360,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 380,
-      "y": 363,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Open0",
-      "x": 419,
-      "y": 348,
+      "x": 410,
+      "y": 321,
       "w": 100,
       "h": 48,
       "pad": [
@@ -34713,64 +34578,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 435,
-      "y": 360,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 484,
-      "y": 363,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Settled3",
-      "x": 523,
-      "y": 348,
+      "x": 514,
+      "y": 321,
       "w": 115,
       "h": 48,
       "pad": [
@@ -34793,65 +34604,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 539,
-      "y": 360,
-      "w": 56,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 604,
-      "y": 363,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
       "depth": 2,
       "name": "div.tabs__panel",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 16,
-      "y": 397,
+      "y": 370,
       "w": 358,
       "h": 1456,
       "pad": [
@@ -34878,7 +34635,7 @@
       "name": "ul.bet-cards.enter-stagger",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 16,
-      "y": 417,
+      "y": 390,
       "w": 358,
       "h": 1436,
       "pad": [
@@ -34905,7 +34662,7 @@
       "name": "li",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 16,
-      "y": 425,
+      "y": 398,
       "w": 358,
       "h": 468,
       "pad": [
@@ -34932,7 +34689,7 @@
       "name": "li",
       "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
       "x": 16,
-      "y": 910,
+      "y": 883,
       "w": 358,
       "h": 468,
       "pad": [
@@ -34959,7 +34716,7 @@
       "name": "li",
       "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
       "x": 16,
-      "y": 1394,
+      "y": 1367,
       "w": 358,
       "h": 468,
       "pad": [
@@ -34987,7 +34744,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 16,
-      "y": 425,
+      "y": 398,
       "w": 358,
       "h": 468,
       "pad": [
@@ -35013,7 +34770,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
       "x": 16,
-      "y": 910,
+      "y": 883,
       "w": 358,
       "h": 468,
       "pad": [
@@ -35039,7 +34796,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
       "x": 16,
-      "y": 1394,
+      "y": 1367,
       "w": 358,
       "h": 468,
       "pad": [
@@ -35068,7 +34825,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 287,
-      "y": 445,
+      "y": 418,
       "w": 71,
       "h": 28,
       "pad": [
@@ -35094,7 +34851,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 287,
-      "y": 930,
+      "y": 903,
       "w": 71,
       "h": 28,
       "pad": [
@@ -35120,7 +34877,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 287,
-      "y": 1414,
+      "y": 1387,
       "w": 71,
       "h": 28,
       "pad": [
@@ -35204,7 +34961,7 @@
      "name": "article.lg.lg--card",
      "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
      "x": 136,
-     "y": 377,
+     "y": 353,
      "w": 674,
      "h": 367,
      "pad": [
@@ -35231,7 +34988,7 @@
        "name": "div.bet-card__top",
        "text": "FinishedWonPaper",
        "x": 160,
-       "y": 401,
+       "y": 377,
        "w": 626,
        "h": 28,
        "pad": [
@@ -35258,7 +35015,7 @@
        "name": "span",
        "text": "Finished",
        "x": 160,
-       "y": 402,
+       "y": 378,
        "w": 78,
        "h": 27,
        "pad": [
@@ -35285,7 +35042,7 @@
        "name": "span",
        "text": "Won",
        "x": 250,
-       "y": 402,
+       "y": 379,
        "w": 58,
        "h": 25,
        "pad": [
@@ -35312,7 +35069,7 @@
        "name": "span.chip.chip--glass",
        "text": "Paper",
        "x": 715,
-       "y": 401,
+       "y": 377,
        "w": 71,
        "h": 28,
        "pad": [
@@ -35339,7 +35096,7 @@
        "name": "span.bet-title",
        "text": "Callum Reade: Over 1.5 shotsNorthbridge ",
        "x": 160,
-       "y": 445,
+       "y": 421,
        "w": 626,
        "h": 45,
        "pad": [
@@ -35366,7 +35123,7 @@
        "name": "a.bet-title__link",
        "text": "Callum Reade: Over 1.5 shots",
        "x": 160,
-       "y": 445,
+       "y": 421,
        "w": 626,
        "h": 25,
        "pad": [
@@ -35393,7 +35150,7 @@
        "name": "span.bet-title__sub",
        "text": "Northbridge FC vs Harbour City Athletic",
        "x": 160,
-       "y": 472,
+       "y": 448,
        "w": 626,
        "h": 19,
        "pad": [
@@ -35420,7 +35177,7 @@
        "name": "dl.f-facts.bet-card__facts",
        "text": "Your odds5.10StakeEUR 5.24Return (paid b",
        "x": 160,
-       "y": 506,
+       "y": 482,
        "w": 626,
        "h": 109,
        "pad": [
@@ -35447,7 +35204,7 @@
        "name": "div.f-fact",
        "text": "Your odds5.10",
        "x": 160,
-       "y": 506,
+       "y": 482,
        "w": 193,
        "h": 48,
        "pad": [
@@ -35474,7 +35231,7 @@
        "name": "div.f-fact",
        "text": "StakeEUR 5.24",
        "x": 377,
-       "y": 506,
+       "y": 482,
        "w": 193,
        "h": 48,
        "pad": [
@@ -35501,7 +35258,7 @@
        "name": "div.f-fact",
        "text": "Return (paid back)EUR 26.72",
        "x": 593,
-       "y": 506,
+       "y": 482,
        "w": 193,
        "h": 48,
        "pad": [
@@ -35528,7 +35285,7 @@
        "name": "div.f-fact",
        "text": "BookmakerDemoBook Beta",
        "x": 160,
-       "y": 567,
+       "y": 543,
        "w": 193,
        "h": 48,
        "pad": [
@@ -35553,9 +35310,9 @@
       {
        "depth": 2,
        "name": "div.f-fact",
-       "text": "ReferencePAPER-1ab48279",
+       "text": "ReferencePAPER-1bd2dfbc",
        "x": 377,
-       "y": 567,
+       "y": 543,
        "w": 193,
        "h": 48,
        "pad": [
@@ -35582,7 +35339,7 @@
        "name": "p.bet-clv",
        "text": "Opening 5.20, you took 5.10, final 4.74:",
        "x": 160,
-       "y": 631,
+       "y": 607,
        "w": 626,
        "h": 24,
        "pad": [
@@ -35609,7 +35366,7 @@
        "name": "span.bet-clv__text",
        "text": "Opening 5.20, you took 5.10, final 4.74:",
        "x": 160,
-       "y": 632,
+       "y": 609,
        "w": 439,
        "h": 22,
        "pad": [
@@ -35636,7 +35393,7 @@
        "name": "span.infotip.bet-clv__tip",
        "text": "?",
        "x": 607,
-       "y": 631,
+       "y": 607,
        "w": 24,
        "h": 24,
        "pad": [
@@ -35663,7 +35420,7 @@
        "name": "div.disclosure",
        "text": "What happened7 stepsCreatedFri 4 Dec, 13",
        "x": 160,
-       "y": 671,
+       "y": 647,
        "w": 626,
        "h": 49,
        "pad": [
@@ -35690,7 +35447,7 @@
        "name": "button.disclosure__trigger",
        "text": "What happened7 steps",
        "x": 160,
-       "y": 672,
+       "y": 648,
        "w": 626,
        "h": 48,
        "pad": [
@@ -35721,7 +35478,7 @@
     ],
     "doc": [
      834,
-     1554
+     1527
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -36043,7 +35800,7 @@
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 1554,
+     "h": 1527,
      "pad": [
       16,
       24,
@@ -36069,7 +35826,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1417,
+     "h": 1390,
      "pad": [
       0,
       0,
@@ -36095,7 +35852,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1417,
+     "h": 1390,
      "pad": [
       0,
       0,
@@ -36123,7 +35880,7 @@
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 1369,
+      "h": 1342,
       "pad": [
        0,
        0,
@@ -36469,24 +36226,24 @@
      },
      {
       "depth": 1,
-      "name": "p.muted",
+      "name": "p.bets-intro.plate-band",
       "text": "Paper bets are practice. They are tracke",
       "x": 136,
       "y": 219,
-      "w": 626,
-      "h": 51,
+      "w": 674,
+      "h": 25,
       "pad": [
-       12,
-       16,
-       12,
-       16
+       0,
+       0,
+       0,
+       0
       ],
       "gap": [
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -36499,9 +36256,9 @@
       "name": "div.tabs",
       "text": "Accepted3Waiting0Problems0Open0Settled3F",
       "x": 136,
-      "y": 302,
+      "y": 276,
       "w": 674,
-      "h": 1204,
+      "h": 1203,
       "pad": [
        0,
        0,
@@ -36523,24 +36280,51 @@
      },
      {
       "depth": 2,
+      "name": "div.tabs__bar.plate-band",
+      "text": "Accepted3Waiting0Problems0Open0Settled3",
+      "x": 136,
+      "y": 276,
+      "w": 674,
+      "h": 49,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
       "name": "div.tabs__list",
       "text": "Bet groups",
       "x": 136,
-      "y": 302,
+      "y": 276,
       "w": 674,
-      "h": 50,
+      "h": 49,
       "pad": [
        0,
-       8,
        0,
-       8
+       0,
+       0
       ],
       "gap": [
        4,
        4
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -36549,11 +36333,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "span.sliding-indicator.sliding-indicator--x",
       "text": "",
-      "x": 157,
-      "y": 349,
+      "x": 148,
+      "y": 322,
       "w": 109,
       "h": 2,
       "pad": [
@@ -36576,11 +36360,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "button.tabs__tab",
       "text": "Accepted3",
-      "x": 145,
-      "y": 303,
+      "x": 136,
+      "y": 276,
       "w": 133,
       "h": 48,
       "pad": [
@@ -36604,64 +36388,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 161,
-      "y": 315,
-      "w": 74,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 243,
-      "y": 318,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Waiting0",
-      "x": 282,
-      "y": 303,
+      "x": 273,
+      "y": 276,
       "w": 117,
       "h": 48,
       "pad": [
@@ -36685,64 +36415,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 298,
-      "y": 315,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 364,
-      "y": 318,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Problems0",
-      "x": 404,
-      "y": 303,
+      "x": 395,
+      "y": 276,
       "w": 132,
       "h": 48,
       "pad": [
@@ -36766,64 +36442,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 420,
-      "y": 315,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 500,
-      "y": 318,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Open0",
-      "x": 539,
-      "y": 303,
+      "x": 530,
+      "y": 276,
       "w": 100,
       "h": 48,
       "pad": [
@@ -36847,64 +36469,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 555,
-      "y": 315,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 604,
-      "y": 318,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Settled3",
-      "x": 643,
-      "y": 303,
+      "x": 634,
+      "y": 276,
       "w": 115,
       "h": 48,
       "pad": [
@@ -36927,65 +36495,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 659,
-      "y": 315,
-      "w": 56,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 724,
-      "y": 318,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
       "depth": 2,
       "name": "div.tabs__panel",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 136,
-      "y": 352,
+      "y": 325,
       "w": 674,
       "h": 1154,
       "pad": [
@@ -37012,7 +36526,7 @@
       "name": "ul.bet-cards.enter-stagger",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 136,
-      "y": 372,
+      "y": 345,
       "w": 674,
       "h": 1134,
       "pad": [
@@ -37039,7 +36553,7 @@
       "name": "li",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 136,
-      "y": 377,
+      "y": 353,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37066,7 +36580,7 @@
       "name": "li",
       "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
       "x": 136,
-      "y": 763,
+      "y": 736,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37093,7 +36607,7 @@
       "name": "li",
       "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
       "x": 136,
-      "y": 1147,
+      "y": 1120,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37121,7 +36635,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperCallum Reade: Over 1.5 s",
       "x": 136,
-      "y": 377,
+      "y": 353,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37147,7 +36661,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperOwen Hartley: Over 0.5 s",
       "x": 136,
-      "y": 763,
+      "y": 736,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37173,7 +36687,7 @@
       "name": "article.lg.lg--card",
       "text": "FinishedWonPaperOwen Hartley: Over 1.5 s",
       "x": 136,
-      "y": 1147,
+      "y": 1120,
       "w": 674,
       "h": 367,
       "pad": [
@@ -37202,7 +36716,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 715,
-      "y": 401,
+      "y": 377,
       "w": 71,
       "h": 28,
       "pad": [
@@ -37228,7 +36742,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 715,
-      "y": 787,
+      "y": 760,
       "w": 71,
       "h": 28,
       "pad": [
@@ -37254,7 +36768,7 @@
       "name": "span.chip.chip--glass",
       "text": "Paper",
       "x": 715,
-      "y": 1171,
+      "y": 1144,
       "w": 71,
       "h": 28,
       "pad": [
@@ -37338,7 +36852,7 @@
      "name": "div.lg.lg--card",
      "text": "Your betsBetStateYour oddsStakeResultRet",
      "x": 312,
-     "y": 377,
+     "y": 350,
      "w": 1096,
      "h": 490,
      "pad": [
@@ -37365,7 +36879,7 @@
        "name": "div.f-table-wrap.bets-table-wrap",
        "text": "Your betsBetStateYour oddsStakeResultRet",
        "x": 324,
-       "y": 385,
+       "y": 358,
        "w": 1072,
        "h": 474,
        "pad": [
@@ -37392,7 +36906,7 @@
        "name": "table.f-table.bets-table",
        "text": "Your betsBetStateYour oddsStakeResultRet",
        "x": 324,
-       "y": 385,
+       "y": 358,
        "w": 1072,
        "h": 474,
        "pad": [
@@ -37423,7 +36937,7 @@
     ],
     "doc": [
      1440,
-     915
+     900
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -37745,7 +37259,7 @@
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 915,
+     "h": 888,
      "pad": [
       16,
       32,
@@ -37771,7 +37285,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 773,
+     "h": 746,
      "pad": [
       0,
       0,
@@ -37797,7 +37311,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 773,
+     "h": 746,
      "pad": [
       0,
       0,
@@ -37825,7 +37339,7 @@
       "x": 312,
       "y": 142,
       "w": 1096,
-      "h": 725,
+      "h": 698,
       "pad": [
        0,
        0,
@@ -38171,24 +37685,24 @@
      },
      {
       "depth": 1,
-      "name": "p.muted",
+      "name": "p.bets-intro.plate-band",
       "text": "Paper bets are practice. They are tracke",
       "x": 312,
       "y": 224,
-      "w": 626,
-      "h": 51,
+      "w": 692,
+      "h": 25,
       "pad": [
-       12,
-       16,
-       12,
-       16
+       0,
+       0,
+       0,
+       0
       ],
       "gap": [
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -38201,9 +37715,9 @@
       "name": "div.tabs",
       "text": "Accepted3Waiting0Problems0Open0Settled3Y",
       "x": 312,
-      "y": 307,
+      "y": 281,
       "w": 1096,
-      "h": 560,
+      "h": 559,
       "pad": [
        0,
        0,
@@ -38225,24 +37739,51 @@
      },
      {
       "depth": 2,
+      "name": "div.tabs__bar.plate-band",
+      "text": "Accepted3Waiting0Problems0Open0Settled3",
+      "x": 312,
+      "y": 281,
+      "w": 1096,
+      "h": 49,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
       "name": "div.tabs__list",
       "text": "Bet groups",
       "x": 312,
-      "y": 307,
+      "y": 281,
       "w": 1096,
-      "h": 50,
+      "h": 49,
       "pad": [
        0,
-       8,
        0,
-       8
+       0,
+       0
       ],
       "gap": [
        4,
        4
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -38251,11 +37792,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "span.sliding-indicator.sliding-indicator--x",
       "text": "",
-      "x": 333,
-      "y": 354,
+      "x": 324,
+      "y": 327,
       "w": 109,
       "h": 2,
       "pad": [
@@ -38278,11 +37819,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "button.tabs__tab",
       "text": "Accepted3",
-      "x": 321,
-      "y": 308,
+      "x": 312,
+      "y": 281,
       "w": 133,
       "h": 48,
       "pad": [
@@ -38306,64 +37847,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Accepted",
-      "x": 337,
-      "y": 320,
-      "w": 74,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 419,
-      "y": 323,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Waiting0",
-      "x": 458,
-      "y": 308,
+      "x": 449,
+      "y": 281,
       "w": 117,
       "h": 48,
       "pad": [
@@ -38387,64 +37874,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Waiting",
-      "x": 474,
-      "y": 320,
-      "w": 58,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 540,
-      "y": 323,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Problems0",
-      "x": 580,
-      "y": 308,
+      "x": 571,
+      "y": 281,
       "w": 132,
       "h": 48,
       "pad": [
@@ -38468,64 +37901,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Problems",
-      "x": 596,
-      "y": 320,
-      "w": 73,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 676,
-      "y": 323,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Open0",
-      "x": 715,
-      "y": 308,
+      "x": 706,
+      "y": 281,
       "w": 100,
       "h": 48,
       "pad": [
@@ -38549,64 +37928,10 @@
      },
      {
       "depth": 4,
-      "name": "span",
-      "text": "Open",
-      "x": 731,
-      "y": 320,
-      "w": 41,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "0",
-      "x": 780,
-      "y": 323,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "button.tabs__tab",
       "text": "Settled3",
-      "x": 819,
-      "y": 308,
+      "x": 810,
+      "y": 281,
       "w": 115,
       "h": 48,
       "pad": [
@@ -38629,65 +37954,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "span",
-      "text": "Settled",
-      "x": 835,
-      "y": 320,
-      "w": 56,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "600",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.tabs__count.tabular",
-      "text": "3",
-      "x": 900,
-      "y": 323,
-      "w": 19,
-      "h": 19,
-      "pad": [
-       0,
-       6,
-       0,
-       6
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 12,
-      "weight": "600",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
       "depth": 2,
       "name": "div.tabs__panel",
       "text": "Your betsBetStateYour oddsStakeResultRet",
       "x": 312,
-      "y": 357,
+      "y": 330,
       "w": 1096,
       "h": 510,
       "pad": [
@@ -38714,7 +37985,7 @@
       "name": "div.lg.lg--card",
       "text": "Your betsBetStateYour oddsStakeResultRet",
       "x": 312,
-      "y": 377,
+      "y": 350,
       "w": 1096,
       "h": 490,
       "pad": [
@@ -38741,7 +38012,7 @@
       "name": "div.f-table-wrap.bets-table-wrap",
       "text": "Your betsBetStateYour oddsStakeResultRet",
       "x": 324,
-      "y": 385,
+      "y": 358,
       "w": 1072,
       "h": 474,
       "pad": [
@@ -38769,7 +38040,7 @@
       "name": "div.lg.lg--card",
       "text": "Your betsBetStateYour oddsStakeResultRet",
       "x": 312,
-      "y": 377,
+      "y": 350,
       "w": 1096,
       "h": 490,
       "pad": [
@@ -96596,7 +95867,7 @@
      "name": "nav.lg.lg--panel",
      "text": "Settings topics",
      "x": 136,
-     "y": 347,
+     "y": 345,
      "w": 256,
      "h": 477,
      "pad": [
@@ -96623,7 +95894,7 @@
        "name": "span.lg__refract",
        "text": "",
        "x": 136,
-       "y": 347,
+       "y": 345,
        "w": 256,
        "h": 477,
        "pad": [
@@ -96650,7 +95921,7 @@
        "name": "span.lg__lite",
        "text": "",
        "x": 136,
-       "y": 347,
+       "y": 345,
        "w": 256,
        "h": 477,
        "pad": [
@@ -96677,7 +95948,7 @@
        "name": "ul.st-nav__tree",
        "text": "Settings",
        "x": 148,
-       "y": 359,
+       "y": 357,
        "w": 232,
        "h": 453,
        "pad": [
@@ -96704,7 +95975,7 @@
        "name": "li.st-nav__orchard",
        "text": "1. Money & Safety",
        "x": 148,
-       "y": 359,
+       "y": 357,
        "w": 232,
        "h": 260,
        "pad": [
@@ -96731,7 +96002,7 @@
        "name": "li.st-nav__orchard",
        "text": "2. Picks & Strategy",
        "x": 148,
-       "y": 623,
+       "y": 621,
        "w": 232,
        "h": 66,
        "pad": [
@@ -96758,7 +96029,7 @@
        "name": "li.st-nav__orchard",
        "text": "3. Accounts & Alerts",
        "x": 148,
-       "y": 692,
+       "y": 690,
        "w": 232,
        "h": 66,
        "pad": [
@@ -96785,7 +96056,7 @@
        "name": "li.st-nav__orchard",
        "text": "4. Look & Feel",
        "x": 148,
-       "y": 762,
+       "y": 760,
        "w": 232,
        "h": 50,
        "pad": [
@@ -96816,7 +96087,7 @@
     ],
     "doc": [
      834,
-     1540
+     1538
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -97138,7 +96409,7 @@
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 1540,
+     "h": 1538,
      "pad": [
       16,
       24,
@@ -97164,7 +96435,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1403,
+     "h": 1401,
      "pad": [
       0,
       0,
@@ -97190,7 +96461,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1403,
+     "h": 1401,
      "pad": [
       0,
       0,
@@ -97218,7 +96489,7 @@
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 1355,
+      "h": 1353,
       "pad": [
        0,
        0,
@@ -97402,12 +96673,12 @@
      },
      {
       "depth": 1,
-      "name": "nav.breadcrumbs.st-two__crumbs",
+      "name": "nav.breadcrumbs.plate-band",
       "text": "Breadcrumb",
       "x": 136,
       "y": 207,
       "w": 674,
-      "h": 56,
+      "h": 54,
       "pad": [
        12,
        24,
@@ -97418,8 +96689,8 @@
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -97431,9 +96702,9 @@
       "depth": 2,
       "name": "ol",
       "text": "SettingsMoney & SafetyBetting mode",
-      "x": 161,
-      "y": 220,
-      "w": 624,
+      "x": 160,
+      "y": 219,
+      "w": 626,
       "h": 30,
       "pad": [
        0,
@@ -97458,8 +96729,8 @@
       "depth": 3,
       "name": "li",
       "text": "Settings",
-      "x": 161,
-      "y": 220,
+      "x": 160,
+      "y": 219,
       "w": 73,
       "h": 30,
       "pad": [
@@ -97485,8 +96756,8 @@
       "depth": 4,
       "name": "a",
       "text": "Settings",
-      "x": 161,
-      "y": 220,
+      "x": 160,
+      "y": 219,
       "w": 53,
       "h": 30,
       "pad": [
@@ -97512,8 +96783,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 218,
-      "y": 227,
+      "x": 217,
+      "y": 226,
       "w": 16,
       "h": 16,
       "pad": [
@@ -97539,8 +96810,8 @@
       "depth": 3,
       "name": "li",
       "text": "Money & Safety",
-      "x": 238,
-      "y": 220,
+      "x": 237,
+      "y": 219,
       "w": 121,
       "h": 30,
       "pad": [
@@ -97566,8 +96837,8 @@
       "depth": 4,
       "name": "a",
       "text": "Money & Safety",
-      "x": 238,
-      "y": 220,
+      "x": 237,
+      "y": 219,
       "w": 101,
       "h": 30,
       "pad": [
@@ -97593,8 +96864,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 343,
-      "y": 227,
+      "x": 342,
+      "y": 226,
       "w": 16,
       "h": 16,
       "pad": [
@@ -97620,8 +96891,8 @@
       "depth": 3,
       "name": "li",
       "text": "Betting mode",
-      "x": 363,
-      "y": 224,
+      "x": 362,
+      "y": 223,
       "w": 90,
       "h": 22,
       "pad": [
@@ -97647,8 +96918,8 @@
       "depth": 4,
       "name": "span",
       "text": "Betting mode",
-      "x": 363,
-      "y": 224,
+      "x": 362,
+      "y": 223,
       "w": 90,
       "h": 22,
       "pad": [
@@ -97675,7 +96946,7 @@
       "name": "div.st-two",
       "text": "Hide topics1Money & SafetyBetting modeHo",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 674,
       "h": 1193,
       "pad": [
@@ -97702,7 +96973,7 @@
       "name": "div.st-two__toggle",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 674,
       "h": 36,
       "pad": [
@@ -97729,7 +97000,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -97756,7 +97027,7 @@
       "name": "span.btn__icon",
       "text": "",
       "x": 149,
-      "y": 309,
+      "y": 307,
       "w": 16,
       "h": 16,
       "pad": [
@@ -97783,7 +97054,7 @@
       "name": "span.btn__label",
       "text": "Hide topics",
       "x": 173,
-      "y": 309,
+      "y": 307,
       "w": 76,
       "h": 15,
       "pad": [
@@ -97810,7 +97081,7 @@
       "name": "div.st-two__nav",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -97837,7 +97108,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -97864,7 +97135,7 @@
       "name": "span.lg__refract",
       "text": "",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -97891,7 +97162,7 @@
       "name": "span.lg__lite",
       "text": "",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -97918,7 +97189,7 @@
       "name": "ul.st-nav__tree",
       "text": "Settings",
       "x": 148,
-      "y": 359,
+      "y": 357,
       "w": 232,
       "h": 453,
       "pad": [
@@ -97945,7 +97216,7 @@
       "name": "div.st-two__panel",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 1145,
       "pad": [
@@ -97972,7 +97243,7 @@
       "name": "section.st-tree",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 1145,
       "pad": [
@@ -97996,10 +97267,10 @@
      },
      {
       "depth": 4,
-      "name": "header.st-tree__head",
+      "name": "header.st-tree__head.plate-band",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 116,
       "pad": [
@@ -98026,7 +97297,7 @@
       "name": "section.lg.lg--panel",
       "text": "Practice or realEvery account starts in ",
       "x": 412,
-      "y": 483,
+      "y": 481,
       "w": 398,
       "h": 584,
       "pad": [
@@ -98053,7 +97324,7 @@
       "name": "section.lg.lg--panel",
       "text": "CurrencyThe money your amounts are count",
       "x": 412,
-      "y": 1087,
+      "y": 1085,
       "w": 398,
       "h": 405,
       "pad": [
@@ -98081,7 +97352,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -98107,7 +97378,7 @@
       "name": "section.lg.lg--panel",
       "text": "Practice or realEvery account starts in ",
       "x": 412,
-      "y": 483,
+      "y": 481,
       "w": 398,
       "h": 584,
       "pad": [
@@ -98133,7 +97404,7 @@
       "name": "section.lg.lg--panel",
       "text": "CurrencyThe money your amounts are count",
       "x": 412,
-      "y": 1087,
+      "y": 1085,
       "w": 398,
       "h": 405,
       "pad": [
@@ -98161,7 +97432,7 @@
       "name": "h2.st-tree__title",
       "text": "Betting mode",
       "x": 504,
-      "y": 373,
+      "y": 371,
       "w": 282,
       "h": 36,
       "pad": [
@@ -98187,7 +97458,7 @@
       "name": "h3.st-branch__title",
       "text": "Practice or real",
       "x": 436,
-      "y": 507,
+      "y": 505,
       "w": 350,
       "h": 28,
       "pad": [
@@ -98213,7 +97484,7 @@
       "name": "h3.st-branch__title",
       "text": "Currency",
       "x": 436,
-      "y": 1111,
+      "y": 1109,
       "w": 350,
       "h": 28,
       "pad": [
@@ -98241,7 +97512,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -98267,7 +97538,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Practice or real” to safe values",
       "x": 482,
-      "y": 1007,
+      "y": 1005,
       "w": 304,
       "h": 36,
       "pad": [
@@ -98293,7 +97564,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Currency” to safe values",
       "x": 523,
-      "y": 1432,
+      "y": 1430,
       "w": 263,
       "h": 36,
       "pad": [
@@ -98321,7 +97592,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 437,
-      "y": 708,
+      "y": 706,
       "w": 1,
       "h": 1,
       "pad": [
@@ -98347,7 +97618,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 617,
-      "y": 707,
+      "y": 705,
       "w": 1,
       "h": 1,
       "pad": [
@@ -98375,7 +97646,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -98401,7 +97672,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Practice or real” to safe values",
       "x": 482,
-      "y": 1007,
+      "y": 1005,
       "w": 304,
       "h": 36,
       "pad": [
@@ -98427,7 +97698,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Currency” to safe values",
       "x": 523,
-      "y": 1432,
+      "y": 1430,
       "w": 263,
       "h": 36,
       "pad": [
@@ -98456,7 +97727,7 @@
      "name": "nav.lg.lg--panel",
      "text": "Settings topics",
      "x": 312,
-     "y": 304,
+     "y": 302,
      "w": 304,
      "h": 430,
      "pad": [
@@ -98483,7 +97754,7 @@
        "name": "span.lg__refract",
        "text": "",
        "x": 312,
-       "y": 304,
+       "y": 302,
        "w": 304,
        "h": 430,
        "pad": [
@@ -98510,7 +97781,7 @@
        "name": "span.lg__lite",
        "text": "",
        "x": 312,
-       "y": 304,
+       "y": 302,
        "w": 304,
        "h": 430,
        "pad": [
@@ -98537,7 +97808,7 @@
        "name": "ul.st-nav__tree",
        "text": "Settings",
        "x": 324,
-       "y": 316,
+       "y": 314,
        "w": 280,
        "h": 406,
        "pad": [
@@ -98564,7 +97835,7 @@
        "name": "li.st-nav__orchard",
        "text": "1. Money & Safety",
        "x": 324,
-       "y": 316,
+       "y": 314,
        "w": 280,
        "h": 244,
        "pad": [
@@ -98591,7 +97862,7 @@
        "name": "li.st-nav__orchard",
        "text": "2. Picks & Strategy",
        "x": 324,
-       "y": 564,
+       "y": 562,
        "w": 280,
        "h": 50,
        "pad": [
@@ -98618,7 +97889,7 @@
        "name": "li.st-nav__orchard",
        "text": "3. Accounts & Alerts",
        "x": 324,
-       "y": 618,
+       "y": 616,
        "w": 280,
        "h": 50,
        "pad": [
@@ -98645,7 +97916,7 @@
        "name": "li.st-nav__orchard",
        "text": "4. Look & Feel",
        "x": 324,
-       "y": 672,
+       "y": 670,
        "w": 280,
        "h": 50,
        "pad": [
@@ -98676,7 +97947,7 @@
     ],
     "doc": [
      1440,
-     1278
+     1276
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -98998,7 +98269,7 @@
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 1278,
+     "h": 1276,
      "pad": [
       16,
       32,
@@ -99024,7 +98295,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 1136,
+     "h": 1134,
      "pad": [
       0,
       0,
@@ -99050,7 +98321,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 1136,
+     "h": 1134,
      "pad": [
       0,
       0,
@@ -99078,7 +98349,7 @@
       "x": 312,
       "y": 142,
       "w": 1096,
-      "h": 1088,
+      "h": 1086,
       "pad": [
        0,
        0,
@@ -99262,12 +98533,12 @@
      },
      {
       "depth": 1,
-      "name": "nav.breadcrumbs.st-two__crumbs",
+      "name": "nav.breadcrumbs.plate-band",
       "text": "Breadcrumb",
       "x": 312,
       "y": 212,
       "w": 1096,
-      "h": 56,
+      "h": 54,
       "pad": [
        12,
        24,
@@ -99278,8 +98549,8 @@
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -99291,9 +98562,9 @@
       "depth": 2,
       "name": "ol",
       "text": "SettingsMoney & SafetyBetting mode",
-      "x": 337,
-      "y": 225,
-      "w": 1046,
+      "x": 336,
+      "y": 224,
+      "w": 1048,
       "h": 30,
       "pad": [
        0,
@@ -99318,8 +98589,8 @@
       "depth": 3,
       "name": "li",
       "text": "Settings",
-      "x": 337,
-      "y": 225,
+      "x": 336,
+      "y": 224,
       "w": 73,
       "h": 30,
       "pad": [
@@ -99345,8 +98616,8 @@
       "depth": 4,
       "name": "a",
       "text": "Settings",
-      "x": 337,
-      "y": 225,
+      "x": 336,
+      "y": 224,
       "w": 53,
       "h": 30,
       "pad": [
@@ -99372,8 +98643,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 394,
-      "y": 232,
+      "x": 393,
+      "y": 231,
       "w": 16,
       "h": 16,
       "pad": [
@@ -99399,8 +98670,8 @@
       "depth": 3,
       "name": "li",
       "text": "Money & Safety",
-      "x": 414,
-      "y": 225,
+      "x": 413,
+      "y": 224,
       "w": 121,
       "h": 30,
       "pad": [
@@ -99426,8 +98697,8 @@
       "depth": 4,
       "name": "a",
       "text": "Money & Safety",
-      "x": 414,
-      "y": 225,
+      "x": 413,
+      "y": 224,
       "w": 101,
       "h": 30,
       "pad": [
@@ -99453,8 +98724,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 519,
-      "y": 232,
+      "x": 518,
+      "y": 231,
       "w": 16,
       "h": 16,
       "pad": [
@@ -99480,8 +98751,8 @@
       "depth": 3,
       "name": "li",
       "text": "Betting mode",
-      "x": 539,
-      "y": 229,
+      "x": 538,
+      "y": 228,
       "w": 90,
       "h": 22,
       "pad": [
@@ -99507,8 +98778,8 @@
       "depth": 4,
       "name": "span",
       "text": "Betting mode",
-      "x": 539,
-      "y": 229,
+      "x": 538,
+      "y": 228,
       "w": 90,
       "h": 22,
       "pad": [
@@ -99535,7 +98806,7 @@
       "name": "div.st-two",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 1096,
       "h": 926,
       "pad": [
@@ -99562,7 +98833,7 @@
       "name": "div.st-two__nav",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -99589,7 +98860,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -99616,7 +98887,7 @@
       "name": "span.lg__refract",
       "text": "",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -99643,7 +98914,7 @@
       "name": "span.lg__lite",
       "text": "",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -99670,7 +98941,7 @@
       "name": "ul.st-nav__tree",
       "text": "Settings",
       "x": 324,
-      "y": 316,
+      "y": 314,
       "w": 280,
       "h": 406,
       "pad": [
@@ -99697,7 +98968,7 @@
       "name": "div.st-two__panel",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 926,
       "pad": [
@@ -99724,7 +98995,7 @@
       "name": "section.st-tree",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 926,
       "pad": [
@@ -99748,10 +99019,10 @@
      },
      {
       "depth": 4,
-      "name": "header.st-tree__head",
+      "name": "header.st-tree__head.plate-band",
       "text": "1 Money & SafetyBetting modePractice wit",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 94,
       "pad": [
@@ -99778,7 +99049,7 @@
       "name": "section.lg.lg--panel",
       "text": "Practice or realEvery account starts in ",
       "x": 640,
-      "y": 418,
+      "y": 416,
       "w": 768,
       "h": 428,
       "pad": [
@@ -99805,7 +99076,7 @@
       "name": "section.lg.lg--panel",
       "text": "CurrencyThe money your amounts are count",
       "x": 640,
-      "y": 866,
+      "y": 864,
       "w": 768,
       "h": 364,
       "pad": [
@@ -99833,7 +99104,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -99859,7 +99130,7 @@
       "name": "section.lg.lg--panel",
       "text": "Practice or realEvery account starts in ",
       "x": 640,
-      "y": 418,
+      "y": 416,
       "w": 768,
       "h": 428,
       "pad": [
@@ -99885,7 +99156,7 @@
       "name": "section.lg.lg--panel",
       "text": "CurrencyThe money your amounts are count",
       "x": 640,
-      "y": 866,
+      "y": 864,
       "w": 768,
       "h": 364,
       "pad": [
@@ -99913,7 +99184,7 @@
       "name": "h2.st-tree__title",
       "text": "Betting mode",
       "x": 732,
-      "y": 330,
+      "y": 328,
       "w": 320,
       "h": 40,
       "pad": [
@@ -99939,7 +99210,7 @@
       "name": "h3.st-branch__title",
       "text": "Practice or real",
       "x": 664,
-      "y": 442,
+      "y": 440,
       "w": 720,
       "h": 30,
       "pad": [
@@ -99965,7 +99236,7 @@
       "name": "h3.st-branch__title",
       "text": "Currency",
       "x": 664,
-      "y": 890,
+      "y": 888,
       "w": 720,
       "h": 30,
       "pad": [
@@ -99993,7 +99264,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Practice or real” to safe values",
       "x": 1080,
-      "y": 786,
+      "y": 784,
       "w": 304,
       "h": 36,
       "pad": [
@@ -100019,7 +99290,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Currency” to safe values",
       "x": 1121,
-      "y": 1170,
+      "y": 1168,
       "w": 263,
       "h": 36,
       "pad": [
@@ -100047,7 +99318,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 665,
-      "y": 603,
+      "y": 601,
       "w": 1,
       "h": 1,
       "pad": [
@@ -100073,7 +99344,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 1030,
-      "y": 602,
+      "y": 600,
       "w": 1,
       "h": 1,
       "pad": [
@@ -100101,7 +99372,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Practice or real” to safe values",
       "x": 1080,
-      "y": 786,
+      "y": 784,
       "w": 304,
       "h": 36,
       "pad": [
@@ -100127,7 +99398,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset “Currency” to safe values",
       "x": 1121,
-      "y": 1170,
+      "y": 1168,
       "w": 263,
       "h": 36,
       "pad": [
@@ -100158,7 +99429,7 @@
      "name": "section.st-tree",
      "text": "1 Money & SafetyEmergency stopOne big sw",
      "x": 16,
-     "y": 352,
+     "y": 350,
      "w": 358,
      "h": 586,
      "pad": [
@@ -100182,10 +99453,10 @@
      "kids": [
       {
        "depth": 1,
-       "name": "header.st-tree__head",
+       "name": "header.st-tree__head.plate-band",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 16,
-       "y": 352,
+       "y": 350,
        "w": 358,
        "h": 110,
        "pad": [
@@ -100212,7 +99483,7 @@
        "name": "span.st-tree__icon",
        "text": "",
        "x": 32,
-       "y": 356,
+       "y": 354,
        "w": 52,
        "h": 52,
        "pad": [
@@ -100239,7 +99510,7 @@
        "name": "div",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 100,
-       "y": 356,
+       "y": 354,
        "w": 258,
        "h": 102,
        "pad": [
@@ -100266,7 +99537,7 @@
        "name": "section.lg.lg--panel",
        "text": "Stop bettingUse it any time something fe",
        "x": 16,
-       "y": 481,
+       "y": 479,
        "w": 358,
        "h": 457,
        "pad": [
@@ -100293,7 +99564,7 @@
        "name": "span.lg__refract",
        "text": "",
        "x": 16,
-       "y": 481,
+       "y": 479,
        "w": 358,
        "h": 457,
        "pad": [
@@ -100320,7 +99591,7 @@
        "name": "span.lg__lite",
        "text": "",
        "x": 16,
-       "y": 481,
+       "y": 479,
        "w": 358,
        "h": 457,
        "pad": [
@@ -100347,7 +99618,7 @@
        "name": "div.st-branch__head",
        "text": "Stop bettingUse it any time something fe",
        "x": 32,
-       "y": 501,
+       "y": 499,
        "w": 326,
        "h": 72,
        "pad": [
@@ -100374,7 +99645,7 @@
        "name": "div.st-branch__leaves",
        "text": "STOP BETTING?When this is on, nothing ca",
        "x": 32,
-       "y": 594,
+       "y": 592,
        "w": 326,
        "h": 324,
        "pad": [
@@ -100405,7 +99676,7 @@
     ],
     "doc": [
      390,
-     1090
+     1088
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -100623,7 +99894,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 1090,
+     "h": 1088,
      "pad": [
       16,
       16,
@@ -100649,7 +99920,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 828,
+     "h": 826,
      "pad": [
       0,
       0,
@@ -100675,7 +99946,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 828,
+     "h": 826,
      "pad": [
       0,
       0,
@@ -100703,7 +99974,7 @@
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 780,
+      "h": 778,
       "pad": [
        0,
        0,
@@ -100892,7 +100163,7 @@
       "x": 16,
       "y": 228,
       "w": 358,
-      "h": 710,
+      "h": 708,
       "pad": [
        0,
        0,
@@ -100919,7 +100190,7 @@
       "x": 16,
       "y": 228,
       "w": 358,
-      "h": 108,
+      "h": 106,
       "pad": [
        0,
        0,
@@ -101022,12 +100293,12 @@
      },
      {
       "depth": 3,
-      "name": "nav.breadcrumbs",
+      "name": "nav.breadcrumbs.plate-band",
       "text": "Breadcrumb",
       "x": 16,
       "y": 280,
       "w": 358,
-      "h": 56,
+      "h": 54,
       "pad": [
        12,
        16,
@@ -101038,8 +100309,8 @@
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 14,
       "weight": "420",
       "lh": 21.7,
@@ -101051,9 +100322,9 @@
       "depth": 4,
       "name": "ol",
       "text": "SettingsMoney & SafetyEmergency stop",
-      "x": 33,
-      "y": 293,
-      "w": 324,
+      "x": 32,
+      "y": 292,
+      "w": 326,
       "h": 30,
       "pad": [
        0,
@@ -101079,7 +100350,7 @@
       "name": "section.st-tree",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 16,
-      "y": 352,
+      "y": 350,
       "w": 358,
       "h": 586,
       "pad": [
@@ -101103,10 +100374,10 @@
      },
      {
       "depth": 3,
-      "name": "header.st-tree__head",
+      "name": "header.st-tree__head.plate-band",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 16,
-      "y": 352,
+      "y": 350,
       "w": 358,
       "h": 110,
       "pad": [
@@ -101133,7 +100404,7 @@
       "name": "span.st-tree__icon",
       "text": "",
       "x": 32,
-      "y": 356,
+      "y": 354,
       "w": 52,
       "h": 52,
       "pad": [
@@ -101160,7 +100431,7 @@
       "name": "div",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 100,
-      "y": 356,
+      "y": 354,
       "w": 258,
       "h": 102,
       "pad": [
@@ -101187,7 +100458,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 16,
-      "y": 481,
+      "y": 479,
       "w": 358,
       "h": 457,
       "pad": [
@@ -101214,7 +100485,7 @@
       "name": "span.lg__refract",
       "text": "",
       "x": 16,
-      "y": 481,
+      "y": 479,
       "w": 358,
       "h": 457,
       "pad": [
@@ -101241,7 +100512,7 @@
       "name": "span.lg__lite",
       "text": "",
       "x": 16,
-      "y": 481,
+      "y": 479,
       "w": 358,
       "h": 457,
       "pad": [
@@ -101268,7 +100539,7 @@
       "name": "div.st-branch__head",
       "text": "Stop bettingUse it any time something fe",
       "x": 32,
-      "y": 501,
+      "y": 499,
       "w": 326,
       "h": 72,
       "pad": [
@@ -101295,7 +100566,7 @@
       "name": "div.st-branch__leaves",
       "text": "STOP BETTING?When this is on, nothing ca",
       "x": 32,
-      "y": 594,
+      "y": 592,
       "w": 326,
       "h": 324,
       "pad": [
@@ -101323,7 +100594,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 16,
-      "y": 481,
+      "y": 479,
       "w": 358,
       "h": 457,
       "pad": [
@@ -101351,7 +100622,7 @@
       "name": "h2.st-tree__title",
       "text": "Emergency stop",
       "x": 100,
-      "y": 377,
+      "y": 375,
       "w": 258,
       "h": 30,
       "pad": [
@@ -101377,7 +100648,7 @@
       "name": "h3.st-branch__title",
       "text": "Stop betting",
       "x": 32,
-      "y": 501,
+      "y": 499,
       "w": 326,
       "h": 25,
       "pad": [
@@ -101409,7 +100680,7 @@
      "name": "section.st-tree",
      "text": "1 Money & SafetyEmergency stopOne big sw",
      "x": 412,
-     "y": 347,
+     "y": 345,
      "w": 398,
      "h": 551,
      "pad": [
@@ -101433,10 +100704,10 @@
      "kids": [
       {
        "depth": 1,
-       "name": "header.st-tree__head",
+       "name": "header.st-tree__head.plate-band",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 412,
-       "y": 347,
+       "y": 345,
        "w": 398,
        "h": 116,
        "pad": [
@@ -101463,7 +100734,7 @@
        "name": "span.st-tree__icon",
        "text": "",
        "x": 436,
-       "y": 351,
+       "y": 349,
        "w": 52,
        "h": 52,
        "pad": [
@@ -101490,7 +100761,7 @@
        "name": "div",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 504,
-       "y": 351,
+       "y": 349,
        "w": 282,
        "h": 108,
        "pad": [
@@ -101517,7 +100788,7 @@
        "name": "section.lg.lg--panel",
        "text": "Stop bettingUse it any time something fe",
        "x": 412,
-       "y": 483,
+       "y": 481,
        "w": 398,
        "h": 415,
        "pad": [
@@ -101544,7 +100815,7 @@
        "name": "span.lg__refract",
        "text": "",
        "x": 412,
-       "y": 483,
+       "y": 481,
        "w": 398,
        "h": 415,
        "pad": [
@@ -101571,7 +100842,7 @@
        "name": "span.lg__lite",
        "text": "",
        "x": 412,
-       "y": 483,
+       "y": 481,
        "w": 398,
        "h": 415,
        "pad": [
@@ -101598,7 +100869,7 @@
        "name": "div.st-branch__head",
        "text": "Stop bettingUse it any time something fe",
        "x": 436,
-       "y": 507,
+       "y": 505,
        "w": 350,
        "h": 76,
        "pad": [
@@ -101625,7 +100896,7 @@
        "name": "div.st-branch__leaves",
        "text": "STOP BETTING?When this is on, nothing ca",
        "x": 436,
-       "y": 602,
+       "y": 600,
        "w": 350,
        "h": 271,
        "pad": [
@@ -101978,7 +101249,7 @@
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 946,
+     "h": 944,
      "pad": [
       16,
       24,
@@ -102004,7 +101275,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 808,
+     "h": 806,
      "pad": [
       0,
       0,
@@ -102030,7 +101301,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 808,
+     "h": 806,
      "pad": [
       0,
       0,
@@ -102058,7 +101329,7 @@
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 760,
+      "h": 758,
       "pad": [
        0,
        0,
@@ -102242,12 +101513,12 @@
      },
      {
       "depth": 1,
-      "name": "nav.breadcrumbs.st-two__crumbs",
+      "name": "nav.breadcrumbs.plate-band",
       "text": "Breadcrumb",
       "x": 136,
       "y": 207,
       "w": 674,
-      "h": 56,
+      "h": 54,
       "pad": [
        12,
        24,
@@ -102258,8 +101529,8 @@
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -102271,9 +101542,9 @@
       "depth": 2,
       "name": "ol",
       "text": "SettingsMoney & SafetyEmergency stop",
-      "x": 161,
-      "y": 220,
-      "w": 624,
+      "x": 160,
+      "y": 219,
+      "w": 626,
       "h": 30,
       "pad": [
        0,
@@ -102298,8 +101569,8 @@
       "depth": 3,
       "name": "li",
       "text": "Settings",
-      "x": 161,
-      "y": 220,
+      "x": 160,
+      "y": 219,
       "w": 73,
       "h": 30,
       "pad": [
@@ -102325,8 +101596,8 @@
       "depth": 4,
       "name": "a",
       "text": "Settings",
-      "x": 161,
-      "y": 220,
+      "x": 160,
+      "y": 219,
       "w": 53,
       "h": 30,
       "pad": [
@@ -102352,8 +101623,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 218,
-      "y": 227,
+      "x": 217,
+      "y": 226,
       "w": 16,
       "h": 16,
       "pad": [
@@ -102379,8 +101650,8 @@
       "depth": 3,
       "name": "li",
       "text": "Money & Safety",
-      "x": 238,
-      "y": 220,
+      "x": 237,
+      "y": 219,
       "w": 121,
       "h": 30,
       "pad": [
@@ -102406,8 +101677,8 @@
       "depth": 4,
       "name": "a",
       "text": "Money & Safety",
-      "x": 238,
-      "y": 220,
+      "x": 237,
+      "y": 219,
       "w": 101,
       "h": 30,
       "pad": [
@@ -102433,8 +101704,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 343,
-      "y": 227,
+      "x": 342,
+      "y": 226,
       "w": 16,
       "h": 16,
       "pad": [
@@ -102460,8 +101731,8 @@
       "depth": 3,
       "name": "li",
       "text": "Emergency stop",
-      "x": 363,
-      "y": 224,
+      "x": 362,
+      "y": 223,
       "w": 108,
       "h": 22,
       "pad": [
@@ -102487,8 +101758,8 @@
       "depth": 4,
       "name": "span",
       "text": "Emergency stop",
-      "x": 363,
-      "y": 224,
+      "x": 362,
+      "y": 223,
       "w": 108,
       "h": 22,
       "pad": [
@@ -102515,7 +101786,7 @@
       "name": "div.st-two",
       "text": "Hide topics1Money & SafetyBetting modeHo",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 674,
       "h": 599,
       "pad": [
@@ -102542,7 +101813,7 @@
       "name": "div.st-two__toggle",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 674,
       "h": 36,
       "pad": [
@@ -102569,7 +101840,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -102596,7 +101867,7 @@
       "name": "span.btn__icon",
       "text": "",
       "x": 149,
-      "y": 309,
+      "y": 307,
       "w": 16,
       "h": 16,
       "pad": [
@@ -102623,7 +101894,7 @@
       "name": "span.btn__label",
       "text": "Hide topics",
       "x": 173,
-      "y": 309,
+      "y": 307,
       "w": 76,
       "h": 15,
       "pad": [
@@ -102650,7 +101921,7 @@
       "name": "div.st-two__nav",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -102677,7 +101948,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -102704,7 +101975,7 @@
       "name": "span.lg__refract",
       "text": "",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -102731,7 +102002,7 @@
       "name": "span.lg__lite",
       "text": "",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -102758,7 +102029,7 @@
       "name": "ul.st-nav__tree",
       "text": "Settings",
       "x": 148,
-      "y": 359,
+      "y": 357,
       "w": 232,
       "h": 453,
       "pad": [
@@ -102785,7 +102056,7 @@
       "name": "div.st-two__panel",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 551,
       "pad": [
@@ -102812,7 +102083,7 @@
       "name": "section.st-tree",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 551,
       "pad": [
@@ -102836,10 +102107,10 @@
      },
      {
       "depth": 4,
-      "name": "header.st-tree__head",
+      "name": "header.st-tree__head.plate-band",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 412,
-      "y": 347,
+      "y": 345,
       "w": 398,
       "h": 116,
       "pad": [
@@ -102866,7 +102137,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 412,
-      "y": 483,
+      "y": 481,
       "w": 398,
       "h": 415,
       "pad": [
@@ -102894,7 +102165,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 136,
-      "y": 347,
+      "y": 345,
       "w": 256,
       "h": 477,
       "pad": [
@@ -102920,7 +102191,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 412,
-      "y": 483,
+      "y": 481,
       "w": 398,
       "h": 415,
       "pad": [
@@ -102948,7 +102219,7 @@
       "name": "h2.st-tree__title",
       "text": "Emergency stop",
       "x": 504,
-      "y": 373,
+      "y": 371,
       "w": 282,
       "h": 36,
       "pad": [
@@ -102974,7 +102245,7 @@
       "name": "h3.st-branch__title",
       "text": "Stop betting",
       "x": 436,
-      "y": 507,
+      "y": 505,
       "w": 350,
       "h": 28,
       "pad": [
@@ -103002,7 +102273,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -103031,7 +102302,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Hide topics",
       "x": 136,
-      "y": 299,
+      "y": 297,
       "w": 126,
       "h": 36,
       "pad": [
@@ -103060,7 +102331,7 @@
      "name": "section.st-tree",
      "text": "1 Money & SafetyEmergency stopOne big sw",
      "x": 640,
-     "y": 304,
+     "y": 302,
      "w": 768,
      "h": 468,
      "pad": [
@@ -103084,10 +102355,10 @@
      "kids": [
       {
        "depth": 1,
-       "name": "header.st-tree__head",
+       "name": "header.st-tree__head.plate-band",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 640,
-       "y": 304,
+       "y": 302,
        "w": 768,
        "h": 94,
        "pad": [
@@ -103114,7 +102385,7 @@
        "name": "span.st-tree__icon",
        "text": "",
        "x": 664,
-       "y": 308,
+       "y": 306,
        "w": 52,
        "h": 52,
        "pad": [
@@ -103141,7 +102412,7 @@
        "name": "div",
        "text": "1 Money & SafetyEmergency stopOne big sw",
        "x": 732,
-       "y": 308,
+       "y": 306,
        "w": 306,
        "h": 86,
        "pad": [
@@ -103168,7 +102439,7 @@
        "name": "section.lg.lg--panel",
        "text": "Stop bettingUse it any time something fe",
        "x": 640,
-       "y": 418,
+       "y": 416,
        "w": 768,
        "h": 354,
        "pad": [
@@ -103195,7 +102466,7 @@
        "name": "span.lg__refract",
        "text": "",
        "x": 640,
-       "y": 418,
+       "y": 416,
        "w": 768,
        "h": 354,
        "pad": [
@@ -103222,7 +102493,7 @@
        "name": "span.lg__lite",
        "text": "",
        "x": 640,
-       "y": 418,
+       "y": 416,
        "w": 768,
        "h": 354,
        "pad": [
@@ -103249,7 +102520,7 @@
        "name": "div.st-branch__head",
        "text": "Stop bettingUse it any time something fe",
        "x": 664,
-       "y": 442,
+       "y": 440,
        "w": 720,
        "h": 56,
        "pad": [
@@ -103276,7 +102547,7 @@
        "name": "div.st-branch__leaves",
        "text": "STOP BETTING?When this is on, nothing ca",
        "x": 664,
-       "y": 518,
+       "y": 516,
        "w": 720,
        "h": 230,
        "pad": [
@@ -103629,7 +102900,7 @@
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 820,
+     "h": 818,
      "pad": [
       16,
       32,
@@ -103655,7 +102926,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 678,
+     "h": 676,
      "pad": [
       0,
       0,
@@ -103681,7 +102952,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 678,
+     "h": 676,
      "pad": [
       0,
       0,
@@ -103709,7 +102980,7 @@
       "x": 312,
       "y": 142,
       "w": 1096,
-      "h": 630,
+      "h": 628,
       "pad": [
        0,
        0,
@@ -103893,12 +103164,12 @@
      },
      {
       "depth": 1,
-      "name": "nav.breadcrumbs.st-two__crumbs",
+      "name": "nav.breadcrumbs.plate-band",
       "text": "Breadcrumb",
       "x": 312,
       "y": 212,
       "w": 1096,
-      "h": 56,
+      "h": 54,
       "pad": [
        12,
        24,
@@ -103909,8 +103180,8 @@
        "normal",
        "normal"
       ],
-      "radius": 22,
-      "border": 1,
+      "radius": 0,
+      "border": 0,
       "font": 16,
       "weight": "420",
       "lh": 24.8,
@@ -103922,9 +103193,9 @@
       "depth": 2,
       "name": "ol",
       "text": "SettingsMoney & SafetyEmergency stop",
-      "x": 337,
-      "y": 225,
-      "w": 1046,
+      "x": 336,
+      "y": 224,
+      "w": 1048,
       "h": 30,
       "pad": [
        0,
@@ -103949,8 +103220,8 @@
       "depth": 3,
       "name": "li",
       "text": "Settings",
-      "x": 337,
-      "y": 225,
+      "x": 336,
+      "y": 224,
       "w": 73,
       "h": 30,
       "pad": [
@@ -103976,8 +103247,8 @@
       "depth": 4,
       "name": "a",
       "text": "Settings",
-      "x": 337,
-      "y": 225,
+      "x": 336,
+      "y": 224,
       "w": 53,
       "h": 30,
       "pad": [
@@ -104003,8 +103274,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 394,
-      "y": 232,
+      "x": 393,
+      "y": 231,
       "w": 16,
       "h": 16,
       "pad": [
@@ -104030,8 +103301,8 @@
       "depth": 3,
       "name": "li",
       "text": "Money & Safety",
-      "x": 414,
-      "y": 225,
+      "x": 413,
+      "y": 224,
       "w": 121,
       "h": 30,
       "pad": [
@@ -104057,8 +103328,8 @@
       "depth": 4,
       "name": "a",
       "text": "Money & Safety",
-      "x": 414,
-      "y": 225,
+      "x": 413,
+      "y": 224,
       "w": 101,
       "h": 30,
       "pad": [
@@ -104084,8 +103355,8 @@
       "depth": 4,
       "name": "svg.lucide.lucide-chevron-right",
       "text": "",
-      "x": 519,
-      "y": 232,
+      "x": 518,
+      "y": 231,
       "w": 16,
       "h": 16,
       "pad": [
@@ -104111,8 +103382,8 @@
       "depth": 3,
       "name": "li",
       "text": "Emergency stop",
-      "x": 539,
-      "y": 229,
+      "x": 538,
+      "y": 228,
       "w": 108,
       "h": 22,
       "pad": [
@@ -104138,8 +103409,8 @@
       "depth": 4,
       "name": "span",
       "text": "Emergency stop",
-      "x": 539,
-      "y": 229,
+      "x": 538,
+      "y": 228,
       "w": 108,
       "h": 22,
       "pad": [
@@ -104166,7 +103437,7 @@
       "name": "div.st-two",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 1096,
       "h": 468,
       "pad": [
@@ -104193,7 +103464,7 @@
       "name": "div.st-two__nav",
       "text": "1Money & SafetyBetting modeHow much to b",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -104220,7 +103491,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -104247,7 +103518,7 @@
       "name": "span.lg__refract",
       "text": "",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -104274,7 +103545,7 @@
       "name": "span.lg__lite",
       "text": "",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -104301,7 +103572,7 @@
       "name": "ul.st-nav__tree",
       "text": "Settings",
       "x": 324,
-      "y": 316,
+      "y": 314,
       "w": 280,
       "h": 406,
       "pad": [
@@ -104328,7 +103599,7 @@
       "name": "div.st-two__panel",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 468,
       "pad": [
@@ -104355,7 +103626,7 @@
       "name": "section.st-tree",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 468,
       "pad": [
@@ -104379,10 +103650,10 @@
      },
      {
       "depth": 4,
-      "name": "header.st-tree__head",
+      "name": "header.st-tree__head.plate-band",
       "text": "1 Money & SafetyEmergency stopOne big sw",
       "x": 640,
-      "y": 304,
+      "y": 302,
       "w": 768,
       "h": 94,
       "pad": [
@@ -104409,7 +103680,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 640,
-      "y": 418,
+      "y": 416,
       "w": 768,
       "h": 354,
       "pad": [
@@ -104437,7 +103708,7 @@
       "name": "nav.lg.lg--panel",
       "text": "Settings topics",
       "x": 312,
-      "y": 304,
+      "y": 302,
       "w": 304,
       "h": 430,
       "pad": [
@@ -104463,7 +103734,7 @@
       "name": "section.lg.lg--panel",
       "text": "Stop bettingUse it any time something fe",
       "x": 640,
-      "y": 418,
+      "y": 416,
       "w": 768,
       "h": 354,
       "pad": [
@@ -104491,7 +103762,7 @@
       "name": "h2.st-tree__title",
       "text": "Emergency stop",
       "x": 732,
-      "y": 330,
+      "y": 328,
       "w": 306,
       "h": 40,
       "pad": [
@@ -104517,7 +103788,7 @@
       "name": "h3.st-branch__title",
       "text": "Stop betting",
       "x": 664,
-      "y": 442,
+      "y": 440,
       "w": 720,
       "h": 30,
       "pad": [
