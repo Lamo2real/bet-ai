@@ -1,4 +1,5 @@
-import { ArrowRight, CircleCheck, CircleHelp, Clock, Lightbulb, Radar, Shirt } from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { ArrowRight, CircleCheck, CircleHelp, Clock, ClockAlert, Lightbulb, Radar } from 'lucide-react';
 import type { MonitoredFixture } from '../../api/types';
 import { useFixtures } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
@@ -16,13 +17,53 @@ import {
   roleChangeText,
 } from '../../components/features/common/labels';
 import { formatKickoff, timeAgo } from '../../lib/format';
+import { STAGGER_CAP, STAGGER_STEP } from '../../lib/motion/tokens';
+import { lineupFreshness, useNewRows } from './freshness';
 import './live.css';
+
+/** Role certainty on Live: confirmed is positive, our guess is a neutral wait, not sure is a warning. */
+const CERTAINTY_TONE = { CONFIRMED: 'positive', INFERRED: 'expected', UNCERTAIN: 'warning' } as const;
 
 const CERTAINTY_ICON = {
   CONFIRMED: <CircleCheck aria-hidden="true" />,
   INFERRED: <Lightbulb aria-hidden="true" />,
   UNCERTAIN: <CircleHelp aria-hidden="true" />,
 } as const;
+
+/** Lineup chip: Confirmed (check), Expected (clock, neutral), not known yet (warning). Icon and word, never colour alone. */
+const LINEUP_TONE = { CONFIRMED: 'positive', EXPECTED: 'expected', UNKNOWN: 'warning' } as const;
+
+/** The fixture status is said by the section title for live and upcoming matches, so it shows only where it adds news. */
+const SAID_BY_SECTION = new Set(['LIVE', 'SCHEDULED']);
+
+/**
+ * Lineup freshness: a hairline that fills toward the moment the lineup news goes stale, stepping once
+ * a minute. aria-hidden: the words next to it say the same. At expiry it says "Expired" with an icon.
+ */
+function LineupFreshness({ updatedIso, kickoffIso, now, lineupExplain }: { updatedIso: string | null; kickoffIso: string; now: Date; lineupExplain: string }) {
+  if (!updatedIso) return <span className="live-card__updated">{lineupExplain}</span>;
+  const f = lineupFreshness(updatedIso, kickoffIso, now.getTime());
+  const ago = timeAgo(updatedIso, now);
+  return (
+    <span className={['live-fresh', f.expired ? 'is-expired' : ''].join(' ')}>
+      <span className="live-fresh__words">
+        {f.expired ? (
+          <>
+            <ClockAlert aria-hidden="true" />
+            <span>
+              <strong>Expired.</strong> Updated {ago}, waiting for newer news.
+            </span>
+          </>
+        ) : (
+          <span>Updated {ago}</span>
+        )}
+      </span>
+      <span className="live-fresh__line" aria-hidden="true" style={{ '--p': f.used } as CSSProperties}>
+        <span className="live-fresh__fill" />
+      </span>
+    </span>
+  );
+}
 
 function FixtureCard({ m }: { m: MonitoredFixture }) {
   const now = useNow();
@@ -36,6 +77,8 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
       Number(isBigRoleChange(b.player.usualPosition, b.matchRole.position)) -
       Number(isBigRoleChange(a.player.usualPosition, a.matchRole.position)),
   );
+  const fresh = useNewRows(changes.map((c) => `${f.id}:${c.player.id}`));
+  let enterIndex = 0;
 
   return (
     <LiquidGlass as="article" variant="card" className="live-card" aria-label={`${f.homeTeam} vs ${f.awayTeam}`}>
@@ -51,26 +94,29 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
           </span>
         </div>
         <div className="f-chips">
-          <StatusChip tone={status.tone} label={status.label} size="sm" title={status.explain} />
+          {SAID_BY_SECTION.has(f.status) ? null : <StatusChip tone={status.tone} label={status.label} size="sm" title={status.explain} />}
           {m.dataSource === 'DEMO' ? <DemoChip /> : null}
         </div>
       </header>
 
       <div className="live-card__lineup">
-        <StatusChip tone={lineup.tone} label={lineup.label} size="sm" title={lineup.explain} icon={<Shirt aria-hidden="true" />} />
-        <span className="live-card__updated">
-          {m.lineupUpdatedAtUtc ? `Updated ${timeAgo(m.lineupUpdatedAtUtc, now)}` : lineup.explain}
-        </span>
+        <StatusChip
+          tone={LINEUP_TONE[m.lineupStatus] ?? 'warning'}
+          label={lineup.label}
+          size="sm"
+          title={lineup.explain}
+        />
+        <LineupFreshness updatedIso={m.lineupUpdatedAtUtc} kickoffIso={f.kickoffUtc} now={now} lineupExplain={lineup.explain} />
       </div>
 
-      <dl className="live-card__formations">
+      <dl className="live-card__formations" aria-label="Formations">
         <div>
           <dt>{f.homeTeam}</dt>
-          <dd>{m.formationHome ?? 'Formation not known yet'}</dd>
+          <dd className={m.formationHome ? 'live-formation' : 'live-formation is-unknown'}>{m.formationHome ?? 'Not known yet'}</dd>
         </div>
         <div>
           <dt>{f.awayTeam}</dt>
-          <dd>{m.formationAway ?? 'Formation not known yet'}</dd>
+          <dd className={m.formationAway ? 'live-formation' : 'live-formation is-unknown'}>{m.formationAway ?? 'Not known yet'}</dd>
         </div>
       </dl>
 
@@ -84,8 +130,15 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
               const big = isBigRoleChange(player.usualPosition, matchRole.position);
               const text = roleChangeText(player.usualPosition, matchRole.position) ?? 'Same role as usual';
               const certainty = CERTAINTY_INFO[matchRole.certainty];
+              const isNew = fresh.has(`${f.id}:${player.id}`);
+              const delay = isNew ? Math.min(enterIndex++ * STAGGER_STEP, STAGGER_CAP) : 0;
               return (
-                <li key={player.id} className={['live-role', big ? 'is-big' : ''].join(' ')}>
+                <li
+                  key={player.id}
+                  className={['live-role', big ? 'is-big' : ''].join(' ')}
+                  data-enter={isNew ? '' : undefined}
+                  style={isNew ? ({ '--enter-delay': `${delay}ms` } as CSSProperties) : undefined}
+                >
                   <div className="live-role__main">
                     <p className="live-role__name">
                       {player.name} <span className="muted">({player.team})</span>
@@ -97,11 +150,11 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
                       {POSITION_NAME[player.usualPosition]}
                       <ArrowRight aria-hidden="true" />
                       {POSITION_NAME[matchRole.position]}
-                      <span className="muted"> · {matchRole.source}</span>
+                      <span className="live-role__source">{matchRole.source}</span>
                     </p>
                   </div>
                   <StatusChip
-                    tone={certainty.tone}
+                    tone={CERTAINTY_TONE[matchRole.certainty]}
                     label={certainty.label}
                     icon={CERTAINTY_ICON[matchRole.certainty]}
                     size="sm"
@@ -159,7 +212,7 @@ export default function LivePage() {
 
   return (
     <PageStack>
-      <p className="muted live-intro">
+      <p className="live-intro plate-band">
         These are the matches we watch. We look for players who play in an unusual role, for example a defender playing as a striker.
       </p>
       {group('Playing now', 'Matches that have kicked off.', live)}

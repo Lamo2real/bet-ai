@@ -381,10 +381,7 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
 .f-section__titles,
 .f-more-link,
 .f-page > p.muted,
-.live-intro,
-.st-tree__head,
 .breadcrumbs,
-.st-two__crumbs,
 .tabs__list {
   background: var(--plate-tint);
   border: 1px solid var(--color-line);
@@ -397,21 +394,16 @@ html[data-motion='reduced'] :is(.enter, .enter-stagger > *) {
 .ov-hello,
 .picks-head__text,
 .f-section__titles,
-.live-intro,
 .f-page > p.muted,
-.st-tree__head,
 .breadcrumbs { padding: var(--space-3) var(--space-4); }
 .topbar__titles,
 .ov-hello,
 .picks-head__text,
 .f-section__titles,
 .f-page > p.muted,
-.breadcrumbs,
-.st-two__crumbs { inline-size: fit-content; max-inline-size: 100%; }
+.breadcrumbs { inline-size: fit-content; max-inline-size: 100%; }
 .f-more-link { padding-inline: var(--space-4); border-radius: var(--radius-pill); }
 .tabs__list { padding-inline: var(--space-2); }
-.st-two__crumbs { padding: var(--space-2) var(--space-4); margin-block-end: var(--space-4); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar__titles, .ov-hello, .picks-head__text, .f-section__titles, .f-more-link, .f-page > p.muted, .live-intro,
-  .st-tree__head, .breadcrumbs, .st-two__crumbs, .tabs__list { background: var(--glass-solid); }
+  .topbar__titles, .ov-hello, .picks-head__text, .f-section__titles, .f-more-link, .f-page > p.muted, .breadcrumbs, .tabs__list { background: var(--glass-solid); }
 }

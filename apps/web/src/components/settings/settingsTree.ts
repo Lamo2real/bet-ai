@@ -1247,14 +1247,14 @@ const alertsOrchard: Orchard = {
 // ---------------------------------------------------------------------------
 
 const GLASS_WORDS: Record<string, string> = {
-  FULL: 'Panels bend the background like real glass. (Chrome and Edge. Other browsers show the Lite look.)',
+  FULL: 'Navigation and sheets bend the background like real glass. Lists stay frosted so scrolling stays smooth. (Chrome and Edge. Other browsers show the Lite look.)',
   LITE: 'Panels are frosted: the background behind them is softly blurred.',
   OFF: 'Panels are solid. Fastest, and easiest to read.',
 };
 
 const MOTION_WORDS: Record<string, string> = {
   SYSTEM: 'Animations follow your device setting.',
-  REDUCED: 'Animations are turned off. Things change without moving.',
+  REDUCED: 'Fades instead of movement. Nothing slides or repeats.',
   FULL: 'Short, gentle animations are on.',
 };
 
@@ -1336,7 +1336,7 @@ const appearanceOrchard: Orchard = {
               path: 'appearance.glass',
               title: 'Glass effect',
               description: 'Real glass, frosted, or solid panels.',
-              help: 'Full bends the background like a thick glass lens. Lite only blurs it. Off uses solid panels.',
+              help: 'Full bends the background like a thick glass lens, on navigation and on sheets once they open. Lite only blurs it. Off uses solid panels.',
               synonyms: ['glass', 'blur', 'transparency', 'effect', 'performance'],
               control: {
                 type: 'segmented',
@@ -1423,7 +1423,7 @@ const appearanceOrchard: Orchard = {
     {
       id: 'motion',
       title: 'Motion',
-      description: 'Turn animations on or off.',
+      description: 'Choose how much the screen moves.',
       icon: Clock,
       summary: (s) => ({ SYSTEM: 'Like my device', REDUCED: 'Reduced', FULL: 'Full' })[s.appearance.motion],
       branches: [
@@ -1437,7 +1437,7 @@ const appearanceOrchard: Orchard = {
               path: 'appearance.motion',
               title: 'Motion',
               description: 'Follow my device, reduce, or full.',
-              help: '"Like my device" uses the setting on your phone or computer. "Reduced" stops things from sliding and fading.',
+              help: '"Like my device" uses the setting on your phone or computer. "Reduced" fades instead of movement: nothing slides or draws itself in.',
               synonyms: ['animation', 'motion', 'movement', 'reduce motion', 'accessibility'],
               control: {
                 type: 'segmented',

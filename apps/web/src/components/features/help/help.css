@@ -1,28 +1,45 @@
+/* Help illustrations: neutral hairlines, one amber signal per drawing. */
 .help-ill { inline-size: 100%; max-inline-size: 220px; block-size: auto; overflow: visible; }
-.help-ill__line { fill: none; stroke: rgb(255 255 255 / 0.4); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.help-ill__line--strong { stroke: rgb(255 255 255 / 0.85); stroke-width: 2.5; }
-.help-ill__dot { fill: #dfe4ef; }
-.help-ill__soft { fill: rgb(223 228 239 / 0.55); }
-.help-ill__accent { fill: var(--color-accent); }
-.help-ill__accent-line { fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; }
-.help-ill__on-accent { fill: none; stroke: var(--color-text-on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.help-ill__text { fill: var(--color-text-muted); font-size: 11px; font-weight: 600; }
+.help-ill__line { fill: none; stroke: color-mix(in srgb, var(--color-text) 40%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.help-ill__line--strong { stroke: var(--color-text-muted); stroke-width: 2; }
+.help-ill__dot { fill: var(--color-text-muted); }
+.help-ill__soft { fill: var(--surface-selected); stroke: var(--color-line-strong); stroke-width: 1; }
+.help-ill__disc { fill: var(--color-base-raised); stroke: var(--color-line-strong); stroke-width: 1.5; }
+.help-ill__signal { fill: none; stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.help-ill__signal-fill { fill: var(--color-accent); }
+.help-ill__text { fill: var(--color-text-muted); font-size: 11px; font-weight: var(--weight-medium); }
 
-.help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); counter-reset: step; }
-.help-step { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); block-size: 100%; }
-.help-step__art { display: grid; place-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: rgb(0 0 0 / 0.22); }
-.help-step__num { color: var(--color-accent-hover); font-variant-numeric: tabular-nums; }
-.help-step__title { font-size: var(--text-lg); }
+/* Draw-in once in view: strokes first, then the signal. Fills fade in place (no travel). One dash
+   longer than the longest stroke (the pitch outline is about 450 units) draws every stroke. */
+.help-ill { --ill-dash: 480; }
+.help-ill[data-draw='pending'] :is(.help-ill__line, .help-ill__signal) { stroke-dasharray: var(--ill-dash); stroke-dashoffset: var(--ill-dash); }
+.help-ill[data-draw='pending'] :is(.help-ill__dot, .help-ill__soft, .help-ill__disc, .help-ill__signal-fill, .help-ill__text) { opacity: 0; }
+.help-ill[data-draw='play'] :is(.help-ill__line, .help-ill__signal) { stroke-dasharray: var(--ill-dash); animation: help-ill-draw var(--dur-slow) var(--ease-out) both; }
+.help-ill[data-draw='play'] .help-ill__signal { animation-delay: var(--dur-base); }
+.help-ill[data-draw='play'] :is(.help-ill__dot, .help-ill__soft, .help-ill__disc, .help-ill__text) { animation: help-ill-fade var(--dur-base) var(--ease-out) var(--dur-fast) both; }
+.help-ill[data-draw='play'] .help-ill__signal-fill { animation: help-ill-fade var(--dur-base) var(--ease-out) var(--dur-base) both; }
+@keyframes help-ill-draw { from { stroke-dashoffset: var(--ill-dash); } to { stroke-dashoffset: 0; } }
+@keyframes help-ill-fade { from { opacity: 0; } }
+
+.help-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.help-step { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--card-pad-inline); block-size: 100%; }
+.help-step__art { display: grid; place-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--inset-fill); box-shadow: inset 0 0 0 var(--hairline) var(--color-line); }
+.help-step__title { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.help-step__num { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-figure); color: var(--color-text-faint); font-variant-numeric: tabular-nums slashed-zero; }
 .help-step__text { color: var(--color-text-muted); font-size: var(--text-sm); }
 
 .help-glossary { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); margin: 0; }
-.help-glossary > div { display: flex; flex-direction: column; gap: var(--space-1); padding-block-end: var(--space-4); border-block-end: 1px solid var(--color-line); min-inline-size: 0; }
-.help-glossary dt { font-weight: var(--weight-heavy); font-size: var(--text-md); }
+.help-glossary > div { display: flex; flex-direction: column; gap: var(--space-1); padding-block-end: var(--space-4); border-block-end: var(--hairline) solid var(--color-line); min-inline-size: 0; }
+.help-glossary dt { font-weight: var(--weight-semibold); font-size: var(--text-md); }
 .help-glossary dd { margin: 0; }
 .help-glossary__short { color: var(--color-text); }
 .help-glossary__long { font-size: var(--text-sm); color: var(--color-text-muted); }
 
 .help-faq .disclosure__panel p { max-inline-size: 65ch; }
 .help-safety { margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: var(--space-2); max-inline-size: 70ch; }
-.help-safety li::marker { color: var(--color-accent); }
+.help-safety li::marker { color: var(--color-text-faint); }
 .help-edge .disclosure__panel:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-2); }
+@media print {
+  .help-ill[data-draw] :is(.help-ill__line, .help-ill__signal) { stroke-dashoffset: 0; animation: none; }
+  .help-ill[data-draw] * { opacity: 1; animation: none; }
+}
