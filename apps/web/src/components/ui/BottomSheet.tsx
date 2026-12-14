@@ -2,6 +2,7 @@ import { useId, useRef, type PointerEvent as ReactPointerEvent, type ReactNode }
 import { X } from 'lucide-react';
 import { LiquidGlass, type GlassRefract } from '../glass/LiquidGlass';
 import { usePresence } from '../../lib/motion/usePresence';
+import { useModalOverlayFlag } from '../../lib/motion/useModalOverlayFlag';
 import { DUR } from '../../lib/motion/tokens';
 import { Portal, useBackdropDismiss, useEscapeWhile, useFocusTrap, useScrollLock } from './overlay';
 
@@ -53,6 +54,8 @@ export function BottomSheet({
   // Focus lands when the entrance ends and goes back as the exit starts.
   useFocusTrap(ref, mounted && state === 'open', { onEscape: onClose });
   useScrollLock(mounted);
+  // In-view glass behind the scrim stops refracting while this is on screen (frame budget).
+  useModalOverlayFlag(mounted);
   useEscapeWhile(mounted && state === 'entering', onClose);
   const backdropRef = useRef<HTMLDivElement>(null);
   useBackdropDismiss(backdropRef, onClose, mounted);

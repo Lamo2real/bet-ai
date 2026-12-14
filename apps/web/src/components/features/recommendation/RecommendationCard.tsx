@@ -7,7 +7,7 @@
  * (one view transition, rec-{id}); an odds change rolls only the changed digits and says which way it
  * went for 3 seconds; a pick that runs out of time stays in place, dimmed, until the next refresh.
  */
-import { memo, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -293,12 +293,56 @@ function clearSharedNames(els: (HTMLElement | null)[]): void {
   });
 }
 
+interface AcceptSheetHandle {
+  open: () => void;
+}
+
+/**
+ * The accept sheet of one card. Its open state lives here, not in the card, so opening it redraws only
+ * the sheet (the card, its figures and its meters stay as they are). It is rendered at the end of the
+ * card whatever the card shows, so a pick that runs out of time or changes status while the sheet is
+ * open never takes the sheet (or its result) away. The sheet is built on the first ACCEPT BET click
+ * and then kept, so its exit can play; until then no card pays for it.
+ */
+const AcceptSheetHost = memo(function AcceptSheetHost({
+  rec,
+  onResult,
+  handle,
+}: {
+  rec: Recommendation;
+  onResult: (kind: AcceptResultKind) => void;
+  handle: { current: AcceptSheetHandle | null };
+}) {
+  const [open, setOpen] = useState(false);
+  const [built, setBuilt] = useState(false);
+  const refreshPicks = useRefreshRecommendations();
+  handle.current = {
+    open: () => {
+      setBuilt(true);
+      setOpen(true);
+    },
+  };
+  if (!built) return null;
+  return (
+    <AcceptSheet
+      rec={rec}
+      open={open}
+      onClose={() => {
+        setOpen(false);
+        refreshPicks();
+      }}
+      onResult={onResult}
+    />
+  );
+});
+
 function RecommendationCardImpl({ rec, expanded = false, listIndex, className }: RecommendationCardProps) {
   const timeZone = useTimeZone();
   const overview = useOverview();
   const titleId = useId();
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [lockedUnknown, setLockedUnknown] = useState(false);
+  // The bet is still being sent (queued on AWS): no second click until it has an answer.
+  const [lockedSending, setLockedSending] = useState(false);
   const { decline, pending, undo } = useDecline(rec);
   const wrapRef = useRef<HTMLDivElement>(null);
   const betRef = useRef<HTMLDivElement>(null);
@@ -306,7 +350,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   const titleRef = useRef<HTMLSpanElement>(null);
   const oddsRef = useRef<HTMLSpanElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
-  const refreshPicks = useRefreshRecommendations();
+  const acceptSheet = useRef<AcceptSheetHandle | null>(null);
   const move = usePriceMove(rec.quote.odds);
   const expired = useRanOut(rec.expiresAtUtc);
 
@@ -365,6 +409,14 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   };
   const sharedStyle = (part: string) => (expanded ? { viewTransitionName: recTransitionName(rec.id, part) } : undefined);
 
+  // Stable (and above the early return, like every hook), so the memoised sheet host does not
+  // redraw with the card.
+  const onResult = useCallback((kind: AcceptResultKind) => {
+    if (kind === 'unknown') setLockedUnknown(true);
+    // Once the bet has an answer the "being sent" lock goes; an unclear answer keeps its own lock.
+    setLockedSending(kind === 'sending');
+  }, []);
+
   if (skipped && rowPending) {
     return (
       <div className="rec-card-wrap" ref={wrapRef} data-rec-id={rec.id}>
@@ -400,6 +452,11 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
       icon: <CircleHelp aria-hidden="true" />,
       text: "We're not sure yet if the bet went through. We'll check before you can try again.",
     };
+  else if (lockedSending)
+    acceptBlock = {
+      icon: <CircleHelp aria-hidden="true" />,
+      text: 'Your bet is being sent. You will see the answer in My bets in a moment.',
+    };
   else if (globalStop)
     acceptBlock = {
       icon: <OctagonX aria-hidden="true" />,
@@ -419,11 +476,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
   // Once a skip exists the card is leaving: for the frame or two before the morph swaps in the skipped
   // row, neither decision can be taken again (no second skip, no accept of a skipped pick).
   const leaving = pending !== undefined;
-  const declineDisabled = !awaiting || expired || lockedUnknown || leaving;
-
-  const onResult = (kind: AcceptResultKind) => {
-    if (kind === 'unknown') setLockedUnknown(true);
-  };
+  const declineDisabled = !awaiting || expired || lockedUnknown || lockedSending || leaving;
 
   return (
     <div className="rec-card-wrap" ref={wrapRef} data-rec-id={rec.id}>
@@ -577,7 +630,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
                     <Button
                       variant="accept"
                       block
-                      onClick={() => setSheetOpen(true)}
+                      onClick={() => acceptSheet.current?.open()}
                       disabled={acceptBlock !== null || leaving}
                       aria-describedby={titleId}
                     >
@@ -620,15 +673,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, className }:
           </Link>
         ) : null}
 
-        <AcceptSheet
-          rec={rec}
-          open={sheetOpen}
-          onClose={() => {
-            setSheetOpen(false);
-            refreshPicks();
-          }}
-          onResult={onResult}
-        />
+        <AcceptSheetHost rec={rec} onResult={onResult} handle={acceptSheet} />
       </LiquidGlass>
     </div>
   );

@@ -788,6 +788,9 @@ class BetIntent(Base):
     state_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[dt.datetime] = _ts()
     updated_at: Mapped[dt.datetime] = _ts()
+    # Set once, under the per-user lock and committed BEFORE any adapter call (migration 0009). NULL
+    # means no adapter was ever asked to place this bet. A set claim forbids every further submit.
+    submit_claimed_at: Mapped[dt.datetime | None] = _ts(required=False)
 
 
 class Bet(Base):

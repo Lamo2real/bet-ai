@@ -75,6 +75,7 @@ Upload `apps/web/e2e/.artifacts/html-report` and `apps/web/e2e/.artifacts/test-r
 | `settings.spec.ts` | Phone drill-down, change and persist a limit, search, dangerous change confirmation, branch reset |
 | `a11y.spec.ts` | One h1, landmarks, accessible names, axe, skip link, focus ring, colour independence, reduced motion |
 | `text-scale.spec.ts` | Text size 130 percent and 200 and 400 percent browser zoom emulation |
+| `palette.spec.ts` | Command palette: Cmd or Ctrl+K and "/" (not from text fields), the top bar trigger, search, arrow keys, navigation to a page and a single setting, no bet actions offered, axe while open, Escape and Close give focus back, phone bottom sheet from More, reduced motion fade, a motion choice saved and undone |
 | `cross.spec.ts` | Smoke subset (`@cross`) for Firefox and WebKit at 390x844 and 1440x900 |
 | `live-motion.spec.ts` | Live: a role change row that is new in the tab rises in once (per card stagger 0, 40 ... 200 ms, capped), a client side revisit and a same-data refetch start no entrance, a row a refetch adds is the only one that enters; reduced motion animates opacity only and the rule does not draw. Lineup freshness says "Expired." (icon, words, full hairline) and turns Expired in place while the page is open |
 | `health-motion.spec.ts` | System health: every status icon draws once when first shown, a 30 s refetch with the same answer redraws nothing, a feed that goes from Working to Slow redraws only its own icon (each stroke once), the next refetch redraws nothing; reduced motion never draws |

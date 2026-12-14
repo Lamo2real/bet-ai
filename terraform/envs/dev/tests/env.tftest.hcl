@@ -39,6 +39,9 @@ mock_provider "aws" {
   mock_resource "aws_sns_topic" {
     defaults = { arn = "arn:aws:sns:eu-north-1:123456789012:mock-topic" }
   }
+  mock_resource "aws_wafv2_web_acl" {
+    defaults = { arn = "arn:aws:wafv2:us-east-1:123456789012:global/webacl/bet-ai-dev-web/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" }
+  }
   mock_resource "aws_cloudfront_distribution" {
     defaults = { arn = "arn:aws:cloudfront::123456789012:distribution/EMOCK" }
   }
@@ -129,5 +132,42 @@ run "ingestion_is_disabled_a_budget_exists_and_outputs_hold_no_secrets" {
   assert {
     condition     = !strcontains(lower(jsonencode(output.db_admin_secret_arn)), "password")
     error_message = "Outputs hold ARNs only, never secret values."
+  }
+}
+
+run "waf_is_off_by_default" {
+  assert {
+    condition     = length(module.waf) == 0 && module.web.web_acl_arn == null && output.waf_web_acl_arn == null
+    error_message = "WAF is off by default in dev (planned before LIVE mode)."
+  }
+}
+
+run "waf_switch_protects_cloudfront" {
+  variables {
+    waf_enabled = true
+  }
+  assert {
+    condition     = module.web.web_acl_arn == module.waf[0].web_acl_arn && output.waf_web_acl_arn == module.waf[0].web_acl_arn
+    error_message = "With waf_enabled the web ACL is attached to the CloudFront distribution."
+  }
+  assert {
+    condition     = module.waf[0].scope == "CLOUDFRONT" && module.waf[0].region == "us-east-1"
+    error_message = "The web ACL has scope CLOUDFRONT and is created in us-east-1."
+  }
+  assert {
+    condition     = module.waf[0].managed_rule_groups == tolist(["AWSManagedRulesAmazonIpReputationList", "AWSManagedRulesCommonRuleSet", "AWSManagedRulesKnownBadInputsRuleSet"])
+    error_message = "The three AWS managed rule groups are in the ACL."
+  }
+  assert {
+    condition     = module.waf[0].rate_limits == { "rate-limit-api-per-ip" = 300, "rate-limit-per-ip" = 1000 }
+    error_message = "The per IP rate limits come from the stage settings."
+  }
+  assert {
+    condition     = module.waf[0].redacted_headers == tolist(["authorization", "cookie"])
+    error_message = "Authorization and Cookie are redacted from the WAF log."
+  }
+  assert {
+    condition     = output.waf_log_group_name == "aws-waf-logs-bet-ai-dev-web"
+    error_message = "WAF logs go to the stage's aws-waf-logs-* log group."
   }
 }

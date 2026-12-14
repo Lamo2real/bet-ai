@@ -10,7 +10,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
 | `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
 | `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow, with one fictional scenario per pre-match strategy skill. |
-| `betai.execution` | execution worker Lambda placeholder. It refuses every message until Stage 7. |
+| `betai.execution` | the execution queue handoff (ADR 0018): the message format (`{"intentId"}` only), the SQS sender the API uses with `EXECUTION_HANDOFF=queue`, and the execution worker Lambda `betai.execution.lambda_handler.handler`, which hands each message to `execute_queued_intent` in the execution service with the paper adapter only. |
 
 ## Setup
 
@@ -76,10 +76,12 @@ Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section
 | `BETAI_LOCAL_PG_DIR` | local stage only: directory for the embedded PostgreSQL data. Default `backend/.data/postgres`. The Playwright suite points it at a throwaway folder. |
 | `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
 | `HOST`, `PORT` | local server only. |
+| `EXECUTION_HANDOFF` | `in-process` (default: the API places the paper bet itself, used locally and in tests) or `queue` (Terraform on AWS: the API stores the intent, sends only its id to the execution queue and answers SUBMISSION_PENDING; the execution Lambda places it). |
+| `EXECUTION_QUEUE_URL` | needed for `EXECUTION_HANDOFF=queue`: the execution SQS queue URL. The API refuses to start in queue mode without a valid one. |
 
 ### Lambda
 
-`python scripts/build_lambda.py` writes `dist/api.zip` (git ignored): runtime dependencies as Linux wheels (default arm64, because the Terraform function is arm64; `--arch x86_64` for the other), `betai/` and the migrations (as `migrations/`). Handler: `betai.api.lambda_handler.handler` (Mangum). The script needs only the standard library and `pip` or `uv`. `--skip-install` packages just our code, for quick checks.
+`python scripts/build_lambda.py` writes `dist/api.zip` (git ignored): runtime dependencies as Linux wheels (default arm64, because the Terraform function is arm64; `--arch x86_64` for the other), `betai/` and the migrations (as `migrations/`). Handler: `betai.api.lambda_handler.handler` (Mangum). The same zip serves the execution Lambda (`betai.execution.lambda_handler.handler`) and the reconciliation Lambda (`betai.services.reconcile_job.handler`). The script needs only the standard library and `pip` or `uv`. `--skip-install` packages just our code, for quick checks.
 
 Direct invocations (not reachable over HTTP): `{"betaiAction": "migrate"}` runs the Alembic migrations, `{"betaiAction": "seed"}` builds the DEMO data (refused when `STAGE=prod`).
 
@@ -96,7 +98,7 @@ src/betai/api/        app.py (create_app, app), config.py, auth.py, deps.py, err
                       lambda_handler.py, server.py, routes/{read,recommendations,settings}.py
 src/betai/services/   engine, execution, settlement, recommendations, bets (wallet), settings, ...
 src/betai/seed/       world.py (fictional data), demo.py (seed built through the engine), cli.py
-tests/api/            API, execution, execution safety, hardening, seed and packaging tests
+tests/api/            API, execution, execution safety, execution queue, hardening, seed and packaging tests
 ```
 
 Routes (all under `/v1`, the full list with purposes is in `docs/ARCHITECTURE.md` section 6): `GET health`, `me`, `overview`, `recommendations`, `recommendations/{id}`, `bets`, `bets/{id}`, `fixtures`, `accounts`, `performance`, `notifications`, `settings`, `system/health`; `POST recommendations/{id}/accept`, `recommendations/{id}/reject`, `notifications/{id}/read`, `settings/reset`, `stop`; `PATCH settings`. Every error is `{"error": {"code", "message", "details"?}}` with a message for a non-expert.

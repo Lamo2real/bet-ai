@@ -9,13 +9,14 @@ Everything here is serverless: Lambda, API Gateway HTTP API, Aurora Serverless v
 ```mermaid
 flowchart LR
   user([Owner's browser]) -->|HTTPS| cf[CloudFront + security headers]
+  waf[AWS WAF web ACL<br/>optional, us-east-1] -.->|inspects| cf
   cf -->|Origin Access Control| s3web[(S3 site bucket, private)]
   user -->|sign in, PKCE| cog[Cognito user pool]
   user -->|Bearer JWT| apigw[API Gateway HTTP API]
   apigw -->|JWT authorizer, all /v1 except GET /v1/health| apifn[API Lambda<br/>python3.13 arm64]
   subgraph vpc [VPC, 2 AZs, private isolated subnets]
     apifn -->|IAM auth token, TLS| aurora[(Aurora Serverless v2 PostgreSQL<br/>min 0 ACU in dev)]
-    exec[Execution Lambda<br/>own role, reserved concurrency 1] -->|IAM auth, TLS| aurora
+    exec[Execution Lambda<br/>own role, reserved concurrency 2] -->|IAM auth, TLS| aurora
     worker[Ingestion worker Lambda<br/>placeholder until Stage 2] -.-> aurora
   end
   apifn -->|only the API role may send| q[[Execution SQS queue<br/>maxReceiveCount 1]]
@@ -46,11 +47,12 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 | `execution` | The bet execution Lambda with its own role, the execution queue and DLQ, the queue KMS key and the bookmaker KMS key. | Only this service may submit bets or read bookmaker secrets. |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, and the SPA `config.json`. | The dashboard backend. |
 | `ingestion` | EventBridge Scheduler (3 schedules, created DISABLED), placeholder worker Lambda, ingestion DLQ. | Stage 2 enables it. |
+| `waf` | Optional AWS WAF web ACL (scope CLOUDFRONT, us-east-1) for the web distribution: AWS managed rule groups Common, KnownBadInputs and AmazonIpReputationList, two per IP rate rules, a body size rule, metrics and sampled requests, and a short-retention log with `authorization` and `cookie` redacted. Off by default in every stage (`waf_enabled`). | Edge filtering before LIVE mode (Stage 7). It cannot protect the HTTP API (section 10). |
 | `monitoring` | CloudWatch alarms (including the stuck bet alarm from the reconcile log metric filters), SNS topic, AWS Budgets. | Failures, stuck bets and cost are visible. |
 
 Stage roots live in `terraform/envs/{dev,test,prod}` and wire the modules together with per-stage settings (the `locals.config` block of each `main.tf`). `terraform/bootstrap` creates the remote state bucket.
 
-Dependency order (Terraform derives it): network, database, web, auth, execution, api, ingestion, monitoring. The web module comes before auth and api because its CloudFront domain is the CORS origin and the Cognito callback URL.
+Dependency order (Terraform derives it): network, database, waf (when enabled), web, auth, execution, api, ingestion, monitoring. The web module comes before auth and api because its CloudFront domain is the CORS origin and the Cognito callback URL.
 
 ### Placeholder Lambdas before the backend exists
 
@@ -62,7 +64,7 @@ The `api` module writes `config.json` (stage, API URL, Cognito ids and hosted do
 
 ### Lambda environment
 
-`AUTH_MODE=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO=false`, `LOG_LEVEL`, `STAGE`, as listed in `docs/MIGRATION_PYTHON_TERRAFORM.md`, plus `EXECUTION_QUEUE_URL` for the API and `BOOKMAKER_SECRET_PREFIX` for the execution Lambda. `DATABASE_URL` is for local development only. No password or secret is ever an environment variable.
+`AUTH_MODE=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO=false`, `LOG_LEVEL`, `STAGE`, as listed in `docs/MIGRATION_PYTHON_TERRAFORM.md`, plus `EXECUTION_HANDOFF=queue` and `EXECUTION_QUEUE_URL` for the API (accepted paper bets go to the execution queue, ADR 0018; the API refuses to start in queue mode without a valid queue URL) and `BOOKMAKER_SECRET_PREFIX` for the execution Lambda (unused: the paper worker reads no secret). `DATABASE_URL` is for local development only. No password or secret is ever an environment variable.
 
 ## 3. Network
 
@@ -97,7 +99,7 @@ The execution module also creates `bet-ai-<stage>-reconcile`: a Python 3.13 arm6
 
 ### Why the queue tries a bet only once
 
-The execution queue has `maxReceiveCount = 1`. If processing fails, times out or is throttled, the message goes to the DLQ and the DLQ alarm fires. A person reconciles before anything else happens. A blind retry could place a bet twice, which is worse than a bet that waits for a human (hard safety rule 1, state `SUBMISSION_UNKNOWN`). Reserved concurrency 1 processes bets strictly one at a time. Because a throttled message also counts as a receive, a burst can send a message to the DLQ even though nothing was submitted. That is the safe direction. If it becomes annoying, switch to a FIFO queue with one message group (the backend then sets a message group id and uses the idempotency key as the deduplication id).
+The execution queue has `maxReceiveCount = 1`. If processing fails, times out or is throttled, the message goes to the DLQ and the DLQ alarm fires. A person reconciles before anything else happens. The worker (`betai.execution.lambda_handler.handler`, ADR 0018) reports a message as failed only when it is malformed, names no known intent, or processing raised; a duplicate or late message is reported as done and does nothing, because the submit claim (`bet_intents.submit_claimed_at`, committed before the adapter call) and the state are checked under the per-user lock. A message is placed only while its intent is younger than 2 minutes, so a redrive from the DLQ never places an old bet. A blind retry could place a bet twice, which is worse than a bet that waits for a human (hard safety rule 1, state `SUBMISSION_UNKNOWN`). The function has reserved concurrency 2 (`reserved_concurrency`, at least 2) and the event source mapping has the same `maximum_concurrency`, so the SQS pollers never start more invocations than the function may run: a burst of accepted bets waits in the queue instead of being throttled. A concurrency above 1 is safe because the submit claim and the per-user advisory lock, not the concurrency limit, stop a bet from being placed twice; two bets of the same user are still checked against the limits one after the other. A throttled message would still count as a receive and go to the DLQ. Nothing is placed, but the user sees that bet stay "sending" (`SUBMISSION_PENDING`, its stake held in exposure and the tip blocked) until reconciliation closes it as FAILED, which needs a person while the reconcile schedule is disabled (`docs/OPERATIONS.md` 2.3a).
 
 ## 5. Encryption and TLS
 
@@ -130,7 +132,7 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 
 **Aurora Serverless v2 versus DynamoDB.** DynamoDB is the most serverless store and costs nothing idle. The model, however, relies on relational guarantees: idempotency uniqueness, a partial unique index against duplicate bets, immutability triggers and ledger queries. Reproducing them in DynamoDB means application code and transactions where PostgreSQL gives constraints. Aurora Serverless v2 with minimum 0 ACU pauses when idle, so dev costs little. The price is a resume of a few seconds after a pause (the UI shows an honest "waking up" state) and an always-on floor in prod. Reconsider DynamoDB only if cost or cold starts prove a problem.
 
-**RDS Proxy versus IAM auth with NullPool.** Lambda opens many short connections, which is what RDS Proxy pools. Proxy costs about USD 15 or more a month and adds another hop. For one user at low concurrency (and reserved concurrency 1 for execution) a connection per invocation with SQLAlchemy `NullPool` is enough, and IAM authentication means the Lambda signs a token locally with no Secrets Manager call and no stored password. Revisit the proxy if concurrency grows.
+**RDS Proxy versus IAM auth with NullPool.** Lambda opens many short connections, which is what RDS Proxy pools. Proxy costs about USD 15 or more a month and adds another hop. For one user at low concurrency (and reserved concurrency 2 for execution) a connection per invocation with SQLAlchemy `NullPool` is enough, and IAM authentication means the Lambda signs a token locally with no Secrets Manager call and no stored password. Revisit the proxy if concurrency grows.
 
 **Lambda in a VPC.** Required to reach a private database. It costs interface endpoints (the biggest dev cost) but keeps the database off the internet.
 
@@ -144,6 +146,22 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 - A budget without cost filters covers the whole account.
 - The CSP API origin is a wildcard until a second apply.
 - NAT is 0 in dev and test. Stage 2 ingestion and any bookmaker call need `nat_gateway_count = 1`.
-- No WAF yet (Stage 7).
+- WAF exists in Terraform but is off by default in every stage, and it covers CloudFront only, not the HTTP API (section 10).
 - The RDS-managed admin secret is named by RDS (`rds!cluster-...`), unlike the old `bet-ai/<stage>/db`.
 - Lock files in `terraform/envs/*` pin provider hashes for the platform that created them. Run `terraform providers lock` for more platforms in CI.
+
+## 10. AWS WAF
+
+Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). Nothing is deployed.
+
+| Item | Setting |
+|---|---|
+| Scope and region | `CLOUDFRONT`, created in `us-east-1` (required for CloudFront). The pinned provider (aws 6.x) has a per-resource `region` argument, so the module sets `region = "us-east-1"` on its resources instead of using an aliased provider |
+| Attachment | The stage root passes the ACL ARN to the `web` module, which sets `web_acl_id` on the distribution. The `web` module rejects a regional ACL ARN |
+| Default action | Allow |
+| Rules | `AWSManagedRulesCommonRuleSet` (10), `AWSManagedRulesKnownBadInputsRuleSet` (20), `AWSManagedRulesAmazonIpReputationList` (30), all with override `none`; `rate-limit-api-per-ip` (40, block, 300 requests per IP in 5 minutes on paths starting with `/v1/`); `rate-limit-per-ip` (50, block, 1000 requests per IP in 5 minutes on everything); `max-body-size` (60, block bodies over 16 KB, oversize counts as a match) |
+| Capacity | About 930 WCU (Common 700, KnownBadInputs 200, IP reputation 25, the rest a few units each), inside the 1,500 WCU included per web ACL |
+| Metrics | CloudWatch metrics and sampled requests on the ACL and on every rule |
+| Logs | `aws-waf-logs-bet-ai-<stage>-web` in us-east-1, 7 days (dev, test) or 14 days (prod). `authorization` and `cookie` headers redacted. Only BLOCK and COUNT decisions are kept unless `log_all_requests` is set in the module |
+
+**What it does not cover.** AWS WAF can be associated with CloudFront, API Gateway REST APIs and load balancers, but not with API Gateway HTTP APIs. The SPA calls the HTTP API on its `execute-api` address (section 6), so API traffic does not pass through CloudFront and the web ACL never sees it. The `/v1/` rate rule only counts requests that reach CloudFront and is there for the day the API is served through it. The API stays protected by stage throttling, the JWT authorizer and the backend limits (`docs/SECURITY.md`). Routing the API through CloudFront would need a `/v1/*` behavior with the API as origin, which conflicts with the current order (CloudFront first, for the CORS origin and the Cognito callback), and the `execute-api` address would stay reachable unless CloudFront adds an origin check. That is an open design item.

@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { RecommendationCard } from './RecommendationCard';
 import { resetDeclines } from './declineStore';
 import { demoBet, demoOverview, demoRecommendation } from '../testing/fixtures';
 import { mockApi, renderWithProviders, type RecordedCall } from '../testing/render';
+import { isModalOverlayOpen } from '../../../lib/motion/useModalOverlayFlag';
+import { SENDING_POLL_FOR_MS } from '../../../api/hooks';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -99,6 +102,52 @@ describe('RecommendationCard', () => {
     expect(confidence).toHaveAttribute('aria-valuetext', '91/100');
     expect(screen.getByText('91/100')).toBeInTheDocument();
     expect(screen.getByText(/It is not the chance of winning/)).toBeInTheDocument();
+  });
+
+  it('ACCEPT: the sheet is built on the first click, covers in-view glass while open, and each opening is a new attempt', async () => {
+    const user = userEvent.setup();
+    const api = setup(() => ({ status: 409, body: { error: { code: 'CONFLICT', message: 'Not this time.' } } }));
+    // No card pays for a closed sheet: nothing of it exists before ACCEPT BET.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(isModalOverlayOpen()).toBe(false);
+
+    await openAndConfirm(user);
+    expect(isModalOverlayOpen()).toBe(true);
+    const sheet = await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    // The sheet's own Close button (the header X carries the same name).
+    await user.click(within(sheet).getAllByRole('button', { name: 'Close' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(isModalOverlayOpen()).toBe(false);
+
+    // Opening again starts at the confirm step with a fresh key.
+    await openAndConfirm(user);
+    await screen.findByRole('dialog', { name: 'This bet was not placed' });
+    const keys = acceptCalls(api.calls).map((c) => (c.body as { idempotencyKey: string }).idempotencyKey);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toMatch(UUID);
+    expect(keys[1]).toMatch(UUID);
+    expect(keys[1]).not.toBe(keys[0]);
+  });
+
+  it('ACCEPT: the open sheet stays when the pick changes status or runs out of time behind it', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+    const rec = demoRecommendation();
+    let setRec: (next: typeof rec) => void = () => undefined;
+    function Harness() {
+      const [current, set] = useState(rec);
+      setRec = set;
+      return <RecommendationCard rec={current} />;
+    }
+    renderWithProviders(<Harness />);
+    await user.click(screen.getByRole('button', { name: /accept bet/i }));
+    await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    // A refetch brings the pick back as no longer waiting, and past its expiry: the card swaps its
+    // buttons for a note, but the sheet (and whatever result it shows) stays where it is.
+    const later = { ...rec, status: 'EXPIRED' as const, expiresAtUtc: new Date(Date.now() - 60_000).toISOString() };
+    act(() => setRec(later));
+    expect(screen.queryByRole('button', { name: /accept bet/i })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Place this paper bet?' })).toBeInTheDocument();
   });
 
   it('ACCEPT: confirms in plain words, shows the check, then PAPER BET PLACED', async () => {
@@ -212,6 +261,88 @@ describe('RecommendationCard', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
   });
+
+  it('ACCEPT: a bet still being sent says so, reads it again and then shows the real answer', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    let reads = 0;
+    const api = mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => {
+        reads += 1;
+        return { body: reads < 2 ? pending : demoBet() };
+      },
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    expect(sheet).toHaveTextContent('Your OK is saved and the paper bet is being placed.');
+    expect(sheet).toHaveTextContent('It can never be placed twice.');
+    // Never claims it is placed, and never "not sure", while the server says it is being sent.
+    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    expect(sheet).not.toHaveTextContent('Not sure yet');
+    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' }, { timeout: 6000 })).toBeInTheDocument();
+    expect(api.calls.filter((c) => c.path === '/v1/bets/bet-demo-1').length).toBeGreaterThanOrEqual(2);
+    expect(acceptCalls(api.calls)).toHaveLength(1);
+  }, 10_000);
+
+  it('ACCEPT: a bet being sent locks the card until it has an answer', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: pending }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    await user.click(within(sheet).getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
+    expect(screen.getByText('Your bet is being sent. You will see the answer in My bets in a moment.')).toBeInTheDocument();
+  });
+
+  it('ACCEPT: an open sheet says it is taking longer once the sending window ends', async () => {
+    const user = userEvent.setup();
+    // Changed just under 3 minutes ago: the polling window ends about 1.5 s after the click.
+    const since = new Date(Date.now() - (SENDING_POLL_FOR_MS - 1_500)).toISOString();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null, updatedAtUtc: since });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: pending }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Sending your paper bet' });
+    expect(sheet).toHaveTextContent('You can close this.');
+    await waitFor(() => expect(sheet).toHaveTextContent('This is taking longer than usual.'), { timeout: 5000 });
+    expect(sheet).not.toHaveTextContent('You can close this.');
+    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+  }, 10_000);
+
+  it('ACCEPT: a queued bet that was stopped before sending says it was not placed', async () => {
+    const user = userEvent.setup();
+    const pending = demoBet({ state: 'SUBMISSION_PENDING', acceptedOdds: null, platformReference: null });
+    const failed = demoBet({
+      state: 'FAILED',
+      acceptedOdds: null,
+      platformReference: null,
+      stateReason: 'Stopped by STOP BETTING. Nothing was placed.',
+    });
+    mockApi({
+      'GET /v1/overview': () => ({ body: demoOverview() }),
+      'POST /v1/recommendations/rec-demo-1/accept': () => ({ body: { outcome: 'SUBMITTED', betIntent: pending } }),
+      'GET /v1/bets/bet-demo-1': () => ({ body: failed }),
+    });
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'Bet not placed' }, { timeout: 6000 });
+    expect(sheet).toHaveTextContent('Stopped by STOP BETTING. Nothing was placed.');
+    expect(sheet).toHaveTextContent('No money was used.');
+  }, 10_000);
 
   it('ACCEPT: a lost connection is treated as unknown and retries with the same key', async () => {
     const user = userEvent.setup();

@@ -50,30 +50,34 @@ export function Tabs<T extends string>({ label, items, value, onChange, classNam
   const active = items[index];
   return (
     <div className={['tabs', className ?? ''].join(' ')}>
-      <div role="tablist" aria-label={label} className="tabs__list" onKeyDown={onKey} ref={listRef}>
-        <SlidingIndicator containerRef={listRef} selector='[aria-selected="true"]' selectedKey={String(value)} inset={12} className="tabs__indicator" />
-        {items.map((item, i) => {
-          const selected = i === index;
-          return (
-            <button
-              key={item.value}
-              ref={(el) => {
-                refs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${base}-tab-${i}`}
-              aria-selected={selected}
-              aria-controls={`${base}-panel-${i}`}
-              tabIndex={selected ? 0 : -1}
-              className={['tabs__tab', selected ? 'is-selected' : ''].join(' ')}
-              onClick={() => onChange(item.value)}
-            >
-              <span>{item.label}</span>
-              {item.count !== undefined ? <span className="tabs__count tabular">{item.count}</span> : null}
-            </button>
-          );
-        })}
+      {/* The bar carries the plate band, not the scrolling list: a band painted inside a scroller would
+          scroll away with the tabs. */}
+      <div className="tabs__bar plate-band">
+        <div role="tablist" aria-label={label} className="tabs__list" onKeyDown={onKey} ref={listRef}>
+          <SlidingIndicator containerRef={listRef} selector='[aria-selected="true"]' selectedKey={String(value)} inset={12} className="tabs__indicator" />
+          {items.map((item, i) => {
+            const selected = i === index;
+            return (
+              <button
+                key={item.value}
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${base}-tab-${i}`}
+                aria-selected={selected}
+                aria-controls={`${base}-panel-${i}`}
+                tabIndex={selected ? 0 : -1}
+                className={['tabs__tab', selected ? 'is-selected' : ''].join(' ')}
+                onClick={() => onChange(item.value)}
+              >
+                <span>{item.label}</span>
+                {item.count !== undefined ? <span className="tabs__count tabular">{item.count}</span> : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {active ? (
         <div
@@ -103,7 +107,7 @@ export interface Crumb {
 
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={['breadcrumbs', className ?? ''].join(' ')}>
+    <nav aria-label="Breadcrumb" className={['breadcrumbs', 'plate-band', className ?? ''].join(' ')}>
       <ol>
         {items.map((c, i) => {
           const last = i === items.length - 1;

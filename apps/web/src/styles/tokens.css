@@ -79,6 +79,9 @@
   --glass-solid: rgb(16 18 22 / 0.94);
   /* Text plate band: the dark glass under text that sits on a busy backdrop. Solid enough for WCAG AA on a white picture. */
   --plate-tint: rgb(8 9 12 / 0.8);
+  /* Backdrop darkening layer (its opacity is the "Darken the background" setting) and the corner vignette. */
+  --backdrop-dim: #03050c;
+  --backdrop-vignette: rgb(2 3 8 / 0.55);
   --glass-rim: rgb(255 255 255 / 0.55);
   --glass-rim-soft: rgb(255 255 255 / 0.14);
   --glass-hover: rgb(28 31 38 / 0.55);
@@ -113,9 +116,6 @@
   --weight-semibold: 600;
   /* Figures (odds, stakes, EUR, percentages, counts) in Geist Mono: size carries the hierarchy, not weight. */
   --weight-figure: 500;
-  /* TODO(graduated-glass): --weight-heavy is retired. Kept as an alias for one release so area
-     branches compile; delete it in the last area merge. */
-  --weight-heavy: var(--weight-semibold);
 
   --leading-tight: 1.04;
   --leading-snug: 1.25;
