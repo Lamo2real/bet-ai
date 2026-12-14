@@ -1,6 +1,6 @@
 /*
  * bet-ai design tokens.
- * Dark mode first. One accent (signal orange). Status is never shown by color
+ * Dark mode first, graphite base. One accent (the amber marker). Status is never shown by color
  * alone: every status token is paired with an icon and a word in components.
  * See docs/DESIGN_SYSTEM.md for how and when to use each token.
  */
@@ -8,19 +8,20 @@
 :root {
   color-scheme: dark;
 
-  /* Base: near-black navy, layered */
-  --color-base: #05070f;
-  --color-base-raised: #0a0f1f;
-  --color-base-sunken: #03040a;
-  --color-ink: #0c1226;
+  /* Base: graphite, layered (Graduated glass, ADR 0017) */
+  --color-base: #07080b;
+  --color-base-raised: #0e1014;
+  --color-base-sunken: #040506;
+  --color-ink: #15171c;
 
   /* Text (contrast measured on --glass-tint-strong over the darkest and brightest backdrops) */
-  --color-text: #f5f7fb;
-  --color-text-muted: #b9c1d4;
-  --color-text-faint: #8a93a8;
+  --color-text: #f4f5f7;
+  --color-text-muted: #b6bac4;
+  /* Faint: large or non-essential text only (3:1). */
+  --color-text-faint: #878c98;
   --color-text-on-accent: #170700;
 
-  /* The one accent */
+  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "the primary action". */
   --color-accent: #ff5a1f;
   --color-accent-hover: #ff7440;
   --color-accent-pressed: #e64a12;
@@ -32,6 +33,9 @@
   --color-positive-soft: rgb(61 220 151 / 0.14);
   --color-negative: #ff6b81;
   --color-negative-soft: rgb(255 107 129 / 0.14);
+  --color-negative-line: rgb(255 107 129 / 0.6);
+  --color-negative-strong-soft: rgb(255 107 129 / 0.26);
+  --color-negative-on-soft: #ffd3da;
   --color-warning: #ffc84a;
   --color-warning-soft: rgb(255 200 74 / 0.14);
   --color-info: #7cb2ff;
@@ -39,21 +43,54 @@
   --color-neutral: #c3cad9;
   --color-neutral-soft: rgb(195 202 217 / 0.12);
 
-  /* Lines */
+  /* Lines. --hairline is one device pixel: 1px at 1x, 0.5px from 2dppx (see the media query below). */
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
   --color-focus: #ffb38f;
+  --hairline: 1px;
+
+  /* Surface scale: the only white overlays on glass. Replaces raw rgb(255 255 255 / x) literals. */
+  --surface-press: rgb(255 255 255 / 0.04);
+  --surface-hover: rgb(255 255 255 / 0.06);
+  --surface-track: rgb(255 255 255 / 0.08);
+  --surface-selected: rgb(255 255 255 / 0.1);
+  --accent-track: rgb(255 90 31 / 0.18);
+  /* The bookmaker's marker on a price scale (neutral, never accent). */
+  --plain-fill: #c9ccd4;
+  --confidence-fill: var(--color-text-muted);
+  --skeleton-base: rgb(255 255 255 / 0.05);
+  --skeleton-band: rgb(255 255 255 / 0.06);
+  /* Solid fill for controls inside glass that must not run their own backdrop-filter (DON'T BET, chips). */
+  --inset-fill: rgb(14 16 20 / 0.72);
+  /* Overlay backdrop behind sheets and dialogs: dark enough that no text ghosts through behind stake and odds. */
+  --overlay-scrim: rgb(2 3 6 / 0.72);
+  /* Edges of solid controls: a lit top edge, a pressed shade, and the strong rim of DON'T BET. */
+  --edge-highlight: rgb(255 255 255 / 0.3);
+  --edge-press: rgb(0 0 0 / 0.25);
+  --rim-strong: rgb(255 255 255 / 0.7);
 
   /* Glass */
-  --glass-tint-clear: rgb(8 12 26 / 0.18);
-  --glass-tint: rgb(8 12 26 / 0.42);
-  --glass-tint-strong: rgb(6 9 20 / 0.62);
-  --glass-solid: rgb(14 19 38 / 0.94);
-  /* Text plate: the dark glass under any text that sits on the bare backdrop. Solid enough for WCAG AA on a white picture. */
-  --plate-tint: rgb(6 9 20 / 0.8);
+  --glass-tint-clear: rgb(10 11 14 / 0.18);
+  --glass-tint: rgb(10 11 14 / 0.42);
+  --glass-tint-strong: rgb(8 9 12 / 0.62);
+  /* Floors while refracting: the bend never lowers the tint below these (money surfaces use the higher one). */
+  --glass-tint-floor: rgb(8 9 12 / 0.58);
+  --glass-tint-money: rgb(8 9 12 / 0.66);
+  --glass-solid: rgb(16 18 22 / 0.94);
+  /* Text plate band: the dark glass under text that sits on a busy backdrop. Solid enough for WCAG AA on a white picture. */
+  --plate-tint: rgb(8 9 12 / 0.8);
   --glass-rim: rgb(255 255 255 / 0.55);
   --glass-rim-soft: rgb(255 255 255 / 0.14);
-  --glass-glow: rgb(160 190 255 / 0.08);
+  --glass-hover: rgb(28 31 38 / 0.55);
+  /* Neutral rim gradient stops and the pointer highlight. */
+  --rim-hi: rgb(255 255 255 / 0.42);
+  --rim-mid: rgb(255 255 255 / 0.08);
+  --rim-lo: rgb(255 255 255 / 0.02);
+  --rim-pointer: rgb(255 255 255 / 0.5);
+  /* Lighter tints while refracting (regular and clear only; strong has a floor). */
+  --glass-tint-refract: rgb(10 11 14 / 0.3);
+  --glass-tint-clear-refract: rgb(10 11 14 / 0.08);
+  --scrollbar-hover: rgb(255 255 255 / 0.3);
   --glass-blur-lite: 18px;
   --glass-saturate: 1.6;
 
@@ -73,16 +110,20 @@
 
   --weight-regular: 420;
   --weight-medium: 540;
-  --weight-semibold: 640;
-  --weight-heavy: 820;
+  --weight-semibold: 600;
+  /* Figures (odds, stakes, EUR, percentages, counts) in Geist Mono: size carries the hierarchy, not weight. */
+  --weight-figure: 500;
+  /* TODO(graduated-glass): --weight-heavy is retired. Kept as an alias for one release so area
+     branches compile; delete it in the last area merge. */
+  --weight-heavy: var(--weight-semibold);
 
   --leading-tight: 1.04;
   --leading-snug: 1.25;
   --leading-body: 1.55;
 
-  --tracking-display: -0.035em;
-  --tracking-heading: -0.022em;
-  --tracking-eyebrow: 0.16em;
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.015em;
+  --tracking-eyebrow: 0.02em;
 
   /* Spacing (4 px base) */
   --space-0: 0;
@@ -114,7 +155,9 @@
   --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
   --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
-  --shadow-accent: 0 8px 24px -6px rgb(255 90 31 / 0.55);
+  /* Meter and tick scale geometry */
+  --meter-track: 6px;
+  --meter-radius: 3px;
 
   /* Sizes */
   --touch-min: 44px;
@@ -151,13 +194,39 @@
   --z-tooltip: 90;
   --z-skip: 100;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-instant: 80ms;
-  --dur-fast: 140ms;
-  --dur-base: 220ms;
-  --dur-slow: 380ms;
+  /* Motion (design system 8). No spring and no overshoot anywhere. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* entrances */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moves, FLIP, shared elements, indicators */
+  --ease-linear: linear; /* progress and time-left hairlines only */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* skeleton band only */
+
+  /* Durations in 40 ms steps. */
+  --dur-instant: 80ms; /* press (focus never transitions) */
+  --dur-fast: 140ms; /* hover, rim light, chip cross-fade, badge number */
+  --dur-base: 220ms; /* popovers, indicators, digit tick, list stagger item, sheet entrance */
+  --dur-move: 280ms; /* FLIP morphs, skip morph, route shared elements */
+  --dur-slow: 380ms; /* meter draw-in, dialog entrance budget */
+  --dur-bloom: 120ms; /* refraction fade-on after a surface settles */
+  --dur-exit-ratio: 0.6; /* exits run at 60 percent of their entrance */
+  --dur-exit: 140ms; /* sheet, dialog, toast and popover exit */
+  --dur-loop: 1600ms; /* skeleton band */
+  --dur-spin: 900ms; /* spinner */
+  --dur-fade-reduced: 120ms; /* the one fade left under reduced motion */
+  --stagger-step: 40ms;
+  --stagger-cap: 200ms; /* min(var(--i) * step, cap): at most 6 items move */
+
+  /* Distances. 16 px is the maximum travel anywhere. */
+  --rise-sm: 4px; /* digits, page title */
+  --rise-md: 8px; /* page content, stagger, toast, popover, dialog */
+  --rise-lg: 16px; /* sheet */
+  --press-scale: 0.98; /* small chrome presses and the dialog exit only */
+  --badge-pop-scale: 0.85;
+}
+
+/* Hairlines: one device pixel on dense screens. */
+@media (min-resolution: 2dppx) {
+  :root { --hairline: 0.5px; }
 }
 
 @media (min-width: 480px) {
@@ -175,12 +244,25 @@ html[data-text-scale='100'] { font-size: 100%; }
 html[data-text-scale='115'] { font-size: 115%; }
 html[data-text-scale='130'] { font-size: 130%; }
 
-/* Motion: user choice wins, SYSTEM follows the OS. */
+/* Motion: user choice wins, SYSTEM follows the OS. Reduced = no movement, at most one short fade
+   (--dur-fade-reduced stays 120 ms). Loops are removed by explicit [data-motion] rules, not run once. */
 html[data-motion='reduced'] {
   --dur-instant: 0.01ms;
   --dur-fast: 0.01ms;
   --dur-base: 0.01ms;
+  --dur-move: 0.01ms;
   --dur-slow: 0.01ms;
+  --dur-bloom: 0.01ms;
+  --dur-exit: 0.01ms;
+  --dur-loop: 0.01ms;
+  --dur-spin: 0.01ms;
+  --stagger-step: 0ms;
+  --stagger-cap: 0ms;
+  --rise-sm: 0px;
+  --rise-md: 0px;
+  --rise-lg: 0px;
+  --press-scale: 1;
+  --badge-pop-scale: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,16 +270,37 @@ html[data-motion='reduced'] {
     --dur-instant: 0.01ms;
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
+    --dur-move: 0.01ms;
     --dur-slow: 0.01ms;
+    --dur-bloom: 0.01ms;
+    --dur-exit: 0.01ms;
+    --dur-loop: 0.01ms;
+    --dur-spin: 0.01ms;
+    --stagger-step: 0ms;
+    --stagger-cap: 0ms;
+    --rise-sm: 0px;
+    --rise-md: 0px;
+    --rise-lg: 0px;
+    --press-scale: 1;
+    --badge-pop-scale: 1;
   }
 }
 
 /* Higher contrast request: thicker tint, stronger lines. */
 @media (prefers-contrast: more) {
   :root {
-    --glass-tint: rgb(6 9 20 / 0.72);
-    --glass-tint-strong: rgb(4 6 14 / 0.86);
-    --color-text-muted: #d5dbe8;
+    --glass-tint: rgb(8 9 12 / 0.72);
+    --glass-tint-strong: rgb(6 7 10 / 0.86);
+    --glass-tint-floor: rgb(6 7 10 / 0.86);
+    --glass-tint-money: rgb(6 7 10 / 0.9);
+    --color-text-muted: #d6d9e0;
+    --color-text-faint: #b0b4be;
     --color-line: rgb(255 255 255 / 0.24);
+    --color-line-strong: rgb(255 255 255 / 0.4);
+    --surface-hover: rgb(255 255 255 / 0.12);
+    --surface-selected: rgb(255 255 255 / 0.2);
+    --surface-track: rgb(255 255 255 / 0.2);
+    --accent-track: rgb(255 90 31 / 0.32);
+    --skeleton-base: rgb(255 255 255 / 0.12);
   }
 }

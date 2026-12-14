@@ -1,7 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { LiquidGlass } from '../glass/LiquidGlass';
+import { usePresence } from '../../lib/motion/usePresence';
+import { getMotionPreference } from '../../lib/motion/preference';
+import { DUR, EASE } from '../../lib/motion/tokens';
 import { StatusChip, type StatusTone } from './StatusChip';
+import { TimeLeftLine } from './TimeLeftLine';
 import { Portal } from './overlay';
 
 export interface ToastOptions {
@@ -14,10 +18,17 @@ export interface ToastOptions {
   action?: { label: string; onClick: () => void };
   /** ms before it disappears. Toasts with an action stay 8 s by default. 0 = stay until closed. */
   duration?: number;
+  /**
+   * Epoch ms when the toast must go (an undo window that someone else owns, such as declineStore's
+   * sendAt). When set it owns dismissal: the toast never pauses and never restarts, and its time-left
+   * line reads this deadline.
+   */
+  deadline?: number;
 }
 
 interface ToastItem extends ToastOptions {
   id: number;
+  open: boolean;
 }
 
 interface ToastApi {
@@ -34,6 +45,7 @@ const DEFAULT_STATUS: Record<StatusTone, string> = {
   info: 'Note',
   neutral: 'Note',
   accent: 'New',
+  expected: 'Waiting',
 };
 
 export function useToast(): ToastApi {
@@ -42,30 +54,89 @@ export function useToast(): ToastApi {
   return ctx;
 }
 
-function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) {
-  const tone = item.tone ?? 'positive';
-  const duration = item.duration ?? (item.action ? 8000 : 5000);
+/**
+ * The toast's own timer. It tracks the time that is left, so pausing (hover, focus) and resuming
+ * never restarts the full duration. With a deadline it runs to that moment and cannot pause.
+ */
+function useToastTimer(onDone: () => void, duration: number, deadline: number | undefined) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const start = useCallback(() => {
-    if (duration > 0) timer.current = setTimeout(onClose, duration);
-  }, [duration, onClose]);
-  const stop = () => clearTimeout(timer.current);
+  const remaining = useRef(duration);
+  const startedAt = useRef(0);
+  const [paused, setPaused] = useState(false);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  const run = useCallback(() => {
+    clearTimeout(timer.current);
+    if (deadline !== undefined) {
+      timer.current = setTimeout(() => doneRef.current(), Math.max(0, deadline - Date.now()));
+      return;
+    }
+    if (duration <= 0) return;
+    startedAt.current = Date.now();
+    timer.current = setTimeout(() => doneRef.current(), Math.max(0, remaining.current));
+  }, [deadline, duration]);
 
   useEffect(() => {
-    start();
+    remaining.current = duration;
+    run();
     return () => clearTimeout(timer.current);
-  }, [start]);
+  }, [run, duration]);
+
+  const pause = useCallback(() => {
+    if (deadline !== undefined || duration <= 0 || paused) return;
+    clearTimeout(timer.current);
+    remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+    setPaused(true);
+  }, [deadline, duration, paused]);
+
+  const resume = useCallback(() => {
+    if (deadline !== undefined || duration <= 0 || !paused) return;
+    setPaused(false);
+    run();
+  }, [deadline, duration, paused, run]);
+
+  return { pause, resume, paused };
+}
+
+function ToastView({
+  item,
+  onClose,
+  onExited,
+  register,
+}: {
+  item: ToastItem;
+  onClose: () => void;
+  onExited: () => void;
+  register: (el: HTMLElement | null) => void;
+}) {
+  const tone = item.tone ?? 'positive';
+  const duration = item.duration ?? (item.action ? 8000 : 5000);
+  const { pause, resume, paused } = useToastTimer(onClose, duration, item.deadline);
+  const { mounted, state, ref } = usePresence<HTMLElement>(item.open, { exitMs: DUR.exit });
+
+  useEffect(() => {
+    if (!mounted) onExited();
+  }, [mounted, onExited]);
+
+  if (!mounted) return null;
+  const showLine = Boolean(item.action) && (item.deadline !== undefined || duration > 0);
 
   return (
     <LiquidGlass
+      ref={(el: HTMLElement | null) => {
+        ref.current = el;
+        register(el);
+      }}
       variant="card"
       tint="strong"
       className="toast"
+      data-state={state}
       role={tone === 'negative' ? 'alert' : 'status'}
-      onPointerEnter={stop}
-      onPointerLeave={start}
-      onFocus={stop}
-      onBlur={start}
+      onPointerEnter={pause}
+      onPointerLeave={resume}
+      onFocus={pause}
+      onBlur={resume}
     >
       <StatusChip tone={tone} label={item.statusLabel ?? DEFAULT_STATUS[tone]} size="sm" />
       <div className="toast__body">
@@ -89,21 +160,57 @@ function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) 
           <X aria-hidden="true" />
         </button>
       </div>
+      {showLine ? (
+        <TimeLeftLine
+          className="toast__time"
+          deadline={item.deadline}
+          windowMs={item.deadline !== undefined ? Math.max(1, duration) : duration}
+          paused={paused}
+        />
+      ) : null}
     </LiquidGlass>
   );
 }
 
-/** Toast messages with an optional Undo action. Announced politely to screen readers. */
+/**
+ * Toast messages with an optional Undo action. Announced politely to screen readers. Enter: opacity
+ * and an 8 px rise over --dur-base. Exit: opacity and 8 px down over 140 ms. The others glide to
+ * their new places (FLIP, translateY only, --dur-move).
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
+  const elements = useRef(new Map<number, HTMLElement>());
+  const lastTops = useRef(new Map<number, number>());
 
-  const dismiss = useCallback((id: number) => setItems((list) => list.filter((t) => t.id !== id)), []);
+  const dismiss = useCallback((id: number) => setItems((list) => list.map((t) => (t.id === id ? { ...t, open: false } : t))), []);
+  const remove = useCallback((id: number) => setItems((list) => list.filter((t) => t.id !== id)), []);
   const toast = useCallback((opts: ToastOptions) => {
     const id = nextId.current++;
-    setItems((list) => [...list.slice(-3), { ...opts, id }]);
+    setItems((list) => {
+      const open = list.filter((t) => t.open);
+      // At most four on screen: the oldest open one leaves.
+      const drop = open.length >= 4 ? open[0]?.id : undefined;
+      return [...list.map((t) => (t.id === drop ? { ...t, open: false } : t)), { ...opts, id, open: true }];
+    });
     return id;
   }, []);
+
+  // Stack FLIP: toasts that stay glide from their old place to the new one.
+  useLayoutEffect(() => {
+    const reduced = getMotionPreference() === 'reduced';
+    const next = new Map<number, number>();
+    elements.current.forEach((el, id) => {
+      const top = el.getBoundingClientRect().top;
+      next.set(id, top);
+      const before = lastTops.current.get(id);
+      if (reduced || before === undefined || typeof el.animate !== 'function') return;
+      const dy = before - top;
+      if (Math.abs(dy) < 0.5 || el.getAttribute('data-state') === 'closing') return;
+      el.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], { duration: DUR.move, easing: EASE.standard });
+    });
+    lastTops.current = next;
+  }, [items]);
 
   const api = useMemo(() => ({ toast, dismiss }), [toast, dismiss]);
 
@@ -113,7 +220,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <Portal>
         <div className="toast-region" role="region" aria-label="Messages">
           {items.map((item) => (
-            <ToastView key={item.id} item={item} onClose={() => dismiss(item.id)} />
+            <ToastView
+              key={item.id}
+              item={item}
+              onClose={() => dismiss(item.id)}
+              onExited={() => remove(item.id)}
+              register={(el) => {
+                if (el) elements.current.set(item.id, el);
+                else elements.current.delete(item.id);
+              }}
+            />
           ))}
         </div>
       </Portal>

@@ -1,15 +1,18 @@
 # Design system
 
-Status: **implemented** (Stage 1 web foundation). Code lives in `apps/web/src`. This page explains how the bet-ai interface looks and behaves, and the rules every screen follows.
+Status: **implemented** (Stage 1 web foundation, "Graduated glass" foundation 2026-12-14, ADR 0017). Code lives in `apps/web/src`. This page explains how the bet-ai interface looks and behaves, and the rules every screen follows.
+
+**Direction: "Graduated glass".** A calm instrument at a night desk: dark graphite glass, one amber marker, and a hairline tick scale that measures every probability, price and amount of time left. The character is calm, exact, unhurried and honest about uncertainty. Orange is the amber cursor and means exactly two things: "our estimate" and "the primary action". Everything else is graphite, white hairlines and words.
 
 ## 1. Principles
 
 1. **Plain words first.** A 12-year-old must understand every screen. Jargon is allowed only second, next to a "?" that explains it (see `src/lib/glossary.ts`).
-2. **The AI suggests, you decide.** The two decision buttons (Accept bet, Don't bet) are the loudest things on any screen that has them. Nothing else uses the solid orange button shape. Chips and the Review picks button use the glass tint with an orange rim.
+2. **The AI suggests, you decide.** The two decision buttons (Accept bet, Don't bet) are the loudest things on any screen that has them. Nothing else uses the solid orange button shape. Chips and the Review picks button use a dark fill with an amber rim, never a glow.
 3. **Never colour alone.** Every status has an icon and a word. Colour is only a second signal.
 4. **Safe by default.** Dangerous actions ask first and say exactly what will happen. Paper mode and demo data are always visible in the top bar.
-5. **Real glass, not fog.** Panels bend what is behind them (refraction). Blur alone is only the fallback.
-6. **Dark first.** The product is used at night during matches. One near-black navy base, one orange accent.
+5. **Real glass, not fog, where it frames the work.** Chrome (sidebar, rail, bottom bar, settled sheets and dialogs, at most one hero card) bends what is behind it. List cards are LITE glass with a neutral rim. See section 4.
+6. **Dark first.** The product is used at night during matches. One graphite base, one amber accent.
+7. **Motion conveys state, never pressure.** Nothing pulses, counts up, celebrates or loops except loading. See section 8.
 
 ## 2. Tokens
 
@@ -17,19 +20,24 @@ All tokens are CSS custom properties in `src/styles/tokens.css`.
 
 | Group | Tokens | Notes |
 |---|---|---|
-| Base | `--color-base` `#05070f`, `--color-base-raised`, `--color-base-sunken` | Near-black navy. `body` always has an explicit background. |
-| Text | `--color-text` `#f5f7fb`, `--color-text-muted` `#b9c1d4`, `--color-text-faint` | Muted text is chosen to reach WCAG AA on `--glass-tint-strong` (not yet measured on every backdrop). Faint is for decoration and meta only. |
-| Accent | `--color-accent` `#ff5a1f`, `-hover`, `-pressed`, `-soft`, `-line` | The only accent. Text on orange uses `--color-text-on-accent` (near black, about 6.5:1). White on orange fails AA, so we never use it for small text. |
-| Status | `--color-positive`, `--color-negative`, `--color-warning`, `--color-info`, `--color-neutral` (+ `-soft`) | Always paired with an icon and a word (`StatusChip`). |
-| Glass | `--glass-tint-clear`, `--glass-tint`, `--glass-tint-strong`, `--glass-solid`, `--glass-rim`, `--glass-glow` | Tints sit between the bent backdrop and the content. |
-| Type | `--text-2xs` to `--text-4xl` | Large sizes use `clamp()` so they scale with the screen. |
-| Space | `--space-1` (4 px) to `--space-16`, `--gutter` (fluid) | 4 px grid. |
-| Card padding | `--card-pad-block`, `--card-pad-inline` | Every glass card and feature panel: 20 / 16 under 480 px, 20 / 20 from 480, 24 / 24 from 768. Tiles (stat tiles, help steps) keep 20, toolbars 16, table panels 8 / 12. |
-| Radius | `--radius-xs` 8 to `--radius-xl` 28, `--radius-pill`, `--radius-navbar` 26, `--tile-ratio` 0.3 | Glass panels 28, cards 22, inputs 12, pills `--radius-pill` (never a raw 999). Nested corners share one centre: inner radius = outer radius minus the padding between them (bar tab 26 − 6 = 20, rail tab 26 − 8 = 18, sidebar item 28 − 12 = 16). Icon tiles: radius = size × `--tile-ratio`. |
-| Shadow | `--shadow-1` to `--shadow-3`, `--shadow-accent` | Always an offset plus a soft blur. |
+| Base | `--color-base` `#07080b`, `--color-base-raised` `#0e1014`, `--color-base-sunken` `#040506`, `--color-ink` `#15171c` | Graphite. `body` always has an explicit background. |
+| Text | `--color-text` `#f4f5f7`, `--color-text-muted` `#b6bac4`, `--color-text-faint` `#878c98` | Muted reaches 4.5:1 on `--glass-tint-strong` over every preset (measured by `e2e/custom-background.spec.ts` on a near-white picture). Faint is for large or non-essential text only (3:1). |
+| Accent | `--color-accent` `#ff5a1f`, `-hover`, `-pressed`, `-soft`, `-line` | Used only for: the our-estimate marker and fill, the primary action fill, the active nav icon, the selected option border, and the one signal stroke in Help illustrations. Text on orange uses `--color-text-on-accent` (about 6.5:1). |
+| Status | `--color-positive`, `--color-negative`, `--color-warning`, `--color-info`, `--color-neutral` (+ `-soft`) | Always with an icon and a word (`StatusChip`). Info blue is for info status only, never for meters. |
+| Surface scale | `--surface-press` 0.04, `--surface-hover` 0.06, `--surface-track` 0.08, `--surface-selected` 0.10 (white over glass), `--accent-track` (amber 0.18), `--plain-fill` `#c9ccd4`, `--confidence-fill`, `--skeleton-base`, `--skeleton-band`, `--inset-fill` (solid graphite 0.72 for controls inside glass), `--overlay-scrim` | Replaces raw `rgb(255 255 255 / x)` literals. A new white overlay picks the nearest step. |
+| Lines | `--color-line` 0.10, `--color-line-strong` 0.20, `--hairline` | `--hairline` is one device pixel: 1 px at 1x, 0.5 px from 2 dppx. Hairlines are a border or an inset box-shadow, never a scaled element, so they stay crisp. Rulers and ticks are drawn with repeating gradients at whole pixels. |
+| Glass | `--glass-tint-clear`, `--glass-tint`, `--glass-tint-strong`, `--glass-tint-floor` (0.58), `--glass-tint-money` (0.66), `--glass-solid`, `--glass-rim`, `--glass-rim-soft`, `--glass-hover`, `--plate-tint` | `--glass-glow` and `--shadow-accent` are gone: no orange glows and no blue inner glow. |
+| Type | `--text-2xs` to `--text-4xl`; weights `--weight-regular` 420, `--weight-medium` 540, `--weight-semibold` 600, `--weight-figure` 500 | `--weight-heavy` is retired (an alias of semibold until the last area merge). |
+| Tracking | `--tracking-display` -0.02em, `--tracking-heading` -0.015em, `--tracking-eyebrow` 0.02em | |
+| Space | `--space-1` (4 px) to `--space-16`, `--gutter` (fluid) | Strict 4 px grid. Page spine: 24 below the header, 32 between sections, 12 from a section title to its card. |
+| Card padding | `--card-pad-block`, `--card-pad-inline` | 20 / 16 under 480 px, 20 / 20 from 480, 24 / 24 from 768. |
+| Radius | `--radius-xs` 8 to `--radius-xl` 28, `--radius-pill`, `--radius-navbar` 26, `--tile-ratio` 0.3, `--meter-radius` 3 | Cards 22, panels 28, navbar 26, chips pill, meter track 3 (6 px track, `--meter-track`), tick marker 1. Nested radii are always R minus the inset. Sheet handle 36 x 4 at radius 2. |
+| Shadow | `--shadow-1` to `--shadow-3` | Always an offset plus a soft blur. No coloured shadows. |
 | Layers | `--z-background` 0 up to `--z-skip` 100 | Background, content, top bar, nav, popover, sheet, dialog, toast, tooltip, skip link. |
-| Motion | `--dur-instant` 80 ms, `--dur-fast` 140, `--dur-base` 220, `--dur-slow` 380, `--ease-out` | See section 8. |
-| Sizes | `--touch-min` 44 px, `--touch-comfy` 48 px, `--bottom-nav-h`, `--rail-w`, `--sidebar-w`, `--nav-inset` 16, `--nav-tab-h` 56, `--nav-tab-icon` 24 | One inset between the window edge and the bottom bar, rail, sidebar and phone sheets, equal to the phone gutter. |
+| Motion | Easing, duration, distance and stagger tokens | See section 8. |
+| Sizes | `--touch-min` 44 px, `--touch-comfy` 48 px, `--bottom-nav-h`, `--rail-w`, `--sidebar-w`, `--nav-inset` 16, `--nav-tab-h` 56, `--nav-tab-icon` 24 | Targets are 24 px at least; every primary action on touch is 44 px; the accept sheet buttons are 56 px on phones. |
+
+`prefers-contrast: more` thickens the tints, raises muted and faint text and strengthens every line and surface step.
 
 **Text size setting.** `html[data-text-scale]` is `100`, `115` or `130`. It sets the root font size, and every size in the app is in `rem`, so the whole interface grows. `prefers-contrast: more` thickens tints and lines.
 
@@ -37,12 +45,14 @@ All tokens are CSS custom properties in `src/styles/tokens.css`.
 
 ## 3. Typography
 
-- **Geist Variable** (self-hosted via `@fontsource-variable/geist`) for everything.
-- **Geist Mono Variable** only for eyebrow labels, short codes (DEMO DATA, PAPER MODE) and data such as odds tables.
-- **Page title:** `--text-4xl`, weight 820, tracking `-0.035em`, line height 1.04.
-- **Eyebrow:** the small label above a page title. Mono, `--text-2xs`, uppercase, tracking `0.16em`, with an orange dot (`.eyebrow`). One per page, in the top bar. The brief pins this pattern; do not add eyebrows above other headings.
-- **Body:** `--text-md`, line height 1.55, measure about 65ch.
-- Numbers that line up (money, odds, counts) use `.tabular` (tabular figures).
+- **Geist Variable** (self-hosted via `@fontsource-variable/geist`) for words.
+- **Geist Mono Variable** for figures and short codes.
+- **Page title:** `--text-3xl`, weight 600, tracking -0.02em. `.display` (`--text-4xl`) is 600 too.
+- **h2 and section titles:** `--text-xl`, 560, -0.015em (`.section-head__title`). **Card titles:** `--text-lg`, 540. **Body:** 420 at line height 1.55, measure about 65ch.
+- **Figures** (odds, stakes, EUR, percentages, counts) use `.figure`: Geist Mono, `font-variant-numeric: tabular-nums slashed-zero`, weight 500, right-aligned in columns. Size carries the hierarchy, not weight. The one exception is the headline odds on a pick (600 mono). `.tabular` gives tabular figures with a slashed zero inside sans text.
+- **Eyebrow** (`.eyebrow`): sentence case, `--text-xs`, 540, faint, normal tracking, no dot. Never repeats the page title.
+- **Uppercase** only on the PAPER and DEMO chips (`Chip caps`, mono text-xs at 0.02em). Everything else is sentence case.
+- Icons: lucide at stroke 1.5, 20 px in navigation (12 gap), 16 px inline (8 gap), 12 px only inside text-xs chips. Optically centre against the cap height.
 
 ## 4. Liquid glass
 
@@ -60,8 +70,8 @@ Component: `src/components/glass/LiquidGlass.tsx`. Variants: `panel`, `card`, `p
 4. **SVG filter** with a unique id from `useId()`:
    - `feImage` (the map) then three `feDisplacementMap` passes on `SourceGraphic` with scales `s * (1 + d)`, `s`, `s * (1 - d)`.
    - Each pass keeps one colour channel (`feColorMatrix`), and the three are recombined with `feBlend mode="screen"`. Red bends a little more than blue: that is the slight chromatic split at the rim.
-5. **Apply** as `backdrop-filter: url(#id) blur(1.5px) saturate(1.6)` inline on the element.
-6. **Body:** 1 px lit rim (inset highlight top and left, softer bottom and right), a gradient hairline drawn with a masked `::after`, a soft inner glow and an outer offset shadow.
+5. **Apply** as `backdrop-filter: url(#id) blur(1.5px) saturate(1.6)` inline on the `.lg__refract` layer under the content. A surface that may refract runs no backdrop filter itself (a filtering parent would hide the page from its layers): it carries `.lg__refract` (bottom) and `.lg__lite` (blur, top).
+6. **Body:** 1 px lit rim (inset highlight top and left, softer bottom and right), a neutral gradient hairline drawn with a masked `::after` (white 0.42 to 0.02 at 140 degrees, no warm return) and an outer offset shadow. No inner glow.
 
 ### 4.2 Tuning (`GLASS_RECIPES`)
 
@@ -87,13 +97,29 @@ Component: `src/components/glass/LiquidGlass.tsx`. Variants: `panel`, `card`, `p
 | LITE | `blur(18px) saturate(1.6)` with the same rim and tint. |
 | OFF | Solid translucent panel (`--glass-solid`), no backdrop work at all. |
 
-`prefers-reduced-transparency: reduce` forces FULL down to LITE. The effective mode is on `html[data-glass]` and on each panel as `data-glass-render` (`refract`, `lite`, `off`).
+`prefers-reduced-transparency: reduce` forces FULL down to LITE. The effective mode is on `html[data-glass]` and on each panel as `data-glass-render` (`refract`, `full` when allowed but not refracting right now, `lite`, `off`), with its policy in `data-refract`.
+
+### 4.3.1 Where refraction runs (`refract` prop, budget)
+
+| `refract` | Default for | Behaviour |
+|---|---|---|
+| `always` | `panel`, `navbar` | Chrome: sidebar, rail, bottom bar, settled sheets and dialogs. |
+| `in-view` | (opt in) | At most one hero card per screen. Refracts only while 60% or more is visible and the page is not scrolling (`html[data-scrolling]`, set by one passive listener and cleared 120 ms after the last scroll). |
+| `never` | `card`, `pill` | LITE body with the neutral rim and the pointer rim. Every list card. |
+
+- **Budget:** at most 4 surfaces refract at once (`refractBudget.ts`, a module-level counter). Settled overlays outrank chrome, chrome outranks in-view content; past the cap a surface renders LITE until a slot frees. Running refraction on 20 repeated pick cards was where the measured frame loss came from (14 to 43 dropped frames per 1.5 s at 4x CPU throttle).
+- **Glass settles** (`settling` prop): a moving surface renders LITE (blur only). Once it is at rest the LITE layer fades out over `--dur-bloom` (120 ms) above the refraction, like a lens coming into focus. The filter never runs during a transform. Back to LITE is instant.
+- **Pointer rim:** on fine pointers (`(hover: hover) and (pointer: fine)`) one document `pointermove` listener, throttled to one frame, writes `--lx` and `--ly` on the `.lg` surface under the pointer; a soft highlight follows the pointer along the 1 px rim (`.lg::before`, 140 ms opacity). Off for touch and under reduced motion. It replaces the fixed light that made 20 cards look identically lit.
+- **Press depth** (`interactive`): sinks 1 px, the shadow drops to `--shadow-1` and the rim dims to 0.7 over 80 ms, then releases over 140 ms. Never a scale on glass.
+- **Tint floor:** while refracting, `strong` never goes below `--glass-tint-floor` (0.58). Bet path surfaces pass `tintFloor="money"` (`--glass-tint-money`, 0.66): the accept sheet and money dialogs. `ConfirmDialog tone="accept"` does it by default.
 
 ### 4.4 Contrast
 
 Text never sits on the bare backdrop. The tint is the element background, which paints over the bent backdrop. Refracting panels use a lighter tint than LITE panels because the bend already breaks up busy detail, but body text always sits on at least `--glass-tint`. The background dim setting adds a second safety layer.
 
-**Text plates.** Page headers (eyebrow and title), the Overview greeting, Picks intros, section titles and descriptions, breadcrumbs and tab lists sit on a dark glass plate (`--plate-tint`, 80% near-black, blurred), and the mode chips use the same tint. The plate alone is solid enough for muted text to reach 4.5:1 and the big title 3:1 on a pure white picture. Selectors are listed in `styles/global.css` ("Text plates"). A new bare text block must be added there.
+**Plate bands.** Text that sits on the bare backdrop gets a full-width band (`.plate-band`: `--plate-tint`, `--radius-lg`, 1 px line, padding 12 16), never a shrink-wrapped pill. The band is on only while the backdrop is busy: every preset today and every custom picture. A calm backdrop sets `html[data-backdrop='calm']` and text then sits directly on it (it must pass AA as measured). `.plate-band--always` opts in regardless. The band alone is solid enough for muted text to reach 4.5:1 and a page title 3:1 on a pure white picture. The older per-class plate list in `styles/global.css` ("Legacy text plates") stays until each area moves its headers to `.plate-band` or `.page-head`.
+
+**Scrim.** Sheets and dialogs sit over `--overlay-scrim` (`rgb(2 3 6 / 0.72)`) with a single 6 px blur, so no text ghosts through behind the stake and odds. Controls inside glass (DON'T BET, chips) use a solid `--inset-fill` instead of their own backdrop filter.
 
 **Measured.** `e2e/custom-background.spec.ts` uploads a near-white picture and a black and white checkerboard at the default dim of 30, hides the letters, screenshots each text box and checks the real text colour against the pixels behind it (4.5:1, 3:1 for the page title).
 
@@ -132,38 +158,134 @@ When the API cannot be reached the top bar shows a "Mode unknown (offline)" chip
 
 | Component | States and rules |
 |---|---|
-| `Button` | Variants `accept` (big, solid orange, check icon, square-ish corners, uppercase), `decline` (big, glass with a 2 px white outline, X icon), `primary`, `secondary`, `ghost`, `danger`. Sizes sm 36, md 44, lg 56 px. `loading` shows a spinner, sets `aria-busy`, keeps focus and blocks clicks. `disabled` is dimmed. Accept and decline differ in fill, outline and icon, not only colour. |
-| `StatusChip` | Icon + word, tones positive, negative, warning, info, neutral, accent. |
-| `Chip` | Pill label. `glass` (quiet), `accent` (glass tint with an orange rim and icon, never solid orange), `outline`, `danger`. Mono uppercase by default. |
-| `Badge` | Count bubble with a spoken label ("3 picks waiting for you"). Hidden at zero. |
-| `StatTile` | Label, big value, optional status and hint. Loading shows a skeleton. |
-| `Disclosure` | Expander with `aria-expanded` and `aria-controls`. Keeps screens simple; evidence lives inside. |
-| `InfoTip` | "?" button (24 px visible, 44 px hit area) that opens a glossary explanation. Escape or a click outside closes it, focus returns to the button. |
-| `Tooltip` | Hover, focus or tap opens; Escape closes. Never holds an action. |
-| `Toast` / `useToast()` | Status chip + message + optional Undo. Polite live region (errors use `alert`). Pauses while hovered or focused. Undo toasts stay 10 s (DON'T BET, PRD AC-77). |
-| `ConfirmDialog` | `alertdialog`, focus trap, focus starts on Cancel, Escape cancels, focus returns to the opener. Title is a question, description says exactly what will happen, confirm label is an explicit verb ("Yes, stop betting"), never "OK". |
-| `BottomSheet` | Glass sheet from the bottom, focus trap, Escape and backdrop close. |
-| `EmptyState` | Icon, title, what will appear here, optional next step. |
+| `Button` | Variants `accept` (big, solid amber, check icon, square-ish corners), `decline` (big, solid graphite with a 2 px white outline, X icon), `primary`, `secondary`, `ghost`, `danger`. Sizes sm 36, md 44, lg 56 px. Sentence case. Press: small buttons sink 1 px and scale 0.98 over 80 ms. **accept and decline never move or scale**: a colour step and a 1 px inset shadow only. `loading` shows a spinner, sets `aria-busy`, keeps focus and blocks clicks. No accent shadow. |
+| `StatusChip` | Icon + word, tones positive, negative, warning, info, neutral, accent, `expected` (neutral with a clock: "waiting for it"). A tone change cross-fades over 140 ms. `drawIcon` draws the icon once (300 ms stroke draw, a small SVG). |
+| `Chip` | Pill label, padding 0 8, sentence case. `glass` (quiet), `accent` (dark fill with an amber rim and icon, never solid orange, no glow), `outline`, `danger`, `checking` (dashed rim, same size: the reserved slot before the mode is known). `caps` only for PAPER and DEMO. |
+| `Badge` | Neutral glass with a mono number and a 2 px ring in the surface colour, hidden at zero, spoken label with the full count. `max` caps the shown number (bars pass 9 for "9+"). `dot` is the 6 px amber unread dot. The number pops once per change (scale 0.85 to 1, 140 ms); it never loops. |
+| `StatTile` | Three fixed rows (label, figure, hint) so the figures of a row share a baseline. The status chip sits inline after the figure. A string value goes through `TickFigure`. Loading shows a skeleton. |
+| `Disclosure` | Expander with `aria-expanded` and `aria-controls`. |
+| `InfoTip` | "?" button (24 px visible, 44 px hit area) that opens a glossary explanation. Enters 8 px from the button over 220 ms, leaves in 140 ms (`usePresence`). Escape or a click outside closes it, focus returns to the button. |
+| `Tooltip` | Hover, focus or tap opens; Escape closes. Same entrance and exit as InfoTip. Never holds an action. |
+| `Toast` / `useToast()` | Status chip + message + optional Undo. Polite live region (errors use `alert`). Enter 220 ms (opacity, 8 px), exit 140 ms; the others glide to their new place (FLIP, 280 ms). The timer tracks the time left, so hover or focus pauses it without restarting. Action toasts show a 2 px `TimeLeftLine`. `deadline` (epoch ms) hands dismissal to an outside clock such as `declineStore`'s `sendAt`: the toast then never pauses and never restarts. |
+| `ConfirmDialog` | `alertdialog`, focus trap, focus starts on Cancel once the entrance ends, Escape cancels, focus returns to the opener as the exit starts. Entrance opacity and 8 px over 220 ms (LITE, then the refraction blooms on), exit opacity and scale 0.98 over 140 ms. Backdrop is `role="presentation"`. Title is a question, description says exactly what will happen, confirm label is an explicit verb, never "OK". |
+| `BottomSheet` | Glass sheet from the bottom edge (handle hidden from 768 px). `data-state` entering, open, closing through `usePresence`: opacity and 16 px over 220 ms while LITE, refraction bloom 120 ms, exit 140 ms. `stickyFooter` keeps an action row visible while the body scrolls. `draggable` (off by default, handle only): rubber band above the start, dismiss past 30% of the height or faster than 0.5 px/ms. The accept sheet never passes `draggable`. Sheets default to `tintFloor="money"`, so the accept sheet is covered without opting in. |
+| `EmptyState` | Neutral icon tile, title, what will appear here, optional next step. |
 | `ErrorState` | Plain message (from the API client) and a Try again button. |
-| `Skeleton` | Shimmer placeholder; labelled when it is the only sign of loading. |
-| `SegmentedControl` | Native radios underneath, so arrow keys work. |
+| `Skeleton` | Static `--skeleton-base` fill plus one band moved with transform (1600 ms, `contain: paint`). Shapes `line`, `block`, `card-rec` (title, two meter rows and a 56 px odds block). Reduced motion: no band. Content replaces it at the same size. |
+| `Spinner` | Rotating ring with a hidden label. Reduced motion: no rotation, a static three-dot glyph and the word "Working". |
+| `SegmentedControl` | Native radios underneath, so arrow keys work. One `SlidingIndicator` glides to the chosen option. |
 | `Switch` | `role="switch"` with the words On and Off inside the track. |
-| `Slider` | Native range with `aria-valuetext` and a visible value. |
-| `MoneyInput` | Text input with `inputMode="decimal"`. Money stays a string; invalid keystrokes are ignored, a comma becomes a dot. |
+| `Slider` | Native range with `aria-valuetext` and a visible mono value. |
+| `MoneyInput` | Text input with `inputMode="decimal"`, mono figures. Money stays a string; invalid keystrokes are ignored, a comma becomes a dot. |
 | `Select` | Native select, styled. |
-| `Field` | Label, hint, error (with icon) and "fruit" (the plain result of a setting, e.g. "The biggest single bet is EUR 10"), all wired with `aria-describedby`. |
-| `Tabs` | WAI-ARIA tabs, arrows, Home and End. |
+| `Field` | Label, hint, error (with icon) and "fruit" (the plain result of a setting), all wired with `aria-describedby`. |
+| `Tabs` | WAI-ARIA tabs, arrows, Home and End. A 2 px accent underline on a whole pixel glides between tabs (`SlidingIndicator`, inset 12); the panel cross-fades over 120 ms. |
 | `Breadcrumbs` | `nav` named Breadcrumb, current page marked. |
 | `SearchInput` | Search landmark, Escape clears, clear button. |
-| `ProgressDashes` | Segmented dashes, `role="progressbar"` with "3 of 5". |
+| `ProgressDashes` | Segmented dashes, `role="progressbar"` with "3 of 5". No glow. |
+
+### 7.1 Motion primitives
+
+| Primitive | Use it for | Rules |
+|---|---|---|
+| `SlidingIndicator` (`ui/SlidingIndicator.tsx`) | The one moving selection mark of a track: tabs, segmented controls, the nav pill (sidebar `axis="y"`, bar and rail `axis="x"`). | `aria-hidden`, absolutely positioned in a `position: relative` container, found by `selector`. Measures with `ResizeObserver`; glides with WAAPI translate plus scale on the axis over 220 ms `--ease-standard`. Labels never move. While present the container has `data-indicator`, which hides the per-item fill; under reduced motion it renders nothing and the per-item fill swaps instantly. |
+| `TickScale` (`ui/TickScale.tsx`) | Every probability, confidence, sample size and time-left figure that deserves a picture (see 8.1). | Props `markers` (`{ id, value, tone: 'accent' or 'plain', label }`), `value` (fill), `fillTone`, `scale` (`linear` 0 to 100, or `log` with `max` and labelled `ticks`), `majorEvery`, `gapLabel`, `drawId`. Numbers are display positions only, never money maths. `role="img"` with the whole reading in words. Draws in once per `drawId` per session. |
+| `PriceScale` (`features/common/PriceScale.tsx`) | A pick's or a bet's chance: our estimate against the price. | Takes decimal string fractions, writes the gap with decimal.js ("2 points above the price", `priceGapLabel`). Amber marker and fill for ours, neutral marker for the price. |
+| `TimeLeftLine` (`ui/TimeLeftLine.tsx`) | A window that runs out: the DON'T BET undo window, action toasts, odds freshness. | 2 px `aria-hidden` hairline draining with scaleX on linear time. With `deadline` it starts at the right point through a negative `animation-delay` (`useDeadlineProgress`) and never restarts or pauses; without one it owns `windowMs` and can be `paused`. Static under reduced motion; the words next to it carry the time ("Undo is open for 10 seconds", then "Undo no longer available"). It only reads a deadline, never sets one. |
+| `TickFigure` (`ui/TickFigure.tsx`) | A figure that can change on screen: odds after a price move, bankroll, results. | Renders the exact string; only changed characters roll (old 4 px up and out, new 4 px up and in, 220 ms). Never counts through intermediate values. Screen readers get one visually hidden span with the final string (`announce` makes it `aria-live="polite"`); the roll and the direction cue are `aria-hidden`. `showDirection` adds an arrow and "up" or "down" from `Decimal.cmp`. `frozen` stops all motion (the accept path once figures can be read). Width pinned in `ch`. |
+| `usePresence` (`lib/motion/usePresence.ts`) | Anything that enters and leaves: sheets, dialogs, popovers, toasts. | Returns `{ mounted, state, ref }`; put `data-state` on the element and key CSS on it. Unmounts when the exit animation finishes (WAAPI `finished`), at most `exitMs + 100` (cap 400 ms) later. `onExitStart` fires as the exit begins: return focus there. With no running animation (reduced motion, tests) every step is immediate. Mark the closing element `inert` and `aria-hidden`. |
+| `useMotionPreference` | Any WAAPI code. | `'full'` or `'reduced'` from `html[data-motion]` and `prefers-reduced-motion`, reactive. `getMotionPreference()` for non-React code. |
+| `useFlip` / `playFlip` | Morphs: skip morph fallback, list reorder. | First and Last rects, transform only, WAAPI, 280 ms `--ease-standard`, instant when reduced. `translateOnly` for text. |
+| `useInViewOnce` | First-view draw-ins (meters, tick scales). | `IntersectionObserver` at 0.6 and a per-session set keyed by id. |
+| `startViewTransition` | Route changes and the skip morph. | Calls `document.startViewTransition` when it exists and motion is not reduced, else runs the update directly (an instant cut). |
+| `useScrollingFlag`, `usePointerRim` | Installed by `LiquidGlass`; nothing else needs to call them. | One passive scroll listener and one pointer listener for the whole app, reference counted. |
+| `diffDecimalString`, `decimalDirection` | Pure helpers behind `TickFigure`. | Per-character diff aligned on the right; direction by `Decimal.cmp`, `'same'` for invalid input. Never parse money to a JS number. |
+| CSS: `.enter`, `.enter-stagger` | Content blocks and lists on first data arrival (never on refetch). | `.enter`: opacity and 8 px over 220 ms. `.enter-stagger > *` with `--i`: 40 ms apart, capped at 200 ms (six items move). Reduced: a 120 ms fade. |
+| CSS: `.page-head`, `.section-head`, `.plate-band`, `.figure`, `.scroll-depth`, `.vt-page` | Layout and surface utilities in `styles/global.css`. | Page head: title left, chips right, last baseline, 24 below. Section head: title on the card's inner padding edge, 12 to the card. Scroll depth: hairline and shadow over the first 80 px of scroll (scroll timeline, static elsewhere). |
 
 ## 8. Motion
 
-- One easing for entrances: `--ease-out` (exponential). Things start visible and settle, they do not fly in from far away.
-- Durations: hover and press 140 ms, popovers 220 ms, sheets and dialogs 380 ms.
-- Background presets fade in once. Nothing animates in a loop except the loading spinner and skeleton shimmer.
-- `html[data-motion]` is `system`, `reduced` or `full` (Settings, Look and feel). `reduced`, or `system` with the OS asking for reduced motion, sets every duration to 0.01 ms and stops repeating animations.
-- Never animate SVG filter parameters or the size of a refracting panel.
+Motion conveys state, cause and effect, and calm precision. It never urges action: no pulses, no attention loops on badges or buttons, no confetti, no counters that run up, no win effects. Nothing loops except loading. ADR 0017.
+
+### 8.1 Signature: the tick scale
+
+One visual idea runs through the whole app. A 0 to 100 hairline ruler with a minor tick every 4 px of the grid and a major tick every 10% sits under every probability, confidence, sample-size and time-left figure. On a pick, our estimate (a 2 px amber marker plus fill) and the bookmaker's implied chance (a neutral marker) share one scale, and the gap is written in plain words ("2 points above the price", `PriceScale`). On Results the same ruler runs on a log scale (1, 10, 100, 1,000, 7,700) and says "You are here: 3 finished bets". The DON'T BET undo window and odds freshness use the same hairline as a draining or filling line (`TimeLeftLine`). Hairlines sit on whole device pixels; the ruler is drawn with repeating gradients, markers are snapped with `round()` where supported.
+
+Never use the bar or the ruler as the only signal: the number or the words are always printed next to it.
+
+### 8.2 Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Entrances. |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | Leaving. |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Moves, FLIP, shared elements, indicators. |
+| `--ease-linear` | `linear` | Progress and time-left lines only. |
+| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | The skeleton band only. |
+| `--dur-instant` | 80 ms | Press. Focus never transitions. |
+| `--dur-fast` | 140 ms | Hover, rim light, chip cross-fade, badge number. |
+| `--dur-base` | 220 ms | Popovers, indicators, digit tick, list stagger item, sheet and dialog entrance. |
+| `--dur-move` | 280 ms | FLIP morphs, skip morph, route shared elements. |
+| `--dur-slow` | 380 ms | Meter draw-in. |
+| `--dur-bloom` | 120 ms | Refraction fade-on after a surface settles. |
+| `--dur-exit` (`--dur-exit-ratio` 0.6) | 140 ms | Sheet, dialog, toast and popover exits (60% of the entrance). |
+| `--dur-loop`, `--dur-spin` | 1600 ms, 900 ms | Skeleton band, spinner. |
+| `--dur-fade-reduced` | 120 ms | The one fade left under reduced motion. |
+| `--stagger-step`, `--stagger-cap` | 40 ms, 200 ms | `min(var(--i) * 40ms, 200ms)`: at most six items move. |
+| `--rise-sm`, `--rise-md`, `--rise-lg` | 4, 8, 16 px | Digits and page title; content, stagger, toast, popover, dialog; sheet (the maximum anywhere). |
+| `--press-scale` | 0.98 | Small chrome presses and the dialog exit only. |
+
+No spring and no overshoot anywhere: bounce reads as playful or casino-like. `lib/motion/tokens.ts` mirrors these for WAAPI code.
+
+### 8.3 Choreography rules
+
+1. One moving thing per region at a time.
+2. Parents move as one block. Only lists stagger: at most six children, capped at 200 ms, on first data arrival only, never on refetch.
+3. The effect starts at the cause: sheets from the bottom edge, popovers from their trigger (8 px toward it), the nav pill from the old item to the new one.
+4. Refraction never animates. A moving surface renders LITE, and refraction blooms on (120 ms) once it is at rest.
+5. Only transform, opacity and filter are animated. No layout properties, no `background-position`, no SVG `r`. At most four refracting surfaces at once.
+6. Accept path: see 8.6.
+7. Figures never count through intermediate values. A changed string either cross-fades or rolls only the changed characters, and always lands on the server string. Direction comes from `Decimal(new).cmp(old)` and is shown as an icon plus a word.
+8. No motion that invites action.
+9. Exits run at 60% of the entrance on `--ease-exit`. Focus is returned at the start of the exit.
+10. Performance budget: 16.7 ms p95 frames on a 390 x 844 phone at 4x CPU throttle for the `/picks` scroll and the sheet open.
+
+### 8.4 Component motion
+
+| Component | Motion |
+|---|---|
+| Button (sm, md, ghost, secondary, primary) | Press: translateY(1px) and scale(0.98) over 80 ms, release over 140 ms. Focus ring instant. |
+| `btn--accept`, `btn--decline` | Background and inset shadow only. No transform, no scale. |
+| Interactive glass | Press sinks 1 px, shadow 2 to 1, rim to 0.7 over 80 ms, release 140 ms. No scale. |
+| BottomSheet | Enter: opacity and 16 px over 220 ms, LITE, then the 120 ms bloom. Exit: opacity and 16 px over 140 ms. Backdrop on the same timeline. Drag from the handle only, opt in. |
+| ConfirmDialog, popovers, update prompt, palette | Enter: opacity and 8 px over 220 ms. Dialog exit: opacity and scale 0.98 over 140 ms. Popover exit: fade 140 ms. |
+| Toast | Enter opacity and 8 px (220 ms), exit opacity and 8 px down (140 ms), siblings FLIP over 280 ms. Action toasts show a `TimeLeftLine`. |
+| Tabs, SegmentedControl, nav pill | `SlidingIndicator`: translate plus scale over 220 ms `--ease-standard`. Labels never move. Tab panel cross-fades 120 ms. The active nav icon changes colour only. |
+| Meter, TickScale | Fill is full width and `scaleX(var(--p))` from the inline start, round ends from `clip-path` on the track. Draws in once on first view (380 ms, 40 ms apart across one card's meters); later it moves only if the value string changed. The printed value is static from frame 1. TickScale: ticks grow over 220 ms, then markers fade in place over 140 ms with no travel. |
+| TickFigure | Changed characters only, 4 px out and in over 220 ms. |
+| Badge | Number scale 0.85 to 1 and fade over 140 ms, once per change. |
+| Skeleton | Static fill plus a transform band (1600 ms). Content replaces it with a 140 ms cross-fade at the same size. |
+| StatusChip | Tone change cross-fades over 140 ms; optional icon draw once (300 ms). |
+| Route change | `startViewTransition` (react-router `viewTransition`): root fades out 80 ms and in 180 ms, `.vt-page` rises 8 px on enter only. Top bar, nav, mode chips and the safer gambling note carry `view-transition-name` `vt-static-topbar`, `vt-static-nav`, `vt-static-modes`, `vt-static-rg` with `animation: none`, so they never blink. Fallback: an instant cut. |
+| Scroll depth | `.scroll-depth` gains its hairline and `--shadow-1` over the first 80 px of scroll (`animation-timeline: scroll(root)`, under `@supports`). Static elsewhere, off when reduced. The title never scales. |
+
+### 8.5 Reduced motion
+
+`html[data-motion]` is `system`, `reduced` or `full` (Settings, Look and feel). `reduced`, or `system` with the OS asking for reduced motion:
+
+- Every `--dur-*` becomes 0.01 ms except `--dur-fade-reduced` (120 ms). Every `--rise-*` becomes 0 and `--press-scale` 1, so entrances and exits are pure opacity at most 120 ms long.
+- Loops are removed, not run once: the skeleton band is `display: none` (the static fill stays) and spinners stop (`Spinner` shows three static dots and "Working"). Explicit `[data-motion]` rules in `global.css` replace the old `animation-iteration-count: 1` hack.
+- `SlidingIndicator` renders nothing (per-item fills swap instantly), View Transitions run at 0 s apart from a 120 ms root fade, meter and tick-scale draw-ins, digit ticks and the pointer rim are off, and `TimeLeftLine` is static while its words stay.
+- `useMotionPreference()` reads the same rule, so WAAPI code obeys it too.
+
+### 8.6 Accept path rules
+
+- The accept sheet enters as one block (opacity and 16 px over 220 ms), so the figures are within 16 px of their final place from frame 1 and are never revealed late. Focus lands when the entrance ends.
+- Nothing inside the sheet staggers or ticks. A price-moved table may use `TickFigure` once, when it mounts, before the confirm control can receive a click; the control is present and placed, never moved.
+- ACCEPT BET and DON'T BET get no scale and no translate on press, only a colour step and a 1 px inset shadow.
+- The 10 second DON'T BET undo window is unchanged. Its hairline only reads the store's deadline (`TimeLeftLine deadline`, or `Toast deadline`).
+- The sheet keeps `tintFloor="money"` (0.62 or more) and the 0.72 scrim. `draggable` is never on.
+- The DEMO and PAPER chips are on screen from the first paint (`ModeStatusChips` reserves their slot with `checking` chips). The safer gambling note stays.
 
 ## 9. Accessibility rules
 

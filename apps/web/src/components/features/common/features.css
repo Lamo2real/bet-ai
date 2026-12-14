@@ -11,7 +11,7 @@
 .f-section { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
 .f-section__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .f-section__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
-.f-section__title { font-size: var(--text-xl); letter-spacing: var(--tracking-heading); }
+.f-section__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
 .f-section__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
 .f-section__action { flex: none; }
 
@@ -24,8 +24,8 @@
   font-weight: var(--weight-semibold);
   text-decoration: none;
 }
-.f-more-link svg { inline-size: 18px; block-size: 18px; color: var(--color-accent); transition: transform var(--dur-fast) var(--ease-out); }
-.f-more-link:hover svg { transform: translateX(3px); }
+.f-more-link svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
+.f-more-link:hover svg { transform: translateX(var(--rise-sm)); }
 .f-more-link:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
 
 /* ---------- Chips row ---------- */
@@ -38,39 +38,44 @@
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--tracking-eyebrow);
   color: var(--color-text-muted);
   vertical-align: middle;
 }
+/* Mode chips: reserved slot, the confirmed chip cross-fades in (--dur-fast). */
+.mode-chips__in { animation: fade-in var(--dur-fast) var(--ease-out) both; }
 .f-mono { font-family: var(--font-mono); font-size: var(--text-sm); word-break: break-all; }
 
-/* ---------- Meter ---------- */
+/* ---------- Meter ----------
+ * 6 px track at radius 3. The fill is full width and scaled with transform (scaleX(var(--p)) from the
+ * start), the round ends come from the track's clip-path. Draw-in once on first view, 40 ms apart per
+ * meter of a card; later it moves only when the value string changes. Blue is never used on meters. */
 .f-meter { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .f-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
-.f-meter__label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-semibold); font-size: var(--text-sm); }
-.f-meter__value { font-weight: var(--weight-heavy); font-size: var(--text-md); }
+.f-meter__label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); font-size: var(--text-sm); }
+.f-meter__value { font-family: var(--font-mono); font-weight: var(--weight-figure); font-size: var(--text-md); font-variant-numeric: tabular-nums slashed-zero; }
 .f-meter__track {
   position: relative;
-  block-size: 10px;
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.1);
-  overflow: hidden;
+  block-size: var(--meter-track);
+  background: var(--surface-track);
+  clip-path: inset(0 round var(--meter-radius));
 }
 .f-meter__fill {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  border-radius: var(--radius-pill);
-  transition: inline-size var(--dur-slow) var(--ease-out);
+  inset: 0;
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  transition: transform var(--dur-slow) var(--ease-standard);
 }
+.f-meter[data-draw='pending'] .f-meter__fill { transform: scaleX(0); transition: none; }
+.f-meter[data-draw='play'] .f-meter__fill {
+  animation: meter-draw var(--dur-slow) var(--ease-out) calc(var(--meter-i, 0) * var(--stagger-step)) both;
+}
+@keyframes meter-draw { from { transform: scaleX(0); } }
 .f-meter--accent .f-meter__fill { background: var(--color-accent); }
-.f-meter--accent .f-meter__track { background: rgb(255 90 31 / 0.16); }
-.f-meter--plain .f-meter__fill { background: #dfe4ef; }
-.f-meter--plain .f-meter__track { background: rgb(223 228 239 / 0.14); }
-.f-meter--score .f-meter__fill { background: var(--color-info); }
-.f-meter--score .f-meter__track { background: rgb(124 178 255 / 0.16); }
-.f-meter--sm .f-meter__track { block-size: 6px; }
+.f-meter--accent .f-meter__track { background: var(--accent-track); }
+.f-meter--plain .f-meter__fill { background: var(--plain-fill); }
+.f-meter--neutral .f-meter__fill { background: var(--confidence-fill); }
 .f-meter--sm .f-meter__label { font-weight: var(--weight-medium); }
 .f-meter--sm .f-meter__value { font-size: var(--text-sm); }
 .f-meter__note { font-size: var(--text-sm); color: var(--color-text-muted); }
@@ -81,13 +86,13 @@
 
 /* ---------- Loading ---------- */
 .f-loading { display: grid; gap: var(--space-4); }
-.f-loading__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
+.f-loading__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad-block) var(--card-pad-inline); }
 
 /* ---------- Facts (dl) ---------- */
 .f-facts { display: grid; gap: var(--space-3) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 0; }
 .f-fact { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
 .f-fact__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.f-fact__value { margin: 0; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.f-fact__value { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
 
 /* ---------- Notice ---------- */
 .f-notice {
@@ -102,10 +107,10 @@
   backdrop-filter: blur(14px) saturate(1.4);
 }
 .f-notice__icon { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; flex: none; }
-.f-notice__icon svg { inline-size: 20px; block-size: 20px; }
+.f-notice__icon svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
 .f-notice--info .f-notice__icon { background: var(--color-info-soft); color: var(--color-info); }
 .f-notice--warning .f-notice__icon { background: var(--color-warning-soft); color: var(--color-warning); }
-.f-notice--danger { border-color: rgb(255 107 129 / 0.45); }
+.f-notice--danger { border-color: var(--color-negative-line); }
 .f-notice--danger .f-notice__icon { background: var(--color-negative-soft); color: var(--color-negative); }
 .f-notice__body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .f-notice__title { font-weight: var(--weight-semibold); }
@@ -130,7 +135,7 @@
 }
 .f-table tbody th { font-weight: var(--weight-semibold); color: var(--color-text); }
 .f-table td { color: var(--color-text); }
-.f-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.f-table .num { text-align: end; font-variant-numeric: tabular-nums slashed-zero; white-space: nowrap; }
 .f-table tbody tr:last-child > * { border-block-end: 0; }
 
 /* ---------- Generic list rows ---------- */

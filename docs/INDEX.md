@@ -56,8 +56,9 @@ Every document and diagram in the repository, with its purpose. Start with the r
 
 | Document | Purpose |
 |---|---|
-| `docs/DECISIONS/README.md` | Index of architecture decision records 0001 to 0015 |
+| `docs/DECISIONS/README.md` | Index of architecture decision records 0001 to 0017 |
 | `docs/DECISIONS/0013-python-terraform-react-serverless.md` | The fixed stack: Python, Terraform, React, serverless AWS |
+| `docs/DECISIONS/0017-graduated-glass-motion-system.md` | Graduated glass: refraction on chrome only, LITE while moving, one motion system |
 | `docs/MIGRATION_PYTHON_TERRAFORM.md` | Historical plan for replacing the TypeScript draft (complete) |
 | `docs/DISCOVERY_REPORT.md` | Historical Stage 0 snapshot of the development machine and early choices |
 

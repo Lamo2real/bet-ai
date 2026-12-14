@@ -26,6 +26,8 @@ const DEFAULT_ICONS: Partial<Record<ButtonVariant, ReactNode>> = {
 /**
  * Buttons always carry a word. accept and decline are the two decision
  * actions: big, different in shape and fill (not only colour), each with an icon.
+ * Press: small buttons sink 1 px and scale to 0.98. accept and decline never move or scale on press:
+ * only their colour steps and a 1 px inset shadow appears.
  */
 export function Button({
   variant = 'secondary',
