@@ -174,6 +174,19 @@ test.describe('axe WCAG 2.2 AA', () => {
         }
       });
 
+      test('open: command palette with results', async ({ page }) => {
+        await openPage(page, '/', 'Home');
+        await page.keyboard.press('/');
+        const dialog = page.getByRole('dialog', { name: 'Search and go to' });
+        const box = dialog.getByRole('combobox', { name: 'Search pages and settings' });
+        await expect(box).toBeFocused();
+        await box.fill('bet');
+        await expect(dialog.getByRole('option').first()).toBeVisible();
+        expect(await scan(page)).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(dialog).toHaveCount(0);
+      });
+
       if (vp.name === 'phone') {
         test('open: More menu', async ({ page }) => {
           await openPage(page, '/');
