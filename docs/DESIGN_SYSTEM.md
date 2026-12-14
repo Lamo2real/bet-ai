@@ -324,6 +324,8 @@ No spring and no overshoot anywhere: bounce reads as playful or casino-like. `li
 - Touch targets at least 44 px, primary navigation 48 px or more.
 - Every icon is `aria-hidden`; the word next to it is the name. No icon-only navigation.
 - One visible focus ring everywhere: 2 px `--color-focus` with a 3 px offset. Never removed.
+- Text fields and selects (`.money-input`, `.select`, `.search`) draw the ring on their box: keyboard focus (`:has(:focus-visible)`) turns the 1 px border `--color-focus` and adds 1 px outside it, a solid 2 px ring that appears instantly. A pointer click only tints the border with the soft 3 px halo.
+- Chart points that open a tooltip keep a hit area of at least 24 px at the narrowest phone (the calibration chart's hit radius is 25 chart units, drawn at about 0.5 scale at 320 px).
 - Dialogs and sheets trap focus and return it. Escape always closes the topmost overlay.
 - Text selection, caret, scrollbars and placeholder text are themed from the palette.
 - Must work at 130% text size and 200% browser zoom without horizontal scroll (Playwright checks pending).

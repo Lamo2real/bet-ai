@@ -48,6 +48,8 @@
 /* ---------- Search ---------- */
 .st-search { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-inline-size: 44rem; }
 .st-search .search { background: var(--glass-solid); box-shadow: var(--shadow-1); }
+.st-search .search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 25%, transparent), var(--shadow-1); }
+.st-search .search:has(:focus-visible) { box-shadow: 0 0 0 1px var(--color-focus), var(--shadow-1); transition: none; }
 .st-search__results {
   border-radius: var(--radius-lg);
   background: var(--glass-solid);
