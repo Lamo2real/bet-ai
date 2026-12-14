@@ -28,7 +28,7 @@
  * the same batch (before and after back to back), never numbers from different days.
  * It clicks Cancel only: nothing is ever accepted.
  */
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const args = Object.fromEntries(

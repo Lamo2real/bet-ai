@@ -8,6 +8,8 @@ import { useLayoutEffect } from 'react';
  * over a sheet keeps it set.
  */
 let open = 0;
+// Bumped by resetModalOverlay, so a release from before a reset does nothing.
+let generation = 0;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -28,12 +30,21 @@ export function holdModalOverlay(): () => void {
   open += 1;
   if (open === 1) notify();
   let released = false;
+  const heldIn = generation;
   return () => {
-    if (released) return;
+    if (released || heldIn !== generation) return;
     released = true;
     open -= 1;
     if (open === 0) notify();
   };
+}
+
+/** Test only: drop every hold, so a test that failed between a hold and its release cannot leak it. */
+export function resetModalOverlay(): void {
+  const wasOpen = open > 0;
+  open = 0;
+  generation += 1;
+  if (wasOpen) notify();
 }
 
 /** Holds the flag while `active` (pass the overlay's `mounted`). Set before the first paint. */

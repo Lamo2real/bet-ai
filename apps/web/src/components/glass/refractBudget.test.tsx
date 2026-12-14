@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, render } from '@testing-library/react';
-import { holdModalOverlay } from '../../lib/motion/useModalOverlayFlag';
+import { holdModalOverlay, isModalOverlayOpen, resetModalOverlay } from '../../lib/motion/useModalOverlayFlag';
 import { REFRACT_BUDGET, activeRefractCount, hasRefractSlot, newRefractId, requestRefract, resetRefractBudget } from './refractBudget';
 import { LiquidGlass } from './LiquidGlass';
 import { GlassModeContext } from './GlassModeContext';
 
-afterEach(() => resetRefractBudget());
+afterEach(() => {
+  act(() => resetModalOverlay());
+  resetRefractBudget();
+});
 
 describe('refraction budget', () => {
   it('grants at most four slots at once', () => {
@@ -144,5 +147,16 @@ describe('in-view refraction under a sheet or dialog', () => {
     });
     expect(activeRefractCount()).toBe(1);
     act(() => release());
+  });
+
+  it('a reset drops every hold and a release from before it does nothing', () => {
+    const stale = holdModalOverlay();
+    resetModalOverlay();
+    expect(isModalOverlayOpen()).toBe(false);
+    const fresh = holdModalOverlay();
+    stale();
+    expect(isModalOverlayOpen()).toBe(true);
+    fresh();
+    expect(isModalOverlayOpen()).toBe(false);
   });
 });
