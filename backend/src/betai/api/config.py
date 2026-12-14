@@ -4,6 +4,10 @@ Names are shared with Terraform and the docs (docs/MIGRATION_PYTHON_TERRAFORM.md
 ``AUTH_MODE COGNITO_USER_POOL_ID COGNITO_CLIENT_ID DATABASE_URL DB_HOST DB_NAME DB_USER
 DB_REGION WEB_ORIGIN SEED_DEMO LOG_LEVEL STAGE`` (plus ``HOST`` and ``PORT`` for the local server).
 
+``EXECUTION_HANDOFF`` picks how an accepted paper bet is sent: ``in-process`` (the default, used
+locally and in tests: the API calls the paper adapter itself) or ``queue`` (what Terraform sets on
+AWS: the API sends only the intent id to ``EXECUTION_QUEUE_URL`` and the execution Lambda places it).
+
 ``AUTH_MODE=cognito-gateway`` is what Terraform sets on AWS: API Gateway verifies the token and the
 API trusts the claims in the gateway event (docs/DECISIONS/0016-gateway-verified-claims.md).
 
@@ -21,6 +25,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 AuthMode = Literal["dev", "cognito", "cognito-gateway"]
+ExecutionHandoff = Literal["in-process", "queue"]
 
 _TRUE = {"true", "1", "yes"}
 _FALSE = {"false", "0", "no"}
@@ -36,6 +41,7 @@ _LOG_LEVELS = {
     "silent": logging.CRITICAL + 10,
 }
 _ORIGIN_RE = re.compile(r"^https?://[^\s/]+$")
+_QUEUE_URL_RE = re.compile(r"^https://[^\s/]+/\d+/[A-Za-z0-9_-]+$")
 
 
 class ConfigError(Exception):
@@ -70,6 +76,8 @@ class AppConfig:
     log_level: str
     host: str
     port: int
+    execution_handoff: ExecutionHandoff = "in-process"
+    execution_queue_url: str | None = None
 
     @property
     def is_local(self) -> bool:
@@ -126,6 +134,19 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
         problems.append("- LOG_LEVEL: use fatal, error, warn, info, debug, trace or silent.")
         log_level = "info"
 
+    handoff_raw = (_get(e, "EXECUTION_HANDOFF") or "in-process").lower()
+    queue_url = _get(e, "EXECUTION_QUEUE_URL")
+    handoff: ExecutionHandoff = "in-process"
+    if handoff_raw == "queue":
+        handoff = "queue"
+        if queue_url is None or not _QUEUE_URL_RE.match(queue_url):
+            problems.append(
+                "- EXECUTION_QUEUE_URL: EXECUTION_HANDOFF=queue needs the execution queue URL, "
+                "like https://sqs.eu-north-1.amazonaws.com/123456789012/bet-ai-dev-execution."
+            )
+    elif handoff_raw != "in-process":
+        problems.append("- EXECUTION_HANDOFF: use in-process or queue.")
+
     if problems:
         raise ConfigError("The API settings are not valid:\n" + "\n".join(problems))
 
@@ -161,6 +182,8 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
         log_level=log_level,
         host=_get(e, "HOST") or "127.0.0.1",
         port=port,
+        execution_handoff=handoff,
+        execution_queue_url=queue_url if handoff == "queue" else None,
     )
 
 

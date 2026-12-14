@@ -745,24 +745,11 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 .st-page .breadcrumbs a {
   color: var(--color-text);
 }
-.st-page .breadcrumbs {
-  inline-size: auto;
-  padding-inline: var(--card-pad-inline);
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-:root[data-backdrop='busy'] :is(.st-tree__head, .st-drill__head, .st-page .breadcrumbs) {
-  background: var(--plate-tint);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-}
-:root[data-backdrop='busy'] :is(.st-tree__head, .st-drill__head) { padding: var(--space-3) var(--space-4); }
-:root[data-backdrop='busy'] .st-page .breadcrumbs { padding: var(--space-2) var(--space-4); }
+/* The crumbs keep 12 above and below on every backdrop, so they have one shape with or without a band. */
+.st-page .breadcrumbs { padding: var(--space-3) var(--card-pad-inline); }
+/* The heads and the crumbs carry .plate-band: one full-width band on a busy backdrop, painted on its
+   ::before layer. These rules only keep their padding inside the band. */
+:root[data-backdrop='busy'] :is(.st-tree__head, .st-drill__head, .st-page .breadcrumbs) { padding-inline: var(--space-4); }
 
 /* Automatic darkening note under the "Darken the background" slider */
 .st-autodim {

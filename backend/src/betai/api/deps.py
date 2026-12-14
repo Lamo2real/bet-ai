@@ -17,6 +17,7 @@ from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
     from betai.api.auth import UserResolver
+    from betai.services.execution import IntentHandoff
 
 
 @dataclass
@@ -45,6 +46,8 @@ class AppContext:
     users: UserResolver
     limiter: RateLimiter = field(default_factory=RateLimiter)
     rate_limits: RateLimits = field(default_factory=RateLimits)
+    #: ``None``: paper bets are placed in this process. Otherwise the queue sender (AWS).
+    handoff: IntentHandoff | None = None
 
 
 def get_ctx(request: Request) -> AppContext:

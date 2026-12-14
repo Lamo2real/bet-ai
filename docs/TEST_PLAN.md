@@ -25,7 +25,7 @@ flowchart TB
 | Providers, ingestion, evaluation | pytest, recorded fixtures, no network | `backend/tests/providers`, `backend/tests/ingestion`, `backend/tests/evaluation` | fixtures only |
 | Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.ts(x)` | 125 tests at the last run, seconds |
 | E2E and responsive | `@playwright/test` (Chromium, plus WebKit and Firefox for glass fallback checks) | `apps/web/e2e/` | about 10 flows x 33 viewport projects (21 required widths plus 12 landscape, zoom, text-scale and intermediate), minutes |
-| Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 12 test files, no credentials |
+| Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 13 test files, no credentials |
 
 The whole backend collects 1468 pytest tests (`cd backend && python -m pytest --collect-only -q`). The full run starts a real PostgreSQL and takes several minutes (see `backend/README.md`); `tests/core` and `tests/parity` are the fast subset.
 
@@ -62,7 +62,8 @@ Each API test clones a migrated and seeded template PostgreSQL database, builds 
 | Scheduled reconciliation | the job resolves UNKNOWN from a fake status answer (accepted, rejected, not found), leaves a still-unclear answer UNKNOWN and blocking, waits for a fresh PENDING and checks a stale one, never calls submit (status-only wrapper raises, paper adapter path spied), two concurrent runs resolve once (one status query, one bet row), one failing intent does not stop the others and fails the invocation, a NOT_FOUND that is not declared definitive (including the real default paper path) leaves the intent UNKNOWN and blocking, unclear intents rotate so newer ones are not starved, a late acceptance after a final "no bet" is escalated (conflict audit, error log, notification) and blocks the tip, logs carry counts only (`test_reconcile_job.py`); Terraform: schedule DISABLED by default, no scheduler or Lambda async retries, minimal roles (`modules/execution/tests`) |
 | DON'T BET (AC-70 to AC-77) | reject with and without reason; snapshot unchanged; no intent row; P&L excludes rejected |
 | Settings | PATCH deep merge then full validation; invalid patch returns 400 and saves nothing; reset restores defaults |
-| Global stop | `POST /v1/stop` toggles; queued paper submission processed while stopped ends in `FAILED` |
+| Execution queue handoff (ADR 0018) | with a fake SQS client and SQS-shaped events, no network (`test_execution_queue.py`): ACCEPT BET answers SUBMISSION_PENDING and sends `{"intentId"}` only; the worker places it through the same state machine (paper adapter only); a duplicate delivery, a redelivery after a crash mid-submit and three concurrent workers submit once; unknown intent ids and malformed bodies go to the DLQ and change nothing; a message for an intent in the wrong state is ignored; extra fields (stake, odds, user, mode) are ignored; an adapter timeout becomes SUBMISSION_UNKNOWN and blocks a second bet; LIVE settings and a LIVE intent are refused before any adapter call; STOP BETTING, a message older than 2 minutes, changed market terms or a changed stake end in FAILED with nothing sent; a failed send closes the intent as FAILED; reconciliation closes a stale unclaimed intent as FAILED and a claimed one as SUBMISSION_UNKNOWN; config refuses queue mode without a queue URL. Web: the sheet shows "Sending your paper bet", reads the bet again and shows the real answer (`RecommendationCard.test.tsx`, `hooks.test.tsx`). Terraform: the API Lambda has `EXECUTION_HANDOFF=queue` and the queue URL, the worker handler is `betai.execution.lambda_handler.handler` |
+| Global stop | `POST /v1/stop` toggles; queued paper submission processed while stopped ends in `FAILED` (`test_execution_queue.py`) |
 | Hardening (`test_hardening.py`) | security headers, 64 KB body limit (declared and chunked), global rate limit with `Retry-After` and CORS headers kept, plain 500 without details, docs only on the local stage, log redaction of tokens, cookies and secrets |
 | Lambda packaging | the handler serves an API Gateway HTTP API event; operations (`migrate`, `seed`) cannot be triggered over HTTP; the zip has the handler and migrations and no dev files |
 | Source scans | adapters are imported only by the execution service |
@@ -146,7 +147,7 @@ Limits: axe cannot read the canvas backdrop pixels under translucent glass, so c
 
 ## 6. Terraform tests (`terraform/**/tests/*.tftest.hcl`)
 
-`terraform test` runs plans and assertions against a mocked AWS provider, so no credentials or account are needed. Each child module (network, database, auth, api, execution, web, monitoring, ingestion), the bootstrap module and the three env roots (dev, test, prod) has a test file. `terraform/scripts/check.sh` (or `check.ps1`, or `npm run terraform:check` from the repo root) runs `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for each env and bootstrap, every `terraform test`, and optional tflint and checkov when installed. These are plan-level checks against a mock, not proof of behaviour in a real account.
+`terraform test` runs plans and assertions against a mocked AWS provider, so no credentials or account are needed. Each child module (network, database, auth, api, execution, web, monitoring, ingestion, waf), the bootstrap module and the three env roots (dev, test, prod) has a test file. `terraform/scripts/check.sh` (or `check.ps1`, or `npm run terraform:check` from the repo root) runs `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for each env and bootstrap, every `terraform test`, and optional tflint and checkov when installed. These are plan-level checks against a mock, not proof of behaviour in a real account.
 
 | Assertion area | Why |
 | --- | --- |
@@ -159,6 +160,7 @@ Limits: axe cannot read the canvas backdrop pixels under translucent glass, so c
 | Budget with notifications exists | Cost |
 | Alarms exist for 5xx, DLQ depth and unknown submissions | Operations |
 | Stage names produce separate resources and secrets | Environment separation |
+| WAF web ACL: scope CLOUDFRONT in us-east-1, Common, KnownBadInputs and AmazonIpReputationList not overridden to count, per IP rate limits (configurable, blocking, API rule scoped to `/v1/`), body size rule, metrics and sampled requests on every rule, log group `aws-waf-logs-*` with short retention, `authorization` and `cookie` redacted; off by default in every stage and attached to CloudFront when switched on; a regional ACL ARN is rejected by the web module | Edge security, privacy of logs |
 
 The exact assertions are in the `*.tftest.hcl` files; read them before relying on a row above.
 

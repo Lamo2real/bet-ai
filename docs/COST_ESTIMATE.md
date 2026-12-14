@@ -57,6 +57,26 @@ Dev gets cheaper, prod gets dearer. The trade is explained in `docs/AWS_ARCHITEC
 - Change with `monthly_budget_usd` in a stage's `terraform.tfvars`.
 - **Important:** a budget without a cost filter watches the **whole AWS account**. Use separate accounts per stage, or activate the `stage` cost allocation tag and filter on it.
 
+## AWS WAF (optional, off by default)
+
+`waf_enabled = true` creates one web ACL per stage (`terraform/modules/waf`). It is **not in the totals above** because it is off in every stage. Prices from the [AWS WAF pricing page](https://aws.amazon.com/waf/pricing/) and the [CloudWatch pricing page](https://aws.amazon.com/cloudwatch/pricing/), read on 2026-12-14 (WAF is billed the same in every region; the ACL for CloudFront lives in us-east-1):
+
+| Item | Price (current, through 2027-01-31) | bet-ai | Per month (USD) |
+|---|---|---|---:|
+| Web ACL | 5.00 per web ACL per month, prorated hourly | 1 | 5.00 |
+| Rules and rule groups | 1.00 per rule or managed rule group per month, prorated hourly | 3 AWS managed groups, 2 rate rules, 1 body size rule | 6.00 |
+| Requests | 0.60 per million requests | well under 1 million | under 0.60 |
+| Capacity | 1,500 WCU included; above that 0.20 per million requests per extra 500 WCU | about 930 WCU | 0.00 |
+| Body inspection | 0.30 per million requests per extra 16 KB beyond the default limit | default 16 KB limit kept | 0.00 |
+| Logs | 500 bytes of log delivery per WAF request at no extra charge, then vended logs at 0.50 per GB (first tier, us-east-1) | only blocked and counted requests are logged, 7 to 14 days | about 0.00 |
+| **Total** | | | **about 11** |
+
+The baseline AWS managed rule groups used here (Common, KnownBadInputs, Amazon IP reputation) have no subscription fee beyond the 1.00 rule group charge; the pricing page states the charge for managed rule groups in general and does not list these three by name, so that reading is not fully verified. Paid groups (Bot Control, Account Takeover Prevention, Fraud Control) are not used.
+
+**Announced change.** The same pricing page lists new pricing from 2027-02-01: 0.01 per protected resource per hour (about 7.30 a month for the one CloudFront distribution), 0.60 per million requests, no web ACL or rule charges, non-premium AWS managed rules included, up to 2,500 WCU included, body inspection included, and 500 MB of logging per million requests included. Under that model the bet-ai ACL would cost about 7.30 a month. Check the page again before enabling.
+
+With WAF on in prod the estimate rises from about 137 to about 148 a month, very close to the USD 150 budget. Raise `monthly_budget_usd` for prod when enabling it.
+
 ## Ways to spend less
 
 | Idea | Saves (per month) | Downside |
@@ -75,6 +95,6 @@ Dev gets cheaper, prod gets dearer. The trade is explained in `docs/AWS_ARCHITEC
 | 2 to 6 | Ingestion keeps Aurora awake (it will no longer pause) | up to about 50 |
 | any | Reconciliation schedule enabled in dev or test (`reconcile_schedule_enabled`): a run every 5 minutes keeps Aurora awake | up to about 50 (same cause as ingestion, not on top of it) |
 | 2 to 6 | Raw data in S3 | about 0.023 per GiB-month before tiering |
-| 7 | AWS WAF | about 10 to 20 |
+| 7, or any stage that sets `waf_enabled` | AWS WAF on CloudFront (section below) | about 11 plus 0.60 per million requests, per stage |
 | any | Second Aurora instance in prod for failover | about 50 |
 | any | RDS Proxy | about 15 or more |

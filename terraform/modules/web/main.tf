@@ -157,6 +157,7 @@ resource "aws_cloudfront_distribution" "this" {
   http_version        = "http2and3"
   price_class         = "PriceClass_100"
   aliases             = local.has_custom ? [var.custom_domain_name] : []
+  web_acl_id          = var.web_acl_arn != "" ? var.web_acl_arn : null
 
   origin {
     domain_name              = aws_s3_bucket.site.bucket_regional_domain_name

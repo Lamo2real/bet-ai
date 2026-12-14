@@ -231,7 +231,8 @@ resource "aws_lambda_function" "this" {
   filename         = local.use_placeholder ? data.archive_file.placeholder.output_path : var.zip_path
   source_code_hash = local.use_placeholder ? data.archive_file.placeholder.output_base64sha256 : filebase64sha256(var.zip_path)
 
-  # Strictly one bet at a time.
+  # Duplicate safety comes from the submit claim and the per-user advisory lock, not from this limit.
+  # It only caps the load on Aurora and matches the queue's maximum_concurrency below.
   reserved_concurrent_executions = var.reserved_concurrency
 
   vpc_config {
@@ -260,13 +261,21 @@ resource "aws_lambda_function" "this" {
 }
 
 # batch_size 1 and ReportBatchItemFailures: each bet message is its own invocation.
-# maximum_concurrency is left unset (the minimum AWS allows is 2); the reserved concurrency of 1
-# on the function is the real limit. A throttled message goes to the DLQ (maxReceiveCount 1), which is safe.
+# maximum_concurrency equals the reserved concurrency, so the pollers never start more invocations
+# than the function may run and a burst of accepted bets waits in the queue instead of being throttled.
+# A throttled message still counts as a receive and goes to the DLQ (maxReceiveCount 1). Nothing is
+# placed twice, but the user then sees the bet stay "sending" (SUBMISSION_PENDING, stake held in
+# exposure, tip blocked) until reconciliation closes it as FAILED. With the reconcile schedule
+# DISABLED that needs a person (docs/OPERATIONS.md 2.3a).
 resource "aws_lambda_event_source_mapping" "this" {
   event_source_arn        = aws_sqs_queue.this.arn
   function_name           = aws_lambda_function.this.arn
   batch_size              = 1
   function_response_types = ["ReportBatchItemFailures"]
+
+  scaling_config {
+    maximum_concurrency = var.reserved_concurrency
+  }
 }
 
 # ---------- Scheduled reconciliation (status queries only, never a submit) ----------
