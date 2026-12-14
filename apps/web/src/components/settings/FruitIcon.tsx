@@ -1,6 +1,8 @@
 /**
- * The four orchard fruits, drawn to match lucide's 24 px grid, 2 px round
+ * The four orchard fruits, drawn to match lucide's 24 px grid, 1.5 px round
  * stroke. Always shown next to the orchard number and name, never alone.
+ * The orchard colour lives only on these strokes (at reduced saturation, see
+ * .st-fruit-glyph); the tiles around them are neutral.
  */
 import type { SVGProps } from 'react';
 
@@ -10,7 +12,7 @@ const base: SVGProps<SVGSVGElement> = {
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2,
+  strokeWidth: 1.5,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   'aria-hidden': true,
@@ -60,7 +62,7 @@ function Lemon(props: SVGProps<SVGSVGElement>) {
 
 const MAP = { apple: Apple, pear: Pear, orange: Orange, lemon: Lemon } as const;
 
-export function FruitIcon({ fruit, ...props }: { fruit: Fruit } & SVGProps<SVGSVGElement>) {
+export function FruitIcon({ fruit, className, ...props }: { fruit: Fruit } & SVGProps<SVGSVGElement>) {
   const Icon = MAP[fruit];
-  return <Icon {...props} />;
+  return <Icon className={['st-fruit-glyph', className ?? ''].join(' ').trim()} {...props} />;
 }

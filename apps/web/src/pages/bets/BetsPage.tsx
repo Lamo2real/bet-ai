@@ -99,7 +99,8 @@ export default function BetsPage() {
         />
       );
     }
-    return viewport === 'phone' ? <BetCards bets={list} recs={recs} /> : <BetsTable bets={list} recs={recs} />;
+    // Phones and tablets get stacked rows: from 768 to 1179 px the table would clip its columns.
+    return viewport !== 'desktop' ? <BetCards bets={list} recs={recs} /> : <BetsTable bets={list} recs={recs} />;
   };
 
   return (

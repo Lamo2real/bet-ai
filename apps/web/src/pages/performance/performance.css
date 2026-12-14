@@ -1,13 +1,45 @@
 .perf-table-panel { padding: var(--space-2) var(--space-3); }
-.perf-name { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.perf-cards { display: flex; flex-direction: column; gap: var(--space-4); }
-.perf-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--card-pad-block) var(--card-pad-inline); }
+/* Name, then the hourglass chip on its own line: the same shape on every row, whatever the name length. */
+.perf-name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 .perf-card__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .perf-card__name { font-size: var(--text-lg); }
-.perf-card__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .perf-edge { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--card-pad-block) var(--card-pad-inline); }
 .perf-evidence-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); align-items: start; }
 .perf-evidence { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--card-pad-block) var(--card-pad-inline); }
 .perf-evidence__reason { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .perf-evidence__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .perf-evidence__none { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.perf-row__early,
+.perf-early { color: var(--color-text-muted); font-size: var(--text-sm); }
+.perf-row__early { margin: 0; }
+
+/* Phones: one panel of quiet rows with hairline separators, three figures per line. */
+.perf-rows-panel { padding: var(--space-1) var(--card-pad-inline); }
+.perf-rows { list-style: none; margin: 0; padding: 0; }
+.perf-row + .perf-row { box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
+.perf-row__body { display: flex; flex-direction: column; gap: var(--space-3); padding-block: var(--space-4); }
+.perf-row__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.perf-row__name { font-size: var(--text-md); font-weight: var(--weight-medium); }
+.perf-row__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); margin: 0; }
+.perf-row__facts .f-fact__label { font-size: var(--text-xs); }
+/* One spanning cell under ROI, Brier score and Beat the final price: said once, aligned to the
+   numeric edge like the figures it stands in for. */
+.f-table td.perf-early { text-align: end; }
+
+/* The sample-size ruler (signature: "You are here"). The big one spans the edge card; a small one
+   sits in each evidence card. The count is printed static from the first frame. */
+.sample-ruler { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
+.sample-ruler__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); }
+.sample-ruler__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.sample-ruler__value { font-size: var(--text-sm); color: var(--color-text-muted); }
+.sample-ruler__note { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.sample-ruler__scale { padding-block: var(--space-1); }
+.sample-ruler--lg .sample-ruler__scale .tick-scale__ruler { block-size: 24px; }
+.sample-ruler--lg .sample-ruler__scale .tick-scale__caption { font-size: var(--text-sm); }
+.sample-ruler--lg .sample-ruler__scale .tick-scale__captions { block-size: 1.5rem; }
+.sample-ruler--lg .sample-ruler__scale .tick-scale__caption { line-height: 1.5rem; }
+.sample-ruler--lg .sample-ruler__scale .tick-scale__label { font-size: var(--text-xs); }
+.perf-edge .sample-ruler { padding-block: var(--space-2); }
+/* A label that wraps ("Skipped or expired") must not push its figure down: figures share one baseline. */
+.perf-row__facts .f-fact { display: grid; grid-template-rows: 1fr auto; }
+.perf-row__facts .f-fact__label { align-self: start; }

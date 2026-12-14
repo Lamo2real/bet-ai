@@ -190,3 +190,7 @@
 .rg-note__age { color: var(--color-text); font-weight: var(--weight-semibold); }
 .rg-note__link { display: inline-flex; align-items: center; min-block-size: 24px; color: var(--color-text); text-decoration: underline; text-underline-offset: 0.2em; }
 .rg-note__link:hover { color: var(--color-accent-hover); }
+
+/* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
+   fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */
+.band-section > .section-head .section-head__desc { color: var(--color-text); }

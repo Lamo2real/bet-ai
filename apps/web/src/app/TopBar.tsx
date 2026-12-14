@@ -13,6 +13,7 @@ import type { ViewportClass } from './useViewport';
 
 export interface RouteHandle {
   title: string;
+  /** Empty means no eyebrow: used where it would only repeat the title. */
   eyebrow: string;
 }
 
@@ -130,7 +131,7 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
     <>
     <header className={['topbar', `topbar--${viewport}`].join(' ')}>
       <div className="topbar__titles">
-        <p className="eyebrow">{handle.eyebrow}</p>
+        {handle.eyebrow ? <p className="eyebrow">{handle.eyebrow}</p> : null}
         <h1 className="topbar__title">{handle.title}</h1>
       </div>
       <div className="topbar__status">

@@ -9,18 +9,9 @@ import { InfoTip } from '../../components/ui/InfoTip';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { CalibrationChart } from '../../components/features/charts/CalibrationChart';
 import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
-import { Meter } from '../../components/features/common/Meter';
 import { formatPercent } from '../../lib/format';
-import {
-  VERDICT_TEXT,
-  betsNeededBasisText,
-  betsNeededText,
-  marginText,
-  notTakenByStrategy,
-  progressPercent,
-  rangeText,
-  withRange,
-} from '../../lib/performance';
+import { VERDICT_TEXT, aboutCount, marginText, notTakenByStrategy, rangeText, withRange } from '../../lib/performance';
+import { SampleRuler } from './SampleRuler';
 import './performance.css';
 
 const EARLY = 'Too early to tell';
@@ -39,8 +30,22 @@ function notTaken(counts: Map<string, number>, s: StrategyPerformance): number {
   return counts.get(s.strategyKey) ?? 0;
 }
 
-function metric(s: StrategyPerformance, value: string): string {
-  return s.sampleSizeWarning ? EARLY : value;
+/**
+ * One sentence instead of three "Too early to tell" cells: "Too early to tell: 3 of about 7,700
+ * finished bets". Said once per row.
+ */
+export function earlyText(s: Pick<StrategyPerformance, 'settled' | 'betsNeeded'>): string {
+  const done = s.settled.toLocaleString('en-GB');
+  if (s.betsNeeded === null) return s.settled === 0 ? `${EARLY}: no finished bets yet` : `${EARLY}: ${done} finished ${s.settled === 1 ? 'bet' : 'bets'}`;
+  return `${EARLY}: ${done} of about ${aboutCount(s.betsNeeded).toLocaleString('en-GB')} finished bets`;
+}
+
+function roiCell(s: StrategyPerformance): string {
+  return s.roi === null ? 'Not available' : formatPercent(s.roi, { signed: true });
+}
+
+function clvCell(s: StrategyPerformance): string {
+  return s.avgClosingLineValue === null ? 'Not available' : formatPercent(s.avgClosingLineValue, { signed: true });
 }
 
 function EarlyChip() {
@@ -50,20 +55,6 @@ function EarlyChip() {
 function VerdictChip({ verdict }: { verdict: EvidenceVerdict }) {
   const v = VERDICT_TEXT[verdict.code];
   return <StatusChip tone={v.tone} label={v.label} size="sm" />;
-}
-
-/** "Finished bets: 4 of about 4,800 needed" with a bar and where the number comes from. */
-function Progress({ e }: { e: Pick<EdgeSummary, 'settled' | 'betsNeeded' | 'betsNeededBasis' | 'betsNeededEdge' | 'avgOdds' | 'progress'> }) {
-  return (
-    <Meter
-      label="Finished bets"
-      valueText={betsNeededText(e.settled, e.betsNeeded)}
-      percent={progressPercent(e.progress)}
-      extra={<InfoTip term="betsNeeded" />}
-      note={betsNeededBasisText(e.betsNeededBasis, e.betsNeededEdge, e.avgOdds)}
-      size="sm"
-    />
-  );
 }
 
 function clvText(count: number, warning: boolean, value: string | null, interval: EdgeSummary['clvInterval']): string {
@@ -111,7 +102,7 @@ function EvidenceCard({ s }: { s: StrategyPerformance }) {
         <h3 className="perf-card__name">{s.strategyName}</h3>
         <VerdictChip verdict={s.verdict} />
       </header>
-      <Progress e={s} />
+      <SampleRuler e={s} drawId={`perf-evidence-${s.strategyKey}`} size="sm" />
       <p className="perf-evidence__reason">{s.verdict.reason}</p>
       <dl className="f-facts perf-evidence__facts">
         <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" />}>
@@ -135,7 +126,7 @@ function EvidenceCard({ s }: { s: StrategyPerformance }) {
 /** "Is there an edge?" over every finished bet, each counted once. */
 function EdgePanel({ e }: { e: EdgeSummary }) {
   return (
-    <LiquidGlass as="section" variant="card" className="perf-edge" aria-labelledby="perf-edge-title">
+    <LiquidGlass as="section" variant="card" refract="in-view" className="perf-edge" aria-labelledby="perf-edge-title">
       <header className="perf-card__top">
         <h2 className="perf-card__name" id="perf-edge-title">
           Is there an edge?
@@ -143,7 +134,7 @@ function EdgePanel({ e }: { e: EdgeSummary }) {
         <VerdictChip verdict={e.verdict} />
       </header>
       <p className="perf-evidence__reason">{e.verdict.reason}</p>
-      <Progress e={e} />
+      <SampleRuler e={e} drawId="perf-edge-ruler" />
       <dl className="f-facts">
         <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" />}>
           {clvText(e.clvCount, e.clvSampleWarning, e.avgClosingLineValue, e.clvInterval)}
@@ -156,30 +147,48 @@ function EdgePanel({ e }: { e: EdgeSummary }) {
   );
 }
 
-function StrategyCard({ s, skipped }: { s: StrategyPerformance; skipped: Map<string, number> }) {
+/** Phones: one quiet row per strategy inside a single panel (not a card each). Figures are mono. */
+function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<string, number> }) {
   return (
-    <LiquidGlass as="article" variant="card" className="perf-card" aria-label={s.strategyName}>
-      <header className="perf-card__top">
-        <h3 className="perf-card__name">{s.strategyName}</h3>
-        {s.sampleSizeWarning ? <EarlyChip /> : null}
-      </header>
-      <dl className="f-facts perf-card__facts">
-        <Fact label="Picks made">{s.recommendations}</Fact>
-        <Fact label="You accepted">{s.accepted}</Fact>
-        <Fact label="Skipped or expired">{notTaken(skipped, s)}</Fact>
-        <Fact label="Finished">{s.settled}</Fact>
-        <Fact label="Won">{s.wins}</Fact>
-        <Fact label="ROI" extra={<InfoTip title="ROI">Profit divided by money bet, on finished bets.</InfoTip>}>
-          {metric(s, s.roi === null ? 'Not available' : formatPercent(s.roi, { signed: true }))}
-        </Fact>
-        <Fact label="Brier score" extra={<InfoTip term="brierScore" />}>
-          {metric(s, brier(s.brierScore))}
-        </Fact>
-        <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" align="end" />}>
-          {metric(s, s.avgClosingLineValue === null ? 'Not available' : formatPercent(s.avgClosingLineValue, { signed: true }))}
-        </Fact>
-      </dl>
-    </LiquidGlass>
+    <li className="perf-row">
+      <article className="perf-row__body" aria-label={s.strategyName}>
+        <header className="perf-row__top">
+          <h3 className="perf-row__name">{s.strategyName}</h3>
+          {s.sampleSizeWarning ? <EarlyChip /> : null}
+        </header>
+        <dl className="perf-row__facts">
+          <Fact label="Picks made">
+            <span className="figure">{s.recommendations}</span>
+          </Fact>
+          <Fact label="You accepted">
+            <span className="figure">{s.accepted}</span>
+          </Fact>
+          <Fact label="Skipped or expired">
+            <span className="figure">{notTaken(skipped, s)}</span>
+          </Fact>
+          <Fact label="Finished">
+            <span className="figure">{s.settled}</span>
+          </Fact>
+          <Fact label="Won">
+            <span className="figure">{s.wins}</span>
+          </Fact>
+          {s.sampleSizeWarning ? null : (
+            <>
+              <Fact label="ROI" extra={<InfoTip title="ROI">Profit divided by money bet, on finished bets.</InfoTip>}>
+                <span className="figure">{roiCell(s)}</span>
+              </Fact>
+              <Fact label="Brier score" extra={<InfoTip term="brierScore" />}>
+                <span className="figure">{brier(s.brierScore)}</span>
+              </Fact>
+              <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" align="end" />}>
+                <span className="figure">{clvCell(s)}</span>
+              </Fact>
+            </>
+          )}
+        </dl>
+        {s.sampleSizeWarning ? <p className="perf-row__early">{earlyText(s)}</p> : null}
+      </article>
+    </li>
   );
 }
 
@@ -216,13 +225,17 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
                 <td className="num">{notTaken(skipped, s)}</td>
                 <td className="num">{s.settled}</td>
                 <td className="num">{s.wins}</td>
-                <td className={['num', s.sampleSizeWarning ? 'muted' : ''].join(' ')}>
-                  {metric(s, s.roi === null ? 'Not available' : formatPercent(s.roi, { signed: true }))}
-                </td>
-                <td className={['num', s.sampleSizeWarning ? 'muted' : ''].join(' ')}>{metric(s, brier(s.brierScore))}</td>
-                <td className={['num', s.sampleSizeWarning ? 'muted' : ''].join(' ')}>
-                  {metric(s, s.avgClosingLineValue === null ? 'Not available' : formatPercent(s.avgClosingLineValue, { signed: true }))}
-                </td>
+                {s.sampleSizeWarning ? (
+                  <td colSpan={3} className="perf-early">
+                    {earlyText(s)}
+                  </td>
+                ) : (
+                  <>
+                    <td className="num">{roiCell(s)}</td>
+                    <td className="num">{brier(s.brierScore)}</td>
+                    <td className="num">{clvCell(s)}</td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
@@ -269,11 +282,13 @@ export default function PerformancePage() {
             description="Once the AI has made some picks and a few matches are finished, you will see how each strategy is doing."
           />
         ) : viewport === 'phone' ? (
-          <div className="perf-cards">
-            {strategies.map((s) => (
-              <StrategyCard key={s.strategyKey} s={s} skipped={skipped} />
-            ))}
-          </div>
+          <LiquidGlass variant="card" className="perf-rows-panel">
+            <ul className="perf-rows">
+              {strategies.map((s) => (
+                <StrategyRow key={s.strategyKey} s={s} skipped={skipped} />
+              ))}
+            </ul>
+          </LiquidGlass>
         ) : (
           <StrategyTable list={strategies} skipped={skipped} />
         )}

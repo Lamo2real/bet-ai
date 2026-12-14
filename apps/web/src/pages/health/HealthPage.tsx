@@ -1,14 +1,16 @@
-import { CircleCheck, CircleX, Database, ScrollText, TriangleExclamationPoint } from 'lucide-react';
+import { CircleCheck, CircleX, ScrollText, TriangleExclamationPoint } from 'lucide-react';
 import { useSystemHealth } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
-import { StatusChip } from '../../components/ui/StatusChip';
+import { StatusChip, type StatusTone } from '../../components/ui/StatusChip';
 import { CapabilityList } from '../../components/features/common/CapabilityList';
-import { Fact, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { BandSection } from '../../components/features/common/BandSection';
+import { Fact, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, HEALTH_STATUS_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
 import { auditActionText, auditDetailText, sortAuditNewestFirst } from '../../lib/audit';
 import { timeAgo } from '../../lib/format';
+import { useDrawOnChange } from './useDrawOnChange';
 import './health.css';
 
 const OVERALL_ICON = {
@@ -16,6 +18,22 @@ const OVERALL_ICON = {
   DEGRADED: <TriangleExclamationPoint aria-hidden="true" />,
   DOWN: <CircleX aria-hidden="true" />,
 } as const;
+
+/** A status chip whose check draws once when first shown and again when the status changes. */
+function LiveStatusChip({ drawKey, tone, label, title }: { drawKey: string; tone: StatusTone; label: string; title?: string }) {
+  const draw = useDrawOnChange(drawKey, `${tone}:${label}`);
+  return <StatusChip tone={tone} label={label} size="sm" title={title} drawIcon={draw} />;
+}
+
+function OverallIcon({ status }: { status: keyof typeof OVERALL_ICON }) {
+  const draw = useDrawOnChange('health:overall', status);
+  // Keyed by status: a change mounts the new glyph, which draws itself once (300 ms, reduced: static).
+  return (
+    <span className={['health-hero__icon', draw ? 'is-drawing' : ''].join(' ')} key={status}>
+      {OVERALL_ICON[status]}
+    </span>
+  );
+}
 
 export default function HealthPage() {
   const health = useSystemHealth();
@@ -38,26 +56,23 @@ export default function HealthPage() {
 
   return (
     <PageStack>
-      <LiquidGlass variant="panel" className={['health-hero', `health-hero--${h.status.toLowerCase()}`].join(' ')}>
-        <span className="health-hero__icon">{OVERALL_ICON[h.status]}</span>
+      <LiquidGlass variant="panel" refract="in-view" className={['health-hero', `health-hero--${h.status.toLowerCase()}`].join(' ')}>
+        <OverallIcon status={h.status} />
         <div className="health-hero__text">
-          <p className="health-hero__status">{overall.label}</p>
+          <p className="health-hero__status" aria-live="polite">
+            {overall.label}
+          </p>
           <p className="health-hero__explain">{overall.explain}</p>
           <p className="health-hero__time">Checked {timeAgo(health.dataUpdatedAt ? new Date(health.dataUpdatedAt) : null, now)}. It checks again every 30 seconds.</p>
         </div>
       </LiquidGlass>
 
       <div className="health-columns">
-        <Section title="The basics">
-          <LiquidGlass variant="card" className="f-panel">
+        <BandSection id="health-basics" title="The basics" description="Where your data is kept and what runs.">
+          <LiquidGlass variant="card" className="f-panel health-panel">
             <dl className="f-facts">
               <Fact label="Database (where your data is kept)">
-                <StatusChip
-                  tone={h.database === 'OK' ? 'positive' : 'negative'}
-                  label={h.database === 'OK' ? 'Working' : 'Down'}
-                  icon={<Database aria-hidden="true" />}
-                  size="sm"
-                />
+                <LiveStatusChip drawKey="health:database" tone={h.database === 'OK' ? 'positive' : 'negative'} label={h.database === 'OK' ? 'Working' : 'Down'} />
               </Fact>
               <Fact label="App version">
                 <span className="f-mono">{h.version}</span>
@@ -67,10 +82,10 @@ export default function HealthPage() {
               </Fact>
             </dl>
           </LiquidGlass>
-        </Section>
+        </BandSection>
 
-        <Section title="Data feeds" description="Where lineups, stats and prices come from.">
-          <LiquidGlass variant="card" className="f-panel">
+        <BandSection id="health-feeds" title="Data feeds" description="Where lineups, stats and prices come from.">
+          <LiquidGlass variant="card" className="f-panel health-panel">
             {h.feeds.length === 0 ? (
               <p className="muted">No data feeds are set up yet.</p>
             ) : (
@@ -86,7 +101,7 @@ export default function HealthPage() {
                         </span>
                       </div>
                       <div className="f-row__end">
-                        <StatusChip tone={info.tone} label={info.label} size="sm" />
+                        <LiveStatusChip drawKey={`health:feed:${f.name}`} tone={info.tone} label={info.label} />
                       </div>
                     </li>
                   );
@@ -94,10 +109,10 @@ export default function HealthPage() {
               </ul>
             )}
           </LiquidGlass>
-        </Section>
+        </BandSection>
       </div>
 
-      <Section title="Bookmaker connections" description="What each connection is able to do today.">
+      <BandSection id="health-bookmakers" title="Bookmaker connections" description="What each connection is able to do today.">
         {h.integrations.length === 0 ? (
           <LiquidGlass variant="card" className="f-panel">
             <p className="muted">No bookmaker connections yet.</p>
@@ -112,9 +127,9 @@ export default function HealthPage() {
             ))}
           </div>
         )}
-      </Section>
+      </BandSection>
 
-      <Section title="Recent activity" description="The latest things that happened, newest first. This log cannot be changed.">
+      <BandSection id="health-activity" title="Recent activity" description="The latest things that happened, newest first. This log cannot be changed.">
         <LiquidGlass variant="card" className="f-panel">
           {h.recentAuditEvents.length === 0 ? (
             <p className="muted">Nothing has happened yet.</p>
@@ -136,7 +151,7 @@ export default function HealthPage() {
             </ul>
           )}
         </LiquidGlass>
-      </Section>
+      </BandSection>
     </PageStack>
   );
 }
