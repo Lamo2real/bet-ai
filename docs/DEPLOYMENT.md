@@ -87,7 +87,21 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
    CREATE USER betai_execution; GRANT rds_iam TO betai_execution;
    ```
 
-   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The migration tooling is delivered by the backend work package.
+   Then run the Alembic migrations as the admin and grant privileges: the app user gets the table rights it needs, the execution user only what bet execution needs. The execution Lambda (queued paper bets, ADR 0018) and the reconciliation Lambda both log in as `betai_execution`. The worker rebuilds the full tip (`get_recommendation`) and the wallet, so it reads far more than the bet tables. The list below was taken from the SQL these two paths run in `tests/api/test_execution_queue.py` and `tests/api/test_reconcile_job.py` (2026-12-14); a table missing here makes the first queued bet fail with a permission error, which sends it to the DLQ (nothing placed, see `docs/OPERATIONS.md` 2.3a). Ids are text, so no sequence rights are needed.
+
+   ```sql
+   GRANT SELECT ON users, user_settings, bookmaker_accounts, data_providers, competitions, teams,
+     players, fixtures, markets, market_selections, odds_snapshots, recommendations,
+     recommendation_evidence, bet_intents, bet_status_events, bets, bet_closing_lines, settlements,
+     account_balance_snapshots, notifications, audit_events TO betai_execution;
+   GRANT UPDATE ON bet_intents, recommendations TO betai_execution;
+   -- SELECT ... FOR SHARE on user_settings (the STOP BETTING lock) needs UPDATE on at least one column.
+   GRANT UPDATE (updated_at) ON user_settings TO betai_execution;
+   GRANT INSERT ON bets, bet_status_events, audit_events, notifications,
+     account_balance_snapshots TO betai_execution;
+   ```
+
+   When a later change makes these paths read another table, add it here. The migration tooling is delivered by the backend work package.
 3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
 4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
 5. **Confirm the SNS email subscription** and check the budget in the Billing console.

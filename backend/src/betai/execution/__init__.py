@@ -1,1 +1,1 @@
-"""Execution worker package (Stage 7). Nothing here places a bet today."""
+"""Execution queue handoff (paper mode): the message format, the SQS sender and the worker Lambda."""

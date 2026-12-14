@@ -27,6 +27,20 @@ Safety rules:
   kill switch (killed unless set to ``off``) plus a stake cap and a daily loss cap (zero when
   unset). It runs for every non-paper adapter before the intent is stored, in addition to the
   LIVE_DISABLED check, never instead of it. The paper adapter path is not touched.
+* The submit claim (``bet_intents.submit_claimed_at``) is set under the per-user lock and committed
+  BEFORE any adapter call, and only while it is still empty. Whoever holds it is the only one that
+  may submit; a second delivery, a second worker or the reconciliation job never submits again.
+  An intent without a claim was never sent, so it may be closed as FAILED (nothing placed).
+
+Two ways to send a bet after transaction 1 (``ExecutionDeps.handoff``):
+
+* In process (``handoff is None``, the default for STAGE=local and the tests): the claim is taken in
+  transaction 1 and the adapter is called in the same request.
+* Queue (AWS, ``EXECUTION_HANDOFF=queue``): transaction 1 stores the intent WITHOUT a claim, the API
+  sends only the intent id to the execution queue and answers with the intent still
+  SUBMISSION_PENDING. The execution Lambda calls ``execute_queued_intent``: it loads the stored
+  intent, takes the claim, checks again (PAPER only, STOP BETTING, the stored terms hash, the tip,
+  the age of the message) and then runs the same ``_submit`` and transaction 2 as the in-process path.
 """
 
 from __future__ import annotations
@@ -39,9 +53,9 @@ import os
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any, Protocol, cast
 
-from sqlalchemy import func, select, text, update
+from sqlalchemy import CursorResult, func, select, text, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -103,7 +117,7 @@ from betai.services.lookups import selection_infos
 from betai.services.oddssource import OddsSource
 from betai.services.recommendations import effective_status, get_recommendation, get_recommendation_row
 from betai.services.settings import get_settings
-from betai.util import iso, new_id, start_of_local_day, utc
+from betai.util import decimal_odds, iso, new_id, start_of_local_day, utc
 
 log = logging.getLogger("betai.execution")
 
@@ -135,12 +149,20 @@ LIMIT_CODES = frozenset(
 PENDING_STALE_AFTER = dt.timedelta(minutes=2)
 
 
+class IntentHandoff(Protocol):
+    """Sends one stored bet intent to the execution worker. The message carries the intent id only."""
+
+    def send(self, intent_id: str) -> None: ...
+
+
 @dataclass
 class ExecutionDeps:
     session: Session
     odds_source: OddsSource
     adapters: AdapterRegistry
     now: Callable[[], dt.datetime]
+    #: ``None``: submit in this process (local and tests). Otherwise hand the intent to the queue.
+    handoff: IntentHandoff | None = None
 
 
 class _Stop(Exception):
@@ -166,7 +188,11 @@ def _submitted(session: Session, row: m.BetIntent) -> SubmittedOutcome:
 
 
 def _terms_hash(rec: Recommendation, odds: str, stake: Money) -> str:
-    """Fingerprint of the exact terms a bet is placed on (kept in the audit trail)."""
+    """Fingerprint of the exact terms a bet is placed on (kept in the audit trail).
+
+    Odds and stake are written in their stored form (``5.00``, ``12.50``), so the execution worker
+    can compute the same hash again from the stored intent and compare it before it submits.
+    """
     terms = {
         "fixture": rec.fixture.id,
         "player": rec.player.id,
@@ -175,8 +201,8 @@ def _terms_hash(rec: Recommendation, odds: str, stake: Money) -> str:
         "selection": rec.market.selection,
         "bookmaker": rec.quote.bookmaker,
         "settlementRules": rec.market.settlement_rules.strip(),
-        "odds": odds,
-        "stake": stake.amount,
+        "odds": decimal_odds(dec(odds)),
+        "stake": fmt_money(dec(stake.amount)),
         "currency": stake.currency,
     }
     return hashlib.sha256(json.dumps(terms, sort_keys=True).encode()).hexdigest()
@@ -602,7 +628,12 @@ def accept_recommendation(
             "Another bet on this tip is already being placed. We never place the same bet twice.",
         )
 
-    # 7. Submit through the adapter (paper now). Errors are treated as UNKNOWN: never retry blindly.
+    # 7a. Queue: hand only the intent id to the execution worker and answer with the pending intent.
+    if deps.handoff is not None:
+        return _hand_off(deps, deps.handoff, user_id=user_id, intent_id=intent.id)
+
+    # 7b. In process: submit through the adapter (paper now). Transaction 1 already took the submit
+    #     claim. Errors are treated as UNKNOWN: never retry blindly.
     result = _submit(adapter, intent)
 
     # 8. Transaction 2: record the answer.
@@ -864,6 +895,9 @@ def _transaction_one(
             state_reason=None,
             created_at=now,
             updated_at=now,
+            # In process the claim is taken here, in the same commit as SUBMISSION_PENDING. With the
+            # queue it stays empty until the execution worker takes it.
+            submit_claimed_at=now if deps.handoff is None else None,
         )
     )
     s.add(
@@ -1231,6 +1265,277 @@ def _account_of(session: Session, intent_id: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Submit claim and the queue handoff
+# ---------------------------------------------------------------------------
+
+#: Why a stale SUBMISSION_PENDING intent without a claim is closed by reconciliation.
+NEVER_SENT_MESSAGE = (
+    "This paper bet was never sent to the bookmaker, and too much time has passed to send it now. "
+    "Nothing was placed. You can try again."
+)
+HANDOFF_FAILED_MESSAGE = (
+    "We could not pass this paper bet on to be placed. Nothing was placed. You can try again."
+)
+QUEUE_STOPPED_MESSAGE = "Stopped by STOP BETTING. Nothing was placed."
+QUEUE_TOO_LATE_MESSAGE = (
+    "This paper bet waited too long to be sent, and the price may have changed since you said yes. "
+    "Nothing was placed. You can try again."
+)
+QUEUE_TERMS_CHANGED_MESSAGE = (
+    "The details of this bet changed after you said yes. Nothing was placed. Please check the tip again."
+)
+QUEUE_TIP_CLOSED_MESSAGE = "This tip ran out of time or is no longer valid. Nothing was placed."
+
+
+def _take_claim(s: Session, intent_id: str, now: dt.datetime) -> bool:
+    """Take the submit claim. True only for the one caller that found it empty on a PENDING intent.
+
+    The caller holds the per-user lock; the WHERE clause makes it safe even without it.
+    The claim is durable only after the caller commits, and the caller commits BEFORE any adapter call.
+    """
+    result = cast(
+        "CursorResult[Any]",
+        s.execute(
+            update(m.BetIntent)
+            .where(
+                m.BetIntent.id == intent_id,
+                m.BetIntent.state == "SUBMISSION_PENDING",
+                m.BetIntent.submit_claimed_at.is_(None),
+            )
+            .values(submit_claimed_at=now)
+            .execution_options(synchronize_session=False)
+        ),
+    )
+    return result.rowcount == 1
+
+
+def _fail_unsent(
+    s: Session,
+    *,
+    user_id: str,
+    intent: BetIntent,
+    account_id: str,
+    code: str,
+    reason: str,
+    actor: str,
+    now: dt.datetime,
+) -> BetIntent:
+    """SUBMISSION_PENDING to FAILED for an intent no adapter was ever asked to place.
+
+    Only called by the holder of a claim it has just taken (``_take_claim`` returned True in the same
+    transaction), which proves no submit happened and none can happen later. The caller commits.
+    """
+    bi = persist_transition(
+        s, intent, "FAILED", reason, actor, now, user_id=user_id, data={"code": code, "sent": False}
+    )
+    notify(
+        s,
+        user_id=user_id,
+        kind="BET_FAILED",
+        title="Paper bet not placed" if bi.mode == "PAPER" else "Bet not placed",
+        body=reason,
+        link=f"/bets/{bi.id}",
+        at=now,
+    )
+    recompute_wallet(s, account_id, now, "BET_FAILED")
+    return bi
+
+
+def _hand_off(deps: ExecutionDeps, handoff: IntentHandoff, *, user_id: str, intent_id: str) -> AcceptOutcome:
+    """Send the intent id to the execution queue. The answer is the intent, still SUBMISSION_PENDING.
+
+    If the send fails, the intent is closed as FAILED only when this request can still take the claim
+    (then no worker can ever submit it). If a worker already took it, the message did arrive and the
+    intent is left to the worker.
+    """
+    s = deps.session
+    try:
+        handoff.send(intent_id)
+    except Exception as err:  # any failure of the send: never retry here, decide under the lock
+        log.error("a paper bet could not be handed to the execution queue: %s", type(err).__name__)
+        now = deps.now()
+        _lock_user(s, user_id)
+        s.expire_all()
+        row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
+        if _take_claim(s, intent_id, now):
+            _fail_unsent(
+                s,
+                user_id=user_id,
+                intent=assemble_intents(s, [row])[0],
+                account_id=row.account_id,
+                code="HANDOFF_FAILED",
+                reason=HANDOFF_FAILED_MESSAGE,
+                actor="system",
+                now=now,
+            )
+        s.commit()
+    s.expire_all()
+    return _submitted(s, s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one())
+
+
+@dataclass(frozen=True)
+class QueueResult:
+    """What the execution worker did with one message. ``code`` is one of:
+
+    ``UNKNOWN_INTENT`` (no such intent: nothing done, the message goes to the DLQ),
+    ``NOT_PENDING`` (the intent already moved on: a duplicate or a late message, nothing done),
+    ``ALREADY_CLAIMED`` (a submit was already started for it: nothing done),
+    a refusal code (the intent was closed as FAILED before any adapter call) or
+    ``SUBMITTED`` (the adapter was called once; ``state`` is what transaction 2 recorded).
+    """
+
+    code: str
+    state: str | None
+
+    @property
+    def needs_review(self) -> bool:
+        """True when the message itself is suspicious (it should land in the DLQ for a person)."""
+        return self.code == "UNKNOWN_INTENT"
+
+
+def _ignore_message(s: Session, row: m.BetIntent, code: str, now: dt.datetime) -> QueueResult:
+    """A message that must not do anything: record it in the audit trail, change nothing else."""
+    audit(
+        s,
+        user_id=row.user_id,
+        actor="execution",
+        action="BET_QUEUE_MESSAGE_IGNORED",
+        entity_type="bet_intent",
+        entity_id=row.id,
+        detail="A message for this bet was ignored. Nothing was sent to the bookmaker.",
+        data={"code": code, "state": row.state},
+        at=now,
+    )
+    s.commit()
+    return QueueResult(code, row.state)
+
+
+def _stored_terms_hash(s: Session, intent_id: str) -> str | None:
+    data = s.scalars(
+        select(m.AuditEvent.data).where(
+            m.AuditEvent.entity_type == "bet_intent",
+            m.AuditEvent.entity_id == intent_id,
+            m.AuditEvent.action == "BET_INTENT_CREATED",
+        )
+    ).first()
+    value = data.get("termsHash") if isinstance(data, dict) else None
+    return value if isinstance(value, str) else None
+
+
+def _queue_refusal(
+    deps: ExecutionDeps, s: Session, row: m.BetIntent, bi: BetIntent, now: dt.datetime
+) -> tuple[str, str] | tuple[BookmakerAdapter, Recommendation]:
+    """Every check the worker makes before the adapter call. A (code, reason) pair means refuse."""
+    if row.mode != "PAPER" or bi.mode != "PAPER":
+        return "LIVE_DISABLED", LIVE_DISABLED_MESSAGE
+    settings = get_settings(s, row.user_id, lock_shared=True)
+    if settings.money.mode != "PAPER":
+        return "LIVE_DISABLED", LIVE_DISABLED_MESSAGE
+    if settings.money.global_stop:
+        return "GLOBAL_STOP", QUEUE_STOPPED_MESSAGE
+    if utc(now) - utc(row.updated_at) >= PENDING_STALE_AFTER:
+        return "QUEUE_TOO_LATE", QUEUE_TOO_LATE_MESSAGE
+    adapter = deps.adapters.for_mode("PAPER", bi.bookmaker)
+    if adapter is None or adapter.mode != "PAPER":
+        return "LIVE_DISABLED", LIVE_DISABLED_MESSAGE
+    tip = get_recommendation_row(s, row.user_id, row.recommendation_id)
+    if tip is None or tip.status in ("REJECTED", "INVALIDATED"):
+        return "TIP_CLOSED", QUEUE_TIP_CLOSED_MESSAGE
+    if effective_status(tip.status, tip.expires_at, now) == "EXPIRED":
+        return "TIP_CLOSED", QUEUE_TIP_CLOSED_MESSAGE
+    # Exact terms: the hash of the stored intent (odds and stake from the database, never from the
+    # message) and the current market terms must equal the hash stored when the user said yes.
+    rec = get_recommendation(s, row.user_id, row.recommendation_id, now)
+    stored = _stored_terms_hash(s, row.id)
+    if stored is None or stored != _terms_hash(rec, bi.requested_odds, bi.stake):
+        return "TERMS_CHANGED", QUEUE_TERMS_CHANGED_MESSAGE
+    return adapter, rec
+
+
+def execute_queued_intent(deps: ExecutionDeps, intent_id: str) -> QueueResult:
+    """The execution worker: place one stored PAPER intent named by a queue message.
+
+    The message is trusted for nothing but the id. Under the per-user lock the intent is read again
+    and must be SUBMISSION_PENDING with no submit claim. The claim is taken and every check runs in
+    the same transaction; a refusal closes the intent as FAILED (it was never sent). Otherwise the
+    claim is committed, the adapter is called ONCE through ``_submit`` (an error or an unclear answer
+    becomes SUBMISSION_UNKNOWN) and transaction 2 records the answer, exactly as in process.
+    A duplicate or late message finds the claim or a later state and does nothing.
+    """
+    s = deps.session
+    user_id = s.scalars(select(m.BetIntent.user_id).where(m.BetIntent.id == intent_id)).first()
+    if user_id is None:
+        s.rollback()
+        return QueueResult("UNKNOWN_INTENT", None)
+    _lock_user(s, user_id)
+    s.expire_all()
+    now = deps.now()
+    row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
+    if row.state != "SUBMISSION_PENDING":
+        return _ignore_message(s, row, "NOT_PENDING", now)
+    if row.submit_claimed_at is not None or not _take_claim(s, intent_id, now):
+        return _ignore_message(s, row, "ALREADY_CLAIMED", now)
+    bi = assemble_intents(s, [row])[0]
+    checked = _queue_refusal(deps, s, row, bi, now)
+    if isinstance(checked[0], str):
+        code, reason = checked
+        _fail_unsent(
+            s,
+            user_id=user_id,
+            intent=bi,
+            account_id=row.account_id,
+            code=code,
+            reason=reason,
+            actor="execution",
+            now=now,
+        )
+        s.commit()
+        return QueueResult(code, "FAILED")
+    adapter, rec = checked
+    s.commit()  # the claim is durable and the lock released BEFORE the adapter is called
+    result = _submit(adapter, bi)
+    out = _transaction_two(deps, user_id=user_id, rec=rec, intent=bi, adapter=adapter, result=result)
+    state = out.bet_intent.state if isinstance(out, SubmittedOutcome) else None
+    return QueueResult("SUBMITTED", state)
+
+
+class PaperOnlyRegistry(AdapterRegistry):
+    """The execution worker's registry: PAPER only, and only an adapter that says it is PAPER."""
+
+    def __init__(self, inner: AdapterRegistry) -> None:
+        super().__init__()
+        self._inner = inner
+
+    def for_mode(self, mode: ExecutionMode, bookmaker: str) -> BookmakerAdapter | None:
+        if mode != "PAPER":
+            return None
+        adapter = self._inner.for_mode("PAPER", bookmaker)
+        return adapter if adapter is not None and adapter.mode == "PAPER" else None
+
+    def for_read(self, bookmaker: str, capability: Capability) -> None:
+        return None  # the worker never needs read-only bookmaker access
+
+
+def queue_worker_deps(
+    session: Session,
+    now: Callable[[], dt.datetime],
+    adapters: AdapterRegistry | None = None,
+) -> ExecutionDeps:
+    """Dependencies for the execution Lambda: the paper adapter only (no bookmaker secrets are read).
+
+    The odds source is never used by the worker (it trusts the stored intent, not a new price); the
+    DEMO one fills the slot.
+    """
+    from betai.adapters.paper import PaperAdapter
+    from betai.services.oddssource import DemoOddsSource
+
+    inner = adapters if adapters is not None else AdapterRegistry(PaperAdapter())
+    return ExecutionDeps(
+        session=session, odds_source=DemoOddsSource(), adapters=PaperOnlyRegistry(inner), now=now
+    )
+
+
+# ---------------------------------------------------------------------------
 # DON'T BET
 # ---------------------------------------------------------------------------
 
@@ -1335,6 +1640,21 @@ def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
         if utc(now) - utc(row.updated_at) < PENDING_STALE_AFTER:
             s.commit()  # nothing written: an answer may still be on its way
             return intent
+        if _take_claim(s, intent_id, now):
+            # No claim: no adapter was ever asked to place it (a queue message that never arrived or
+            # never ran). Taking the claim now means none ever will, so "nothing placed" is a fact.
+            failed = _fail_unsent(
+                s,
+                user_id=user_id,
+                intent=intent,
+                account_id=row.account_id,
+                code="NEVER_SENT",
+                reason=NEVER_SENT_MESSAGE,
+                actor="reconciliation",
+                now=now,
+            )
+            s.commit()
+            return failed
         intent = persist_transition(
             s,
             intent,

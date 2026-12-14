@@ -18,6 +18,7 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   BET_SUBMISSION_UNKNOWN: 'Not sure if the bet went through',
   BET_LATE_ANSWER: 'Late answer from the bookmaker (kept for review)',
   BET_LATE_ACCEPT_CONFLICT: 'Bookmaker said yes too late: please check this bet',
+  BET_QUEUE_MESSAGE_IGNORED: 'Repeated send ignored (the bet is never placed twice)',
   BET_FAILED: 'Bet not placed',
   BET_SETTLED: 'Bet finished',
   BET_VOIDED: 'Bet cancelled',

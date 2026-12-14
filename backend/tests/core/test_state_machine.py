@@ -26,6 +26,8 @@ LEGAL: list[tuple[BetIntentState, BetIntentState]] = [
     ("SUBMISSION_PENDING", "BOOKMAKER_ACCEPTED"),
     ("SUBMISSION_PENDING", "BOOKMAKER_REJECTED"),
     ("SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"),
+    # Never sent: the execution service refused before any adapter call (it holds the submit claim).
+    ("SUBMISSION_PENDING", "FAILED"),
     ("SUBMISSION_UNKNOWN", "BOOKMAKER_ACCEPTED"),
     ("SUBMISSION_UNKNOWN", "BOOKMAKER_REJECTED"),
     ("SUBMISSION_UNKNOWN", "FAILED"),

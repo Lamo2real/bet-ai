@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { api, callWithBody } from './client';
 import type {
   AcceptRecommendationRequest,
+  BetIntent,
   BetIntentState,
   ExecutionMode,
   Overview,
@@ -74,11 +75,27 @@ export function useRecommendation(id: string | undefined) {
   });
 }
 
+/** How often a bet that is still being sent is read again, and for how long after its last change. */
+export const SENDING_POLL_MS = 2_000;
+export const SENDING_POLL_FOR_MS = 3 * 60_000;
+
+/**
+ * True while a bet is still being sent (SUBMISSION_PENDING) and changed recently. On AWS the bet is
+ * placed by a separate worker a moment after ACCEPT BET answers, so the app reads it again until it
+ * moves on. After a few minutes it stops: reconciliation decides, and My bets shows it on the next visit.
+ */
+export function isStillSending(bet: Pick<BetIntent, 'state' | 'updatedAtUtc'>, now = Date.now()): boolean {
+  if (bet.state !== 'SUBMISSION_PENDING') return false;
+  const changed = Date.parse(bet.updatedAtUtc);
+  return Number.isFinite(changed) && now - changed < SENDING_POLL_FOR_MS;
+}
+
 export function useBets(filter?: BetsFilter) {
   return useQuery({
     queryKey: queryKeys.bets(filter),
     queryFn: async ({ signal }) =>
       (await callWithBody(() => api.GET('/v1/bets', { params: { query: compact(filter) }, signal }))).bets,
+    refetchInterval: (query) => (query.state.data?.some((b) => isStillSending(b)) ? SENDING_POLL_MS : false),
   });
 }
 
@@ -87,6 +104,7 @@ export function useBet(id: string | undefined) {
     queryKey: queryKeys.bet(id ?? ''),
     queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/bets/{id}', { params: { path: { id: id ?? '' } }, signal })),
     enabled: Boolean(id),
+    refetchInterval: (query) => (query.state.data && isStillSending(query.state.data) ? SENDING_POLL_MS : false),
   });
 }
 

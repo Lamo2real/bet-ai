@@ -16,10 +16,14 @@ BET_INTENT_TRANSITIONS: MappingProxyType[BetIntentState, tuple[BetIntentState, .
         "AWAITING_USER": ("ACCEPTED_BY_USER",),
         "ACCEPTED_BY_USER": ("REVALIDATING",),
         "REVALIDATING": ("AWAITING_USER", "FAILED", "SUBMISSION_PENDING"),
+        # SUBMISSION_PENDING to FAILED is only for an intent that was never sent: the execution
+        # service takes the submit claim and refuses before any adapter call (STOP BETTING, changed
+        # terms, a queue message that came too late, a handoff that could not be sent).
         "SUBMISSION_PENDING": (
             "BOOKMAKER_ACCEPTED",
             "BOOKMAKER_REJECTED",
             "SUBMISSION_UNKNOWN",
+            "FAILED",
         ),
         "SUBMISSION_UNKNOWN": ("BOOKMAKER_ACCEPTED", "BOOKMAKER_REJECTED", "FAILED"),
         "BOOKMAKER_ACCEPTED": ("SETTLED", "VOIDED"),
