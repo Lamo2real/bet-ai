@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
+import { holdModalOverlay } from '../../lib/motion/useModalOverlayFlag';
 import { REFRACT_BUDGET, activeRefractCount, hasRefractSlot, newRefractId, requestRefract, resetRefractBudget } from './refractBudget';
 import { LiquidGlass } from './LiquidGlass';
 import { GlassModeContext } from './GlassModeContext';
@@ -112,5 +113,36 @@ describe('in-view refraction', () => {
     expect(isMostlyVisible(0.52, 844, 844)).toBe(true);
     expect(isMostlyVisible(0.2, 320, 844)).toBe(false);
     expect(isMostlyVisible(0.2, 320, undefined)).toBe(false);
+  });
+});
+
+describe('in-view refraction under a sheet or dialog', () => {
+  const inFull = (node: React.ReactNode) => render(<GlassModeContext.Provider value="full">{node}</GlassModeContext.Provider>);
+
+  it('stops while a modal overlay is open and asks again once it is gone', () => {
+    // jsdom has no IntersectionObserver, so an in-view surface counts as visible.
+    inFull(
+      <LiquidGlass variant="card" refract="in-view">
+        hero
+      </LiquidGlass>,
+    );
+    expect(activeRefractCount()).toBe(1);
+    let release: () => void = () => undefined;
+    act(() => {
+      release = holdModalOverlay();
+    });
+    expect(activeRefractCount()).toBe(0);
+    act(() => release());
+    expect(activeRefractCount()).toBe(1);
+  });
+
+  it('leaves chrome refraction alone', () => {
+    inFull(<LiquidGlass variant="navbar">bar</LiquidGlass>);
+    let release: () => void = () => undefined;
+    act(() => {
+      release = holdModalOverlay();
+    });
+    expect(activeRefractCount()).toBe(1);
+    act(() => release());
   });
 });

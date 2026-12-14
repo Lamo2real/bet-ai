@@ -104,7 +104,7 @@ Component: `src/components/glass/LiquidGlass.tsx`. Variants: `panel`, `card`, `p
 | `refract` | Default for | Behaviour |
 |---|---|---|
 | `always` | `panel`, `navbar` | Chrome: sidebar, rail, bottom bar, settled sheets and dialogs. |
-| `in-view` | (opt in) | At most one hero card per screen. Refracts only while 60% or more of it is visible (or, for a surface taller than the screen, while it fills 60% of the screen) and the page is not scrolling (`html[data-scrolling]`, set by one passive listener and cleared 120 ms after the last scroll). On Picks the hero is the most visible card (`useMostVisibleCard` in `stickyBar.ts`), handed over only while the page is at rest, and only on fine pointers: on a 390 px phone a refracting card on screen doubled the scroll frame cost (p95 16.8 ms to 33 ms at 4x CPU throttle). |
+| `in-view` | (opt in) | At most one hero card per screen. Refracts only while 60% or more of it is visible (or, for a surface taller than the screen, while it fills 60% of the screen) and the page is not scrolling (`html[data-scrolling]`, set by one passive listener and cleared 120 ms after the last scroll). On Picks the hero is the most visible card (`useMostVisibleCard` in `stickyBar.ts`), handed over only while the page is at rest, and only on fine pointers: on a 390 px phone a refracting card on screen doubled the scroll frame cost (p95 16.8 ms to 33 ms at 4x CPU throttle). It also stays LITE while a sheet or dialog is on screen (`useModalOverlayFlag`, held by `BottomSheet` and `ConfirmDialog` from the commit that mounts them until they unmount): under the scrim the bend cannot be seen, and refracting under the accept sheet cost 33 to 50 ms frames through its entrance and the first 400 ms after it settled. |
 | `never` | `card`, `pill` | LITE body with the neutral rim and the pointer rim. Every list card. |
 
 - **Budget:** at most 4 surfaces refract at once (`refractBudget.ts`, a module-level counter). Settled overlays outrank chrome, chrome outranks in-view content; past the cap a surface renders LITE until a slot frees. Running refraction on 20 repeated pick cards was where the measured frame loss came from (14 to 43 dropped frames per 1.5 s at 4x CPU throttle).
@@ -266,7 +266,7 @@ No spring and no overshoot anywhere: bounce reads as playful or casino-like. `li
 7. Figures never count through intermediate values. A changed string either cross-fades or rolls only the changed characters, and always lands on the server string. Direction comes from `Decimal(new).cmp(old)` and is shown as an icon plus a word.
 8. No motion that invites action.
 9. Exits run at 60% of the entrance on `--ease-exit`. Focus is returned at the start of the exit.
-10. Performance budget: 16.7 ms p95 frames on a 390 x 844 phone at 4x CPU throttle for the `/picks` scroll and the sheet open.
+10. Performance budget: 16.7 ms p95 frames on a 390 x 844 phone at 4x CPU throttle for the `/picks` scroll and the sheet open, and a click that opens the accept sheet under 50 ms to the next paint. Check the sheet with `node apps/web/scripts/measure-accept-sheet.mjs --url <web>` (by hand, not in CI: frame timing on shared runners is too noisy to gate on).
 
 ### 8.4 Component motion
 
@@ -306,6 +306,7 @@ No spring and no overshoot anywhere: bounce reads as playful or casino-like. `li
 - ACCEPT BET and DON'T BET get no scale and no translate on press, only a colour step and a 1 px inset shadow.
 - The 10 second DON'T BET undo window is unchanged. Its hairline only reads the store's deadline (`TimeLeftLine deadline`, or `Toast deadline`).
 - The sheet keeps `tintFloor="money"` (0.62 or more) and the 0.72 scrim. `draggable` is never on. On phones it stays LITE after it settles (frame budget); from 768 px it blooms.
+- Opening it redraws only the sheet: the open state lives in `AcceptSheetHost` (in `RecommendationCard.tsx`), not in the card. The host sits at the end of the card whatever the card shows, so a pick that runs out of time or changes status while the sheet is open never takes the sheet or its result away. The sheet is built on the first click (a closed sheet costs no card anything) and the confirm step with its fresh idempotency key is set while rendering, so the sheet commits once per opening. The in-view card behind it stops refracting while it is open (4.3.1).
 - The DEMO and PAPER chips are on screen from the first paint (`ModeStatusChips` reserves their slot with `checking` chips). The safer gambling note stays.
 
 ### 8.7 Area screens: Live, Health, Help, Settings

@@ -267,10 +267,13 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
 
-  // Every time the sheet opens is a fresh attempt with a fresh key.
-  useEffect(() => {
+  // Every time the sheet opens is a fresh attempt with a fresh key. Set while rendering (not in an
+  // effect), so opening commits the confirm step once instead of drawing the sheet twice.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setStep({ kind: 'confirm', terms: initialTerms(rec) });
-  }, [open]);
+  }
 
   /**
    * `recheck` is true for "Check again" after an unclear answer. The earlier request may have
