@@ -91,6 +91,10 @@
   line-height: 1;
 }
 .rec-card__odds .tick-figure { font-weight: inherit; letter-spacing: inherit; }
+/* Display figures: the point and the space after EUR take 0.56ch instead of a full cell. */
+.rec-card__odds,
+.rec-card__money .rec-card__figure,
+.accept-summary__figure { --punct-tighten: 0.22ch; }
 
 /* ---------- The price instrument (PriceInstrument around the shared PriceScale) ---------- */
 .price-instrument { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
@@ -207,7 +211,10 @@
 .rec-card__detail-link:hover svg { transform: translateX(2px); }
 
 /* Wide cards: the story on the left, the price instrument and the decision on the right, so the odds,
-   the scale, the stake and both buttons sit together (and above the fold on a 1440 x 900 desktop). */
+   the scale, the stake and both buttons sit together (and above the fold on a 1440 x 900 desktop).
+   The player story and the stake each span two rows, interleaved with the bet, the scale and the
+   buttons, so neither column is left with an empty block when the price side is taller than the story
+   (measured on sheet 003: at most a 20 px step between the columns). */
 @container (min-width: 720px) {
   .rec-card {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -215,6 +222,7 @@
       'top top'
       'player bet'
       'player chances'
+      'money chances'
       'money decide'
       'confidence meta'
       'more more'
@@ -356,6 +364,10 @@
 .rec-filters .select select { text-overflow: ellipsis; font-size: var(--text-sm); padding-inline: var(--space-3) var(--space-8); }
 @media (pointer: fine) {
   .rec-filters .select select { min-block-size: 36px; block-size: 36px; padding-block: 0; }
+}
+/* Touch (phones in the filter sheet, touch tablets in the row): 44 px, not the 48 px form default. */
+@media (pointer: coarse) {
+  .rec-filters .select select { min-block-size: var(--touch-min); block-size: var(--touch-min); padding-block: 0; }
 }
 .rec-filters__field { gap: var(--space-1); }
 .rec-filters__field .field__label { font-size: var(--text-xs); color: var(--color-text-muted); font-weight: var(--weight-medium); }

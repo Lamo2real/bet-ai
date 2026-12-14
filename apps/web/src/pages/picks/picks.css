@@ -59,7 +59,8 @@ html[data-motion='reduced'] .picks-list__arrived { animation: fade-only var(--du
 }
 .picks-held__pill:hover { background: var(--color-base-raised); }
 .picks-held__pill svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; }
-@media (min-width: 768px) {
+/* Compact only with a fine pointer: on touch (tablets included) the pill keeps the 44 px touch size. */
+@media (min-width: 768px) and (pointer: fine) {
   .picks-held__pill { min-block-size: 36px; }
 }
 

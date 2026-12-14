@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { Recommendation } from '../../../api/types';
 import { RecommendationCard, PRICE_MOVE_MS } from './RecommendationCard';
 import { morphPicks, recTransitionName } from './listMorph';
-import { UNDO_WINDOW_MS, resetDeclines } from './declineStore';
+import { UNDO_WINDOW_MS, getDeclineDeadline, resetDeclines } from './declineStore';
 import { demoOverview, demoRecommendation } from '../testing/fixtures';
 import { mockApi, renderWithProviders } from '../testing/render';
 
@@ -149,6 +149,40 @@ describe("DON'T BET skipped row", () => {
     expect(after.querySelector('.time-left')).toBeNull();
   });
 
+  it('a second tap before the morph swaps the card in cannot move the deadline or add a toast', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    document.documentElement.dataset.motion = 'full';
+    // A view transition that has captured the old frame but not yet run the update: the full card,
+    // with its buttons, is still in the DOM.
+    let update: (() => void) | undefined;
+    looseDoc().startViewTransition = (cb: () => void) => {
+      update = cb;
+      return { finished: new Promise<void>(() => undefined) };
+    };
+    api();
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} />);
+    const skip = screen.getByRole('button', { name: /don't bet/i });
+    await user.click(skip);
+    const deadline = getDeclineDeadline('rec-demo-1');
+    expect(deadline).toBeDefined();
+    // The card is leaving: both decisions are off until the skipped row replaces it.
+    expect(skip).toBeDisabled();
+    expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    await user.click(skip);
+    // Even a call that gets past the disabled button does nothing while the skip exists.
+    skip.removeAttribute('disabled');
+    skip.click();
+    expect(getDeclineDeadline('rec-demo-1')).toBe(deadline);
+    expect(screen.getAllByText('Skipped. No bet placed.')).toHaveLength(1);
+    act(() => update?.());
+    expect(screen.getByRole('article', { name: /Skipped: Alex Demoson/ })).toBeInTheDocument();
+    delete looseDoc().startViewTransition;
+  });
+
   it('the toast offers Undo only until the store deadline, and hovering it does not stretch the window', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -175,5 +209,27 @@ describe('a pick that ran out of time', () => {
     expect(card.querySelector('.rec-card__ran-out svg')).not.toBeNull();
     expect(within(card).queryByRole('button', { name: /accept bet/i })).toBeNull();
     expect(within(card).queryByRole('button', { name: /don't bet/i })).toBeNull();
+  });
+});
+
+describe('pick to detail shared names', () => {
+  it('a modified click sets no names, and a plain click takes them off again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api();
+    renderWithProviders(<RecommendationCard rec={demoRecommendation()} listIndex={0} />);
+    const link = screen.getByRole('link', { name: /open full details/i });
+    const odds = document.querySelector<HTMLElement>('.rec-card__odds')!;
+    const named = () => odds.style.getPropertyValue('view-transition-name');
+    // Ctrl or Cmd click opens a new tab: this page stays, so nothing may be named.
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+    expect(named()).toBe('');
+    // A plain click names the parts for the route transition...
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    expect(named()).toBe(recTransitionName('rec-demo-1', 'odds'));
+    // ...and if the card is still here afterwards (no navigation), the names go.
+    await act(async () => {
+      vi.advanceTimersByTime(1100);
+    });
+    expect(named()).toBe('');
   });
 });

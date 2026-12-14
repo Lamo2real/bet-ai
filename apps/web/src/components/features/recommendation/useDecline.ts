@@ -10,7 +10,8 @@ import { betTitle } from './recFormat';
 /**
  * DON'T BET: hide now, Undo for 10 s, then send (with the optional reason). `decline` schedules the
  * skip first and only then calls `onScheduled` (the card's skip morph), so no animation can delay the
- * store.
+ * store. It does nothing (and returns false) while a skip for this pick already exists, so a second
+ * tap can never move the deadline.
  */
 export function useDecline(rec: Recommendation) {
   const reject = useRejectRecommendation();
@@ -20,7 +21,10 @@ export function useDecline(rec: Recommendation) {
   const title = betTitle(rec);
   const { mutateAsync } = reject;
 
-  const decline = useCallback((onScheduled?: () => void) => {
+  const decline = useCallback((onScheduled?: () => void): boolean => {
+    // One skip per pick. A second tap (the card stays on screen until the morph swaps it) must never
+    // start the window again: that would move the deadline and stretch the 10 s undo window.
+    if (pending || getDeclineDeadline(rec.id) !== undefined) return false;
     scheduleDecline(rec.id, (id, reason, { keepalive }) => {
       mutateAsync({ id, body: reason ? { reason } : {}, keepalive }).catch((err: unknown) => {
         clearDecline(id);
@@ -35,7 +39,7 @@ export function useDecline(rec: Recommendation) {
     onScheduled?.();
     // On phones the skipped row itself says it, counts down and has Undo and the reason chips. A toast there
     // would sit on top of those chips and the next card's decision bar.
-    if (phone) return;
+    if (phone) return true;
     toast({
       tone: 'neutral',
       statusLabel: 'Skipped',
@@ -55,7 +59,8 @@ export function useDecline(rec: Recommendation) {
         },
       },
     });
-  }, [rec.id, mutateAsync, toast, title, phone]);
+    return true;
+  }, [rec.id, pending, mutateAsync, toast, title, phone]);
 
   return { decline, pending, undo: () => undoDecline(rec.id) };
 }

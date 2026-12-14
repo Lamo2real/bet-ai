@@ -8,6 +8,7 @@
  * inside its own card (recommendation.css), so it can never leave that card.
  */
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+import { installScrollingFlag, isScrolling, subscribeScrolling } from '../../../lib/motion/useScrollingFlag';
 
 /** A card must show at least this many pixels before its bar may stick. */
 export const MIN_VISIBLE_PX = 160;
@@ -29,11 +30,26 @@ export function pickActive(heights: ReadonlyMap<string, number>, minPx = MIN_VIS
   return best;
 }
 
+/**
+ * The hero card (the list's one in-view refraction). It follows `active`, but only while the page is at
+ * rest: handing the glass layers from card to card during a scroll cost a frame on every handover
+ * (p95 16.8 ms to 33 ms at 390 x 844, 4x CPU throttle).
+ */
+let hero: string | null = null;
+const heroListeners = new Set<() => void>();
+
+function settleHero() {
+  if (isScrolling() || hero === active) return;
+  hero = active;
+  heroListeners.forEach((l) => l());
+}
+
 function update() {
   const next = pickActive(visible);
   if (next === active) return;
   active = next;
   listeners.forEach((l) => l());
+  settleHero();
 }
 
 export function reportVisible(id: string, px: number): void {
@@ -100,6 +116,37 @@ function useBetPassed(betRef: RefObject<HTMLElement | null> | undefined, barRef:
  * True while this card is the one whose bar should stick. Browsers without IntersectionObserver
  * (and tests) always say true: every bar sticks, which is the old behaviour.
  */
+/**
+ * True while this card is the hero: the most visible one on screen (the same card whose bar may stick),
+ * as of the last moment the page was at rest. The pick list gives its single in-view refraction to this
+ * card, so the hero follows the reader instead of staying on the first card in the list. Without
+ * IntersectionObserver, `fallback` is returned.
+ */
+export function useMostVisibleCard(id: string, fallback: boolean): boolean {
+  const supported = typeof IntersectionObserver !== 'undefined';
+  useEffect(() => {
+    if (!supported) return;
+    const uninstall = installScrollingFlag();
+    const unsubscribe = subscribeScrolling(settleHero);
+    return () => {
+      unsubscribe();
+      uninstall();
+    };
+  }, [supported]);
+  // A boolean snapshot, so a handover re-renders only the two cards involved.
+  const isHero = useSyncExternalStore(
+    subscribeHero,
+    () => hero === id,
+    () => false,
+  );
+  return supported ? isHero : fallback;
+}
+
+const subscribeHero = (cb: () => void) => {
+  heroListeners.add(cb);
+  return () => heroListeners.delete(cb);
+};
+
 export function useStickyBarActive(
   ref: RefObject<HTMLElement | null>,
   id: string,

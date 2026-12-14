@@ -198,7 +198,7 @@ export default function PicksPage() {
                   className={enter !== null ? 'picks-list__arrived' : undefined}
                   style={enter !== null ? ({ '--i': enter } as CSSProperties) : undefined}
                 >
-                  <RecommendationCard rec={r} hero={i === 0} />
+                  <RecommendationCard rec={r} listIndex={i} />
                 </li>
               );
             })}

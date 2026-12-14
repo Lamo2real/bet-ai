@@ -97,6 +97,18 @@ function cssSafeId(raw: string): string {
 const noopSubscribe = () => () => undefined;
 
 /** Tracks whether `el` is at least IN_VIEW_THRESHOLD visible. Only runs when enabled. */
+/** Visibility steps for in-view refraction (fine enough for surfaces taller than the screen). */
+const IN_VIEW_STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
+
+/**
+ * True when 60 percent of the surface is on screen, or (for a surface taller than the screen, such as
+ * a pick card on a phone) when it fills 60 percent of the screen. Pure, for tests.
+ */
+export function isMostlyVisible(ratio: number, visibleHeight: number, rootHeight: number | undefined): boolean {
+  if (ratio >= IN_VIEW_THRESHOLD) return true;
+  return rootHeight !== undefined && rootHeight > 0 && visibleHeight >= rootHeight * IN_VIEW_THRESHOLD;
+}
+
 function useMostlyVisible(ref: { current: HTMLElement | null }, enabled: boolean): boolean {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -110,9 +122,11 @@ function useMostlyVisible(ref: { current: HTMLElement | null }, enabled: boolean
     const io = new IntersectionObserver(
       (entries) => {
         const e = entries[entries.length - 1];
-        if (e) setVisible(e.isIntersecting && e.intersectionRatio >= IN_VIEW_THRESHOLD);
+        if (e) {
+          setVisible(e.isIntersecting && isMostlyVisible(e.intersectionRatio, e.intersectionRect.height, e.rootBounds?.height));
+        }
       },
-      { threshold: [0, IN_VIEW_THRESHOLD, 1] },
+      { threshold: IN_VIEW_STEPS },
     );
     io.observe(el);
     return () => io.disconnect();

@@ -7,7 +7,7 @@
  * (one view transition, rec-{id}); an odds change rolls only the changed digits and says which way it
  * went for 3 seconds; a pick that runs out of time stays in place, dimmed, until the next refresh.
  */
-import { memo, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -34,7 +34,8 @@ import { Button } from '../../ui/Button';
 import { Disclosure } from '../../ui/Disclosure';
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
-import { TickFigure } from '../../ui/TickFigure';
+import { hasFinePointer } from '../../../lib/motion/usePointerRim';
+import { FigureText, TickFigure } from '../../ui/TickFigure';
 import { TimeLeftLine } from '../../ui/TimeLeftLine';
 import { Meter } from '../common/Meter';
 import { RecordChips } from '../common/ModeChips';
@@ -54,7 +55,7 @@ import * as Sections from './RecommendationSections';
 import { UNDO_WINDOW_MS, setDeclineReason, sendDeclineNow, type PendingDecline } from './declineStore';
 import { morphPicks, recTransitionName } from './listMorph';
 import { betTitle, matchTitle } from './recFormat';
-import { useStickyBarActive } from './stickyBar';
+import { useMostVisibleCard, useStickyBarActive } from './stickyBar';
 import { useDecline } from './useDecline';
 import './recommendation.css';
 
@@ -78,8 +79,12 @@ export interface RecommendationCardProps {
   rec: Recommendation;
   /** Detail page: all expanders open, no "full details" link, and the shared view-transition names set. */
   expanded?: boolean;
-  /** The first card in view: the only card that may refract (while 60 percent visible and not scrolling). */
-  hero?: boolean;
+  /**
+   * Position in the pick list. List cards take turns at the list's single in-view refraction: it goes to
+   * the most visible card (while it fills most of the screen and the page is not scrolling). Without
+   * IntersectionObserver it stays on the first card. Cards outside the list never refract.
+   */
+  listIndex?: number;
   className?: string;
 }
 
@@ -265,7 +270,30 @@ function morphScope(wrap: HTMLElement | null): ParentNode | null {
   return wrap?.closest('.picks-list') ?? wrap?.parentElement ?? null;
 }
 
-function RecommendationCardImpl({ rec, expanded = false, hero = false, className }: RecommendationCardProps) {
+/** How long the pick-to-detail names may stay on a list card before they are taken off regardless. */
+const SHARED_NAME_MS = 1000;
+
+/**
+ * Take the shared view-transition names off again: once the route transition has finished, or (when the
+ * navigation did not happen, or there is no transition) after SHARED_NAME_MS. A card that left the page
+ * with the old route needs nothing.
+ */
+function clearSharedNames(els: (HTMLElement | null)[]): void {
+  const clear = () => {
+    for (const el of els) if (el?.isConnected) el.style.removeProperty('view-transition-name');
+  };
+  const timer = window.setTimeout(clear, SHARED_NAME_MS);
+  // Chromium exposes the running transition; finish there as soon as it does.
+  requestAnimationFrame(() => {
+    const vt = (document as Document & { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition;
+    vt?.finished.finally(() => {
+      window.clearTimeout(timer);
+      clear();
+    });
+  });
+}
+
+function RecommendationCardImpl({ rec, expanded = false, listIndex, className }: RecommendationCardProps) {
   const timeZone = useTimeZone();
   const overview = useOverview();
   const titleId = useId();
@@ -292,6 +320,14 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
   const skipped = showSkipped && rowPending !== undefined;
 
   const barActive = useStickyBarActive(wrapRef, rec.id, !skipped, betRef, barRef);
+  // The one in-view refraction in the list goes to the card the reader is looking at (the most visible
+  // one, handed over only when the page is at rest). The first card is only the fallback without
+  // IntersectionObserver. Fine pointers only: on a phone a refracting card on screen doubled the scroll
+  // frame cost (p95 16.8 ms to 33 ms at 390 x 844, 4x CPU throttle), the same budget call as the accept
+  // sheet, which stays LITE on phones.
+  const mostVisible = useMostVisibleCard(rec.id, listIndex === 0);
+  const [finePointer] = useState(hasFinePointer);
+  const heroInView = listIndex !== undefined && !expanded && finePointer && mostVisible;
 
   const onDecline = () =>
     decline(() => {
@@ -315,11 +351,17 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
   };
 
   // Pick to detail: the match title, the odds and the DEMO chip travel to the detail page.
-  const nameShared = (el: HTMLElement | null, part: string) => el?.style.setProperty('view-transition-name', recTransitionName(rec.id, part));
-  const onOpenDetail = () => {
-    nameShared(titleRef.current, 'title');
-    nameShared(oddsRef.current, 'odds');
-    nameShared(chipsRef.current, 'chips');
+  // Names are set only for a plain primary click (a modified click opens a new tab and this page stays),
+  // and are always taken off again, so they never join later route transitions or skip morphs.
+  const onOpenDetail = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const parts: [HTMLElement | null, string][] = [
+      [titleRef.current, 'title'],
+      [oddsRef.current, 'odds'],
+      [chipsRef.current, 'chips'],
+    ];
+    for (const [el, part] of parts) el?.style.setProperty('view-transition-name', recTransitionName(rec.id, part));
+    clearSharedNames(parts.map(([el]) => el));
   };
   const sharedStyle = (part: string) => (expanded ? { viewTransitionName: recTransitionName(rec.id, part) } : undefined);
 
@@ -374,7 +416,10 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
           : 'The bookmaker has closed this bet.',
     };
 
-  const declineDisabled = !awaiting || expired || lockedUnknown;
+  // Once a skip exists the card is leaving: for the frame or two before the morph swaps in the skipped
+  // row, neither decision can be taken again (no second skip, no accept of a skipped pick).
+  const leaving = pending !== undefined;
+  const declineDisabled = !awaiting || expired || lockedUnknown || leaving;
 
   const onResult = (kind: AcceptResultKind) => {
     if (kind === 'unknown') setLockedUnknown(true);
@@ -385,7 +430,7 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
       <LiquidGlass
         as="article"
         variant="card"
-        refract={hero ? 'in-view' : 'never'}
+        refract={heroInView ? 'in-view' : 'never'}
         className={['rec-card', expanded ? 'rec-card--expanded' : '', className ?? ''].join(' ')}
         aria-labelledby={titleId}
         data-status={rec.status}
@@ -484,7 +529,9 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
             <dt>
               Stake <InfoTip term="stake" />
             </dt>
-            <dd className="rec-card__figure figure">{formatMoney(rec.proposedStake)}</dd>
+            <dd className="rec-card__figure figure">
+              <FigureText value={formatMoney(rec.proposedStake)} />
+            </dd>
             <dd className="rec-card__estimate">estimate until accepted</dd>
             {rec.stakeExplanation ? (
               <dd className="rec-card__estimate rec-card__sized" data-testid="stake-explanation">
@@ -494,7 +541,9 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
           </div>
           <div>
             <dt>Pays back if it wins</dt>
-            <dd className="rec-card__figure figure">{formatMoney(rec.potentialReturn)}</dd>
+            <dd className="rec-card__figure figure">
+              <FigureText value={formatMoney(rec.potentialReturn)} />
+            </dd>
             <dd className="rec-card__estimate">estimate until accepted</dd>
           </div>
         </dl>
@@ -529,7 +578,7 @@ function RecommendationCardImpl({ rec, expanded = false, hero = false, className
                       variant="accept"
                       block
                       onClick={() => setSheetOpen(true)}
-                      disabled={acceptBlock !== null}
+                      disabled={acceptBlock !== null || leaving}
                       aria-describedby={titleId}
                     >
                       Accept bet
