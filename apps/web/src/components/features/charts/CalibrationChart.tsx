@@ -15,6 +15,7 @@ import { formatPercent } from '../../../lib/format';
 import { Disclosure } from '../../ui/Disclosure';
 import { hasBeenSeen, useInViewOnce } from '../../../lib/motion/useInViewOnce';
 import { useMotionPreference } from '../../../lib/motion/preference';
+import { TableScroll } from '../common/TableScroll';
 import './charts.css';
 
 const W = 520;
@@ -164,7 +165,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
         so do not read too much into them yet.
       </figcaption>
       <Disclosure summary="Show these numbers as a table">
-        <div className="f-table-wrap">
+        <TableScroll label="Calibration by group">
           <table className="f-table">
             <caption className="visually-hidden">Calibration by group</caption>
             <thead>
@@ -192,7 +193,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </Disclosure>
     </figure>
   );

@@ -1,8 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { PAGES, awaitingCards, openPage, patchSettings } from './helpers';
 
-/** Accessibility: structure, names, keyboard, focus, colour-independence, motion, plus axe as an extra. */
+/** Accessibility: structure, names, keyboard, focus, colour-independence, motion. The axe rules engine runs in axe.spec.ts. */
 
 test.afterAll(async () => {
   await patchSettings({ appearance: { motion: 'SYSTEM' } });
@@ -35,23 +34,6 @@ for (const def of PAGES) {
       await openPage(page, def.path, def.h1);
       const unnamed = await unnamedControls(page);
       expect(unnamed, 'controls without a name').toEqual([]);
-    });
-
-    test(`axe finds no serious or critical problems (extra check)`, async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 1000 });
-      await openPage(page, def.path, def.h1);
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        // Contrast over a changing glass and canvas backdrop cannot be judged by axe; see the report.
-        .disableRules(['color-contrast'])
-        .analyze();
-      // Known open issue (see the report): settings tree items carry a short aria-label over long visible content.
-      const known = (v: (typeof results.violations)[number]) =>
-        v.id === 'label-content-name-mismatch' && v.nodes.every((n) => n.target.join(' ').includes('role="treeitem"') || n.target.join(' ').startsWith('li[aria-label'));
-      const serious = results.violations.filter((v) => (v.impact === 'serious' || v.impact === 'critical') && !known(v));
-      expect(
-        serious.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target.join(' ')}`),
-      ).toEqual([]);
     });
   });
 }

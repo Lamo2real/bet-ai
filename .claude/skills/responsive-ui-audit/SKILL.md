@@ -43,4 +43,4 @@ npm run test:e2e                                  # full Playwright suite
 npm run test:e2e -- --project=phone-375           # one viewport
 ```
 
-Do not add dependencies (an accessibility rules engine is not installed; adding one needs user approval). Report every failing viewport with page, issue and fix, and re-run the suite after fixes.
+Do not add dependencies without user approval. The axe-core rules engine (`@axe-core/playwright`, roadmap decision 7) runs in `e2e/axe.spec.ts` on every page and the main open states; keep it passing with no disabled rules. Report every failing viewport with page, issue and fix, and re-run the suite after fixes.
