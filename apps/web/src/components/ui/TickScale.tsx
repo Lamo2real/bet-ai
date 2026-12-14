@@ -10,6 +10,12 @@ export interface TickMarker {
   tone: 'accent' | 'plain';
   /** Words for screen readers and the legend: "Our estimate 54%". */
   label: string;
+  /**
+   * Optional visible caption pinned above the marker ("You are here: 3 finished bets"). It slides from
+   * left aligned at 0 to right aligned at 100, so it never leaves the ruler. aria-hidden: the label
+   * is already spoken.
+   */
+  caption?: string;
 }
 
 export interface TickScaleProps {
@@ -30,6 +36,10 @@ export interface TickScaleProps {
   gapLabel?: string;
   /** Stable id so the draw-in plays once per element per session. */
   drawId?: string;
+  /** A target tick at this position (same unit as marker values): a full-height neutral hairline. */
+  target?: number;
+  /** Always show a 4 px stub of the fill at the start, so a count near zero still reads as "started". */
+  minStub?: boolean;
   className?: string;
 }
 
@@ -64,6 +74,8 @@ export function TickScale({
   majorEvery = 10,
   gapLabel,
   drawId,
+  target,
+  minStub = false,
   className,
 }: TickScaleProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -81,14 +93,33 @@ export function TickScale({
       : Array.from({ length: Math.floor(100 / majorEvery) + 1 }, (_, i) => ({ at: i * majorEvery, text: '' }));
   const fill = value === undefined ? null : scalePosition(value, scale, max) / 100;
 
+  const captioned = markers.filter((m) => m.caption);
+
   return (
     <div ref={ref} className={['tick-scale', `tick-scale--${scale}`, className ?? ''].join(' ')} data-draw={draw}>
+      {captioned.length > 0 ? (
+        <div className="tick-scale__captions" aria-hidden="true">
+          {captioned.map((m) => (
+            <span
+              key={m.id}
+              className={`tick-scale__caption tick-scale__caption--${m.tone}`}
+              style={{ '--at': scalePosition(m.value, scale, max) } as CSSProperties}
+            >
+              {m.caption}
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="tick-scale__ruler" role="img" aria-label={spoken}>
         <span className="tick-scale__ticks" aria-hidden="true">
           {majors.map((m) => (
             <span key={`${m.at}`} className="tick-scale__major" style={{ '--at': m.at } as CSSProperties} />
           ))}
         </span>
+        {target !== undefined ? (
+          <span className="tick-scale__target" aria-hidden="true" style={{ '--at': scalePosition(target, scale, max) } as CSSProperties} />
+        ) : null}
+        {fill !== null && minStub ? <span className={`tick-scale__stub tick-scale__fill--${fillTone}`} aria-hidden="true" /> : null}
         {fill !== null ? (
           <span className={`tick-scale__fill tick-scale__fill--${fillTone}`} aria-hidden="true" style={{ '--p': fill } as CSSProperties} />
         ) : null}
