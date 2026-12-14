@@ -122,6 +122,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     h1: 'My bets',
     targets: [
       ...COMMON,
+      EYEBROW,
       { name: 'intro', selector: '.bets-intro', min: AA },
       { name: 'tab (not selected)', selector: '.tabs__tab:not(.is-selected)', min: AA },
     ],

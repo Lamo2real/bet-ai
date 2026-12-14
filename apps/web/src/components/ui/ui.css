@@ -748,6 +748,10 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
  * On the calm default the tabs sit straight on the backdrop. */
 /* No block padding: the list's hairline and the selected underline sit on the band's lower edge. */
 :root[data-backdrop='busy'] .tabs__bar.plate-band { padding: 0 var(--space-2); }
+/* On the band the list hairline would run through the rounded lower corners (8 px in, the curve is
+ * still 5 px above the last row), so the band's own inset 1px line marks the lower edge instead. The
+ * bar is not clipped, so the tab focus rings stay whole. */
+:root[data-backdrop='busy'] .tabs__bar.plate-band .tabs__list { border-block-end-color: transparent; }
 .tabs__list {
   position: relative;
   display: flex;
