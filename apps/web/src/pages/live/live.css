@@ -1,24 +1,116 @@
-.live-intro { max-inline-size: 65ch; }
+/*
+ * Live matches. Signature: the role change signal. A big role change is the one thing the product looks
+ * for, so it alone carries amber: a 2 px rule on the row's inline start. Everything else is graphite,
+ * hairlines and words. Nothing here loops or pulses.
+ */
+/* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
+   bright stripe. Full text colour, as for the BandSection descriptions. */
+.live-intro { max-inline-size: 65ch; color: var(--color-text); }
+:root[data-backdrop='busy'] .live-intro { max-inline-size: none; }
+
 .live-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start; }
 .live-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--card-pad-block) var(--card-pad-inline); min-inline-size: 0; }
 .live-card__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
-.live-card__titles { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.live-card__competition { font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--color-text-muted); }
-.live-card__match { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.live-card__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.live-card__competition { font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--color-text-faint); }
+.live-card__match { font-size: var(--text-lg); font-weight: var(--weight-medium); letter-spacing: var(--tracking-heading); overflow-wrap: anywhere; }
 .live-card__kickoff { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); font-size: var(--text-sm); }
-.live-card__kickoff svg { inline-size: 16px; block-size: 16px; color: var(--color-text-muted); }
+.live-card__kickoff svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-muted); transform: translateY(-0.5px); }
+
+/* Lineup row: chip, then the freshness words over their hairline. */
 .live-card__lineup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .live-card__updated { font-size: var(--text-sm); color: var(--color-text-muted); }
-.live-card__formations { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: rgb(0 0 0 / 0.22); border: 1px solid var(--color-line); }
-.live-card__formations > div { min-inline-size: 0; }
-.live-card__formations dt { font-size: var(--text-xs); color: var(--color-text-muted); overflow-wrap: anywhere; }
-.live-card__formations dd { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
-.live-card__subtitle { font-size: var(--text-md); margin-block-end: var(--space-2); }
+.live-fresh { display: inline-grid; gap: var(--space-1); flex: 1 1 10rem; min-inline-size: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.live-fresh__words { display: inline-flex; align-items: center; gap: var(--space-2); }
+.live-fresh__words svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; color: var(--color-warning); }
+.live-fresh__words strong { color: var(--color-text); font-weight: var(--weight-medium); }
+/* Filling hairline toward the moment the lineup news goes stale. --p steps once a minute. */
+.live-fresh__line {
+  display: block;
+  block-size: 2px;
+  max-inline-size: 12rem;
+  border-radius: 1px;
+  background: var(--surface-track);
+  overflow: hidden;
+}
+.live-fresh__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--color-text-faint);
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  transition: transform var(--dur-slow) var(--ease-linear);
+}
+.live-fresh.is-expired .live-fresh__fill { background: var(--color-warning); }
+html[data-motion='reduced'] .live-fresh__fill { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .live-fresh__fill { transition: none; }
+}
+
+/* Formations: figures in Geist Mono at the figure weight; size carries the hierarchy. */
+.live-card__formations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--inset-fill);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line);
+}
+.live-card__formations > div { min-inline-size: 0; display: grid; gap: var(--space-1); }
+.live-card__formations dt { font-size: var(--text-xs); color: var(--color-text-faint); overflow-wrap: anywhere; }
+.live-formation { margin: 0; font-family: var(--font-mono); font-size: var(--text-lg); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums slashed-zero; }
+.live-formation.is-unknown { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-muted); }
+
+.live-card__subtitle { font-size: var(--text-md); font-weight: var(--weight-medium); margin-block-end: var(--space-2); }
 .live-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.live-role { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-sm); border: 1px solid var(--color-line); }
-.live-role.is-big { border-color: var(--color-accent-line); background: var(--color-accent-soft); }
-.live-role__main { flex: 1 1 12rem; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
-.live-role__name { font-weight: var(--weight-semibold); }
-.live-role__change strong { color: var(--color-text); font-weight: var(--weight-heavy); }
+
+/* Role change row: a neutral raised surface. The big change gets the amber rule (the signal). */
+.live-role {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 var(--hairline) var(--color-line);
+}
+.live-role::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-3);
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 0 1px 1px 0;
+  background: var(--color-line-strong);
+  transform-origin: 50% 0;
+}
+.live-role.is-big::before { background: var(--color-accent); }
+.live-role__main { flex: 1 1 12rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.live-role__name { font-weight: var(--weight-medium); }
+.live-role__change { color: var(--color-text-muted); }
+.live-role__change strong { color: var(--color-text); font-weight: var(--weight-semibold); }
 .live-role__pos { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-text-muted); }
-.live-role__pos svg { inline-size: 14px; block-size: 14px; color: var(--color-accent); }
+.live-role__pos svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); }
+.live-role__source { flex-basis: 100%; font-size: var(--text-xs); color: var(--color-text-faint); }
+
+/* A newly detected role change: the row rises 8 px and fades in (stagger capped at 200 ms), then the
+   rule draws in once with scaleY. Rows already seen in this tab never replay. */
+.live-role[data-enter] { animation: enter-rise var(--dur-base) var(--ease-out) var(--enter-delay, 0ms) both; }
+.live-role[data-enter]::before { animation: live-rule-draw var(--dur-slow) var(--ease-out) calc(var(--enter-delay, 0ms) + var(--dur-fast)) both; }
+@keyframes live-rule-draw { from { transform: scaleY(0); } }
+html[data-motion='reduced'] .live-role[data-enter] { animation: fade-only var(--dur-fade-reduced) linear both; }
+html[data-motion='reduced'] .live-role[data-enter]::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .live-role[data-enter] { animation: fade-only var(--dur-fade-reduced) linear both; }
+  html[data-motion='system'] .live-role[data-enter]::before { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .live-role { border: 1px solid CanvasText; }
+  .live-role.is-big::before { background: Highlight; }
+}
