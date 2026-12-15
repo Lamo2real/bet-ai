@@ -12,6 +12,7 @@ import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../.
 import { formatPercent } from '../../lib/format';
 import { VERDICT_TEXT, aboutCount, marginText, notTakenByStrategy, rangeText, withRange } from '../../lib/performance';
 import { SampleRuler } from './SampleRuler';
+import { TableScroll } from '../../components/features/common/TableScroll';
 import './performance.css';
 
 const EARLY = 'Too early to tell';
@@ -195,7 +196,7 @@ function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<stri
 function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped: Map<string, number> }) {
   return (
     <LiquidGlass variant="card" className="perf-table-panel">
-      <div className="f-table-wrap">
+      <TableScroll label="Results per strategy">
         <table className="f-table">
           <caption className="visually-hidden">Results per strategy</caption>
           <thead>
@@ -240,7 +241,7 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </LiquidGlass>
   );
 }

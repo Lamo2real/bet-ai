@@ -113,7 +113,7 @@
 .st-nav__trees { list-style: none; margin: 0; padding: 0; }
 .st-nav__tree { display: grid; gap: var(--space-1); }
 .st-nav__orchard { border-radius: var(--radius-md); outline: none; }
-.st-nav__orchard:focus-visible > .st-nav__orchard-row { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.st-nav__orchard-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .st-nav__orchard-row {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto;

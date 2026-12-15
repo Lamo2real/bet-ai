@@ -52,6 +52,6 @@ Stages 3 to 5 can be built on DEMO data while Stage 2 waits for provider approva
 | 4 | Real-money enablement | Switching any account from PAPER to LIVE | Only after Stage 6 evidence, Stage 7 verification and the user's legal review of provider terms and local law | Stage 7 |
 | 5 | Bookmaker account eligibility | Cloudbet player account (crypto only, about 10 EUR minimum, KYC at USD 2,200 deposits, restricted jurisdictions in its Terms) or Betfair (GBP 499 live key, full KYC, personal use only) | Confirm the owner is eligible where they are; request Cloudbet PLAY_EUR test funds first | Stage 7 |
 | 6 | Polymarket reference prices | Free to read; ToS 4.2 and 5.1 need review | Defer | Stage 8 |
-| 7 | Accessibility rules engine (for example axe-core) as a dev dependency | Free, open source | Approve adding it to `apps/web` dev dependencies | Stronger automated a11y checks |
+| 7 | Accessibility rules engine (for example axe-core) as a dev dependency | Free, open source | **Approved and done (2026-12-14).** `@axe-core/playwright` 4.14.1 (MPL-2.0) is a pinned dev dependency of `apps/web`; `apps/web/e2e/axe.spec.ts` runs it on every page and the main open states | Nothing |
 
 Full details and sources: `docs/PROVIDER_CAPABILITY_MATRIX.md` section 5.
