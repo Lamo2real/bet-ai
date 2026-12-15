@@ -108,8 +108,8 @@ data "aws_iam_policy_document" "plan" {
       "cloudfront:Get*", "cloudfront:List*",
       "logs:Describe*", "logs:List*",
       "cloudwatch:Describe*", "cloudwatch:List*", "cloudwatch:Get*",
-      "budgets:View*", "budgets:Describe*",
-      "sns:Get*", "sns:List*",
+      "budgets:View*", "budgets:Describe*", "budgets:ListTagsForResource",
+      "sns:Get*", "sns:List*", "logs:ListTagsForResource", "lambda:ListTags", "kms:ListResourceTags",
       "wafv2:Get*", "wafv2:List*", "wafv2:Describe*",
       "dynamodb:Describe*", "dynamodb:List*",
       "iam:Get*", "iam:List*",
@@ -124,10 +124,11 @@ data "aws_iam_policy_document" "plan" {
     resources = ["arn:aws:s3:::bet-ai-*"]
   }
 
+  # Objects Terraform manages in the app buckets (the web app's config.json) and the state itself.
   statement {
-    sid       = "ReadState"
-    actions   = ["s3:GetObject"]
-    resources = ["${local.state_bucket}/*"]
+    sid       = "ReadAppObjects"
+    actions   = ["s3:GetObject", "s3:GetObjectTagging", "s3:GetObjectVersion"]
+    resources = ["arn:aws:s3:::bet-ai-*/*"]
   }
 
   # S3 native locking writes and deletes only the .tflock object. Plan cannot write terraform.tfstate.
