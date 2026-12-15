@@ -4,6 +4,24 @@
 
 Paths and script names follow `docs/MIGRATION_PYTHON_TERRAFORM.md`. Four workflows exist: `backend-ci.yml`, `web-ci.yml`, `terraform-ci.yml` and `deploy.yml`.
 
+## What is deployed to AWS (account 552687213402, eu-north-1)
+
+Status of the pipeline setup, done with `terraform/bootstrap` (local state, run once by a human with admin rights):
+
+- State bucket `bet-ai-tfstate-552687213402` (versioned, private, TLS only). Locking uses S3 native lock files, no DynamoDB table.
+- The account already had the GitHub OIDC provider (shared with other apps), so the bootstrap looks it up and does not create it (`create_oidc_provider = false`).
+- Roles `bet-ai-github-plan` (read only) and `bet-ai-github-apply-dev`. `test` and `prod` roles are created only when those stages are wanted: add them to `apply_stages`.
+- **Subject format.** This GitHub account uses immutable OIDC subject claims, so tokens carry numeric ids: `repo:Lamo2real@143636021/bet-ai@1476955126:environment:dev`, not `repo:Lamo2real/bet-ai:...`. Read the right prefix with `gh api repos/Lamo2real/bet-ai/actions/oidc/customization/sub` and pass it as `github_subject_prefix`. The trust policies below use that format.
+- The apply role is fenced by name (`bet-ai-*`) where AWS allows it. EC2, RDS, Cognito, API Gateway, CloudFront and WAF cannot be limited by name, so they are limited to the region. It cannot touch identity providers, users, access keys, other roles or its own role.
+
+Reproduce it:
+
+```
+cd terraform/bootstrap
+terraform init
+terraform apply -var create_lock_table=false -var 'github_subject_prefix=repo:Lamo2real@143636021/bet-ai@1476955126'
+```
+
 ## Pipeline
 
 ```mermaid
@@ -57,7 +75,7 @@ See "Security model" below for role separation, pinning and token permissions.
 
 ## Security model
 
-- **IAM enforces the stages, not only GitHub.** Each stage has its own apply role (`AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`). The `test` and `prod` trust policies accept only `repo:Lamo2real/bet-ai:environment:<stage>`, and a job only receives that subject after the Environment's required reviewers approved it. `dev` also trusts `ref:refs/heads/main`. A misconfigured Environment (for example missing "Deployment branches") can leak at most dev credentials.
+- **IAM enforces the stages, not only GitHub.** Each stage has its own apply role (`AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`). The `test` and `prod` trust policies accept only `repo:Lamo2real@143636021/bet-ai@1476955126:environment:<stage>`, and a job only receives that subject after the Environment's required reviewers approved it. `dev` also trusts `ref:refs/heads/main`. A misconfigured Environment (for example missing "Deployment branches") can leak at most dev credentials.
 - **Planning is read only and needs no approval.** One plan role (`AWS_PLAN_ROLE`) serves every `plan` job on every event and for every stage. It trusts the pull request subject and `ref:refs/heads/main`, has read permissions plus state read and lock only, and cannot write infrastructure or state. A manual `prod` run plans with it and only the `apply` job, after approval, gets the prod role.
 - **Saved plan.** `apply` applies the plan file built by `plan` with the same zip artifact and the same exact Terraform version, so what the reviewers read is what runs.
 - **Fail early.** `plan` stops when `AWS_PLAN_ROLE` is unset, `apply` stops when the variable for the chosen stage is unset or the stage is unknown, both before any AWS call.
@@ -75,10 +93,10 @@ These are variables, not secrets: none holds a credential. `VITE_*` values are p
 
 | Variable | Required | Example | Purpose |
 |---|---|---|---|
-| `AWS_PLAN_ROLE` | yes | `arn:aws:iam::123456789012:role/betai-github-plan` | The one read-only role used by every `plan` job (pull request, push, manual, any stage). Unset means the plan job fails at once |
-| `AWS_ROLE_DEV` | yes, to deploy dev | `arn:aws:iam::123456789012:role/betai-github-apply-dev` | Apply and web publish role for the `dev` stage |
-| `AWS_ROLE_TEST` | yes, to deploy test | `arn:aws:iam::123456789012:role/betai-github-apply-test` | Same for `test` |
-| `AWS_ROLE_PROD` | yes, to deploy prod | `arn:aws:iam::123456789012:role/betai-github-apply-prod` | Same for `prod` |
+| `AWS_PLAN_ROLE` | yes | `arn:aws:iam::123456789012:role/bet-ai-github-plan` | The one read-only role used by every `plan` job (pull request, push, manual, any stage). Unset means the plan job fails at once |
+| `AWS_ROLE_DEV` | yes, to deploy dev | `arn:aws:iam::123456789012:role/bet-ai-github-apply-dev` | Apply and web publish role for the `dev` stage |
+| `AWS_ROLE_TEST` | yes, to deploy test | `arn:aws:iam::123456789012:role/bet-ai-github-apply-test` | Same for `test` |
+| `AWS_ROLE_PROD` | yes, to deploy prod | `arn:aws:iam::123456789012:role/bet-ai-github-apply-prod` | Same for `prod` |
 | `AWS_REGION` | no | `eu-north-1` | Defaults to `eu-north-1` |
 | `TF_STATE_BUCKET` | yes | `betai-tfstate-123456789012` | S3 bucket with Terraform state (created by the bootstrap module in `terraform/`) |
 | `TF_STATE_KEY_PREFIX` | no | `bet-ai` | State key is `<prefix>/<stage>/terraform.tfstate`. Defaults to `bet-ai` |
@@ -99,7 +117,7 @@ Because the variables are repository wide, one set of `VITE_*` values serves one
 | `test` | at least 1 | `main` only | Manual runs only |
 | `prod` | at least 2, and tick "Prevent self-review" | `main` only | Manual runs only |
 
-The environment name is also part of the OIDC subject (`repo:Lamo2real/bet-ai:environment:<name>`), which is why `apply` runs under it. The `test` and `prod` roles trust only that subject, so even a missing "Deployment branches" or reviewer setting on `dev` cannot hand out test or prod credentials. The reviewer gate for `prod` is therefore a GitHub rule and an IAM rule at the same time.
+The environment name is also part of the OIDC subject (`repo:Lamo2real@143636021/bet-ai@1476955126:environment:<name>`), which is why `apply` runs under it. The `test` and `prod` roles trust only that subject, so even a missing "Deployment branches" or reviewer setting on `dev` cannot hand out test or prod credentials. The reviewer gate for `prod` is therefore a GitHub rule and an IAM rule at the same time.
 
 ### GitHub UI steps
 
@@ -111,8 +129,8 @@ The environment name is also part of the OIDC subject (`repo:Lamo2real/bet-ai:en
 ### AWS side (once per account, done by a human)
 
 1. IAM, Identity providers, Add provider, OpenID Connect. Provider URL `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`.
-2. Create the three apply roles `betai-github-apply-dev`, `betai-github-apply-test`, `betai-github-apply-prod`, each with its own trust policy below and the write permissions outline below (scoped to that stage's resources and, best, in that stage's AWS account).
-3. Create the one plan role `betai-github-plan` with the plan trust policy below and read only permissions.
+2. Create the three apply roles `bet-ai-github-apply-dev`, `bet-ai-github-apply-test`, `bet-ai-github-apply-prod`, each with its own trust policy below and the write permissions outline below (scoped to that stage's resources and, best, in that stage's AWS account).
+3. Create the one plan role `bet-ai-github-plan` with the plan trust policy below and read only permissions.
 4. Create the state bucket (Terraform bootstrap module, or by hand: versioning on, public access blocked, encryption on).
 
 ## IAM trust policies
@@ -121,7 +139,7 @@ Replace `123456789012` with the account id.
 
 One role per stage, plus one read-only plan role. Each trust policy has no wildcard in the subject. The `aud` condition is the same everywhere.
 
-Apply role for dev (`AWS_ROLE_DEV`, `betai-github-apply-dev`): the `dev` Environment, or a run on `main`. Pull requests cannot assume it.
+Apply role for dev (`AWS_ROLE_DEV`, `bet-ai-github-apply-dev`): the `dev` Environment, or a run on `main`. Pull requests cannot assume it.
 
 ```json
 {
@@ -137,8 +155,8 @@ Apply role for dev (`AWS_ROLE_DEV`, `betai-github-apply-dev`): the `dev` Environ
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
           "token.actions.githubusercontent.com:sub": [
-            "repo:Lamo2real/bet-ai:environment:dev",
-            "repo:Lamo2real/bet-ai:ref:refs/heads/main"
+            "repo:Lamo2real@143636021/bet-ai@1476955126:environment:dev",
+            "repo:Lamo2real@143636021/bet-ai@1476955126:ref:refs/heads/main"
           ]
         }
       }
@@ -147,7 +165,7 @@ Apply role for dev (`AWS_ROLE_DEV`, `betai-github-apply-dev`): the `dev` Environ
 }
 ```
 
-Apply role for test (`AWS_ROLE_TEST`, `betai-github-apply-test`): only the `test` Environment.
+Apply role for test (`AWS_ROLE_TEST`, `bet-ai-github-apply-test`): only the `test` Environment.
 
 ```json
 {
@@ -162,7 +180,7 @@ Apply role for test (`AWS_ROLE_TEST`, `betai-github-apply-test`): only the `test
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:Lamo2real/bet-ai:environment:test"
+          "token.actions.githubusercontent.com:sub": "repo:Lamo2real@143636021/bet-ai@1476955126:environment:test"
         }
       }
     }
@@ -170,7 +188,7 @@ Apply role for test (`AWS_ROLE_TEST`, `betai-github-apply-test`): only the `test
 }
 ```
 
-Apply role for prod (`AWS_ROLE_PROD`, `betai-github-apply-prod`): only the `prod` Environment, so only a job that passed the prod required reviewers can assume it.
+Apply role for prod (`AWS_ROLE_PROD`, `bet-ai-github-apply-prod`): only the `prod` Environment, so only a job that passed the prod required reviewers can assume it.
 
 ```json
 {
@@ -185,7 +203,7 @@ Apply role for prod (`AWS_ROLE_PROD`, `betai-github-apply-prod`): only the `prod
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:Lamo2real/bet-ai:environment:prod"
+          "token.actions.githubusercontent.com:sub": "repo:Lamo2real@143636021/bet-ai@1476955126:environment:prod"
         }
       }
     }
@@ -193,7 +211,7 @@ Apply role for prod (`AWS_ROLE_PROD`, `betai-github-apply-prod`): only the `prod
 }
 ```
 
-Plan role (`AWS_PLAN_ROLE`, `betai-github-plan`): pull requests and runs on `main` (push and manual). Read only permissions, so no approval is needed.
+Plan role (`AWS_PLAN_ROLE`, `bet-ai-github-plan`): pull requests and runs on `main` (push and manual). Read only permissions, so no approval is needed.
 
 ```json
 {
@@ -209,8 +227,8 @@ Plan role (`AWS_PLAN_ROLE`, `betai-github-plan`): pull requests and runs on `mai
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
           "token.actions.githubusercontent.com:sub": [
-            "repo:Lamo2real/bet-ai:pull_request",
-            "repo:Lamo2real/bet-ai:ref:refs/heads/main"
+            "repo:Lamo2real@143636021/bet-ai@1476955126:pull_request",
+            "repo:Lamo2real@143636021/bet-ai@1476955126:ref:refs/heads/main"
           ]
         }
       }
@@ -231,13 +249,13 @@ Notes:
 
 Scope every statement to resource names with the project prefix (for example `betai-*`) and to the chosen region. Exact actions depend on the final `terraform/` modules (P2), so review `terraform plan` output and tighten, never widen to `*`.
 
-Plan role (`betai-github-plan`, read only, covers every stage):
+Plan role (`bet-ai-github-plan`, read only, covers every stage):
 
 - S3: `GetObject`, `ListBucket` on the state bucket and the prefix of every stage. With S3 native locking, plan also needs `PutObject` and `DeleteObject` on the `*.tflock` objects only. Without it, `dynamodb:GetItem`, `PutItem`, `DeleteItem` on the lock table. It must not be able to write the `terraform.tfstate` objects.
 - Read and describe actions for the services below (`Describe*`, `Get*`, `List*`), including `kms:Decrypt` on the state key if the bucket uses a customer key.
 - No `Create*`, `Update*`, `Delete*`, `Put*` (other than the lock above), `iam:PassRole`.
 
-Apply roles (`betai-github-apply-<stage>`, add write, scoped by prefix and, where possible, to that stage's resources or account). They also cover the web publish step:
+Apply roles (`bet-ai-github-apply-<stage>`, add write, scoped by prefix and, where possible, to that stage's resources or account). They also cover the web publish step:
 
 | Area | Typical actions | Scope |
 |---|---|---|
