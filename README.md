@@ -13,7 +13,7 @@ The stack is fixed (ADR 0013): a **Python 3.13** backend (FastAPI), **Terraform*
 | Mode | **Paper mode** only. A simulated bookmaker accepts paper bets. No real bookmaker was ever contacted |
 | Data | Everything you see is **DEMO data** (fictional clubs, players, bookmakers), labelled with a DEMO badge |
 | Real money | **LIVE is locked and disabled.** Only the paper adapter exists |
-| AWS | Terraform is written and checked offline. **Nothing is deployed** and nothing has been run against a real AWS account |
+| AWS | Terraform and the GitHub Actions pipeline deployed the `dev` stage to a lab AWS account on 2026-12-15 (API answers `/v1/health` 200 with the database OK, web app on CloudFront, DEMO data seeded). `test` and `prod` are not deployed, sign-in with a real Cognito user is untested |
 | Real data feeds | Provider clients exist and are tested against recorded responses. **Never run against the real services** |
 
 The per-feature table, with exact status words, is in [docs/STATUS.md](docs/STATUS.md).
