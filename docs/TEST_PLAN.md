@@ -129,7 +129,18 @@ Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-use
 | Focus | focused element not hidden behind navbar or sticky bars |
 | Screenshot | full-page PNG saved to `apps/web/e2e/.artifacts/<project>/<page>.png` |
 
-### 5.4 Responsive report
+### 5.4 Motion and timing in a real browser
+
+Behaviour of the redesign that unit tests cannot prove, checked in Chromium against the real API. The DEMO seed has none of these situations, so `apps/web/e2e/intercept.ts` changes the real GET answers on the way to the page (`page.route`) and `page.clock` reaches refetches and deadlines. Fixtures stay fictional. Each spec passed with `--repeat-each=5`.
+
+| Spec | What it proves |
+| --- | --- |
+| `live-motion.spec.ts` | A Live role change row new in the tab enters once (stagger capped at 200 ms); a revisit and a same-data refetch replay nothing; a row added by a refetch is the only one that enters; reduced motion is opacity only. Lineup freshness "Expired." shows, and appears in place when the window runs out |
+| `health-motion.spec.ts` | A status icon draws when first shown and again only when that status changes, never on a refetch with the same answer; reduced motion never draws |
+| `picks-timing.spec.ts` | A pick that runs out while open says "Ran out of time" in place, loses ACCEPT BET and DON'T BET, sends no accept or reject and creates no bet intent; held arrivals ("2 new picks, show them") never move or cover the card being read |
+| `skip-double-tap.spec.ts` | Two fast DON'T BET taps (real double click or tap, and two clicks in one task) make one skip, one undo window, one reject request and one toast on desktop with View Transitions; on phones one skipped row and no toast |
+
+### 5.5 Responsive report
 
 After a run, a script writes `docs/reports/responsive/YYYY-MM-DD.md` with columns: viewport, browser, page, pass or fail, issue, fix. The latest report is linked from `docs/STATUS.md`.
 
@@ -230,6 +241,7 @@ All commands from the repo root unless stated. First run `npm run setup` (create
 | OpenAPI and generated web types in sync | `npm run check:api` (regenerate with `npm run generate:api`; `backend/scripts/export_openapi.py --check` for the backend side) |
 | E2E and responsive | `npm run test:e2e` (first time run `npx playwright install chromium` with approval) |
 | One viewport project | `npm run test:e2e -- --project=phone-375` |
+| One spec, five times in a row | `npm run test:e2e -- health-motion.spec.ts --repeat-each=5` (the root script ends in `--`, so Playwright flags reach Playwright) |
 | Terraform checks (no credentials) | `npm run terraform:check` (needs Terraform 1.11 or newer on PATH) |
 
 In CI: `backend-ci.yml`, `web-ci.yml` (its Playwright job is non-blocking for now) and `terraform-ci.yml` run these (see `docs/CICD.md`).

@@ -309,6 +309,8 @@ No spring and no overshoot anywhere: bounce reads as playful or casino-like. `li
 - `SlidingIndicator` renders nothing (per-item fills swap instantly), View Transitions run at 0 s apart from a 120 ms root fade, meter and tick-scale draw-ins, digit ticks and the pointer rim are off, and `TimeLeftLine` is static while its words stay.
 - `useMotionPreference()` reads the same rule, so WAAPI code obeys it too.
 
+**Checked in a browser.** The once-only motion rules are covered by Playwright as well as unit tests: `e2e/live-motion.spec.ts` (Live entrance and lineup Expired), `e2e/health-motion.spec.ts` (status icon draws only on a change), `e2e/picks-timing.spec.ts` (expiry in place, the held notice never moves a card) and `e2e/skip-double-tap.spec.ts` (one skip and one toast for a double tap). They record `animationstart` events, so a replay on a refetch fails the test.
+
 ### 8.6 Accept path rules
 
 - The accept sheet enters as one block (opacity and 16 px over 220 ms), so the figures are within 16 px of their final place from frame 1 and are never revealed late. Focus lands when the entrance ends.

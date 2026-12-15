@@ -95,11 +95,19 @@ async function api(path: string, init?: RequestInit): Promise<unknown> {
     }
   }
   if (!res) throw new Error(`no response from ${path}`);
-  // The API allows 300 requests a minute per client (the browser and these helpers share the limit).
-  // A fast run can touch it: retry up to 5 times, 10 s apart (up to 50 s), like openPage does.
-  for (let wait = 0; res.status === 429 && wait < 5; wait++) {
-    await new Promise((r) => setTimeout(r, 10_000));
-    res = await fetch(`${API_URL}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
+  // The API allows 300 requests a minute per client and the whole run (browser and helpers) shares
+  // that window. A setup or clean-up call that meets the limit waits for it (up to a minute) instead
+  // of failing and leaving a setting behind for the next spec. Each call is a plain read or an idempotent settings write.
+  // The wait follows the API's Retry-After header (seconds), capped at 15 s a time, 60 s in all.
+  for (let waited = 0; res.status === 429 && waited < 60_000; ) {
+    const seconds = Number(res.headers.get('retry-after'));
+    const ms = Math.min((Number.isFinite(seconds) && seconds > 0 ? seconds : 1) * 1000 + 250, 15_000);
+    waited += ms;
+    await new Promise((r) => setTimeout(r, ms));
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
+    });
   }
   if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status} ${await res.text()}`);
   return res.json();
