@@ -102,6 +102,14 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
    ```
 
    When a later change makes these paths read another table, add it here. The migration tooling is delivered by the backend work package.
+
+   **How `dev` was set up (2026-12-15), without a host in the VPC.** The database has no public address, so the SQL was sent through the RDS Data API with the admin secret passed by ARN (the password was never read or printed):
+
+   1. `aws rds enable-http-endpoint --resource-arn <cluster arn>` and wait until the cluster is `available`.
+   2. For each statement: `aws rds-data execute-statement --resource-arn <cluster arn> --secret-arn <admin secret arn> --database betai --sql "<statement>"`. Statements used: the four `CREATE USER` and `GRANT rds_iam` lines above, `GRANT CONNECT ON DATABASE betai TO betai_app, betai_execution`, `GRANT USAGE, CREATE ON SCHEMA public TO betai_app`, `GRANT USAGE ON SCHEMA public TO betai_execution`.
+   3. Migrate: invoke the API Lambda with `{"betaiAction": "migrate"}` (`aws lambda invoke --function-name bet-ai-dev-api --payload ...`). The migration runs as `betai_app`, so that user owns the tables and keeps `CREATE` on the schema. This is a trade-off for dev: the runtime login can change the schema. For prod, add a separate admin migrate function and give the runtime login data rights only.
+   4. Send the execution grants above, seed DEMO data with `{"betaiAction": "seed"}` (refused when `STAGE=prod`).
+   5. `aws rds disable-http-endpoint --resource-arn <cluster arn>`, so the cluster matches Terraform again.
 3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
 4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
 5. **Confirm the SNS email subscription** and check the budget in the Billing console.

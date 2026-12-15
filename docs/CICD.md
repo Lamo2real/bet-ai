@@ -1,6 +1,6 @@
 # CI/CD
 
-**Status: nothing has been deployed.** These workflows were written and linted (actionlint, YAML parse) but never run against a real AWS account or a real GitHub runner. AWS credentials on the authoring machine are invalid on purpose. Read "First deploy" before triggering anything.
+**Status: the `dev` stage has been deployed through this pipeline (2026-12-15, after four runs that fixed an Aurora version, a placeholder zip that the plan builds and the apply needs, and two plan role permissions).** `test` and `prod` have never run. Read "First deploy" before triggering them.
 
 Paths and script names follow `docs/MIGRATION_PYTHON_TERRAFORM.md`. Four workflows exist: `backend-ci.yml`, `web-ci.yml`, `terraform-ci.yml` and `deploy.yml`.
 

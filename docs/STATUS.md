@@ -22,7 +22,7 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 - Everything the user sees runs on **DEMO data** (fictional clubs, players and bookmakers). No real football or odds feed is connected.
 - "Bets" are **paper bets** made by a simulated bookmaker. No real bookmaker was ever contacted.
 - **LIVE mode is locked and disabled.** Real-money use needs a verified bookmaker adapter, provider eligibility, legal review and the owner's explicit decision.
-- The AWS stack is **never deployed**. It is checked only by `terraform validate` and `terraform test` against a mocked provider.
+- The AWS `dev` stage was deployed once through the pipeline on 2026-12-15 (account 552687213402, eu-north-1): `GET /v1/health` is 200 with the database OK, a protected route answers 401 without a token, the web app and its `config.json` are served by CloudFront, and the DEMO data is seeded. Not yet verified there: Cognito sign-in with a real user, ACCEPT BET end to end, the execution queue, the reconcile job, the ingestion worker. `test` and `prod` are not deployed. The first database setup was done by hand (see `docs/DEPLOYMENT.md` section 6 step 2).
 - **Nothing is verified against a real service.**
 
 ## Features
