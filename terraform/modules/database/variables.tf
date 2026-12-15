@@ -21,7 +21,7 @@ variable "client_security_group_ids" {
 variable "engine_version" {
   description = "Aurora PostgreSQL engine version. Must support min_capacity = 0 (16.3 or newer)."
   type        = string
-  default     = "16.6"
+  default     = "16.11"
 }
 
 variable "parameter_group_family" {
