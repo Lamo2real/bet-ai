@@ -4,7 +4,7 @@
  * icon, said once. Figures (odds, stake, return) are mono tabular, right-aligned and on one baseline;
  * sub-labels sit in the headers. The full state history and the reference sit in an expander. Rows rise in once, on the first data of the session, never on refetch.
  */
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Decimal from 'decimal.js';
 import {
@@ -27,6 +27,7 @@ import { Disclosure } from '../../ui/Disclosure';
 import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { ModeChip } from '../common/ModeChips';
+import { TableScroll } from '../common/TableScroll';
 import { useNow, useTimeZone } from '../common/hooks';
 import { BET_RESULT_INFO, BET_STATE_INFO } from '../common/labels';
 import { formatClock } from '../recommendation/recFormat';
@@ -117,35 +118,6 @@ function useFirstLoadStagger(key: string): boolean {
     return () => window.clearTimeout(t);
   }, [key, play]);
   return play;
-}
-
-type Overflow = 'none' | 'more' | 'end';
-
-/**
- * Whether a horizontally scrolling box has more to the right. Drives the edge fade and the
- * "Scroll for more" hint, so a clipped column is never silent.
- */
-export function useOverflowHint(ref: RefObject<HTMLElement | null>): Overflow {
-  const [state, setState] = useState<Overflow>('none');
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const check = () => {
-      const over = el.scrollWidth - el.clientWidth > 1;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
-      setState(!over ? 'none' : atEnd ? 'end' : 'more');
-    };
-    check();
-    el.addEventListener('scroll', check, { passive: true });
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
-    ro?.observe(el);
-    if (el.firstElementChild) ro?.observe(el.firstElementChild);
-    return () => {
-      el.removeEventListener('scroll', check);
-      ro?.disconnect();
-    };
-  }, [ref]);
-  return state;
 }
 
 /** States whose reason sentence says something the row does not already say (a problem or a hold). */
@@ -299,20 +271,18 @@ export interface BetsListProps {
 export function BetsTable({ bets, recs }: BetsListProps) {
   const [open, setOpen] = useState<string | null>(null);
   const timeZone = useTimeZone();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const overflow = useOverflowHint(wrapRef);
   const stagger = useFirstLoadStagger('bets-table');
   const cols = 7;
   return (
     <LiquidGlass variant="card" className="bets-table-panel">
-      <div
-        ref={wrapRef}
-        className="f-table-wrap bets-table-wrap"
-        data-overflow={overflow === 'none' ? undefined : overflow}
-        // A box that scrolls sideways must be reachable by keyboard.
-        tabIndex={overflow === 'none' ? undefined : 0}
-        role={overflow === 'none' ? undefined : 'region'}
-        aria-label={overflow === 'none' ? undefined : 'Your bets (scrolls sideways)'}
+      <TableScroll
+        label="Your bets"
+        className="bets-table-wrap"
+        hint={(overflow) => (
+          <p className="bets-scroll-hint" aria-hidden="true">
+            {overflow === 'more' ? 'Scroll for more' : 'End of the table'}
+          </p>
+        )}
       >
         <table className="f-table bets-table" data-testid="bets-table">
           <caption className="visually-hidden">Your bets</caption>
@@ -407,12 +377,7 @@ export function BetsTable({ bets, recs }: BetsListProps) {
             })}
           </tbody>
         </table>
-      </div>
-      {overflow !== 'none' ? (
-        <p className="bets-scroll-hint" aria-hidden="true">
-          {overflow === 'more' ? 'Scroll for more' : 'End of the table'}
-        </p>
-      ) : null}
+      </TableScroll>
     </LiquidGlass>
   );
 }

@@ -11,6 +11,7 @@ import { Meter } from '../common/Meter';
 import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
 import { useNowEvery, useTimeZone } from '../common/hooks';
 import { formatClock } from './recFormat';
+import { TableScroll } from '../common/TableScroll';
 
 function EvidenceItem({ item, now, timeZone }: { item: Evidence; now: Date; timeZone: string }) {
   const kind = EVIDENCE_KIND[item.kind] ?? { label: item.kind, explain: '' };
@@ -144,7 +145,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
 
       <h4 className="rec-section__subtitle">Prices at other bookmakers</h4>
       {rec.comparablePrices.length > 0 ? (
-        <div className="f-table-wrap">
+        <TableScroll label="Prices at other bookmakers">
           <table className="f-table">
             <caption className="visually-hidden">Prices for the same bet at other bookmakers</caption>
             <thead>
@@ -175,7 +176,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       ) : (
         <p>No other bookmaker prices for this bet yet.</p>
       )}

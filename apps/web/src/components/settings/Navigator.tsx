@@ -107,25 +107,20 @@ export function Navigator({
           const expanded = open.has(o.id);
           const oKey = `o:${o.id}`;
           return (
-            <li
-              key={o.id}
-              ref={setRef(oKey)}
-              role="treeitem"
-              aria-expanded={expanded}
-              aria-selected={false}
-              aria-label={`${o.number}. ${o.title}`}
-              tabIndex={activeKey === oKey ? 0 : -1}
-              className="st-nav__orchard"
-              style={{ ['--orchard' as string]: o.accent }}
-              onKeyDown={(e) => {
-                if (e.target === e.currentTarget) onKeyDown(e, { key: oKey, kind: 'orchard', orchardId: o.id });
-              }}
-              onFocus={(e) => {
-                if (e.target === e.currentTarget) setFocusKey(oKey);
-              }}
-            >
+            // The row is the tree item and owns the open group (aria-owns), so its name and its visible
+            // text are the same words: number and title only (WCAG 2.5.3 Label in Name).
+            <li key={o.id} role="none" className="st-nav__orchard" style={{ ['--orchard' as string]: o.accent }}>
               <div
+                ref={setRef(oKey)}
+                role="treeitem"
+                aria-expanded={expanded}
+                aria-selected={false}
+                aria-owns={expanded ? `st-nav-group-${o.id}` : undefined}
+                aria-labelledby={`st-nav-num-${o.id} st-nav-name-${o.id}`}
+                tabIndex={activeKey === oKey ? 0 : -1}
                 className={['st-nav__orchard-row', o.id === orchardId ? 'is-current' : ''].join(' ')}
+                onKeyDown={(e) => onKeyDown(e, { key: oKey, kind: 'orchard', orchardId: o.id })}
+                onFocus={() => setFocusKey(oKey)}
                 onClick={() => {
                   toggle(o.id);
                   setFocusKey(oKey);
@@ -134,14 +129,16 @@ export function Navigator({
                 <span className="st-nav__tile" aria-hidden="true">
                   <FruitIcon fruit={o.fruit} />
                 </span>
-                <span className="st-nav__num tabular" aria-hidden="true">
+                <span id={`st-nav-num-${o.id}`} className="st-nav__num tabular">
                   {o.number}
+                </span>{' '}
+                <span id={`st-nav-name-${o.id}`} className="st-nav__name">
+                  {o.title}
                 </span>
-                <span className="st-nav__name">{o.title}</span>
                 <ChevronRight className={['st-nav__chev', expanded ? 'is-open' : ''].join(' ')} aria-hidden="true" />
               </div>
               {expanded ? (
-                <ul role="group" className="st-nav__trees">
+                <ul role="group" id={`st-nav-group-${o.id}`} className="st-nav__trees">
                   {o.trees.map((t) => {
                     const key = `t:${o.id}/${t.id}`;
                     const selected = o.id === orchardId && t.id === treeId;

@@ -2,7 +2,7 @@
 
 Last updated 2026-11-30, after the TypeScript draft was removed (ADR 0013). This is the honest per-feature status. When code or docs change, update this file in the same branch.
 
-Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected, 1,647 passed and 6 skipped (the skipped ones are live contract tests that need real provider keys); web 187 (vitest, 22 files); Playwright end-to-end and responsive suite 314 passed on chromium against the real Python API with DEMO data (`apps/web/e2e`, about 13 minutes; 358 passed on 2026-12-14 on `feature/ui-motion-e2e`, which adds the motion and timing specs); Terraform: 13 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. Nothing has been run against real AWS, a real Cognito pool, a real data provider or a real bookmaker.
+Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected, 1,647 passed and 6 skipped (the skipped ones are live contract tests that need real provider keys); web 187 (vitest, 22 files); Playwright end-to-end and responsive suite 314 passed on chromium against the real Python API with DEMO data (`apps/web/e2e`, about 13 minutes; 402 passed on 2026-12-15 after the motion and timing specs were added); Terraform: 13 `.tftest.hcl` files run by `terraform test` with a mocked AWS provider. Nothing has been run against real AWS, a real Cognito pool, a real data provider or a real bookmaker.
 
 ## Status words
 
@@ -117,8 +117,8 @@ Test counts, measured on 2026-11-30 on the merged main: backend 1,653 collected,
 | Web | Graduated glass foundation: graphite tokens, motion system, motion primitives | Implemented, unit-tested | Tokens, reduced-motion rules, `usePresence` (sheets, dialogs, popovers, toasts), `SlidingIndicator` (tabs, segmented), `TickScale`, `PriceScale`, `TimeLeftLine`, `TickFigure`, `Spinner`, toast deadline. The area screens use `TickScale`, `PriceScale`, `.page-head` and plate bands; the legacy text plate list and the `--weight-heavy` alias are deleted. Frame budget measured 2026-12-14 (390 x 844, 4x CPU throttle): `/picks` scroll p95 16.8 ms (main was 50 ms), within budget; ACCEPT BET sheet open p95 33.4 ms, over budget after the sheet settles and refracts (open item, see `docs/design/dimensional/README.md` audit row 21) |
 | Web | Cognito sign-in in the browser (`apps/web/src/auth`) | Implemented, unit-tested, mocked | Hosted UI, authorization code flow with PKCE, public client. Reads `/config.json` (written by Terraform) or `VITE_*`. Access token in memory, refresh token in `sessionStorage`, one refresh and retry on a 401. Local dev mode has no sign-in. **Never verified against a real user pool** |
 | Web | Sign-in browser tests (`apps/web/e2e/auth.spec.ts`) | Implemented, mocked | Playwright with a fake `/config.json` and a fake Cognito answered by `page.route`. No real AWS |
-| Web | Playwright responsive suite (`apps/web/e2e`) | Designed | See `docs/TEST_PLAN.md` section 5. Runs non-blocking in `web-ci.yml` once the folder exists |
-| Web | Accessibility audit (WCAG 2.2 AA) | Designed | No automated rules engine yet (roadmap decision 7) |
+| Web | Playwright end-to-end and responsive suite (`apps/web/e2e`) | Implemented | 402 tests passed on 2026-12-15 with the motion and timing specs (chromium, plus a `@cross` smoke subset on Firefox and WebKit) against the real Python API with DEMO data. Runs as a non-blocking job in `web-ci.yml`. See `docs/TEST_PLAN.md` section 5 |
+| Web | Accessibility audit (WCAG 2.2 AA) | Implemented, automated | Roadmap decision 7: `@axe-core/playwright` 4.14.1 (MPL-2.0, pinned dev dependency of `apps/web`). `apps/web/e2e/axe.spec.ts` scans every page (Home, Picks, Pick details, Live, My bets, Accounts, Results, Settings and a settings leaf, System health, Help, Page not found, sign-in) and the open states (ACCEPT BET sheet, DON'T BET undo row, new version pop-up, notifications panel, "What does this mean?" tip, the allow-betting-again confirmation, the command palette with results, the phone More menu) at 390x844 and 1440x900 with the WCAG 2.0, 2.1 and 2.2 A and AA tags. No rule is disabled and nothing is excluded; any violation fails. Colour contrast gets a second pass with the 1 px decorative glass rims hidden, because axe cannot judge text under a pseudo element. Even then a small remainder (text over overlapping boxes, partly covered text, gradients, very short text) stays "needs review" in axe (3 to about 100 nodes per scan in a December 2026 run); the spec logs that count per scan and the remainder is left to the manual contrast check. Limits: axe cannot see the canvas backdrop pixels under translucent glass, it runs in Chromium only, and it is no substitute for a manual screen reader pass, which has not been done |
 
 ### Infrastructure (`terraform/`)
 
@@ -158,7 +158,7 @@ Things bet-ai will not do, on purpose. Background in `docs/EDGE_RESEARCH.md`.
 
 ## Pending decisions and credentials
 
-See `docs/ROADMAP.md` section 4 for the full list: paid football data and odds providers, AWS spend and credentials, real-money enablement, bookmaker eligibility, Polymarket terms, and an accessibility rules engine.
+See `docs/ROADMAP.md` section 4 for the full list: paid football data and odds providers, AWS spend and credentials, real-money enablement, bookmaker eligibility, Polymarket terms. The accessibility rules engine (decision 7) was approved and added.
 
 ## Known gaps worth knowing
 

@@ -37,6 +37,7 @@ import { newIdempotencyKey } from '../common/hooks';
 import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
 import { BET_STATE_INFO, settingForBlockCode } from '../common/labels';
 import { betTitle, returnFor } from './recFormat';
+import { TableScroll } from '../common/TableScroll';
 
 interface Terms {
   key: string;
@@ -191,7 +192,7 @@ function Reapproval({
       <p className="accept-lead">
         <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {reason}
       </p>
-      <div className="f-table-wrap">
+      <TableScroll label="Old and new terms">
         <table className="f-table accept-compare">
           <caption className="visually-hidden">Old and new terms</caption>
           <thead>
@@ -220,7 +221,7 @@ function Reapproval({
             })}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       <p className="accept-lead">
         Place a {isPaper ? 'PAPER' : 'REAL-MONEY'} bet of <strong>{formatMoney(newStake)}</strong> at odds{' '}
         <strong>{formatOdds(newOdds)}</strong> instead? {isPaper ? 'No real money is used.' : ''}

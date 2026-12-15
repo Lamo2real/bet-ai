@@ -74,7 +74,6 @@
 .bets-table-wrap[data-overflow='more'] {
   mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
-.bets-table-wrap[data-overflow]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .bets-scroll-hint { margin: 0; padding: var(--space-2) var(--space-3) var(--space-1); font-size: var(--text-xs); color: var(--color-text-faint); text-align: end; }
 
 /* The words of the state and the result chip give their row its baseline (not the icon box), so

@@ -76,7 +76,7 @@ test.describe('new version pop-up', () => {
     }
     await page.screenshot({ path: 'e2e/.artifacts/update-prompt-phone.png' });
 
-    const axe = await new AxeBuilder({ page }).include('.update-prompt').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    const axe = await new AxeBuilder({ page }).include('.update-prompt').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
 
     await prompt.getByRole('button', { name: 'Later' }).click();

@@ -73,7 +73,8 @@ Upload `apps/web/e2e/.artifacts/html-report` and `apps/web/e2e/.artifacts/test-r
 | `responsive.spec.ts` | 21 widths (320 to 3840) plus two landscape phones, on 8 pages: no sideways scroll, right navigation (bottom navbar, rail, sidebar), headings not clipped, ACCEPT BET and DON'T BET at least 44 px and not covered, last content not under the navbar. Writes screenshots to `docs/reports/responsive/screenshots/` |
 | `paper-flow.spec.ts` | Accept in paper mode, reject with undo and with a reason, STOP BETTING, LIVE locked, custom background |
 | `settings.spec.ts` | Phone drill-down, change and persist a limit, search, dangerous change confirmation, branch reset |
-| `a11y.spec.ts` | One h1, landmarks, accessible names, axe, skip link, focus ring, colour independence, reduced motion |
+| `a11y.spec.ts` | One h1, landmarks, accessible names, skip link, focus ring, colour independence, reduced motion |
+| `axe.spec.ts` | axe-core rules engine (`@axe-core/playwright`, WCAG 2.0, 2.1 and 2.2 A and AA tags) on every page and the open states (ACCEPT BET sheet, DON'T BET undo, new version pop-up, notifications, tips, confirmation, More menu) at 390x844 and 1440x900. Any violation fails; no rule is disabled. Colour contrast gets a second pass with the decorative glass rims hidden. Run it alone with `npx playwright test --project=chromium axe.spec.ts` |
 | `text-scale.spec.ts` | Text size 130 percent and 200 and 400 percent browser zoom emulation |
 | `palette.spec.ts` | Command palette: Cmd or Ctrl+K and "/" (not from text fields), the top bar trigger, search, arrow keys, navigation to a page and a single setting, no bet actions offered, axe while open, Escape and Close give focus back, phone bottom sheet from More, reduced motion fade, a motion choice saved and undone |
 | `cross.spec.ts` | Smoke subset (`@cross`) for Firefox and WebKit at 390x844 and 1440x900 |

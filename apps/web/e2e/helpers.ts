@@ -95,9 +95,9 @@ async function api(path: string, init?: RequestInit): Promise<unknown> {
     }
   }
   if (!res) throw new Error(`no response from ${path}`);
-  // The API allows 300 requests a minute per client and the whole run shares that window. A setup or
-  // clean-up call that meets the limit waits for it (up to a minute) instead of failing and
-  // leaving a setting behind for the next spec. Each call is a plain read or an idempotent settings write.
+  // The API allows 300 requests a minute per client and the whole run (browser and helpers) shares
+  // that window. A setup or clean-up call that meets the limit waits for it (up to a minute) instead
+  // of failing and leaving a setting behind for the next spec. Each call is a plain read or an idempotent settings write.
   // The wait follows the API's Retry-After header (seconds), capped at 15 s a time, 60 s in all.
   for (let waited = 0; res.status === 429 && waited < 60_000; ) {
     const seconds = Number(res.headers.get('retry-after'));
