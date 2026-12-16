@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-16-pick-alerts",
+    "date": "2026-12-16",
+    "title": "Clearer pick alerts",
+    "changes": [
+      {
+        "id": "pick-alert-words",
+        "kind": "better",
+        "title": "Alerts use the same words as the app",
+        "plain": "Alerts about a new pick now say New pick and show the confidence as a number out of 100. Alerts about a settled bet say pick instead of tip, like the rest of the app."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-links",
     "date": "2026-12-16",
     "title": "Messages open the right page",
