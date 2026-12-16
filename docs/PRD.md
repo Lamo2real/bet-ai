@@ -13,7 +13,7 @@ In one sentence for a 12-year-old: *"The app spots footballers playing a surpris
 ### 1.1 Principles
 
 1. **The AI recommends, the human decides.** Only an authenticated click on ACCEPT BET can create a bet intent.
-2. **Paper first.** Every account starts in PAPER mode (pretend money). LIVE mode (real money) is locked until Stage 7 and needs explicit approval.
+2. **Paper first.** Every account starts in PAPER mode (practice, no real money). LIVE mode (real money) is locked until Stage 7 and needs explicit approval.
 3. **No invented data.** Until licensed feeds are connected, every record is fictional, carries `dataSource: "DEMO"` and shows a DEMO badge.
 4. **Probability is not confidence.** Every pick shows both, labelled and explained separately.
 5. **A click is not a bet.** Only a confirmed bookmaker acceptance is shown as BET ACCEPTED (PAPER BET PLACED in paper mode).
@@ -109,7 +109,7 @@ Acceptance criteria use the same number as their requirement (AC-12 belongs to F
 | --- | --- | --- | --- |
 | FR-1 | All pages except the health check require sign-in (Cognito in AWS, dev auth locally). | AC-1: Unauthenticated requests to any `/v1` route except `/v1/health` return 401 with a plain message; the web app shows the sign-in screen. | designed |
 | FR-2 | A DEMO badge is shown on every screen and on every DEMO record while any DEMO data is displayed. | AC-2: With seed data loaded, every page and every card, row and account shows a visible "DEMO" chip with an icon and text, and a tooltip "Made-up example data, not real prices". | designed |
-| FR-3 | The current money mode is always visible: PAPER (pretend money) or LIVE (real money). | AC-3: A mode chip is visible in the top bar or navbar on every page at every viewport; LIVE uses a distinct icon and word, not colour alone. | designed |
+| FR-3 | The current money mode is always visible: PAPER (practice, no real money) or LIVE (real money). | AC-3: A mode chip is visible in the top bar or navbar on every page at every viewport; LIVE uses a distinct icon and word, not colour alone. | designed |
 | FR-4 | A global **STOP BETTING** switch is reachable from every page in at most 2 taps or clicks. | AC-4: Activating it calls `POST /v1/stop {stopped:true}`, shows a full-width "Betting is stopped" banner on every page, disables every ACCEPT BET button with the reason, and blocks submissions server-side (see FR-55). Turning it off needs a confirmation. | designed |
 | FR-5 | Every number shown has a "What does this mean?" explanation in plain words. | AC-5: Each metric label has an info button that opens a short explanation with an example; keyboard and screen reader accessible. | designed |
 | FR-6 | Errors are written for a non-expert and say what to do next. | AC-6: Every API error renders `ApiError.message`; no raw stack traces, codes shown only in a "Details" disclosure. | designed |
@@ -242,7 +242,7 @@ Implemented in the backend execution service (`backend/src/betai/services/execut
 | --- | --- | --- | --- |
 | FR-110 | Show accepted bets, pending submissions, rejected or failed submissions, open bets and settled bets. | AC-110: Tabs or filter chips per group mapped from `BetIntentState`. | designed |
 | FR-111 | Show actual odds, stake, result, return and platform reference. | AC-111: `acceptedOdds` shown when set, otherwise "Not confirmed yet"; reference copyable. | designed |
-| FR-112 | Paper and live bets are clearly separated. | AC-112: Mode filter; every PAPER row shows a "Pretend" chip; totals never mix modes. | designed |
+| FR-112 | Paper and live bets are clearly separated. | AC-112: A mode filter appears once both paper and live bets exist; totals never mix modes. | designed |
 | FR-113 | Table on desktop, cards on phone. | AC-113: Below 768 px each bet is a card; no horizontal page scroll at any tested width. | designed |
 | FR-114 | Bet detail shows full state history. | AC-114: Timeline of `history[]` with plain words per state. | designed |
 
@@ -262,7 +262,7 @@ Settings are organised as an **orchard** so a non-expert never faces one long li
 
 | Level | Meaning | Example |
 | --- | --- | --- |
-| Orchard | Category (4 in total) | 1 Money & Safety |
+| Orchard | Category (4 in total) | 1 Money and safety |
 | Tree | Topic inside a category | Limits |
 | Branch | Group of related controls | Per bet |
 | Leaf | One setting | Biggest single bet |
@@ -285,7 +285,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | FR-130 | Four orchards with trees, branches and leaves as in the table below. | AC-130: Every field of `Settings` is reachable as exactly one leaf; no leaf exists without a schema field (except account connections, which link to the Accounts page). | designed |
 | FR-131 | Every leaf shows a Fruit preview that updates live as the value changes. | AC-131: Changing "Biggest single bet" from 10 to 25 updates the Fruit text before saving. | designed |
-| FR-132 | Breadcrumb always visible (Settings > Money & Safety > Limits > Per bet). | AC-132: Breadcrumb present at all widths; on phone it collapses to "Back to Limits". | designed |
+| FR-132 | Breadcrumb always visible (Settings > Money and safety > Limits > Per bet). | AC-132: Breadcrumb present at all widths; on phone it collapses to "Back to Limits". | designed |
 | FR-133 | Search across all leaves by plain words and synonyms ("stop", "max bet", "dark"). | AC-133: Results show the leaf with its breadcrumb; selecting jumps and focuses it. | designed |
 | FR-134 | "Reset this branch to safe values". | AC-134: Calls `POST /v1/settings/reset` for the orchard section (or patches the branch), with confirmation listing what changes. | designed |
 | FR-135 | Undo after every change. | AC-135: Toast "Saved. Undo" for 10 s restores the previous value via PATCH. | designed |
@@ -297,30 +297,30 @@ Leaf map (Orchard > Tree > Branch > Leaf, with schema path):
 
 | Orchard | Tree | Branch | Leaf | Schema path | Fruit example |
 | --- | --- | --- | --- | --- | --- |
-| 1 Money & Safety | Mode | Money mode | Pretend or real money | `money.mode` | "Bets are pretend. No real money moves." |
-| 1 Money & Safety | Mode | Currency | Currency | `money.currency` | "Amounts are shown in EUR." |
-| 1 Money & Safety | Stake size | Method | How the bet size is chosen | `money.stake.method` | "Every bet is the same fixed amount." |
-| 1 Money & Safety | Stake size | Amounts | Fixed amount / Percent of bankroll / Kelly fraction | `money.stake.*` | "With EUR 500 pretend money, each bet is EUR 10.00." |
-| 1 Money & Safety | Stake size | Method | Round bets down | `money.stake.roundTo` | "Bets are rounded down to steps of EUR 5.00." |
-| 1 Money & Safety | Limits | Per bet | Biggest single bet | `money.limits.maxStakePerBet` | "The biggest single bet is EUR 10.00." |
-| 1 Money & Safety | Limits | Per bet | Biggest bet as a share of my money | `money.limits.maxStakePercentOfBankroll` | "One bet can use at most 1.00% of your money." |
-| 1 Money & Safety | Limits | Totals | Most money in open bets / Daily loss limit / Bets per day | `money.limits.*` | "After losing EUR 30.00 today, betting pauses until tomorrow." |
-| 1 Money & Safety | Emergency | Stop | STOP BETTING | `money.globalStop` | "No new bets can be placed while this is on." |
-| 2 Picks & Strategy | Quality bar | Thresholds | Minimum confidence / Minimum expected value | `picks.minConfidence`, `picks.minExpectedValue` | "You will only see picks with evidence score 70 or more." |
-| 2 Picks & Strategy | Price safety | Movement | Price drop allowed before asking again | `picks.maxOddsMovement` | "If 5.00 drops below 4.85, we ask you again." |
-| 2 Picks & Strategy | Price safety | Age | Oldest pick allowed | `picks.maxRecommendationAgeMinutes` | "Picks older than 30 minutes expire." |
-| 2 Picks & Strategy | What to watch | Coverage | Competitions / Markets / Bookmakers | `picks.competitions`, `picks.markets`, `picks.bookmakers` | "Watching 2 competitions and 3 bet types." |
-| 2 Picks & Strategy | Strategies | Skills | One toggle per strategy skill | `picks.strategies` | "Defender-to-attacker is on." |
-| 3 Accounts & Alerts | Accounts | Connections | Link to Connected Accounts | (own endpoint) | "1 account connected (DEMO)." |
-| 3 Accounts & Alerts | Alerts | When to tell me | Trigger toggles and minimum confidence to notify | `alerts.triggers.*`, `alerts.minConfidenceToNotify` | "You will be told about new picks scoring 80 or more." |
-| 3 Accounts & Alerts | Alerts | Where to tell me | In-app (always), email, push, Telegram | `alerts.inApp`, `alerts.channels.*` | "Alerts appear in the app only." |
-| 4 Look & Feel | Background | Picture | Built-in backdrop or your own image | `appearance.background` | "Using your own picture." |
-| 4 Look & Feel | Background | Readability | Darken background | `appearance.backgroundDim` | "Background darkened 30% so text stays easy to read." |
-| 4 Look & Feel | Glass | Effect | Full, Lite, Off | `appearance.glass` | "Lite glass: soft blur, no bending." |
-| 4 Look & Feel | Text and motion | Size | Text size 100, 115, 130% | `appearance.textScale` | "Text is 15% larger." |
-| 4 Look & Feel | Text and motion | Motion | System, Reduced, Full | `appearance.motion` | "Animations follow your device setting." |
-| 4 Look & Feel | Time | Zone | Time zone | `appearance.timeZone` | "Kick-off times shown in Stockholm time." |
-| 4 Look & Feel | Numbers | Odds format | Decimal (only option for now) | `appearance.oddsFormat` | "Prices shown like 5.00." |
+| 1 Money and safety | Mode | Money mode | Betting mode | `money.mode` | "Paper bets: practice, no real money." |
+| 1 Money and safety | Mode | Currency | Currency | `money.currency` | "Amounts are shown in EUR." |
+| 1 Money and safety | Stake size | Method | How the bet size is chosen | `money.stake.method` | "Every bet is the same fixed amount." |
+| 1 Money and safety | Stake size | Amounts | Fixed amount / Percent of bankroll / Kelly fraction | `money.stake.*` | "With EUR 500 paper money, each bet is EUR 10.00." |
+| 1 Money and safety | Stake size | Method | Round bets down | `money.stake.roundTo` | "Bets are rounded down to steps of EUR 5.00." |
+| 1 Money and safety | Limits | Per bet | Biggest single bet | `money.limits.maxStakePerBet` | "The biggest single bet is EUR 10.00." |
+| 1 Money and safety | Limits | Per bet | Biggest bet as a share of my money | `money.limits.maxStakePercentOfBankroll` | "One bet can use at most 1.00% of your money." |
+| 1 Money and safety | Limits | Totals | Most money in open bets / Daily loss limit / Bets per day | `money.limits.*` | "After losing EUR 30.00 today, betting pauses until tomorrow." |
+| 1 Money and safety | Emergency | Stop | STOP BETTING | `money.globalStop` | "No new bets can be placed while this is on." |
+| 2 Picks and strategy | Quality bar | Thresholds | Minimum confidence / Minimum expected value | `picks.minConfidence`, `picks.minExpectedValue` | "You will only see picks with evidence score 70 or more." |
+| 2 Picks and strategy | Price safety | Movement | Price drop allowed before asking again | `picks.maxOddsMovement` | "If 5.00 drops below 4.85, we ask you again." |
+| 2 Picks and strategy | Price safety | Age | Oldest pick allowed | `picks.maxRecommendationAgeMinutes` | "Picks older than 30 minutes expire." |
+| 2 Picks and strategy | What to watch | Coverage | Competitions / Markets / Bookmakers | `picks.competitions`, `picks.markets`, `picks.bookmakers` | "Watching 2 competitions and 3 bet types." |
+| 2 Picks and strategy | Strategies | Skills | One toggle per strategy skill | `picks.strategies` | "Defender-to-attacker is on." |
+| 3 Accounts and alerts | Accounts | Connections | Link to Connected Accounts | (own endpoint) | "1 account connected (DEMO)." |
+| 3 Accounts and alerts | Alerts | When to tell me | Trigger toggles and minimum confidence to notify | `alerts.triggers.*`, `alerts.minConfidenceToNotify` | "You will be told about new picks scoring 80 or more." |
+| 3 Accounts and alerts | Alerts | Where to tell me | In-app (always); email, push and Telegram shown locked as "Coming later" | `alerts.inApp`, `alerts.channels.*` | "Alerts appear in the app only." |
+| 4 Look and feel | Background | Picture | Built-in backdrop or your own image | `appearance.background` | "Using your own picture." |
+| 4 Look and feel | Background | Readability | Darken background | `appearance.backgroundDim` | "Background darkened 30% so text stays easy to read." |
+| 4 Look and feel | Glass | Effect | Full, Lite, Off | `appearance.glass` | "Lite glass: soft blur, no bending." |
+| 4 Look and feel | Text and motion | Size | Text size 100, 115, 130% | `appearance.textScale` | "Text is 15% larger." |
+| 4 Look and feel | Text and motion | Motion | System, Reduced, Full | `appearance.motion` | "Animations follow your device setting." |
+| 4 Look and feel | Time | Zone | Time zone | `appearance.timeZone` | "Kick-off times shown in Stockholm time." |
+| 4 Look and feel | Numbers | Odds format | Decimal (only option for now) | `appearance.oddsFormat` | "Prices shown like 5.00." |
 
 ### 6.13 Custom background image
 
