@@ -16,7 +16,8 @@ import { LinkButton, MoreLink, Notice, PageStack, QueryError, Section } from '..
 import { PriceScale } from '../../components/features/common/PriceScale';
 import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
-import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features/common/labels';
+import { FEED_STATUS_INFO } from '../../components/features/common/labels';
+import { settingForBlockCode } from '../../components/settings/blockCodeSetting';
 import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
 import { useRouteTransition } from '../../app/useRouteTransition';

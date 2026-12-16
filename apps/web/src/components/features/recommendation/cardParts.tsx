@@ -26,7 +26,8 @@ import { InfoTip } from '../../ui/InfoTip';
 import { StatusChip } from '../../ui/StatusChip';
 import { FigureText, TickFigure } from '../../ui/TickFigure';
 import { useNowEvery } from '../common/hooks';
-import { CERTAINTY_INFO, POSITION_NAME, roleChangeText, type SettingLink } from '../common/labels';
+import { CERTAINTY_INFO, POSITION_NAME, roleChangeText } from '../common/labels';
+import type { SettingLink } from '../../settings/blockCodeSetting';
 import * as Sections from './RecommendationSections';
 import type { AcceptBlock, AcceptBlockKind } from './recFormat';
 

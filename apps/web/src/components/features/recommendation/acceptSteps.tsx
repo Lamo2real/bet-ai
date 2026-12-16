@@ -16,7 +16,8 @@ import { Spinner } from '../../ui/Spinner';
 import { TickFigure } from '../../ui/TickFigure';
 import { LinkButton } from '../common/Page';
 import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
-import { BET_STATE_INFO, UNSURE_TEXT, settingForBlockCode } from '../common/labels';
+import { BET_STATE_INFO, UNSURE_TEXT } from '../common/labels';
+import { settingForBlockCode } from '../../settings/blockCodeSetting';
 import { TableScroll } from '../common/TableScroll';
 import { betTitle, returnFor } from './recFormat';
 
