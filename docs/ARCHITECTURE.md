@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the Python backend and the web app are **implemented and run locally on DEMO data**. The AWS infrastructure is **written in Terraform and checked offline, never deployed**. See `docs/STATUS.md` for the per-feature status words. Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`.
+Status: the Python backend and the web app are **implemented and run locally on DEMO data**. The AWS infrastructure is **written in Terraform and checked offline**; the `dev` stage is **deployed from it by `deploy.yml`** (eu-north-1, since 2026-12-15). `test` and `prod` are not deployed, and the Cognito sign-in and the bet paths (ACCEPT BET through the queue, reconcile) are not yet verified on AWS. See `docs/STATUS.md` for the per-feature status words. Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`.
 
 This document is the single source of truth for how bet-ai is put together. Architecture decision records (ADRs) are in `docs/DECISIONS/`. AWS details (IAM, network, environments, cost trade-offs) are in `docs/AWS_ARCHITECTURE.md`.
 
@@ -42,7 +42,7 @@ The root `package.json` has one npm workspace (`apps/web`). Python is managed se
 
 ## 3. Runtime architecture in AWS
 
-This is what `terraform/` builds. Nothing is deployed.
+This is what `terraform/` builds. The `dev` stage runs it on AWS (applied by `deploy.yml` on every push to `main`); `test` and `prod` are not deployed.
 
 ```mermaid
 flowchart LR

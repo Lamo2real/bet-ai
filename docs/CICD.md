@@ -1,6 +1,6 @@
 # CI/CD
 
-**Status: the `dev` stage has been deployed through this pipeline (2026-12-15, after four runs that fixed an Aurora version, a placeholder zip that the plan builds and the apply needs, and two plan role permissions).** `test` and `prod` have never run. Read "First deploy" before triggering them.
+**Status: the `dev` stage has been deployed through this pipeline (2026-12-15, after four runs that fixed an Aurora version, a placeholder zip that the plan builds and the apply needs, and two plan role permissions).** Every push to `main` applies `dev` with no manual approval; on 2026-12-16 the apply job also started to wait for the backend, web and Terraform checks, to refuse plans that delete stateful resources, and to run the database migrations (section "Gates before apply"). `test` and `prod` have never run. Read "First deploy" before triggering them.
 
 Paths and script names follow `docs/MIGRATION_PYTHON_TERRAFORM.md`. Four workflows exist: `backend-ci.yml`, `web-ci.yml`, `terraform-ci.yml` and `deploy.yml`.
 
@@ -12,7 +12,8 @@ Status of the pipeline setup, done with `terraform/bootstrap` (local state, run 
 - The account already had the GitHub OIDC provider (shared with other apps), so the bootstrap looks it up and does not create it (`create_oidc_provider = false`).
 - Roles `bet-ai-github-plan` (read only) and `bet-ai-github-apply-dev`. `test` and `prod` roles are created only when those stages are wanted: add them to `apply_stages`.
 - **Subject format.** This GitHub account uses immutable OIDC subject claims, so tokens carry numeric ids: `repo:Lamo2real@143636021/bet-ai@1476955126:environment:dev`, not `repo:Lamo2real/bet-ai:...`. Read the right prefix with `gh api repos/Lamo2real/bet-ai/actions/oidc/customization/sub` and pass it as `github_subject_prefix`. The trust policies below use that format.
-- The apply role is fenced by name (`bet-ai-*`) where AWS allows it. EC2, RDS, Cognito, API Gateway, CloudFront and WAF cannot be limited by name, so they are limited to the region. It cannot touch identity providers, users, access keys, other roles or its own role.
+- The apply role is fenced by name where AWS allows it. EC2, RDS, Cognito, API Gateway, CloudFront and WAF cannot be limited by name, so they are limited to the region. It cannot touch identity providers, users, access keys, other roles or its own role.
+- **Tightened on 2026-12-16 in code, not yet in AWS** (see "Apply role scope" below): the named ARNs are limited to the role's own stage (`bet-ai-<stage>-*`, `secret:bet-ai/<stage>/*`), writes on the named services outside those names are denied, destructive EC2, RDS, Cognito and KMS calls are denied on resources not tagged `project = bet-ai` and `stage = <stage>`, and the dev role trusts only the `dev` Environment (no longer `ref:refs/heads/main`). **The owner must re-run the bootstrap by hand** (command below) for this to take effect: the pipeline never applies `terraform/bootstrap`. Watch the next Deploy run afterwards; if a call is denied, re-apply the bootstrap from the previous commit and report the action.
 
 Reproduce it:
 
@@ -34,9 +35,11 @@ flowchart LR
 
   MAIN[Push to main] --> BB[build-backend zip]
   MAIN --> BW[build-web dist]
-  BB --> PLAN[plan dev: read-only plan role]
-  PLAN --> APPLY[apply dev: dev role, then S3 sync + CloudFront invalidation]
+  MAIN --> GCI[backend-ci, web-ci, terraform-ci called by deploy]
+  BB --> PLAN[plan dev: read-only plan role, destroy guard]
+  PLAN --> APPLY[apply dev: dev role, migrate, seed, S3 sync + CloudFront invalidation]
   BW --> APPLY
+  GCI --> APPLY
   APPLY --> SMOKE[smoke: GET /v1/health = 200]
 
   DISP[Manual run: stage dev, test or prod] --> BB
@@ -47,25 +50,29 @@ flowchart LR
 
 | File | Trigger | What it does |
 |---|---|---|
-| `backend-ci.yml` | PR and push to main, `backend/**` | Python 3.13, `uv sync --group dev`, `ruff check`, `ruff format --check`, `mypy --strict src/betai/core`, `pytest` with coverage, then regenerates `backend/openapi.json` and fails if it differs from the committed file |
-| `web-ci.yml` | PR and push to main, `apps/web/**`, `backend/openapi.json` | Node from `.nvmrc`, `npm ci`, regenerates `apps/web/src/api/generated/schema.d.ts` from the OpenAPI file and fails on drift, typecheck, vitest, `vite build`. A second job (non-blocking for now) installs Chromium, starts the Python API locally with `AUTH_MODE=dev` and DEMO data, and runs `apps/web/e2e` if it exists |
-| `terraform-ci.yml` | PR and push to main, `terraform/**` | `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for dev, test and prod, `terraform test`, and an optional `tflint` that never fails the job. Uses the same exact Terraform version as `deploy.yml`. No AWS access |
-| `deploy.yml` | PR (plan only), push to main (dev), manual (dev, test, prod) | Builds the Lambda zip and the web app, plans, applies a saved plan, publishes the web app, smoke tests the API |
+| `backend-ci.yml` | PR and push to main, `backend/**`; also called by `deploy.yml` (`workflow_call`) | Python 3.13, `uv sync --group dev`, `ruff check`, `ruff format --check`, `mypy --strict src/betai/core`, `pytest` with coverage, then regenerates `backend/openapi.json` and fails if it differs from the committed file |
+| `web-ci.yml` | PR and push to main, `apps/web/**`, `backend/openapi.json`; also called by `deploy.yml` with `skip_e2e: true` | Node from `.nvmrc`, `npm ci`, regenerates `apps/web/src/api/generated/schema.d.ts` from the OpenAPI file and fails on drift, typecheck, vitest, `vite build`. A second job (non-blocking for now) installs Chromium, starts the Python API locally with `AUTH_MODE=dev` and DEMO data, and runs `apps/web/e2e` if it exists |
+| `terraform-ci.yml` | PR and push to main, `terraform/**`; also called by `deploy.yml` | `terraform fmt -check -recursive`, `init -backend=false` plus `validate` for dev, test and prod, `terraform test`, and an optional `tflint` that never fails the job. Uses the same exact Terraform version as `deploy.yml`. No AWS access |
+| `deploy.yml` | PR (plan only), push to main (dev), manual (dev, test, prod, with an `allow_destroy` switch) | Runs the three CI workflows, builds the Lambda zip and the web app, plans, refuses plans that delete stateful resources, applies a saved plan, migrates the database, publishes the web app, smoke tests the API |
 
 ### deploy.yml jobs
 
 | Job | Notes |
 |---|---|
+| `backend-ci`, `web-ci`, `terraform-ci` | Not on pull requests (the standalone workflows run there). They call the three CI workflows (`uses: ./.github/workflows/...`) with `contents: read`; `web-ci` skips its Playwright job (`skip_e2e: true`). `apply` needs all three, so a failing test, lint, type check or Terraform check stops the deploy |
 | `build-backend` | `python backend/scripts/build_lambda.py`, uploads `backend/dist/api.zip` |
 | `build-web` | `npm ci`, `vite build`, with public `VITE_*` values from repository variables |
-| `plan` | Fails at once if `AWS_PLAN_ROLE` is unset. Assumes the read-only plan role (the same role for every event and stage), `terraform init` with the S3 backend, `terraform plan -out`, uploads the plan, comments a summary on pull requests (job permission `pull-requests: write`, built-in `GITHUB_TOKEN` only) |
-| `apply` | Only on push to main or manual run from main. Uses the GitHub Environment named after the stage, so required reviewers gate test and prod. First step selects the stage's apply role from `AWS_ROLE_DEV`, `AWS_ROLE_TEST` or `AWS_ROLE_PROD` and fails with a clear message if that variable is unset. Downloads the saved plan and the same zip and applies exactly that plan, then publishes the web app: `aws s3 sync` to the web bucket (hashed assets cached long, `index.html` not cached) and a CloudFront invalidation, all under the same approval and the same role |
+| `plan` | Fails at once if `AWS_PLAN_ROLE` is unset. Assumes the read-only plan role (the same role for every event and stage), `terraform init` with the S3 backend, `terraform plan -out`, uploads the plan, comments a summary on pull requests (job permission `pull-requests: write`, built-in `GITHUB_TOKEN` only). Then the destroy guard: `terraform show -json tfplan` piped to `jq` fails the job when any `resource_changes` entry has `delete` in `change.actions` (a delete or a replacement) for `aws_rds_cluster`, `aws_rds_cluster_instance`, `aws_kms_key`, `aws_cognito_user_pool`, `aws_s3_bucket`, `aws_sqs_queue` or `aws_secretsmanager_secret`, unless a manual run sets `allow_destroy = true`. The JSON plan is deleted, never uploaded |
+| `apply` | Only on push to main or manual run from main. Uses the GitHub Environment named after the stage, so required reviewers gate test and prod. First step selects the stage's apply role from `AWS_ROLE_DEV`, `AWS_ROLE_TEST` or `AWS_ROLE_PROD` and fails with a clear message if that variable is unset. Needs `plan`, `build-web`, `backend-ci`, `web-ci` and `terraform-ci`. Downloads the saved plan and the same zip and applies exactly that plan, then invokes `bet-ai-<stage>-api` with `{"betaiAction":"migrate"}` (and for dev `{"betaiAction":"seed","refresh":true}`) through `.github/scripts/invoke-api-action.sh`: fails on a `FunctionError` or an answer without `"ok": true`, retries once after 20 seconds for an Aurora resume. Then it publishes the web app: `aws s3 sync` to the web bucket (hashed assets cached long, `index.html` not cached) and a CloudFront invalidation, all under the same approval and the same role |
 | `smoke` | `curl` on `<api_url>/v1/health`, fails unless the answer is 200. No AWS access, no permissions |
 
 Safety properties:
 
+- Nothing reaches AWS before the backend, web and Terraform checks pass on the same commit (`main` has no branch protection and merges are pushed from a local checkout, so before 2026-12-16 the checks ran next to the deploy, not before it).
+- A plan that deletes or replaces a database, KMS key, user pool, bucket, queue or secret is refused unless a person starts a manual run with `allow_destroy`. The dev database also keeps a final snapshot and its automated backups if it is ever deleted (`final_snapshot`, `keep_automated_backups` in `terraform/modules/database`).
+- Migrations run in the pipeline before the new web app is published. New tables still need grants for `betai_execution` (`docs/DEPLOYMENT.md` section 6 step 2).
 - Pull requests can plan but never apply. `apply` and `smoke` are skipped for `pull_request`, and the plan role cannot write anything.
-- `concurrency` groups: one deploy per stage at a time (queued, never cancelled). Pull request runs are grouped per PR and cancelled when superseded.
+- `concurrency` groups: one deploy per stage at a time (queued, never cancelled). Pull request runs are grouped per PR and cancelled when superseded. The CI workflows put `github.workflow` in their group, which is the caller's name when called, so the copy inside Deploy and the standalone run of the same commit never cancel each other.
 - Every deploy job has `if: github.repository == 'Lamo2real/bet-ai'`, so forks never try to deploy.
 - Fork pull requests are skipped at `plan` (they receive no OIDC token).
 - Web publishing is part of the `apply` job, so it runs under the stage Environment with the stage role and needs no second approval. `smoke` depends on `apply`, so for test and prod it only runs after a reviewer approved.
@@ -75,7 +82,7 @@ See "Security model" below for role separation, pinning and token permissions.
 
 ## Security model
 
-- **IAM enforces the stages, not only GitHub.** Each stage has its own apply role (`AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`). The `test` and `prod` trust policies accept only `repo:Lamo2real@143636021/bet-ai@1476955126:environment:<stage>`, and a job only receives that subject after the Environment's required reviewers approved it. `dev` also trusts `ref:refs/heads/main`. A misconfigured Environment (for example missing "Deployment branches") can leak at most dev credentials.
+- **IAM enforces the stages, not only GitHub.** Each stage has its own apply role (`AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`). Every apply trust policy accepts only `repo:Lamo2real@143636021/bet-ai@1476955126:environment:<stage>`, and for test and prod a job only receives that subject after the Environment's required reviewers approved it. Until 2026-12-16 `dev` also trusted `ref:refs/heads/main`, so any job on main could assume it without the Environment; the code no longer does, and the change is live once the owner re-runs the bootstrap. A misconfigured Environment (for example missing "Deployment branches") can leak at most dev credentials.
 - **Planning is read only and needs no approval.** One plan role (`AWS_PLAN_ROLE`) serves every `plan` job on every event and for every stage. It trusts the pull request subject and `ref:refs/heads/main`, has read permissions plus state read and lock only, and cannot write infrastructure or state. A manual `prod` run plans with it and only the `apply` job, after approval, gets the prod role.
 - **Saved plan.** `apply` applies the plan file built by `plan` with the same zip artifact and the same exact Terraform version, so what the reviewers read is what runs.
 - **Fail early.** `plan` stops when `AWS_PLAN_ROLE` is unset, `apply` stops when the variable for the chosen stage is unset or the stage is unknown, both before any AWS call.
@@ -104,6 +111,8 @@ These are variables, not secrets: none holds a credential. `VITE_*` values are p
 | `VITE_API_BASE_URL` | yes for a working web build | `https://abc123.execute-api.eu-north-1.amazonaws.com` | Public API URL baked into the web build. Known only after the first apply, see "First deploy" |
 | `VITE_COGNITO_USER_POOL_ID` | yes | `eu-north-1_AbCdEf` | Public Cognito ids from the Terraform outputs |
 | `VITE_COGNITO_CLIENT_ID` | yes | `1h57kf5cpq17m0eml12EXAMPLE` | Same |
+| `ALARM_EMAIL` | strongly advised | `owner@example.com` | Becomes `TF_VAR_alarm_email` in both the plan and the apply job. Terraform subscribes it to the `bet-ai-<stage>-alarms` SNS topic and the monthly budget. Empty means alarms and budget alerts reach nobody. After the next deploy, confirm the subscription email from AWS |
+| `ADMIN_EMAIL` | yes | `owner@example.com` | The one administrator (see the last section). The plan job fails when it is empty |
 
 The old variables `AWS_ROLE_TO_ASSUME` and `AWS_PLAN_ROLE_TO_ASSUME` are no longer read by any workflow. Delete them after creating the new ones: `AWS_ROLE_TO_ASSUME` is replaced by the per stage `AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`, and `AWS_PLAN_ROLE_TO_ASSUME` is renamed `AWS_PLAN_ROLE`. The role ARNs are not secrets, so repository variables are fine. You may instead define `AWS_ROLE_TEST` and `AWS_ROLE_PROD` as Environment variables on `test` and `prod`, which keeps the ARN visible only to jobs of that Environment.
 
@@ -139,7 +148,7 @@ Replace `123456789012` with the account id.
 
 One role per stage, plus one read-only plan role. Each trust policy has no wildcard in the subject. The `aud` condition is the same everywhere.
 
-Apply role for dev (`AWS_ROLE_DEV`, `bet-ai-github-apply-dev`): the `dev` Environment, or a run on `main`. Pull requests cannot assume it.
+Apply role for dev (`AWS_ROLE_DEV`, `bet-ai-github-apply-dev`): only the `dev` Environment (the `apply` job sets `environment: dev`). Pull requests and other jobs on `main` cannot assume it. The role in AWS still trusts `ref:refs/heads/main` until the bootstrap is re-run.
 
 ```json
 {
@@ -154,10 +163,7 @@ Apply role for dev (`AWS_ROLE_DEV`, `bet-ai-github-apply-dev`): the `dev` Enviro
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": [
-            "repo:Lamo2real@143636021/bet-ai@1476955126:environment:dev",
-            "repo:Lamo2real@143636021/bet-ai@1476955126:ref:refs/heads/main"
-          ]
+          "token.actions.githubusercontent.com:sub": "repo:Lamo2real@143636021/bet-ai@1476955126:environment:dev"
         }
       }
     }
@@ -245,6 +251,17 @@ Notes:
 - Pull requests from forks get no OIDC token, so they cannot assume any role.
 - If you use the Environment name customisation of the OIDC `sub` claim, update the subjects accordingly.
 
+## Apply role scope (as in `terraform/bootstrap/github_oidc.tf`)
+
+What the code grants since 2026-12-16 (live after the owner re-runs the bootstrap):
+
+- `NamedResources`: Lambda, SQS, SNS, Scheduler, DynamoDB, S3, CloudWatch Logs, CloudWatch alarms, Secrets Manager and KMS aliases, only on this stage's names (`bet-ai-<stage>-*`, `/aws/*/bet-ai-<stage>-*`, `/bet-ai/<stage>/*`, `schedule/default/bet-ai-<stage>-*`, `secret:bet-ai/<stage>/*`, `aws-waf-logs-bet-ai-<stage>-*` in us-east-1). It includes `lambda:InvokeFunction` on `bet-ai-<stage>-api`, which the migrate and seed steps use.
+- `RegionScoped`: still `ec2:*`, `rds:*`, `cognito-idp:*`, `apigateway:*`, `kms:*`, `lambda:*`, `sqs:*`, `sns:*`, `scheduler:*`, `logs:*`, `cloudwatch:*`, `secretsmanager:*`, `dynamodb:*`, `application-autoscaling:*`, `cloudfront:*`, `wafv2:*` on `*` in eu-north-1 and us-east-1. Creates, lists and describes need it.
+- `DenyNamedWritesOutsideStage`: single-resource writes on the named services (for example `lambda:UpdateFunctionCode`, `lambda:InvokeFunction`, `sqs:DeleteQueue`, `secretsmanager:PutSecretValue`, `logs:DeleteLogGroup`, `cloudwatch:PutMetricAlarm`) are denied on anything outside the stage names above. So the dev role can no longer change `bet-ai-prod-*` functions or another app's queues.
+- `DenyDestructiveUntaggedProject` and `DenyDestructiveOtherStage`: `rds:DeleteDBCluster`, `rds:DeleteDBInstance`, `rds:StopDBCluster`, `rds:DeleteDBSubnetGroup`, `rds:DeleteDBClusterParameterGroup`, `cognito-idp:DeleteUserPool`, `cognito-idp:DeleteUserPoolClient`, `kms:ScheduleKeyDeletion`, `kms:DisableKey` and the EC2 deletes of VPCs, subnets, security groups, route tables, VPC endpoints, internet and NAT gateways and `ec2:TerminateInstances` are denied unless the resource carries `project = bet-ai` and `stage = <stage>` (the provider's `default_tags` put both on every resource).
+
+Still broad (region scoped only), on purpose, because a tag condition there could break a normal apply or a create call: every create call; modify and update calls on EC2, RDS, Cognito and KMS (for example `rds:ModifyDBCluster`, `cognito-idp:UpdateUserPool`, `kms:PutKeyPolicy`, `ec2:AuthorizeSecurityGroupIngress`); all of `apigateway:*`, `cloudfront:*`, `wafv2:*` and `application-autoscaling:*`; `lambda:CreateEventSourceMapping`; and every list, get and describe call. Best fix later: a separate AWS account per stage.
+
 ## Least-privilege permissions outline
 
 Scope every statement to resource names with the project prefix (for example `betai-*`) and to the chosen region. Exact actions depend on the final `terraform/` modules (P2), so review `terraform plan` output and tighten, never widen to `*`.
@@ -282,11 +299,11 @@ Add a permissions boundary on all roles created by Terraform so an apply role ca
 - Require status checks: `Backend CI / Lint, types, tests, OpenAPI drift`, `Web CI / Types, tests, build`, `Terraform CI / Format`, `Terraform CI / Validate (dev)`, `(test)`, `(prod)`, `Terraform CI / terraform test`. Path filtered workflows do not report on pull requests that do not touch their paths, so a required check can show "Expected" forever. Either leave path filtered checks non-required, or add a small always-run aggregate job later.
 - Require branches to be up to date, require conversation resolution, require linear history, block force pushes and deletions.
 - Do not require the `Deploy / Terraform plan` check at first (it needs AWS variables). Make it required once the plan role works.
-- Restrict who can push to `main`. Note that every push to `main` deploys dev.
+- Restrict who can push to `main`. Note that every push to `main` deploys dev. Branch protection is still not set (2026-12-16); the CI gate inside `deploy.yml` covers the deploy, not the merge.
 
 ## First deploy (safe order)
 
-Nothing below has been done. Do it in this order and stop at any surprise.
+Steps 1 to 6 were done for `dev` on 2026-12-15. Steps 7 and 8 (test, prod) are not done. Do it in this order and stop at any surprise.
 
 1. Merge the CI workflows and the code. Confirm `backend-ci`, `web-ci` and `terraform-ci` are green on `main` with no AWS involved.
 2. Create the OIDC provider, the plan role, the three apply roles, the state bucket and every variable and Environment from this document. Leave `VITE_*` variables empty for now.
@@ -312,4 +329,4 @@ Nothing in this pipeline is financial advice, and no step enables real money sub
 
 ## Repository variable for the administrator
 
-`ADMIN_EMAIL` (GitHub, Settings, Secrets and variables, Variables) becomes `TF_VAR_admin_email` in `deploy.yml`. It names the one administrator: Terraform creates the Cognito user and puts them in the group `admin`. The address is therefore in GitHub and in the Terraform state, never in a committed file. Empty creates the group without a user. See `docs/MULTITENANCY.md`.
+`ADMIN_EMAIL` (GitHub, Settings, Secrets and variables, Variables) becomes `TF_VAR_admin_email` in `deploy.yml`. The plan job stops when it is empty, so it is required for every deploy (the Deploy run on main on 2026-12-16 06:36 UTC failed for that reason). It names the one administrator: Terraform creates the Cognito user and puts them in the group `admin`. The address is therefore in GitHub and in the Terraform state, never in a committed file. Empty creates the group without a user. See `docs/MULTITENANCY.md`.
