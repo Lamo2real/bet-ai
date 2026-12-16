@@ -456,9 +456,18 @@ jobs:
           # must still find its own chunks. They are small; prune them by hand if ever needed.
           aws s3 sync apps/web/dist/assets "s3://$WEB_BUCKET/assets" \
             --cache-control "public,max-age=31536000,immutable"
+          # Icons and the web app manifest keep fixed names (browsers ask for /favicon.ico, and an installed
+          # app reads its manifest by URL), so they get a day of cache instead of a year, and the manifest
+          # is revalidated on every load with its own content type.
           aws s3 sync apps/web/dist "s3://$WEB_BUCKET" --delete \
             --exclude "assets/*" --exclude "index.html" --exclude "version.json" --exclude "config.json" \
+            --exclude "favicon*" --exclude "apple-touch-icon*" --exclude "icons/*" --exclude "manifest.webmanifest" \
             --cache-control "public,max-age=31536000,immutable"
+          aws s3 sync apps/web/dist "s3://$WEB_BUCKET" --delete \
+            --exclude "*" --include "favicon*" --include "apple-touch-icon*" --include "icons/*" \
+            --cache-control "public,max-age=86400"
+          aws s3 cp apps/web/dist/manifest.webmanifest "s3://$WEB_BUCKET/manifest.webmanifest" \
+            --cache-control "no-cache" --content-type "application/manifest+json"
           aws s3 cp apps/web/dist/index.html "s3://$WEB_BUCKET/index.html" \
             --cache-control "no-cache"
           aws s3 cp apps/web/dist/version.json "s3://$WEB_BUCKET/version.json" \

@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Ellipsis, LoaderCircle, LockKeyhole } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
+import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
 import { useAuth } from './AuthProvider';
 import './auth.css';
@@ -26,8 +27,9 @@ function AuthCard({ title, children, busy = false }: { title: string; children: 
   return (
     <main className="auth-screen" aria-busy={busy || undefined}>
       <LiquidGlass variant="panel" tint="strong" className="auth-card">
-        <span className="brand-mark auth-card__mark" aria-hidden="true" />
-        <p className="auth-card__brand">bet-ai</p>
+        <p className="auth-card__brand">
+          <BrandLockup size={24} />
+        </p>
         <h1 className="auth-card__title" ref={headingRef} tabIndex={-1}>
           {title}
         </h1>
