@@ -44,8 +44,17 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
       {tree.branches.map((branch) => {
         const leaves = branch.leaves.filter((l) => l.visibleWhen?.(settings) ?? true);
         const canReset = branch.resettable !== false && branch.leaves.length > 0;
+        // A branch with one leaf carries the leaf's name: the branch heading says it once, and the
+        // leaf keeps its own heading for screen readers only (it still labels the control).
+        const sameName = branch.leaves.length === 1 && branch.leaves[0]!.title === branch.title;
         return (
-          <LiquidGlass key={branch.id} as="section" variant="panel" className="st-branch" aria-labelledby={`branch-${tree.id}-${branch.id}`}>
+          <LiquidGlass
+            key={branch.id}
+            as="section"
+            variant="panel"
+            className="st-branch"
+            aria-labelledby={sameName ? undefined : `branch-${tree.id}-${branch.id}`}
+          >
             <div className="st-branch__head">
               <div>
                 <h3 id={`branch-${tree.id}-${branch.id}`} className="st-branch__title">
@@ -59,7 +68,7 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
             {leaves.length > 0 ? (
               <div className="st-branch__leaves">
                 {leaves.map((l) => (
-                  <LeafView key={l.id} leaf={l} orchard={orchard} highlighted={highlightLeaf === l.id} />
+                  <LeafView key={l.id} leaf={l} orchard={orchard} highlighted={highlightLeaf === l.id} titleHidden={sameName} />
                 ))}
               </div>
             ) : null}

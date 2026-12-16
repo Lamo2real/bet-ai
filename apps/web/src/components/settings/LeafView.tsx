@@ -25,7 +25,18 @@ export interface ControlProps<V> {
 }
 
 /** One setting: title, help, the control, inline error, save status and its fruit. */
-export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: Orchard; highlighted?: boolean }) {
+export function LeafView({
+  leaf,
+  orchard,
+  highlighted,
+  titleHidden = false,
+}: {
+  leaf: Leaf;
+  orchard: Orchard;
+  highlighted?: boolean;
+  /** The branch heading above already shows this name: keep the title for screen readers only. */
+  titleHidden?: boolean;
+}) {
   const editor = useEditor();
   const { settings, ctx } = editor;
   const base = useId();
@@ -65,7 +76,7 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
     >
       <div className="st-leaf__head">
         <div className="st-leaf__title-row">
-          <h4 id={labelId} className={leaf.control.type === 'stop' ? 'visually-hidden' : 'st-leaf__title'}>
+          <h4 id={labelId} className={leaf.control.type === 'stop' || titleHidden ? 'visually-hidden' : 'st-leaf__title'}>
             {leaf.title}
           </h4>
           {leaf.glossary ? <InfoTip term={leaf.glossary} /> : null}
