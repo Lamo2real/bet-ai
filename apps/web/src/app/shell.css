@@ -155,6 +155,8 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .more-list__text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
 .more-list__label { font-weight: var(--weight-medium); }
 .more-list__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
+/* STOP BETTING entry: the icon in the danger colour, words beside it (never colour alone). */
+.nav-stop :is(.more-list__icon, .nav-rail__icon, .sidebar__icon) { color: var(--color-negative); }
 .more-list__chevron { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); flex: none; }
 
 /* ---------- Rail (tablets) ---------- */

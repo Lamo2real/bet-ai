@@ -56,13 +56,16 @@ export function setAuthTokenProvider(provider: TokenProvider | null): void {
 
 /**
  * Cognito mode: what to do when the API answers 401. `refresh` gets the token that was rejected and
- * returns a fresh one (or null). The request is then repeated ONCE. If that still fails, `giveUp`
- * runs (the auth module falls back to the sign-in screen).
+ * returns a fresh one, or null with the reason. The request is then repeated ONCE. `giveUp` (the auth
+ * module drops the tokens and shows the sign-in screen) runs only when Cognito refused the refresh or
+ * the repeat is refused too, never because the sign-in service could not be reached.
  */
 export interface UnauthorizedHandler {
-  refresh: (rejectedToken: string | null) => Promise<string | null>;
+  refresh: (rejectedToken: string | null) => Promise<{ token: string | null; reason: 'ok' | 'network' | 'rejected' }>;
   giveUp: () => void;
 }
+
+export const SIGN_IN_UNREACHABLE_MESSAGE = "Can't reach sign-in. Check your connection.";
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
@@ -100,10 +103,16 @@ async function sendWithRefresh(input: Request): Promise<Response> {
   const response = await globalThis.fetch(request);
   if (response.status !== 401) return response;
   const rejected = /^Bearer (.+)$/.exec(spare.headers.get('Authorization') ?? '')?.[1] ?? null;
-  const fresh = await handler.refresh(rejected);
+  const { token: fresh, reason } = await handler.refresh(rejected);
   if (!fresh) {
-    handler.giveUp();
-    return response;
+    if (reason !== 'network') {
+      handler.giveUp();
+      return response;
+    }
+    // The sign-in service could not be reached: keep the session and answer with a 401 that says so
+    // (call() turns it into an ApiClientError with this message). Nothing was signed out.
+    const body = JSON.stringify({ error: { code: 'AUTH_UNREACHABLE', message: SIGN_IN_UNREACHABLE_MESSAGE } });
+    return new Response(body, { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   const retryRequest = new Request(spare, { headers: new Headers(spare.headers) });
   retryRequest.headers.set('Authorization', `Bearer ${fresh}`);
