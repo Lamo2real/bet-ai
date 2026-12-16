@@ -15,7 +15,13 @@ import { awaitingCards, getSettings, listBets, openPage, reseedDemo, setStopBett
  * Only GET answers are changed on the way to the page. ACCEPT BET and DON'T BET go to the real API.
  */
 
-const serverError = { status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Internal Server Error' }) };
+// Our own error body: a bare `{"message": ...}` 500 is API Gateway's answer while the app wakes up,
+// which `api/waking.ts` waits out instead of failing.
+const serverError = {
+  status: 500,
+  contentType: 'application/json',
+  body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } }),
+};
 
 /** GET /v1/recommendations (with any filter) answers 500 until the route is removed. */
 async function failRecommendationPolls(page: Page): Promise<() => Promise<void>> {

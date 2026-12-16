@@ -35,7 +35,7 @@ describe('HealthPage', () => {
   it('keeps the report on screen when a refresh fails, with a small notice and Try again', async () => {
     let fail = false;
     mockApi({
-      'GET /v1/system/health': () => (fail ? { status: 500, body: { message: 'Internal Server Error' } } : { body: report }),
+      'GET /v1/system/health': () => (fail ? { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } } } : { body: report }),
     });
     const { qc } = renderWithProviders(<HealthPage />, { route: '/health' });
     expect(await screen.findByText('All good')).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe('HealthPage', () => {
   });
 
   it('shows the full error only when there is nothing to show', async () => {
-    mockApi({ 'GET /v1/system/health': () => ({ status: 500, body: { message: 'Internal Server Error' } }) });
+    mockApi({ 'GET /v1/system/health': () => ({ status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.' } } }) });
     renderWithProviders(<HealthPage />, { route: '/health' });
     expect(await screen.findByText("We couldn't check the system")).toBeInTheDocument();
   });
