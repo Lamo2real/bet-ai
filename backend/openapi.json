@@ -3556,7 +3556,7 @@
             "description": "Something went wrong on our side."
           }
         },
-        "summary": "Bet intents, paper and live"
+        "summary": "Your bets (paper mode), newest first"
       }
     },
     "/v1/bets/{id}": {
@@ -3752,36 +3752,6 @@
             },
             "description": "The request is not valid. Nothing was changed."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not signed in."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not found."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "The action conflicts with the current state."
-          },
           "429": {
             "content": {
               "application/json": {
@@ -3918,36 +3888,6 @@
               }
             },
             "description": "The request is not valid. Nothing was changed."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not signed in."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not found."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "The action conflicts with the current state."
           },
           "429": {
             "content": {

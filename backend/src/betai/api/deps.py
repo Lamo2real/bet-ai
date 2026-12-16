@@ -5,19 +5,22 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Path, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from betai.adapters import AdapterRegistry
 from betai.api.config import AppConfig
 from betai.api.middleware import RequestLimiter
+from betai.services.execution import ExecutionDeps, IntentHandoff
 from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
     from betai.api.auth import UserResolver
-    from betai.services.execution import IntentHandoff
+
+#: The ``{id}`` path parameter of every route: a non-empty id of at most 128 characters.
+IdPath = Annotated[str, Path(min_length=1, max_length=128)]
 
 
 @dataclass
@@ -62,3 +65,10 @@ def get_session(ctx: AppContext = Depends(get_ctx)) -> Iterator[Session]:
         yield session
     finally:
         session.close()
+
+
+def execution_deps(ctx: AppContext, session: Session) -> ExecutionDeps:
+    """What ACCEPT BET and DON'T BET hand to the execution service for one request."""
+    return ExecutionDeps(
+        session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now, handoff=ctx.handoff
+    )

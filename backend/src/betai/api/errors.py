@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from betai.core.schemas import ApiError
 from betai.core.state_machine import IllegalTransitionError
 
 log = logging.getLogger("betai.api")
@@ -25,6 +26,25 @@ VALIDATION_MESSAGE = (
 UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment."
 RATE_LIMITED_MESSAGE = "Too many requests. Please wait a minute and try again."
 PAYLOAD_TOO_LARGE_MESSAGE = "That request is too big."
+
+_ERROR_DESCRIPTIONS = {
+    400: "The request is not valid. Nothing was changed.",
+    401: "Not signed in.",
+    404: "Not found.",
+    409: "The action conflicts with the current state.",
+    429: "Too many requests.",
+    500: "Something went wrong on our side.",
+}
+
+
+def _documented(*codes: int) -> dict[int | str, dict[str, object]]:
+    return {code: {"model": ApiError, "description": _ERROR_DESCRIPTIONS[code]} for code in codes}
+
+
+#: Error answers documented in the OpenAPI file for routes that need a signed-in user.
+ERROR_RESPONSES = _documented(400, 401, 404, 409, 429, 500)
+#: The same for routes anyone may call (health, app constants): no sign-in, nothing to find or conflict.
+PUBLIC_ERROR_RESPONSES = _documented(400, 429, 500)
 
 
 class ApiHttpError(Exception):

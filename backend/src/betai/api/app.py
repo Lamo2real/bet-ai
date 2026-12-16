@@ -23,7 +23,7 @@ from betai.adapters import AdapterRegistry, default_adapters
 from betai.api.auth import CognitoVerifier, TokenVerifier, UserResolver
 from betai.api.config import AppConfig, load_config
 from betai.api.deps import AppContext, RateLimits
-from betai.api.errors import register_error_handlers
+from betai.api.errors import ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, register_error_handlers
 from betai.api.middleware import (
     BodyLimitMiddleware,
     RateLimitMiddleware,
@@ -134,14 +134,10 @@ def create_app(
     app.state.ctx = ctx
     register_error_handlers(app)
 
-    for router in (
-        read_routes.public,
-        meta_routes.router,
-        read_routes.router,
-        recommendation_routes.router,
-        settings_routes.router,
-    ):
-        app.include_router(router, responses=read_routes.ERROR_RESPONSES)
+    for router in (read_routes.public, meta_routes.router):
+        app.include_router(router, responses=PUBLIC_ERROR_RESPONSES)
+    for router in (read_routes.router, recommendation_routes.router, settings_routes.router):
+        app.include_router(router, responses=ERROR_RESPONSES)
 
     # Outermost first: security headers, CORS (so even 413 and 429 carry CORS headers), rate
     # limit, body size limit. Starlette wraps in reverse order of registration.
