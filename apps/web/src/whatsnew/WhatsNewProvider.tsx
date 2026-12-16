@@ -98,7 +98,8 @@ export function WhatsNewProvider({ children, releases = RELEASES }: { children: 
 
   const startTour = useCallback(() => {
     if (!shown) return;
-    markSeen(shown.releases);
+    // Only an update that just arrived counts as seen: reading the history again keeps cleared marks cleared.
+    if (shown.fresh) markSeen(shown.releases);
     const changes = shown.releases.flatMap((r) => showable(r.changes));
     setShown(null);
     if (changes.length > 0) setTour({ changes, index: 0 });
@@ -218,7 +219,8 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
               ? 'You are on the newest version. Here is what changed since you last looked.'
               : 'Everything that changed, newest first.'}
           </p>
-          <div className="wn-scroll">
+          {/* A long list scrolls: keyboard users need to be able to focus it and scroll with the arrow keys. */}
+          <div className="wn-scroll" role="region" aria-label="What changed" tabIndex={0}>
             {view.releases.map((r) => (
               <section key={r.id} className="wn-release" aria-label={r.title}>
                 {many || !view.fresh ? (
@@ -294,7 +296,11 @@ function WhatsNewTour({
 
   if (!tour || !change) return null;
   const last = tour.index === tour.changes.length - 1;
-  const stop = () => setTour(null);
+  const stop = () => {
+    // The bar unmounts under the focus: send it back to the page so keyboard users keep their place.
+    document.getElementById('main')?.focus({ preventScroll: true });
+    setTour(null);
+  };
   return (
     <Portal>
       <div className="wn-tour-region">

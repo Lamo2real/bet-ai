@@ -1277,6 +1277,7 @@ HANDOFF_FAILED_MESSAGE = (
     "We could not pass this paper bet on to be placed. Nothing was placed. You can try again."
 )
 QUEUE_STOPPED_MESSAGE = "Stopped by STOP BETTING. Nothing was placed."
+QUEUE_ACCOUNT_OFF_MESSAGE = "This account was turned off. Nothing was placed."
 QUEUE_TOO_LATE_MESSAGE = (
     "This paper bet waited too long to be sent, and the price may have changed since you said yes. "
     "Nothing was placed. You can try again."
@@ -1428,6 +1429,9 @@ def _queue_refusal(
     """Every check the worker makes before the adapter call. A (code, reason) pair means refuse."""
     if row.mode != "PAPER" or bi.mode != "PAPER":
         return "LIVE_DISABLED", LIVE_DISABLED_MESSAGE
+    owner = s.get(m.User, row.user_id)
+    if owner is None or owner.status != "ACTIVE":
+        return "ACCOUNT_OFF", QUEUE_ACCOUNT_OFF_MESSAGE
     settings = get_settings(s, row.user_id, lock_shared=True)
     if settings.money.mode != "PAPER":
         return "LIVE_DISABLED", LIVE_DISABLED_MESSAGE

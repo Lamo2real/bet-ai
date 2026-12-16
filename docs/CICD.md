@@ -309,3 +309,7 @@ Nothing below has been done. Do it in this order and stop at any surprise.
 The web workflows assume `openapi-typescript` generates `apps/web/src/api/generated/schema.d.ts`, that the FastAPI app is importable as `betai.api.app:app`, and that the web app reads `VITE_API_BASE_URL`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID` and `VITE_COGNITO_REGION`.
 
 Nothing in this pipeline is financial advice, and no step enables real money submission.
+
+## Repository variable for the administrator
+
+`ADMIN_EMAIL` (GitHub, Settings, Secrets and variables, Variables) becomes `TF_VAR_admin_email` in `deploy.yml`. It names the one administrator: Terraform creates the Cognito user and puts them in the group `admin`. The address is therefore in GitHub and in the Terraform state, never in a committed file. Empty creates the group without a user. See `docs/MULTITENANCY.md`.

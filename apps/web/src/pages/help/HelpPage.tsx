@@ -96,7 +96,8 @@ export default function HelpPage() {
           title="What's new"
           description="After every update we tell you what changed. You can read it again here at any time."
         >
-          <LiquidGlass variant="card" className="f-panel help-whatsnew" data-whatsnew="whatsnew">
+          <div className="help-whatsnew-anchor" data-whatsnew="whatsnew">
+          <LiquidGlass variant="card" className="f-panel help-whatsnew">
             <p className="help-whatsnew__latest">
               <time dateTime={latest.date}>{latest.date}</time> {latest.title}
             </p>
@@ -114,6 +115,7 @@ export default function HelpPage() {
               See everything that changed
             </Button>
           </LiquidGlass>
+          </div>
         </BandSection>
       ) : null}
 
