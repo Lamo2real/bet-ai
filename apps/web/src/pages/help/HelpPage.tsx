@@ -40,7 +40,8 @@ const STEPS: { title: string; text: string; art: ReactNode }[] = [
   },
 ];
 
-const FAQ: { q: string; a: string }[] = [
+/** `anchor` marks an answer that a What's new entry can point at ("Show me"). */
+const FAQ: { q: string; a: string; anchor?: string }[] = [
   {
     q: 'Can it bet on its own?',
     a: 'No. The AI can only suggest. A bet is only made when you press Accept bet and confirm. There is no automatic betting.',
@@ -71,6 +72,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I use bet-ai as an app on my computer?',
+    anchor: 'desktop-app',
     a: 'Yes. In Chrome or Edge, press the install button at the right of the address bar. In Safari on a Mac, choose File, then Add to Dock. On an iPhone or iPad, choose Share, then Add to Home Screen. It then opens in its own window with the bet-ai icon. It still needs an internet connection, so prices and bets are never out of date.',
   },
   {
@@ -158,9 +160,11 @@ export default function HelpPage() {
       <BandSection id="faq" title="Questions people ask">
         <LiquidGlass variant="card" className="f-panel help-faq">
           {FAQ.map((f, i) => (
-            <Disclosure key={f.q} summary={f.q} defaultOpen={i === 0}>
-              <p>{f.a}</p>
-            </Disclosure>
+            <div key={f.q} data-whatsnew={f.anchor}>
+              <Disclosure summary={f.q} defaultOpen={i === 0}>
+                <p>{f.a}</p>
+              </Disclosure>
+            </div>
           ))}
         </LiquidGlass>
       </BandSection>

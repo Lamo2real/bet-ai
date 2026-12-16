@@ -172,10 +172,14 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   overflow-y: auto;
   scrollbar-width: none;
 }
-/* Mark only, 24 px (3 px modules), centred on a 44 px home link (the old 36 px tile plus its 8 px end padding). */
+/* Mark only, 24 px (3 px modules), on a 44 px home link (the old 36 px tile plus its 8 px end padding).
+   The 27 px mark starts 8 px in, not centred (8.5 px), so its 3 px modules land on whole pixels on a
+   1x screen; the half pixel to the left also balances the tick, which sits right of centre. */
 .nav-rail__brand {
   display: grid;
-  place-items: center;
+  place-items: center start;
+  padding-inline-start: var(--space-2);
+  box-sizing: border-box;
   flex: none;
   inline-size: var(--touch-min);
   block-size: var(--touch-min);

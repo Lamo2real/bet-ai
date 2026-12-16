@@ -64,12 +64,28 @@ test.describe('brand icons and the desktop app', () => {
     }
   });
 
-  test('the favicon files and the Apple touch icon are served', async ({ request }) => {
+  test('the SVG favicon is served as SVG', async ({ request }) => {
     const svg = await request.get('/favicon.svg');
     expect(svg.status()).toBe(200);
     expect(svg.headers()['content-type']).toContain('image/svg+xml');
     expect(await svg.text()).toContain('#ff5a1f');
+  });
 
+  test('the SVG favicon is valid and renders in the browser (an XML error would leave the tab icon blank)', async ({ page }) => {
+    await openPage(page, '/', 'Home');
+    const width = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve(img.naturalWidth);
+          img.onerror = () => resolve(0);
+          img.src = '/favicon.svg';
+        }),
+    );
+    expect(width).toBeGreaterThan(0);
+  });
+
+  test('the favicon PNG, the ICO and the Apple touch icon are served', async ({ request }) => {
     expect(await pngSize(request, '/favicon-32.png')).toMatchObject({ width: 32, height: 32 });
     expect(await pngSize(request, '/apple-touch-icon.png')).toMatchObject({ width: 180, height: 180 });
 
@@ -101,5 +117,7 @@ test.describe('brand icons and the desktop app', () => {
     await expect(railBrand).toBeVisible();
     const railMark = (await railBrand.locator('svg.brand-mark').boundingBox())!;
     expect([railMark.width, railMark.height]).toEqual([27, 24]);
+    // Whole pixels, so the 3 px modules stay crisp on a 1x screen (DESIGN_SYSTEM, Brand mark).
+    expect(Number.isInteger(railMark.x) && Number.isInteger(railMark.y), `rail mark at ${railMark.x}, ${railMark.y}`).toBe(true);
   });
 });

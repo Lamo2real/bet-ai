@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
-  <!-- Hand-hinted for 16 px (1 module = 1 px), crisp at 32 and 48 too. Tile --color-base-raised,
-       line --color-text, tick --color-accent. Mark 9 x 8 at (3, 4), on whole pixels. -->
+  <!-- Hand-hinted for 16 px (1 module = 1 px), crisp at 32 and 48 too. Tile color-base-raised,
+       line color-text, tick color-accent. Mark 9 x 8 at (3, 4), on whole pixels. -->
   <rect width="16" height="16" rx="3.5" fill="#0e1014" shape-rendering="auto"/>
   <rect x="3" y="11" width="9" height="1" fill="#f4f5f7"/>
   <rect x="8" y="4" width="2" height="7" fill="#ff5a1f"/>
