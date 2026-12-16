@@ -7,6 +7,19 @@ import { openPage } from './helpers';
  * box lists what changed, "Show me" opens the page and lights up the new thing, and the new thing
  * keeps a "New" mark until it is used.
  */
+/**
+ * The real release list with one older release added at the end, which the person "already saw", so
+ * every real release counts as new (the walk-through needs the releases that point at things on screen).
+ */
+async function seenOnlyAnOlderRelease(page: Page): Promise<void> {
+  const older = { id: 'e2e-older', date: '2025-01-01', title: 'Older', changes: [{ id: 'x', kind: 'new', title: 'Old', plain: 'Old.' }] };
+  await page.route('**/src/whatsnew/releases.json*', async (route) => {
+    const real = (await (await route.fetch()).text()).replace(/^export default /, '').replace(/;\s*$/, '');
+    await route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify([...JSON.parse(real), older])};` });
+  });
+  await page.addInitScript(() => window.localStorage.setItem('bet-ai:whatsnew-seen', 'e2e-older'));
+}
+
 async function cameFromOlderVersion(page: Page): Promise<void> {
   await page.addInitScript(() => {
     if (!window.localStorage.getItem('bet-ai:whatsnew-seen')) window.localStorage.setItem('bet-ai:whatsnew-seen', 'an-older-release');
@@ -14,13 +27,12 @@ async function cameFromOlderVersion(page: Page): Promise<void> {
 }
 
 test.describe("what's new", () => {
-  test('desktop: opens after an update, Show me lights up the new thing, Got it leaves a New mark', async ({ page }) => {
-    await cameFromOlderVersion(page);
+  test('desktop: opens after an update, Show me lights up the new thing, Done leaves a New mark', async ({ page }) => {
+    await seenOnlyAnOlderRelease(page);
     await openPage(page, '/');
     const box = page.getByRole('dialog', { name: "What's new" });
     await expect(box).toBeVisible();
-    await expect(box).toContainText('Your own colours behind the glass');
-    await expect(box).toContainText('The mouse pointer is always the normal arrow');
+    await expect(box).toContainText('Every person has their own private account');
 
     const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
     expect(results.violations).toEqual([]);

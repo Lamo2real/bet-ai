@@ -61,6 +61,7 @@ export type ConnectionStatus = BookmakerAccount['connection'];
 export type FeedStatus = S['Feed']['status'];
 export type HealthStatus = S['HealthReport']['status'];
 export type Notification = S['Notification'];
+export type AdminUser = S['AdminUser'];
 export type StrategyPerformance = S['StrategyPerformance'];
 export type EdgeSummary = S['EdgeSummary'];
 export type EvidenceVerdict = S['EvidenceVerdict'];

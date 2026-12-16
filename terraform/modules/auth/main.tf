@@ -101,3 +101,41 @@ resource "aws_cognito_user_pool_client" "web" {
     refresh_token = "days"
   }
 }
+
+# ---------- The administrator ----------
+# The group `admin` is what makes someone the administrator: its name appears in every access token
+# (`cognito:groups`) and the API and the identity function both check it. It holds one person. Nothing
+# in the app can add someone to it, so a new administrator is a deliberate change here.
+resource "aws_cognito_user_group" "admin" {
+  name         = "admin"
+  user_pool_id = aws_cognito_user_pool.this.id
+  description  = "The one administrator: adds and removes people and manages their data."
+}
+
+# Created only when an email is given (TF_VAR_admin_email, a GitHub variable, never committed).
+# Cognito emails a temporary password. The person is then asked to set up an authenticator app.
+resource "aws_cognito_user" "admin" {
+  count = var.admin_email == "" ? 0 : 1
+
+  user_pool_id             = aws_cognito_user_pool.this.id
+  username                 = var.admin_email
+  desired_delivery_mediums = ["EMAIL"]
+
+  attributes = {
+    email          = var.admin_email
+    email_verified = "true"
+  }
+
+  lifecycle {
+    # After the first sign-in Cognito owns the password and the status.
+    ignore_changes = [password, temporary_password]
+  }
+}
+
+resource "aws_cognito_user_in_group" "admin" {
+  count = var.admin_email == "" ? 0 : 1
+
+  user_pool_id = aws_cognito_user_pool.this.id
+  group_name   = aws_cognito_user_group.admin.name
+  username     = aws_cognito_user.admin[0].username
+}
