@@ -70,7 +70,8 @@ class StakeResult(CamelModel):
     capped_by: StakeCap | None
     #: Plain-language explanation for the UI (several sentences).
     explanation: str
-    #: One short line for the pick card, e.g. "Quarter Kelly: 3.5% of bankroll, cut to the 1% cap".
+    #: One short line for the pick card in plain words, e.g. "Sized to 3.5% of your money, capped at
+    #: your 1% limit". The method name (Kelly) stays in ``explanation`` for the model details.
     summary: str = ""
 
 
@@ -167,16 +168,15 @@ def compute_stake(input: StakeInput) -> StakeResult:
         pct = dec(settings.money.stake.percent_of_bankroll, "percent of bankroll")
         raw = bankroll * pct / 100
         why = f"You chose {dec_to_string(pct)}% of your bankroll ({currency} {fmt_stake(bankroll)})."
-        summary = f"{_pct(pct)}% of bankroll"
+        summary = f"Sized to {_pct(pct)}% of your money"
     else:
         assert bankroll is not None
         f = Decimal(kelly_fraction(input.probability, input.odds))
         fraction = dec(settings.money.stake.kelly_fraction, "Kelly fraction")
-        name = kelly_name(fraction)
         if f <= 0:
             raw = Decimal(0)
             why = "The Kelly formula says there is no edge here, so the stake is 0."
-            summary = f"{name}: no edge, so no stake"
+            summary = "No edge, so no stake"
         else:
             raw = bankroll * f * fraction
             why = (
@@ -184,7 +184,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f"{dec_to_string(to_places(f * 100, 2))}% of your bankroll. "
                 f"You use {dec_to_string(to_places(fraction * 100, 0))}% of that to be careful."
             )
-            summary = f"{name}: {_pct(f * fraction * 100)}% of bankroll"
+            summary = f"Sized to {_pct(f * fraction * 100)}% of your money"
     if raw < 0:
         raw = Decimal(0)
 
@@ -232,7 +232,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" That is more than your per-bet cap of {_pct(pct_cap)}% of your bankroll "
                 f"({money(cap)}), so it is cut to {money(amount)}."
             )
-            summary += f", cut to the {_pct(pct_cap)}% cap"
+            summary += f", capped at your {_pct(pct_cap)}% limit"
     if input.available is not None:
         avail = min_dec(dec(input.available.amount, "available balance"), cap)
         avail_non_neg = Decimal(0) if avail < 0 else avail

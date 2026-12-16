@@ -1,9 +1,11 @@
-"""Port of risk.test.ts."""
+"""Risk checks before a bet: every limit refuses just over its line and lets a bet just under it pass."""
 
 from __future__ import annotations
 
 import re
 from typing import Any
+
+import pytest
 
 from betai.core.risk import RiskFail, RiskInput, RiskOk, check_risk
 from betai.core.schemas import Settings
@@ -50,26 +52,69 @@ def test_global_stop_comes_first_with_a_plain_message() -> None:
     )
 
 
-def test_currency_mismatch() -> None:
+def test_a_stake_in_another_currency_is_refused() -> None:
     assert code(make(stake={"amount": "5.00", "currency": "USD"})) == "CURRENCY_MISMATCH"
 
 
-def test_invalid_stake() -> None:
+def test_a_zero_stake_is_refused() -> None:
     assert code(make(stake=eur("0.00"))) == "INVALID_STAKE"
 
 
-def test_max_stake() -> None:
-    assert code(make(stake=eur("10.01"))) == "MAX_STAKE"
-    assert code(make(stake=eur("10.00"), openExposure=eur("0.00"))) == "OK"
+#: (what is checked, overrides just under the line, overrides just over it, the refusal code).
+#: Defaults: max 10.00 per bet, open exposure 50.00, daily loss 25.00, 5 bets a day, confidence 60,
+#: expected value 5%, picks expire after 30 minutes (``make`` starts at stake 5.00, exposure 10.00).
+LIMITS = [
+    pytest.param(
+        {"stake": eur("10.00"), "openExposure": eur("0.00")},
+        {"stake": eur("10.01")},
+        "MAX_STAKE",
+        id="stake above the max per bet is refused",
+    ),
+    pytest.param(
+        {"openExposure": eur("45.00")},
+        {"openExposure": eur("46.00")},
+        "MAX_EXPOSURE",
+        id="open exposure above the limit is refused",
+    ),
+    pytest.param(
+        {"todaysLoss": eur("20.00")},
+        {"todaysLoss": eur("21.00")},
+        "DAILY_LOSS",
+        id="today's loss plus this stake above the daily loss limit is refused",
+    ),
+    pytest.param(
+        {"betsToday": 4},
+        {"betsToday": 5},
+        "MAX_BETS_PER_DAY",
+        id="one bet more than the daily count is refused",
+    ),
+    pytest.param(
+        {"confidence": 60},
+        {"confidence": 59},
+        "LOW_CONFIDENCE",
+        id="confidence below the minimum is refused",
+    ),
+    pytest.param(
+        {"expectedValue": "0.0500"},
+        {"expectedValue": "0.0499"},
+        "LOW_VALUE",
+        id="expected value below the minimum is refused",
+    ),
+    pytest.param(
+        {"recommendationCreatedAt": "2026-11-29T17:30:00Z"},
+        {"recommendationCreatedAt": "2026-11-29T17:29:00Z"},
+        "TOO_OLD",
+        id="a pick older than the maximum age is refused",
+    ),
+]
 
 
-def test_max_exposure() -> None:
-    assert code(make(openExposure=eur("46.00"))) == "MAX_EXPOSURE"
-    assert code(make(openExposure=eur("45.00"))) == "OK"
-
-
-def test_daily_loss_counts_the_worst_case_of_this_bet_losing_too() -> None:
-    assert code(make(todaysLoss=eur("21.00"))) == "DAILY_LOSS"
+@pytest.mark.parametrize(("under", "over", "refusal"), LIMITS)
+def test_each_limit_refuses_just_over_its_line_and_passes_just_under(
+    under: dict[str, Any], over: dict[str, Any], refusal: str
+) -> None:
+    assert code(make(**under)) == "OK"
+    assert code(make(**over)) == refusal
 
 
 def test_daily_loss_counts_open_bets_placed_today_as_possible_losses() -> None:
@@ -87,25 +132,6 @@ def test_daily_loss_adds_settled_losses_and_open_stakes_and_the_new_stake() -> N
 
 def test_open_stakes_in_another_currency_are_refused() -> None:
     assert code(make(openStakesToday={"amount": "1.00", "currency": "USD"})) == "CURRENCY_MISMATCH"
-    assert code(make(todaysLoss=eur("20.00"))) == "OK"
-
-
-def test_max_bets_per_day() -> None:
-    assert code(make(betsToday=5)) == "MAX_BETS_PER_DAY"
-    assert code(make(betsToday=4)) == "OK"
-
-
-def test_low_confidence() -> None:
-    assert code(make(confidence=59)) == "LOW_CONFIDENCE"
-
-
-def test_low_value() -> None:
-    assert code(make(expectedValue="0.0499")) == "LOW_VALUE"
-    assert code(make(expectedValue="0.0500")) == "OK"
-
-
-def test_too_old() -> None:
-    assert code(make(recommendationCreatedAt="2026-11-29T17:29:00Z")) == "TOO_OLD"
 
 
 def test_bookmaker_not_allowed_only_when_a_list_is_set() -> None:
@@ -119,7 +145,7 @@ def test_competition_not_allowed_only_when_a_list_is_set() -> None:
     assert code(make(s)) == "COMPETITION_NOT_ALLOWED"
 
 
-def test_market_not_allowed() -> None:
+def test_a_switched_off_market_is_refused() -> None:
     s = merge_settings(default_settings(), {"picks": {"markets": ["ANYTIME_GOALSCORER"]}})
     assert code(make(s)) == "MARKET_NOT_ALLOWED"
 
@@ -161,7 +187,7 @@ def test_max_stake_comes_before_max_stake_bankroll() -> None:
     assert code(make(stake=eur("11.00"), bankroll=eur("100.00"))) == "MAX_STAKE"
 
 
-def test_bankroll_currency_mismatch() -> None:
+def test_a_bankroll_in_another_currency_is_refused() -> None:
     assert code(make(bankroll={"amount": "1000.00", "currency": "USD"})) == "CURRENCY_MISMATCH"
 
 

@@ -61,16 +61,16 @@ def test_new_tips_say_how_the_stake_was_sized(env_factory: Make) -> None:
     assert balance is not None
     cap = (balance / 100).quantize(Decimal("0.01"))
     for r in recs:
-        assert r.stake_explanation is not None and r.stake_explanation.startswith("Quarter Kelly: ")
+        assert r.stake_explanation is not None and r.stake_explanation.startswith("Sized to ")
         assert Decimal(r.proposed_stake) <= cap
         if r.stake_capped_by == "BANKROLL_PERCENT":
-            assert r.stake_explanation.endswith("cut to the 1% cap")
+            assert r.stake_explanation.endswith("capped at your 1% limit")
     # The API returns both fields.
     by_id = {t.id: t for t in awaiting_tips(env)}
     shown = [by_id[r.id] for r in recs if r.id in by_id]
     assert shown
     for t in shown:
-        assert t.stake_explanation is not None and t.stake_explanation.startswith("Quarter Kelly")
+        assert t.stake_explanation is not None and t.stake_explanation.startswith("Sized to ")
         assert t.stake_capped_by in (None, "MAX_STAKE_PER_BET", "BANKROLL_PERCENT", "AVAILABLE_BALANCE")
 
 

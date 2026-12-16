@@ -80,7 +80,7 @@ def test_percent_of_bankroll_is_a_percentage_and_rounds_down() -> None:
     r = compute_stake(stake_input(s, bankroll=eur("1234.56")))
     # 0.75% of 1234.56 = 9.2592, rounded down
     assert r.stake == eur("9.25")
-    assert r.summary == "0.75% of bankroll"
+    assert r.summary == "Sized to 0.75% of your money"
 
 
 def test_fractional_kelly_uses_fstar_times_the_fraction() -> None:
@@ -95,14 +95,14 @@ def test_fractional_kelly_uses_fstar_times_the_fraction() -> None:
     # 1000 * 0.10 * 0.25 = 25.00
     assert r.stake == eur("25.00")
     assert "Kelly" in r.explanation
-    assert r.summary == "Quarter Kelly: 2.5% of bankroll"
+    assert r.summary == "Sized to 2.5% of your money"
 
 
 def test_fractional_kelly_is_never_negative() -> None:
     r = compute_stake(stake_input(default_settings(), probability="0.10"))
     assert r.stake == eur("0.00")
     assert "no edge" in r.explanation
-    assert r.summary == "Quarter Kelly: no edge, so no stake"
+    assert r.summary == "No edge, so no stake"
 
 
 def test_fractional_kelly_is_capped_by_max_stake() -> None:
@@ -140,7 +140,7 @@ def test_report_example_quarter_kelly_is_under_the_1_percent_cap() -> None:
     # 1000 * 0.034 * 0.25 = 8.50, under both the 1% cap (10.00) and the biggest-bet limit (10.00)
     assert r.stake == eur("8.50")
     assert r.capped_by is None
-    assert r.summary == "Quarter Kelly: 0.85% of bankroll"
+    assert r.summary == "Sized to 0.85% of your money"
 
 
 @pytest.mark.parametrize(
@@ -164,7 +164,7 @@ def test_bankroll_cap_cuts_kelly_to_1_percent() -> None:
     assert r.uncapped_amount == "25.00"
     assert r.stake == eur("10.00")
     assert r.capped_by == "BANKROLL_PERCENT"
-    assert r.summary == "Quarter Kelly: 2.5% of bankroll, cut to the 1% cap"
+    assert r.summary == "Sized to 2.5% of your money, capped at your 1% limit"
     assert "per-bet cap of 1% of your bankroll (EUR 10.00)" in r.explanation
 
 
@@ -212,7 +212,7 @@ def test_bankroll_cap_percentage_is_configurable() -> None:
     )
     r = compute_stake(stake_input(s, bankroll=eur("1000.00"), available=None))
     assert r.stake == eur("25.00")
-    assert r.summary.endswith("cut to the 2.5% cap")
+    assert r.summary.endswith("capped at your 2.5% limit")
 
 
 def test_available_balance_still_cuts_below_the_bankroll_cap() -> None:
@@ -247,7 +247,7 @@ def test_round_to_rounds_the_sized_stake_down() -> None:
     assert r.uncapped_amount == "8.50"
     assert r.capped_by is None
     assert "Rounded down to EUR 8.00" in r.explanation
-    assert r.summary == "Quarter Kelly: 0.85% of bankroll, rounded down to EUR 8.00"
+    assert r.summary == "Sized to 0.85% of your money, rounded down to EUR 8.00"
 
 
 def test_round_to_below_one_step_means_no_stake() -> None:
@@ -300,7 +300,7 @@ def test_an_empty_wallet_means_no_stake_with_a_plain_reason(balance: str, stake:
     assert r.capped_by is None
     assert r.summary == "Practice wallet is empty, so no stake"
     assert r.explanation.startswith("Your practice wallet is empty")
-    assert "% of bankroll" not in r.summary
+    assert "% of your money" not in r.summary
 
 
 # ---------------------------------------------------------------------------
