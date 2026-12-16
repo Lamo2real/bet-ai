@@ -1,4 +1,4 @@
-"""Port of opportunity.test.ts."""
+"""Opportunity evaluation: value and confidence thresholds, margin removal and risk notes."""
 
 from __future__ import annotations
 

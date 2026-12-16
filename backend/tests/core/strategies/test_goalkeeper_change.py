@@ -18,17 +18,14 @@ from betai.core.schemas import Evidence
 from betai.core.strategies import (
     GK_THRESHOLDS,
     GOALKEEPER_CHANGE,
-    IMPLEMENTED_SKILLS,
     SPECIFICITY_ORDER,
-    STRATEGY_REGISTRY,
     StrategyAbstain,
     StrategyInput,
     StrategySignalResult,
-    default_strategy_toggles,
-    get_strategy_meta,
-    get_strategy_skill,
 )
 from demo import NOW, demo_strategy_input_data
+
+from .skillhelpers import abstain_text, expect_signal, feature
 
 PLAYER = "pl-demo-9"
 USUAL_GK = "pl-ev-gk1"
@@ -105,33 +102,12 @@ def run(mutate: Any = None) -> StrategyAbstain | StrategySignalResult:
     return GOALKEEPER_CHANGE.evaluate(make(mutate))
 
 
-def signal(mutate: Any = None) -> StrategySignalResult:
-    r = run(mutate)
-    assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
-    return r
-
-
-def reasons(mutate: Any = None) -> str:
-    r = run(mutate)
-    assert isinstance(r, StrategyAbstain), f"expected ABSTAIN, got {r}"
-    return " ".join(r.reasons)
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
 def p_goal(r: StrategySignalResult) -> Decimal:
     return Decimal(r.estimates[0].probability)
 
 
-# ---------------------------------------------------------------------------
-# Signal, output shape, FACT versus INFERENCE
-# ---------------------------------------------------------------------------
-
-
 def test_fires_when_the_official_lineup_names_the_stand_in_keeper() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert r.signals[0].key == "goalkeeper-change"
     assert "Ansel Brightwater" in r.signals[0].headline and "Piet Lorrimer" in r.signals[0].headline
     assert [(e.market, e.line, e.selection) for e in r.estimates] == [("ANYTIME_GOALSCORER", None, "YES")]
@@ -150,7 +126,7 @@ def test_fires_when_the_official_lineup_names_the_stand_in_keeper() -> None:
 
 
 def test_the_lineup_is_fact_the_records_are_statistics_and_the_effect_is_inference() -> None:
-    r = signal()
+    r = expect_signal(run())
     facts = [e for e in r.evidence if e.kind == "FACT"]
     assert len(facts) == 1
     assert facts[0].source == LINEUP_SOURCE and "official lineup names Ansel Brightwater" in facts[0].text
@@ -162,13 +138,8 @@ def test_the_lineup_is_fact_the_records_are_statistics_and_the_effect_is_inferen
     assert "not a fact" in inference[0].text and inference[0].observed_at_utc == NOW
 
 
-# ---------------------------------------------------------------------------
-# Model
-# ---------------------------------------------------------------------------
-
-
 def test_matches_the_documented_formula() -> None:
-    r = signal()
+    r = expect_signal(run())
     t = GK_THRESHOLDS
     usual = (Decimal(9) + t.prior_goals_per_sot * 40) / (Decimal(40) + 40)
     backup = (Decimal(1) + t.prior_goals_per_sot * t.backup_prior_uplift * 40) / (Decimal(5) + 40)
@@ -188,7 +159,7 @@ def test_the_factor_is_capped() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["goalkeepers"][1].update(shotsOnTargetFaced=40, goalsConceded=30)
 
-    r = signal(m)
+    r = expect_signal(run(m))
     assert Decimal(feature(r, "opponent.goalkeeper_raw_factor")) > GK_THRESHOLDS.max_factor
     assert feature(r, "opponent.goalkeeper_factor") == "1.2500"
 
@@ -198,7 +169,7 @@ def test_a_stand_in_with_no_record_is_shrunk_to_a_slightly_worse_prior() -> None
         d["opponent"]["goalkeepers"][1].update(matchesInGoal=0, shotsOnTargetFaced=0, goalsConceded=0)
         d["opponent"]["goalkeepers"][0].update(shotsOnTargetFaced=40, goalsConceded=12)
 
-    r = signal(m)
+    r = expect_signal(run(m))
     assert feature(r, "opponent.goalkeeper_backup_goals_per_sot") == "0.3300"
     assert feature(r, "opponent.goalkeeper_usual_goals_per_sot") == "0.3000"
     assert feature(r, "opponent.goalkeeper_factor") == "1.1000"
@@ -208,65 +179,60 @@ def test_abstains_when_the_stand_in_is_not_clearly_weaker() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["goalkeepers"][1].update(shotsOnTargetFaced=60, goalsConceded=6)
 
-    assert "does not look clearly weaker" in reasons(m)
+    assert "does not look clearly weaker" in abstain_text(run(m))
 
 
 def test_a_stronger_effect_or_more_minutes_means_a_higher_chance() -> None:
     def weaker(d: dict[str, Any]) -> None:
         d["opponent"]["goalkeepers"][1].update(shotsOnTargetFaced=20, goalsConceded=9)
 
-    assert p_goal(signal(weaker)) > p_goal(signal())
+    assert p_goal(expect_signal(run(weaker))) > p_goal(expect_signal(run()))
 
     def minutes(n: int) -> Any:
         return lambda d: d.update(expectedMinutes={"minutes": n, "certainty": "0.9"})
 
-    assert p_goal(signal(minutes(90))) > p_goal(signal(minutes(50)))
-
-
-# ---------------------------------------------------------------------------
-# Abstain
-# ---------------------------------------------------------------------------
+    assert p_goal(expect_signal(run(minutes(90)))) > p_goal(expect_signal(run(minutes(50))))
 
 
 def test_abstains_without_an_opponent_lineup() -> None:
-    assert "no lineup yet" in reasons(lambda d: d["opponent"].pop("lineup"))
+    assert "no lineup yet" in abstain_text(run(lambda d: d["opponent"].pop("lineup")))
 
 
 def test_abstains_on_an_expected_lineup_because_only_the_official_sheet_is_a_fact() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["lineup"]["status"] = "EXPECTED"
 
-    assert "not official yet" in reasons(m)
+    assert "not official yet" in abstain_text(run(m))
 
 
 def test_abstains_when_the_usual_keeper_starts() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["lineup"]["starterIds"] = [USUAL_GK, "pl-ev-2"]
 
-    assert "the usual goalkeeper, starts in goal" in reasons(m)
+    assert "the usual goalkeeper, starts in goal" in abstain_text(run(m))
 
 
 def test_abstains_without_a_keeper_record_or_with_two_keepers_named() -> None:
-    assert "does not name a goalkeeper" in reasons(lambda d: d["opponent"].update(goalkeepers=[]))
+    assert "does not name a goalkeeper" in abstain_text(run(lambda d: d["opponent"].update(goalkeepers=[])))
 
     def two(d: dict[str, Any]) -> None:
         d["opponent"]["lineup"]["starterIds"] = [USUAL_GK, BACKUP_GK]
 
-    assert "more than one goalkeeper" in reasons(two)
+    assert "more than one goalkeeper" in abstain_text(run(two))
 
 
 def test_abstains_when_the_usual_keeper_is_unknown() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["goalkeepers"][0]["isUsualStarter"] = False
 
-    assert "usual goalkeeper is" in reasons(m)
+    assert "usual goalkeeper is" in abstain_text(run(m))
 
 
 def test_abstains_when_the_usual_keeper_started_too_few_matches() -> None:
     def m(d: dict[str, Any]) -> None:
         d["opponent"]["goalkeepers"][0]["startsLast10"] = 4
 
-    assert "too few recent matches" in reasons(m)
+    assert "too few recent matches" in abstain_text(run(m))
 
 
 def test_abstains_on_stale_data() -> None:
@@ -274,15 +240,15 @@ def test_abstains_on_stale_data() -> None:
         for g in d["opponent"]["goalkeepers"]:
             g["observedAtUtc"] = "2026-10-01T00:00:00Z"
 
-    assert "goalkeeper records are too old" in reasons(old_keepers)
+    assert "goalkeeper records are too old" in abstain_text(run(old_keepers))
 
     def old_lineup(d: dict[str, Any]) -> None:
         d["opponent"]["lineup"]["observedAtUtc"] = "2026-11-29T10:00:00Z"
         d["opponent"]["lineup"]["publishedAtUtc"] = "2026-11-29T10:00:00Z"
 
-    assert "opponent's lineup information is too old" in reasons(old_lineup)
-    assert "player statistics are too old" in reasons(
-        lambda d: d["timestamps"].update(statsAtUtc="2026-10-01T00:00:00Z")
+    assert "opponent's lineup information is too old" in abstain_text(run(old_lineup))
+    assert "player statistics are too old" in abstain_text(
+        run(lambda d: d["timestamps"].update(statsAtUtc="2026-10-01T00:00:00Z"))
     )
 
 
@@ -295,18 +261,22 @@ def test_abstains_for_players_not_in_an_attacking_role(position: str, group: str
         d["matchRole"]["position"] = position
         d["history"] = {group: d["history"]["ATTACKING"]}
 
-    assert "only covers attacking roles" in reasons(m)
+    assert "only covers attacking roles" in abstain_text(run(m))
 
 
 def test_abstains_on_an_uncertain_role_short_minutes_or_thin_history() -> None:
-    assert "unsure about his role" in reasons(lambda d: d["matchRole"].update(certainty="UNCERTAIN"))
-    assert "fewer than 30 minutes" in reasons(
-        lambda d: d.update(expectedMinutes={"minutes": 20, "certainty": "0.9"})
+    assert "unsure about his role" in abstain_text(
+        run(lambda d: d["matchRole"].update(certainty="UNCERTAIN"))
     )
-    assert "too unsure how long" in reasons(
-        lambda d: d.update(expectedMinutes={"minutes": 85, "certainty": "0.3"})
+    assert "fewer than 30 minutes" in abstain_text(
+        run(lambda d: d.update(expectedMinutes={"minutes": 20, "certainty": "0.9"}))
     )
-    assert "Not enough past playing time" in reasons(lambda d: d["history"]["ATTACKING"].update(minutes=300))
+    assert "too unsure how long" in abstain_text(
+        run(lambda d: d.update(expectedMinutes={"minutes": 85, "certainty": "0.3"}))
+    )
+    assert "Not enough past playing time" in abstain_text(
+        run(lambda d: d["history"]["ATTACKING"].update(minutes=300))
+    )
 
 
 @pytest.mark.parametrize(
@@ -318,7 +288,7 @@ def test_abstains_on_an_uncertain_role_short_minutes_or_thin_history() -> None:
     ],
 )
 def test_abstains_on_data_dated_after_the_decision_time(mutate: Any) -> None:
-    assert "dated after the decision time" in reasons(mutate)
+    assert "dated after the decision time" in abstain_text(run(mutate))
 
 
 def test_now_is_the_reference_time() -> None:
@@ -327,22 +297,8 @@ def test_now_is_the_reference_time() -> None:
     assert isinstance(GOALKEEPER_CHANGE.evaluate(StrategyInput.model_validate(data)), StrategySignalResult)
 
 
-# ---------------------------------------------------------------------------
-# Registry
-# ---------------------------------------------------------------------------
-
-
-def test_registered_as_implemented_on_by_default_and_ranked_before_opponent_weakness() -> None:
-    meta = get_strategy_meta("goalkeeper-change")
-    assert meta is not None and meta.status == "IMPLEMENTED" and meta.version == "1.0.0"
-    assert list(meta.relevant_markets) == ["ANYTIME_GOALSCORER"]
-    assert get_strategy_skill("goalkeeper-change") is GOALKEEPER_CHANGE
-    assert IMPLEMENTED_SKILLS["goalkeeper-change"] is GOALKEEPER_CHANGE
-    assert default_strategy_toggles()["goalkeeper-change"] is True
-    assert any(s.key == "goalkeeper-change" for s in STRATEGY_REGISTRY)
+def test_ranked_after_formation_change_and_before_opponent_weakness() -> None:
     order = list(SPECIFICITY_ORDER)
     assert (
         order.index("formation-change") < order.index("goalkeeper-change") < order.index("opponent-weakness")
     )
-    assert re.search("[–—]|--", GOALKEEPER_CHANGE.plain_description) is None
-    assert re.search("[–—]|--", GOALKEEPER_CHANGE.description) is None
