@@ -1,14 +1,20 @@
 [
   {
-    "id": "2026-12-16-lettering",
+    "id": "2026-12-16-own-sign-in",
     "date": "2026-12-16",
-    "title": "A calmer sign in page and new lettering",
+    "title": "Sign in right here, and a cleaner bar on phones",
     "changes": [
       {
-        "id": "elegant-sign-in",
+        "id": "own-sign-in",
+        "kind": "new",
+        "title": "Sign in right here",
+        "plain": "bet-ai now has its own sign in, new password and reset screens, so you never land on a plain grey Amazon page. The first time you sign in with the temporary password from your email, it asks you to choose your own. Forgot it? Ask for a code by email and pick a new one."
+      },
+      {
+        "id": "phone-tab-bar",
         "kind": "improved",
-        "title": "A calmer sign in page",
-        "plain": "The sign in page is simpler and easier on the eye: one clear title, one line about what the app does, and one big Sign in button. It still says that this is paper mode and no real money is used."
+        "title": "Clear icons in the phone bar",
+        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Live and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Screen readers still read each name."
       },
       {
         "id": "two-typefaces",

@@ -9,7 +9,8 @@ import { WEB_ROOT } from './support/env.mjs';
  * width, readable headings, big decision buttons, and a bottom bar that never hides content.
  */
 
-const WIDTHS = [320, 360, 375, 390, 414, 430, 480, 600, 768, 820, 834, 1024, 1180, 1280, 1366, 1440, 1536, 1728, 1920, 2560, 3840];
+// 402 is iPhone 17, 420 iPhone Air, 440 iPhone 17 Pro Max (CSS px).
+const WIDTHS = [320, 360, 375, 390, 402, 414, 420, 430, 440, 480, 600, 768, 820, 834, 1024, 1180, 1280, 1366, 1440, 1536, 1728, 1920, 2560, 3840];
 
 function heightFor(width: number): number {
   const layout = layoutFor(width);

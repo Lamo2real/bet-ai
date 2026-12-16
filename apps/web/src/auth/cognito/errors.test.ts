@@ -41,6 +41,6 @@ describe('mapError', () => {
   });
 
   it('no message uses dashes as punctuation', () => {
-    for (const m of Object.values(AUTH_ERRORS)) expect(m).not.toMatch(/[–—]|--/);
+    for (const m of Object.values(AUTH_ERRORS)) expect(m).not.toMatch(/[\u2013\u2014]|--/);
   });
 });

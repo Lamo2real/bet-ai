@@ -111,6 +111,10 @@ run "csp_allows_only_self_api_and_cognito" {
     error_message = "The CSP must allow only self, the API origin and the Cognito domains."
   }
   assert {
+    condition     = strcontains(one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).content_security_policy).content_security_policy, "https://cognito-idp.eu-north-1.amazonaws.com")
+    error_message = "connect-src must allow the Cognito user pool API: the in-app sign-in calls it from the browser."
+  }
+  assert {
     condition     = one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).strict_transport_security).access_control_max_age_sec >= 31536000 && one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).frame_options).frame_option == "DENY"
     error_message = "HSTS for at least a year and frames denied."
   }
