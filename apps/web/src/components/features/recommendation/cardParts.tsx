@@ -80,15 +80,22 @@ export function MatchHeader({
   titleRef,
   titleStyle,
   className,
+  headingLevel,
 }: {
   fixture: FixtureSummary;
   timeZone: string;
   titleRef?: Ref<HTMLSpanElement>;
   titleStyle?: CSSProperties;
   className?: string;
+  /** Set where the line heads a group of picks (Picks), so a screen reader can jump between matches. */
+  headingLevel?: number;
 }) {
   return (
-    <p className={['rec-card__fixture', className ?? ''].join(' ')}>
+    <p
+      className={['rec-card__fixture', className ?? ''].join(' ')}
+      role={headingLevel !== undefined ? 'heading' : undefined}
+      aria-level={headingLevel}
+    >
       <span className="rec-card__competition">{fixture.competition}</span>
       <span className="rec-card__match" ref={titleRef} style={titleStyle}>
         {fixture.homeTeam} vs {fixture.awayTeam}

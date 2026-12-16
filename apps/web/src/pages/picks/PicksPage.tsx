@@ -198,7 +198,7 @@ export default function PicksPage() {
                     .join(' ')}
                   style={enter !== null ? ({ '--i': enter } as CSSProperties) : undefined}
                 >
-                  {firstOfMatch ? <MatchHeader fixture={r.fixture} timeZone={timeZone} className="picks-match plate-band" /> : null}
+                  {firstOfMatch ? <MatchHeader fixture={r.fixture} timeZone={timeZone} className="picks-match plate-band" headingLevel={3} /> : null}
                   <RecommendationCard rec={r} listIndex={i} showMatch={false} />
                 </li>
               );

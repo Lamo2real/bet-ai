@@ -14,11 +14,11 @@ import {
   CircleDashed,
   CircleHelp,
   CircleX,
+  Clock,
   Flag,
   Hourglass,
   LoaderCircle,
   Send,
-  TriangleExclamationPoint,
 } from 'lucide-react';
 import type { BetIntent, BetIntentState, BetView, Recommendation } from '../../../api/types';
 import { formatMoney, formatOdds, formatPercent, timeAgo } from '../../../lib/format';
@@ -36,7 +36,7 @@ import './bets.css';
 
 const STATE_ICON: Record<BetIntentState, ReactNode> = {
   CREATED: <CircleDashed aria-hidden="true" />,
-  AWAITING_USER: <TriangleExclamationPoint aria-hidden="true" />,
+  AWAITING_USER: <Clock aria-hidden="true" />,
   ACCEPTED_BY_USER: <CircleCheck aria-hidden="true" />,
   REVALIDATING: <LoaderCircle aria-hidden="true" />,
   SUBMISSION_PENDING: <Send aria-hidden="true" />,

@@ -10,7 +10,7 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   ACCEPT_NEEDS_REAPPROVAL: 'Needs your OK again',
   BET_INTENT_CREATED: 'Bet started',
   BET_CREATED: 'Bet prepared',
-  BET_AWAITING_USER: 'Needs your OK again',
+  BET_AWAITING_USER: 'Waiting for your OK',
   BET_ACCEPTED_BY_USER: 'You accepted the bet',
   BET_REVALIDATING: 'Checking the price again',
   BET_SUBMISSION_PENDING: 'Sending the bet',

@@ -21,7 +21,7 @@ description: Review any change touching bet-ai ACCEPT BET, DON'T BET, bet intent
 5. **Global stop:** checked at accept, immediately before adapter submit, and for queued or retried messages.
 6. **No blind retry:** timeouts and unclear responses go to `SUBMISSION_UNKNOWN`; only status queries follow; resubmission blocked until reconciled.
 7. **State machine:** all transitions go through the core transition table; illegal transitions raise `IllegalTransitionError`; every transition writes `bet_status_events` and `audit_events`.
-8. **Truthful UI:** only `BOOKMAKER_ACCEPTED` maps to BET ACCEPTED / PAPER BET PLACED.
+8. **Truthful UI:** only `BOOKMAKER_ACCEPTED` maps to "Bet placed" / "Paper bet placed" (and `SETTLED` or `VOIDED` keep it).
 9. **Paper isolation:** PAPER intents can never reach a real adapter; LIVE requires `money.mode = LIVE`, a provider with `BET_PLACEMENT = SUPPORTED` and Stage 7 enablement.
 10. **Money math:** `Decimal` and decimal strings only, never `float`; currency always stored.
 11. **Secrets:** bookmaker credentials read only in the execution path, never logged, never returned to the browser or an MCP tool.

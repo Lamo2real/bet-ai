@@ -16,7 +16,7 @@ In one sentence for a 12-year-old: *"The app spots footballers playing a surpris
 2. **Paper first.** Every account starts in PAPER mode (pretend money). LIVE mode (real money) is locked until Stage 7 and needs explicit approval.
 3. **No invented data.** Until licensed feeds are connected, every record is fictional, carries `dataSource: "DEMO"` and shows a DEMO badge.
 4. **Probability is not confidence.** Every pick shows both, labelled and explained separately.
-5. **A click is not a bet.** Only a confirmed bookmaker acceptance is shown as BET ACCEPTED (PAPER BET PLACED in paper mode).
+5. **A click is not a bet.** Only a confirmed bookmaker acceptance is shown as "Bet placed" ("Paper bet placed" in paper mode).
 6. **Plain words first, jargon second.** Every number has a "What does this mean?" explanation.
 
 ## 2. Personas
@@ -182,7 +182,7 @@ Implemented in the backend execution service (`backend/src/betai/services/execut
 | FR-59 | 10. Submit through the supported API (paper adapter until Stage 7). | AC-59: Intent passes `ACCEPTED_BY_USER` > `REVALIDATING` > `SUBMISSION_PENDING`; submission happens only inside the execution service. | designed (paper: mocked; live: blocked) |
 | FR-60 | 11. Record actual response, accepted odds, stake, potential return, timestamp, platform reference and status. | AC-60: `BetIntent` fields populated and an append-only history entry and audit event written for each transition. | designed |
 | FR-61 | 12. Update the dashboard and send a confirmation or failure notification. | AC-61: Inbox, Bets and Overview refresh; a `BET_ACCEPTED`, `BET_REJECTED` or `BET_FAILED` notification is created. | designed |
-| FR-62 | Only a confirmed bookmaker acceptance shows BET ACCEPTED (PAPER BET PLACED in paper mode). | AC-62: UI maps only `BOOKMAKER_ACCEPTED` (and later `SETTLED`) to that label; `SUBMISSION_PENDING` shows "Sending to bookmaker". | designed |
+| FR-62 | Only a confirmed bookmaker acceptance shows "Bet placed" ("Paper bet placed" in paper mode). | AC-62: UI maps only `BOOKMAKER_ACCEPTED` (and later `SETTLED`) to that label; `SUBMISSION_PENDING` shows "Sending to bookmaker". | designed |
 | FR-63 | Pending or unknown bookmaker status is shown exactly and blocks another submission until reconciled. | AC-63: `SUBMISSION_UNKNOWN` shows "We are not sure the bet went through. We are checking. Do not place it again elsewhere."; ACCEPT BET disabled for that pick. | designed |
 | FR-64 | Duplicate bets are impossible. | AC-64: Same `idempotencyKey` returns the existing intent; DB unique constraint on live intents per recommendation; double click sends one request. | designed |
 | FR-65 | In LIVE mode, ACCEPT BET opens a confirmation sheet with exact terms (event, player, selection, price, stake, bookmaker, "real money"). In PAPER mode one click is enough. | AC-65: LIVE sheet requires a second deliberate press of "Place real bet EUR 10.00"; Escape or Cancel submits nothing. | designed (LIVE: blocked) |

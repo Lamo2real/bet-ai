@@ -139,6 +139,17 @@ const AcceptSheetHost = memo(function AcceptSheetHost({
   );
 });
 
+/**
+ * On Picks the match line is drawn once, above the first pick of the match (showMatch is false on the
+ * cards). The title that travels to the detail page is then that group line: walk back from this
+ * card's list item to the item that opens its match.
+ */
+function groupMatchTitle(wrap: HTMLElement | null): HTMLElement | null {
+  let item = wrap?.closest('.picks-list__item') ?? null;
+  while (item && !item.classList.contains('picks-list__item--match')) item = item.previousElementSibling;
+  return item?.querySelector<HTMLElement>('.rec-card__match') ?? null;
+}
+
 function RecommendationCardImpl({ rec, expanded = false, listIndex, showMatch = true, className }: RecommendationCardProps) {
   const timeZone = useTimeZone();
   const overview = useOverview();
@@ -173,7 +184,7 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, showMatch = 
   const onOpenDetail = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     nameSharedParts(rec.id, [
-      [titleRef.current, 'title'],
+      [showMatch ? titleRef.current : groupMatchTitle(wrapRef.current), 'title'],
       [oddsRef.current, 'odds'],
       [chipsRef.current, 'chips'],
     ]);

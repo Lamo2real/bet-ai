@@ -17,6 +17,18 @@
         "plain": "A pick now says, for example, \"Our chance is 4 points higher\" and \"+6% expected return\". Chances read like \"28% (about 1 in 4)\". The longer explanations sit behind the ? buttons."
       },
       {
+        "id": "picks-intro",
+        "kind": "improved",
+        "title": "The top of Picks says when picks come",
+        "plain": "It now says picks usually appear about 1 hour before kick-off, when lineups come out. As before, nothing is placed until you press Accept bet and then confirm."
+      },
+      {
+        "id": "picks-tips",
+        "kind": "improved",
+        "title": "Shorter labels on a pick",
+        "plain": "Confidence is now just called Confidence. That it is not the chance of winning is explained behind its ? button. The model details no longer repeat the proposed stake, which the card already shows."
+      },
+      {
         "id": "ran-out-of-time",
         "kind": "improved",
         "title": "\"Ran out of time\" instead of \"Closed\"",
@@ -29,10 +41,28 @@
         "plain": "The box uses normal sentences instead of capital letters, for example \"Paper bet placed\". All its buttons sit together at the bottom. The amount you could get back is the same amount the server works out. Paper bets still use no real money."
       },
       {
+        "id": "blocked-setting-links",
+        "kind": "improved",
+        "title": "A blocked bet opens the exact setting",
+        "plain": "When a bet is blocked by a setting, the link now opens that setting and highlights it. It uses the same name as on Settings, for example \"Emergency stop\"."
+      },
+      {
+        "id": "quiet-chips",
+        "kind": "improved",
+        "title": "Quieter labels on other pages",
+        "plain": "\"Playing now\" on Live, \"Administrator\" and \"Demo account\" no longer have a sparkle icon and amber colour. Amber is kept for our estimate and the main button."
+      },
+      {
         "id": "activity-words",
         "kind": "improved",
         "title": "The activity log says who did what in words",
         "plain": "On System health, Recent activity now says \"by bet-ai\" or \"by Paper wallet\" instead of internal names, and leaves out lines that only repeated the title."
+      },
+      {
+        "id": "history-wait-words",
+        "kind": "fixed",
+        "title": "Bet history no longer asks for a second OK",
+        "plain": "The step before you accept a bet is now called \"Waiting for your OK\", in My bets and in Recent activity. It used to say you needed to OK it again, which was not true."
       }
     ]
   },

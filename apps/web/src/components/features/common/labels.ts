@@ -214,8 +214,8 @@ export const UNSURE_TEXT = {
 
 export const BET_STATE_INFO: Record<BetIntentState, StatusInfo> = {
   CREATED: { label: 'Created', tone: 'neutral', explain: 'The bet was just made in the app.' },
-  AWAITING_USER: { label: 'Needs your OK again', tone: 'warning', explain: 'Something changed, so we need you to accept it again.' },
-  ACCEPTED_BY_USER: { label: 'Accepted', tone: 'info', explain: 'You accepted. We are about to check the price.' },
+  AWAITING_USER: { label: 'Waiting for your OK', tone: 'neutral', explain: 'The bet is waiting for you to accept it.' },
+  ACCEPTED_BY_USER: { label: 'You said yes', tone: 'info', explain: 'You accepted. We are about to check the price.' },
   REVALIDATING: { label: 'Checking price', tone: 'info', explain: 'We are checking the price and your limits again.' },
   SUBMISSION_PENDING: { label: 'Sending', tone: 'info', explain: 'The bet is being sent. Waiting for an answer.' },
   BOOKMAKER_ACCEPTED: { label: 'Placed', tone: 'positive', explain: 'The bet is placed. Waiting for the match to finish.' },
