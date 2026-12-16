@@ -19,11 +19,11 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
-      run_e2e:
-        description: "Also run the Playwright job (informational, about 15 minutes)."
+      skip_e2e:
+        description: "Skip the Playwright job (informational, about 15 minutes)."
         type: boolean
         required: false
-        default: true
+        default: false
 
 permissions: {}
 
@@ -79,8 +79,10 @@ jobs:
 
   e2e:
     name: Playwright against the local Python API
-    # inputs.run_e2e is only set when called; push, pull_request and manual runs always run it.
-    if: inputs.run_e2e != false
+    # inputs.skip_e2e is only set when called. On push, pull_request and manual runs it is null,
+    # which is falsy, so the job runs. Do not write `inputs.x != false`: GitHub expressions treat
+    # null and false as equal, so that skips the job on every normal run.
+    if: ${{ !inputs.skip_e2e }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

@@ -126,7 +126,7 @@ On AWS the API hands an accepted paper bet to the execution queue (`EXECUTION_HA
 
 - **AWS:**
   1. STOP BETTING on.
-  2. Pick the restore time (before the incident). Aurora restores a cluster, not an instance: `aws rds restore-db-cluster-to-point-in-time --source-db-cluster-identifier bet-ai-<stage> --db-cluster-identifier bet-ai-<stage>-restore --restore-to-time <UTC>`, then add a `db.serverless` instance to it. If the cluster was deleted or replaced, restore from the final snapshot `bet-ai-<stage>-final` (taken in every stage since 2026-12-16) or from the retained automated backups. Never exercised on AWS.
+  2. Pick the restore time (before the incident). Aurora restores a cluster, not an instance: `aws rds restore-db-cluster-to-point-in-time --source-db-cluster-identifier bet-ai-<stage> --db-cluster-identifier bet-ai-<stage>-restore --restore-to-time <UTC>`, then add a `db.serverless` instance to it. If the cluster was deleted or replaced, restore from the final snapshot `bet-ai-<stage>-final` (taken in every stage since 2026-12-16) or from the retained automated backups. Never exercised on AWS. The snapshot name is fixed, so a second delete or replacement of the same stage fails in RDS with `DBClusterSnapshotAlreadyExists` until the old `bet-ai-<stage>-final` snapshot is copied to a new name and then deleted (by the owner, in the console or the CLI). Do this before any planned rebuild of dev.
   3. Validate the restored instance (row counts, latest `audit_events`).
   4. Point the stack at the restored instance (Terraform variable or secret update in `terraform/envs/<stage>`), plan, review and apply.
   5. Reconcile every intent that changed after the restore time against the provider (2.3). The provider is the source of truth for bets placed after the restore point.
@@ -142,7 +142,7 @@ On AWS the API hands an accepted paper bet to the execution queue (`EXECUTION_HA
   1. Runaway schedule: disable the EventBridge rule.
   2. Logs: lower retention or log level.
   3. NAT: prefer VPC endpoints for AWS services.
-  4. Disposable stage not needed: `npm run destroy:dev -w @bet-ai/infra` (asks for confirmation; RDS snapshot retained).
+  4. Disposable stage not needed: the owner destroys it from `terraform/envs/<stage>` (the database leaves the final snapshot `bet-ai-<stage>-final`; an older snapshot with that name must be renamed or deleted first, see 2.6).
 - **Verify:** daily cost trend flattens next day.
 
 ## 3. On-call for one person

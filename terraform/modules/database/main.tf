@@ -106,7 +106,8 @@ resource "aws_rds_cluster" "this" {
 
   # auto_minor_version_upgrade is on, so AWS raises the minor version in a maintenance window. Without
   # this, the next plan would try to set engine_version back to the old pin (a downgrade, which fails).
-  # Raise var.engine_version on purpose for a major upgrade (docs/AWS_ARCHITECTURE.md).
+  # For a major upgrade, raise var.engine_version and parameter_group_family and remove this ignore
+  # for that one apply (docs/AWS_ARCHITECTURE.md).
   lifecycle {
     ignore_changes = [engine_version]
   }

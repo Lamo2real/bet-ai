@@ -83,7 +83,7 @@ jobs:
     if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
     uses: ./.github/workflows/web-ci.yml
     with:
-      run_e2e: false
+      skip_e2e: true
     permissions:
       contents: read
 
