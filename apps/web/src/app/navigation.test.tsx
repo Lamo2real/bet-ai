@@ -122,8 +122,9 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByText('Today')).toBeInTheDocument();
     expect(within(nav).getByText('Money')).toBeInTheDocument();
     expect(within(nav).getByText('System')).toBeInTheDocument();
-    // 9 pages plus Stop betting at the end of System.
-    expect(within(nav).getAllByRole('link')).toHaveLength(10);
+    // 9 pages, Stop betting at the end of System and the brand link home. This user is not the administrator, who also gets the People link (12).
+    expect(within(nav).getAllByRole('link')).toHaveLength(11);
+    expect(within(nav).getByRole('link', { name: 'bet-ai, Home' })).toHaveAttribute('href', '/');
     const system = within(nav).getByRole('list', { name: 'System' });
     expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'Stop betting']);
   });
@@ -166,6 +167,14 @@ describe('navigation by screen width', () => {
           .slice(-2),
       ).toEqual(['People', 'Stop betting']),
     );
+  });
+
+  it('the rail mark links home too and never takes the current page mark', () => {
+    renderAt(1024);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const brand = within(nav).getByRole('link', { name: 'bet-ai, Home' });
+    expect(brand).toHaveAttribute('href', '/');
+    expect(brand).not.toHaveAttribute('aria-current');
   });
 
   it('marks the current page', () => {

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 8" width="576" height="512">
+  <title>bet-ai</title>
+  <!-- One colour: same geometry as mark.svg, everything in currentColor. -->
+  <g fill="currentColor">
+    <rect x="0" y="7" width="9" height="1"/>
+    <rect x="5" y="0" width="2" height="7"/>
+  </g>
+</svg>

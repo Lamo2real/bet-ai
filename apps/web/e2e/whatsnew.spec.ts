@@ -40,11 +40,19 @@ test.describe("what's new", () => {
     await box.getByRole('button', { name: 'Show me' }).click();
     await expect(box).toHaveCount(0);
     const bar = page.getByRole('region', { name: "What's new, walk through" });
-    await expect(bar).toContainText('1 of 3');
+    await expect(bar).toContainText('1 of 4');
     await expect(page).toHaveURL(/\/settings\/money\/stop$/);
     await expect(page.locator('[data-whatsnew="nav-stop"]')).toHaveAttribute('data-whatsnew-focus', '');
 
     await bar.getByRole('button', { name: 'Next' }).click();
+    await expect(bar).toContainText('2 of 4');
+    await expect(page).toHaveURL(/\/help$/);
+    // The desktop app answer in the Help questions.
+    await expect(page.locator('[data-whatsnew="desktop-app"]')).toHaveAttribute('data-whatsnew-focus', '');
+    await expect(page.locator('[data-whatsnew="desktop-app"]')).toContainText('Can I use bet-ai as an app on my computer?');
+
+    await bar.getByRole('button', { name: 'Next' }).click();
+    await expect(bar).toContainText('3 of 4');
     await expect(page).toHaveURL(/\/help$/);
     await expect(page.locator('[data-whatsnew="whatsnew"]')).toHaveAttribute('data-whatsnew-focus', '');
 
