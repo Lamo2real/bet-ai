@@ -12,7 +12,6 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, cast
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -24,6 +23,7 @@ from betai.services.basics import notify
 from betai.services.bets import assemble_intents, recompute_wallet
 from betai.services.closing import backfill_closing_lines, safe_record_closing_line
 from betai.services.execution import persist_transition
+from betai.services.lookups import MARKET_TYPES, SELECTIONS, as_literal
 from betai.services.markets import StatLine, market_label, selection_result
 from betai.util import new_id, norm_line
 
@@ -35,6 +35,21 @@ class SettleSummary:
     lost: int = 0
     voided: int = 0
     closing_lines_backfilled: int = 0
+
+
+def stat_line(stats: m.PlayerMatchStatistic | None) -> StatLine | None:
+    """The numbers bets settle on and predictions are scored against (None without a stats row)."""
+    if stats is None:
+        return None
+    return StatLine(
+        stats.minutes,
+        stats.shots,
+        stats.shots_on_target,
+        stats.goals,
+        stats.assists,
+        stats.passes,
+        stats.tackles,
+    )
 
 
 def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> SettleSummary:
@@ -71,20 +86,9 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
                 m.PlayerMatchStatistic.fixture_id == fixture_id, m.PlayerMatchStatistic.player_id == player_id
             )
         ).first()
-        stat_line = (
-            None
-            if stats is None
-            else StatLine(
-                stats.minutes,
-                stats.shots,
-                stats.shots_on_target,
-                stats.goals,
-                stats.assists,
-                stats.passes,
-                stats.tackles,
-            )
-        )
-        result = selection_result(cast(Any, market_type), norm_line(line), cast(Any, selection), stat_line)
+        market = as_literal(MARKET_TYPES, market_type)
+        side = as_literal(SELECTIONS, selection)
+        result = selection_result(market, norm_line(line), side, stat_line(stats))
         stake = dec(bet.stake)
         if result == "WON":
             payout = stake * dec(bet.accepted_odds)
@@ -129,7 +133,7 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
         )
         session.flush()
         safe_record_closing_line(session, bet.id)
-        label = market_label(cast(Any, market_type), norm_line(line), cast(Any, selection))
+        label = market_label(market, norm_line(line), side)
         notify(
             session,
             user_id=user_id,
