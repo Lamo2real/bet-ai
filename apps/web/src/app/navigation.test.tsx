@@ -106,7 +106,17 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByText('Today')).toBeInTheDocument();
     expect(within(nav).getByText('Money')).toBeInTheDocument();
     expect(within(nav).getByText('System')).toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    // 9 pages plus the brand link home. This user is not the administrator, who also gets the People link (11).
+    expect(within(nav).getAllByRole('link')).toHaveLength(10);
+    expect(within(nav).getByRole('link', { name: 'bet-ai, Home' })).toHaveAttribute('href', '/');
+  });
+
+  it('the rail mark links home too and never takes the current page mark', () => {
+    renderAt(1024);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const brand = within(nav).getByRole('link', { name: 'bet-ai, Home' });
+    expect(brand).toHaveAttribute('href', '/');
+    expect(brand).not.toHaveAttribute('aria-current');
   });
 
   it('marks the current page', () => {

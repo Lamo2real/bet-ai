@@ -30,8 +30,9 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (451 tests in 53 files, 2026-12-16) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (470 tests in 55 files, 2026-12-16) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
+| `npm run icons -w @bet-ai/web` | Rebuilds the favicon and app icons in `public/` from the SVG masters in `brand/` (uses the Playwright Chromium) |
 
 ## Sign-in (Cognito)
 
@@ -94,6 +95,18 @@ The card also names the release (`release` in `version.json`, taken from `src/wh
 - **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`). Old hashed files under `assets/` are kept, so a tab still on the previous build can load its lazy routes.
 - **Toasts.** While the card is on screen it sets `--update-lift` on `<html>` and toasts stack above it, so neither covers the other's buttons.
 
+## Install as a desktop app
+
+bet-ai is an installable web app (a PWA without offline mode). Once it is served over HTTPS (CloudFront), it can be installed and then opens in its own window with its own icon in the Dock, the taskbar or the Start menu:
+
+- **Chrome or Edge** (macOS, Windows, Linux): the install button at the right of the address bar, or the menu, then **Cast, save and share**, **Install page as app** (Edge: **Apps**, **Install this site as an app**).
+- **Safari on macOS** (Sonoma or later): **File**, **Add to Dock**.
+- **Safari on iPhone or iPad**: **Share**, **Add to Home Screen**.
+
+What makes it installable: `public/manifest.webmanifest` (name `bet-ai`, `start_url` `/`, `display: standalone`, theme and background `#07080b`, which is `--color-base`), linked from `index.html` with `theme-color` and the Apple meta tags. Icons (all in `public/`, built by `npm run icons` from `brand/`): `favicon.svg` (hinted for 16 px), `favicon-32.png`, `favicon.ico` (16, 32 and 48), `apple-touch-icon.png` (180, full bleed), and `icons/` with 192 and 512 (desktop icon on the macOS grid), maskable 192 and 512, and a monochrome 512.
+
+**No service worker, on purpose.** Chrome and Edge install from the manifest alone. A cache would risk showing old prices, bets or balances, so the installed app always loads live from the server like the browser tab does, and it needs a connection. The update card and What's new work the same way in the installed window. Caching: `deploy.yml` uploads the icons with a one day cache and the manifest with `no-cache` (`docs/DEPLOYMENT.md`).
+
 ## Structure
 
 ```
@@ -102,7 +115,7 @@ src/
 ├─ app/                        Shell: routes, top bar, navigation (bottom bar on phones, rail and sidebar larger), error pages
 ├─ pages/                      One folder per route: overview, picks, live, bets, accounts, performance, settings, health, help
 ├─ components/
-│  ├─ ui/                      Buttons, inputs, dialogs, bottom sheet, toast, badges, skeletons
+│  ├─ ui/                      Brand mark, buttons, inputs, dialogs, bottom sheet, toast, badges, skeletons
 │  ├─ glass/                   Liquid-glass renderer with fallbacks
 │  ├─ features/                Recommendation card, bets view, charts, help illustrations
 │  ├─ settings/                The settings "orchard" tree, editors and search

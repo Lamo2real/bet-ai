@@ -13,6 +13,27 @@
     ]
   },
   {
+    "id": "2026-12-16-brand",
+    "date": "2026-12-16",
+    "title": "A simpler logo, and bet-ai as an app",
+    "changes": [
+      {
+        "id": "brand-mark",
+        "kind": "improved",
+        "title": "A simpler bet-ai logo",
+        "plain": "The logo is now one orange mark standing on a line, like a single reading on the scale you see under every chance in the app. You see it in the menu, on the sign in screen and in your browser tab."
+      },
+      {
+        "id": "desktop-app",
+        "kind": "new",
+        "title": "Use bet-ai as an app on your computer",
+        "plain": "In Chrome or Edge, press the install button in the address bar. In Safari on a Mac, choose File, then Add to Dock. bet-ai then opens in its own window with its own icon. Help explains how.",
+        "path": "/help",
+        "anchor": "desktop-app"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",
