@@ -138,3 +138,8 @@ variable "log_level" {
   type        = string
   default     = "INFO"
 }
+
+variable "user_pool_arn" {
+  description = "ARN of the Cognito user pool the identity function may manage."
+  type        = string
+}

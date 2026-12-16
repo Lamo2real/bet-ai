@@ -100,12 +100,23 @@ def _fk(target: str, *, required: bool = True) -> Mapped[Any]:
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role in ('USER','ADMIN')", name="users_role_chk"),
+        CheckConstraint("status in ('ACTIVE','DISABLED','REMOVED')", name="users_status_chk"),
+    )
 
     id: Mapped[str] = _id()
     display_name: Mapped[str] = mapped_column(Text, nullable=False)
     # Cognito "sub" (or "local-user" in dev auth).
     auth_subject: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     email: Mapped[str | None] = mapped_column(Text)
+    #: USER or ADMIN. A mirror of the Cognito group, refreshed on sign-in. It drives the admin screens and
+    #: the rule that an administrator cannot be turned off here. Admin rights themselves come from the
+    #: token on every request, never from this column.
+    role: Mapped[str] = mapped_column(Text, nullable=False, server_default="USER")
+    #: ACTIVE, DISABLED (cannot use the app) or REMOVED (sign-in deleted, personal data cleared).
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="ACTIVE")
+    last_seen_at: Mapped[dt.datetime | None] = mapped_column(TIMESTAMPTZ)
     created_at: Mapped[dt.datetime] = _created_at()
 
 

@@ -49,3 +49,4 @@
 .help-whatsnew__latest { font-weight: var(--weight-semibold); }
 .help-whatsnew__latest time { color: var(--color-text-muted); font-weight: var(--weight-regular); margin-inline-end: var(--space-2); }
 .help-whatsnew__list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.help-whatsnew-anchor { inline-size: 100%; }

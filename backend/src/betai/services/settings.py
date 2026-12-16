@@ -155,8 +155,9 @@ def _assert_currency_change_allowed(
 
 
 def patch_settings(
-    session: Session, user_id: str, patch: Any, now: dt.datetime
+    session: Session, user_id: str, patch: Any, now: dt.datetime, *, actor: str | None = None
 ) -> tuple[Settings, list[dict[str, str]]]:
+    """Merge a patch. ``actor`` is who made the change (the person, unless the administrator did)."""
     if not isinstance(patch, dict):
         raise bad_request(
             'Send the settings you want to change as an object, for example {"picks": {"minConfidence": 70}}.'
@@ -174,7 +175,7 @@ def patch_settings(
     audit(
         session,
         user_id=user_id,
-        actor=user_id,
+        actor=actor or user_id,
         action="SETTINGS_UPDATED",
         entity_type="user_settings",
         entity_id=user_id,
@@ -213,7 +214,11 @@ def reset_settings_section(
     return nxt
 
 
-def set_global_stop(session: Session, user_id: str, stopped: bool, now: dt.datetime) -> Settings:
+def set_global_stop(
+    session: Session, user_id: str, stopped: bool, now: dt.datetime, *, actor: str | None = None
+) -> Settings:
+    """Switch STOP BETTING. ``actor`` is the administrator's id when they switched it on for the person."""
+    by_admin = actor is not None and actor != user_id
     current = get_settings_for_update(session, user_id)
     wire = current.model_dump(by_alias=True, mode="json")
     wire["money"]["globalStop"] = stopped
@@ -222,7 +227,7 @@ def set_global_stop(session: Session, user_id: str, stopped: bool, now: dt.datet
     audit(
         session,
         user_id=user_id,
-        actor=user_id,
+        actor=actor or user_id,
         action="GLOBAL_STOP_ON" if stopped else "GLOBAL_STOP_OFF",
         entity_type="user_settings",
         entity_id=user_id,
@@ -239,7 +244,10 @@ def set_global_stop(session: Session, user_id: str, stopped: bool, now: dt.datet
         kind="RISK_LIMIT",
         title="Betting is stopped" if stopped else "Betting is allowed again",
         body=(
-            "You switched on STOP BETTING. No new bets will be placed until you switch it off."
+            "The administrator switched on STOP BETTING for you. "
+            "No new bets will be placed until you switch it off."
+            if by_admin
+            else "You switched on STOP BETTING. No new bets will be placed until you switch it off."
             if stopped
             else "You switched off STOP BETTING. Bets you accept can be placed again."
         ),

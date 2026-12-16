@@ -70,10 +70,9 @@ function versionFile(): Plugin {
       const releases = JSON.parse(readFileSync(new URL('./src/whatsnew/releases.json', import.meta.url), 'utf8')) as {
         id: string;
         title: string;
-        changes: unknown[];
       }[];
       const latest = releases[0];
-      const release = latest ? { id: latest.id, title: latest.title, count: latest.changes.length } : undefined;
+      const release = latest ? { id: latest.id, title: latest.title } : undefined;
       this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ buildId, release })}\n` });
     },
   };

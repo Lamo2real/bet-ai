@@ -75,3 +75,9 @@ variable "waf_enabled" {
   type        = bool
   default     = null
 }
+
+variable "admin_email" {
+  description = "Email of the one administrator (the Cognito group `admin`). Set it with TF_VAR_admin_email, never in a committed file. Empty creates the group only."
+  type        = string
+  default     = ""
+}

@@ -426,6 +426,19 @@ def test_stop_betting_fails_a_queued_message_and_the_tip_can_be_tried_again_late
     assert again.id != bi.id and again.state == "SUBMISSION_PENDING"
 
 
+def test_a_queued_bet_of_a_turned_off_account_is_not_placed(env_factory: Make) -> None:
+    env, q = queue_env(env_factory)
+    bi = accept_queued(env, awaiting_tips(env)[0])
+    with env.session() as s:
+        s.execute(update(m.User).where(m.User.id == "local-user").values(status="DISABLED"))
+        s.commit()
+    paper = CountingPaper()
+    assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
+    assert paper.submits == 0
+    row = intent_row(env, bi.id)
+    assert row.state == "FAILED" and row.state_reason == "This account was turned off. Nothing was placed."
+
+
 def test_a_message_that_arrives_too_late_is_not_placed(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])

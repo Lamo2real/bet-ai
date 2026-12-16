@@ -53,6 +53,7 @@ export type Overview = S['Overview'];
 export type BookmakerAccount = S['BookmakerAccount'];
 export type Capability = S['CapabilityEntry']['capability'];
 export type Notification = S['Notification'];
+export type AdminUser = S['AdminUser'];
 export type StrategyPerformance = S['StrategyPerformance'];
 export type EdgeSummary = S['EdgeSummary'];
 export type EvidenceVerdict = S['EvidenceVerdict'];
