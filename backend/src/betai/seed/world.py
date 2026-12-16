@@ -300,10 +300,6 @@ LAG_PRICES = PriceLine("PLAYER_SHOTS_ON_TARGET", "0.5", ("OVER", "UNDER"), ("2.4
 LAG_AFTER_NEWS: tuple[str, str] = ("2.05", "1.75")
 
 
-# ---------------------------------------------------------------------------
-# Squad depth, shapes and set-piece duties (all made up)
-# ---------------------------------------------------------------------------
-
 #: One squad player per club who usually starts on the bench.
 DEMO_BENCH: dict[str, tuple[str, Position]] = {
     "NBR": ("Rhys Calder", "CM"),

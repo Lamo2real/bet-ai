@@ -6,8 +6,7 @@ import dataclasses
 import json
 from decimal import Decimal
 
-from evalhelpers import dataset, decision
-
+from betai.core.bootstrap import bootstrap_interval, mean_interval, yield_interval
 from betai.evaluation.report import (
     DEMO_BANNER,
     TOO_EARLY,
@@ -16,7 +15,7 @@ from betai.evaluation.report import (
     summarize,
     write_report,
 )
-from betai.evaluation.stats import bootstrap_interval, mean_interval, yield_interval
+from support.evaluation import dataset, decision
 
 # Four scored predictions: Brier = (0.04 + 0.16 + 0.09 + 0.01) / 4 = 0.0750
 # Log loss = -(ln 0.8 + ln 0.6 + ln 0.7 + ln 0.9) / 4 = 1.196006 / 4 = 0.2990

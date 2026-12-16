@@ -8,8 +8,8 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from evalhelpers import T0, dataset, decision
 
+from betai.core.bootstrap import Interval
 from betai.core.odds import margin_adjusted_probabilities
 from betai.evaluation.baselines import devig_pair, leave_one_out_consensus
 from betai.evaluation.benchmarks import (
@@ -31,7 +31,6 @@ from betai.evaluation.report import (
     ev_by_odds_band,
     odds_band,
 )
-from betai.evaluation.stats import Interval
 from betai.evaluation.walkforward import (
     WalkForwardConfig,
     check_folds,
@@ -39,6 +38,7 @@ from betai.evaluation.walkforward import (
     relabel,
     walk_forward,
 )
+from support.evaluation import T0, dataset, decision
 
 KEY = ("PLAYER_SHOTS", Decimal("1.5"), "OVER")
 

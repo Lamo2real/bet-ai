@@ -38,8 +38,14 @@ python -m venv .venv
 ```powershell
 uv run pytest                        # all tests (starts a real PostgreSQL, about 6 to 9 minutes)
 uv run pytest tests/core tests/parity   # fast: pure logic and the parity fixtures
+uv run pytest -m "not slow"          # everything that needs no database and builds no package
 uv run pytest tests/api              # API, execution safety, seed, hardening tests
 uv run pytest --cov=betai --cov-report=term-missing   # with coverage
+```
+
+Tests that use a database fixture are marked `slow` automatically (`tests/conftest.py`). From the repo root the same filter is `npm run test:backend -- -m "not slow"`. Shared test helpers live in `tests/support/` (database templates, recorded HTTP, provider fixtures, Cloudbet and evaluation builders).
+
+```
 uv run ruff check .                  # lint (line length 110)
 uv run ruff format --check .
 uv run mypy --strict src/betai/core  # what CI runs (the whole of src/betai also passes --strict)

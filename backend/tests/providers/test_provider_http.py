@@ -5,7 +5,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from provtest import Recorder, json_response, no_sleep
 
 from betai.logs import REDACTED, RedactingFilter, scrub_text
 from betai.providers.http import (
@@ -21,6 +20,8 @@ from betai.providers.http import (
     Throttle,
     redact_url,
 )
+from support.http import Recorder, json_response
+from support.providers import no_sleep
 
 SECRET = "tok_SUPERSECRET123"
 
@@ -133,7 +134,7 @@ def test_circuit_breaker_opens_then_half_opens() -> None:
     assert len(rec.requests) == before  # no call was made while open
     clock["t"] = 31.0
     assert breaker.state == "HALF_OPEN"
-    rec._answer = lambda r: json_response({"ok": 1})
+    rec.answer = lambda r: json_response({"ok": 1})
     assert c.get_json("/x").data == {"ok": 1}
     assert breaker.state == "CLOSED"
 

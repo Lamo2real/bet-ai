@@ -6,13 +6,13 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from evalhelpers import T0, decision
 
 from betai.evaluation.backtest import build_history
 from betai.evaluation.baselines import BaseRateTracker, compare_to_baseline, market_baseline, market_pick
 from betai.evaluation.records import FixtureRecord, StatRecord
 from betai.evaluation.settlement import payout_for, profit_for, settle_selection
 from betai.evaluation.splits import make_time_splits
+from support.evaluation import T0, decision
 
 # ---------------------------------------------------------------------------
 # Splits

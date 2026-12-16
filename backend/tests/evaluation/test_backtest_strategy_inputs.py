@@ -16,7 +16,6 @@ from typing import Any
 
 import pytest
 from dbload import load_into_db
-from evalhelpers import T0, decision
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -44,6 +43,7 @@ from betai.evaluation.synthetic import SyntheticConfig, generate
 from betai.services import engine as engine_lineups
 from betai.services import strategy_inputs as si
 from betai.util import utc
+from support.evaluation import T0, decision
 
 SMALL = SyntheticConfig(seed=1, n_teams=8, n_seasons=1)
 PRE_MATCH = sorted(k for k in IMPLEMENTED_SKILLS if not is_in_play_skill(k))

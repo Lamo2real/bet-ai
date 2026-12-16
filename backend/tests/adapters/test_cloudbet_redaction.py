@@ -7,7 +7,6 @@ from typing import Any
 
 import httpx
 import pytest
-from cloudbet_helpers import KEY, json_response, make_client, make_intent, place_answer, resolver
 
 from betai.adapters.cloudbet import (
     ApiKey,
@@ -18,6 +17,8 @@ from betai.adapters.cloudbet import (
     env_secret_provider,
     scrub,
 )
+from support.cloudbet import KEY, make_client, make_intent, place_answer, resolver
+from support.http import json_response
 
 
 def test_the_key_wrapper_hides_the_value() -> None:
@@ -27,7 +28,7 @@ def test_the_key_wrapper_hides_the_value() -> None:
 
 
 def test_reprs_of_clients_and_adapters_never_show_the_key() -> None:
-    client, _, _ = make_client(lambda r: json_response(200, {}))
+    client, _, _ = make_client(lambda r: json_response({}))
     adapter = CloudbetAdapter(client)
     reader = CloudbetReadAdapter(client)
     for obj in (client, adapter, reader):
@@ -43,7 +44,7 @@ def test_scrub_removes_the_key_jwt_shapes_and_key_value_pairs() -> None:
 
 def test_an_error_body_that_echoes_the_key_is_scrubbed_from_the_exception() -> None:
     body = {"error": f"invalid key {KEY}", "status": "UNAUTHORIZED"}
-    client, _, _ = make_client(lambda r: json_response(401, body))
+    client, _, _ = make_client(lambda r: json_response(body, 401))
     with pytest.raises(CloudbetError) as info:
         client.currencies()
     assert KEY not in str(info.value) and KEY not in repr(info.value)
@@ -66,10 +67,8 @@ def test_the_key_is_not_in_logs_results_or_raw_dicts(caplog: pytest.LogCaptureFi
 
     def responder(request: httpx.Request) -> httpx.Response:
         if request.method == "POST":
-            return json_response(
-                200, place_answer(intent, state="REJECTED", rejection_code="MARKET_SUSPENDED")
-            )
-        return json_response(500, {"error": f"echo {KEY}", "status": "INTERNAL_SERVER_ERROR"})
+            return json_response(place_answer(intent, state="REJECTED", rejection_code="MARKET_SUSPENDED"))
+        return json_response({"error": f"echo {KEY}", "status": "INTERNAL_SERVER_ERROR"}, 500)
 
     client, _, _ = make_client(responder)
     adapter = CloudbetAdapter(client, resolver, submit_armed=True, allowed_currencies=frozenset({"EUR"}))
@@ -83,7 +82,7 @@ def test_the_key_is_not_in_logs_results_or_raw_dicts(caplog: pytest.LogCaptureFi
 
 
 def test_the_key_is_sent_only_in_the_x_api_key_header_not_in_the_url_or_body() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {"currencies": []}))
+    client, rec, _ = make_client(lambda r: json_response({"currencies": []}))
     client.currencies()
     (req,) = rec.requests
     assert req.headers["x-api-key"] == KEY
@@ -91,7 +90,7 @@ def test_the_key_is_sent_only_in_the_x_api_key_header_not_in_the_url_or_body() -
 
 
 def test_no_key_means_no_request_and_a_clear_error() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {}), key=None)
+    client, rec, _ = make_client(lambda r: json_response({}), key=None)
     with pytest.raises(CloudbetNoCredentials) as info:
         client.currencies()
     assert "CLOUDBET_API_KEY" in str(info.value)

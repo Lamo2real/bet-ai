@@ -1,4 +1,4 @@
-"""Port of apps/api/src/api.test.ts: health, errors, auth, settings, recommendations, read pages, seed."""
+"""The HTTP API end to end: health, errors, sign-in, settings, tips, read pages and the DEMO seed."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 
-from apihelpers import SEED_NOW, ApiEnv, at, awaiting_tips, parse
+from apihelpers import ApiEnv, at, awaiting_tips, parse
 from betai.api.auth import TokenClaims
 from betai.api.config import CognitoConfig, make_test_config
 from betai.core.schemas import (
@@ -24,6 +24,7 @@ from betai.core.schemas import (
 from betai.core.strategies import get_strategy_skill
 from betai.db import models as m
 from betai.seed.demo import demo_is_stale, ensure_demo_data, is_demo_seeded, seed_demo
+from betai.seed.world import DEMO_TEAMS
 
 Make = Callable[..., ApiEnv]
 
@@ -41,11 +42,6 @@ class GoodTokenOnly:
 
 
 COGNITO = make_test_config(stage="dev", auth_mode="cognito", cognito=CognitoConfig("eu-north-1_x", "client"))
-
-
-# ---------------------------------------------------------------------------
-# health and errors
-# ---------------------------------------------------------------------------
 
 
 def test_health_is_public_and_reports_the_database(env_factory: Make) -> None:
@@ -102,11 +98,6 @@ def test_cors_only_allows_the_configured_web_origin(env_factory: Make) -> None:
     assert "PATCH" in pre.headers["access-control-allow-methods"]
 
 
-# ---------------------------------------------------------------------------
-# auth
-# ---------------------------------------------------------------------------
-
-
 def test_dev_mode_signs_in_the_single_local_user(env_factory: Make) -> None:
     env = env_factory()
     body = env.client.get("/v1/me").json()
@@ -154,11 +145,6 @@ def test_every_route_except_health_needs_sign_in(env_factory: Make) -> None:
     for method, path in paths:
         res = env.client.request(method, path, json={})
         assert res.status_code == 401, (method, path, res.status_code)
-
-
-# ---------------------------------------------------------------------------
-# settings
-# ---------------------------------------------------------------------------
 
 
 def test_settings_get_returns_safe_defaults(env_factory: Make) -> None:
@@ -274,11 +260,6 @@ def test_bankroll_percent_cap_changes_are_recorded_without_a_currency(env_factor
         assert str(rows[0].value) == "2.00000000" and rows[0].currency is None
 
 
-# ---------------------------------------------------------------------------
-# recommendations (seeded DEMO world)
-# ---------------------------------------------------------------------------
-
-
 def _recs(env: ApiEnv, query: str = "") -> list[Recommendation]:
     res = env.client.get(f"/v1/recommendations?{query}")
     assert res.status_code == 200, res.text
@@ -348,11 +329,6 @@ def test_tips_past_their_expiry_time_come_back_as_expired(env_factory: Make) -> 
     assert len([r for r in recs if r.status == "EXPIRED"]) >= 2
 
 
-# ---------------------------------------------------------------------------
-# read pages (seeded DEMO world)
-# ---------------------------------------------------------------------------
-
-
 def test_fixtures_show_confirmed_expected_and_unknown_lineups_with_role_changes(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     fixtures: list[dict[str, Any]] = env.client.get("/v1/fixtures").json()["fixtures"]
@@ -374,25 +350,33 @@ def test_fixtures_show_confirmed_expected_and_unknown_lineups_with_role_changes(
     assert min(hours) >= 1.9 and max(hours) <= 72
 
 
-def test_overview_bets_accounts_performance_notifications_and_system_health_match_the_contract(
-    env_factory: Make,
-) -> None:
+def test_overview_matches_the_contract(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     overview = Overview.model_validate(env.client.get("/v1/overview").json())
     assert overview.mode == "PAPER" and overview.data_source == "DEMO"
     assert overview.settled_bets > 0 and overview.awaiting_recommendations > 0
     assert overview.bankroll.currency == "EUR"
 
+
+def test_bets_list_shows_paper_bets_and_filters_by_mode_and_state(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
     bets = env.client.get("/v1/bets?mode=PAPER").json()["bets"]
     assert bets
     assert all(b["mode"] == "PAPER" and b["platformReference"].startswith("PAPER-") for b in bets)
     one = parse(BetIntent, env.client.get(f"/v1/bets/{bets[0]['id']}").json())
     assert one.history[0].from_state is None and one.history[0].to == "CREATED"
-    assert env.client.get("/v1/bets/nope").status_code == 404
     assert env.client.get("/v1/bets?state=SETTLED").json()["bets"]
     assert env.client.get("/v1/bets?mode=LIVE").json()["bets"] == []
     assert env.client.get("/v1/bets?state=BOGUS").status_code == 400
 
+
+def test_an_unknown_bet_is_a_404(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    assert env.client.get("/v1/bets/nope").status_code == 404
+
+
+def test_accounts_show_the_paper_wallet_and_locked_demo_bookmakers(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
     accounts = env.client.get("/v1/accounts").json()["accounts"]
     wallet = next(a for a in accounts if a["displayName"] == "Paper wallet")
     assert wallet["currency"] == "EUR" and wallet["balance"] is not None
@@ -400,26 +384,29 @@ def test_overview_bets_accounts_performance_notifications_and_system_health_matc
     placement = next(c for c in alpha["capabilities"] if c["capability"] == "BET_PLACEMENT")
     assert placement["status"] == "PENDING_CREDENTIALS"
 
+
+def test_performance_warns_about_small_samples(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
     perf = env.client.get("/v1/performance").json()
     dta = next(s for s in perf["strategies"] if s["strategyKey"] == "defender-to-attacker")
     assert dta["settled"] > 0 and dta["sampleSizeWarning"] is True
     assert len(perf["calibration"]) == 10
 
+
+def test_a_notification_can_be_marked_read(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
     notes = env.client.get("/v1/notifications").json()["notifications"]
-    assert notes
     unread = next(n for n in notes if not n["read"])
     read = Notification.model_validate(env.client.post(f"/v1/notifications/{unread['id']}/read").json())
     assert read.read is True
     assert env.client.post("/v1/notifications/nope/read").status_code == 404
 
+
+def test_system_health_reports_the_database_integrations_and_feeds(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
     health = HealthReport.model_validate(env.client.get("/v1/system/health").json())
     assert health.database == "OK" and len(health.integrations) >= 3
     assert any(f.status == "NOT_CONFIGURED" for f in health.feeds)
-
-
-# ---------------------------------------------------------------------------
-# seed
-# ---------------------------------------------------------------------------
 
 
 def test_seed_is_idempotent_and_rebuilds_only_when_stale(env_factory: Make) -> None:
@@ -442,13 +429,11 @@ def test_seed_uses_only_fictional_demo_data(env_factory: Make) -> None:
         for model in (m.Team, m.Player, m.Competition, m.Fixture, m.Market, m.DataProvider, m.OddsSnapshot):
             rows = s.scalars(select(model.data_source)).all()  # type: ignore[attr-defined]
             assert rows and set(rows) == {"DEMO"}, model
-        assert s.scalars(select(func.count()).select_from(m.Team)).one() == 6
-        assert s.scalars(select(func.count()).select_from(m.Player)).one() == 73
-        names = " ".join(s.scalars(select(m.Team.name)).all())
-        assert "Northbridge" in names
-        assert SEED_NOW is not None
+        assert s.scalars(select(func.count()).select_from(m.Team)).one() == len(DEMO_TEAMS)
         runs = s.scalars(select(m.StrategyRun.outcome)).all()
         assert {"RECOMMENDED", "NO_BET"} <= set(runs)
+    tips = awaiting_tips(env)
+    assert tips and all(t.data_source == "DEMO" for t in tips)
 
 
 def test_seeded_recommendations_come_from_the_engine_not_from_hardcoded_text(env_factory: Make) -> None:

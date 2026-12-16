@@ -462,10 +462,6 @@ def status_from_history_item(item: HistoryBet) -> StatusResult:
     )
 
 
-# ---------------------------------------------------------------------------
-# Read adapter (the only thing the registry hands out)
-# ---------------------------------------------------------------------------
-
 _READ_CAPABILITIES: tuple[Capability, ...] = (
     "ODDS_FEED",
     "PLAYER_PROPS",
