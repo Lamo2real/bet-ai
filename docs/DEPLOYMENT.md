@@ -72,13 +72,15 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
    ```powershell
    $bucket = terraform output -raw site_bucket_name
    aws s3 sync ../../../apps/web/dist/assets "s3://$bucket/assets" --cache-control "public,max-age=31536000,immutable"
-   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude "assets/*" --exclude config.json --exclude index.html --exclude version.json --cache-control "public,max-age=31536000,immutable"
+   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude "assets/*" --exclude config.json --exclude index.html --exclude version.json --exclude "favicon*" --exclude "apple-touch-icon*" --exclude "icons/*" --exclude manifest.webmanifest --cache-control "public,max-age=31536000,immutable"
+   aws s3 sync ../../../apps/web/dist "s3://$bucket" --delete --exclude "*" --include "favicon*" --include "apple-touch-icon*" --include "icons/*" --cache-control "public,max-age=86400"
+   aws s3 cp ../../../apps/web/dist/manifest.webmanifest "s3://$bucket/manifest.webmanifest" --cache-control "no-cache" --content-type "application/manifest+json"
    aws s3 cp ../../../apps/web/dist/index.html "s3://$bucket/index.html" --cache-control "no-cache"
    aws s3 cp ../../../apps/web/dist/version.json "s3://$bucket/version.json" --cache-control "no-cache" --content-type "application/json"
    aws cloudfront create-invalidation --distribution-id (terraform output -raw distribution_id) --paths "/*"
    ```
 
-   `config.json` is written by Terraform (API URL and Cognito ids), so it is excluded from the sync. Hashed files under `assets/` never change, so they are cached for a year, and old ones are never deleted: a tab still on the previous build (before it sees the new id, or after the person picked Later) loads its pages lazily and must still find its own files. `index.html` and `version.json` are uploaded last with `Cache-Control: no-cache`, so browsers and CloudFront ask again on every load (CloudFront's managed CachingOptimized policy then keeps them at most its 1 second minimum). `version.json` holds the build id (a hash of the built files, so a deploy without web changes keeps it and nobody is prompted); an open app polls it every 5 minutes and offers "A new version is ready" with Update now and Later (`apps/web/src/app/update`). The `deploy.yml` workflow uploads the same way.
+   `config.json` is written by Terraform (API URL and Cognito ids), so it is excluded from the sync. Hashed files under `assets/` never change, so they are cached for a year, and old ones are never deleted: a tab still on the previous build (before it sees the new id, or after the person picked Later) loads its pages lazily and must still find its own files. `index.html` and `version.json` are uploaded last with `Cache-Control: no-cache`, so browsers and CloudFront ask again on every load (CloudFront's managed CachingOptimized policy then keeps them at most its 1 second minimum). `version.json` holds the build id (a hash of the built files, so a deploy without web changes keeps it and nobody is prompted); an open app polls it every 5 minutes and offers "A new version is ready" with Update now and Later (`apps/web/src/app/update`). The favicon, the app icons and `manifest.webmanifest` (the installable desktop app, `apps/web/README.md`) keep fixed names, so the icons are cached for a day and the manifest is revalidated on every load with `Content-Type: application/manifest+json`. The CSP needs no change for them: `default-src 'self'` covers `manifest-src` and `img-src 'self'` covers the icons. The `deploy.yml` workflow uploads the same way.
 
 2. **Create the database users** (IAM authentication). Read the admin secret value with the AWS CLI using the ARN from `terraform output db_admin_secret_arn`, connect once from a place that can reach the private database (for example a temporary Session Manager host in the VPC, or an AWS CloudShell VPC environment), and run:
 
@@ -128,7 +130,36 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
 
 9. **AWS WAF** (optional, planned before LIVE mode): set `waf_enabled = true` for the stage and apply in a reviewed change. The plan creates a web ACL, a log group `aws-waf-logs-bet-ai-<stage>-web` and a logging configuration, all in us-east-1, and updates the CloudFront distribution in place (`web_acl_id`). The deploying role needs WAFv2 permissions in us-east-1 plus `logs:PutResourcePolicy` and `logs:DescribeResourcePolicies` (WAF adds the log group resource policy itself). It costs about USD 11 a month per stage (`docs/COST_ESTIMATE.md`); raise the prod budget first. After the apply, check the web app still loads and look at the ACL's sampled requests in the WAF console. It does not cover the HTTP API (`docs/AWS_ARCHITECTURE.md` section 10). To remove it, set `waf_enabled = false` and apply: the distribution is detached first, then the ACL is deleted.
 
-The Aurora database pauses after 300 seconds idle in dev and test. The first request after a pause can take several seconds.
+## 6a. Cold start after Aurora auto-pause (dev and test)
+
+The Aurora database pauses after 300 idle seconds in dev and test (`min_capacity = 0`, `seconds_until_auto_pause = 300`). That is what keeps dev at a few dollars a month. The price is a slow first request after a pause.
+
+**Measured on dev, 2026-12-16** (public `GET /v1/health` with curl, three calls in a row after an idle spell):
+
+| Call | Answer | Time |
+|---|---|---:|
+| 1 | 500 `{"message":"Internal Server Error"}` (from API Gateway, not from the app) | 29.9 s |
+| 2 | 200, database OK | 13.1 s |
+| 3 | 200, database OK | 0.4 s |
+
+**Cause.** The first connection to a paused cluster starts the resume and simply waits for it. The connection had no timeout, so it waited longer than the API Lambda's 29 s timeout. Lambda stopped the invocation, API Gateway answered its own bare 500, and the timed-out Lambda instance was thrown away, so call 2 started a fresh instance: about 11 s passed before the route ran (the `timeUtc` in its answer), then about 2 s in the database. The start-up time of a fresh instance is not changed by this fix.
+
+**What the app does now** (`backend/src/betai/db/waking.py`, `apps/web/src/api/waking.ts`):
+
+- Each connection attempt has a 5 s `connect_timeout`. A connection error (not a wrong password or a missing database) is retried with backoff for up to 20 s, and on Lambda the waiting stops 4 s before the invocation deadline, so the Lambda always answers in time.
+- If the database is still not ready the API answers **503 `DATABASE_WAKING`** with `Retry-After: 5` instead of a 500, and `GET /v1/health` answers 503 with `"database": "WAKING"`. The Lambda instance stays warm, so the next call is fast.
+- Only opening a connection is retried, never a statement. The server never repeats a request, and ACCEPT BET keeps its idempotency key and its once-only semantics.
+- The web app tries GET requests again by itself for at most 45 s in all (a try still running at 45 s is stopped) and says "Waking up the server. This takes about 15 seconds." After that it shows the normal error with Try again. POST and PATCH (ACCEPT BET, DON'T BET, settings) are never repeated automatically.
+
+This is tested locally with fake engines and mocked 503s; it has not been seen on AWS yet. Check after the next deploy: wait more than 5 idle minutes, then call `GET <api_url>/v1/health` and expect either 200 or 503 with `"database": "WAKING"` within about 25 s, never a bare 500.
+
+**Turning auto-pause off in dev** (not done; it costs money). In `terraform/envs/dev/main.tf` change one line in `config.database`:
+
+```hcl
+      min_capacity             = 0.5   # was 0: never pauses, no cold start
+```
+
+`seconds_until_auto_pause` is then ignored. The cluster runs at least 0.5 ACU all month: about 0.5 x 730 x 0.14, roughly **USD 51 a month more** for dev (`docs/COST_ESTIMATE.md`), which is over the dev budget of USD 50. Merge it as a normal reviewed change; the pipeline applies it. The same line in `terraform/envs/test/main.tf` does the same for test.
 
 ## 7. Teardown of a disposable stage (dev or test)
 

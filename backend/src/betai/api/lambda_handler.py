@@ -6,6 +6,12 @@ The app is built on the first invocation (a cold start), so a configuration prob
 clear error in the logs. Database access uses IAM authentication (``DB_HOST DB_NAME DB_USER
 DB_REGION``), see ``betai.db.session``.
 
+Each API invocation sets a request deadline from ``context.get_remaining_time_in_millis()``, so
+connecting to an Aurora cluster that is waking up after an auto-pause gives up a few seconds before
+the Lambda timeout (29 s) and answers 503 ``DATABASE_WAKING`` instead of being cut off (which API
+Gateway reports as a bare 500, and which also throws the warm Lambda instance away). See
+``betai.db.waking``.
+
 Operations events: a direct ``Lambda:Invoke`` (never an HTTP request) with
 ``{"betaiAction": "migrate"}`` runs the Alembic migrations, and ``{"betaiAction": "seed"}`` builds
 the DEMO data (refused when ``STAGE=prod``). Only principals allowed to invoke the function can
@@ -34,6 +40,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 from typing import Any
 
 log = logging.getLogger("betai.api")
@@ -154,12 +161,30 @@ def _operation(event: dict[str, Any]) -> dict[str, Any]:
     return {"ok": False, "error": f"Unknown action {action!r}."}
 
 
+def deadline_from_context(context: Any, clock: Any = time.monotonic) -> float | None:
+    """The ``clock()`` moment this invocation must end by, or None outside Lambda."""
+    remaining = getattr(context, "get_remaining_time_in_millis", None)
+    if not callable(remaining):
+        return None
+    try:
+        millis = float(remaining())
+    except (TypeError, ValueError):
+        return None
+    return float(clock()) + millis / 1000.0
+
+
 def handler(event: Any, context: Any) -> Any:
     global _mangum
     if isinstance(event, dict) and "betaiAction" in event and "requestContext" not in event:
         return _operation(event)
-    if _mangum is None:
-        with _lock:
-            if _mangum is None:
-                _mangum = _build()  # a failed start is not cached: the next request tries again
-    return _mangum(event, context)
+    from betai.db.waking import set_request_deadline
+
+    set_request_deadline(deadline_from_context(context))
+    try:
+        if _mangum is None:
+            with _lock:
+                if _mangum is None:
+                    _mangum = _build()  # a failed start is not cached: the next request tries again
+        return _mangum(event, context)
+    finally:
+        set_request_deadline(None)

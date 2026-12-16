@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>bet-ai</title>
+  <!-- Full bleed (manifest "maskable", apple-touch-icon): graphite to every edge, the platform applies its
+       own mask. Mark on a 60 module: 540 x 480 (about 52 percent, as on the desktop icon body), centred,
+       lifted half a module. Its farthest corner is 382 from the centre, inside the 410 safe circle. -->
+  <rect width="1024" height="1024" fill="#0e1014"/>
+  <rect x="242" y="662" width="540" height="60" fill="#f4f5f7"/>
+  <rect x="542" y="242" width="120" height="420" fill="#ff5a1f"/>
+</svg>
