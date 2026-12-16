@@ -123,11 +123,13 @@ def parse_log_level(raw: str | None) -> int | None:
     return LOG_LEVELS.get((raw or "info").strip().lower())
 
 
-def configure_logging(level: int) -> None:
+def configure_logging(level: int, *, root_handlers: bool = False) -> None:
     """Set the level of the ``betai`` loggers and attach the redaction filter to the handlers.
 
     On Lambda the runtime owns the handlers (and formats JSON itself); elsewhere we write JSON
-    lines to stderr. Safe to call more than once: the filter is attached only once per handler.
+    lines to stderr. ``root_handlers`` also filters the root handlers a CLI set up with
+    ``basicConfig``, so library loggers (httpx logs every request URL) are scrubbed too. Safe to
+    call more than once: the filter is attached only once per handler.
     """
     logger = logging.getLogger("betai")
     logger.setLevel(level)
@@ -139,7 +141,9 @@ def configure_logging(level: int) -> None:
             handler.setFormatter(JsonFormatter())
             logger.addHandler(handler)
             logger.propagate = False
-        handlers = logger.handlers
+        handlers = list(logger.handlers)
+        if root_handlers:
+            handlers += logging.getLogger().handlers
     for h in handlers:
         if _FILTER not in h.filters:
             h.addFilter(_FILTER)

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -10,8 +12,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
+from betai.db import session as db_session
+from betai.ingestion import __main__ as cli
 from betai.ingestion.archive import InMemoryRawArchive, LocalFileRawArchive, S3RawArchive
 from betai.ingestion.freshness import FreshnessPolicy, evaluate, is_stale
+from betai.ingestion.handler import build_providers
 from betai.ingestion.secret_providers import AwsSecretsManagerProvider, EnvSecretProvider
 from betai.ingestion.service import CycleReport, IngestionService
 from betai.providers.mapping import (
@@ -276,3 +281,39 @@ def test_stats_of_unfinished_fixture_are_skipped(session: Session) -> None:
         mapper, [stat("p-full", minutes=1, shots=0, shots_on_target=0, goals=0, assists=0)], report
     )
     assert report.stats_written == 0 and report.stats_skipped == 1
+
+
+# the CLI keeps tokens out of its log
+
+
+def test_the_cli_scrubs_provider_tokens_from_every_log_line(
+    monkeypatch: pytest.MonkeyPatch, capfd: pytest.CaptureFixture[str]
+) -> None:
+    token = "sm_CLI_TOKEN_789"
+    root, betai = logging.getLogger(), logging.getLogger("betai")
+    # Start from no handlers, as a fresh CLI process does, so basicConfig installs its own.
+    monkeypatch.setattr(root, "handlers", [])
+    monkeypatch.setattr(betai, "handlers", [])
+    monkeypatch.setattr(betai, "propagate", True)
+    monkeypatch.setenv("SPORTMONKS_API_TOKEN", token)
+    monkeypatch.delenv("ODDS_API_KEY", raising=False)
+    monkeypatch.delenv("LOG_LEVEL", raising=False)
+    monkeypatch.setattr(db_session, "get_engine", lambda: None)
+    monkeypatch.setattr(db_session, "get_session_factory", lambda engine: contextlib.nullcontext)
+
+    def run_once(session: Any, env: Any, secrets: Any, archive: Any = None) -> dict[str, Any]:
+        build_providers(env, secrets)  # registers the token with the redaction filter
+        logging.getLogger("betai.ingestion").info("calling with %s", token)
+        logging.getLogger("httpx").info("HTTP Request: GET https://example.test/?api_token=%s", token)
+        return {"errors": []}
+
+    monkeypatch.setattr(cli, "run_once", run_once)
+    levels = root.level, betai.level
+    try:
+        assert cli.main(["run", "--once"]) == 0
+    finally:
+        root.setLevel(levels[0])
+        betai.setLevel(levels[1])
+    out, err = capfd.readouterr()
+    assert "calling with" in err and "HTTP Request" in err
+    assert token not in out + err

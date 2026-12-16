@@ -25,6 +25,9 @@ from sqlalchemy.engine import URL, make_url
 
 # The API reads these when it is created: dev sign-in is only allowed on the local stage.
 os.environ.setdefault("STAGE", "local")
+# support.db is also a fixture plugin (pytest_plugins below). Importing it here first would skip
+# pytest's assert rewriting for it, so register it before the import.
+pytest.register_assert_rewrite("support.db")
 
 from apihelpers import SEED_NOW, ApiEnv, make_env  # noqa: E402
 from betai.db.local import start_local_postgres, stop_local_postgres  # noqa: E402
