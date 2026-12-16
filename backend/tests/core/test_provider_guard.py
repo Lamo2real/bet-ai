@@ -37,7 +37,7 @@ def code(result: object) -> str:
     return result.code
 
 
-def test_names() -> None:
+def test_provider_variable_names_are_derived_from_the_provider_key() -> None:
     assert env_names("cloudbet") == (
         "BETAI_PROVIDER_CLOUDBET_KILL_SWITCH",
         "BETAI_PROVIDER_CLOUDBET_MAX_STAKE",
@@ -100,7 +100,7 @@ def test_stake_in_another_currency_refuses() -> None:
     assert code(check(OPEN, currency="EUR")) == "PROVIDER_CAP_CURRENCY"
 
 
-def test_stake_cap() -> None:
+def test_stake_above_the_provider_cap_or_zero_is_refused() -> None:
     assert isinstance(check(OPEN, stake="5.00"), ProviderGuardOk)
     assert code(check(OPEN, stake="5.01")) == "PROVIDER_STAKE_CAP"
     assert code(check(OPEN, stake="0")) == "PROVIDER_STAKE_CAP"
@@ -125,7 +125,7 @@ def test_float_amounts_are_refused() -> None:
         )
 
 
-def test_which_adapters_are_guarded() -> None:
+def test_only_paper_and_scripted_adapters_in_paper_mode_skip_the_guard() -> None:
     assert not needs_provider_guard("paper", "PAPER")
     assert not needs_provider_guard("scripted", "PAPER")
     assert needs_provider_guard("cloudbet", "PAPER")

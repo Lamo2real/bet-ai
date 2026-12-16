@@ -1,4 +1,4 @@
-"""Port of confidence.test.ts."""
+"""Confidence score: factor weights, the weighted sum and the gates that stop a pick."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def test_weaker_evidence_lowers_the_score() -> None:
 def test_score_equals_weighted_sum_of_factor_scores() -> None:
     r = ok()
     weighted = sum((f.weight * f.score for f in r.factors), Decimal(0))
-    # JavaScript Math.round: halves round up
+    # Scores are whole numbers: halves round up
     assert r.score == int((weighted + Decimal("0.5")).to_integral_value(rounding=ROUND_FLOOR))
 
 
