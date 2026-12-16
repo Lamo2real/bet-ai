@@ -453,7 +453,7 @@ def _blocked_outcome(
             kind="RISK_LIMIT",
             title="A bet was stopped by your safety limits",
             body=reason,
-            link=f"/inbox/{recommendation_id}",
+            link=f"/picks/{recommendation_id}",
             at=now,
         )
     s.commit()
@@ -553,7 +553,7 @@ def accept_recommendation(
             kind="ODDS_MOVED",
             title="Please check this tip again",
             body=f"{rv.reason} Nothing was placed.",
-            link=f"/inbox/{recommendation_id}",
+            link=f"/picks/{recommendation_id}",
             at=now,
         )
         session.commit()
@@ -1104,7 +1104,7 @@ def _record_late_accept_conflict(
             "after we had recorded it as not placed. We are checking it by hand. "
             "No new bet can be placed on this tip."
         ),
-        link=f"/bets/{bi.id}",
+        link="/bets",
         at=at,
     )
 
@@ -1208,7 +1208,7 @@ def _transaction_two(
                 f"{accepted_stake.amount} at odds {result.accepted_odds}."
                 + (" Practice only, no real money." if bi.mode == "PAPER" else "")
             ),
-            link=f"/bets/{bi.id}",
+            link="/bets",
             at=after,
         )
     elif isinstance(result, SubmitRejected):
@@ -1228,7 +1228,7 @@ def _transaction_two(
             kind="BET_REJECTED",
             title="The bet was not accepted",
             body=f"{rec.player.name}: {rec.market.label}. {result.reason}",
-            link=f"/bets/{bi.id}",
+            link="/bets",
             at=after,
         )
     else:
@@ -1251,7 +1251,7 @@ def _transaction_two(
                 f"{rec.player.name}: {rec.market.label}. We are checking with the bookmaker. "
                 "No new bet will be placed on this tip until we know."
             ),
-            link=f"/bets/{bi.id}",
+            link="/bets",
             at=after,
         )
     recompute_wallet(s, _account_of(s, bi.id), after, f"BET_{bi.state}")
@@ -1334,7 +1334,7 @@ def _fail_unsent(
         kind="BET_FAILED",
         title="Paper bet not placed" if bi.mode == "PAPER" else "Bet not placed",
         body=reason,
-        link=f"/bets/{bi.id}",
+        link="/bets",
         at=now,
     )
     recompute_wallet(s, account_id, now, "BET_FAILED")
