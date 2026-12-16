@@ -40,6 +40,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, position_group_of, role_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     LiveEvent,
     LiveMatchState,
@@ -52,7 +53,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 SUBSTITUTION_TACTICAL_CHANGE_KEY = "substitution-tactical-change"
@@ -143,7 +144,6 @@ _NO_LIVE = (
     "There is no live match data. This skill only works during a match with a fast live feed, "
     "and none is connected."
 )
-_LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
 
 TriggerKind = Literal["SUBSTITUTION", "POSITION_CHANGE"]
 
@@ -514,8 +514,8 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
     now_ms = parse_ms(inp.now)
     if now_ms is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=["The decision time is not a valid timestamp."])
-    if any((parse_ms(s) or 0) > now_ms for s in input_observation_times(inp)):
-        return StrategyAbstain(kind="ABSTAIN", reasons=[_LEAKAGE])
+    if has_future_data(inp):
+        return StrategyAbstain(kind="ABSTAIN", reasons=[FUTURE_DATA_REASON])
     trigger = find_trigger(inp)
     if trigger is None:
         return StrategyAbstain(

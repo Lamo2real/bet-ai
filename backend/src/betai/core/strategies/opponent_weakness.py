@@ -41,6 +41,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, role_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PitchZone,
@@ -55,7 +56,7 @@ from .types import (
     ZoneMetric,
     ZoneUsage,
     ZoneWeakness,
-    input_observation_times,
+    has_future_data,
 )
 
 OPPONENT_WEAKNESS_KEY = "opponent-weakness"
@@ -185,8 +186,6 @@ _LINES: MappingProxyType[_Market, tuple[str | None, ...]] = MappingProxyType(
 
 _PROB_MIN = Decimal("0.0001")
 _PROB_MAX = Decimal("0.9999")
-
-_FUTURE = "Some data is dated after the decision time. We never use information from the future."
 
 
 class _Rates(NamedTuple):
@@ -337,13 +336,8 @@ def _abstain_reasons(
     max_stats_minutes = t.max_stats_age_days * 24 * 60
 
     # Leakage guard: nothing anywhere in the input may be dated after the decision time.
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None:
-        for stamp in input_observation_times(inp):
-            stamp_ms = parse_ms(stamp)
-            if stamp_ms is not None and stamp_ms > now_ms:
-                reasons.append(_FUTURE)
-                break
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
 
     # Zone data: the core of this skill.
     if not weakness:

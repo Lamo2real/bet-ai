@@ -55,6 +55,7 @@ from ..odds import bookmaker_margin, fair_probabilities, relative_odds_change
 from ..schemas import DevigMethod, Evidence, MarketType, Selection
 from ..timeutil import minutes_between, parse_ms
 from .types import (
+    FUTURE_DATA_REASON,
     MarketEstimate,
     OddsSnapshot,
     StrategyAbstain,
@@ -63,7 +64,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 ODDS_COMPARISON_KEY = "odds-comparison"
@@ -342,10 +343,8 @@ def _abstain_reasons(inp: StrategyInput) -> list[str]:
     now_ms = parse_ms(inp.now)
     if now_ms is None:
         return ["The decision time is not a valid time, so we cannot check how fresh the prices are."]
-    for stamp in input_observation_times(inp):
-        stamp_ms = parse_ms(stamp)
-        if stamp_ms is not None and stamp_ms > now_ms:
-            return ["Some data is dated after the decision time. We never use information from the future."]
+    if has_future_data(inp):
+        return [FUTURE_DATA_REASON]
     if not inp.odds_snapshots:
         return ["There are no prices for this player, so there is nothing to compare."]
     if len({s.data_source for s in inp.odds_snapshots}) > 1:

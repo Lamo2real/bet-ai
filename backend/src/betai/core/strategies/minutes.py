@@ -49,7 +49,7 @@ from decimal import Decimal
 from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, min_dec, to_places
-from ..timeutil import parse_ms
+from ..timeutil import epoch_ms
 from .poisson import poisson_at_least
 from .types import MatchMinutes, StrategyInput
 
@@ -90,11 +90,6 @@ class MinutesDistribution(NamedTuple):
     did_not_play_share: Decimal = Decimal(0)
 
 
-def _ms(iso: str) -> int:
-    parsed = parse_ms(iso)
-    return 0 if parsed is None else parsed
-
-
 def recent_match_minutes(
     records: Sequence[MatchMinutes], now: str, limit: int = MINUTES_RECENT_MATCHES
 ) -> list[MatchMinutes]:
@@ -102,15 +97,15 @@ def recent_match_minutes(
 
     Records kicked off at or after ``now`` or observed after ``now`` are left out.
     """
-    now_ms = _ms(now)
+    now_ms = epoch_ms(now)
     latest: dict[str, MatchMinutes] = {}
     for r in records:
-        if _ms(r.kickoff_utc) >= now_ms or _ms(r.observed_at_utc) > now_ms:
+        if epoch_ms(r.kickoff_utc) >= now_ms or epoch_ms(r.observed_at_utc) > now_ms:
             continue
         seen = latest.get(r.fixture_id)
-        if seen is None or _ms(r.observed_at_utc) > _ms(seen.observed_at_utc):
+        if seen is None or epoch_ms(r.observed_at_utc) > epoch_ms(seen.observed_at_utc):
             latest[r.fixture_id] = r
-    ordered = sorted(latest.values(), key=lambda r: (-_ms(r.kickoff_utc), r.fixture_id))
+    ordered = sorted(latest.values(), key=lambda r: (-epoch_ms(r.kickoff_utc), r.fixture_id))
     return ordered[:limit]
 
 

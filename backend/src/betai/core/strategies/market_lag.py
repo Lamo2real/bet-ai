@@ -41,8 +41,9 @@ from typing import NamedTuple
 from ..decimals import core_context, dec, dec_to_string, fmt4, to_places
 from ..odds import fair_probabilities_dec
 from ..schemas import DevigMethod, Evidence, MarketType, Selection
-from ..timeutil import parse_ms
+from ..timeutil import epoch_ms, parse_ms
 from .types import (
+    FUTURE_DATA_REASON,
     MarketEstimate,
     OddsSnapshot,
     StrategyAbstain,
@@ -52,7 +53,7 @@ from .types import (
     StrategySignalResult,
     StrategySkill,
     TeamLineup,
-    input_observation_times,
+    has_future_data,
 )
 
 MARKET_LAG_KEY = "market-lag"
@@ -179,23 +180,15 @@ def _key_of(s: OddsSnapshot) -> _Key:
     return _Key(s.market, _norm_line(s.line), s.selection)
 
 
-def _ms(stamp: str) -> int:
-    value = parse_ms(stamp)
-    # IsoUtc is validated by the model, so this never happens with a valid input.
-    if value is None:  # pragma: no cover
-        raise ValueError(f"Not a timestamp: {stamp}")
-    return value
-
-
 def _sorted_snaps(snaps: Sequence[OddsSnapshot]) -> list[OddsSnapshot]:
-    return sorted(snaps, key=lambda s: (_ms(s.captured_at_utc), dec(s.odds, "odds"), s.market_status))
+    return sorted(snaps, key=lambda s: (epoch_ms(s.captured_at_utc), dec(s.odds, "odds"), s.market_status))
 
 
 def _track(bookmaker: str, snaps: Sequence[OddsSnapshot], news_ms: int, now_ms: int) -> _Track | str:
     """A usable price path, or the problem code that makes it unusable."""
     t = ML_THRESHOLDS
     ordered = _sorted_snaps(snaps)
-    before = [i for i, s in enumerate(ordered) if _ms(s.captured_at_utc) <= news_ms]
+    before = [i for i, s in enumerate(ordered) if epoch_ms(s.captured_at_utc) <= news_ms]
     if not before:
         return _NO_PRE_NEWS
     window = ordered[before[-1] :]
@@ -204,9 +197,9 @@ def _track(bookmaker: str, snaps: Sequence[OddsSnapshot], news_ms: int, now_ms: 
         return _NO_PRE_NEWS
     gap_ms = t.max_snapshot_gap_seconds * 1000
     for a, b in pairwise(window):
-        if _ms(b.captured_at_utc) - _ms(a.captured_at_utc) > gap_ms:
+        if epoch_ms(b.captured_at_utc) - epoch_ms(a.captured_at_utc) > gap_ms:
             return _SPARSE
-    if now_ms - _ms(current.captured_at_utc) > t.max_price_age_seconds * 1000:
+    if now_ms - epoch_ms(current.captured_at_utc) > t.max_price_age_seconds * 1000:
         return _STALE
     if current.market_status != "OPEN":
         return _NOT_OPEN
@@ -218,7 +211,7 @@ def _track(bookmaker: str, snaps: Sequence[OddsSnapshot], news_ms: int, now_ms: 
         current=current,
         change=dec(current.odds, "odds") / pre_odds - 1,
         unchanged=unchanged,
-        minutes_after_news=Decimal(_ms(current.captured_at_utc) - news_ms) / Decimal(60_000),
+        minutes_after_news=Decimal(epoch_ms(current.captured_at_utc) - news_ms) / Decimal(60_000),
     )
 
 
@@ -252,7 +245,7 @@ def _fair_probability(
             continue
         if not _same_rules(opp.settlement_rules, peer.current.settlement_rules):
             continue
-        if now_ms - _ms(opp.captured_at_utc) > ML_THRESHOLDS.max_price_age_seconds * 1000:
+        if now_ms - epoch_ms(opp.captured_at_utc) > ML_THRESHOLDS.max_price_age_seconds * 1000:
             continue
         fair.append(fair_probabilities_dec([peer.current.odds, opp.odds], method)[0])
         used.append(peer.bookmaker)
@@ -266,17 +259,15 @@ def _gate_reasons(inp: StrategyInput, lineup: TeamLineup | None, now_ms: int | N
     reasons: list[str] = []
     if now_ms is None:
         return ["The decision time is not a valid timestamp."]
-    if any(_ms(stamp) > now_ms for stamp in input_observation_times(inp)):
-        reasons.append(
-            "Some data is dated after the decision time. We never use information from the future."
-        )
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
     if lineup is None:
         reasons.append("There is no team lineup in the data, so there is no news to react to.")
     elif lineup.status != "CONFIRMED":
         reasons.append("The lineup is not official yet, so there is no confirmed news.")
     elif lineup.published_at_utc is None:
         reasons.append("We do not know when the official lineup was published (the news time).")
-    elif now_ms - _ms(lineup.published_at_utc) > t.max_news_age_minutes * 60_000:
+    elif now_ms - epoch_ms(lineup.published_at_utc) > t.max_news_age_minutes * 60_000:
         reasons.append(
             f"The lineup news is older than {t.max_news_age_minutes} minutes, "
             "so the market has had time to react."
@@ -468,7 +459,7 @@ def evaluate_market_lag(inp: StrategyInput) -> StrategyAbstain | StrategySignalR
     # The gates guarantee these.
     assert lineup is not None and lineup.published_at_utc is not None and now_ms is not None
     news = lineup.published_at_utc
-    news_ms = _ms(news)
+    news_ms = epoch_ms(news)
 
     scan = _find_lags(inp, news_ms, now_ms)
     lags = scan.lags

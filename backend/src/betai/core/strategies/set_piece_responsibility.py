@@ -34,6 +34,7 @@ from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
@@ -46,7 +47,7 @@ from .types import (
     StrategySignalResult,
     StrategySkill,
     TeamLineup,
-    input_observation_times,
+    has_future_data,
 )
 
 SET_PIECE_RESPONSIBILITY_KEY = "set-piece-responsibility"
@@ -318,15 +319,8 @@ def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> 
 def _general_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     t = SPR_THRESHOLDS
     reasons: list[str] = []
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None:
-        for stamp in input_observation_times(inp):
-            stamp_ms = parse_ms(stamp)
-            if stamp_ms is not None and stamp_ms > now_ms:
-                reasons.append(
-                    "Some data is dated after the decision time. We never use information from the future."
-                )
-                break
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
     lineup = inp.team.lineup
     if lineup is None:
         reasons.append("There is no team lineup yet, so we cannot tell who is missing.")

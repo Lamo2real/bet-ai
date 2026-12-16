@@ -43,6 +43,7 @@ from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PlayerAvailability,
@@ -57,7 +58,7 @@ from .types import (
     StrategySkill,
     TeamLineup,
     TeamSetPieceVolume,
-    input_observation_times,
+    has_future_data,
 )
 
 PENALTY_RESPONSIBILITY_KEY = "penalty-responsibility"
@@ -170,9 +171,6 @@ class _Model(NamedTuple):
     open_sot90: Decimal
     ctx: Decimal
     referee: _Referee
-
-
-_LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
 
 
 def _age_over(stamp: str | None, now: str, limit_minutes: int) -> bool:
@@ -616,11 +614,8 @@ def _abstain(reasons: list[str]) -> StrategyAbstain:
 @core_context
 def evaluate_penalty_responsibility(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     reasons: list[str] = []
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None and any(
-        (ms := parse_ms(s)) is not None and ms > now_ms for s in input_observation_times(inp)
-    ):
-        reasons.append(_LEAKAGE)
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
 
     lineup = inp.team.lineup
     if lineup is None or lineup.status == "UNKNOWN":

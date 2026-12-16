@@ -37,9 +37,10 @@ from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Selection
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import epoch_ms, minutes_between
 from .poisson import over_line_threshold
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     MatchMinutes,
@@ -51,7 +52,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 EXPECTED_MINUTES_MISMATCH_KEY = "expected-minutes-mismatch"
@@ -125,7 +126,6 @@ _MARKET_WORDS: dict[MarketType, str] = {
 #: Settlement rules that need him in the starting eleven. In the LESS case such a bet is void.
 _STARTER_RULE = re.compile(r"\bstart", re.IGNORECASE)
 
-_LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
 _NINETY = Decimal(90)
 
 
@@ -170,18 +170,6 @@ class _Row(NamedTuple):
 # ---------------------------------------------------------------------------
 
 
-def _ms(iso: str) -> int:
-    parsed = parse_ms(iso)
-    return 0 if parsed is None else parsed
-
-
-def _has_future_data(inp: StrategyInput) -> bool:
-    now_ms = parse_ms(inp.now)
-    if now_ms is None:
-        return False
-    return any((parse_ms(t) or 0) > now_ms for t in input_observation_times(inp))
-
-
 def _squad_role(inp: StrategyInput) -> SquadRole | None:
     lineup = inp.team.lineup
     if lineup is None:
@@ -196,15 +184,15 @@ def _squad_role(inp: StrategyInput) -> SquadRole | None:
 
 def recent_minutes(inp: StrategyInput) -> list[MatchMinutes]:
     """The player's last matches before ``now``, newest first, one record per fixture."""
-    now_ms = _ms(inp.now)
+    now_ms = epoch_ms(inp.now)
     latest: dict[str, MatchMinutes] = {}
     for m in inp.minutes_history:
-        if _ms(m.kickoff_utc) >= now_ms:
+        if epoch_ms(m.kickoff_utc) >= now_ms:
             continue
         seen = latest.get(m.fixture_id)
-        if seen is None or _ms(m.observed_at_utc) > _ms(seen.observed_at_utc):
+        if seen is None or epoch_ms(m.observed_at_utc) > epoch_ms(seen.observed_at_utc):
             latest[m.fixture_id] = m
-    ordered = sorted(latest.values(), key=lambda m: (-_ms(m.kickoff_utc), m.fixture_id))
+    ordered = sorted(latest.values(), key=lambda m: (-epoch_ms(m.kickoff_utc), m.fixture_id))
     return ordered[: EMM_THRESHOLDS.recent_matches]
 
 
@@ -240,7 +228,7 @@ def _latest_availability(inp: StrategyInput) -> PlayerAvailability | None:
     mine = [a for a in inp.team.availability if a.player_id == inp.player.id]
     if not mine:
         return None
-    return max(mine, key=lambda a: (_ms(a.observed_at_utc), a.status))
+    return max(mine, key=lambda a: (epoch_ms(a.observed_at_utc), a.status))
 
 
 def _career_rates(inp: StrategyInput) -> _Rates:
@@ -303,15 +291,15 @@ def _current_prices(inp: StrategyInput, direction: MinutesDirection) -> tuple[li
     it is left out.
     """
     t = EMM_THRESHOLDS
-    now_ms = _ms(inp.now)
+    now_ms = epoch_ms(inp.now)
     latest: dict[tuple[str, MarketType, str | None, Selection], OddsSnapshot] = {}
     for s in inp.odds_snapshots:
-        if not _fits_market(s) or _ms(s.captured_at_utc) > now_ms:
+        if not _fits_market(s) or epoch_ms(s.captured_at_utc) > now_ms:
             continue
         line = None if s.line is None else dec_to_string(dec(s.line))
         key = (s.bookmaker, s.market, line, s.selection)
         seen = latest.get(key)
-        if seen is None or _ms(s.captured_at_utc) > _ms(seen.captured_at_utc):
+        if seen is None or epoch_ms(s.captured_at_utc) > epoch_ms(seen.captured_at_utc):
             latest[key] = s
     usable: dict[tuple[MarketType, str | None], dict[str, dict[bool, OddsSnapshot]]] = {}
     for (book, market, line, selection), s in latest.items():
@@ -366,7 +354,7 @@ def _current_prices(inp: StrategyInput, direction: MinutesDirection) -> tuple[li
                 over_probability=sum(probabilities, Decimal(0)) / len(probabilities),
                 margin_free=margin_free,
                 bookmakers=tuple(used),
-                latest_captured_at_utc=max(captured, key=_ms),
+                latest_captured_at_utc=max(captured, key=epoch_ms),
             )
         )
     order = {m: i for i, m in enumerate(_MARKETS)}
@@ -434,8 +422,8 @@ def _gate_reasons(inp: StrategyInput) -> list[str]:
     """Reasons that stop us before the trigger can even be checked."""
     t = EMM_THRESHOLDS
     reasons: list[str] = []
-    if _has_future_data(inp):
-        reasons.append(_LEAKAGE)
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
     lineup = inp.team.lineup
     if lineup is None:
         reasons.append("There is no official lineup for his team yet.")
@@ -482,7 +470,7 @@ def _data_reasons(inp: StrategyInput, direction: MinutesDirection, rates: _Rates
         if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
             reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
     recent = recent_minutes(inp)
-    newest = max((m.observed_at_utc for m in recent), key=_ms)
+    newest = max((m.observed_at_utc for m in recent), key=epoch_ms)
     history_age = minutes_between(newest, inp.now)
     if history_age is None or history_age > t.max_minutes_history_age_days * 24 * 60:
         reasons.append(f"His recent minutes are too old (older than {t.max_minutes_history_age_days} days).")
@@ -532,7 +520,7 @@ def _build_evidence(
     assert lineup is not None
     skill_source = f"{EXPECTED_MINUTES_MISMATCH_KEY} v{EXPECTED_MINUTES_MISMATCH_VERSION}"
     starts = sum(1 for m in recent if m.started)
-    newest = max(recent, key=lambda m: _ms(m.observed_at_utc))
+    newest = max(recent, key=lambda m: epoch_ms(m.observed_at_utc))
     where = "starting eleven" if direction == "MORE" else "substitutes"
     evidence: list[Evidence] = [
         Evidence(

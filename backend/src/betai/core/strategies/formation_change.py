@@ -35,6 +35,7 @@ from ..timeutil import minutes_between, parse_ms
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     FormationObservation,
     FormationRecord,
@@ -45,7 +46,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 FORMATION_CHANGE_KEY = "formation-change"
@@ -443,21 +444,6 @@ def _threshold(line: str | None) -> int:
     return 1 if line is None else over_line_threshold(line)
 
 
-_FUTURE = "Some data is dated after the decision time. We never use information from the future."
-
-
-def _leaks(inp: StrategyInput) -> bool:
-    """True when any time in the input is after the decision time (or ``now`` is invalid)."""
-    now_ms = parse_ms(inp.now)
-    if now_ms is None:
-        return True
-    for stamp in input_observation_times(inp):
-        stamp_ms = parse_ms(stamp)
-        if stamp_ms is not None and stamp_ms > now_ms:
-            return True
-    return False
-
-
 def _abstain_reasons(inp: StrategyInput, total_minutes: Decimal) -> list[str]:
     t = FC_THRESHOLDS
     reasons: list[str] = []
@@ -644,8 +630,8 @@ def _build_evidence(
 @core_context
 def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     # Leakage guard first: nothing may be observed after the decision time.
-    if _leaks(inp):
-        return StrategyAbstain(kind="ABSTAIN", reasons=[_FUTURE])
+    if has_future_data(inp):
+        return StrategyAbstain(kind="ABSTAIN", reasons=[FUTURE_DATA_REASON])
     shape_reasons = _formation_reasons(inp)
     obs = inp.team.formation
     found = usual_formation(inp)

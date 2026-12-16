@@ -35,7 +35,7 @@ from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import minutes_between
 from .minutes import (
     MinutesDistribution,
     build_minutes_distribution,
@@ -48,6 +48,7 @@ from .minutes import (
 from .poisson import over_line_threshold
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
@@ -57,6 +58,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
+    has_future_data,
 )
 
 DEFENDER_TO_ATTACKER_KEY = "defender-to-attacker"
@@ -267,21 +269,12 @@ def defender_to_attacker_triggers(inp: StrategyInput) -> bool:
 def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     t = DTA_THRESHOLDS
     reasons: list[str] = []
-    # Leakage guard: nothing may be observed after the decision time.
-    now_ms = parse_ms(inp.now)
-    observed = (
-        inp.timestamps.lineup_at_utc,
-        inp.timestamps.stats_at_utc,
-        inp.match_role.observed_at_utc,
-    )
-    if now_ms is not None:
-        for stamp in observed:
-            stamp_ms = None if stamp is None else parse_ms(stamp)
-            if stamp_ms is not None and stamp_ms > now_ms:
-                reasons.append(
-                    "Some data is dated after the decision time. We never use information from the future."
-                )
-                break
+    # Leakage guard: nothing may be observed after the decision time. v1.1.0 checks the three
+    # stamps it reads directly; checking every input time could change its abstain decisions, so
+    # that needs a new skill version. The minutes mixture drops future records on its own.
+    observed = (inp.timestamps.lineup_at_utc, inp.timestamps.stats_at_utc, inp.match_role.observed_at_utc)
+    if has_future_data(inp, observed):
+        reasons.append(FUTURE_DATA_REASON)
     lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
     lineup_age = minutes_between(lineup_at, inp.now)
     if lineup_age is None or lineup_age > t.max_lineup_age_minutes:

@@ -44,10 +44,11 @@ from typing import NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import minutes_between
 from .poisson import poisson_at_least
 from .positions import POSITION_NAMES, role_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     GoalkeeperProfile,
     MarketEstimate,
     RoleHistory,
@@ -58,7 +59,7 @@ from .types import (
     StrategySignalResult,
     StrategySkill,
     TeamLineup,
-    input_observation_times,
+    has_future_data,
 )
 
 GOALKEEPER_CHANGE_KEY = "goalkeeper-change"
@@ -124,7 +125,6 @@ GK_THRESHOLDS = _Thresholds(
     context_max=Decimal("1.6"),
 )
 
-_FUTURE = "Some data is dated after the decision time. We never use information from the future."
 _PROB_MIN = Decimal("0.0001")
 _PROB_MAX = Decimal("0.9999")
 
@@ -320,11 +320,8 @@ def _build_evidence(inp: StrategyInput, lineup: TeamLineup, keepers: _Keepers, m
 @core_context
 def evaluate_goalkeeper_change(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     reasons: list[str] = []
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None and any(
-        (ms := parse_ms(s)) is not None and ms > now_ms for s in input_observation_times(inp)
-    ):
-        reasons.append(_FUTURE)
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
 
     lineup = inp.opponent.lineup
     if lineup is None or lineup.status == "UNKNOWN":

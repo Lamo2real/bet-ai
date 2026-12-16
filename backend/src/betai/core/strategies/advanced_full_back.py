@@ -48,6 +48,7 @@ from .minutes import (
 from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleHistory,
@@ -59,7 +60,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 ADVANCED_FULL_BACK_KEY = "advanced-full-back"
@@ -250,14 +251,8 @@ def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
     now_ms = parse_ms(inp.now)
     if now_ms is None:
         reasons.append("The decision time is not a valid date.")
-    else:
-        for stamp in input_observation_times(inp):
-            stamp_ms = parse_ms(stamp)
-            if stamp_ms is not None and stamp_ms > now_ms:
-                reasons.append(
-                    "Some data is dated after the decision time. We never use information from the future."
-                )
-                break
+    elif has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
     if any(i.flag == "STAYS_BACK" for i in _usable_instructions(inp)):
         reasons.append("He is told to stay back and defend in this match, so he will not push forward.")
     # The role is the trigger itself, so the role time is always checked. The lineup time is

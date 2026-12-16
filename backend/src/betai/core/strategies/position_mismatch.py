@@ -49,7 +49,7 @@ from typing import NamedTuple
 
 from ..decimals import core_context, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position, Selection
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import minutes_between
 from .advanced_full_back import advanced_full_back_triggers
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
@@ -79,6 +79,7 @@ from .minutes import (
 from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of, role_group_of
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     RoleGroup,
@@ -89,7 +90,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 POSITION_MISMATCH_KEY = "position-mismatch"
@@ -358,15 +359,8 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     t = PM_THRESHOLDS
     reasons: list[str] = []
     # Leakage guard: nothing in the input may be observed after the decision time.
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None:
-        for stamp in input_observation_times(inp):
-            stamp_ms = parse_ms(stamp)
-            if stamp_ms is not None and stamp_ms > now_ms:
-                reasons.append(
-                    "Some data is dated after the decision time. We never use information from the future."
-                )
-                break
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
     # Both the lineup time (when known) and the role observation must be fresh.
     stamps = [inp.match_role.observed_at_utc]
     if inp.timestamps.lineup_at_utc:
