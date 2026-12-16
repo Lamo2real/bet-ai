@@ -8,14 +8,14 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from .decimals import dec
 from .schemas import MARKET_TYPES, Settings
 from .strategies.registry import default_strategy_toggles
 
 SettingsSection = Literal["money", "picks", "alerts", "appearance"]
-SETTINGS_SECTIONS: tuple[SettingsSection, ...] = ("money", "picks", "alerts", "appearance")
+SETTINGS_SECTIONS: tuple[SettingsSection, ...] = get_args(SettingsSection)
 
 
 def default_settings() -> Settings:
@@ -291,7 +291,7 @@ def settings_warnings(nxt: Settings, current: Settings | None = None) -> list[di
     for w in SAFE_LIMIT_WARNINGS:
         if not w.is_risky(nxt):
             continue
-        if current is None or current_wire is None:
+        if current is None:
             if w.path == "money.globalStop":
                 continue
         elif _get_path(next_wire, w.path) == _get_path(current_wire, w.path) or w.is_risky(current):

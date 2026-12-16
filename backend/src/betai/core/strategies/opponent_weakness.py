@@ -33,7 +33,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Literal, NamedTuple
+from typing import Literal, NamedTuple, get_args
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType
@@ -169,14 +169,8 @@ _MARKET_ORDER: tuple[_Market, ...] = (
     "ANYTIME_GOALSCORER",
     "PLAYER_ASSIST",
 )
-_METRIC_ORDER: tuple[ZoneMetric, ...] = ("SHOTS", "SHOTS_ON_TARGET", "GOALS", "CHANCES_CREATED", "CROSSES")
-_ZONE_ORDER: tuple[PitchZone, ...] = (
-    "LEFT_WING",
-    "LEFT_HALF_SPACE",
-    "CENTRE",
-    "RIGHT_HALF_SPACE",
-    "RIGHT_WING",
-)
+_METRIC_ORDER: tuple[ZoneMetric, ...] = get_args(ZoneMetric)
+_ZONE_ORDER: tuple[PitchZone, ...] = get_args(PitchZone)
 _LINES: MappingProxyType[_Market, tuple[str | None, ...]] = MappingProxyType(
     {
         "PLAYER_SHOTS": ("0.5", "1.5", "2.5"),
