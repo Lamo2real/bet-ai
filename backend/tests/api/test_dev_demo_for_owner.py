@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from apihelpers import SEED_NOW, ApiEnv, accept, at, awaiting_tips
 from betai.api.auth import TokenClaims
@@ -123,8 +123,9 @@ def test_seed_with_an_auth_subject_builds_demo_data_for_that_user(
     owner = _user_by_subject(env, "demo-owner-sub-1")
     assert owner.id != owner.auth_subject  # a real new id, the subject is kept as it is
     assert _has_wallet(env, owner.id) and _open_tips(env, owner.id, at(1)) > 0
-    # The local dev user keeps its DEMO data and every existing user row is unchanged.
-    assert _has_wallet(env, LOCAL_USER.id) and _open_tips(env, LOCAL_USER.id, at(1)) > 0
+    # Nobody can sign in as the local dev user on AWS, so a dev rebuild does not serve it any more.
+    # Every existing user row is unchanged.
+    assert not _has_wallet(env, LOCAL_USER.id)
     with env.session() as s:
         users_after = {u.id: u.auth_subject for u in s.scalars(select(m.User)).all()}
     assert users_before.items() <= users_after.items()
@@ -146,16 +147,16 @@ def test_seed_without_a_target_covers_every_existing_signed_in_user(
     assert not _has_wallet(env, cognito_user.id)
 
     out = lh.handler({"betaiAction": "seed"}, None)
-    assert out["ok"] is True and out["skipped"] is False and out["targetUsers"] == 2
+    assert out["ok"] is True and out["skipped"] is False and out["targetUsers"] == 1
 
     assert _user_by_subject(env, "demo-cognito-sub-2").id == "demo-row-2"
     assert _has_wallet(env, "demo-row-2") and _open_tips(env, "demo-row-2", at(1)) > 0
-    assert _has_wallet(env, LOCAL_USER.id) and _open_tips(env, LOCAL_USER.id, at(1)) > 0
     with env.session() as s:
-        assert set(demo_users(s)) == {LOCAL_USER.id, "demo-row-2"}
-        # Past paper bets are built through the real flow for every user.
-        for uid in (LOCAL_USER.id, "demo-row-2"):
-            assert s.scalars(select(m.Bet.id).join(m.BetIntent).where(m.BetIntent.user_id == uid)).first()
+        assert demo_users(s) == ["demo-row-2"]
+        # Past paper bets are built through the real flow.
+        assert s.scalars(
+            select(m.Bet.id).join(m.BetIntent).where(m.BetIntent.user_id == "demo-row-2")
+        ).first()
 
 
 def test_refresh_rebuilds_an_out_of_date_world_with_fresh_tips_and_a_wallet(
@@ -179,7 +180,7 @@ def test_refresh_rebuilds_an_out_of_date_world_with_fresh_tips_and_a_wallet(
     assert out["ok"] is True and out["skipped"] is False
     assert _user_by_subject(env, "demo-owner-sub-3").id == owner.id
     assert _open_tips(env, owner.id, clock.now) > 0
-    assert _open_tips(env, LOCAL_USER.id, clock.now) > 0
+    assert not _has_wallet(env, LOCAL_USER.id)
     with env.session() as s:
         wallet = s.scalars(
             select(m.BookmakerAccount).where(
@@ -224,6 +225,7 @@ def test_every_seed_form_is_refused_on_prod(event: dict[str, Any], monkeypatch: 
         {"betaiAction": "seed", "authSubject": 42},
         {"betaiAction": "seed", "authSubject": "x" * 201},
         {"betaiAction": "seed", "refresh": "yes"},
+        {"betaiAction": "seed", "reset": 1},
     ],
 )
 def test_seed_options_are_checked(event: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
@@ -235,6 +237,151 @@ def test_seed_options_are_checked(event: dict[str, Any], monkeypatch: pytest.Mon
 
 def test_a_reset_never_deletes_users() -> None:
     assert "users" not in RESET_TABLES and "user_settings" not in RESET_TABLES
+
+
+# ---------------------------------------------------------------------------
+# Who is served, and what a rebuild may erase
+# ---------------------------------------------------------------------------
+
+
+def _set_status(env: ApiEnv, user_id: str, status: str) -> None:
+    with env.session() as s:
+        s.execute(update(m.User).where(m.User.id == user_id).values(status=status))
+        s.commit()
+
+
+def _rows_of(env: ApiEnv, user_id: str) -> dict[str, int]:
+    with env.session() as s:
+        return {
+            "wallets": len(
+                s.scalars(select(m.BookmakerAccount.id).where(m.BookmakerAccount.user_id == user_id)).all()
+            ),
+            "notifications": len(
+                s.scalars(select(m.Notification.id).where(m.Notification.user_id == user_id)).all()
+            ),
+            "intents": len(s.scalars(select(m.BetIntent.id).where(m.BetIntent.user_id == user_id)).all()),
+            "tips": len(
+                s.scalars(select(m.Recommendation.id).where(m.Recommendation.user_id == user_id)).all()
+            ),
+        }
+
+
+NOTHING = {"wallets": 0, "notifications": 0, "intents": 0, "tips": 0}
+
+
+def test_the_target_list_on_dev_leaves_out_the_local_dev_user(env_factory: Make) -> None:
+    import betai.api.lambda_handler as lh
+
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        ensure_user(s, user_id="demo-row-6", auth_subject="demo-cognito-sub-6", display_name="Robin")
+        assert lh._seed_targets(s, None, local=False) == ["demo-row-6"]
+        assert lh._seed_targets(s, None, local=True) == [LOCAL_USER.id, "demo-row-6"]
+
+
+@pytest.mark.parametrize("status", ["DISABLED", "REMOVED"])
+def test_a_turned_off_or_removed_user_gets_no_demo_data(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch, status: str
+) -> None:
+    """docs/MULTITENANCY.md: a turned-off account gets no new bet intents without its owner's click,
+    and a removed person gets no notifications again."""
+    env = env_factory(seeded=True)
+    lh = _wire_lambda(env, monkeypatch, _Clock(at(1)))
+    with env.session() as s:
+        ensure_user(s, user_id="demo-row-7", auth_subject="demo-cognito-sub-7", display_name="Sam")
+        ensure_user(s, user_id="demo-row-8", auth_subject="demo-cognito-sub-8", display_name="Alex")
+    _set_status(env, "demo-row-8", status)
+
+    out = lh.handler({"betaiAction": "seed"}, None)
+    assert out["ok"] is True and out["skipped"] is False and out["targetUsers"] == 1
+    assert _has_wallet(env, "demo-row-7")
+    assert _rows_of(env, "demo-row-8") == NOTHING
+
+    # A user who had DEMO data and was turned off afterwards is not rebuilt either.
+    _set_status(env, "demo-row-7", status)
+    with env.session() as s:
+        ensure_user(s, user_id="demo-row-9", auth_subject="demo-cognito-sub-9", display_name="Jo")
+    again = lh.handler({"betaiAction": "seed"}, None)
+    assert again["ok"] is True and again["skipped"] is False and again["targetUsers"] == 1
+    assert _has_wallet(env, "demo-row-9")
+    assert _rows_of(env, "demo-row-7") == NOTHING
+    assert _rows_of(env, "demo-row-8") == NOTHING
+    with env.session() as s:
+        assert demo_users(s) == ["demo-row-9"]
+
+    # Naming a turned-off user is refused.
+    named = lh.handler({"betaiAction": "seed", "authSubject": "demo-cognito-sub-8"}, None)
+    assert named["ok"] is False and status in named["error"]
+    assert _rows_of(env, "demo-row-8") == NOTHING
+
+
+def test_a_rebuild_never_erases_what_people_did_unless_asked(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = env_factory(seeded=True)
+    lh = _wire_lambda(env, monkeypatch, _Clock(at(2)))
+    tips = awaiting_tips(env)
+    status, body = accept(env, tips[0])  # a real ACCEPT BET click after the build
+    assert status == 200 and body["outcome"] == "SUBMITTED", body
+    assert (
+        env.client.post(f"/v1/recommendations/{tips[1].id}/reject", json={"reason": "TOO_RISKY"}).status_code
+        == 200
+    )  # a real DON'T BET
+    before = _rows_of(env, LOCAL_USER.id)
+
+    # A new person has no DEMO data, which would need a rebuild: refused, nothing changed.
+    out = lh.handler({"betaiAction": "seed", "authSubject": "demo-owner-sub-10"}, None)
+    assert out["ok"] is False and "reset" in out["error"] and "Nothing was changed" in out["error"]
+    assert _rows_of(env, LOCAL_USER.id) == before
+    assert not _has_wallet(env, _user_by_subject(env, "demo-owner-sub-10").id)
+    stale = lh.handler({"betaiAction": "seed", "refresh": True}, None)
+    assert stale["ok"] is False and _rows_of(env, LOCAL_USER.id) == before
+
+    # An intent with an unclear answer blocks even a reset: it must be reconciled first.
+    with env.session() as s:
+        s.execute(
+            update(m.BetIntent)
+            .where(m.BetIntent.recommendation_id == tips[0].id)
+            .values(state="SUBMISSION_UNKNOWN")
+        )
+        s.commit()
+    unclear = lh.handler({"betaiAction": "seed", "authSubject": "demo-owner-sub-10", "reset": True}, None)
+    assert unclear["ok"] is False and "SUBMISSION_UNKNOWN" in unclear["error"]
+    assert _rows_of(env, LOCAL_USER.id) == before
+    with env.session() as s:
+        s.execute(
+            update(m.BetIntent)
+            .where(m.BetIntent.recommendation_id == tips[0].id)
+            .values(state="BOOKMAKER_ACCEPTED")
+        )
+        s.commit()
+
+    # With "reset": true the owner asks for the erase on purpose.
+    done = lh.handler({"betaiAction": "seed", "authSubject": "demo-owner-sub-10", "reset": True}, None)
+    assert done["ok"] is True and done["skipped"] is False
+    assert _has_wallet(env, _user_by_subject(env, "demo-owner-sub-10").id)
+    with env.session() as s:
+        assert (
+            s.scalars(select(m.BetIntent.id).where(m.BetIntent.recommendation_id == tips[0].id)).first()
+            is None
+        )
+
+
+def test_a_build_for_too_many_users_is_refused_before_anything_is_erased(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = env_factory(seeded=True)
+    lh = _wire_lambda(env, monkeypatch, _Clock(at(1)))
+    with env.session() as s:
+        for i in range(lh.AWS_SEED_MAX_USERS + 1):
+            ensure_user(
+                s, user_id=f"demo-row-1{i}", auth_subject=f"demo-cognito-sub-1{i}", display_name="Kim"
+            )
+    before = _rows_of(env, LOCAL_USER.id)
+    out = lh.handler({"betaiAction": "seed"}, None)
+    assert out["ok"] is False and "at most" in out["error"]
+    assert _rows_of(env, LOCAL_USER.id) == before
+    assert not _has_wallet(env, "demo-row-10")
 
 
 # ---------------------------------------------------------------------------
@@ -284,8 +431,8 @@ def test_a_new_cognito_user_on_dev_sees_tips_a_paper_wallet_and_notifications_af
     notes = env.client.get("/v1/notifications", headers=AUTH).json()["notifications"]
     assert notes and all(_is_web_route(n["link"]) for n in notes if n.get("link"))
 
-    # The local dev user's DEMO data is still there.
-    assert _has_wallet(env, LOCAL_USER.id) and _open_tips(env, LOCAL_USER.id, at(1)) > 0
+    # The local dev user is not served on dev (nobody can sign in as it there).
+    assert not _has_wallet(env, LOCAL_USER.id)
 
 
 # ---------------------------------------------------------------------------

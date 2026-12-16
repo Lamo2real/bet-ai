@@ -11,16 +11,22 @@ Operations events: a direct ``Lambda:Invoke`` (never an HTTP request) with
 the DEMO data (refused when ``STAGE=prod``). Only principals allowed to invoke the function can
 send them; API Gateway events have a different shape and are never treated as actions.
 
-Seed options (both optional, both refused on prod like the plain seed):
+Seed options (all optional, all refused on prod like the plain seed):
 
 * ``"authSubject": "<cognito sub>"`` seeds for that signed-in user (the user row is created with a
-  new id if it does not exist yet). Without it the seed serves the local dev user plus every
-  existing user with a real (non-local) sign-in subject.
+  new id if it does not exist yet; an existing DISABLED or REMOVED user is refused). Without it the
+  seed serves every ACTIVE user with a real (non-local) sign-in subject. The local dev user is only
+  served when ``STAGE=local``: nobody can sign in as it on AWS.
 * ``"refresh": true`` rebuilds a DEMO world that is out of date (no upcoming match or no open tip
   for the target users). Without it an existing complete world is left alone, unless a target user
   has no DEMO data yet.
+* ``"reset": true`` allows a rebuild to erase what people did since the last build.
 
-A rebuild keeps every user who already had DEMO data, and never deletes user rows.
+A rebuild keeps every ACTIVE user who already had DEMO data and never deletes user rows, but it
+erases every user's bets, decisions, tips, notifications and accounts. So outside ``STAGE=local`` it
+is refused (nothing changed, ``ok`` false) while a bet intent is unresolved, when people clicked
+ACCEPT BET or DON'T BET since the last build (unless ``reset``), and when it would serve more than
+``AWS_SEED_MAX_USERS`` users (the function has 29 s).
 """
 
 from __future__ import annotations
@@ -35,6 +41,19 @@ log = logging.getLogger("betai.api")
 _lock = threading.Lock()
 _mangum: Any = None
 
+#: Most users one seed run may build for outside STAGE=local. Measured locally (2026-12-16): about
+#: 6 s for one user, 17 s for two, 26 s for three; the API Lambda has 29 s and an Aurora resume adds
+#: 13 to 15 s. A larger build is refused before anything is erased.
+AWS_SEED_MAX_USERS = 2
+
+
+class _Refused(Exception):
+    pass
+
+
+def _is_local() -> bool:
+    return os.environ.get("STAGE", "").lower() == "local"
+
 
 def _build() -> Any:
     from mangum import Mangum
@@ -45,9 +64,10 @@ def _build() -> Any:
     return Mangum(create_app(), lifespan="off")
 
 
-def _seed_targets(session: Any, auth_subject: str | None) -> list[str]:
-    """User ids the seed serves: the user with this sign-in subject, or the local dev user plus every
-    user with a real sign-in subject."""
+def _seed_targets(session: Any, auth_subject: str | None, *, local: bool) -> list[str]:
+    """User ids the seed serves: the user with this sign-in subject, or every ACTIVE user with a real
+    sign-in subject (plus the local dev user, on STAGE=local only). Raises ``_Refused`` for a target
+    that is turned off or removed."""
     from sqlalchemy import select
 
     from betai.db import models as m
@@ -55,12 +75,17 @@ def _seed_targets(session: Any, auth_subject: str | None) -> list[str]:
     from betai.util import new_id
 
     if auth_subject is not None:
+        existing = session.scalars(select(m.User).where(m.User.auth_subject == auth_subject)).first()
+        if existing is not None and existing.status != "ACTIVE":
+            raise _Refused(f"That user is {existing.status}; DEMO data is only built for ACTIVE users.")
         user = ensure_user(session, user_id=new_id(), auth_subject=auth_subject, display_name="You")
         return [user.id]
     others = session.scalars(
-        select(m.User.id).where(m.User.auth_subject != LOCAL_USER.id).order_by(m.User.created_at, m.User.id)
+        select(m.User.id)
+        .where(m.User.auth_subject != LOCAL_USER.id, m.User.id != LOCAL_USER.id, m.User.status == "ACTIVE")
+        .order_by(m.User.created_at, m.User.id)
     ).all()
-    return [LOCAL_USER.id, *(u for u in others if u != LOCAL_USER.id)]
+    return [*([LOCAL_USER.id] if local else []), *others]
 
 
 def _seed(event: dict[str, Any]) -> dict[str, Any]:
@@ -82,12 +107,37 @@ def _seed(event: dict[str, Any]) -> dict[str, Any]:
     refresh = event.get("refresh", False)
     if not isinstance(refresh, bool):
         return {"ok": False, "action": "seed", "error": "refresh must be true or false."}
+    reset = event.get("reset", False)
+    if not isinstance(reset, bool):
+        return {"ok": False, "action": "seed", "error": "reset must be true or false."}
 
+    from betai.seed.demo import DemoSeedRefused
+    from betai.services.basics import LOCAL_USER
+
+    local = _is_local()
     with demo_seed_lock(get_engine()), get_session_factory()() as session:
-        targets = _seed_targets(session, auth_subject)
-        summary = ensure_demo_data(
-            session, system_clock(), refresh_if_stale=refresh, user_ids=targets, log=log.info
-        )
+        try:
+            targets = _seed_targets(session, auth_subject, local=local)
+        except _Refused as exc:
+            return {"ok": False, "action": "seed", "error": str(exc)}
+        if not targets:
+            log.info("No signed-in users yet, so there is nobody to build DEMO data for.")
+            return {"ok": True, "action": "seed", "skipped": True, "targetUsers": 0}
+        try:
+            summary = ensure_demo_data(
+                session,
+                system_clock(),
+                refresh_if_stale=refresh,
+                user_ids=targets,
+                log=log.info,
+                protect_history=not local,
+                allow_history_wipe=reset,
+                skip_user_ids=() if local else (LOCAL_USER.id,),
+                max_users=None if local else AWS_SEED_MAX_USERS,
+            )
+        except DemoSeedRefused as exc:
+            log.warning(str(exc))
+            return {"ok": False, "action": "seed", "error": str(exc), "targetUsers": len(targets)}
     return {"ok": True, "action": "seed", "skipped": summary.skipped, "targetUsers": len(targets)}
 
 

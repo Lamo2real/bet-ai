@@ -24,8 +24,10 @@ died midway) is detected by the missing marker and rebuilt.
 
 The made-up matches are shared, but tips, the paper wallet, paper bets and notifications belong to
 one user. One build can serve several users (``user_ids``): the first is the main user, every
-other user gets the same per-user steps on the same matches. A rebuild always keeps every user who
+other user gets the same per-user steps on the same matches. A rebuild keeps every ACTIVE user who
 already had DEMO data, and user rows are never deleted (the API caches user ids per container).
+A rebuild erases every user's bets, decisions, tips, notifications and accounts (TRUNCATE), so on
+the shared AWS stages ``ensure_demo_data`` refuses it when people have clicked since the last build.
 """
 
 from __future__ import annotations
@@ -203,13 +205,21 @@ def has_demo_data(session: Session, user_id: str) -> bool:
 
 
 def demo_users(session: Session) -> list[str]:
-    """Ids of every user who has a DEMO paper wallet, oldest user first."""
+    """Ids of every ACTIVE user who has a DEMO paper wallet, oldest user first.
+
+    A turned-off (DISABLED) or REMOVED person is never rebuilt: the seed would give them new bet
+    intents and notifications without any click of theirs (docs/MULTITENANCY.md).
+    """
     return list(
         session.scalars(
             select(m.User.id)
             .join(m.BookmakerAccount, m.BookmakerAccount.user_id == m.User.id)
             .join(m.DataProvider, m.DataProvider.id == m.BookmakerAccount.provider_id)
-            .where(m.DataProvider.kind == "PAPER", m.BookmakerAccount.mode == "PAPER")
+            .where(
+                m.DataProvider.kind == "PAPER",
+                m.BookmakerAccount.mode == "PAPER",
+                m.User.status == "ACTIVE",
+            )
             .group_by(m.User.id, m.User.created_at)
             .order_by(m.User.created_at, m.User.id)
         ).all()
@@ -260,6 +270,78 @@ def reset_demo_data(session: Session, now: dt.datetime, user_id: str = LOCAL_USE
     session.commit()
 
 
+class DemoSeedRefused(Exception):
+    """The DEMO build was refused before anything was changed. The message is in plain words."""
+
+
+#: Intent states where a submission may still be in flight or is unclear. A rebuild while one exists
+#: would erase an intent that is waiting for reconciliation.
+UNRESOLVED_INTENT_STATES = (
+    "CREATED",
+    "AWAITING_USER",
+    "ACCEPTED_BY_USER",
+    "REVALIDATING",
+    "SUBMISSION_PENDING",
+    "SUBMISSION_UNKNOWN",
+)
+
+
+def unresolved_intents(session: Session) -> int:
+    """Number of bet intents (any user) whose submission is still in flight or unclear."""
+    return len(
+        session.scalars(select(m.BetIntent.id).where(m.BetIntent.state.in_(UNRESOLVED_INTENT_STATES))).all()
+    )
+
+
+def people_history(session: Session) -> tuple[int, int]:
+    """Bet intents and tip decisions (ACCEPT BET or DON'T BET) that people made after the last DEMO build.
+
+    The seed's own past paper bets and decisions are dated before the build's completion marker, so
+    everything at or after the marker came from a real click. Without a marker (no world, or a half-built
+    one) nobody could have clicked on the new tips yet, so the answer is (0, 0).
+    """
+    provider = _paper_provider(session)
+    if provider is None:
+        return (0, 0)
+    built_at = session.scalars(
+        select(m.AuditEvent.at)
+        .where(m.AuditEvent.action == SEED_DONE_ACTION, m.AuditEvent.entity_id == provider.id)
+        .order_by(m.AuditEvent.at.desc())
+        .limit(1)
+    ).first()
+    if built_at is None:
+        return (0, 0)
+    intents = session.scalars(select(m.BetIntent.id).where(m.BetIntent.created_at >= built_at)).all()
+    decisions = session.scalars(
+        select(m.RecommendationDecision.id).where(m.RecommendationDecision.decided_at >= built_at)
+    ).all()
+    return (len(intents), len(decisions))
+
+
+def _check_rebuild_allowed(session: Session, *, protect_history: bool, allow_history_wipe: bool) -> None:
+    """Refuse a rebuild that would erase what people did. Only called when ``protect_history`` is on
+    (the shared AWS stages); the local stage keeps its old behaviour."""
+    if not protect_history:
+        return
+    pending = unresolved_intents(session)
+    if pending:
+        raise DemoSeedRefused(
+            f"Refusing to rebuild the DEMO data: {pending} bet intent(s) are still being submitted or "
+            "have an unclear answer (SUBMISSION_PENDING or SUBMISSION_UNKNOWN). Reconcile them first. "
+            "Nothing was changed."
+        )
+    if allow_history_wipe:
+        return
+    intents, decisions = people_history(session)
+    if intents or decisions:
+        raise DemoSeedRefused(
+            f"Refusing to rebuild the DEMO data: people made {intents} paper bet intent(s) and "
+            f"{decisions} tip decision(s) since the last build, and a rebuild erases every user's bets, "
+            'decisions, tips, notifications and accounts. Send "reset": true to erase them on purpose. '
+            "Nothing was changed."
+        )
+
+
 def _targets(user_id: str | None, user_ids: Sequence[str] | None) -> list[str]:
     out: list[str] = []
     for uid in [*([user_id] if user_id else []), *(user_ids or [])]:
@@ -276,16 +358,35 @@ def ensure_demo_data(
     user_id: str | None = None,
     user_ids: Sequence[str] | None = None,
     log: Callable[[str], None] | None = None,
+    protect_history: bool = False,
+    allow_history_wipe: bool = False,
+    skip_user_ids: Sequence[str] = (),
+    max_users: int | None = None,
 ) -> SeedSummary:
     """Seed when empty, or when a target user has no DEMO data yet. With ``refresh_if_stale``,
     also rebuild an out-of-date DEMO world.
 
     The targets are ``user_id`` and ``user_ids`` (the local dev user when none is given). A rebuild
-    serves the targets plus every user who already had DEMO data, so nobody is left empty.
+    serves the targets plus every ACTIVE user who already had DEMO data (except ``skip_user_ids``), so
+    nobody is left empty.
+
+    A rebuild TRUNCATEs every user's bets, decisions, tips, notifications and accounts. With
+    ``protect_history`` (the shared AWS stages) it is refused while an intent is unresolved, and when
+    people clicked ACCEPT BET or DON'T BET since the last build unless ``allow_history_wipe``. With
+    ``max_users`` a build that would serve more users is refused (the API Lambda has 29 s). Every
+    refusal raises :class:`DemoSeedRefused` before anything is changed.
     """
     say = log or (lambda _msg: None)
     targets = _targets(user_id, user_ids)
     keep: list[str] = []
+
+    def _check_size(users: list[str]) -> None:
+        if max_users is not None and len(users) > max_users:
+            raise DemoSeedRefused(
+                f"Refusing to build the DEMO data for {len(users)} users: at most {max_users} fit in "
+                "one run before the API Lambda times out. Nothing was changed."
+            )
+
     if _paper_provider(session) is not None:
         if is_demo_seeded(session):
             missing = [uid for uid in targets if not has_demo_data(session, uid)]
@@ -299,8 +400,14 @@ def ensure_demo_data(
                 say("A user has no DEMO data yet, so the DEMO world is being rebuilt for every user.")
         else:
             say("An unfinished DEMO build was found, so it is being rebuilt.")
-        keep = demo_users(session)
+        keep = [uid for uid in demo_users(session) if uid not in skip_user_ids]
+        _check_size(_targets(None, [*targets, *keep]))
+        _check_rebuild_allowed(
+            session, protect_history=protect_history, allow_history_wipe=allow_history_wipe
+        )
         reset_demo_data(session, now, targets[0])
+    else:
+        _check_size(targets)
     return seed_demo(session, now, user_ids=_targets(None, [*targets, *keep]), log=log)
 
 
@@ -1487,11 +1594,13 @@ def upcoming_demo_fixture_ids(session: Session, now: dt.datetime) -> list[str]:
 
 __all__ = [
     "PAPER_PROVIDER_KEY",
+    "DemoSeedRefused",
     "SeedSummary",
     "cast",
     "demo_is_stale",
     "ensure_demo_data",
     "is_demo_seeded",
+    "people_history",
     "reset_demo_data",
     "seed_demo",
     "upcoming_demo_fixture_ids",
