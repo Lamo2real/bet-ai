@@ -400,7 +400,7 @@ def _merge_features(contributions: list[_Contribution]) -> list[StrategyFeature]
 DEVIG_METHOD_FEATURE = "market.devig_method"
 
 
-def _note_devig_method(features: list[StrategyFeature], method: str) -> None:
+def _note_devig_method(features: list[StrategyFeature], method: DevigMethod) -> None:
     """Add the margin removal method to the run's features (once; a skill may already name it)."""
     if not any(f.key == DEVIG_METHOD_FEATURE for f in features):
         features.append(StrategyFeature(key=DEVIG_METHOD_FEATURE, value=method))
@@ -766,7 +766,7 @@ def _run_skills(
             continue
         assert isinstance(result, StrategySignalResult)
         if not result.estimates:
-            # A signal without an estimate never becomes a tip, but it stays auditable.
+            # A signal without an estimate never becomes a pick, but it stays auditable.
             recorder.record_abstain(
                 skill,
                 "INSUFFICIENT_DATA",
@@ -931,7 +931,7 @@ def _finalise_player(
             continue
         stake = _stake_for(settings, wallet_state, c)
         if dec(stake.stake.amount) <= 0:
-            # Rounding, a cap or an empty wallet left no stake: a tip with nothing to bet
+            # Rounding, a cap or an empty wallet left no stake: a pick with nothing to bet
             # could only fail at ACCEPT BET, so it ends here as NO_BET with the plain reason.
             c.run.record("NO_BET", [stake.explanation])
             summary.no_bet += 1

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-16-pick-alerts",
+    "date": "2026-12-16",
+    "title": "New pick alerts open the pick",
+    "changes": [
+      {
+        "id": "pick-alert-link",
+        "kind": "fixed",
+        "title": "A new pick alert opens that pick",
+        "plain": "When you tap an alert about a new pick, it now opens the page of that pick instead of a page that said Page not found. It also shows the confidence as a number out of 100."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",

@@ -33,4 +33,5 @@ def test_new_pick_notifications_say_pick_and_link_to_the_pick_page(env_factory: 
             assert note.link == f"/picks/{rec_id}"
             assert s.get(m.Recommendation, rec_id) is not None
     # The pick page is a real route of the web app, so the link never opens "Page not found".
-    assert "path: 'picks/:id'" in ROUTES.read_text(encoding="utf-8")
+    # Any quote style or spacing, so a formatting-only change to routes.tsx does not fail this test.
+    assert re.search(r"""path:\s*['"`]picks/:id['"`]""", ROUTES.read_text(encoding="utf-8"))
