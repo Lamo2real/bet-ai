@@ -95,6 +95,7 @@ class MeResponse(CamelModel):
     display_name: str
     email: str | None
     auth_mode: Literal["dev", "cognito"]
+    role: Literal["USER", "ADMIN"]
 
 
 class StopRequest(CamelModel):

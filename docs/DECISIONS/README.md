@@ -22,6 +22,7 @@ Each record has Context, Decision, Alternatives, Consequences and a Status. New 
 | [0016](0016-gateway-verified-claims.md) | The API trusts claims verified by API Gateway (`AUTH_MODE=cognito-gateway`) | Accepted | 2026-11-30 |
 | [0017](0017-graduated-glass-motion-system.md) | Graduated glass motion system: refraction on chrome, LITE while moving | Accepted | 2026-12-14 |
 | [0018](0018-paper-execution-queue-handoff.md) | Paper bets on AWS go through the execution queue, guarded by a submit claim | Accepted | 2026-12-14 |
+| [0019](0019-multitenancy-and-one-administrator.md) | Private accounts for many people and one administrator | Accepted | 2026-12-16 |
 
 ## Template
 
