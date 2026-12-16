@@ -84,7 +84,8 @@ class PerformanceResponse(CamelModel):
 
 class PublicHealthResponse(CamelModel):
     status: Literal["OK", "DEGRADED", "DOWN"]
-    database: Literal["OK", "DOWN"]
+    #: WAKING: the database is resuming after an idle pause (AWS dev). Try again after Retry-After.
+    database: Literal["OK", "DOWN", "WAKING"]
     version: str
     model_version: str
     time_utc: IsoUtc

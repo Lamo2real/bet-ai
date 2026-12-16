@@ -1,6 +1,6 @@
 # Architecture
 
-Status: the Python backend and the web app are **implemented and run locally on DEMO data**. The AWS infrastructure is **written in Terraform and checked offline, never deployed**. See `docs/STATUS.md` for the per-feature status words. Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`.
+Status: the Python backend and the web app are **implemented and run locally on DEMO data**. The AWS infrastructure is **written in Terraform and checked offline**; the `dev` stage is **deployed from it by `deploy.yml`** (eu-north-1, since 2026-12-15). `test` and `prod` are not deployed, and the Cognito sign-in and the bet paths (ACCEPT BET through the queue, reconcile) are not yet verified on AWS. See `docs/STATUS.md` for the per-feature status words. Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`.
 
 This document is the single source of truth for how bet-ai is put together. Architecture decision records (ADRs) are in `docs/DECISIONS/`. AWS details (IAM, network, environments, cost trade-offs) are in `docs/AWS_ARCHITECTURE.md`.
 
@@ -42,7 +42,7 @@ The root `package.json` has one npm workspace (`apps/web`). Python is managed se
 
 ## 3. Runtime architecture in AWS
 
-This is what `terraform/` builds. Nothing is deployed.
+This is what `terraform/` builds. The `dev` stage runs it on AWS (applied by `deploy.yml` on every push to `main`); `test` and `prod` are not deployed.
 
 ```mermaid
 flowchart LR
@@ -123,7 +123,7 @@ flowchart TB
 - **Contract.** Response models are the pydantic models of `betai.core.schemas` (camelCase on the wire). `backend/openapi.json` is exported by `scripts/export_openapi.py`, committed, and CI fails on drift. The web app generates `apps/web/src/api/generated/schema.d.ts` from it. Validation errors are `400 VALIDATION_ERROR` in the `{"error": {"code", "message", "details"?}}` envelope, never FastAPI's default 422.
 - **Hardening** (`api/middleware.py`): security headers, 64 KB body limit, in-memory rate limit per Lambda instance (per address globally; per signed-in user on ACCEPT BET and DON'T BET in `api/limits.py`), CORS limited to `WEB_ORIGIN`, token and secret redaction in logs.
 - **Auth** (`api/auth.py`): on AWS (`AUTH_MODE=cognito-gateway`, ADR 0016) the API Gateway JWT authorizer verifies the token and the Lambda trusts the claims in the gateway event, re-checking issuer, `token_use=access`, client id and expiry. It never fetches the JWKS (no internet route from the isolated subnets). The `cognito` mode verifies a Bearer token against the JWKS and is for non-gateway use. Not run against a real user pool.
-- **Database access on AWS:** psycopg 3 with `NullPool` and an IAM token signed locally for every connection, no password.
+- **Database access on AWS:** psycopg 3 with `NullPool` and an IAM token signed locally for every connection, no password. Aurora in dev and test pauses when idle, so opening a connection has a 5 s timeout per attempt and bounded retry within the Lambda deadline (`betai.db.waking`); when the database is still waking the API answers 503 `DATABASE_WAKING` with `Retry-After`, and the web app tries GET requests again for up to 45 s (never POST or PATCH). See `docs/DEPLOYMENT.md` section 6a.
 - **Environment variables** (shared by backend, Terraform and docs): `STAGE`, `AUTH_MODE`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `DATABASE_URL` (local), `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_REGION`, `WEB_ORIGIN`, `SEED_DEMO`, `LOG_LEVEL`, plus `EXECUTION_HANDOFF` and `EXECUTION_QUEUE_URL` for the API. Full table in `backend/README.md`.
 
 ## 6. API routes (v1)

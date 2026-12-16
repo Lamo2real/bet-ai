@@ -16,6 +16,7 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from betai.core.state_machine import IllegalTransitionError
+from betai.db.waking import RETRY_AFTER_SECONDS, DatabaseWakingError
 
 log = logging.getLogger("betai.api")
 
@@ -23,6 +24,9 @@ VALIDATION_MESSAGE = (
     "Some of the information sent is not valid, so nothing was changed. Check the details and try again."
 )
 UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment."
+DATABASE_WAKING_MESSAGE = (
+    "The server is waking up after a quiet spell. This takes about 15 seconds. Please try again in a moment."
+)
 
 
 class ApiHttpError(Exception):
@@ -112,6 +116,17 @@ def register_error_handlers(app: FastAPI) -> None:
         log.error("illegal bet state transition: %s", exc)
         return error_response(
             409, "ILLEGAL_STATE_CHANGE", "This bet cannot change like that. Nothing was changed."
+        )
+
+    @app.exception_handler(DatabaseWakingError)
+    async def _waking(_req: Request, exc: DatabaseWakingError) -> JSONResponse:
+        # Raised while opening a connection, before that connection ran any statement.
+        log.warning("database waking: %s", exc)
+        return error_response(
+            503,
+            "DATABASE_WAKING",
+            DATABASE_WAKING_MESSAGE,
+            headers={"Retry-After": str(RETRY_AFTER_SECONDS), "Cache-Control": "no-store"},
         )
 
     @app.exception_handler(StarletteHTTPException)

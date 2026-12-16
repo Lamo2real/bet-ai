@@ -89,6 +89,25 @@ describe('RequireAuth', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
   });
 
+  it('says it could not reach the sign-in service after a reload, with Try again instead of Sign in', async () => {
+    let online = false;
+    const fetchMock = vi.fn(async () => {
+      if (!online) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify({ access_token: 'a', expires_in: 3600 }));
+    });
+    const storage = store({ 'betai.auth.refresh': 'r1' });
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: fetchMock as unknown as typeof fetch });
+    renderApp(session);
+    expect(await screen.findByRole('heading', { level: 1, name: "We couldn't reach the sign-in service" })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(storage.getItem('betai.auth.refresh')).toBe('r1');
+
+    online = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('a broken config says so in plain words instead of opening the app', () => {
     renderApp(undefined, { mode: 'broken' });
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in is not set up yet' })).toBeInTheDocument();

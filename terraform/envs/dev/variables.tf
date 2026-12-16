@@ -53,9 +53,9 @@ variable "web_certificate_arn" {
 }
 
 variable "api_connect_origin" {
-  description = "Exact API origin for the CSP (set after the first apply to tighten the default regional wildcard)."
+  description = "Exact API origin for the CSP connect-src. Set to the dev API after the first apply (2026-12-15), so the CSP no longer allows every API Gateway in the region. Empty falls back to the regional wildcard."
   type        = string
-  default     = ""
+  default     = "https://7bie4iztb7.execute-api.eu-north-1.amazonaws.com"
 }
 
 variable "ingestion_schedules_enabled" {

@@ -44,6 +44,18 @@ log = logging.getLogger("betai.ingestion")
 
 SessionScope = Callable[[], AbstractContextManager[Session]]
 
+#: One redacting filter per process. A warm Lambda container runs many cycles; each adds its
+#: secrets to this filter instead of stacking a new filter on the loggers every run.
+REDACTOR = RedactingFilter()
+
+
+def install_redactor() -> RedactingFilter:
+    """Attach :data:`REDACTOR` to the ``betai`` logger and every root handler (once each)."""
+    logging.getLogger("betai").addFilter(REDACTOR)  # addFilter ignores a filter that is already there
+    for root_handler in logging.getLogger().handlers:
+        root_handler.addFilter(REDACTOR)
+    return REDACTOR
+
 
 def archive_from_env(env: Mapping[str, str]) -> RawArchive:
     if env.get("RAW_ARCHIVE_BUCKET"):
@@ -74,7 +86,7 @@ def build_providers(
     skipped: list[str] = []
     football: FootballDataProvider | None = None
     odds: OddsProvider | None = None
-    redactor = RedactingFilter()
+    redactor = install_redactor()
     clock: dict[str, Any] = {} if now is None else {"now": now}
     token = secrets.get("SPORTMONKS_API_TOKEN")
     if token:
@@ -95,9 +107,6 @@ def build_providers(
         )
     else:
         skipped.append("the-odds-api (no ODDS_API_KEY)")
-    logging.getLogger("betai").addFilter(redactor)
-    for handler in logging.getLogger().handlers:
-        handler.addFilter(redactor)
     return football, odds, skipped
 
 

@@ -6,6 +6,7 @@ import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { BandSection } from '../../components/features/common/BandSection';
 import { DemoChip } from '../../components/features/common/ModeChips';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
@@ -189,7 +190,7 @@ export default function LivePage() {
   const fixtures = useFixtures();
 
   if (fixtures.isPending) return <LoadingCards count={2} height="8rem" label="Loading matches" />;
-  if (fixtures.isError)
+  if (fixtures.data === undefined)
     return (
       <QueryError
         error={fixtures.error}
@@ -202,11 +203,14 @@ export default function LivePage() {
   const list = [...fixtures.data.fixtures].sort((a, b) => a.fixture.kickoffUtc.localeCompare(b.fixture.kickoffUtc));
   if (list.length === 0) {
     return (
-      <EmptyState
-        icon={<Radar />}
-        title="No matches being watched"
-        description="When a match is coming up in a competition you follow, it shows up here with its lineups and any players in a new role."
-      />
+      <PageStack>
+        <StaleNotice queries={[fixtures]} />
+        <EmptyState
+          icon={<Radar />}
+          title="No matches being watched"
+          description="When a match is coming up in a competition you follow, it shows up here with its lineups and any players in a new role."
+        />
+      </PageStack>
     );
   }
 
@@ -227,6 +231,7 @@ export default function LivePage() {
 
   return (
     <PageStack>
+      <StaleNotice queries={[fixtures]} />
       <p className="live-intro plate-band">
         These are the matches we watch. We look for players who play in an unusual role, for example a defender playing as a striker.
       </p>

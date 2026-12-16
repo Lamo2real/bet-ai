@@ -5,6 +5,7 @@ import { StatusChip, type StatusTone } from '../../components/ui/StatusChip';
 import { CapabilityList } from '../../components/features/common/CapabilityList';
 import { BandSection } from '../../components/features/common/BandSection';
 import { Fact, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, HEALTH_STATUS_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
@@ -41,7 +42,7 @@ export default function HealthPage() {
   const timeZone = useTimeZone();
 
   if (health.isPending) return <LoadingCards count={3} height="5rem" label="Checking the system" />;
-  if (health.isError)
+  if (health.data === undefined)
     return (
       <QueryError
         error={health.error}
@@ -56,6 +57,7 @@ export default function HealthPage() {
 
   return (
     <PageStack>
+      <StaleNotice queries={[health]} />
       <LiquidGlass variant="panel" refract="in-view" className={['health-hero', `health-hero--${h.status.toLowerCase()}`].join(' ')}>
         <OverallIcon status={h.status} />
         <div className="health-hero__text">

@@ -57,6 +57,7 @@ import { morphPicks, recTransitionName } from './listMorph';
 import { betTitle, matchTitle } from './recFormat';
 import { useMostVisibleCard, useStickyBarActive } from './stickyBar';
 import { useDecline } from './useDecline';
+import { holdSheet, releaseSheet } from './openSheets';
 import './recommendation.css';
 
 const CERTAINTY_ICON = {
@@ -316,6 +317,12 @@ const AcceptSheetHost = memo(function AcceptSheetHost({
   const [open, setOpen] = useState(false);
   const [built, setBuilt] = useState(false);
   const refreshPicks = useRefreshRecommendations();
+  // While the sheet is open the picks list keeps this card, whatever a refetch says (openSheets.ts).
+  useEffect(() => {
+    if (!open) return;
+    holdSheet(rec.id);
+    return () => releaseSheet(rec.id);
+  }, [open, rec.id]);
   handle.current = {
     open: () => {
       setBuilt(true);

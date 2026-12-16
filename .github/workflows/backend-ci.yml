@@ -1,4 +1,5 @@
-# Python backend checks. Runs only when backend files change.
+# Python backend checks. Runs when backend files change, and on every deploy: deploy.yml calls this
+# workflow (workflow_call) and the apply job waits for it.
 name: Backend CI
 
 on:
@@ -12,11 +13,15 @@ on:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
+  # deploy.yml runs these checks before it applies (docs/CICD.md).
+  workflow_call:
 
 permissions: {}
 
+# github.workflow is the caller's name when called, so a run inside Deploy never cancels (or is cancelled
+# by) the standalone run of the same commit.
 concurrency:
-  group: backend-ci-${{ github.ref }}
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
