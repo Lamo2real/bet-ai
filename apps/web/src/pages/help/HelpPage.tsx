@@ -71,7 +71,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How do I stop all betting right away?',
-    a: 'Turn on Stop betting in Settings, Money & Safety. While it is on, nothing can be placed, not even if you press Accept bet.',
+    a: 'Press Stop betting in the menu (under More on a phone, under System on a tablet or computer). It opens the Stop betting switch: turn it on there. You can also find it in Settings, Money & Safety, Emergency stop. While it is on, nothing can be placed, not even if you press Accept bet.',
   },
 ];
 

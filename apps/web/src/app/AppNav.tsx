@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
@@ -7,7 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useOverview } from '../api/hooks';
-import { MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, isActive, type NavItem } from './nav';
+import { MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
@@ -17,6 +17,8 @@ function usePicksWaiting(): number {
   const { data } = useOverview();
   return data?.awaitingRecommendations ?? 0;
 }
+
+const StopIcon = STOP_ITEM.icon;
 
 /** The active item carries aria-current="page" (NavLink sets it). It is the only source of truth for the pill. */
 const ACTIVE = '[aria-current="page"]';
@@ -144,6 +146,19 @@ export function BottomNav() {
               </li>
             );
           })}
+          <li>
+            {/* Opens the Emergency stop switch, focused. Turning it on is one more deliberate tap there. */}
+            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+              <span className="more-list__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">{STOP_ITEM.label}</span>
+                <span className="more-list__desc">{STOP_ITEM.description}</span>
+              </span>
+              <ChevronRight className="more-list__chevron" aria-hidden="true" />
+            </Link>
+          </li>
           {auth.mode === 'cognito' ? (
             <li>
               <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
@@ -192,6 +207,14 @@ export function NavRail() {
               </li>
             );
           })}
+          <li>
+            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" viewTransition={transition}>
+              <span className="nav-rail__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="nav-rail__label">{STOP_ITEM.short}</span>
+            </Link>
+          </li>
         </ul>
       </div>
       {auth.mode === 'cognito' ? (
@@ -248,6 +271,14 @@ export function Sidebar() {
                   </li>
                 );
               })}
+              {section.key === 'system' ? (
+                <li>
+                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" viewTransition={transition}>
+                    <StopIcon className="sidebar__icon" aria-hidden="true" />
+                    <span className="sidebar__label">{STOP_ITEM.label}</span>
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         ))}

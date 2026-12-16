@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Database, FlaskConical, Loader, WifiOff, Zap } from 'lucide-react';
+import { CircleHelp, Database, FlaskConical, Loader, WifiOff, Zap } from 'lucide-react';
 import './features.css';
 import type { DataSource, ExecutionMode } from '../../../api/types';
 import { Chip } from '../../ui/Chip';
@@ -45,13 +45,15 @@ export interface ModeStatusChipsProps {
   mode?: ExecutionMode;
   /** True once we know whether the data is DEMO. */
   isDemo?: boolean;
-  /** Nothing loaded and the API is unreachable: say so instead of guessing. */
+  /** Nothing loaded and the API failed: say so instead of guessing. */
   modeUnknown?: boolean;
+  /** With modeUnknown: the failure was a real network error, so the chip says "(offline)". */
+  offline?: boolean;
   /**
    * Explanations shown on tap, hover or focus (the top bar passes them). With tips each known chip is
    * the face of a small button that opens its tooltip; without them the chips are plain labels.
    */
-  tips?: { paper: string; demo: string; unknown: string };
+  tips?: { paper: string; demo: string; unknown: string; serverError?: string };
 }
 
 /** A chip, wrapped in a button and tooltip when there is an explanation for it. */
@@ -71,13 +73,17 @@ function Explained({ tip, children }: { tip?: string; children: ReactElement }) 
  * the mode is known each shows a neutral "checking" chip of the same width, then cross-fades
  * (--dur-fast) to the real one. Never an empty slot. "Mode unknown (offline)" stays as the fallback.
  */
-export function ModeStatusChips({ mode, isDemo, modeUnknown = false, tips }: ModeStatusChipsProps) {
+export function ModeStatusChips({ mode, isDemo, modeUnknown = false, offline = true, tips }: ModeStatusChipsProps) {
   if (modeUnknown) {
     return (
       <span className="f-chips mode-chips">
-        <Explained tip={tips?.unknown}>
-          <Chip variant="glass" icon={<WifiOff aria-hidden="true" />} className="mode-unknown-chip mode-chips__in">
-            Mode unknown (offline)
+        <Explained tip={offline ? tips?.unknown : (tips?.serverError ?? tips?.unknown)}>
+          <Chip
+            variant="glass"
+            icon={offline ? <WifiOff aria-hidden="true" /> : <CircleHelp aria-hidden="true" />}
+            className="mode-unknown-chip mode-chips__in"
+          >
+            {offline ? 'Mode unknown (offline)' : 'Mode unknown'}
           </Chip>
         </Explained>
       </span>

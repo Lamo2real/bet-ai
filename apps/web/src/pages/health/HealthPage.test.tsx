@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import HealthPage from './HealthPage';
 import { mockApi, renderWithProviders } from '../../components/features/testing/render';
 import { resetDrawn } from './useDrawOnChange';
@@ -30,6 +30,30 @@ describe('HealthPage', () => {
       const region = screen.getByRole('region', { name });
       expect(region.querySelector('.section-head > h2')).toHaveTextContent(name);
     }
+  });
+
+  it('keeps the report on screen when a refresh fails, with a small notice and Try again', async () => {
+    let fail = false;
+    mockApi({
+      'GET /v1/system/health': () => (fail ? { status: 500, body: { message: 'Internal Server Error' } } : { body: report }),
+    });
+    const { qc } = renderWithProviders(<HealthPage />, { route: '/health' });
+    expect(await screen.findByText('All good')).toBeInTheDocument();
+    fail = true;
+    await act(async () => {
+      await qc.refetchQueries();
+    });
+    await waitFor(() => expect(screen.getByText(/Couldn't refresh\. Showing what we had at \d\d:\d\d\./)).toBeInTheDocument());
+    // The data stays; no full error replaces it.
+    expect(screen.getByText('All good')).toBeInTheDocument();
+    expect(screen.queryByText("We couldn't check the system")).toBeNull();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('shows the full error only when there is nothing to show', async () => {
+    mockApi({ 'GET /v1/system/health': () => ({ status: 500, body: { message: 'Internal Server Error' } }) });
+    renderWithProviders(<HealthPage />, { route: '/health' });
+    expect(await screen.findByText("We couldn't check the system")).toBeInTheDocument();
   });
 
   it('draws each check once when first shown, with the word beside it', async () => {

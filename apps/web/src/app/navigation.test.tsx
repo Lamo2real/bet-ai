@@ -88,7 +88,23 @@ describe('navigation by screen width', () => {
     const labels = within(sheet)
       .getAllByRole('link')
       .map((l) => l.querySelector('.more-list__label')?.textContent);
-    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help']);
+    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help', 'Stop betting']);
+  });
+
+  it('More has Stop betting, which only opens the switch (focused), never toggles it', async () => {
+    renderAt(390);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    const stop = within(sheet).getByRole('link', { name: /Stop betting/ });
+    expect(stop).toHaveAttribute('href', '/settings/money/stop#leaf-money-globalStop');
+    // A link, not a switch or a button: one more deliberate tap on the page itself turns it on.
+    expect(within(sheet).queryByRole('switch')).toBeNull();
+  });
+
+  it('the tablet rail and the desktop System group show Stop betting', () => {
+    renderAt(1024);
+    const rail = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(rail).getByRole('link', { name: 'Stop' })).toHaveAttribute('href', '/settings/money/stop#leaf-money-globalStop');
   });
 
   it.each([768, 1024, 1179])('tablets (%i px) get the compact rail', (w) => {
@@ -106,7 +122,10 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByText('Today')).toBeInTheDocument();
     expect(within(nav).getByText('Money')).toBeInTheDocument();
     expect(within(nav).getByText('System')).toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    // 9 pages plus Stop betting at the end of System.
+    expect(within(nav).getAllByRole('link')).toHaveLength(10);
+    const system = within(nav).getByRole('list', { name: 'System' });
+    expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'Stop betting']);
   });
 
   it('marks the current page', () => {

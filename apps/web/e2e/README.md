@@ -13,7 +13,7 @@ Playwright tests that drive the real React app against the real Python API (DEMO
 
 The database is wiped before the run and stopped and deleted afterwards (`e2e/support/global-teardown.ts`). Change the ports with `E2E_API_PORT` and `E2E_WEB_PORT`.
 
-The tests share one database and change settings and picks, so they run one at a time (`workers: 1`). A full chromium run takes about 10 minutes. DEMO picks expire after roughly 10 minutes, so `text-scale.spec.ts` rebuilds the DEMO world first (`reseedDemo` in `helpers.ts`). The API allows 300 requests a minute per client; `openPage` waits and presses Try again if a fast run hits that, and the direct API helpers in `helpers.ts` (settings, stop, reads) wait out a 429 too, so a clean-up call never fails and leaves a setting (for example text size 130) behind for the next spec.
+The tests share one database and change settings and picks, so they run one at a time (`workers: 1`). A full chromium run takes about 10 minutes. DEMO picks expire after about 30 minutes, which is shorter than a full run, so `text-scale.spec.ts` rebuilds the DEMO world first (`reseedDemo` in `helpers.ts`). The API allows 300 requests a minute per client; `openPage` waits and presses Try again if a fast run hits that, and the direct API helpers in `helpers.ts` (settings, stop, reads) wait out a 429 too, so a clean-up call never fails and leaves a setting (for example text size 130) behind for the next spec.
 
 ## Changing what the API says (motion and timing specs)
 

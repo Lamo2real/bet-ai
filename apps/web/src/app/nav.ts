@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, Settings, Ticket, Timer, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -25,6 +25,24 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'health', to: '/health', label: 'System health', short: 'System health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
   { key: 'help', to: '/help', label: 'Help', short: 'Help', icon: LifeBuoy, description: 'What every word means, in plain language.', section: 'system' },
 ];
+
+/**
+ * STOP BETTING, in the phone More sheet and in the System group of the tablet rail and desktop sidebar
+ * (PRD FR-4: reachable from every page in at most 2 taps). It only opens the Emergency stop leaf with
+ * the switch focused; turning it on is still one deliberate tap there, never from the navigation. It is
+ * a plain link, never the current page (Settings stays the active item there), and it is kept out of
+ * NAV_ITEMS so the search palette does not offer a shortcut that focuses the switch.
+ */
+export const STOP_LEAF_PATH = '/settings/money/stop';
+export const STOP_ITEM: NavItem = {
+  key: 'stop',
+  to: `${STOP_LEAF_PATH}#leaf-money-globalStop`,
+  label: 'Stop betting',
+  short: 'Stop',
+  icon: OctagonX,
+  description: 'Emergency stop. Opens the switch that blocks every new bet.',
+  section: 'system',
+};
 
 export const SECTION_LABELS: Record<NavItem['section'], string> = {
   today: 'Today',

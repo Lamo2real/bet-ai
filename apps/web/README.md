@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (213 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (470 tests in 53 files on 2026-12-16) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 
 ## Sign-in (Cognito)
@@ -53,7 +53,7 @@ Local development has **no sign-in**: with `VITE_AUTH_MODE=dev` (or no config at
 | Refresh token | `sessionStorage` | Keeps a reload of the same tab signed in. Gone when the tab closes. Not shared with other tabs, so a new tab asks Cognito again (one click) |
 | PKCE verifier, `state`, return path | `sessionStorage`, only during the redirect | Deleted as soon as the callback is read |
 
-The access token is refreshed quietly about a minute before it expires. After a 401 from the API the app refreshes once and repeats the request once. If that fails too, it shows the sign-in screen. Tokens are never logged.
+The access token is refreshed quietly about a minute before it expires. After a 401 from the API the app refreshes once and repeats the request once. If Cognito refuses the refresh (400 or 401), or the repeat gets a 401 too, it shows the sign-in screen. If the sign-in service only could not be reached, nothing is signed out: the request fails with "Can't reach sign-in. Check your connection.", and after a reload the app shows "We couldn't reach the sign-in service" with Try again (the stored refresh token is kept). Tokens are never logged.
 
 **`/config.json` keys** (Terraform module `api`, resource `aws_s3_object.web_config`, `Cache-Control: no-cache`; all public):
 
