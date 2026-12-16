@@ -73,3 +73,17 @@ export function arrivalIndex(arrived: readonly string[], id: string): number | n
   const i = arrived.indexOf(id);
   return i >= 0 && i < ARRIVAL_CAP ? i : null;
 }
+
+/**
+ * The picks of one match together, the matches in the order their first pick comes in the list (and the
+ * picks of a match in list order), so the match line is said once above them instead of on every card.
+ */
+export function groupByMatch(recs: readonly Recommendation[]): { rec: Recommendation; firstOfMatch: boolean }[] {
+  const byMatch = new Map<string, Recommendation[]>();
+  for (const r of recs) {
+    const list = byMatch.get(r.fixture.id);
+    if (list) list.push(r);
+    else byMatch.set(r.fixture.id, [r]);
+  }
+  return [...byMatch.values()].flatMap((list) => list.map((rec, i) => ({ rec, firstOfMatch: i === 0 })));
+}

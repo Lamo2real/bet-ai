@@ -23,19 +23,19 @@ function parse(v: string | null | undefined): Decimal | null {
 }
 
 /**
- * The gap between our estimate and the price, in plain words, from decimal strings.
- * "2 points above the price", "1.5 points below the price", "Same as the price". Decimal.js only.
+ * The gap between our estimate and the price, in plain words, from decimal strings: "Our chance is 2
+ * points higher", "Our chance is 1.5 points lower", "Our chance is the same". Decimal.js only.
  */
 export function priceGapLabel(ourChance: string | null | undefined, impliedChance: string | null | undefined): string | null {
   const ours = parse(ourChance);
   const implied = parse(impliedChance);
   if (!ours || !implied) return null;
   const points = ours.minus(implied).times(100).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
-  if (points.isZero()) return 'Same as the price';
+  if (points.isZero()) return 'Our chance is the same';
   const abs = points.abs();
   const text = abs.isInteger() ? abs.toFixed(0) : abs.toFixed(1);
   const unit = abs.equals(1) ? 'point' : 'points';
-  return `${text} ${unit} ${points.isPositive() ? 'above' : 'below'} the price`;
+  return `Our chance is ${text} ${unit} ${points.isPositive() ? 'higher' : 'lower'}`;
 }
 
 /** 0 to 100 for drawing only (never for maths that matters). */

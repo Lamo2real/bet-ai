@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
@@ -8,8 +8,14 @@ import { demoBet, demoOverview, demoRecommendation } from '../testing/fixtures';
 import { mockApi, renderWithProviders, type RecordedCall } from '../testing/render';
 import { isModalOverlayOpen } from '../../../lib/motion/useModalOverlayFlag';
 import { SENDING_POLL_FOR_MS } from '../../../api/hooks';
+import { setMeta } from '../../../api/meta';
+import { META_FIXTURE } from '../../../test/metaFixture';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+// The settings links name their page from the settings tree, which needs the app constants.
+beforeAll(() => setMeta(META_FIXTURE));
+afterAll(() => setMeta(null));
 
 afterEach(() => {
   resetDeclines();
@@ -36,7 +42,7 @@ async function openAndConfirm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('RecommendationCard', () => {
-  it('shows how the stake was sized next to the stake', () => {
+  it('says in plain words why the stake has its size, and keeps the formula in Model details', () => {
     mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
     renderWithProviders(
       <RecommendationCard
@@ -48,15 +54,18 @@ describe('RecommendationCard', () => {
       />,
     );
     const card = screen.getByRole('article', { name: /Alex Demoson/ });
-    const line = within(card).getByTestId('stake-explanation');
-    expect(line).toHaveTextContent('Quarter Kelly: 3.5% of bankroll, cut to the 1% cap');
+    const line = within(card).getByTestId('stake-hint');
+    expect(line).toHaveTextContent('Capped at the share of your money one bet may use');
     // It sits in the Stake block, right under the Stake figure.
     expect(line.closest('div')).toHaveTextContent(/Stake.*EUR 5\.00/);
+    // The formula is in Model details, not on the card face.
+    const details = within(card).getByText('How the stake was sized').closest('div')!;
+    expect(details).toHaveTextContent('Quarter Kelly: 3.5% of bankroll, cut to the 1% cap');
   });
 
-  it('shows no sizing line for older tips without one', () => {
+  it('shows no sizing line for older picks without one', () => {
     setup();
-    expect(screen.queryByTestId('stake-explanation')).toBeNull();
+    expect(screen.queryByTestId('stake-hint')).toBeNull();
   });
 
   it('shows every field the brief asks for', () => {
@@ -66,17 +75,21 @@ describe('RecommendationCard', () => {
     expect(c.getByText('Demo League')).toBeInTheDocument();
     expect(c.getByText('Northbridge FC vs Eastport United')).toBeInTheDocument();
     expect(c.getByText(/Kick-off/)).toHaveTextContent(/\(in 1 h 1\d min\)/);
-    expect(c.getByText('Centre-back')).toBeInTheDocument();
-    expect(c.getByText('Striker')).toBeInTheDocument();
+    // The role changes, so both are shown: where he usually plays and where he plays in this match.
+    expect(c.getByText('Usually').closest('.rec-card__pos')).toHaveTextContent('Centre-back');
+    expect(c.getByText('This match').closest('.rec-card__pos')).toHaveTextContent('Striker');
     expect(c.getAllByText('Our guess')[0]!.closest('.rec-card__role')).not.toBeNull(); // INFERRED certainty, word + icon
     expect(c.getByText('Centre-back moved up front because two strikers are injured.')).toBeInTheDocument();
     expect(c.getByText('Over 0.5 shots on target')).toBeInTheDocument();
     expect(c.getByText(/Odds at DemoBook Alpha/)).toBeInTheDocument();
     expect(c.getByText('5.00')).toBeInTheDocument();
-    expect(c.getByText('+40% per 1 EUR').closest('p')).toHaveTextContent('Expected return: +40% per 1 EUR (estimate)');
+    expect(c.getByText('+40%').closest('p')).toHaveTextContent(/^\+40% expected return/);
     expect(c.getByText('EUR 5.00')).toBeInTheDocument();
     expect(c.getByText('EUR 25.00')).toBeInTheDocument();
-    expect(c.getAllByText('estimate until accepted')).toHaveLength(2);
+    // One caption for both figures.
+    expect(c.getAllByText('Estimates until you accept')).toHaveLength(1);
+    // The bet is named once, with no subtitle that repeats it.
+    expect(c.queryByText(/Shots on target · line/)).toBeNull();
     expect(c.getByText(/Odds checked 2 min ago/)).toBeInTheDocument();
     expect(c.getByText(/Expires in 30 min/)).toBeInTheDocument();
     expect(c.getAllByText('Paper')[0]!.closest('.rec-card__chips')).not.toBeNull();
@@ -92,16 +105,17 @@ describe('RecommendationCard', () => {
     setup();
     // One price scale: our estimate and the bookmaker's chance on the same ruler, with the gap in words.
     const scale = screen.getByRole('img', { name: /^Chance it wins, from 0 to 100 percent/ });
-    expect(scale).toHaveAccessibleName('Chance it wins, from 0 to 100 percent. The price says 20%. Our estimate 28%. 8 points above the price');
+    expect(scale).toHaveAccessibleName('Chance it wins, from 0 to 100 percent. The price says 20%. Our estimate 28%. Our chance is 8 points higher');
     // The figures are printed too, each next to its label.
     const legend = scale.closest('.price-instrument')!;
-    expect(within(legend as HTMLElement).getByText('Chance it wins (our estimate)').closest('div')).toHaveTextContent('28%, about 1 in 4');
-    expect(within(legend as HTMLElement).getByText("Bookmaker's price implies").closest('div')).toHaveTextContent('20%, about 1 in 5');
-    expect(within(legend as HTMLElement).getByText('8 points above the price')).toBeInTheDocument();
-    const confidence = screen.getByRole('meter', { name: 'Confidence in this analysis' });
+    expect(within(legend as HTMLElement).getByText('Chance it wins (our estimate)').closest('div')).toHaveTextContent('28% (about 1 in 4)');
+    expect(within(legend as HTMLElement).getByText("Bookmaker's price implies").closest('div')).toHaveTextContent('20% (about 1 in 5)');
+    expect(within(legend as HTMLElement).getByText('Our chance is 8 points higher')).toBeInTheDocument();
+    const confidence = screen.getByRole('meter', { name: 'Confidence' });
     expect(confidence).toHaveAttribute('aria-valuetext', '91/100');
     expect(screen.getByText('91/100')).toBeInTheDocument();
-    expect(screen.getByText(/It is not the chance of winning/)).toBeInTheDocument();
+    // What confidence is not lives behind its "?" (the glossary), not on every card.
+    expect(screen.queryByText(/It is not the chance of winning/)).toBeNull();
   });
 
   it('ACCEPT: the sheet is built on the first click, covers in-view glass while open, and each opening is a new attempt', async () => {
@@ -150,7 +164,7 @@ describe('RecommendationCard', () => {
     expect(screen.getByRole('dialog', { name: 'Place this paper bet?' })).toBeInTheDocument();
   });
 
-  it('ACCEPT: confirms in plain words, shows the check, then PAPER BET PLACED', async () => {
+  it('ACCEPT: confirms in plain words, shows the check, then Paper bet placed', async () => {
     const user = userEvent.setup();
     let release: () => void = () => {};
     const gate = new Promise<void>((r) => (release = r));
@@ -161,20 +175,56 @@ describe('RecommendationCard', () => {
 
     await user.click(screen.getByRole('button', { name: /accept bet/i }));
     const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
-    expect(sheet).toHaveTextContent(
-      'Place a PAPER bet of EUR 5.00 on Alex Demoson: Over 0.5 shots on target at odds 5.00 with DemoBook Alpha. No real money is used.',
-    );
+    // One line says whose money it is; the table carries the exact terms.
+    expect(sheet).toHaveTextContent('Paper bet, no real money is used.');
+    const summary = sheet.querySelector('.accept-summary') as HTMLElement;
+    expect(summary).toHaveTextContent('The betAlex Demoson: Over 0.5 shots on target');
+    expect(summary).toHaveTextContent('BookmakerDemoBook Alpha');
+    expect(summary).toHaveTextContent('Odds5.00');
+    expect(summary).toHaveTextContent('StakeEUR 5.00');
+    expect(summary).toHaveTextContent('Pays back if it winsEUR 25.00');
+    // The price re-check and the safer gambling note stay.
+    expect(sheet).toHaveTextContent('Before placing it, we check the price and your limits again.');
     await user.click(within(sheet).getByRole('button', { name: 'Yes, place paper bet' }));
 
     expect(await screen.findByRole('dialog', { name: 'Checking the price again...' })).toBeInTheDocument();
     release();
-    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Paper bet placed' })).toBeInTheDocument();
 
     const [call] = acceptCalls(api.calls);
     const body = call!.body as { idempotencyKey: string; seenOdds: string; seenStake: { amount: string } };
     expect(body.idempotencyKey).toMatch(UUID);
     expect(body.seenOdds).toBe('5.00');
     expect(body.seenStake).toEqual({ amount: '5.00', currency: 'EUR' });
+  });
+
+  it('ACCEPT: the card and the sheet show the same pays-back amount (5.45 at 2.24 is EUR 12.21)', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+    const rec = demoRecommendation({
+      quote: { ...demoRecommendation().quote, odds: '2.24' },
+      proposedStake: { amount: '5.45', currency: 'EUR' },
+      // What the server sends: fmt_money(5.45 x 2.24), ROUND_HALF_EVEN.
+      potentialReturn: { amount: '12.21', currency: 'EUR' },
+    });
+    renderWithProviders(<RecommendationCard rec={rec} />);
+    const card = screen.getByRole('article', { name: /Alex Demoson/ });
+    expect(within(card).getByText('Pays back if it wins').closest('div')).toHaveTextContent('EUR 12.21');
+    await user.click(within(card).getByRole('button', { name: /accept bet/i }));
+    const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    const summary = sheet.querySelector('.accept-summary') as HTMLElement;
+    expect(summary).toHaveTextContent('Pays back if it winsEUR 12.21');
+  });
+
+  it('ACCEPT: new terms after a price change are worked out with the same rounding as the server', async () => {
+    const user = userEvent.setup();
+    setup(() => ({ body: { outcome: 'NEEDS_REAPPROVAL', reason: 'The odds changed.', newOdds: '2.24', newStake: { amount: '5.45', currency: 'EUR' } } }));
+    await openAndConfirm(user);
+    const sheet = await screen.findByRole('dialog', { name: 'The price changed. Still want it?' });
+    const row = within(within(sheet).getByRole('table')).getByRole('row', { name: /Pays back if it wins/ });
+    expect(row).toHaveTextContent('EUR 25.00');
+    expect(row).toHaveTextContent('EUR 12.21');
+    expect(sheet).toHaveTextContent('Paper bet, no real money is used.');
   });
 
   it('ACCEPT: NEEDS_REAPPROVAL shows old vs new and asks again with a new key', async () => {
@@ -197,7 +247,7 @@ describe('RecommendationCard', () => {
     const confirm = within(sheet).getByRole('button', { name: 'Yes, at the new price' });
     await waitFor(() => expect(confirm).toBeEnabled());
     await user.click(confirm);
-    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Paper bet placed' })).toBeInTheDocument();
 
     const calls = acceptCalls(api.calls);
     expect(calls).toHaveLength(2);
@@ -216,7 +266,7 @@ describe('RecommendationCard', () => {
     expect(sheet).toHaveTextContent('This bet is bigger than your limit of EUR 2.00 per bet.');
     expect(sheet).toHaveTextContent('Nothing was placed and no money was used.');
     const link = within(sheet).getByRole('link', { name: /Settings > Money & Safety > Limits/ });
-    expect(link).toHaveAttribute('href', '/settings/money/limits');
+    expect(link).toHaveAttribute('href', '/settings/money/limits#leaf-money-limits-maxStakePerBet');
   });
 
   it('ACCEPT: the confirm step shows the safer gambling note', async () => {
@@ -255,8 +305,8 @@ describe('RecommendationCard', () => {
     setup(() => ({ body: { outcome: 'SUBMITTED', betIntent: demoBet({ state: 'SUBMISSION_UNKNOWN', acceptedOdds: null, platformReference: null }) } }));
     await openAndConfirm(user);
     const sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
-    expect(sheet).toHaveTextContent("We're not sure yet if the bet went through. We'll check before you can try again.");
-    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    expect(sheet).toHaveTextContent("We don't know yet if the bet went through. You can't place it again until we know.");
+    expect(sheet).not.toHaveTextContent('Paper bet placed');
     await user.click(within(sheet).getByRole('button', { name: 'Got it' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.getByRole('button', { name: /accept bet/i })).toBeDisabled();
@@ -280,9 +330,9 @@ describe('RecommendationCard', () => {
     expect(sheet).toHaveTextContent('Your OK is saved and the paper bet is being placed.');
     expect(sheet).toHaveTextContent('It can never be placed twice.');
     // Never claims it is placed, and never "not sure", while the server says it is being sent.
-    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    expect(sheet).not.toHaveTextContent('Paper bet placed');
     expect(sheet).not.toHaveTextContent('Not sure yet');
-    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' }, { timeout: 6000 })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Paper bet placed' }, { timeout: 6000 })).toBeInTheDocument();
     expect(api.calls.filter((c) => c.path === '/v1/bets/bet-demo-1').length).toBeGreaterThanOrEqual(2);
     expect(acceptCalls(api.calls)).toHaveLength(1);
   }, 10_000);
@@ -320,7 +370,7 @@ describe('RecommendationCard', () => {
     expect(sheet).toHaveTextContent('You can close this.');
     await waitFor(() => expect(sheet).toHaveTextContent('This is taking longer than usual.'), { timeout: 5000 });
     expect(sheet).not.toHaveTextContent('You can close this.');
-    expect(sheet).not.toHaveTextContent('PAPER BET PLACED');
+    expect(sheet).not.toHaveTextContent('Paper bet placed');
   }, 10_000);
 
   it('ACCEPT: a queued bet that was stopped before sending says it was not placed', async () => {
@@ -355,7 +405,7 @@ describe('RecommendationCard', () => {
     await openAndConfirm(user);
     const sheet = await screen.findByRole('dialog', { name: 'Not sure yet' });
     await user.click(within(sheet).getByRole('button', { name: 'Check again' }));
-    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Paper bet placed' })).toBeInTheDocument();
     const calls = acceptCalls(api.calls);
     expect((calls[1]!.body as { idempotencyKey: string }).idempotencyKey).toBe((calls[0]!.body as { idempotencyKey: string }).idempotencyKey);
   });
@@ -377,7 +427,7 @@ describe('RecommendationCard', () => {
     expect(sheet).toHaveTextContent('Too many requests');
     expect(sheet).not.toHaveTextContent('Nothing was placed');
     await user.click(within(sheet).getByRole('button', { name: 'Check again' }));
-    expect(await screen.findByRole('dialog', { name: 'PAPER BET PLACED' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Paper bet placed' })).toBeInTheDocument();
     const keys = acceptCalls(api.calls).map((c) => (c.body as { idempotencyKey: string }).idempotencyKey);
     expect(new Set(keys).size).toBe(1);
   });

@@ -67,7 +67,7 @@ export default function RecommendationDetailPage() {
     ...(r.freshness.lineupAtUtc ? [{ key: 'lineup', title: 'Lineup info last updated', at: r.freshness.lineupAtUtc }] : []),
     ...(r.freshness.statsAtUtc ? [{ key: 'stats', title: 'Player stats last updated', at: r.freshness.statsAtUtc }] : []),
     { key: 'odds', title: 'Odds last checked', at: r.freshness.oddsCheckedAtUtc },
-    { key: 'expires', title: 'Pick expires', at: r.expiresAtUtc },
+    { key: 'expires', title: 'Pick runs out of time', at: r.expiresAtUtc },
     { key: 'kickoff', title: 'Kick-off', at: r.fixture.kickoffUtc },
   ].sort((a, b) => a.at.localeCompare(b.at));
 
@@ -76,7 +76,7 @@ export default function RecommendationDetailPage() {
       {back}
       <RecommendationCard rec={r} expanded />
 
-      <Section title="History" description="Everything that happened with this pick, oldest first. Times are in your time zone.">
+      <Section title="History">
         <LiquidGlass variant="card" className="f-panel">
           <ol className="timeline">
             {moments.map((m) => {
@@ -100,10 +100,7 @@ export default function RecommendationDetailPage() {
         </LiquidGlass>
       </Section>
 
-      <Section
-        title="Bets from this pick"
-        description="If you accepted this pick, the bet and every step it went through are shown here."
-      >
+      <Section title="Bets from this pick">
         {bets.isPending ? (
           <LoadingCards count={1} height="4rem" label="Loading bets for this pick" />
         ) : bets.isError ? (
