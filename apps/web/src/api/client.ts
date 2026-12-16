@@ -9,7 +9,7 @@
  *   generated types drift apart, so a second check in the browser only added weight.
  * - Errors become ApiClientError with a message written for a non-expert.
  * - While the server is waking up (AWS dev pauses its database when idle), GET requests are
- *   repeated with backoff for up to about 45 s (see ./waking.ts). POST and PATCH (ACCEPT BET,
+ *   repeated with backoff for at most about 45 s in all (see ./waking.ts). POST and PATCH (ACCEPT BET,
  *   DON'T BET, settings) are sent exactly once and never repeated automatically.
  */
 import createClient, { type Middleware } from 'openapi-fetch';

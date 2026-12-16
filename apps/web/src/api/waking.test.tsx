@@ -91,6 +91,56 @@ describe('GET while the server wakes up', () => {
     expect(retry(0, new ApiClientError('x', { status: 500, code: 'INTERNAL_ERROR' }))).toBe(true);
   });
 
+  it('stops a repeat that is still running when the 45 seconds are up, so the wait never runs longer', async () => {
+    // The first answer says "waking"; every repeat hangs like a slow Lambda (no answer for 25 s).
+    let aborted = 0;
+    const send = vi.fn<(r: Request) => Promise<Response>>().mockImplementationOnce(async () => waking());
+    send.mockImplementation(
+      (r: Request) =>
+        new Promise<Response>((resolve, reject) => {
+          const timer = setTimeout(() => resolve(waking()), 25_000);
+          r.signal.addEventListener('abort', () => {
+            aborted += 1;
+            clearTimeout(timer);
+            reject(new DOMException('stopped', 'AbortError'));
+          });
+        }),
+    );
+    const start = Date.now();
+    let settledAt = 0;
+    const pending = fetchWhileWaking(new Request('http://localhost/v1/bets'), send).then((r) => {
+      settledAt = Date.now();
+      return r;
+    });
+    await vi.advanceTimersByTimeAsync(80_000);
+    const response = await pending;
+    expect(response.status).toBe(503);
+    expect(settledAt - start).toBeLessThanOrEqual(45_000);
+    expect(aborted).toBe(1);
+    expect(isServerWaking()).toBe(false);
+  });
+
+  it('gives up with the normal error when the last repeat is stopped at the window end', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (r: Request) => {
+        calls += 1;
+        if (calls < 3) return waking();
+        return new Promise<Response>((_resolve, reject) => {
+          r.signal.addEventListener('abort', () => reject(new DOMException('stopped', 'AbortError')));
+        });
+      }),
+    );
+    const pending = call(() => api.GET('/v1/bets')).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(46_000);
+    const err = (await pending) as ApiClientError;
+    expect(err).toBeInstanceOf(ApiClientError);
+    expect(err.message).toBe(WAKE_GAVE_UP_MESSAGE);
+    expect(err.wakeTimedOut).toBe(true);
+    expect(calls).toBe(3);
+  });
+
   it('shows a refused connection at once (server not running, offline), with no waiting', async () => {
     const fn = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')));
     vi.stubGlobal('fetch', fn);

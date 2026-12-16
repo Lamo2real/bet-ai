@@ -2,8 +2,9 @@
  * "The server is waking up" (AWS dev: the database pauses after 5 idle minutes to save money, and
  * the first calls after a pause are slow or answer 503 DATABASE_WAKING).
  *
- * - {@link fetchWhileWaking} repeats a GET with backoff for up to {@link WAKE_RETRY_WINDOW_MS}
- *   while the answer says the server is waking. Anything that is not a GET (ACCEPT BET, DON'T BET,
+ * - {@link fetchWhileWaking} repeats a GET with backoff while the answer says the server is
+ *   waking, for at most {@link WAKE_RETRY_WINDOW_MS} in all: a repeat still running when the window
+ *   ends is stopped, so the page never waits longer than that. Anything that is not a GET (ACCEPT BET, DON'T BET,
  *   settings writes) is sent exactly once, always.
  * - A tiny store says whether any GET is waiting right now, for the calm notice in the app
  *   (`useServerWaking`, shown by `ServerWakingNotice`).
@@ -125,14 +126,51 @@ function isAbort(err: unknown): boolean {
   return err instanceof DOMException && err.name === 'AbortError';
 }
 
+const OUT_OF_TIME = Symbol('out of time');
+
+/**
+ * Sends a repeat with its own stop at the window end. A repeat that has not answered by then is
+ * stopped (its fetch is aborted) and {@link OUT_OF_TIME} is returned. When the page itself stops
+ * the request (`request.signal`), the AbortError comes through as usual.
+ */
+async function sendBefore(
+  request: Request,
+  send: (request: Request) => Promise<Response>,
+  ms: number,
+): Promise<Response | typeof OUT_OF_TIME> {
+  const controller = new AbortController();
+  const outer = request.signal;
+  const onOuterAbort = () => controller.abort(outer.reason);
+  if (outer.aborted) throw abortError();
+  outer.addEventListener('abort', onOuterAbort, { once: true });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const outOfTime = new Promise<typeof OUT_OF_TIME>((resolve) => {
+    timer = setTimeout(() => {
+      // Settle first, so the AbortError the stop causes cannot win the race.
+      resolve(OUT_OF_TIME);
+      controller.abort();
+    }, ms);
+  });
+  try {
+    const sent = send(new Request(request.clone(), { signal: controller.signal }));
+    // A late answer or error after the stop is dropped on purpose.
+    sent.catch(() => undefined);
+    return await Promise.race([sent, outOfTime]);
+  } finally {
+    clearTimeout(timer);
+    outer.removeEventListener('abort', onOuterAbort);
+  }
+}
+
 export interface WakeOptions {
   now?: () => number;
   windowMs?: number;
 }
 
 /**
- * Sends `request` with `send`. A GET is repeated while the server is waking up, for up to the
- * window; then the last answer (or error) is returned marked as {@link wakeGaveUp}. Every other
+ * Sends `request` with `send`. A GET is repeated while the server is waking up, for at most the
+ * window counted from the first send: no repeat starts after it, and a repeat still running when
+ * it ends is stopped. Then the last answer (or error) is returned marked as {@link wakeGaveUp}. Every other
  * method is sent once and never repeated, whatever the answer.
  */
 export async function fetchWhileWaking(
@@ -144,6 +182,7 @@ export async function fetchWhileWaking(
   const start = now();
   let attempt = 0;
   let counted = false;
+  let previous: { response: Response | null; failure: unknown } = { response: null, failure: null };
   try {
     for (;;) {
       attempt += 1;
@@ -151,7 +190,19 @@ export async function fetchWhileWaking(
       let response: Response | null = null;
       let failure: unknown = null;
       try {
-        response = await send(request.clone());
+        if (attempt === 1) {
+          response = await send(request.clone());
+        } else {
+          const answer = await sendBefore(request, send, Math.max(0, windowMs - (now() - start)));
+          if (answer === OUT_OF_TIME) {
+            // The window ended while this repeat was still running: give up with the last answer.
+            const last: unknown = previous.response ?? previous.failure;
+            if (typeof last === 'object' && last !== null) gaveUp.add(last);
+            if (previous.response) return previous.response;
+            throw previous.failure;
+          }
+          response = answer;
+        }
       } catch (err) {
         if (isAbort(err)) throw err;
         // A refused connection (server not running, offline) fails at once: show that at once.
@@ -159,6 +210,7 @@ export async function fetchWhileWaking(
         failure = err;
       }
       if (response && !(await isWakingResponse(response))) return response;
+      previous = { response, failure };
       const delay = retryAfterMs(response, attempt);
       if (now() - start + delay >= windowMs) {
         const last: unknown = response ?? failure;

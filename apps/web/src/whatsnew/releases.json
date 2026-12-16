@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-16-waking",
+    "date": "2026-12-16",
+    "title": "No error after a quiet spell",
+    "changes": [
+      {
+        "id": "waking-server",
+        "kind": "fixed",
+        "title": "The app waits while the server wakes up",
+        "plain": "After a quiet spell the app now says it is waking up the server and loads the page by itself, instead of showing an error. If the server still has not woken after about 45 seconds, you see the usual message with Try again. Accepting a bet, DON'T BET and settings changes are never sent twice."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",

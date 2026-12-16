@@ -138,7 +138,7 @@ The Aurora database pauses after 300 idle seconds in dev and test (`min_capacity
 - Each connection attempt has a 5 s `connect_timeout`. A connection error (not a wrong password or a missing database) is retried with backoff for up to 20 s, and on Lambda the waiting stops 4 s before the invocation deadline, so the Lambda always answers in time.
 - If the database is still not ready the API answers **503 `DATABASE_WAKING`** with `Retry-After: 5` instead of a 500, and `GET /v1/health` answers 503 with `"database": "WAKING"`. The Lambda instance stays warm, so the next call is fast.
 - Only opening a connection is retried, never a statement. The server never repeats a request, and ACCEPT BET keeps its idempotency key and its once-only semantics.
-- The web app tries GET requests again by itself for up to 45 s and says "Waking up the server. This takes about 15 seconds." After that it shows the normal error with Try again. POST and PATCH (ACCEPT BET, DON'T BET, settings) are never repeated automatically.
+- The web app tries GET requests again by itself for at most 45 s in all (a try still running at 45 s is stopped) and says "Waking up the server. This takes about 15 seconds." After that it shows the normal error with Try again. POST and PATCH (ACCEPT BET, DON'T BET, settings) are never repeated automatically.
 
 This is tested locally with fake engines and mocked 503s; it has not been seen on AWS yet. Check after the next deploy: wait more than 5 idle minutes, then call `GET <api_url>/v1/health` and expect either 200 or 503 with `"database": "WAKING"` within about 25 s, never a bare 500.
 
