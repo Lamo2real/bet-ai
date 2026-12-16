@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Check, CircleCheck, CircleX, LoaderCircle, Lock, OctagonX, ShieldCheck } from 'lucide-react';
 import { aiModelGroups } from '../../lib/aiModels';
 import { useMeta } from '../../api/meta';
+import { useAiUsage } from '../../api/ai';
+import { StatusChip } from '../ui/StatusChip';
 import type { Settings } from '../../api/types';
 import { InfoTip } from '../ui/InfoTip';
 import { MoneyInput, Select, SegmentedControl, Slider, Switch } from '../ui/Inputs';
@@ -272,7 +274,10 @@ function ModeControl({ leaf, value, disabled, labelId, describedBy }: ControlPro
 function AiModelControl({ leaf, value, disabled, labelId, describedBy }: ControlProps<string | null>) {
   const { request } = useEditor();
   const meta = useMeta();
+  const usage = useAiUsage();
   const name = useId();
+  // Whether the administrator has added a key for each provider. Unknown shows nothing.
+  const ready = (provider: string) => usage.data?.keys?.find((k) => k.provider === provider)?.ready ?? null;
   const card = (id: string | null, title: string, text: string, extra?: ReactNode) => (
     <label key={id ?? 'off'} className={['st-mode__card', value === id ? 'is-selected' : ''].join(' ')}>
       <input
@@ -301,7 +306,13 @@ function AiModelControl({ leaf, value, disabled, labelId, describedBy }: Control
       <div className="st-mode">{card(null, 'Off', 'No AI model is asked. Picks work exactly the same.')}</div>
       {aiModelGroups(meta).map(({ provider, models }) => (
         <div key={provider.key} className="st-ai__group" role="group" aria-label={provider.name}>
-          <p className="st-ai__provider">{provider.name}</p>
+          <p className="st-ai__provider">
+            {provider.name}
+            {ready(provider.key) === true ? <StatusChip tone="positive" label="Ready" size="sm" /> : null}
+            {ready(provider.key) === false ? (
+              <StatusChip tone="neutral" label="Waiting for a key from your administrator" size="sm" />
+            ) : null}
+          </p>
           <div className="st-mode">
             {models.map((m) =>
               card(m.id, m.displayName, m.description, m.legacy ? <span className="st-mode__lock">Older</span> : null),

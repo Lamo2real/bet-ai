@@ -69,24 +69,39 @@ _O: AiProvider = "OPENAI"
 
 
 AI_MODELS: tuple[AiModelInfo, ...] = (
-    _m(_A, "claude-fable-5-2", "Claude Fable 5.2", "Anthropic's most capable model. Slowest and dearest."),
+    _m(
+        _A,
+        "claude-fable-5-2",
+        "Claude Fable 5.2",
+        "Anthropic's most capable model. Slowest and most expensive.",
+    ),
     _m(
         _A,
         "claude-fable-5-1",
         "Claude Fable 5.1",
-        "The older Fable. Still served, costs more than 5.2.",
+        "An older Fable. Still works, costs more than 5.2.",
         True,
     ),
-    _m(_A, "claude-opus-5-5", "Claude Opus 5.5", "Very capable, about half the price of Fable."),
+    _m(_A, "claude-opus-5-5", "Claude Opus 5.5", "Very capable, costs less than Fable."),
     _m(_A, "claude-sonnet-5-5", "Claude Sonnet 5.5", "Fast and capable. A good everyday choice."),
     _m(_A, "claude-haiku-5-5", "Claude Haiku 5.5", "The quickest and cheapest Claude. Shorter reads."),
-    _m(_O, "gpt-6.3-astra", "GPT-6.3 Astra", "OpenAI's most capable model. Slowest and dearest."),
+    _m(_O, "gpt-6.3-astra", "GPT-6.3 Astra", "OpenAI's most capable model. Slowest and most expensive."),
     _m(_O, "gpt-6.2-sol", "GPT-6.2 Sol", "Fast and capable. A good everyday choice."),
     _m(_O, "gpt-6.1-terra", "GPT-6.1 Terra", "Cheaper, for short and simple reads."),
     _m(_O, "gpt-6-luna", "GPT-6 Luna", "The quickest and cheapest GPT. Shorter reads."),
 )
 
 _BY_ID: dict[str, AiModelInfo] = {m.id: m for m in AI_MODELS}
+
+
+#: Claude models with NO server-side refusal fallback: the fallback arguments are not sent for them.
+_NO_SERVER_FALLBACK: frozenset[str] = frozenset({"claude-haiku-5-5"})
+
+
+def has_server_fallback(model_id: str) -> bool:
+    """True for a Claude model the API can retry on a fallback model after a policy decline."""
+    model = _BY_ID.get(model_id)
+    return model is not None and model.provider == "ANTHROPIC" and model_id not in _NO_SERVER_FALLBACK
 
 
 def find_ai_model(model_id: str | None) -> AiModelInfo | None:

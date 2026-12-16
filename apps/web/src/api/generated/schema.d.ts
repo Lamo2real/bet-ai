@@ -635,6 +635,16 @@ export interface components {
             /** Users */
             users: components["schemas"]["AdminUser"][];
         };
+        /** AiKeyReady */
+        AiKeyReady: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ANTHROPIC" | "OPENAI";
+            /** Ready */
+            ready: boolean | null;
+        };
         /** AiLimitsPatch */
         AiLimitsPatch: {
             /** Dailyperperson */
@@ -703,6 +713,11 @@ export interface components {
             dailyLimit: number;
             /** Enabled */
             enabled: boolean;
+            /**
+             * Keys
+             * @default []
+             */
+            keys: components["schemas"]["AiKeyReady"][];
             /** Modelid */
             modelId: string | null;
             /** Usedtoday */
@@ -800,6 +815,11 @@ export interface components {
             label: string;
             /** Text */
             text: string;
+            /**
+             * Value
+             * @default
+             */
+            value: string;
         };
         /** AnalysisListResponse */
         AnalysisListResponse: {

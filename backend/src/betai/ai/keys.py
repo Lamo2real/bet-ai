@@ -22,6 +22,8 @@ from betai.core.ai_models import AiProvider
 
 #: Secret name suffix per provider, after the prefix ``bet-ai/<stage>/ai/``.
 SECRET_SUFFIX: dict[AiProvider, str] = {"ANTHROPIC": "anthropic", "OPENAI": "openai"}
+#: Tag on each key secret: "set" or "not-set". Written by the AI keys function, read by the API.
+TAG_STATE = "betai:key-state"
 ENV_NAME: dict[AiProvider, str] = {"ANTHROPIC": "ANTHROPIC_API_KEY", "OPENAI": "OPENAI_API_KEY"}
 #: How long a key read from Secrets Manager is reused (seconds). A new key takes effect within this time.
 CACHE_SECONDS = 300.0

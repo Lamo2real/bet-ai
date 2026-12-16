@@ -133,6 +133,14 @@ run "queue_is_tried_once_encrypted_and_only_the_api_sends" {
     error_message = "Visibility timeout is at least six times the Lambda timeout."
   }
   assert {
+    condition     = aws_sqs_queue.this.message_retention_seconds <= 300 && aws_sqs_queue.dlq.message_retention_seconds <= 86400
+    error_message = "A queued job is never worth running after 5 minutes, and a failed one is kept for a day at most."
+  }
+  assert {
+    condition     = strcontains(aws_s3_bucket_policy.results.policy, "OnlyAnalystMayWriteResults") && strcontains(aws_s3_bucket_policy.results.policy, "OnlyKeysFunctionMayWriteKeyState") && strcontains(aws_s3_bucket_policy.results.policy, "arn:aws:iam::123456789012:role/bet-ai-dev-ai-keys")
+    error_message = "Only the analyst writes answers and only the AI keys function writes key state."
+  }
+  assert {
     condition     = strcontains(aws_sqs_queue_policy.this.policy, "OnlyApiRoleMaySend") && strcontains(aws_sqs_queue_policy.this.policy, var.api_role_arn)
     error_message = "Only the API role may send AI jobs."
   }

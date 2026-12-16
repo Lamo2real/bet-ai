@@ -62,8 +62,21 @@ def test_a_good_answer_is_kept_with_labels() -> None:
         }
     )
     out = clean_output(raw, _facts())
-    assert out.facts == [{"key": "odds", "label": "Odds", "text": "The odds are 2.40."}]
+    # The fact shown is the sheet's own value (5.00), never the model's number (2.40).
+    assert out.facts == [{"key": "odds", "label": "Odds", "value": "5.00", "text": "The odds are 2.40."}]
     assert out.inferences == ["It may be fair."] and out.answer == "Ok." and out.hidden == 0
+
+
+def test_a_fact_cited_twice_is_kept_once() -> None:
+    raw = json.dumps(
+        {
+            "facts": [{"key": "odds", "text": "Odds are 5.00."}, {"key": "odds", "text": "Again, 5.00."}],
+            "inferences": [],
+            "answer": "Ok.",
+        }
+    )
+    out = clean_output(raw, _facts())
+    assert [f["key"] for f in out.facts] == ["odds"] and out.hidden == 0
 
 
 def test_facts_with_unknown_keys_are_dropped() -> None:
@@ -91,7 +104,7 @@ def test_profit_claims_are_hidden(claim: str) -> None:
 def test_links_are_removed_and_lengths_capped() -> None:
     raw = json.dumps(
         {
-            "facts": [{"key": "odds", "text": "y" * 2000}] * 9,
+            "facts": [{"key": f.key, "text": "y" * 2000} for f in _facts()[:9]],
             "inferences": ["see https://example.test"],
             "answer": "fine",
         }

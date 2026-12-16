@@ -108,6 +108,27 @@ def test_the_handler_never_raises_never_redelivers_and_skips_answered_jobs() -> 
     assert len(fake.requests) == 1  # the second delivery was skipped: no second paid call
 
 
+def test_the_handler_skips_a_job_past_its_deadline() -> None:
+    import datetime as dt
+
+    fake = FakeClient()
+    results = MemoryResults()
+    now = dt.datetime(2026, 12, 16, 22, 0, tzinfo=dt.UTC)
+    late = _job().model_copy(update={"not_after_utc": "2026-12-16T21:59:00Z"})
+    fresh = _job().model_copy(update={"job_id": "job-00000002", "not_after_utc": "2026-12-16T22:01:00Z"})
+    event = {
+        "Records": [
+            {"messageId": "m1", "body": late.model_dump_json(by_alias=True)},
+            {"messageId": "m2", "body": fresh.model_dump_json(by_alias=True)},
+        ]
+    }
+    handle(event, _keys("ANTHROPIC"), results, fake.factory, clock=lambda: now)
+    skipped = results.get("job-00000001")
+    assert skipped is not None and skipped.status == "FAILED" and skipped.error_code == "TIMEOUT"
+    assert results.get("job-00000002").status == "DONE"  # type: ignore[union-attr]
+    assert len(fake.requests) == 1  # only the job still inside its deadline was sent
+
+
 def test_the_handler_survives_a_broken_result_store() -> None:
     class Broken(MemoryResults):
         def put(self, job_id: str, result: AnalysisResult) -> None:
@@ -180,6 +201,9 @@ class _Errors:
     class APIConnectionError(Exception):
         pass
 
+    class APITimeoutError(APIConnectionError):
+        pass
+
 
 def _request() -> ModelRequest:
     return ModelRequest(model_id="claude-opus-5-5", system="sys", user="usr", schema=OUTPUT_SCHEMA)
@@ -245,6 +269,26 @@ def test_anthropic_errors_map_to_plain_codes(error: Exception, code: str) -> Non
     assert e.value.code == code and e.value.billed is False
 
 
+def test_a_timeout_counts_as_billed_not_as_unreachable() -> None:
+    # The SDK's timeout error is a kind of connection error, but the provider probably ran the request.
+    c, _ = _anthropic(error=_Errors.APITimeoutError())
+    with pytest.raises(ModelError) as e:
+        c.complete(_request())
+    assert e.value.code == "PROVIDER_TIMEOUT" and e.value.billed is True
+
+
+def test_haiku_gets_no_fallback_arguments() -> None:
+    resp = SimpleNamespace(
+        stop_reason="end_turn",
+        model="claude-haiku-5-5",
+        usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+        content=[SimpleNamespace(type="text", text="{}")],
+    )
+    c, seen = _anthropic(resp)
+    c.complete(ModelRequest(model_id="claude-haiku-5-5", system="s", user="u", schema=OUTPUT_SCHEMA))
+    assert "fallbacks" not in seen and "betas" not in seen
+
+
 def _openai(resp: Any) -> tuple[OpenAIClient, dict[str, Any]]:
     seen: dict[str, Any] = {}
 
@@ -297,3 +341,90 @@ def test_real_clients_cannot_be_built_in_tests() -> None:
     with pytest.raises(AssertionError):
         clients.make_client("ANTHROPIC", "k")
     assert json.loads(json.dumps(OUTPUT_SCHEMA))["required"] == ["facts", "inferences", "answer"]
+
+
+# ---------- the real SDKs encode the request (mocked HTTP transport: nothing leaves the machine) ----------
+
+
+def _transport(seen: dict[str, Any], answer: dict[str, Any], http: str = "httpx") -> Any:
+    import importlib
+
+    lib: Any = importlib.import_module(http)  # the anthropic SDK ships on httpx2, openai on httpx
+
+    def handle(request: Any) -> Any:
+        seen["url"] = str(request.url)
+        seen["body"] = json.loads(request.content)
+        return lib.Response(200, json=answer)
+
+    return lib.Client(transport=lib.MockTransport(handle))
+
+
+def test_the_real_anthropic_sdk_sends_the_documented_body() -> None:
+    import anthropic
+
+    seen: dict[str, Any] = {}
+    answer = {
+        "id": "msg_test",
+        "type": "message",
+        "role": "assistant",
+        "model": "claude-opus-5-5",
+        "content": [{"type": "text", "text": '{"facts":[],"inferences":[],"answer":"ok"}'}],
+        "stop_reason": "end_turn",
+        "stop_sequence": None,
+        "usage": {"input_tokens": 12, "output_tokens": 4},
+    }
+    c = AnthropicClient.__new__(AnthropicClient)
+    c._sdk = anthropic
+    c._client = anthropic.Anthropic(
+        api_key="test-key", max_retries=0, http_client=_transport(seen, answer, "httpx2")
+    )
+    reply = c.complete(_request())
+    body = seen["body"]
+    assert seen["url"].startswith("https://api.anthropic.com/v1/messages")
+    assert body["model"] == "claude-opus-5-5" and body["max_tokens"] == clients.MAX_OUTPUT_TOKENS
+    assert (
+        body["output_config"]["format"]["type"] == "json_schema" and body["output_config"]["effort"] == "low"
+    )
+    assert body["fallbacks"] == "default" and "tools" not in body
+    assert reply.input_tokens == 12 and reply.output_tokens == 4
+
+
+def test_the_real_openai_sdk_sends_the_documented_body() -> None:
+    import openai
+
+    seen: dict[str, Any] = {}
+    answer = {
+        "id": "resp_test",
+        "object": "response",
+        "created_at": 1,
+        "status": "completed",
+        "model": "gpt-6.2-sol",
+        "output": [
+            {
+                "type": "message",
+                "id": "msg_1",
+                "status": "completed",
+                "role": "assistant",
+                "content": [{"type": "output_text", "text": '{"answer":"ok"}', "annotations": []}],
+            }
+        ],
+        "parallel_tool_calls": False,
+        "tool_choice": "none",
+        "tools": [],
+        "usage": {
+            "input_tokens": 9,
+            "output_tokens": 3,
+            "total_tokens": 12,
+            "input_tokens_details": {"cached_tokens": 0},
+            "output_tokens_details": {"reasoning_tokens": 0},
+        },
+    }
+    c = OpenAIClient.__new__(OpenAIClient)
+    c._sdk = openai
+    c._client = openai.OpenAI(api_key="test-key", max_retries=0, http_client=_transport(seen, answer))
+    reply = c.complete(ModelRequest(model_id="gpt-6.2-sol", system="s", user="u", schema=OUTPUT_SCHEMA))
+    body = seen["body"]
+    assert seen["url"] == "https://api.openai.com/v1/responses"
+    assert body["store"] is False and body["text"]["format"]["strict"] is True and "tools" not in body
+    assert body["max_output_tokens"] == clients.MAX_OUTPUT_TOKENS and body["reasoning"] == {"effort": "low"}
+    assert reply.text == '{"answer":"ok"}' and reply.output_tokens == 3

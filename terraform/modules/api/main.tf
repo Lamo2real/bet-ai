@@ -66,12 +66,19 @@ resource "aws_iam_role_policy" "this" {
         Resource = "${var.ai_results_bucket_arn}/results/*"
       },
       {
+        # Whether each provider has a key ({"set": true} or false), written by the AI keys function.
+        Sid      = "ReadAiKeyState"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = "${var.ai_results_bucket_arn}/status/*"
+      },
+      {
         # Without ListBucket a missing result answers 403 instead of 404 (the job is still running).
         Sid       = "SeeWhichAiResultsExist"
         Effect    = "Allow"
         Action    = ["s3:ListBucket"]
         Resource  = var.ai_results_bucket_arn
-        Condition = { StringLike = { "s3:prefix" = ["results/*"] } }
+        Condition = { StringLike = { "s3:prefix" = ["results/*", "status/*"] } }
       },
       {
         # Defense in depth: even if a broad policy is attached later, the API can never read these.
@@ -79,6 +86,13 @@ resource "aws_iam_role_policy" "this" {
         Effect   = "Deny"
         Action   = ["secretsmanager:*", "kms:Decrypt", "kms:GenerateDataKey"]
         Resource = [local.secret_arn_glob, var.bookmaker_kms_key_arn]
+      },
+      {
+        # The API never holds an AI key either (ADR 0020).
+        Sid      = "DenyAiKeys"
+        Effect   = "Deny"
+        Action   = ["secretsmanager:GetSecretValue", "secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret"]
+        Resource = var.ai_secret_arns
       },
     ]
   })
@@ -396,8 +410,15 @@ resource "aws_iam_role_policy" "ai_keys" {
       {
         Sid      = "WriteTheTwoAiKeys"
         Effect   = "Allow"
-        Action   = ["secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret", "secretsmanager:TagResource"]
+        Action   = ["secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret", "secretsmanager:TagResource", "secretsmanager:UpdateSecretVersionStage"]
         Resource = var.ai_secret_arns
+      },
+      {
+        # Only "set" or "not set" per provider, so the API can say so in Settings. Never a key.
+        Sid      = "PublishKeyState"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject"]
+        Resource = "${var.ai_results_bucket_arn}/status/*"
       },
       {
         Sid      = "NeverReadAKey"
@@ -438,6 +459,7 @@ resource "aws_lambda_function" "ai_keys" {
       COGNITO_USER_POOL_ID = var.user_pool_id
       COGNITO_CLIENT_ID    = var.client_id
       AI_SECRET_PREFIX     = var.ai_secret_prefix
+      AI_RESULTS_BUCKET    = var.ai_results_bucket_name
     }
   }
 

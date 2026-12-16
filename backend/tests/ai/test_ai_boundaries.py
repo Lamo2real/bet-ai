@@ -25,6 +25,17 @@ AI_FILES = [
 ]
 
 
+def _used_names(path: Path) -> set[str]:
+    """Every attribute and bare name in the file, so ``settings.patch_settings(...)`` is caught too."""
+    out: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Attribute):
+            out.add(node.attr)
+        elif isinstance(node, ast.Name):
+            out.add(node.id)
+    return out
+
+
 def _imports(path: Path) -> list[tuple[str, list[str]]]:
     out: list[tuple[str, list[str]]] = []
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
@@ -40,6 +51,17 @@ def test_ai_code_imports_nothing_that_can_bet_or_change_settings(path: Path) -> 
     for module, names in _imports(path):
         assert not module.startswith(FORBIDDEN_MODULES), f"{path.name} imports {module}"
         assert not (set(names) & FORBIDDEN_NAMES), f"{path.name} imports {set(names) & FORBIDDEN_NAMES}"
+        # A module imported whole cannot be a forbidden one either (``import betai.services``).
+        for name in names:
+            assert not f"{module}.{name}".startswith(FORBIDDEN_MODULES), (
+                f"{path.name} imports {module}.{name}"
+            )
+
+
+@pytest.mark.parametrize("path", AI_FILES, ids=lambda p: p.name)
+def test_ai_code_calls_no_settings_writer_or_bet_action_through_a_module(path: Path) -> None:
+    used = _used_names(path) & FORBIDDEN_NAMES
+    assert not used, f"{path.name} uses {used}"
 
 
 @pytest.mark.parametrize("entry", ["betai.ai.handler", "betai.ai.keys_admin"])

@@ -149,6 +149,8 @@ export interface Branch {
   widget?: 'connected-accounts' | 'glass-sample';
   /** False hides "Reset this branch to safe values". */
   resettable?: boolean;
+  /** Words on the reset button, when "Reset ... to safe values" reads oddly for this branch. */
+  resetLabel?: string;
 }
 
 export interface Tree {
@@ -1045,6 +1047,7 @@ function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
           id: 'model',
           title: 'Your AI model',
           description: 'Choose one. You can change it any time.',
+          resetLabel: 'Turn the AI analyst off',
           leaves: [
             leaf<string | null>({
               id: 'picks-aiModel',

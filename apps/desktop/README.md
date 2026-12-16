@@ -35,7 +35,7 @@ A small native window for macOS, Windows and Linux that opens the bet-ai web app
 
 The repository has no Apple Developer ID and no Windows code signing certificate, so the apps are **not signed** today. macOS builds use an ad-hoc signature (`signingIdentity: "-"`), which Apple Silicon needs to run the app at all. The first open needs one extra step, which the Get the app page explains:
 
-- macOS: open the app once (macOS blocks it), then System Settings, Privacy & Security, Open Anyway, then Open.
+- macOS: open the app once (macOS blocks it), then System Settings, Privacy & Security, Open Anyway, then Open Anyway again and confirm with your password or Touch ID.
 - Windows SmartScreen: More info, then Run anyway.
 
 Signing turns on by itself when these repository secrets exist (the workflow only checks that they are set):
@@ -46,6 +46,8 @@ Signing turns on by itself when these repository secrets exist (the workflow onl
 | `APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8` | Notarization with an App Store Connect API key (preferred) |
 | `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` | Notarization with an Apple ID and app-specific password (fallback) |
 | `WINDOWS_CERTIFICATE`, `WINDOWS_CERTIFICATE_PASSWORD` | Code signing certificate (base64 .pfx) |
+
+Pull requests always build unsigned and never receive these secrets, because a pull request build runs code from its own branch (`build.rs`, npm packages). When adding them, prefer a GitHub environment (for example `desktop-signing`) with required reviewers and a "main only" branch rule over plain repository secrets, then add `environment: desktop-signing` to the build job. The workflow does not name an environment today, because referencing one would create it without protection.
 
 ## Local commands
 
@@ -60,7 +62,11 @@ npm run icons               regenerate src-tauri/icons from apps/web/brand/app-i
 cd src-tauri && cargo test  navigation allowlist tests
 ```
 
-`Cargo.lock` is not committed yet, because the first build ran in CI. Commit it after the first local build.
+`Cargo.lock` is not committed yet, because no build has run here. The Linux CI job uploads the one it resolved as the artifact `cargo-lock`: review it and commit it to `src-tauri/Cargo.lock`. From then on every build and test uses exactly those versions (`--locked`), so a new upstream release never reaches a download without a reviewed change.
+
+## Updates
+
+The app has no self-updater. When the web app runs inside an installed app that is older than the newest release, the Get the app page and a quiet line on Home say that a new version is available, with a link to download it. Web changes arrive by themselves; only fixes to the app window itself need a new download.
 
 ## Manual check after a release
 

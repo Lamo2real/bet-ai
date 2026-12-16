@@ -602,7 +602,7 @@ erDiagram
 |---|---|
 | `ai_limits` | One row (id 1): asks per person per day (default 20) and in total per month (default 300), changed by the administrator (audit `AI_LIMITS_CHANGED`). |
 | `ai_usage_daily` | Asks and tokens per person, UTC day and model (primary key `user_id, day_utc, model_id`). The monthly cap sums it. |
-| `ai_analyses` | One read or answer about a pick: kind (`READ`, `QUESTION`), provider, model, status (`PENDING`, `DONE`, `NO_KEY`, `REFUSED`, `FAILED`), error code, the checked result (JSONB: facts, inferences, answer), the model that served it, token counts and whether it counted against the cap. The question itself is never stored. Kept until the person is removed (no automatic purge yet). |
+| `ai_analyses` | One read or answer about a pick: kind (`READ`, `QUESTION`), provider, model, status (`PENDING`, `DONE`, `NO_KEY`, `REFUSED`, `FAILED`), error code, the checked result (JSONB: facts with the cited key, label, the fact sheet's own value and the model's note, inferences, answer; rows written before the value was added read it as empty), the model that served it, token counts and whether it counted against the cap. The question itself is never stored. Kept until the person is removed (no automatic purge yet). |
 
 ## Immutability
 

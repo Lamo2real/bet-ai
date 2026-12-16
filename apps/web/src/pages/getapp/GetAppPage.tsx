@@ -7,8 +7,16 @@ import { useTimeZone } from '../../components/features/common/hooks';
 import { Button } from '../../components/ui/Button';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { promptInstall, useInstallPrompt } from '../../lib/installPrompt';
-import { detectBrowser, detectPlatform, isMobile, runningAs, type Browser, type Platform } from './platform';
-import { FILE_NAMES, RELEASE_PAGE, formatSize, useDesktopRelease, type DesktopRelease, type FileKey } from './release';
+import { detectBrowser, detectPlatform, isIosChrome, isMobile, runningAs, type Browser, type Platform } from './platform';
+import {
+  FILE_NAMES,
+  RELEASE_PAGE,
+  formatSize,
+  isNewerVersion,
+  useDesktopRelease,
+  type DesktopRelease,
+  type FileKey,
+} from './release';
 import './getapp.css';
 
 /**
@@ -31,20 +39,44 @@ const SYSTEM_NAME: Record<Platform, string> = {
 interface DownloadDef {
   key: FileKey;
   label: string;
+  /** What the file is, in a few words. Shown with "Coming soon" when it is not published yet. */
+  name: string;
   hint: string;
 }
 
 const DOWNLOADS: Record<'mac' | 'windows' | 'linux', DownloadDef[]> = {
-  mac: [{ key: 'mac-dmg', label: 'Download for Mac', hint: 'For Apple Silicon and Intel Macs, macOS 11 or newer.' }],
+  mac: [
+    {
+      key: 'mac-dmg',
+      label: 'Download for Mac',
+      name: 'Mac app (DMG)',
+      hint: 'For Apple Silicon and Intel Macs, macOS 11 or newer.',
+    },
+  ],
   windows: [
-    { key: 'windows-exe', label: 'Download for Windows', hint: 'Installer for Windows 10 and 11.' },
-    { key: 'windows-msi', label: 'Windows MSI', hint: 'For computers your workplace manages.' },
+    { key: 'windows-exe', label: 'Download for Windows', name: 'Windows installer', hint: 'Installer for Windows 10 and 11.' },
+    {
+      key: 'windows-msi',
+      label: 'Windows installer for workplaces (MSI)',
+      name: 'Windows installer for workplaces (MSI)',
+      hint: 'For computers your workplace manages.',
+    },
   ],
   linux: [
-    { key: 'linux-appimage', label: 'Download AppImage', hint: 'Runs on most Linux systems. Make it executable, then open it.' },
-    { key: 'linux-deb', label: 'Download .deb', hint: 'For Debian and Ubuntu.' },
+    {
+      key: 'linux-appimage',
+      label: 'Download AppImage',
+      name: 'Linux AppImage',
+      hint: 'Runs on most Linux systems with a 64-bit Intel or AMD processor. Make it executable, then open it.',
+    },
+    { key: 'linux-deb', label: 'Download .deb', name: 'Linux .deb', hint: 'For Debian and Ubuntu, 64-bit Intel or AMD.' },
   ],
 };
+
+/** For links that open a new tab: said to screen readers, not shown. */
+function NewTab() {
+  return <span className="visually-hidden"> (opens in a new tab)</span>;
+}
 
 /** A download link when the file is published; "Coming soon" with no link when it is not. */
 function DownloadButton({
@@ -74,7 +106,10 @@ function DownloadButton({
           <span className="btn__icon">
             <ExternalLink aria-hidden="true" />
           </span>
-          <span className="btn__label">{`${def.label} on GitHub`}</span>
+          <span className="btn__label">
+            {`${def.label} on GitHub`}
+            <NewTab />
+          </span>
         </a>
         <p className="getapp-dl__hint">{def.hint}</p>
       </div>
@@ -84,7 +119,7 @@ function DownloadButton({
     return (
       <div className="getapp-dl">
         <p className="getapp-dl__soon">
-          <span className="getapp-dl__soon-label">{def.label.replace(/^Download /, '')}</span>
+          <span className="getapp-dl__soon-label">{def.name}</span>
           <span className="getapp-dl__soon-tag">Coming soon</span>
         </p>
         <p className="getapp-dl__hint">{def.hint}</p>
@@ -122,7 +157,7 @@ function FirstOpenSteps({ system }: { system: 'mac' | 'windows' }) {
           <li>Open the downloaded file and drag bet-ai to Applications.</li>
           <li>Open bet-ai. macOS says it cannot check it. Choose Done.</li>
           <li>Open System Settings, then Privacy &amp; Security. Scroll down and choose Open Anyway next to bet-ai.</li>
-          <li>Choose Open, and confirm with your password or Touch ID. After that it opens normally.</li>
+          <li>Choose Open Anyway, then confirm with your password or Touch ID. After that it opens normally.</li>
         </ol>
       </div>
     );
@@ -140,13 +175,22 @@ function FirstOpenSteps({ system }: { system: 'mac' | 'windows' }) {
   );
 }
 
-function HomeScreenSteps({ platform, browser }: { platform: Platform; browser: Browser }) {
+function HomeScreenSteps({ platform, browser, iosChrome = false }: { platform: Platform; browser: Browser; iosChrome?: boolean }) {
   if (platform === 'android') {
     return (
       <ol className="getapp-steps">
-        <li>Open bet-ai in Chrome.</li>
+        <li>{browser === 'chromium' ? 'Keep bet-ai open here in Chrome.' : 'Open bet-ai in Chrome.'}</li>
         <li>Tap the menu (three dots) at the top right.</li>
         <li>Tap Add to Home screen, or Install app, then Install.</li>
+      </ol>
+    );
+  }
+  if (iosChrome) {
+    return (
+      <ol className="getapp-steps">
+        <li>Tap Share at the top right of Chrome (iOS 16.4 or newer). On an older iOS, open bet-ai in Safari instead.</li>
+        <li>Tap Add to Home Screen. You may need to scroll the list or tap More first.</li>
+        <li>Tap Add. bet-ai now opens from its icon, in its own window.</li>
       </ol>
     );
   }
@@ -243,9 +287,34 @@ function Panel({ children, className }: { children: ReactNode; className?: strin
   );
 }
 
+/** In an installed app older than the newest release: say so, with the download for this computer. */
+function AppUpdate({ release, system }: { release: DesktopRelease | undefined; system: 'mac' | 'windows' | 'linux' | null }) {
+  const current = window.__BETAI_DESKTOP__?.version;
+  if (!release?.version || !isNewerVersion(release.version, current)) return null;
+  return (
+    <div className="getapp-note" role="status">
+      <p className="getapp-note__title">A new version of the app is available</p>
+      <p>
+        Version {release.version} is out. Download it and install it over this one. Your account and settings stay as they are.
+      </p>
+      {system ? <SystemBlock system={system} release={release} primary /> : null}
+    </div>
+  );
+}
+
+const BROWSER_INSTALL_TEXT: Record<'mac' | 'other', string> = {
+  mac: 'No download needed. Works in Chrome, Edge or Safari.',
+  other: 'No download needed. Works in Chrome or Edge.',
+};
+
 export default function GetAppPage() {
-  const { platform, browser, mode } = useMemo(
-    () => ({ platform: detectPlatform(navigator), browser: detectBrowser(navigator), mode: runningAs() }),
+  const { platform, browser, mode, iosChrome } = useMemo(
+    () => ({
+      platform: detectPlatform(navigator),
+      browser: detectBrowser(navigator),
+      mode: runningAs(),
+      iosChrome: isIosChrome(navigator),
+    }),
     [],
   );
   const { data: release } = useDesktopRelease();
@@ -256,16 +325,19 @@ export default function GetAppPage() {
   return (
     <PageStack className="getapp">
       <p className="getapp-intro">
-        The same bet-ai, in its own window with its own icon. Same account, same picks, same limits. It needs an internet connection, so prices and bets are never out of date.
+        The same bet-ai, in its own window with its own icon. Same account, same picks, same limits. It needs an internet connection and shows the same prices as the website.
       </p>
 
       <BandSection id="this-device" title={mobile ? `bet-ai on your ${SYSTEM_NAME[platform]}` : desktopSystem ? `bet-ai for ${SYSTEM_NAME[platform]}` : 'bet-ai on this device'}>
         <Panel className="getapp-primary">
           <div data-whatsnew="get-app" className="getapp-primary__inner">
             {mode === 'desktop-app' ? (
-              <p className="getapp-done">
-                You are already using the bet-ai app{window.__BETAI_DESKTOP__?.version ? `, version ${window.__BETAI_DESKTOP__.version}` : ''}.
-              </p>
+              <>
+                <p className="getapp-done">
+                  You are already using the bet-ai app{window.__BETAI_DESKTOP__?.version ? `, version ${window.__BETAI_DESKTOP__.version}` : ''}.
+                </p>
+                <AppUpdate release={release} system={desktopSystem} />
+              </>
             ) : mode === 'installed' ? (
               <p className="getapp-done">bet-ai is installed on this device. You are using it now.</p>
             ) : mobile ? (
@@ -274,7 +346,7 @@ export default function GetAppPage() {
                   <Smartphone aria-hidden="true" className="getapp-lead__icon" />
                   There is no store app. Add bet-ai to your Home Screen instead: it opens from its own icon, full screen.
                 </p>
-                <HomeScreenSteps platform={platform} browser={browser} />
+                <HomeScreenSteps platform={platform} browser={browser} iosChrome={iosChrome} />
                 <OneTapInstall />
               </>
             ) : desktopSystem ? (
@@ -310,7 +382,7 @@ export default function GetAppPage() {
         <BandSection
           id="browser"
           title="Install from your browser"
-          description="No download needed. Works in Chrome and Edge on any computer, and in Safari on a Mac."
+          description={BROWSER_INSTALL_TEXT[platform === 'mac' ? 'mac' : 'other']}
         >
           <Panel>
             <BrowserInstall platform={platform} browser={browser} />
@@ -342,6 +414,7 @@ export default function GetAppPage() {
             All files, with checksums, are on the{' '}
             <a href={RELEASE_PAGE} target="_blank" rel="noopener noreferrer" className="getapp-link">
               GitHub download page
+              <NewTab />
             </a>
             . Practice (paper) mode only, not financial advice.
           </p>

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FILE_NAMES, RELEASE_API, UNREACHABLE, fetchDesktopRelease, formatSize, parseRelease } from './release';
+import { FILE_NAMES, RELEASE_API, UNREACHABLE, fetchDesktopRelease, formatSize, isNewerVersion, parseRelease, versionFrom } from './release';
 
 const asset = (name: string, size = 12_345_678) => ({ name, size, state: 'uploaded', browser_download_url: `https://evil.example.test/${name}` });
 
@@ -29,7 +29,7 @@ describe('reading the desktop-latest release', () => {
     const fetchFn = vi.fn(async () => new Response('{}', { status: 404 }));
     const r = await fetchDesktopRelease(fetchFn as unknown as typeof fetch, 1000);
     expect(fetchFn).toHaveBeenCalledWith(RELEASE_API, expect.objectContaining({ credentials: 'omit' }));
-    expect(r).toEqual({ reachable: true, files: {}, publishedAt: null });
+    expect(r).toEqual({ reachable: true, files: {}, publishedAt: null, version: null });
   });
 
   it('a rate limit, a server error or no connection means unreachable', async () => {
@@ -54,6 +54,17 @@ describe('reading the desktop-latest release', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
     await fetchDesktopRelease(f, 11 * 60 * 1000);
     expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads the version from the release title and compares versions', () => {
+    expect(parseRelease({ name: 'bet-ai desktop apps 0.2.0', assets: [] }).version).toBe('0.2.0');
+    expect(versionFrom('bet-ai desktop apps')).toBeNull();
+    expect(isNewerVersion('0.2.0', '0.1.9')).toBe(true);
+    expect(isNewerVersion('0.10.0', '0.9.0')).toBe(true);
+    expect(isNewerVersion('0.1.0', '0.1.0')).toBe(false);
+    expect(isNewerVersion('0.1.0', '0.2.0')).toBe(false);
+    expect(isNewerVersion(null, '0.1.0')).toBe(false);
+    expect(isNewerVersion('0.2.0', undefined)).toBe(false);
   });
 
   it('formats sizes', () => {

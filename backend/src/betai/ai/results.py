@@ -2,6 +2,11 @@
 
 On AWS: ``results/<job id>.json`` in a private S3 bucket (encrypted, public access blocked, deleted
 after one day by a lifecycle rule). The analyst writes, the API reads and deletes. Locally: memory.
+
+The same bucket holds ``status/<provider>.json``, ``{"set": true}`` or ``{"set": false}``, written by
+the AI keys function when the administrator saves or clears a key. The API reads it to tell people
+in Settings whether their chosen provider has a key, without any Secrets Manager right of its own.
+It never holds a key or any part of one.
 """
 
 from __future__ import annotations
@@ -80,3 +85,24 @@ class S3Results:
 
     def delete(self, job_id: str) -> None:
         self._s3.delete_object(Bucket=self._bucket, Key=_key(job_id))
+
+
+def status_key(slug: str) -> str:
+    return f"status/{slug}.json"
+
+
+def write_key_state(s3: Any, bucket: str, slug: str, is_set: bool) -> None:
+    body = json.dumps({"set": is_set}).encode("utf-8")
+    s3.put_object(Bucket=bucket, Key=status_key(slug), Body=body, ContentType="application/json")
+
+
+def read_key_state(s3: Any, bucket: str, slug: str) -> bool:
+    """True or False from the status file. A missing file means no key was ever saved (False)."""
+    try:
+        res = s3.get_object(Bucket=bucket, Key=status_key(slug))
+    except Exception as e:
+        if _missing(e):
+            return False
+        raise
+    data = json.loads(res["Body"].read())
+    return isinstance(data, dict) and data.get("set") is True

@@ -91,4 +91,18 @@ describe('AdminAiPage', () => {
     expect(await screen.findByText('Used today: 2. Used this month: 14 of 300.')).toBeInTheDocument();
     expect(screen.getByLabelText('Questions per person per day')).toHaveValue(20);
   });
+
+  it('marks the field that is wrong, not the other one', async () => {
+    const calls = fakeApi();
+    renderPage();
+    const daily = await screen.findByLabelText('Questions per person per day');
+    const user = userEvent.setup();
+    await user.clear(daily);
+    await user.type(daily, '900');
+    await user.click(screen.getByRole('button', { name: 'Save limits' }));
+    expect(daily).toHaveAttribute('aria-invalid', 'true');
+    expect(daily).toHaveAccessibleDescription(/Use a whole number from 0 to 500\./);
+    expect(screen.getByLabelText('Questions per month, everyone together')).not.toHaveAttribute('aria-invalid');
+    expect(calls.some((c) => c.method === 'PATCH')).toBe(false);
+  });
 });

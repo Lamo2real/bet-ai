@@ -305,4 +305,12 @@ run "ai_keys_function_writes_keys_never_reads_them" {
     condition     = toset(jsondecode(aws_iam_role_policy.ai_keys.policy).Statement[0].Resource) == toset(var.ai_secret_arns)
     error_message = "Writing is limited to exactly the two AI key secrets."
   }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.ai_keys.policy).Statement : s if s.Effect == "Allow" && contains(s.Action, "s3:PutObject") && s.Resource == "${var.ai_results_bucket_arn}/status/*"]) == 1
+    error_message = "The AI keys function may write only the key state files."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : s if s.Effect == "Deny" && contains(s.Action, "secretsmanager:GetSecretValue") && toset(s.Resource) == toset(var.ai_secret_arns)]) == 1
+    error_message = "The API role has an explicit Deny on the two AI keys."
+  }
 }

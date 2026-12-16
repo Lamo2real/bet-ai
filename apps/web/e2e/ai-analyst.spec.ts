@@ -37,11 +37,22 @@ function analysis(recId: string, over: Record<string, unknown> = {}) {
   };
 }
 
-async function mockAnalyst(page: Page, recId: string, modelId: string | null) {
+async function mockAnalyst(page: Page, recId: string, modelId: string | null, odds = '2.24') {
   let reads = 0;
   const posts: unknown[] = [];
   await page.route('**/v1/ai/usage', (route) =>
-    route.fulfill({ json: { enabled: true, modelId, usedToday: 3, dailyLimit: 20 } }),
+    route.fulfill({
+      json: {
+        enabled: true,
+        modelId,
+        usedToday: 3,
+        dailyLimit: 20,
+        keys: [
+          { provider: 'ANTHROPIC', ready: true },
+          { provider: 'OPENAI', ready: false },
+        ],
+      },
+    }),
   );
   await page.route(`**/v1/recommendations/${recId}/analysis`, async (route) => {
     if (route.request().method() === 'POST') {
@@ -59,8 +70,8 @@ async function mockAnalyst(page: Page, recId: string, modelId: string | null) {
         servedBy: 'claude-fable-5-2',
         finishedAtUtc: new Date().toISOString(),
         facts: [
-          { key: 'odds', label: 'Odds', text: 'The bookmaker offers 2.10 on this pick.' },
-          { key: 'confidence_score', label: 'Confidence', text: 'Our confidence is 68 out of 100.' },
+          { key: 'odds', label: 'Odds', value: odds, text: `The bookmaker offers ${odds} on this pick.` },
+          { key: 'confidence', label: 'Confidence (1 to 100)', value: '68', text: 'Our confidence is 68 out of 100.' },
         ],
         inferences: ['The estimated edge is small, so a few bad results in a row would not be surprising.'],
         answer: 'A careful pick with a small edge. It is fine to skip it.',
@@ -99,18 +110,23 @@ test.describe('AI analyst', () => {
     }
   });
 
-  test('pick detail: asks for a read and shows FACT apart from INFERENCE with the disclaimer', async ({ page }) => {
+  test('pick detail: asks for a read and shows the Fact apart from the AI guess with the disclaimer', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const rec = (await awaitingRecs())[0]!;
-    const posts = await mockAnalyst(page, rec.id, 'claude-fable-5-2');
+    const odds = String(rec.quote.odds);
+    const posts = await mockAnalyst(page, rec.id, 'claude-fable-5-2', odds);
     await openPage(page, `/picks/${rec.id}`, 'Pick details');
+    // A link near the top jumps to the AI section.
+    await page.getByRole('link', { name: 'Ask the AI about this pick' }).click();
+    await expect(page.locator('#ai-analyst-title')).toBeFocused();
     const panel = page.locator('[data-whatsnew="ai-analyst"]');
     await expect(panel).toContainText(DISCLAIMER);
     await panel.getByRole('button', { name: 'Ask the AI for a read' }).click();
     expect(posts).toEqual([{ kind: 'READ' }]);
-    await expect(panel.getByText('The bookmaker offers 2.10 on this pick.')).toBeVisible({ timeout: 15_000 });
-    await expect(panel.locator('.ai-tag--fact')).toHaveText('FACT');
-    await expect(panel.locator('.ai-tag--inference').first()).toHaveText('INFERENCE');
+    await expect(panel.getByText(`The bookmaker offers ${odds} on this pick.`)).toBeVisible({ timeout: 15_000 });
+    await expect(panel.getByText('Fact', { exact: true })).toBeVisible();
+    await expect(panel.getByText("AI's guess", { exact: true }).first()).toBeVisible();
+    await expect(panel.locator('.ai-answer__list li').first()).toContainText(`Odds: ${odds}`);
     await expect(panel).toContainText('Answered by Claude Fable 5.2.');
     await expect(panel).toContainText('Do not type personal details');
     // The panel offers no way to accept, skip or change a bet.
@@ -121,7 +137,7 @@ test.describe('AI analyst', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openPage(page, `/picks/${rec.id}`, 'Pick details');
     await panel.getByRole('button', { name: 'Ask the AI for a read' }).click();
-    await expect(panel.getByText('The bookmaker offers 2.10 on this pick.')).toBeVisible({ timeout: 15_000 });
+    await expect(panel.getByText(`The bookmaker offers ${odds} on this pick.`)).toBeVisible({ timeout: 15_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await panel.scrollIntoViewIfNeeded();

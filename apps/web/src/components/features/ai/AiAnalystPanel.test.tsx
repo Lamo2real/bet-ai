@@ -33,7 +33,8 @@ const base: Analysis = {
 const done: Analysis = {
   ...base,
   status: 'DONE',
-  facts: [{ key: 'odds', label: 'Odds', text: 'The odds are 2.10.' }],
+  // The model's words say 2.10, the pick's own value is 2.24: the page shows 2.24 as the fact.
+  facts: [{ key: 'odds', label: 'Odds', value: '2.24', text: 'The odds are 2.10.' }],
   inferences: ['The edge is small, so this pick could easily lose.'],
   answer: 'A careful pick with a small edge.',
   servedBy: 'claude-fable-5-2',
@@ -86,24 +87,32 @@ describe('AiAnalystPanel', () => {
     expect(screen.queryByRole('button', { name: /Ask the AI/ })).toBeNull();
   });
 
-  it('asks for a read, waits while it is written, then shows FACT apart from INFERENCE', async () => {
+  it('asks for a read, waits while it is written, then shows Fact apart from the AI guess', async () => {
     const calls = fakeApi({ modelId: 'claude-fable-5-2', gets: [base, done] });
     renderPanel();
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Ask the AI for a read' }));
     expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ kind: 'READ' });
-    const fact = await screen.findByText('The odds are 2.10.', {}, { timeout: 6000 });
+    const fact = await screen.findByText(/2\.24/, { selector: 'li' }, { timeout: 6000 });
+    expect(fact).toHaveTextContent("Odds: 2.24 AI's note: The odds are 2.10.");
     const factBlock = fact.closest('.ai-answer__block') as HTMLElement;
-    expect(within(factBlock).getByText('FACT')).toBeInTheDocument();
+    expect(within(factBlock).getByText('Fact')).toBeInTheDocument();
     const inference = screen.getByText('The edge is small, so this pick could easily lose.').closest('.ai-answer__block') as HTMLElement;
-    expect(within(inference).getByText('INFERENCE')).toBeInTheDocument();
-    expect(screen.getByText(/Answered by Claude Fable 5\.2\./)).toBeInTheDocument();
+    expect(within(inference).getByText("AI's guess")).toBeInTheDocument();
+    expect(screen.getByText('Answered by Claude Fable 5.2.')).toBeInTheDocument();
+    // The disclaimer is shown once, at the top.
+    expect(screen.getAllByText(new RegExp(AI_DISCLAIMER.replace(/\./g, '\\.')))).toHaveLength(1);
+    expect(screen.getByText('The AI answered.')).toBeInTheDocument();
     // Nothing here can touch a bet.
     expect(calls.every((c) => !c.path.includes('/accept') && !c.path.includes('/reject') && !c.path.includes('/bets'))).toBe(true);
   }, 10_000);
 
   it('sends a question and warns not to type personal details', async () => {
-    const calls = fakeApi({ modelId: 'gpt-6.3-astra' });
+    const calls = fakeApi({
+      modelId: 'gpt-6.3-astra',
+      post: () => json({ ...base, kind: 'QUESTION' }, 202),
+      gets: [{ ...done, kind: 'QUESTION' }],
+    });
     renderPanel();
     expect(await screen.findByText(/Do not type personal details/)).toBeInTheDocument();
     const user = userEvent.setup();
@@ -112,6 +121,18 @@ describe('AiAnalystPanel', () => {
     await waitFor(() =>
       expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ kind: 'QUESTION', question: 'What could make it lose?' }),
     );
+    // The sent question is shown above its answer.
+    expect(await screen.findByText('What could make it lose?', { selector: 'blockquote' })).toBeInTheDocument();
+  });
+
+  it('ties an empty question error to the input', async () => {
+    fakeApi({ modelId: 'gpt-6.3-astra' });
+    renderPanel();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Ask' }));
+    const input = screen.getByLabelText('Or ask a question about this pick');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription(/Type a question first\./);
   });
 
   it('shows the plain message when the daily limit is reached', async () => {

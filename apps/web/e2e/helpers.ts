@@ -135,6 +135,7 @@ export interface Rec {
   status: string;
   player: { name: string };
   market: { label: string };
+  quote: { odds: string };
 }
 
 export async function awaitingRecs(): Promise<Rec[]> {

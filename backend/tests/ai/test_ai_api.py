@@ -88,7 +88,13 @@ def test_a_read_comes_back_checked_and_is_reused(seeded: Any) -> None:
     again = _ask(env, rec)[1]
     assert again["reused"] is True and again["id"] == body["id"] and len(fake.requests) == 1
     usage = env.json("GET", "/v1/ai/usage")
-    assert usage == {"enabled": True, "modelId": "claude-opus-5-5", "usedToday": 1, "dailyLimit": 20}
+    assert usage == {
+        "enabled": True,
+        "modelId": "claude-opus-5-5",
+        "usedToday": 1,
+        "dailyLimit": 20,
+        "keys": [{"provider": "ANTHROPIC", "ready": True}, {"provider": "OPENAI", "ready": False}],
+    }
     listed = env.json("GET", f"/v1/recommendations/{rec}/analysis")["analyses"]
     assert [a["id"] for a in listed] == [body["id"]]
 
@@ -168,12 +174,27 @@ def test_a_queued_job_is_pending_until_the_result_arrives(env_factory: Make) -> 
     assert status == 202 and body["status"] == "PENDING"
     job = runner.jobs[0]
     assert job.provider == "OPENAI" and job.model_id == "gpt-6.2-sol" and job.question is None
+    # The job carries a deadline a little before the API's own timeout.
+    assert job.not_after_utc is not None
+    assert not job.expired(at(1) + dt.timedelta(minutes=2)) and job.expired(at(1) + dt.timedelta(minutes=3))
     assert "user" not in job.model_dump_json().lower().replace("usual_position", "")
     path = f"/v1/recommendations/{rec}/analysis/{body['id']}"
     assert env.json("GET", path)["status"] == "PENDING"
-    runner.results.put(job.job_id, AnalysisResult(status="REFUSED", error_code="REFUSED", billed=True))
+    runner.results.put(
+        job.job_id,
+        AnalysisResult(status="REFUSED", error_code="REFUSED", billed=True, input_tokens=40, output_tokens=2),
+    )
     done = env.json("GET", path)
     assert done["status"] == "REFUSED" and "declined" in done["message"]
+    # A second poll does not apply the result again (tokens counted once).
+    runner.results.put(
+        job.job_id,
+        AnalysisResult(status="REFUSED", error_code="REFUSED", billed=True, input_tokens=40, output_tokens=2),
+    )
+    assert env.json("GET", path)["status"] == "REFUSED"
+    with env.session() as s:
+        assert s.scalar(select(func.sum(m.AiUsageDaily.input_tokens))) == 40
+    runner.results.delete(job.job_id)
     assert runner.results.get(job.job_id) is None  # picked up and deleted
     assert env.json("GET", "/v1/ai/usage")["usedToday"] == 1  # a refusal may be billed: it counts
 
@@ -233,3 +254,15 @@ def test_the_local_keys_stand_in_never_shows_a_key_and_feeds_the_local_analyst(e
     assert _ask(env, rec, "QUESTION", "Why him?")[1]["status"] == "DONE"
     env.client.delete("/v1/admin/ai-keys/anthropic")
     assert _ask(env, rec, "QUESTION", "Why him?")[1]["status"] == "NO_KEY"
+
+
+def test_a_read_is_stale_once_the_odds_or_lineup_are_checked_again() -> None:
+    from types import SimpleNamespace
+
+    from betai.services.ai_analyst import _data_checked_at
+
+    rec = SimpleNamespace(
+        quote=SimpleNamespace(captured_at_utc="2026-12-16T20:00:00Z"),
+        freshness=SimpleNamespace(lineup_at_utc="2026-12-16T21:30:00+00:00", stats_at_utc=None),
+    )
+    assert _data_checked_at(rec) == dt.datetime(2026, 12, 16, 21, 30, tzinfo=dt.UTC)

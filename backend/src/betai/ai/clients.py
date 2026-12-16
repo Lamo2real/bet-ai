@@ -8,7 +8,8 @@
   ``low``, ``max_output_tokens`` cap and ``store=False`` (OpenAI keeps no copy for later use).
 
 Both: one request per job, a fixed timeout and at most one SDK retry (connection errors and 429 or
-5xx answers only; the SDKs never retry a request that got a real answer). No tools are ever sent,
+5xx answers only; the SDKs never retry a request that got a real answer). A timeout counts as
+billed (the provider probably ran the request), unlike a connection that never opened. No tools are ever sent,
 so a model cannot act, only write. The SDK modules are imported only when a client is built, so
 the API and the tests load without them, and tests replace :func:`make_client` with a fake.
 """
@@ -19,13 +20,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from betai.core.ai_models import AiProvider
+from betai.core.ai_models import AiProvider, has_server_fallback
 
 #: Seconds for one HTTP attempt. With one retry the worst case stays below the Lambda timeout (120 s).
 TIMEOUT_SECONDS = 50.0
 MAX_RETRIES = 1
 #: Output cap in tokens (thinking included on Claude). Bounds the cost of one request.
-MAX_OUTPUT_TOKENS = 3000
+MAX_OUTPUT_TOKENS = 6000
 ANTHROPIC_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
@@ -70,6 +71,11 @@ class AnthropicClient:
 
     def complete(self, request: ModelRequest) -> ModelReply:
         a = self._sdk
+        extra: dict[str, Any] = {}
+        if has_server_fallback(request.model_id):
+            # On a policy decline the API retries on its default fallback model inside the same call.
+            # Models without a server-side fallback (Haiku 5.5) get neither argument.
+            extra = {"betas": [ANTHROPIC_FALLBACK_BETA], "fallbacks": "default"}
         try:
             resp = self._client.beta.messages.create(
                 model=request.model_id,
@@ -80,11 +86,10 @@ class AnthropicClient:
                     "effort": "low",
                     "format": {"type": "json_schema", "schema": request.schema},
                 },
-                # On a policy decline the API retries on its default fallback model inside the same
-                # call; on a model without fallbacks the request simply runs alone.
-                betas=[ANTHROPIC_FALLBACK_BETA],
-                fallbacks="default",
+                **extra,
             )
+        except a.APITimeoutError:
+            raise ModelError("PROVIDER_TIMEOUT", billed=True) from None
         except (a.AuthenticationError, a.PermissionDeniedError):
             raise ModelError("BAD_KEY") from None
         except a.NotFoundError:
@@ -137,6 +142,8 @@ class OpenAIClient:
                 },
                 store=False,
             )
+        except o.APITimeoutError:
+            raise ModelError("PROVIDER_TIMEOUT", billed=True) from None
         except (o.AuthenticationError, o.PermissionDeniedError):
             raise ModelError("BAD_KEY") from None
         except o.NotFoundError:

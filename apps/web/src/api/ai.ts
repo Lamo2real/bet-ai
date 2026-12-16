@@ -1,7 +1,7 @@
 /**
  * The AI analyst (ADR 0020). A person asks for a plain-words read of one pick, or asks a question
  * about it. The answer comes back later, so a new request is read again every 2 seconds while it
- * is PENDING (for at most a minute). The AI writes words only: nothing here can place a bet.
+ * is PENDING, for as long as the server waits for it (3 minutes, JOB_TIMEOUT in ai_analyst.py). The AI writes words only: nothing here can place a bet.
  *
  * The administrator's key calls go to a separate function (`/v1/admin/ai-keys`, not in
  * openapi.json), the same way as the identity calls in admin.ts. A key is never read back.
@@ -20,7 +20,8 @@ export type AiLimitsPatch = S['AiLimitsPatch'];
 export type AiProviderKey = S['AiProviderInfo']['key'];
 
 export const AI_POLL_MS = 2_000;
-export const AI_POLL_FOR_MS = 60_000;
+/** Matches the server's JOB_TIMEOUT (3 minutes) plus a little, so a slow answer is never given up early. */
+export const AI_POLL_FOR_MS = 190_000;
 export const QUESTION_MAX = 500;
 
 export const aiKeys = {
@@ -130,6 +131,8 @@ export function useAiKeys() {
 export function useSaveAiKey() {
   const qc = useQueryClient();
   return useMutation({
+    // The key is the mutation input: drop it from the cache as soon as the call ends.
+    gcTime: 0,
     mutationFn: ({ provider, key }: { provider: AiProviderKey; key: string }) =>
       rawCall<AiKeyStatus>('POST', `${KEYS}/${SLUG[provider]}`, { key }),
     onSettled: () => qc.invalidateQueries({ queryKey: aiKeys.keys }),

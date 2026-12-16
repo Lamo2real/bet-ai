@@ -26,7 +26,7 @@ from betai.ai.facts import MAX_QUESTION_CHARS, AnalysisKind, build_fact_sheet
 from betai.ai.jobs import AnalysisJob, AnalysisResult, JobFact
 from betai.ai.runner import AnalystRunner
 from betai.api.errors import ApiHttpError, bad_request, not_found
-from betai.core.ai_models import AiProvider, find_ai_model
+from betai.core.ai_models import AI_PROVIDER_KEYS, AiProvider, find_ai_model
 from betai.core.schemas import CamelModel
 from betai.db import models as m
 from betai.services.basics import audit
@@ -39,10 +39,14 @@ log = logging.getLogger("betai.ai")
 DISCLAIMER = "AI written, can be wrong, not financial advice."
 DEFAULT_DAILY_PER_PERSON = 20
 DEFAULT_MONTHLY_TOTAL = 300
-#: A finished read of the same pick by the same model is reused for this long (no new request).
+#: A finished read of the same pick by the same model is reused for this long (no new request),
+#: unless the pick's odds, lineup or stats were checked again after that read was written.
 READ_REUSE = dt.timedelta(hours=6)
 #: A job with no result after this long is closed as FAILED (TIMEOUT).
 JOB_TIMEOUT = dt.timedelta(minutes=3)
+#: The analyst skips a job it receives later than this after it was sent (a little before
+#: JOB_TIMEOUT, so a job is never run once the page has been told it timed out).
+JOB_DEADLINE = JOB_TIMEOUT - dt.timedelta(seconds=20)
 
 AnalysisStatus = Literal["PENDING", "DONE", "NO_KEY", "REFUSED", "FAILED"]
 
@@ -55,6 +59,7 @@ MESSAGES: dict[str, str] = {
     "PROVIDER_REJECTED": "The AI provider did not accept this request. Try another model.",
     "PROVIDER_ERROR": "The AI provider had a problem. Try again later.",
     "PROVIDER_UNREACHABLE": "We could not reach the AI provider. Try again later.",
+    "PROVIDER_TIMEOUT": "The AI provider took too long to answer. Try again later.",
     "REFUSED": "The AI declined to answer this one. The rule-based reasons above still apply.",
     "TOO_LONG": "The AI's answer was too long and was cut off. Try again, or ask a shorter question.",
     "BAD_ANSWER": "The AI's answer could not be read. Try again.",
@@ -74,6 +79,9 @@ class AnalysisFact(CamelModel):
     #: The fact sheet key the AI cited (checked: unknown keys are dropped).
     key: str
     label: str
+    #: The pick's own value for this key, taken from the fact sheet (not from the AI's words).
+    value: str = ""
+    #: The AI's words about this fact. Shown as a note, never as the fact itself.
     text: str
 
 
@@ -101,12 +109,20 @@ class Analysis(CamelModel):
     disclaimer: str
 
 
+class AiKeyReady(CamelModel):
+    provider: AiProvider
+    #: True when the administrator has added a key for this provider, False when not, None when unknown.
+    ready: bool | None
+
+
 class AiUsageToday(CamelModel):
-    #: False when the AI analyst is switched off on this server.
+    #: False when the AI analyst is turned off on this server.
     enabled: bool
     model_id: str | None
     used_today: int
     daily_limit: int
+    #: Whether each provider has a key. Never the key, never its last characters.
+    keys: list[AiKeyReady] = []
 
 
 class AiModelUsage(CamelModel):
@@ -255,7 +271,9 @@ def _view(row: m.AiAnalysis, *, reused: bool = False) -> Analysis:
 
 
 def _off() -> ApiHttpError:
-    return ApiHttpError(503, "AI_OFF", "The AI analyst is switched off on this server.")
+    return ApiHttpError(
+        503, "AI_OFF", "The AI analyst is turned off for now. Your administrator can turn it on."
+    )
 
 
 def request_analysis(
@@ -282,6 +300,9 @@ def request_analysis(
             409, "AI_NO_MODEL", "Choose an AI model first: Settings, Picks & Strategy, AI analyst."
         )
 
+    # Take the limits lock first: the reuse check and the count are one atomic step, so two quick
+    # READ requests cannot both miss the reuse and both cost money.
+    _limits_row(session, lock=True)
     if body.kind == "READ":
         recent = session.scalars(
             select(m.AiAnalysis)
@@ -291,12 +312,14 @@ def request_analysis(
                 m.AiAnalysis.kind == "READ",
                 m.AiAnalysis.model_id == model.id,
                 m.AiAnalysis.status.in_(("DONE", "PENDING")),
-                m.AiAnalysis.created_at >= now - READ_REUSE,
+                m.AiAnalysis.created_at >= max(now - READ_REUSE, _data_checked_at(rec)),
             )
             .order_by(m.AiAnalysis.created_at.desc())
         ).first()
         if recent is not None:
-            return _view(recent, reused=True)
+            view = _view(recent, reused=True)
+            session.commit()  # releases the limits lock
+            return view
 
     _reserve(session, user_id, model.id, now)
     row = m.AiAnalysis(
@@ -320,6 +343,7 @@ def request_analysis(
         model_id=model.id,
         facts=[JobFact(key=f.key, label=f.label, value=f.value) for f in build_fact_sheet(rec)],
         question=question or None,
+        not_after_utc=iso(now + JOB_DEADLINE),
     )
     try:
         runner.send(job)
@@ -335,16 +359,46 @@ def request_analysis(
     return _refresh(session, row, now, runner)
 
 
+def _data_checked_at(rec: Any) -> dt.datetime:
+    """The latest time the pick's odds, lineup or stats were checked (a read older than this is stale)."""
+    latest = dt.datetime.min.replace(tzinfo=dt.UTC)
+    for value in (rec.quote.captured_at_utc, rec.freshness.lineup_at_utc, rec.freshness.stats_at_utc):
+        if not value:
+            continue
+        try:
+            at = dt.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        at = at if at.tzinfo else at.replace(tzinfo=dt.UTC)
+        latest = max(latest, at)
+    return latest
+
+
 def _refresh(session: Session, row: m.AiAnalysis, now: dt.datetime, runner: AnalystRunner | None) -> Analysis:
-    """For a PENDING row: pick up the result if it is there, or time the job out."""
+    """For a PENDING row: pick up the result if it is there, or time the job out.
+
+    The row is locked and read again first, so two polls at the same time (two tabs) apply a
+    result once: the second one waits, then sees the row is no longer PENDING.
+    """
     if row.status != "PENDING" or runner is None:
         return _view(row)
+    row = session.scalars(
+        select(m.AiAnalysis)
+        .where(m.AiAnalysis.id == row.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    if row.status != "PENDING":
+        view = _view(row)
+        session.commit()
+        return view
     result = runner.fetch(row.id)
     if result is None:
         if now - row.created_at > JOB_TIMEOUT:
             row.status, row.error_code, row.finished_at = "FAILED", "TIMEOUT", now
-            session.commit()
-        return _view(row)
+        view = _view(row)
+        session.commit()  # releases the row lock
+        return view
     row.status = result.status
     row.error_code = result.error_code
     row.served_by = result.served_by
@@ -409,7 +463,19 @@ def usage_today(
         model_id=model.id if model else None,
         used_today=_used(session, day=now.astimezone(dt.UTC).date(), user_id=user_id),
         daily_limit=limits.daily_per_person,
+        keys=[AiKeyReady(provider=p, ready=_key_ready(runner, p)) for p in AI_PROVIDER_KEYS],
     )
+
+
+def _key_ready(runner: AnalystRunner | None, provider: AiProvider) -> bool | None:
+    check = getattr(runner, "key_ready", None)
+    if check is None:
+        return None
+    try:
+        result = check(provider)
+    except Exception:  # noqa: BLE001
+        return None
+    return result if isinstance(result, bool) else None
 
 
 # ---------------------------------------------------------------------------

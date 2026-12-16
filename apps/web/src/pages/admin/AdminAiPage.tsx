@@ -28,6 +28,13 @@ import { timeAgo } from '../../lib/format';
 import { AdminGate } from './AdminGate';
 import './admin.css';
 
+/** Tokens as rough words (about 3 words per 4 tokens), for people who do not know what a token is. */
+export function wordsOfText(tokens: number): string {
+  const words = Math.round((tokens * 3) / 4);
+  if (words < 1000) return `${words} words`;
+  return `${Math.round(words / 1000)} thousand words`;
+}
+
 export function keyStatusText(k: Pick<AiKeyStatus, 'set' | 'last4'> | undefined): string {
   if (!k?.set) return 'Not set';
   return k.last4 ? `Set (ending ${k.last4})` : 'Set';
@@ -67,7 +74,7 @@ function KeyCard({ provider, name, status }: { provider: AiProviderKey; name: st
       <div className="adm-ai-key__head">
         <h3 className="adm-ai-key__name">{name}</h3>
         <StatusChip tone={status?.set ? 'positive' : 'neutral'} label={keyStatusText(status)} size="sm" />
-        {status?.set && status.updatedAtUtc ? <span className="muted">Changed {timeAgo(status.updatedAtUtc, new Date())}</span> : null}
+        {status?.set && status.updatedAtUtc ? <span className="muted adm-ai-key__changed">Changed {timeAgo(status.updatedAtUtc, new Date())}</span> : null}
       </div>
       <form onSubmit={submit} noValidate className="adm-add__form">
         <Field
@@ -80,7 +87,9 @@ function KeyCard({ provider, name, status }: { provider: AiProviderKey; name: st
               {...props}
               className="adm-input"
               type="password"
-              autoComplete="off"
+              autoComplete="new-password"
+              data-1p-ignore=""
+              data-lpignore="true"
               spellCheck={false}
               placeholder={status?.set ? 'Paste a new key to replace it' : 'Paste the key'}
               value={value}
@@ -141,7 +150,9 @@ function Limits() {
   const { toast } = useToast();
   const [daily, setDaily] = useState<string | null>(null);
   const [monthly, setMonthly] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [dailyError, setDailyError] = useState<string | null>(null);
+  const [monthlyError, setMonthlyError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   if (limits.isLoading) return <LoadingCards count={1} label="Loading AI limits" />;
   if (limits.isError || !limits.data) return <QueryError error={limits.error} onRetry={() => limits.refetch()} retrying={limits.isFetching} />;
@@ -153,9 +164,12 @@ function Limits() {
     e.preventDefault();
     const dn = Number(d);
     const mn = Number(m);
-    if (!Number.isInteger(dn) || dn < 0 || dn > 500) return setError('Questions per person per day must be a whole number from 0 to 500.');
-    if (!Number.isInteger(mn) || mn < 0 || mn > 100000) return setError('Questions per month must be a whole number from 0 to 100000.');
-    setError(null);
+    const de = d.trim() !== '' && Number.isInteger(dn) && dn >= 0 && dn <= 500 ? null : 'Use a whole number from 0 to 500.';
+    const me = m.trim() !== '' && Number.isInteger(mn) && mn >= 0 && mn <= 100000 ? null : 'Use a whole number from 0 to 100000.';
+    setDailyError(de);
+    setMonthlyError(me);
+    setFormError(null);
+    if (de || me) return;
     change.mutate(
       { dailyPerPerson: dn, monthlyTotal: mn },
       {
@@ -164,7 +178,7 @@ function Limits() {
           setMonthly(null);
           toast({ title: 'AI limits saved', tone: 'positive', statusLabel: 'Saved' });
         },
-        onError: (err) => setError(errorMessage(err)),
+        onError: (err) => setFormError(errorMessage(err)),
       },
     );
   };
@@ -178,22 +192,27 @@ function Limits() {
         <ul className="adm-ai-usage">
           {l.byModelThisMonth.map((u) => (
             <li key={u.modelId}>
-              {aiModelName(u.modelId)}: {u.requests} {u.requests === 1 ? 'question' : 'questions'}, {u.inputTokens + u.outputTokens} tokens
+              {aiModelName(u.modelId)}: {u.requests} {u.requests === 1 ? 'question' : 'questions'}, about {wordsOfText(u.inputTokens + u.outputTokens)} of text ({u.inputTokens + u.outputTokens} tokens)
             </li>
           ))}
         </ul>
       ) : null}
       <form onSubmit={submit} noValidate className="adm-add__form">
-        <Field label="Questions per person per day" hint="0 means nobody can ask. A reused recent read does not count." error={null}>
+        <Field label="Questions per person per day" hint="0 means nobody can ask. A reused recent read does not count." error={dailyError}>
           {(props) => (
             <input {...props} className="adm-input" type="number" inputMode="numeric" min={0} max={500} value={d} onChange={(e) => setDaily(e.target.value)} />
           )}
         </Field>
-        <Field label="Questions per month, everyone together" hint="Keeps the provider bill small. Counted per calendar month in UTC." error={error}>
+        <Field label="Questions per month, everyone together" hint="Keeps the provider bill small. Counted per calendar month in UTC." error={monthlyError}>
           {(props) => (
             <input {...props} className="adm-input" type="number" inputMode="numeric" min={0} max={100000} value={m} onChange={(e) => setMonthly(e.target.value)} />
           )}
         </Field>
+        {formError ? (
+          <p role="alert" className="field__error">
+            {formError}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" loading={change.isPending} loadingLabel="Saving">
           Save limits
         </Button>

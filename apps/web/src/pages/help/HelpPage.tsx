@@ -73,7 +73,7 @@ const FAQ: { q: string; a: string; anchor?: string }[] = [
   {
     q: 'Can I use bet-ai as an app on my computer?',
     anchor: 'desktop-app',
-    a: 'Yes. Open Get the app (next to Sign out in the menu, or under More on a phone). It shows the download for your computer: a DMG for a Mac, an installer for Windows, or an AppImage or .deb for Linux. You can also install it from your browser: in Chrome or Edge, press the install button at the right of the address bar; in Safari on a Mac, choose File, then Add to Dock. On an iPhone or iPad, choose Share, then Add to Home Screen. It then opens in its own window with the bet-ai icon. It still needs an internet connection, so prices and bets are never out of date.',
+    a: 'Yes. Open Get the app (next to Sign out in the menu, or under More on a phone). It shows the download for your computer: a DMG for a Mac, an installer for Windows, or an AppImage or .deb for Linux. You can also install it from your browser: in Chrome or Edge, press the install button at the right of the address bar; in Safari on a Mac, choose File, then Add to Dock. On an iPhone or iPad, choose Share, then Add to Home Screen. It then opens in its own window with the bet-ai icon. It still needs an internet connection and shows the same prices as the website.',
   },
   {
     q: 'How do I stop all betting right away?',

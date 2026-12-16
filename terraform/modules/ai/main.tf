@@ -12,6 +12,9 @@ locals {
   providers     = toset(["anthropic", "openai"])
   bookmaker_arn = "arn:aws:secretsmanager:${var.region}:${local.account_id}:secret:${var.bookmaker_secret_prefix}*"
   use_zip       = fileexists(var.zip_path)
+  # The AI keys function's role (made in modules/api, named the same way). Built from its name so the
+  # two modules do not depend on each other.
+  ai_keys_role_arn = "arn:aws:iam::${local.account_id}:role/${local.name}-ai-keys"
 }
 
 # ---------- Key secrets: created EMPTY. The administrator adds a key in the app ("AI keys"). ----------
@@ -24,17 +27,20 @@ resource "aws_secretsmanager_secret" "key" {
 }
 
 # ---------- Queue and dead-letter queue ----------
+# The dead-letter queue keeps a failed job (fact sheet and question) for one day only.
 resource "aws_sqs_queue" "dlq" {
   name                              = "${local.name}-ai-dlq"
-  message_retention_seconds         = 4 * 24 * 3600
+  message_retention_seconds         = 24 * 3600
   kms_master_key_id                 = var.queue_kms_key_arn
   kms_data_key_reuse_period_seconds = 3600
 }
 
 resource "aws_sqs_queue" "this" {
-  name                              = "${local.name}-ai"
-  visibility_timeout_seconds        = var.timeout_seconds * 6
-  message_retention_seconds         = 3600
+  name                       = "${local.name}-ai"
+  visibility_timeout_seconds = var.timeout_seconds * 6
+  # The API gives up on a job after 3 minutes and every job carries its own deadline, so a job that
+  # waited longer than 5 minutes is never worth a paid model call.
+  message_retention_seconds         = 300
   kms_master_key_id                 = var.queue_kms_key_arn
   kms_data_key_reuse_period_seconds = 3600
 
@@ -128,7 +134,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "results" {
   rule {
     id     = "expire-results"
     status = "Enabled"
-    filter {}
+    # Only answers expire. The two tiny key state files (status/) stay.
+    filter {
+      prefix = "results/"
+    }
     expiration {
       days = 1
     }
@@ -142,14 +151,42 @@ resource "aws_s3_bucket_policy" "results" {
   bucket = aws_s3_bucket.results.id
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Sid       = "DenyInsecureTransport"
-      Effect    = "Deny"
-      Principal = "*"
-      Action    = "s3:*"
-      Resource  = [aws_s3_bucket.results.arn, "${aws_s3_bucket.results.arn}/*"]
-      Condition = { Bool = { "aws:SecureTransport" = "false" } }
-    }]
+    Statement = [
+      {
+        Sid       = "DenyInsecureTransport"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource  = [aws_s3_bucket.results.arn, "${aws_s3_bucket.results.arn}/*"]
+        Condition = { Bool = { "aws:SecureTransport" = "false" } }
+      },
+      {
+        # The API trusts what it reads here, so only the analyst may write an answer.
+        Sid       = "OnlyAnalystMayWriteResults"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.results.arn}/results/*"
+        Condition = { ArnNotEquals = { "aws:PrincipalArn" = aws_iam_role.analyst.arn } }
+      },
+      {
+        # Key state ("set" or not, never a key) is written only by the AI keys function.
+        Sid       = "OnlyKeysFunctionMayWriteKeyState"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:PutObject"
+        Resource  = "${aws_s3_bucket.results.arn}/status/*"
+        Condition = { ArnNotEquals = { "aws:PrincipalArn" = local.ai_keys_role_arn } }
+      },
+      {
+        # Nothing else is ever stored in this bucket.
+        Sid         = "NoOtherObjects"
+        Effect      = "Deny"
+        Principal   = "*"
+        Action      = "s3:PutObject"
+        NotResource = ["${aws_s3_bucket.results.arn}/results/*", "${aws_s3_bucket.results.arn}/status/*"]
+      },
+    ]
   })
   depends_on = [aws_s3_bucket_public_access_block.results]
 }
@@ -192,6 +229,8 @@ resource "aws_iam_role_policy" "analyst" {
         Resource = aws_sqs_queue.this.arn
       },
       {
+        # The queue key is shared with the execution queue. Harmless: the analyst may receive only
+        # from its own queue, so it can decrypt nothing else.
         Sid      = "DecryptQueueMessages"
         Effect   = "Allow"
         Action   = ["kms:Decrypt"]

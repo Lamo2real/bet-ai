@@ -2,7 +2,9 @@
 # MSI) and Linux (AppImage and deb). On main, or when started by hand on main, it publishes the files to
 # the GitHub Release "desktop-latest", replaced each time, so the download links never change:
 #   https://github.com/<owner>/<repo>/releases/download/desktop-latest/<file>
-# Pull requests only build (no publish), so a broken build shows before it reaches main.
+# Pull requests only build (no publish), so a broken build shows before it reaches main. Pull requests
+# ALWAYS build unsigned and never see a signing secret: their build runs code from the pull request
+# branch (build.rs, npm packages), which must never be able to read a certificate.
 #
 # Signing is optional. Nothing here creates or reads a secret value in a script. When the secrets below
 # exist, the build signs (and on macOS notarizes); when they do not, it builds unsigned and the release
@@ -10,6 +12,11 @@
 #   macOS:   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, and for notarization
 #            either APPLE_API_ISSUER + APPLE_API_KEY + APPLE_API_KEY_P8, or APPLE_ID + APPLE_PASSWORD + APPLE_TEAM_ID
 #   Windows: WINDOWS_CERTIFICATE (base64 .pfx), WINDOWS_CERTIFICATE_PASSWORD
+# Put them in a GitHub environment with required reviewers that only main may use (apps/desktop/README.md).
+#
+# Rust packages: when apps/desktop/src-tauri/Cargo.lock is committed, every build uses exactly those
+# versions (--locked). Until then the Linux job uploads the Cargo.lock it resolved as the artifact
+# "cargo-lock", ready to review and commit.
 # Optional repository variables BETAI_APP_URL and BETAI_AUTH_ORIGINS override apps/desktop/desktop.config.json.
 name: Desktop apps
 
@@ -103,21 +110,40 @@ jobs:
         working-directory: apps/desktop
         run: npm ci
 
+      - name: Locked Rust packages when Cargo.lock is committed
+        id: lock
+        run: |
+          if [ -f apps/desktop/src-tauri/Cargo.lock ]; then echo "flag=--locked" >> "$GITHUB_OUTPUT"; else echo "flag=" >> "$GITHUB_OUTPUT"; echo "::warning::apps/desktop/src-tauri/Cargo.lock is not committed yet: Rust packages are resolved fresh. Commit the cargo-lock artifact."; fi
+
       - name: Unit tests (navigation allowlist)
         if: matrix.platform == 'linux'
         working-directory: apps/desktop/src-tauri
-        run: cargo test
+        run: cargo test ${{ steps.lock.outputs.flag }}
+
+      - name: Keep the resolved Cargo.lock
+        if: matrix.platform == 'linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-lock
+          path: apps/desktop/src-tauri/Cargo.lock
+          if-no-files-found: warn
+          retention-days: 30
 
       # Only says whether a secret exists. The values go straight to the tools that need them.
+      # Pull requests never sign (see the top of this file).
       - name: Check for signing secrets
         id: signing
         env:
+          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
           HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_SIGNING_IDENTITY != '' }}
           HAS_APPLE_API: ${{ secrets.APPLE_API_ISSUER != '' && secrets.APPLE_API_KEY != '' && secrets.APPLE_API_KEY_P8 != '' }}
           HAS_APPLE_ID: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
           HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' && secrets.WINDOWS_CERTIFICATE_PASSWORD != '' }}
         run: |
           signed=false
+          if [ "$IS_PULL_REQUEST" = "true" ]; then
+            HAS_APPLE_CERT=false; HAS_APPLE_API=false; HAS_APPLE_ID=false; HAS_WINDOWS_CERT=false
+          fi
           case "${{ matrix.platform }}" in
             mac)
               if [ "$HAS_APPLE_CERT" = "true" ] && { [ "$HAS_APPLE_API" = "true" ] || [ "$HAS_APPLE_ID" = "true" ]; }; then signed=true; fi
@@ -154,15 +180,16 @@ jobs:
           SIGNED: ${{ steps.signing.outputs.signed }}
           APPLE_API_MODE: ${{ steps.signing.outputs.apple_api }}
           WIN_SIGNING_CONFIG: ${{ steps.wincert.outputs.config }}
-          APPLE_CERTIFICATE: ${{ matrix.platform == 'mac' && secrets.APPLE_CERTIFICATE || '' }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ matrix.platform == 'mac' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
-          APPLE_SIGNING_IDENTITY: ${{ matrix.platform == 'mac' && secrets.APPLE_SIGNING_IDENTITY || '' }}
-          APPLE_API_ISSUER: ${{ matrix.platform == 'mac' && secrets.APPLE_API_ISSUER || '' }}
-          APPLE_API_KEY: ${{ matrix.platform == 'mac' && secrets.APPLE_API_KEY || '' }}
-          APPLE_API_KEY_P8: ${{ matrix.platform == 'mac' && secrets.APPLE_API_KEY_P8 || '' }}
-          APPLE_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_ID || '' }}
-          APPLE_PASSWORD: ${{ matrix.platform == 'mac' && secrets.APPLE_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ matrix.platform == 'mac' && secrets.APPLE_TEAM_ID || '' }}
+          LOCK_FLAG: ${{ steps.lock.outputs.flag }}
+          APPLE_CERTIFICATE: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_ISSUER: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY || '' }}
+          APPLE_API_KEY_P8: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY_P8 || '' }}
+          APPLE_ID: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_TEAM_ID || '' }}
         run: |
           extra=()
           if [ "${{ matrix.platform }}" = "mac" ]; then
@@ -184,6 +211,8 @@ jobs:
             unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_P8 APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
           fi
           if [ -n "$WIN_SIGNING_CONFIG" ]; then extra+=(--config "$WIN_SIGNING_CONFIG"); fi
+          # Arguments after -- go to cargo: --locked once Cargo.lock is committed.
+          if [ -n "$LOCK_FLAG" ]; then extra+=(-- "$LOCK_FLAG"); fi
           npx tauri build ${{ matrix.args }} "${extra[@]}"
           rm -f "$RUNNER_TEMP/AuthKey.p8"
 
@@ -311,15 +340,18 @@ jobs:
           PY
           cat latest.json
 
+      # The title carries the version: the Get the app page reads it to tell people using an older
+      # installed app that a new version is out.
       - name: Create or update the release
         run: |
           set -euo pipefail
+          VERSION="$(python3 -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')"
           if gh release view "$TAG" >/dev/null 2>&1; then
             # Point the stable tag at this commit, then refresh the notes.
             gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null
-            gh release edit "$TAG" --title "bet-ai desktop apps" --notes-file notes.md --latest=false
+            gh release edit "$TAG" --title "bet-ai desktop apps $VERSION" --notes-file notes.md --latest=false
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "bet-ai desktop apps" --notes-file notes.md --latest=false
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "bet-ai desktop apps $VERSION" --notes-file notes.md --latest=false
           fi
           gh release upload "$TAG" dist/* --clobber
           # latest.json last, so it never lists a file that is not there yet.

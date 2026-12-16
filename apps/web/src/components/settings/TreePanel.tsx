@@ -72,7 +72,7 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
                   disabled={editor.readOnly}
                   onClick={() => editor.requestReset(branch)}
                 >
-                  Reset “{branch.title}” to safe values
+                  {branch.resetLabel ?? `Reset “${branch.title}” to safe values`}
                 </Button>
               </div>
             ) : null}

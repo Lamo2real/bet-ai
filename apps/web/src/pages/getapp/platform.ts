@@ -46,6 +46,11 @@ export function detectBrowser(nav: NavigatorLike): Browser {
   return 'other';
 }
 
+/** Chrome on an iPhone or iPad (it can Add to Home Screen from its own Share menu on iOS 16.4 or newer). */
+export function isIosChrome(nav: NavigatorLike): boolean {
+  return /CriOS/.test(nav.userAgent);
+}
+
 /** Phones and tablets get the Add to Home Screen steps: there is no store app. */
 export function isMobile(p: Platform): boolean {
   return p === 'iphone' || p === 'ipad' || p === 'android';

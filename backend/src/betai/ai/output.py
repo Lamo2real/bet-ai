@@ -1,7 +1,9 @@
 """Checks the model's answer before anyone sees it.
 
 * A FACT must name a key that exists in the fact sheet; facts with an unknown key are dropped
-  (the model made something up, or was fooled into it).
+  (the model made something up, or was fooled into it). The sheet's own value is attached to each
+  fact and is what the page shows as the fact, so a wrong number in the model's words never appears
+  as a fact. A key cited twice is kept once.
 * Every text is trimmed to a fixed length and the lists to a fixed number of items.
 * Anything that promises a sure result or profit is removed, and the count of removed items is kept
   so the page can say that something was hidden.
@@ -74,15 +76,19 @@ def clean_output(raw_text: str, facts: list[Fact]) -> CleanOutput:
     out = CleanOutput()
 
     raw_facts = data.get("facts")
+    seen: set[str] = set()
     for item in raw_facts if isinstance(raw_facts, list) else []:
         if len(out.facts) >= MAX_FACTS:
             break
         key = item.get("key") if isinstance(item, dict) else None
         text = _tidy(item.get("text") if isinstance(item, dict) else None, MAX_ITEM_CHARS)
+        if isinstance(key, str) and key in seen:
+            continue
         if not isinstance(key, str) or key not in known or not text or _unsafe(text):
             out.hidden += 1
             continue
-        out.facts.append({"key": key, "label": known[key].label, "text": text})
+        seen.add(key)
+        out.facts.append({"key": key, "label": known[key].label, "value": known[key].value, "text": text})
 
     raw_inf = data.get("inferences")
     for item in raw_inf if isinstance(raw_inf, list) else []:

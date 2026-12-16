@@ -27,3 +27,12 @@ export function aiModelGroups(meta: Pick<Meta, 'aiModels' | 'aiProviders'>): { p
       .sort((a, b) => Number(a.legacy) - Number(b.legacy)),
   }));
 }
+
+/** True when the id is one of the models in GET /v1/meta. */
+export function isKnownAiModel(id: string): boolean {
+  try {
+    return getMeta().aiModels.some((m) => m.id === id);
+  } catch {
+    return false;
+  }
+}

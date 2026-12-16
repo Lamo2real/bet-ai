@@ -108,7 +108,7 @@ test.describe('Get the app when nothing is published', () => {
   test('GitHub unreachable: the button opens the release page', async ({ page }) => {
     await mockRelease(page, 'down');
     await openPage(page, '/get-app', 'Get the app');
-    const link = page.locator('section#this-device').getByRole('link', { name: 'Download for Mac on GitHub' });
+    const link = page.locator('section#this-device').getByRole('link', { name: /^Download for Mac on GitHub/ });
     await expect(link).toHaveAttribute('href', 'https://github.com/Lamo2real/bet-ai/releases/tag/desktop-latest');
     await shot(page, 'desktop-1440x900-mac-github-unreachable');
   });

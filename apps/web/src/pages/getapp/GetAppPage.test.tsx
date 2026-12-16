@@ -18,7 +18,7 @@ function setUserAgent(ua: string, touch = 0) {
 }
 
 /** GitHub answers with these release files; every other request stays pending. */
-function stubRelease(names: string[] | 'unreachable' | 'none') {
+function stubRelease(names: string[] | 'unreachable' | 'none', title = 'bet-ai desktop apps 0.1.0') {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: Request | string) => {
@@ -27,7 +27,7 @@ function stubRelease(names: string[] | 'unreachable' | 'none') {
         if (names === 'unreachable') throw new TypeError('Failed to fetch');
         if (names === 'none') return new Response('{"message":"Not Found"}', { status: 404 });
         return new Response(
-          JSON.stringify({ published_at: '2026-12-16T21:00:00Z', assets: names.map((name) => ({ name, size: 9 * 1024 * 1024, state: 'uploaded' })) }),
+          JSON.stringify({ name: title, published_at: '2026-12-16T21:00:00Z', assets: names.map((name) => ({ name, size: 9 * 1024 * 1024, state: 'uploaded' })) }),
           { status: 200 },
         );
       }
@@ -79,6 +79,9 @@ describe('Get the app', () => {
     renderPage();
     const primary = screen.getByRole('heading', { name: 'bet-ai for Windows' }).closest('section')!;
     expect(await within(primary).findAllByText('Coming soon')).toHaveLength(2);
+    // Each missing file is named in full, never a fragment like "for Windows".
+    expect(within(primary).getByText('Windows installer')).toBeInTheDocument();
+    expect(within(primary).getByText('Windows installer for workplaces (MSI)')).toBeInTheDocument();
     expect(within(primary).queryByRole('link')).toBeNull();
     expect(screen.getByText(/More info/)).toBeInTheDocument();
   });
@@ -98,7 +101,7 @@ describe('Get the app', () => {
     setUserAgent(MAC);
     stubRelease('unreachable');
     renderPage();
-    const link = await screen.findByRole('link', { name: 'Download for Mac on GitHub' });
+    const link = await screen.findByRole('link', { name: /^Download for Mac on GitHub/ });
     expect(link).toHaveAttribute('href', RELEASE_PAGE);
     expect(screen.getByText(/could not check which downloads are ready/)).toBeInTheDocument();
   });
@@ -128,6 +131,22 @@ describe('Get the app', () => {
     expect(await within(other).findByRole('link', { name: 'Download for Windows' })).toBeInTheDocument();
   });
 
+  it('inside an older desktop app it says a new version is out, with the download', async () => {
+    setUserAgent(MAC);
+    stubRelease([FILE_NAMES['mac-dmg']], 'bet-ai desktop apps 0.2.0');
+    window.__BETAI_DESKTOP__ = { version: '0.1.0', appUrl: 'https://app.example.test' };
+    renderPage();
+    expect(await screen.findByText('A new version of the app is available')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Download for Mac' })).toBeInTheDocument();
+  });
+
+  it('on an iPhone in Chrome it gives the Chrome Share steps', () => {
+    setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1');
+    stubRelease([]);
+    renderPage();
+    expect(screen.getByText(/Tap Share at the top right of Chrome \(iOS 16\.4 or newer\)/)).toBeInTheDocument();
+  });
+
   it('inside the desktop app it says so', () => {
     setUserAgent(MAC);
     stubRelease([]);
@@ -150,10 +169,22 @@ describe('the quiet prompt on Home', () => {
     expect(screen.queryByRole('link', { name: 'Get the app' })).toBeNull();
   });
 
-  it('is not shown inside the desktop app', () => {
+  it('is not shown inside an up to date desktop app', async () => {
     setUserAgent(MAC);
+    stubRelease([FILE_NAMES['mac-dmg']], 'bet-ai desktop apps 0.1.0');
     window.__BETAI_DESKTOP__ = { version: '0.1.0', appUrl: 'https://app.example.test' };
     renderPage(<GetAppPrompt />);
+    await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByRole('complementary', { name: 'Get the app' })).toBeNull();
+  });
+
+  it('inside an older desktop app it points to the new version until closed', async () => {
+    setUserAgent(MAC);
+    stubRelease([FILE_NAMES['mac-dmg']], 'bet-ai desktop apps 0.2.0');
+    window.__BETAI_DESKTOP__ = { version: '0.1.0', appUrl: 'https://app.example.test' };
+    renderPage(<GetAppPrompt />);
+    expect(await screen.findByRole('link', { name: 'Get version 0.2.0' })).toHaveAttribute('href', '/get-app');
+    await userEvent.click(screen.getByRole('button', { name: 'Hide this tip' }));
+    expect(screen.queryByRole('link', { name: 'Get version 0.2.0' })).toBeNull();
   });
 });

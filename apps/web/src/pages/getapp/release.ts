@@ -37,9 +37,32 @@ export interface DesktopRelease {
   files: Partial<Record<FileKey, DesktopFile>>;
   /** When the files were last published (UTC ISO string), if known. */
   publishedAt: string | null;
+  /** The app version, read from the release title ("bet-ai desktop apps 0.2.0"), if known. */
+  version: string | null;
 }
 
-export const UNREACHABLE: DesktopRelease = { reachable: false, files: {}, publishedAt: null };
+export const UNREACHABLE: DesktopRelease = { reachable: false, files: {}, publishedAt: null, version: null };
+
+const VERSION_RE = /(\d+)\.(\d+)\.(\d+)/;
+
+/** The x.y.z version in a release title, or null. */
+export function versionFrom(title: unknown): string | null {
+  if (typeof title !== 'string') return null;
+  const m = VERSION_RE.exec(title);
+  return m ? `${m[1]}.${m[2]}.${m[3]}` : null;
+}
+
+/** True when `latest` is a higher x.y.z version than `current`. Unknown versions are never newer. */
+export function isNewerVersion(latest: string | null | undefined, current: string | null | undefined): boolean {
+  const a = latest ? VERSION_RE.exec(latest) : null;
+  const b = current ? VERSION_RE.exec(current) : null;
+  if (!a || !b) return false;
+  for (let i = 1; i <= 3; i += 1) {
+    const d = Number(a[i]) - Number(b[i]);
+    if (d !== 0) return d > 0;
+  }
+  return false;
+}
 
 interface GitHubAsset {
   name?: unknown;
@@ -49,8 +72,8 @@ interface GitHubAsset {
 
 /** Turns the GitHub API answer into our files. Anything unexpected is simply left out. */
 export function parseRelease(body: unknown): DesktopRelease {
-  if (!body || typeof body !== 'object') return { reachable: true, files: {}, publishedAt: null };
-  const { assets, published_at: publishedAt } = body as { assets?: unknown; published_at?: unknown };
+  if (!body || typeof body !== 'object') return { reachable: true, files: {}, publishedAt: null, version: null };
+  const { assets, published_at: publishedAt, name: title } = body as { assets?: unknown; published_at?: unknown; name?: unknown };
   const list: GitHubAsset[] = Array.isArray(assets) ? (assets as GitHubAsset[]) : [];
   const byName = new Map<string, GitHubAsset>();
   for (const a of list) {
@@ -67,10 +90,15 @@ export function parseRelease(body: unknown): DesktopRelease {
       sizeBytes: typeof asset.size === 'number' && Number.isFinite(asset.size) ? asset.size : 0,
     };
   }
-  return { reachable: true, files, publishedAt: typeof publishedAt === 'string' ? publishedAt : null };
+  return {
+    reachable: true,
+    files,
+    publishedAt: typeof publishedAt === 'string' ? publishedAt : null,
+    version: versionFrom(title),
+  };
 }
 
-const CACHE_KEY = 'betai.desktopRelease.v1';
+const CACHE_KEY = 'betai.desktopRelease.v2';
 const CACHE_MS = 10 * 60 * 1000;
 
 function readCache(now: number): DesktopRelease | null {
@@ -107,7 +135,7 @@ export async function fetchDesktopRelease(fetchFn: typeof fetch = fetch, now = D
       referrerPolicy: 'no-referrer',
     });
     if (res.status === 404) {
-      const none: DesktopRelease = { reachable: true, files: {}, publishedAt: null };
+      const none: DesktopRelease = { reachable: true, files: {}, publishedAt: null, version: null };
       writeCache(now, none);
       return none;
     }

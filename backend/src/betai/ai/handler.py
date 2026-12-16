@@ -6,13 +6,17 @@ and write results to its own bucket. Nothing else: no bookmaker secrets, no adap
 
 It never raises and never reports a batch item failure, so SQS never delivers a job twice (a second
 delivery would be a second paid model call). If a result already exists for the job id, the job is
-skipped. A job that cannot be read is dropped and logged by message id only.
+skipped. A job received after its deadline (``notAfterUtc``) is not run: the API has already told
+the person it timed out, so a model call would cost money for an answer nobody reads. A job that
+cannot be read is dropped and logged by message id only.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import logging
 import os
+from collections.abc import Callable
 from typing import Any
 
 from betai.ai.clients import ClientFactory, make_client
@@ -25,7 +29,11 @@ log = logging.getLogger("betai.ai")
 
 
 def handle(
-    event: dict[str, Any], keys: KeySource, results: ResultStore, clients: ClientFactory = make_client
+    event: dict[str, Any],
+    keys: KeySource,
+    results: ResultStore,
+    clients: ClientFactory = make_client,
+    clock: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
 ) -> dict[str, Any]:
     for record in event.get("Records") or []:
         message_id = str(record.get("messageId", "?"))
@@ -38,7 +46,11 @@ def handle(
             if results.exists(job.job_id):
                 log.info("ai job already answered, skipped", extra={"job_id": job.job_id})
                 continue
-            result = run_job(job, keys, clients)
+            if job.expired(clock()):
+                log.info("ai job past its deadline, not run", extra={"job_id": job.job_id})
+                result = AnalysisResult(status="FAILED", error_code="TIMEOUT")
+            else:
+                result = run_job(job, keys, clients)
         except Exception:  # noqa: BLE001
             log.exception("ai job failed", extra={"job_id": job.job_id})
             result = AnalysisResult(status="FAILED", error_code="PROVIDER_ERROR")

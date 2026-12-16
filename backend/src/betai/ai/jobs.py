@@ -7,6 +7,7 @@ private, encrypted S3 bucket that deletes it after a day (the API copies it into
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Annotated, Literal
 
 from pydantic import Field
@@ -31,6 +32,20 @@ class AnalysisJob(CamelModel):
     model_id: Annotated[str, Field(max_length=64)]
     facts: Annotated[list[JobFact], Field(max_length=80)]
     question: Annotated[str, Field(max_length=MAX_QUESTION_CHARS)] | None = None
+    #: ISO 8601 UTC. The analyst skips a job it receives after this (the API has given up on it by
+    #: then), so a queued job never becomes a paid model call that nobody reads.
+    not_after_utc: str | None = None
+
+    def expired(self, now: dt.datetime) -> bool:
+        if not self.not_after_utc:
+            return False
+        try:
+            deadline = dt.datetime.fromisoformat(self.not_after_utc.replace("Z", "+00:00"))
+        except ValueError:
+            return True
+        if deadline.tzinfo is None:
+            deadline = deadline.replace(tzinfo=dt.UTC)
+        return now > deadline
 
     def fact_list(self) -> list[Fact]:
         return [Fact(key=f.key, label=f.label, value=f.value) for f in self.facts]
@@ -39,6 +54,9 @@ class AnalysisJob(CamelModel):
 class ResultFact(CamelModel):
     key: str
     label: str
+    #: The fact sheet's own value for ``key``. This, not the model's text, is shown as the fact.
+    value: str = ""
+    #: The model's words about the fact (shown as a note, never as the fact itself).
     text: str
 
 

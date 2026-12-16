@@ -319,6 +319,8 @@ export default function OverviewPage() {
         </div>
       </section>
 
+      <GetAppPrompt />
+
       <SlowNote pending={overview.isPending || recent.isPending} label="Loading your overview" />
       <StaleNotice queries={[overview, recent]} />
 
@@ -432,7 +434,6 @@ export default function OverviewPage() {
         ) : null}
       </div>
 
-      <GetAppPrompt />
       <ResponsibleGamblingNote variant="footer" />
     </PageStack>
   );

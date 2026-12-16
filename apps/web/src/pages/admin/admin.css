@@ -59,3 +59,4 @@
 .adm-ai-key__name { margin: 0; font-size: var(--text-md); font-weight: var(--weight-medium); }
 .adm-ai-key__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .adm-ai-usage { margin: 0 0 var(--space-4); padding-inline-start: var(--space-5); }
+.adm-ai-key__changed { font-size: var(--text-sm); }

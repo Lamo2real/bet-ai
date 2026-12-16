@@ -141,6 +141,35 @@
         "title": "AdminUserListResponse",
         "type": "object"
       },
+      "AiKeyReady": {
+        "properties": {
+          "provider": {
+            "enum": [
+              "ANTHROPIC",
+              "OPENAI"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready"
+          }
+        },
+        "required": [
+          "provider",
+          "ready"
+        ],
+        "title": "AiKeyReady",
+        "type": "object"
+      },
       "AiLimitsPatch": {
         "properties": {
           "dailyPerPerson": {
@@ -310,6 +339,14 @@
           "enabled": {
             "title": "Enabled",
             "type": "boolean"
+          },
+          "keys": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AiKeyReady"
+            },
+            "title": "Keys",
+            "type": "array"
           },
           "modelId": {
             "anyOf": [
@@ -586,6 +623,11 @@
           },
           "text": {
             "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "default": "",
+            "title": "Value",
             "type": "string"
           }
         },
