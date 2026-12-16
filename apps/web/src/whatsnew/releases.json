@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-16-names",
+    "date": "2026-12-16",
+    "title": "Shorter account names",
+    "changes": [
+      {
+        "id": "paper-wallet-name",
+        "kind": "improved",
+        "title": "Shorter names on the Accounts page",
+        "plain": "The practice account is now called Paper wallet everywhere, never Paper trading. The demo bookmakers are called DemoBook Alpha and so on, without \"(fictional)\" after the name: the DEMO label already says they are not real."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-pick-alerts",
     "date": "2026-12-16",
     "title": "Clearer pick alerts",

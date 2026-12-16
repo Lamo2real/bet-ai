@@ -37,7 +37,7 @@ from betai.api.deps import AppContext, get_ctx, get_session
 from betai.api.errors import ApiHttpError
 from betai.db import models as m
 from betai.services.basics import LOCAL_USER, AppUser, ensure_user
-from betai.util import new_id
+from betai.util import new_id, system_clock
 
 log = logging.getLogger("betai.api.auth")
 
@@ -172,17 +172,16 @@ class UserResolver:
         config: AppConfig,
         verifier: TokenVerifier | None,
         *,
-        clock: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
+        clock: Callable[[], dt.datetime] = system_clock,
         monotonic: Callable[[], float] = time.monotonic,
     ) -> None:
-        if config.auth_mode == "cognito" and verifier is None:
+        gateway = config.auth_mode == "cognito-gateway"
+        if (config.auth_mode == "cognito" and verifier is None) or (gateway and config.cognito is None):
             raise RuntimeError("Cognito sign-in is selected but not configured.")
         self.config = config
         self.verifier = verifier
         self.gateway: GatewayClaimsVerifier | None = None
-        if config.auth_mode == "cognito-gateway":
-            if config.cognito is None:
-                raise RuntimeError("Cognito sign-in is selected but not configured.")
+        if gateway and config.cognito is not None:
             self.gateway = GatewayClaimsVerifier(config.cognito)
         self._clock = clock
         self._monotonic = monotonic

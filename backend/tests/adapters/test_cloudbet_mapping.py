@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import pytest
-from cloudbet_helpers import goalscorer_spec
 
 from betai.adapters.cloudbet import MarketMapping, Unsupported, map_market, market_url_from_feed
 from betai.core.schemas import MARKET_TYPES, MarketSpec
+from support.cloudbet import goalscorer_spec
 
 
 def spec(kind: str, selection: str, line: str | None) -> MarketSpec:

@@ -19,7 +19,8 @@ import httpx
 
 from betai.adapters.cloudbet import CloudbetTradingClient, reference_id_for
 from betai.core.schemas import BetIntent, MarketSpec
-from betai.providers.http import RateLimiter
+from betai.providers.http import Throttle
+from support.http import Recorder
 
 #: SYNTHETIC key shaped like a JWT. Not a real credential.
 KEY = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMtdGVzdCJ9.c3ludGhldGljLXNpZ25hdHVyZS1ub3QtcmVhbA"  # noqa: E501
@@ -43,40 +44,16 @@ class FakeTime:
         self.t += seconds
 
 
-class Recorder:
-    """MockTransport handler that records every request and answers with ``responder``."""
-
-    def __init__(self, responder: Responder) -> None:
-        self.responder = responder
-        self.requests: list[httpx.Request] = []
-
-    def __call__(self, request: httpx.Request) -> httpx.Response:
-        self.requests.append(request)
-        return self.responder(request)
-
-    @property
-    def posts(self) -> list[httpx.Request]:
-        return [r for r in self.requests if r.method == "POST"]
-
-    @property
-    def gets(self) -> list[httpx.Request]:
-        return [r for r in self.requests if r.method == "GET"]
-
-
 def make_client(
     responder: Responder, key: str | None = KEY, fake: FakeTime | None = None
 ) -> tuple[CloudbetTradingClient, Recorder, FakeTime]:
     fake = fake or FakeTime()
     rec = Recorder(responder)
-    limiter = RateLimiter(2, 1.0, clock=fake.now, sleep=fake.sleep)
+    limiter = Throttle(2, 1.0, clock=fake.now, sleep=fake.sleep)
     client = CloudbetTradingClient(
         lambda: key, transport=httpx.MockTransport(rec), limiter=limiter, clock=fake.now, sleep=fake.sleep
     )
     return client, rec, fake
-
-
-def json_response(status: int, body: Any) -> httpx.Response:
-    return httpx.Response(status, content=json.dumps(body), headers={"content-type": "application/json"})
 
 
 def make_intent(

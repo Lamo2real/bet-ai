@@ -16,7 +16,7 @@ from apihelpers import ApiEnv, accept, awaiting_tips
 from betai.api.auth import TokenClaims
 from betai.api.config import CognitoConfig, make_test_config
 from betai.api.deps import RateLimits
-from betai.api.middleware import RateLimiter
+from betai.api.middleware import RequestLimiter
 from betai.core.schemas import ApiError, Recommendation
 from betai.db import models as m
 
@@ -221,7 +221,7 @@ def test_dont_bet_over_its_limit_is_429_and_does_not_block_accept(env_factory: M
 
 def test_acquire_records_in_all_buckets_or_in_none() -> None:
     now = [0.0]
-    limiter = RateLimiter(window_seconds=60, clock=lambda: now[0])
+    limiter = RequestLimiter(window_seconds=60, clock=lambda: now[0])
     assert limiter.acquire([("a", 1), ("b", 5)]) is None
     # "a" is full, so "b" must not be counted either.
     assert limiter.acquire([("a", 1), ("b", 5)]) is not None
@@ -230,7 +230,7 @@ def test_acquire_records_in_all_buckets_or_in_none() -> None:
 
 def test_acquire_reports_the_seconds_until_there_is_room() -> None:
     now = [0.0]
-    limiter = RateLimiter(window_seconds=60, clock=lambda: now[0])
+    limiter = RequestLimiter(window_seconds=60, clock=lambda: now[0])
     assert limiter.acquire([("k", 2)]) is None
     now[0] = 10.0
     assert limiter.acquire([("k", 2)]) is None

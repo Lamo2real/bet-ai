@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal
 
+from betai.core.bootstrap import Interval, mean_interval
 from betai.core.decimals import CTX, core_context, fmt4, prob_dec
 from betai.core.metrics import brier_score, log_loss
 from betai.core.odds import implied_probability, margin_adjusted_probabilities
@@ -35,7 +36,6 @@ from betai.core.strategies.positions import position_group_of
 
 from .dataset import SettledDecision
 from .records import OddsRecord, StatRecord
-from .stats import Interval, mean_interval
 
 MIN_BASE_RATE_SAMPLE = 20
 

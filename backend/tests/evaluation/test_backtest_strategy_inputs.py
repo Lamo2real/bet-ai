@@ -16,7 +16,6 @@ from typing import Any
 
 import pytest
 from dbload import load_into_db
-from evalhelpers import T0, decision
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -44,6 +43,7 @@ from betai.evaluation.synthetic import SyntheticConfig, generate
 from betai.services import engine as engine_lineups
 from betai.services import strategy_inputs as si
 from betai.util import utc
+from support.evaluation import T0, decision
 
 SMALL = SyntheticConfig(seed=1, n_teams=8, n_seasons=1)
 PRE_MATCH = sorted(k for k in IMPLEMENTED_SKILLS if not is_in_play_skill(k))
@@ -82,11 +82,6 @@ def _late_fixtures(store: InMemoryHistoryStore, n: int = 3) -> list[FixtureRecor
         (f for f in store.fixtures() if f.status == "FINISHED"), key=lambda f: (f.kickoff_at, f.id)
     )
     return played[-n:]
-
-
-# ---------------------------------------------------------------------------
-# Every pre-match skill runs, fires and abstains
-# ---------------------------------------------------------------------------
 
 
 def test_every_pre_match_skill_runs_gives_estimates_and_abstains_in_the_backtest() -> None:
@@ -145,11 +140,6 @@ def test_report_lists_sample_sizes_per_skill_and_says_synthetic_data_proves_noth
     md = rep.to_markdown()
     assert "Sample size per skill" in md and SYNTHETIC_NOTE in md
     assert "Synthetic data proves nothing about real profit." in md
-
-
-# ---------------------------------------------------------------------------
-# Point in time: nothing observed after the decision is used
-# ---------------------------------------------------------------------------
 
 
 def _truncated(store: InMemoryHistoryStore, t: dt.datetime) -> InMemoryHistoryStore:
@@ -341,11 +331,6 @@ def test_backtest_on_a_store_that_leaks_events_fails_the_run() -> None:
         run_backtest(leaky)
 
 
-# ---------------------------------------------------------------------------
-# Determinism
-# ---------------------------------------------------------------------------
-
-
 def test_same_seed_gives_the_same_inputs_estimates_and_dataset() -> None:
     a = run_backtest(generate(SMALL)).dataset
     b = _result().dataset
@@ -354,11 +339,6 @@ def test_same_seed_gives_the_same_inputs_estimates_and_dataset() -> None:
     assert [d.record.inputs_hash for d in a.decisions] == [d.record.inputs_hash for d in b.decisions]
     other = run_backtest(generate(dataclasses.replace(SMALL, seed=2))).dataset
     assert other.fingerprint() != a.fingerprint()
-
-
-# ---------------------------------------------------------------------------
-# Parity with the live engine's builders (betai.services.strategy_inputs)
-# ---------------------------------------------------------------------------
 
 
 def _norm(items: list[Any]) -> list[str]:

@@ -48,8 +48,8 @@ from betai.providers.base import FootballDataProvider
 from betai.providers.http import (
     CircuitBreaker,
     ProviderHttpClient,
-    RateLimiter,
     RetryPolicy,
+    Throttle,
 )
 from betai.providers.models import (
     Capability,
@@ -62,6 +62,7 @@ from betai.providers.models import (
     ProviderLineupPlayer,
     ProviderPlayerStat,
 )
+from betai.util import system_clock
 
 PROVIDER_KEY = "sportmonks"
 BASE_URL = "https://api.sportmonks.com/v3/football"
@@ -189,9 +190,9 @@ class SportmonksClient(FootballDataProvider):
         transport: httpx.BaseTransport | None = None,
         calls_per_hour: int = 2000,
         per_page: int = MAX_PER_PAGE,
-        now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
+        now: Callable[[], dt.datetime] = system_clock,
         sleep: Callable[[float], None] | None = None,
-        rate_limiter: RateLimiter | None = None,
+        rate_limiter: Throttle | None = None,
         retry: RetryPolicy | None = None,
         breaker: CircuitBreaker | None = None,
     ) -> None:
@@ -210,7 +211,7 @@ class SportmonksClient(FootballDataProvider):
             auth_header="Authorization",
             auth_value=token,
             transport=transport,
-            rate_limiter=rate_limiter or RateLimiter(calls_per_hour, 3600.0),
+            rate_limiter=rate_limiter or Throttle(calls_per_hour, 3600.0),
             retry=retry or RetryPolicy(),
             breaker=breaker or CircuitBreaker(),
             **kwargs,
@@ -285,14 +286,7 @@ class SportmonksClient(FootballDataProvider):
 
     @staticmethod
     def _invalid(entity: str, raw: Any, reason: str) -> InvalidPayload:
-        ext = raw.get("id") if isinstance(raw, dict) else None
-        return InvalidPayload(
-            provider_key=PROVIDER_KEY,
-            entity=entity,
-            reason=reason[:500],
-            raw=raw,
-            external_id=None if ext is None else str(ext),
-        )
+        return InvalidPayload.from_raw(PROVIDER_KEY, entity, raw, reason)
 
     @staticmethod
     def _kickoff(raw: Mapping[str, Any], tz: str) -> dt.datetime:

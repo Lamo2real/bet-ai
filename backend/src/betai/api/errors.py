@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from betai.core.schemas import ApiError
 from betai.core.state_machine import IllegalTransitionError
 from betai.db.waking import RETRY_AFTER_SECONDS, DatabaseWakingError
 
@@ -24,9 +25,35 @@ VALIDATION_MESSAGE = (
     "Some of the information sent is not valid, so nothing was changed. Check the details and try again."
 )
 UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment."
+RATE_LIMITED_MESSAGE = "Too many requests. Please wait a minute and try again."
+PAYLOAD_TOO_LARGE_MESSAGE = "That request is too big."
 DATABASE_WAKING_MESSAGE = (
     "The server is waking up after a quiet spell. This takes about 15 seconds. Please try again in a moment."
 )
+
+_ERROR_DESCRIPTIONS = {
+    400: "The request is not valid. Nothing was changed.",
+    401: "Not signed in.",
+    404: "Not found.",
+    409: "The action conflicts with the current state.",
+    429: "Too many requests.",
+    500: "Something went wrong on our side.",
+    503: (
+        "DATABASE_WAKING: the database is waking up after an idle pause. "
+        "Retry-After says how many seconds to wait."
+    ),
+}
+
+
+def _documented(*codes: int) -> dict[int | str, dict[str, object]]:
+    return {code: {"model": ApiError, "description": _ERROR_DESCRIPTIONS[code]} for code in codes}
+
+
+#: Error answers documented in the OpenAPI file for routes that need a signed-in user (the sign-in
+#: check reads the database, so a waking database answers 503).
+ERROR_RESPONSES = _documented(400, 401, 404, 409, 429, 503, 500)
+#: The same for routes anyone may call (health, app constants): no sign-in, nothing to find or conflict.
+PUBLIC_ERROR_RESPONSES = _documented(400, 429, 500)
 
 
 class ApiHttpError(Exception):
@@ -137,13 +164,11 @@ def register_error_handlers(app: FastAPI) -> None:
         if status == 405:
             return error_response(405, "METHOD_NOT_ALLOWED", "That action is not allowed here.")
         if status == 413:
-            return error_response(413, "PAYLOAD_TOO_LARGE", "That request is too big.")
+            return error_response(413, "PAYLOAD_TOO_LARGE", PAYLOAD_TOO_LARGE_MESSAGE)
         if status == 415:
             return error_response(415, "UNSUPPORTED_MEDIA_TYPE", "Please send the request as JSON.")
         if status == 429:
-            return error_response(
-                429, "RATE_LIMITED", "Too many requests. Please wait a minute and try again."
-            )
+            return error_response(429, "RATE_LIMITED", RATE_LIMITED_MESSAGE)
         if 400 <= status < 500:
             return error_response(status, "BAD_REQUEST", "The request could not be understood.")
         log.error("http error %s", status)

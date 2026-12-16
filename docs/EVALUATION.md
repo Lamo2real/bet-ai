@@ -40,8 +40,7 @@ data and writes reports. Paper mode only: a backtest refuses to run with LIVE mo
 | `blend_fit.py` | Weights of the Benter-style blend of model and market, fitted on VALIDATION by log loss, scored on TEST. Offline only |
 | `walkforward.py` | Walk-forward folds (expanding or rolling) with a purge gap, per-fold metrics and a stability summary |
 | `leakage.py` | Automated leakage checks |
-| `stats.py` | Seeded bootstrap intervals (what `betai.core.metrics` does not have) |
-| `report.py` | Metrics, breakdowns, verdicts, JSON and Markdown |
+| `report.py` | Metrics, breakdowns, verdicts, JSON and Markdown. Seeded bootstrap intervals come from `betai.core.bootstrap` |
 | `synthetic.py` | Seeded fictional league (all DEMO) |
 | `paper.py` | The same report from recorded live paper trading in the database |
 | `cli.py` | `python -m betai.evaluation` (`backtest` or `report`) |

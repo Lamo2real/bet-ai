@@ -1,9 +1,8 @@
 """Read-only app constants for the web app: ``GET /v1/meta``.
 
-The React app no longer imports backend domain code, so everything it needs at runtime that is
-not per-user data comes from here: the safe default settings, the strategy registry, the market
-and position lists and the "are you sure?" rules for risky settings. It reads no database and
-changes nothing.
+The React app gets its runtime constants from here (it never imports backend code): the safe
+default settings, the strategy registry, the market and position lists and the "are you sure?"
+rules for risky settings. It reads no database and changes nothing.
 
 The "are you sure?" rules in :data:`betai.core.settings.SAFE_LIMIT_WARNINGS` are Python callables,
 so this module describes the same rules as data (a comparison, a threshold and a message
