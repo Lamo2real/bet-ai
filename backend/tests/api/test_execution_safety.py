@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import threading
 import uuid
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -270,7 +271,12 @@ def test_concurrent_clicks_with_different_keys_on_one_tip_create_one_bet(env_fac
 def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     a, b = awaiting_tips(env)[:2]
-    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": "7.00"}}})
+    # Room for either bet but not for both. The DEMO stakes depend on the seeded wallet, so the
+    # limit is worked out from them (a fixed number let both pass on days with small stakes).
+    open_now = Decimal(env.client.get("/v1/overview").json()["openExposure"]["amount"])
+    limit = open_now + Decimal(a.proposed_stake.amount) + Decimal(b.proposed_stake.amount) - Decimal("0.01")
+    res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
+    assert res.status_code == 200, res.text
     results = _race(env, [(a.id, accept_request(a)), (b.id, accept_request(b))])
     assert all(not isinstance(r, Exception) for r in results), results
     kinds = sorted(r.outcome if r.outcome != "BLOCKED" else f"BLOCKED:{r.code}" for r in results)
@@ -281,7 +287,7 @@ def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_f
                 m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN", "BOOKMAKER_ACCEPTED"])
             )
         ).one()
-        assert total <= 7
+        assert total <= limit
 
 
 def test_stop_betting_waits_for_a_bet_that_is_being_stored_and_then_blocks_the_next_one(
