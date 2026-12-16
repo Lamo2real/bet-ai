@@ -2486,7 +2486,8 @@
           "database": {
             "enum": [
               "OK",
-              "DOWN"
+              "DOWN",
+              "WAKING"
             ],
             "title": "Database",
             "type": "string"
@@ -3553,6 +3554,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Bookmaker accounts and what each can do"
@@ -3631,6 +3642,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Every person with an account"
@@ -3722,6 +3743,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Remove a person: clears their personal data, keeps the money records"
@@ -3811,6 +3842,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "One person"
@@ -3902,6 +3943,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "A person's accounts"
@@ -3993,6 +4044,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "A person's bets"
@@ -4084,6 +4145,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "A person's notifications"
@@ -4179,6 +4250,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Delete one notification"
@@ -4270,6 +4351,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "A person's picks"
@@ -4361,6 +4452,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "A person's settings"
@@ -4460,6 +4561,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Change how the app looks for a person (nothing else)"
@@ -4561,6 +4672,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Turn a person's access off or on"
@@ -4652,6 +4773,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Switch STOP BETTING on for a person"
@@ -4781,6 +4912,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Bet intents, paper and live"
@@ -4872,6 +5013,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "One bet intent with its state history and closing line value"
@@ -4950,6 +5101,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Monitored matches with lineups and role changes"
@@ -5037,7 +5198,7 @@
                 }
               }
             },
-            "description": "The database is not reachable."
+            "description": "The database is not reachable (database DOWN), or it is waking up after an idle pause (database WAKING, with a Retry-After header in seconds)."
           }
         },
         "summary": "Liveness and database status (no sign-in needed)"
@@ -5116,6 +5277,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "The signed-in user"
@@ -5195,6 +5366,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "App constants: safe defaults, strategies, markets, positions, risky-setting rules"
@@ -5273,6 +5454,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "In-app notifications"
@@ -5364,6 +5555,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Mark a notification as read"
@@ -5442,6 +5643,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Bankroll, exposure, P&L, ROI, feed health"
@@ -5520,6 +5731,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Per-strategy results and calibration buckets"
@@ -5713,6 +5934,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Inbox list (filterable)"
@@ -5804,6 +6035,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "One recommendation with its full evidence"
@@ -5934,6 +6175,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "ACCEPT BET (paper mode)"
@@ -6051,6 +6302,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "DON'T BET"
@@ -6129,6 +6390,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Current settings"
@@ -6216,6 +6487,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Deep-merge patch, validated as a whole"
@@ -6304,6 +6585,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Restore safe defaults for one section"
@@ -6392,6 +6683,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "Global STOP BETTING switch"
@@ -6470,6 +6771,16 @@
               }
             },
             "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "The System Health page"
