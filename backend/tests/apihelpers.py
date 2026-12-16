@@ -63,6 +63,8 @@ def make_env(
     verifier: TokenVerifier | None = None,
     rate_limits: RateLimits | None = None,
     handoff: Any = None,
+    ai_runner: Any = None,
+    ai_local_keys: Any = None,
 ) -> ApiEnv:
     engine = create_engine(url)
     factory = sessionmaker(engine, expire_on_commit=False)
@@ -79,8 +81,11 @@ def make_env(
             accept_per_minute=100_000,
             accept_per_user_per_minute=100_000,
             reject_per_user_per_minute=100_000,
+            ai_per_user_per_minute=100_000,
         ),
         handoff=handoff,
+        ai_runner=ai_runner,
+        ai_local_keys=ai_local_keys,
     )
     return ApiEnv(TestClient(app), engine, factory, url)
 

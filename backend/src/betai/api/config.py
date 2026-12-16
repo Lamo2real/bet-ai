@@ -8,6 +8,11 @@ DB_REGION WEB_ORIGIN SEED_DEMO LOG_LEVEL STAGE`` (plus ``HOST`` and ``PORT`` for
 locally and in tests: the API calls the paper adapter itself) or ``queue`` (what Terraform sets on
 AWS: the API sends only the intent id to ``EXECUTION_QUEUE_URL`` and the execution Lambda places it).
 
+``AI_MODE`` picks how the optional AI analyst runs (ADR 0020): ``off``, ``inline`` (the default when
+``STAGE=local``: the API runs the job itself, keys from ``ANTHROPIC_API_KEY`` and ``OPENAI_API_KEY``)
+or ``queue`` (what Terraform sets on AWS: the job goes to ``AI_QUEUE_URL``, the analyst Lambda writes
+the result to the bucket ``AI_RESULTS_BUCKET``). Everywhere else the default is ``off``.
+
 ``AUTH_MODE=cognito-gateway`` is what Terraform sets on AWS: API Gateway verifies the token and the
 API trusts the claims in the gateway event (docs/DECISIONS/0016-gateway-verified-claims.md).
 
@@ -26,6 +31,7 @@ from typing import Any, Literal
 
 AuthMode = Literal["dev", "cognito", "cognito-gateway"]
 ExecutionHandoff = Literal["in-process", "queue"]
+AiMode = Literal["off", "inline", "queue"]
 
 _TRUE = {"true", "1", "yes"}
 _FALSE = {"false", "0", "no"}
@@ -42,6 +48,7 @@ _LOG_LEVELS = {
 }
 _ORIGIN_RE = re.compile(r"^https?://[^\s/]+$")
 _QUEUE_URL_RE = re.compile(r"^https://[^\s/]+/\d+/[A-Za-z0-9_-]+$")
+_BUCKET_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
 
 
 class ConfigError(Exception):
@@ -78,6 +85,9 @@ class AppConfig:
     port: int
     execution_handoff: ExecutionHandoff = "in-process"
     execution_queue_url: str | None = None
+    ai_mode: AiMode = "off"
+    ai_queue_url: str | None = None
+    ai_results_bucket: str | None = None
 
     @property
     def is_local(self) -> bool:
@@ -147,6 +157,21 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
     elif handoff_raw != "in-process":
         problems.append("- EXECUTION_HANDOFF: use in-process or queue.")
 
+    ai_raw = (_get(e, "AI_MODE") or ("inline" if stage == "local" else "off")).lower()
+    ai_queue_url = _get(e, "AI_QUEUE_URL")
+    ai_bucket = _get(e, "AI_RESULTS_BUCKET")
+    ai_mode: AiMode = "off"
+    if ai_raw == "queue":
+        ai_mode = "queue"
+        if ai_queue_url is None or not _QUEUE_URL_RE.match(ai_queue_url):
+            problems.append("- AI_QUEUE_URL: AI_MODE=queue needs the AI queue URL.")
+        if ai_bucket is None or not _BUCKET_RE.match(ai_bucket):
+            problems.append("- AI_RESULTS_BUCKET: AI_MODE=queue needs the AI results bucket name.")
+    elif ai_raw == "inline":
+        ai_mode = "inline"
+    elif ai_raw != "off":
+        problems.append("- AI_MODE: use off, inline or queue.")
+
     if problems:
         raise ConfigError("The API settings are not valid:\n" + "\n".join(problems))
 
@@ -184,6 +209,9 @@ def load_config(env: Mapping[str, str] | None = None) -> AppConfig:
         port=port,
         execution_handoff=handoff,
         execution_queue_url=queue_url if handoff == "queue" else None,
+        ai_mode=ai_mode,
+        ai_queue_url=ai_queue_url if ai_mode == "queue" else None,
+        ai_results_bucket=ai_bucket if ai_mode == "queue" else None,
     )
 
 

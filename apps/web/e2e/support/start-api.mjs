@@ -18,6 +18,8 @@ const child = spawn(findPython(), ['-m', 'betai.api.server'], {
     PORT: String(API_PORT),
     BETAI_LOCAL_PG_DIR: PG_DIR,
     DATABASE_URL: '',
+    // The AI analyst never calls a real model in e2e: the specs mock its answers in the browser.
+    AI_MODE: 'off',
   },
 });
 

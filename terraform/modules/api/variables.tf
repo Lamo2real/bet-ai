@@ -143,3 +143,33 @@ variable "user_pool_arn" {
   description = "ARN of the Cognito user pool the identity function may manage."
   type        = string
 }
+
+variable "ai_queue_arn" {
+  description = "AI analyst queue ARN (module ai). The API may only send to it."
+  type        = string
+}
+
+variable "ai_queue_url" {
+  description = "AI analyst queue URL (AI_QUEUE_URL)."
+  type        = string
+}
+
+variable "ai_results_bucket_name" {
+  description = "AI results bucket (AI_RESULTS_BUCKET). The API reads and deletes results/*."
+  type        = string
+}
+
+variable "ai_results_bucket_arn" {
+  description = "AI results bucket ARN."
+  type        = string
+}
+
+variable "ai_secret_arns" {
+  description = "The two AI key secrets. Only the AI keys function may write (never read) them."
+  type        = list(string)
+}
+
+variable "ai_secret_prefix" {
+  description = "AI key secret name prefix, bet-ai/<stage>/ai/."
+  type        = string
+}

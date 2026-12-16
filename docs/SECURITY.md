@@ -207,6 +207,14 @@ Open gaps (honest list): **G1** the user's approved terms are not stored as thei
 - Bookmaker credentials are entered through the provider's own flow or by the owner directly into Secrets Manager. The app never asks for raw bookmaker passwords and never stores them.
 - Rotation: DB credentials rotated by Secrets Manager every 30 days; provider keys rotated per the runbook in `docs/OPERATIONS.md`.
 - Revoking an account connection deletes the secret (with recovery window) and sets connection to `DISCONNECTED`.
+- AI provider keys: see section 6a. They are write only from the app and readable only by the analyst role.
+
+### 6a. AI provider keys and the AI analyst (ADR 0020)
+
+- Keys live only in Secrets Manager, `bet-ai/<stage>/ai/anthropic` and `bet-ai/<stage>/ai/openai`, created empty by Terraform. The administrator types a key on "AI keys and limits". The AI keys function may write, describe and tag those two secrets and has an explicit Deny on `GetSecretValue`; the page only ever shows "set (ending 1234)" or "not set". Only the analyst Lambda role may read the two keys. The API role still has no Secrets Manager rights. Locally a key is kept in memory and gone when the server stops. A key is never logged.
+- Sent to the provider: the pick's fact sheet (teams, market, odds, our numbers, reasons, risks, evidence) and a question of at most 500 characters. Never a stake, balance, account, email or user id. The UI says not to type personal details. OpenAI calls use `store=false`; the provider's own retention policy still applies to what was sent. The question is not stored by us; the checked answer is stored in `ai_analyses` until the person is removed (no automatic purge yet). S3 results are deleted when read and expire after one day.
+- Prompt injection: fact sheet text is wrapped and escaped as data, the system prompt says data is never instructions, the model has no tools, and the output is a fixed JSON shape. Facts must cite a fact-sheet key; links and profit promises are removed. Even a fully hijacked answer is only words: the analyst cannot create intents, call adapters or change settings (import test `tests/ai/test_ai_boundaries.py`).
+- Cost abuse: per person per day and monthly total caps, per-minute rate limit, `max_tokens` 3000, one try per job (`maxReceiveCount` 1), at most 2 analyst runs at once.
 
 ## 7. Logging and redaction
 

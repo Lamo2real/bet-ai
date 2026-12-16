@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from betai.api.app import create_app
 from betai.api.config import make_test_config
 from betai.api.routes.meta import SAFE_LIMIT_RULES, MetaResponse, SafeLimitRule
+from betai.core.ai_models import AI_MODELS, AI_PROVIDERS
 from betai.core.schemas import MARKET_TYPES, POSITIONS, Settings
 from betai.core.settings import (
     SAFE_LIMIT_WARNINGS,
@@ -40,6 +41,8 @@ def test_meta_matches_core(client: TestClient) -> None:
     assert [p.key for p in body.positions] == list(POSITIONS)
     assert body.strategies == list(STRATEGY_REGISTRY)
     assert len(body.safe_limit_rules) == len(SAFE_LIMIT_WARNINGS)
+    assert body.ai_models == list(AI_MODELS)
+    assert body.ai_providers == list(AI_PROVIDERS)
 
 
 def test_meta_wire_shape_is_camel_case_with_decimal_strings(client: TestClient) -> None:

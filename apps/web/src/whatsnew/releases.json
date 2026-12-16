@@ -1,5 +1,34 @@
 [
   {
+    "id": "2026-12-16-ai-analyst",
+    "date": "2026-12-16",
+    "title": "Choose your own AI model",
+    "changes": [
+      {
+        "id": "ai-model-setting",
+        "kind": "new",
+        "title": "Choose your AI model in Settings",
+        "plain": "In Settings, Picks & Strategy, AI analyst, you can pick the AI model you want, for example Claude Fable 5.2, Claude Fable 5.1, Claude Opus 5.5 or GPT-6.3 Astra. Click one and it is saved. Off means no AI model is asked.",
+        "path": "/settings/picks/ai",
+        "anchor": "ai-model"
+      },
+      {
+        "id": "ai-analyst-pick",
+        "kind": "new",
+        "title": "Ask the AI about a pick",
+        "plain": "On a pick's page, Ask the AI writes a short read of the pick in plain words, or answers your question. Facts from the pick's data are shown apart from what the AI concludes. The AI only sees the pick, never your money or your account, and it cannot place a bet. It is AI written, can be wrong and is not financial advice. There is a small daily limit."
+      },
+      {
+        "id": "ai-keys-admin",
+        "kind": "new",
+        "title": "AI keys for the administrator",
+        "plain": "The administrator adds the key for each AI provider on a new AI keys and limits page, and sets how many questions are allowed. A saved key is never shown again: the page only says whether it is set and its last 4 characters.",
+        "path": "/admin/ai",
+        "anchor": "ai-keys"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-get-the-app",
     "date": "2026-12-16",
     "title": "bet-ai on your computer",

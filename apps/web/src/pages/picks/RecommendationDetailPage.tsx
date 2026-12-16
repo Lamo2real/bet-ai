@@ -8,6 +8,7 @@ import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../
 import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
+import { AiAnalystPanel } from '../../components/features/ai/AiAnalystPanel';
 import { formatClock } from '../../components/features/recommendation/recFormat';
 import { BetHistory, BetStateChip } from '../../components/features/bets/BetsView';
 import { ModeChip } from '../../components/features/common/ModeChips';
@@ -77,6 +78,8 @@ export default function RecommendationDetailPage() {
       {back}
       <StaleNotice queries={[rec, bets]} />
       <RecommendationCard rec={r} expanded />
+
+      <AiAnalystPanel recId={r.id} />
 
       <Section title="History" description="Everything that happened with this pick, oldest first. Times are in your time zone.">
         <LiquidGlass variant="card" className="f-panel">

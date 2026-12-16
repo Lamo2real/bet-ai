@@ -407,7 +407,7 @@ def test_the_openapi_file_is_current_and_deterministic() -> None:
     assert first.returncode == 0, first.stderr
     doc = json.loads((BACKEND / "openapi.json").read_text(encoding="utf-8"))
     assert doc["info"]["version"] == "0.1.0"
-    assert len(doc["paths"]) == 29  # 19 for people, 10 admin paths
+    assert len(doc["paths"]) == 33  # 22 for people (3 AI analyst paths), 11 admin paths (AI limits)
     assert all(p.startswith("/v1/") for p in doc["paths"])
     assert "\r" not in (BACKEND / "openapi.json").read_text(encoding="utf-8")
     assert "422" not in json.dumps(doc["paths"])

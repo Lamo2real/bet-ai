@@ -59,7 +59,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -231,7 +232,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -326,7 +328,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -424,7 +427,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -523,7 +527,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -621,7 +626,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -722,7 +728,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -820,7 +827,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -922,7 +930,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -1020,7 +1029,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -1116,7 +1126,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -1214,7 +1225,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -1316,7 +1328,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -1414,7 +1427,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -1518,7 +1532,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -1616,7 +1631,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -1717,7 +1733,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -1815,7 +1832,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -1923,7 +1941,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2033,7 +2052,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2141,7 +2161,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2249,7 +2270,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2361,7 +2383,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2469,7 +2492,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2569,7 +2593,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -2667,7 +2692,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2769,7 +2795,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -2867,7 +2894,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -2966,7 +2994,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -3064,7 +3093,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3167,7 +3197,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -3265,7 +3296,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3369,7 +3401,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3476,7 +3509,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3584,7 +3618,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3692,7 +3727,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3787,7 +3823,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -3885,7 +3922,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -3980,7 +4018,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -4078,7 +4117,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -4174,7 +4214,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -4272,7 +4313,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -4368,7 +4410,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -4466,7 +4509,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -4561,7 +4605,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -4659,7 +4704,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -4754,7 +4800,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -4852,7 +4899,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -4947,7 +4995,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -5045,7 +5094,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5140,7 +5190,8 @@
           "midMultiplier": "1.50",
           "longMultiplier": "2.00"
         },
-        "maxOdds": null
+        "maxOdds": null,
+        "aiModel": null
       },
       "alerts": {
         "inApp": true,
@@ -5238,7 +5289,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5344,7 +5396,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5437,7 +5490,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5542,7 +5596,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5635,7 +5690,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5735,7 +5791,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5841,7 +5898,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -5934,7 +5992,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6039,7 +6098,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6132,7 +6192,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6232,7 +6293,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6333,7 +6395,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6426,7 +6489,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6526,7 +6590,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6619,7 +6684,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6719,7 +6785,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6825,7 +6892,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -6918,7 +6986,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7023,7 +7092,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7116,7 +7186,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7216,7 +7287,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7322,7 +7394,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7415,7 +7488,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7520,7 +7594,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7613,7 +7688,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7713,7 +7789,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7819,7 +7896,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -7912,7 +7990,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8017,7 +8096,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8110,7 +8190,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8210,7 +8291,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8316,7 +8398,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8409,7 +8492,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8514,7 +8598,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8607,7 +8692,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8707,7 +8793,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8808,7 +8895,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -8901,7 +8989,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9001,7 +9090,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9094,7 +9184,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9194,7 +9285,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9300,7 +9392,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9393,7 +9486,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9498,7 +9592,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9591,7 +9686,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9691,7 +9787,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9792,7 +9889,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9885,7 +9983,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -9985,7 +10084,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10078,7 +10178,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10178,7 +10279,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10284,7 +10386,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10377,7 +10480,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10482,7 +10586,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10575,7 +10680,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10675,7 +10781,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10781,7 +10888,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10874,7 +10982,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -10979,7 +11088,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11072,7 +11182,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11172,7 +11283,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11278,7 +11390,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11371,7 +11484,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11476,7 +11590,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11569,7 +11684,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11669,7 +11785,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11787,7 +11904,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11880,7 +11998,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -11997,7 +12116,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -12090,7 +12210,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -12190,7 +12311,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -12283,7 +12405,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,
@@ -12388,7 +12511,8 @@
             "midMultiplier": "1.50",
             "longMultiplier": "2.00"
           },
-          "maxOdds": null
+          "maxOdds": null,
+          "aiModel": null
         },
         "alerts": {
           "inApp": true,

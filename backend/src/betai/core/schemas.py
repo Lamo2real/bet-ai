@@ -33,6 +33,7 @@ from pydantic import (
 )
 from pydantic.alias_generators import to_camel
 
+from .ai_models import is_known_ai_model
 from .decimals import dec
 
 # ---------------------------------------------------------------------------
@@ -852,6 +853,32 @@ class OddsBandSettings(SettingsModel):
         return self
 
 
+def _ai_model_or_off(value: Any) -> Any:
+    """A stored model id that is no longer offered reads as "off" (None), so old settings always load.
+
+    A NEW choice of an unknown id is refused by :func:`betai.core.settings.merge_settings` instead.
+    """
+    if isinstance(value, str) and not is_known_ai_model(value):
+        return None
+    return value
+
+
+def _known_ai_model(value: str) -> str:
+    if not is_known_ai_model(value):
+        raise ValueError("That AI model is not offered. Choose one from the list.")
+    return value
+
+
+#: The AI analyst's model id, as stored. Validated against ``betai.core.ai_models``.
+StoredAiModel = Annotated[str | None, BeforeValidator(_ai_model_or_off)]
+
+
+class AiModelChoice(SettingsModel):
+    """Checks a NEW choice of AI model (used by ``merge_settings``)."""
+
+    ai_model: Annotated[str, AfterValidator(_known_ai_model)] | None
+
+
 class PicksSettings(SettingsModel):
     """Orchard 2: Picks and Strategy."""
 
@@ -876,6 +903,10 @@ class PicksSettings(SettingsModel):
     odds_bands: OddsBandSettings = OddsBandSettings()
     #: Longest odds we suggest. None means no cap.
     max_odds: SettingsOdds | None = None
+    #: Which language model writes the optional AI analyst's read of a pick (``betai.core.ai_models``).
+    #: None (the default) means no AI read. ADR 0020: there is no default model, and the model only ever
+    #: writes words; it never changes a probability, a stake or a decision.
+    ai_model: StoredAiModel = None
 
 
 class EmailChannel(SettingsModel):

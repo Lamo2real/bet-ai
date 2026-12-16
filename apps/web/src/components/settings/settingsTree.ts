@@ -13,6 +13,7 @@
  */
 import {
   Bell,
+  Bot,
   BellRing,
   Clock,
   Coins,
@@ -35,6 +36,7 @@ import {
 } from 'lucide-react';
 import Decimal from 'decimal.js';
 import { getMeta } from '../../api/meta';
+import { aiModelName } from '../../lib/aiModels';
 import type { BookmakerAccount, MarketType, Settings, StrategySkillMeta } from '../../api/types';
 import type { GlossaryKey } from '../../lib/glossary';
 import { formatMoney } from '../../lib/format';
@@ -92,6 +94,8 @@ export type ControlSpec =
   | { type: 'image' }
   /** The big STOP BETTING switch (POST /v1/stop). */
   | { type: 'stop' }
+  /** AI analyst model: Off plus radio cards grouped by provider, from GET /v1/meta aiModels. */
+  | { type: 'ai-model' }
   | { type: 'text'; inputMode: 'email' | 'text'; placeholder: string };
 
 export interface DangerPrompt {
@@ -1027,6 +1031,36 @@ function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
           description: 'Planned ideas. You can see them, but they cannot be switched on yet.',
           resettable: false,
           leaves: strategyLeaves.filter((l) => strategies.find((m) => l.path.endsWith(m.key))?.status !== 'IMPLEMENTED'),
+        },
+      ],
+    },
+    {
+      id: 'ai',
+      title: 'AI analyst',
+      description: 'Which AI model writes a plain-words read of a pick when you ask for one.',
+      icon: Bot,
+      summary: (s) => (s.picks.aiModel ? aiModelName(s.picks.aiModel) : 'Off'),
+      branches: [
+        {
+          id: 'model',
+          title: 'Your AI model',
+          description: 'Choose one. You can change it any time.',
+          leaves: [
+            leaf<string | null>({
+              id: 'picks-aiModel',
+              path: 'picks.aiModel',
+              title: 'AI model',
+              description: 'The model that answers when you press "Ask the AI" on a pick.',
+              help: 'On a pick you can ask an AI model to explain it in plain words and answer a question. The AI only sees the pick (teams, odds, our numbers and reasons), never your money or your account. It can be wrong and it is not financial advice. It never places or changes a bet. Off means nobody is asked.',
+              synonyms: ['ai', 'model', 'claude', 'gpt', 'openai', 'anthropic', 'fable', 'opus', 'sonnet', 'haiku', 'astra', 'sol', 'terra', 'luna', 'analyst', 'chat'],
+              control: { type: 'ai-model' },
+              fruit: (v) =>
+                v
+                  ? `When you ask, ${aiModelName(v)} writes a short read of the pick. It cannot place bets.`
+                  : 'Off: no AI model is asked about your picks.',
+              summary: (v) => (v ? aiModelName(v) : 'Off'),
+            }),
+          ],
         },
       ],
     },

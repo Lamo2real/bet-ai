@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from .decimals import dec
-from .schemas import MARKET_TYPES, Settings
+from .schemas import MARKET_TYPES, AiModelChoice, Settings
 from .strategies.registry import default_strategy_toggles
 
 SettingsSection = Literal["money", "picks", "alerts", "appearance"]
@@ -72,6 +72,7 @@ def default_settings() -> Settings:
                     "longMultiplier": "2.00",
                 },
                 "maxOdds": None,
+                "aiModel": None,
             },
             "alerts": {
                 "inApp": True,
@@ -130,8 +131,12 @@ def merge_settings(current: Settings, patch: Any) -> Settings:
     """Apply a partial update and validate the whole result.
 
     Raises pydantic ``ValidationError`` if the result is not valid Settings
-    (nothing is half-applied).
+    (nothing is half-applied). A newly chosen AI model must be one that is offered: an unknown id is
+    an error here, while an unknown id already stored quietly reads as "off" (see ``PicksSettings``).
     """
+    picks = patch.get("picks") if isinstance(patch, dict) else None
+    if isinstance(picks, dict) and "aiModel" in picks:
+        AiModelChoice.model_validate({"aiModel": picks["aiModel"]})
     return Settings.model_validate(_deep_merge(_wire(current), patch))
 
 

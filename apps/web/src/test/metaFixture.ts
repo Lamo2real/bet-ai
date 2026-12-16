@@ -66,7 +66,8 @@ export const META_FIXTURE: Meta = {
         "midMultiplier": "1.50",
         "longMultiplier": "2.00"
       },
-      "maxOdds": null
+      "maxOdds": null,
+      "aiModel": null
     },
     "alerts": {
       "inApp": true,
@@ -452,6 +453,81 @@ export const META_FIXTURE: Meta = {
       "threshold": "0.01",
       "onlyWhen": null,
       "message": "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
+    }
+  ],
+  "aiModels": [
+    {
+      "provider": "ANTHROPIC",
+      "id": "claude-fable-5-2",
+      "displayName": "Claude Fable 5.2",
+      "description": "Anthropic's most capable model. Slowest and dearest.",
+      "legacy": false
+    },
+    {
+      "provider": "ANTHROPIC",
+      "id": "claude-fable-5-1",
+      "displayName": "Claude Fable 5.1",
+      "description": "The older Fable. Still served, costs more than 5.2.",
+      "legacy": true
+    },
+    {
+      "provider": "ANTHROPIC",
+      "id": "claude-opus-5-5",
+      "displayName": "Claude Opus 5.5",
+      "description": "Very capable, about half the price of Fable.",
+      "legacy": false
+    },
+    {
+      "provider": "ANTHROPIC",
+      "id": "claude-sonnet-5-5",
+      "displayName": "Claude Sonnet 5.5",
+      "description": "Fast and capable. A good everyday choice.",
+      "legacy": false
+    },
+    {
+      "provider": "ANTHROPIC",
+      "id": "claude-haiku-5-5",
+      "displayName": "Claude Haiku 5.5",
+      "description": "The quickest and cheapest Claude. Shorter reads.",
+      "legacy": false
+    },
+    {
+      "provider": "OPENAI",
+      "id": "gpt-6.3-astra",
+      "displayName": "GPT-6.3 Astra",
+      "description": "OpenAI's most capable model. Slowest and dearest.",
+      "legacy": false
+    },
+    {
+      "provider": "OPENAI",
+      "id": "gpt-6.2-sol",
+      "displayName": "GPT-6.2 Sol",
+      "description": "Fast and capable. A good everyday choice.",
+      "legacy": false
+    },
+    {
+      "provider": "OPENAI",
+      "id": "gpt-6.1-terra",
+      "displayName": "GPT-6.1 Terra",
+      "description": "Cheaper, for short and simple reads.",
+      "legacy": false
+    },
+    {
+      "provider": "OPENAI",
+      "id": "gpt-6-luna",
+      "displayName": "GPT-6 Luna",
+      "description": "The quickest and cheapest GPT. Shorter reads.",
+      "legacy": false
+    }
+  ],
+  "aiProviders": [
+    {
+      "key": "ANTHROPIC",
+      "name": "Anthropic (Claude)"
+    },
+    {
+      "key": "OPENAI",
+      "name": "OpenAI (GPT)"
     }
   ]
 };

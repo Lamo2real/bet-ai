@@ -18,7 +18,7 @@ EXPECTED_TABLES = {
     "market_selections", "odds_snapshots", "strategy_definitions", "strategy_runs", "model_versions",
     "model_predictions", "recommendations", "recommendation_evidence", "recommendation_decisions",
     "bet_intents", "bets", "bet_status_events", "settlements", "bet_closing_lines", "notifications",
-    "audit_events", "referees",
+    "audit_events", "referees", "ai_limits", "ai_usage_daily", "ai_analyses",
 }  # fmt: skip
 
 EXPECTED_INDEXES = {
@@ -33,6 +33,7 @@ EXPECTED_INDEXES = {
     "fixtures_referee_idx",
     "odds_snapshots_selection_time_idx",
     "audit_events_entity_idx",
+    "ai_analyses_user_rec_idx",
 }
 
 
@@ -49,8 +50,8 @@ def _script_config() -> Config:
     return cfg
 
 
-def test_expected_table_list_has_37_tables() -> None:
-    assert len(EXPECTED_TABLES) == 37
+def test_expected_table_list_has_40_tables() -> None:
+    assert len(EXPECTED_TABLES) == 40
     assert set(Base.metadata.tables) == EXPECTED_TABLES
 
 

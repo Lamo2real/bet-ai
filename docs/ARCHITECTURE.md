@@ -229,6 +229,15 @@ The worker reads only `intentId` from the message; stake, odds, market and user 
 
 Every state change goes through the core transition table and writes a status event and an audit event. An exception or a nonsensical adapter answer becomes `SUBMISSION_UNKNOWN`. There are no blind retries: the only call after an unclear answer is a status query (`reconcile_intent`). `reconcile_unresolved` is called by the scheduled job `betai.services.reconcile_job.handler` (EventBridge Scheduler, created DISABLED). The job gets every adapter wrapped status-only (`StatusOnlyRegistry`, `submit` raises), takes the per-user advisory lock for each intent and reads its state again under the lock, so two runs, or a run and a late submit answer, never both act on one intent. The job trusts a NOT_FOUND only from an adapter that declares `not_found_is_definitive = True`; any other NOT_FOUND (the paper adapter's included, since its memory is per process) counts as unclear and the intent keeps blocking. An intent that stays unclear is marked as checked (`updated_at`), so a batch never starves newer intents. A submit answer that arrives after reconciliation already decided is kept as a `BET_LATE_ANSWER` audit event and never overrides the decision. If that late answer says the bookmaker TOOK a bet that reconciliation closed as FAILED or BOOKMAKER_REJECTED, it is escalated instead: a `BET_LATE_ACCEPT_CONFLICT` audit event, an error log line, a notification to the user, and the tip stays blocked for any new ACCEPT BET. Only `BOOKMAKER_ACCEPTED` is shown as a placed bet (in paper mode: **PAPER BET PLACED**). Safety rules in `docs/SECURITY.md` section 5a.
 
+### 7b. AI analyst (ADR 0020)
+
+Words only, never a bet. `POST /v1/recommendations/{id}/analysis` checks the person's model (`picks.aiModel`), reserves one ask under a row lock on `ai_limits` (per person per day and in total per month), stores an `ai_analyses` row (PENDING) and hands a job to the runner. The job holds the pick's fact sheet (`betai.ai.facts`), never money or account data.
+
+- Local (`AI_MODE=inline`): the call runs in process with the official SDK.
+- AWS (`AI_MODE=queue`): the API sends the job to the AI queue. The analyst Lambda (outside the VPC) reads the key from Secrets Manager, calls the model, checks the JSON (`betai.ai.output`) and writes `results/<jobId>.json` to a private bucket. The web app reads `GET .../analysis/{analysisId}` every 2 s; the API picks the result up from S3, stores it and deletes the object. A job with no answer after 3 minutes is closed as failed.
+
+An ask where no model was called is given back. A read of the same pick by the same model in the last 6 hours is reused. `betai.ai` and `services/ai_analyst.py` import nothing from execution or adapters.
+
 ## 8. Bet intent state machine
 
 The table is `BET_INTENT_TRANSITIONS` in `backend/src/betai/core/state_machine.py`, enforced by code and tests. Illegal transitions raise `IllegalTransitionError`.

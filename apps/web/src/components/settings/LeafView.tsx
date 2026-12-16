@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Check, CircleCheck, CircleX, LoaderCircle, Lock, OctagonX, ShieldCheck } from 'lucide-react';
+import { aiModelGroups } from '../../lib/aiModels';
 import { useMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
 import { InfoTip } from '../ui/InfoTip';
@@ -155,6 +156,8 @@ function Control(props: ControlProps<unknown>) {
       return <BackgroundPicker {...(props as ControlProps<string>)} />;
     case 'stop':
       return <StopControl {...(props as ControlProps<boolean>)} />;
+    case 'ai-model':
+      return <AiModelControl {...(props as ControlProps<string | null>)} />;
     case 'text':
       return <TextLeaf {...(props as ControlProps<string | null>)} />;
     case 'switch':
@@ -261,6 +264,51 @@ function ModeControl({ leaf, value, disabled, labelId, describedBy }: ControlPro
             : 'Accepted bets are sent to your bookmaker with real money.'}
         </span>
       </label>
+    </div>
+  );
+}
+
+/** Off plus one radio card per model, grouped by provider. The list comes from GET /v1/meta. */
+function AiModelControl({ leaf, value, disabled, labelId, describedBy }: ControlProps<string | null>) {
+  const { request } = useEditor();
+  const meta = useMeta();
+  const name = useId();
+  const card = (id: string | null, title: string, text: string, extra?: ReactNode) => (
+    <label key={id ?? 'off'} className={['st-mode__card', value === id ? 'is-selected' : ''].join(' ')}>
+      <input
+        type="radio"
+        className="visually-hidden"
+        name={name}
+        value={id ?? ''}
+        checked={value === id}
+        disabled={disabled}
+        onChange={() => request(leaf, id)}
+      />
+      <span className="st-mode__top">
+        <span className="st-mode__name">{title}</span>
+        {extra}
+        {value === id ? (
+          <span className="st-mode__chosen">
+            <Check aria-hidden="true" /> Chosen
+          </span>
+        ) : null}
+      </span>
+      <span className="st-mode__text">{text}</span>
+    </label>
+  );
+  return (
+    <div role="radiogroup" aria-labelledby={labelId} aria-describedby={describedBy} className="st-ai" data-whatsnew="ai-model">
+      <div className="st-mode">{card(null, 'Off', 'No AI model is asked. Picks work exactly the same.')}</div>
+      {aiModelGroups(meta).map(({ provider, models }) => (
+        <div key={provider.key} className="st-ai__group" role="group" aria-label={provider.name}>
+          <p className="st-ai__provider">{provider.name}</p>
+          <div className="st-mode">
+            {models.map((m) =>
+              card(m.id, m.displayName, m.description, m.legacy ? <span className="st-mode__lock">Older</span> : null),
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

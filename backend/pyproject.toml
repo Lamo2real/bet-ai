@@ -16,6 +16,10 @@ dependencies = [
   "pyjwt[crypto]>=2.9",
   "tzdata",
   "httpx>=0.27",  # provider clients (betai.providers) and the ingestion Lambda
+  # AI analyst (betai.ai): the official Anthropic and OpenAI Python SDKs. Used only by the analyst Lambda
+  # (and the inline local mode). Tests never call a real model: the clients are replaced by fakes.
+  "anthropic>=2.22,<3",
+  "openai>=3.71,<4",
 ]
 
 [project.scripts]

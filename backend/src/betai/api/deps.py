@@ -16,6 +16,8 @@ from betai.api.middleware import RateLimiter
 from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
+    from betai.ai.keys import MemoryKeys
+    from betai.ai.runner import AnalystRunner
     from betai.api.auth import UserResolver
     from betai.services.execution import IntentHandoff
 
@@ -34,6 +36,8 @@ class RateLimits:
     accept_per_minute: int = 10
     accept_per_user_per_minute: int = 5
     reject_per_user_per_minute: int = 30
+    #: AI analyst requests per signed-in user per minute (the daily and monthly caps are in the database).
+    ai_per_user_per_minute: int = 6
 
 
 @dataclass
@@ -48,6 +52,10 @@ class AppContext:
     rate_limits: RateLimits = field(default_factory=RateLimits)
     #: ``None``: paper bets are placed in this process. Otherwise the queue sender (AWS).
     handoff: IntentHandoff | None = None
+    #: ``None``: the AI analyst is off. Otherwise how jobs are run (queue on AWS, in process locally).
+    ai_runner: AnalystRunner | None = None
+    #: Local only: what the "AI keys" stand-in was given (never used on AWS).
+    ai_local_keys: MemoryKeys | None = None
 
 
 def get_ctx(request: Request) -> AppContext:

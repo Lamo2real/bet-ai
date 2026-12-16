@@ -64,3 +64,8 @@ def accept_rate_limit(request: Request, user: AppUser, ctx: AppContext) -> None:
 def reject_rate_limit(user: AppUser, ctx: AppContext) -> None:
     """DON'T BET: its own per-user bucket, so declining tips never uses up ACCEPT BET clicks."""
     _enforce(ctx, [(f"reject-user:{user.id}", ctx.rate_limits.reject_per_user_per_minute)])
+
+
+def ai_rate_limit(user: AppUser, ctx: AppContext) -> None:
+    """AI analyst requests: their own per-user bucket. The daily and monthly caps live in the database."""
+    _enforce(ctx, [(f"ai-user:{user.id}", ctx.rate_limits.ai_per_user_per_minute)])

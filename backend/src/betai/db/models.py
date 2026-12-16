@@ -18,6 +18,7 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -924,6 +925,76 @@ class AuditEvent(Base):
     detail: Mapped[str] = mapped_column(Text, nullable=False)
     data: Mapped[Any | None] = mapped_column(JSONB)
     at: Mapped[dt.datetime] = _ts()
+
+
+# ---------------------------------------------------------------------------
+# AI analyst (ADR 0020): words about a pick, never a probability, a stake or a bet
+# ---------------------------------------------------------------------------
+
+
+class AiLimits(Base):
+    """One row (id 1): the caps that bound what the AI analyst can cost. Changed by the administrator."""
+
+    __tablename__ = "ai_limits"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ai_limits_single_row_chk"),
+        CheckConstraint("daily_per_person >= 0", name="ai_limits_daily_chk"),
+        CheckConstraint("monthly_total >= 0", name="ai_limits_monthly_chk"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    daily_per_person: Mapped[int] = mapped_column(Integer, nullable=False)
+    monthly_total: Mapped[int] = mapped_column(Integer, nullable=False)
+    updated_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False, server_default=func.now())
+    updated_by: Mapped[str | None] = mapped_column(Text)
+
+
+class AiUsageDaily(Base):
+    """Counts only (requests and tokens per person, UTC day and model). Never a prompt or an answer."""
+
+    __tablename__ = "ai_usage_daily"
+
+    user_id: Mapped[str] = mapped_column(Text, ForeignKey("users.id"), primary_key=True)
+    day_utc: Mapped[dt.date] = mapped_column(Date, primary_key=True)
+    model_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    requests: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    input_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+    output_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default="0")
+
+
+class AiAnalysis(Base):
+    """One AI read or follow-up answer about a pick. The question itself is never stored.
+
+    ``result`` holds the checked answer (facts, inferences, answer text). Rows older than 30 days may be
+    purged (docs/DATA_MODEL.md); removing a person deletes theirs.
+    """
+
+    __tablename__ = "ai_analyses"
+    __table_args__ = (
+        CheckConstraint("kind in ('READ','QUESTION')", name="ai_analyses_kind_chk"),
+        CheckConstraint(
+            "status in ('PENDING','DONE','NO_KEY','REFUSED','FAILED')", name="ai_analyses_status_chk"
+        ),
+        CheckConstraint("provider in ('ANTHROPIC','OPENAI')", name="ai_analyses_provider_chk"),
+        Index("ai_analyses_user_rec_idx", "user_id", "recommendation_id", "created_at"),
+    )
+
+    id: Mapped[str] = _id()
+    user_id: Mapped[str] = _fk("users.id")
+    recommendation_id: Mapped[str] = _fk("recommendations.id")
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    model_id: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    error_code: Mapped[str | None] = mapped_column(Text)
+    result: Mapped[Any | None] = mapped_column(JSONB)
+    served_by: Mapped[str | None] = mapped_column(Text)
+    input_tokens: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    output_tokens: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    #: False once the request was given back to the caps (no key, or the provider never answered).
+    counted: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
+    created_at: Mapped[dt.datetime] = _ts()
+    finished_at: Mapped[dt.datetime | None] = _ts(required=False)
 
 
 IMMUTABLE_TABLES = ("odds_snapshots", "model_predictions", "recommendation_evidence", "audit_events")

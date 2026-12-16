@@ -52,6 +52,7 @@ export const routes: RouteObject[] = [
       { path: 'settings', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'settings/*', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'admin', handle: h('People', 'Administrator'), lazy: page(() => import('../pages/admin/AdminPage')) },
+      { path: 'admin/ai', handle: h('AI keys and limits', 'Administrator'), lazy: page(() => import('../pages/admin/AdminAiPage')) },
       {
         path: 'admin/:id',
         handle: h('Person', 'Administrator'),

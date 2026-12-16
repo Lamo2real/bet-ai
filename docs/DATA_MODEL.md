@@ -596,6 +596,14 @@ erDiagram
 | `audit_events` | **Append-only.** Who did what and when: settings changes, STOP BETTING, every ACCEPT BET attempt (including blocked ones, with the odds the user saw and the idempotency key), adapter responses, settlements and DEMO data resets. |
 
 
+### AI analyst (ADR 0020, migration 0012)
+
+| Table | What it holds |
+|---|---|
+| `ai_limits` | One row (id 1): asks per person per day (default 20) and in total per month (default 300), changed by the administrator (audit `AI_LIMITS_CHANGED`). |
+| `ai_usage_daily` | Asks and tokens per person, UTC day and model (primary key `user_id, day_utc, model_id`). The monthly cap sums it. |
+| `ai_analyses` | One read or answer about a pick: kind (`READ`, `QUESTION`), provider, model, status (`PENDING`, `DONE`, `NO_KEY`, `REFUSED`, `FAILED`), error code, the checked result (JSONB: facts, inferences, answer), the model that served it, token counts and whether it counted against the cap. The question itself is never stored. Kept until the person is removed (no automatic purge yet). |
+
 ## Immutability
 
 The first migration adds a `BEFORE UPDATE OR DELETE` row trigger (function `bet_ai_reject_mutation`) on `odds_snapshots`, `model_predictions`, `recommendation_evidence` and `audit_events`. It raises an `insufficient_privilege` error, so these rows can be added but never changed or removed, whether the change comes from SQL or from the ORM. This is covered by `backend/tests/db/test_constraints.py`.

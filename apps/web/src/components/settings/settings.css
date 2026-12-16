@@ -404,6 +404,9 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 /* Quiet: the amber border already says which one is chosen; the chip adds the word and a check. */
 .st-mode__chosen { color: var(--color-text); background: var(--surface-selected); box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong); }
 .st-mode__chosen svg { inline-size: 12px; block-size: 12px; stroke-width: 2; }
+.st-ai { display: grid; gap: var(--space-4); }
+.st-ai__group { display: grid; gap: var(--space-2); }
+.st-ai__provider { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .st-mode__lock { box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong); color: var(--color-text-muted); }
 
 /* ---------- STOP BETTING ---------- */

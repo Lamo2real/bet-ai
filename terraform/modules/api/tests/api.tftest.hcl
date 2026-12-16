@@ -85,6 +85,12 @@ variables {
   queue_kms_key_arn       = "arn:aws:kms:eu-north-1:123456789012:key/11111111-2222-3333-4444-555555555555"
   bookmaker_secret_prefix = "bet-ai/dev/bookmaker/"
   bookmaker_kms_key_arn   = "arn:aws:kms:eu-north-1:123456789012:key/66666666-2222-3333-4444-555555555555"
+  ai_queue_arn            = "arn:aws:sqs:eu-north-1:123456789012:bet-ai-dev-ai"
+  ai_queue_url            = "https://sqs.eu-north-1.amazonaws.com/123456789012/bet-ai-dev-ai"
+  ai_results_bucket_name  = "bet-ai-dev-ai-results-123456789012"
+  ai_results_bucket_arn   = "arn:aws:s3:::bet-ai-dev-ai-results-123456789012"
+  ai_secret_arns          = ["arn:aws:secretsmanager:eu-north-1:123456789012:secret:bet-ai/dev/ai/anthropic-AbCdEf", "arn:aws:secretsmanager:eu-north-1:123456789012:secret:bet-ai/dev/ai/openai-GhIjKl"]
+  ai_secret_prefix        = "bet-ai/dev/ai/"
 }
 
 run "jwt_authorizer_exists_and_only_health_is_public" {
@@ -161,6 +167,7 @@ run "lambda_runtime_environment_and_placeholder" {
     condition = toset(keys(aws_lambda_function.this.environment[0].variables)) == toset([
       "AUTH_MODE", "COGNITO_USER_POOL_ID", "COGNITO_CLIENT_ID", "DB_HOST", "DB_NAME", "DB_USER", "DB_REGION",
       "WEB_ORIGIN", "SEED_DEMO", "LOG_LEVEL", "STAGE", "EXECUTION_HANDOFF", "EXECUTION_QUEUE_URL",
+      "AI_MODE", "AI_QUEUE_URL", "AI_RESULTS_BUCKET",
     ])
     error_message = "Environment variable names must match docs/MIGRATION_PYTHON_TERRAFORM.md (plus EXECUTION_HANDOFF and EXECUTION_QUEUE_URL)."
   }
@@ -252,5 +259,50 @@ run "identity_function_is_protected_and_least_privilege" {
   assert {
     condition     = jsondecode(aws_iam_role_policy.identity.policy).Statement[0].Resource == "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mockpool"
     error_message = "Cognito user calls are limited to this one user pool."
+  }
+}
+
+run "ai_analyst_api_side_queues_jobs_and_reads_results_but_holds_no_key" {
+  assert {
+    condition     = aws_lambda_function.this.environment[0].variables["AI_MODE"] == "queue" && aws_lambda_function.this.environment[0].variables["AI_QUEUE_URL"] == var.ai_queue_url
+    error_message = "On AWS the API hands AI jobs to the AI queue; it never calls a model provider itself (no internet route)."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : s if s.Effect == "Allow" && s.Resource == var.ai_queue_arn && contains(s.Action, "sqs:SendMessage")]) == 1
+    error_message = "The API may send to the AI queue."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.this.policy).Statement : s if s.Effect == "Allow" && s.Resource == "${var.ai_results_bucket_arn}/results/*" && toset(s.Action) == toset(["s3:GetObject", "s3:DeleteObject"])]) == 1
+    error_message = "The API may only read and delete AI results, nothing else in the bucket."
+  }
+}
+
+run "ai_keys_function_writes_keys_never_reads_them" {
+  assert {
+    condition     = toset(keys(aws_apigatewayv2_route.ai_keys)) == toset(["GET /v1/admin/ai-keys", "POST /v1/admin/ai-keys/{provider}", "DELETE /v1/admin/ai-keys/{provider}"])
+    error_message = "The AI keys function serves exactly three routes."
+  }
+  assert {
+    condition     = alltrue([for r in aws_apigatewayv2_route.ai_keys : r.authorization_type == "JWT" && r.authorizer_id != null])
+    error_message = "The AI keys routes must use the JWT authorizer."
+  }
+  assert {
+    condition     = length(aws_lambda_function.ai_keys.vpc_config) == 0 && !contains(keys(one(aws_lambda_function.ai_keys.environment).variables), "DB_HOST")
+    error_message = "The AI keys function runs outside the VPC and has no database."
+  }
+  assert {
+    condition = alltrue([
+      for s in jsondecode(aws_iam_role_policy.ai_keys.policy).Statement :
+      s.Effect == "Deny" || !contains(s.Action, "secretsmanager:GetSecretValue")
+    ])
+    error_message = "The AI keys function must never be allowed to read a key."
+  }
+  assert {
+    condition     = length([for s in jsondecode(aws_iam_role_policy.ai_keys.policy).Statement : s if s.Effect == "Deny" && contains(s.Action, "secretsmanager:GetSecretValue")]) == 1
+    error_message = "An explicit Deny on reading keys must exist."
+  }
+  assert {
+    condition     = toset(jsondecode(aws_iam_role_policy.ai_keys.policy).Statement[0].Resource) == toset(var.ai_secret_arns)
+    error_message = "Writing is limited to exactly the two AI key secrets."
   }
 }
