@@ -80,12 +80,13 @@ function NotificationsButton() {
         className="icon-button notif__button"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         onClick={() => setOpen((v) => !v)}
       >
+        {/* Named by its content, not aria-label: the visible "9+" stays part of an honest name
+            ("Notifications, 21 unread" from the hidden words, WCAG 2.5.3). */}
+        <span className="visually-hidden">Notifications{unread > 0 ? ',' : ''}</span>
         <Bell aria-hidden="true" />
-        {/* The name already has the full count; the visible "9+" is decoration for screen readers. */}
-        <Badge count={unread} max={9} label="unread" decorative className="notif__badge" />
+        <Badge count={unread} max={9} label="unread" className="notif__badge" />
       </button>
       {presence.mounted ? (
         <LiquidGlass
