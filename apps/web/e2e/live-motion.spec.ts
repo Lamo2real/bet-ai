@@ -175,7 +175,7 @@ test.describe('Live: lineup freshness', () => {
     const card = cardOf(page, picked!);
     const fresh = card.locator('.live-fresh');
     await expect(fresh).toHaveClass(/is-expired/);
-    await expect(fresh.locator('.live-fresh__words')).toContainText('Expired.');
+    await expect(fresh.locator('.live-fresh__words')).toContainText('Lineup out of date.');
     await expect(fresh.locator('.live-fresh__words')).toContainText('waiting for newer news');
     await expect(fresh.locator('.live-fresh__words svg')).toHaveAttribute('aria-hidden', 'true');
     // The hairline is full and hidden from screen readers (the words say it).
@@ -213,7 +213,7 @@ test.describe('Live: lineup freshness', () => {
 
     await page.clock.fastForward('02:00');
     await expect(fresh).toHaveClass(/is-expired/);
-    await expect(fresh).toContainText('Expired.');
+    await expect(fresh).toContainText('Lineup out of date.');
     // Same card, same place: the state changes in place.
     const after = await cardOf(page, picked!).boundingBox();
     expect(after?.y).toBeCloseTo(box!.y, 0);

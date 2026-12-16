@@ -58,7 +58,7 @@ function LineupFreshness({
   const f = lineupFreshness(updatedIso, kickoffIso, now.getTime(), status);
   const ago = timeAgo(updatedIso, now);
   // Once a match has kicked off (or is over or moved) the lineup cannot go stale: just say when it came in.
-  if (!f.tracked) return <span className="live-card__updated">Updated {ago}</span>;
+  if (!f.tracked) return <span className="live-card__updated">Lineup updated {ago}</span>;
   return (
     <span className={['live-fresh', f.expired ? 'is-expired' : ''].join(' ')}>
       <span className="live-fresh__words">
@@ -66,11 +66,11 @@ function LineupFreshness({
           <>
             <ClockAlert aria-hidden="true" />
             <span>
-              <strong>Expired.</strong> Updated {ago}, waiting for newer news.
+              <strong>Lineup out of date.</strong> Updated {ago}, waiting for newer news.
             </span>
           </>
         ) : (
-          <span>Updated {ago}</span>
+          <span>Lineup updated {ago}</span>
         )}
       </span>
       <span className="live-fresh__line" aria-hidden="true" style={{ '--p': f.used } as CSSProperties}>
@@ -138,7 +138,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
       <div className="live-card__changes">
         <h4 className="live-card__subtitle">Players in a new role</h4>
         {changes.length === 0 ? (
-          <p className="muted">No role changes spotted yet. This is where we look for picks.</p>
+          <p className="muted">No role changes yet.</p>
         ) : (
           <ul className="live-roles">
             {changes.map(({ player, matchRole }) => {

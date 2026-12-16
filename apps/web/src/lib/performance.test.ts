@@ -73,11 +73,11 @@ describe('evidence helpers', () => {
   });
 
   it('says where bets needed comes from', () => {
-    expect(betsNeededBasisText('PLANNING_EDGE', '0.0400', '2.9000')).toBe(
-      'Before profit can tell skill from luck, assuming an edge of 4.0% per bet at average odds of 2.90 until a lead is measured.',
+    expect(betsNeededBasisText(7712, 'PLANNING_EDGE', '0.0400', '2.9000')).toBe(
+      'About 7,700 finished bets are needed before profit can show skill rather than luck (assuming a 4.0% edge at average odds of 2.90).',
     );
-    expect(betsNeededBasisText('MEASURED_CLV', '0.0350', null)).toContain('measured price lead of 3.5%');
-    expect(betsNeededBasisText(null, null, null)).toBeNull();
+    expect(betsNeededBasisText(500, 'MEASURED_CLV', '0.0350', null)).toContain('measured price lead of 3.5%');
+    expect(betsNeededBasisText(null, null, null, null)).toBeNull();
   });
 
   it('never words a verdict as a promise', () => {

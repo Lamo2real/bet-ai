@@ -15,9 +15,22 @@ import { TableScroll } from '../../components/features/common/TableScroll';
 import './performance.css';
 
 const EARLY = 'Too early to tell';
+/** Bets the calibration chart needs before its dots say anything. */
+const CALIBRATION_MIN_BETS = 20;
+const BRIER = 'Accuracy score (Brier)';
+
+/** An empty table or row cell that still says why to a screen reader. */
+function NotAvailable() {
+  return <span className="visually-hidden">Not available</span>;
+}
+
+/** A figure, or an empty cell when there is none. */
+function Figure({ value }: { value: string | null }) {
+  return value === null ? <NotAvailable /> : <>{value}</>;
+}
 
 function score(v: string | null): string {
-  return (v === null ? null : parseDecimal(v))?.toFixed(3) ?? 'Not available';
+  return scoreCell(v) ?? 'Not available';
 }
 
 /** Picks you skipped or that ran out of time. Picks still waiting are not counted. Never part of profit and loss. */
@@ -35,12 +48,16 @@ export function earlyText(s: Pick<StrategyPerformance, 'settled' | 'betsNeeded'>
   return `${EARLY}: ${done} of about ${aboutCount(s.betsNeeded).toLocaleString('en-GB')} finished bets`;
 }
 
-function roiCell(s: StrategyPerformance): string {
-  return s.roi === null ? 'Not available' : formatPercent(s.roi, { signed: true });
+function roiCell(s: StrategyPerformance): string | null {
+  return s.roi === null ? null : formatPercent(s.roi, { signed: true });
 }
 
-function clvCell(s: StrategyPerformance): string {
-  return s.avgClosingLineValue === null ? 'Not available' : formatPercent(s.avgClosingLineValue, { signed: true });
+function clvCell(s: StrategyPerformance): string | null {
+  return s.avgClosingLineValue === null ? null : formatPercent(s.avgClosingLineValue, { signed: true });
+}
+
+function scoreCell(v: string | null): string | null {
+  return (v === null ? null : parseDecimal(v))?.toFixed(3) ?? null;
 }
 
 function EarlyChip() {
@@ -165,13 +182,13 @@ function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<stri
           {s.sampleSizeWarning ? null : (
             <>
               <Fact label="ROI" extra={<InfoTip title="ROI">Profit divided by money bet, on finished bets.</InfoTip>}>
-                <span className="figure">{roiCell(s)}</span>
+                <span className="figure">{roiCell(s) ?? 'Not available'}</span>
               </Fact>
-              <Fact label="Brier score" extra={<InfoTip term="brierScore" />}>
-                <span className="figure">{score(s.brierScore)}</span>
+              <Fact label={BRIER} extra={<InfoTip term="brierScore" />}>
+                <span className="figure">{scoreCell(s.brierScore) ?? 'Not available'}</span>
               </Fact>
               <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" align="end" />}>
-                <span className="figure">{clvCell(s)}</span>
+                <span className="figure">{clvCell(s) ?? 'Not available'}</span>
               </Fact>
             </>
           )}
@@ -197,7 +214,7 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
               <th scope="col" className="num">Finished</th>
               <th scope="col" className="num">Won</th>
               <th scope="col" className="num">ROI</th>
-              <th scope="col" className="num">Brier score</th>
+              <th scope="col" className="num">{BRIER}</th>
               <th scope="col" className="num">Beat the final price</th>
             </tr>
           </thead>
@@ -221,9 +238,15 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
                   </td>
                 ) : (
                   <>
-                    <td className="num">{roiCell(s)}</td>
-                    <td className="num">{score(s.brierScore)}</td>
-                    <td className="num">{clvCell(s)}</td>
+                    <td className="num">
+                      <Figure value={roiCell(s)} />
+                    </td>
+                    <td className="num">
+                      <Figure value={scoreCell(s.brierScore)} />
+                    </td>
+                    <td className="num">
+                      <Figure value={clvCell(s)} />
+                    </td>
                   </>
                 )}
               </tr>
@@ -251,6 +274,10 @@ export default function PerformancePage() {
   const skipped = notTakenByStrategy(recs.data);
   const withBets = strategies.filter((s) => s.settled > 0);
   const withoutBets = strategies.length - withBets.length;
+  // A strategy that has made no picks has nothing but zeros to show: it gets a name in one line.
+  const active = strategies.filter((s) => s.recommendations > 0 || s.settled > 0);
+  const idle = strategies.filter((s) => !active.includes(s));
+  const calibrationBets = calibration.reduce((n, b) => n + b.count, 0);
   const totalNotTaken = recs.data.filter((r) => r.status === 'REJECTED' || r.status === 'EXPIRED').length;
 
   return (
@@ -264,23 +291,33 @@ export default function PerformancePage() {
 
       <EdgePanel e={overall} />
 
-      <Section title="Results per strategy" description="Lower Brier score is better. A positive 'Beat the final price' is a good sign even before results come in.">
+      <Section
+        title="Results per strategy"
+        description={`${BRIER}: lower is better. Beating the final price is a good sign even before results come in.`}
+      >
         {strategies.length === 0 ? (
           <EmptyState
             icon={<ChartNoAxesColumn />}
             title="No results yet"
             description="Once the AI has made some picks and a few matches are finished, you will see how each strategy is doing."
           />
-        ) : viewport === 'phone' ? (
-          <LiquidGlass variant="card" className="perf-rows-panel">
-            <ul className="perf-rows">
-              {strategies.map((s) => (
-                <StrategyRow key={s.strategyKey} s={s} skipped={skipped} />
-              ))}
-            </ul>
-          </LiquidGlass>
         ) : (
-          <StrategyTable list={strategies} skipped={skipped} />
+          <>
+            {active.length === 0 ? null : viewport === 'phone' ? (
+              <LiquidGlass variant="card" className="perf-rows-panel">
+                <ul className="perf-rows">
+                  {active.map((s) => (
+                    <StrategyRow key={s.strategyKey} s={s} skipped={skipped} />
+                  ))}
+                </ul>
+              </LiquidGlass>
+            ) : (
+              <StrategyTable list={active} skipped={skipped} />
+            )}
+            {idle.length > 0 ? (
+              <p className="perf-idle plate-band">No picks yet: {idle.map((s) => s.strategyName).join(', ')}.</p>
+            ) : null}
+          </>
         )}
       </Section>
 
@@ -309,9 +346,17 @@ export default function PerformancePage() {
         title="Were our chances right?"
         description="If we say 30% for many bets, about 30 out of 100 should win. This chart checks that."
       >
-        <LiquidGlass variant="card" className="f-panel">
-          <CalibrationChart buckets={calibration} />
-        </LiquidGlass>
+        {calibrationBets < CALIBRATION_MIN_BETS ? (
+          <EmptyState
+            icon={<Hourglass />}
+            title={EARLY}
+            description={`The chart needs about ${CALIBRATION_MIN_BETS} finished bets before it says anything. ${calibrationBets === 0 ? 'None are finished yet.' : `${calibrationBets} so far.`}`}
+          />
+        ) : (
+          <LiquidGlass variant="card" className="f-panel">
+            <CalibrationChart buckets={calibration} />
+          </LiquidGlass>
+        )}
       </Section>
     </PageStack>
   );
