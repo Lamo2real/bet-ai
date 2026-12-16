@@ -63,6 +63,11 @@ const DEFAULT_STATUS: Record<StatusTone, string> = {
   expected: 'Waiting',
 };
 
+/** The toast API, or null outside a ToastProvider (the sign-in screens in unit tests). */
+export function useOptionalToast(): ToastApi | null {
+  return useContext(ToastContext);
+}
+
 export function useToast(): ToastApi {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used inside <ToastProvider>');

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, setAuthTokenProvider, setUnauthorizedHandler } from '../api/client';
 import type { CognitoConfig } from './config';
+import { CognitoError } from './cognito/idp';
+import type { CognitoClient } from './cognito/types';
 import { AuthSession, SIGN_IN_ERROR, safePath } from './session';
 
 const config: CognitoConfig = {
@@ -102,7 +104,7 @@ describe('completeSignIn', () => {
     await startSignIn(s);
     await expect(s.session.completeSignIn('?code=abc&state=somebody-else')).rejects.toThrow();
     expect(s.fetchMock).not.toHaveBeenCalled();
-    expect(s.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR });
+    expect(s.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR, notice: null });
     expect(await s.session.getAccessToken()).toBeNull();
   });
 
@@ -119,7 +121,7 @@ describe('completeSignIn', () => {
     const bad = setup(async () => new Response('{"error":"invalid_grant"}', { status: 400 }));
     const first = await startSignIn(bad);
     await expect(bad.session.completeSignIn(`?code=abc&state=${first.state}`)).rejects.toThrow();
-    expect(bad.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR });
+    expect(bad.session.getSnapshot()).toEqual({ status: 'error', message: SIGN_IN_ERROR, notice: null });
 
     const odd = setup(async () => new Response('{"hello":1}', { status: 200 }));
     const second = await startSignIn(odd);
@@ -220,18 +222,80 @@ describe('refreshing', () => {
 });
 
 describe('signOut', () => {
-  it('clears everything and goes to the Cognito logout address', async () => {
+  it('clears everything at once, says so, and never leaves the app (no Cognito page)', async () => {
     const s = setup(async () => tokens());
     const { state } = await startSignIn(s);
     await s.session.completeSignIn(`?code=abc&state=${state}`);
     s.session.signOut();
     expect(s.storage.map.size).toBe(0);
     expect(await s.session.getAccessToken()).toBeNull();
-    expect(s.session.getSnapshot().status).toBe('signedOut');
-    const url = new URL(s.redirect.mock.calls[0]![0] as string);
-    expect(url.origin + url.pathname).toBe('https://login.example.test/logout');
-    expect(url.searchParams.get('client_id')).toBe('client123');
-    expect(url.searchParams.get('logout_uri')).toBe('https://app.example.test/');
+    expect(s.session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'signedOut' });
+    expect(s.redirect).not.toHaveBeenCalled();
+  });
+
+  it('revokes the refresh token with the user pool API, and still signs out when that fails', async () => {
+    const client = fakeClient({ revoke: vi.fn(async () => Promise.reject(new CognitoError('Network', 'down'))) });
+    const storage = memoryStorage();
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: vi.fn() as unknown as typeof fetch, client });
+    session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
+    session.signOut();
+    expect(client.revoke).toHaveBeenCalledWith('r1');
+    expect(session.getSnapshot().status).toBe('signedOut');
+    expect(storage.map.size).toBe(0);
+  });
+});
+
+function fakeClient(over: Partial<CognitoClient> = {}): CognitoClient & Record<string, ReturnType<typeof vi.fn>> {
+  const no = () => vi.fn(async () => Promise.reject(new Error('not used')));
+  return {
+    signIn: no(),
+    answerNewPassword: no(),
+    answerTotp: no(),
+    startTotpSetup: no(),
+    finishTotpSetup: no(),
+    forgotPassword: no(),
+    confirmForgotPassword: no(),
+    refresh: no(),
+    revoke: vi.fn(async () => undefined),
+    ...over,
+  } as CognitoClient & Record<string, ReturnType<typeof vi.fn>>;
+}
+
+describe('in-app sign-in tokens (user pool API)', () => {
+  it('adoptTokens keeps the access token in memory and only the refresh token in sessionStorage', async () => {
+    const storage = memoryStorage();
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: vi.fn() as unknown as typeof fetch, client: fakeClient() });
+    session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
+    expect(session.getSnapshot().status).toBe('signedIn');
+    expect(await session.getAccessToken()).toBe('a1');
+    expect([...storage.map.entries()]).toEqual([['betai.auth.refresh', 'r1']]);
+  });
+
+  it('refreshes with REFRESH_TOKEN_AUTH through the client and keeps the refresh token it has', async () => {
+    const refresh = vi.fn(async () => ({ accessToken: 'a2', expiresIn: 3600 }));
+    const storage = memoryStorage();
+    storage.setItem('betai.auth.refresh', 'r1');
+    const fetchMock = vi.fn();
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: fetchMock as unknown as typeof fetch, client: fakeClient({ refresh }) });
+    await session.restore();
+    expect(refresh).toHaveBeenCalledWith('r1');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await session.getAccessToken()).toBe('a2');
+    expect(storage.getItem('betai.auth.refresh')).toBe('r1');
+  });
+
+  it('a refused refresh signs out and says the session ended; a network failure keeps the session', async () => {
+    const storage = memoryStorage();
+    let fail: CognitoError = new CognitoError('Network', 'down');
+    const refresh = vi.fn(async () => Promise.reject(fail));
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: vi.fn() as unknown as typeof fetch, client: fakeClient({ refresh }) });
+    session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
+    expect(await session.refresh('a1')).toBeNull();
+    expect(session.getSnapshot().status).toBe('signedIn');
+    fail = new CognitoError('NotAuthorizedException', 'Refresh Token has expired', 400);
+    expect(await session.refresh('a1')).toBeNull();
+    expect(session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'expired' });
+    expect(storage.map.size).toBe(0);
   });
 });
 

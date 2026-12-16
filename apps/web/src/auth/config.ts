@@ -27,7 +27,10 @@ export interface CognitoConfig {
   region: string;
   userPoolId: string;
   clientId: string;
-  /** Hosted UI base URL, no trailing slash. */
+  /**
+   * Hosted UI base URL, no trailing slash, or "" when not set. bet-ai signs people in on its own screens;
+   * this is only needed to finish a Hosted UI sign-in that comes back to /auth/callback.
+   */
   hostedDomain: string;
   /** Full callback URL, registered as a callback URL on the app client. */
   redirectUri: string;
@@ -61,7 +64,10 @@ function build(
 ): AuthConfig {
   if (fields.mode !== 'cognito') return { mode: 'dev' };
   const hostedDomain = normaliseDomain(fields.hostedDomain);
-  if (!fields.clientId || !hostedDomain) return { mode: 'broken' };
+  // The in-app sign-in calls cognito-idp.<region>.amazonaws.com: the region and the pool id must agree.
+  const regionOk = /^[a-z]{2}(-[a-z]+)+-\d$/.test(fields.region);
+  const poolOk = regionOk && fields.userPoolId.startsWith(`${fields.region}_`) && fields.userPoolId.length > fields.region.length + 1;
+  if (!fields.clientId || !poolOk) return { mode: 'broken' };
   const redirect = fields.redirect || CALLBACK_PATH;
   const redirectUri = /^https?:\/\//i.test(redirect) ? redirect : `${origin}${redirect.startsWith('/') ? '' : '/'}${redirect}`;
   return {

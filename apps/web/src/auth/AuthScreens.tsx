@@ -1,21 +1,86 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { CircleAlert, Ellipsis, LoaderCircle, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, Smartphone } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
+import { Field } from '../components/ui/Field';
+import { useOptionalToast } from '../components/ui/Toast';
+import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
+import { flowReducer, initialFlow, type FlowAction, type FlowState } from './authFlow';
+import { AUTH_ERRORS, mapError, type AuthStepName, type MappedError } from './cognito/errors';
+import { PASSWORD_RULES, PASSWORD_RULES_ATTR, passwordOk } from './cognito/policy';
+import type { AuthStep, CognitoClient } from './cognito/types';
 import './auth.css';
 
-/** Plain-words copy for every screen in this file. */
+/** Plain-words copy for every screen in this file (design:ux-copy pass, no dashes as punctuation). */
 export const COPY = {
   /** The h1's accessible name. It shows as two lines, with a hand-drawn stroke under "decide". */
   signInTitle: 'The AI does the reading. You decide.',
   signInLine1: 'The AI does the reading.',
   signInBody: 'It looks at every match and shows you its reasons.',
+  email: 'Email',
+  password: 'Password',
   signInButton: 'Sign in',
-  signInLoading: 'Opening sign in',
-  signInNote: 'Paper mode. No real money is used. You sign in on a secure page and come straight back.',
+  signInLoading: 'Signing in',
+  forgotLink: 'Forgot your password?',
+  signedOut: "You're signed out",
+  expired: 'Your session ended. Sign in again to carry on.',
+  note: 'Practice bets only (paper mode). No real money moves',
+  back: 'Back to sign in',
+  show: 'Show',
+  hide: 'Hide',
+
+  newPasswordTitle: 'Choose your own password',
+  newPasswordBody: 'You signed in with a temporary password. Pick a new one to keep using bet-ai.',
+  newPassword: 'New password',
+  again: 'Type it again',
+  savePassword: 'Save password',
+  saving: 'Saving',
+  savedToast: 'Your new password is saved',
+  rulesHeading: 'Your password needs',
+
+  totpTitle: 'Enter your sign-in code',
+  totpBody: 'Open your authenticator app and type the 6-digit code for bet-ai.',
+  code6: '6-digit code',
+  continue: 'Continue',
+  checking: 'Checking',
+
+  setupTitle: 'Add a sign-in code app',
+  setupBody: 'bet-ai asks for a code from an app on your phone each time you sign in.',
+  setupPhone: 'Add to my phone',
+  setupKeyLabel: 'Or type this key in your authenticator app',
+  copyKey: 'Copy key',
+  copied: 'Copied',
+  setupLoading: 'Getting your key',
+  setupButton: 'Turn on codes',
+
+  resetTitle: 'Reset your password',
+  resetBody: "Enter your email. If it belongs to an account, we'll send you a 6-digit code.",
+  resetRequired: "You need a new password. We'll email you a code.",
+  sendCode: 'Send code',
+  sending: 'Sending',
+
+  checkTitle: 'Check your email',
+  checkBody: (email: string) => `If ${email} has an account, a code is on its way. It can take a minute.`,
+  code: 'Code',
+  saveNewPassword: 'Save new password',
+  resend: 'Send a new code',
+  resendIn: (s: number) => `Send a new code in ${s} s`,
+  changedToast: 'Password changed',
+
+  changedTitle: 'Password changed',
+  changedBody: 'Sign in with your new password.',
+
+  enterEmail: 'Enter your email',
+  emailFormat: 'Enter your email, like name@example.com',
+  enterPassword: 'Enter your password',
+  enterNewPassword: 'Enter a new password',
+  enterCode: 'Enter the 6-digit code',
+  noMatch: "The two passwords don't match",
+
   loadingTitle: 'Signing you in',
   loadingBody: 'This only takes a moment.',
   errorTitle: 'Sign in did not work',
@@ -23,6 +88,8 @@ export const COPY = {
   brokenTitle: 'Sign in is not set up yet',
   brokenBody: 'The sign in settings for this app are missing. Ask the person who set it up to check them.',
 } as const;
+
+const RESEND_WAIT_S = 30;
 
 /**
  * The one hand-drawn stroke in the app: an accent swash under "decide", ending in a small flick that
@@ -60,7 +127,9 @@ function AuthCard({
   title,
   heading,
   hero = false,
-  note,
+  sub = false,
+  note = COPY.note,
+  onBack,
   children,
   busy = false,
 }: {
@@ -69,8 +138,12 @@ function AuthCard({
   /** Visible h1 content when it differs from the plain title (the sign-in headline). */
   heading?: ReactNode;
   hero?: boolean;
+  /** A step after the first: smaller gap under the brand. */
+  sub?: boolean;
   /** Small print under the reading line. */
   note?: ReactNode;
+  /** Shows "Back to sign in" above the brand. */
+  onBack?: () => void;
   children: ReactNode;
   busy?: boolean;
 }) {
@@ -79,14 +152,22 @@ function AuthCard({
   useEffect(() => headingRef.current?.focus(), [title]);
   return (
     <main className="auth-screen" aria-busy={busy || undefined}>
-      <LiquidGlass variant="panel" tint="strong" className="auth-card">
-        <p className="auth-card__brand">
-          <BrandLockup size={24} />
-        </p>
-        <h1 className={hero ? 'auth-card__title auth-card__title--hero' : 'auth-card__title'} ref={headingRef} tabIndex={-1}>
-          {heading ?? title}
-        </h1>
-        {children}
+      <LiquidGlass variant="panel" tint="strong" className={['auth-card', sub ? 'auth-card--sub' : ''].join(' ')}>
+        <div className="auth-card__content">
+          {onBack ? (
+            <button type="button" className="auth-back" onClick={onBack}>
+              <ChevronLeft aria-hidden="true" />
+              {COPY.back}
+            </button>
+          ) : null}
+          <p className="auth-card__brand">
+            <BrandLockup size={24} />
+          </p>
+          <h1 className={hero ? 'auth-card__title auth-card__title--hero' : 'auth-card__title'} ref={headingRef} tabIndex={-1}>
+            {heading ?? title}
+          </h1>
+          {children}
+        </div>
         {/* The mark, rebuilt at card size: one hairline with the accent tick standing on it at two thirds. */}
         <div className="auth-card__reading" aria-hidden="true" />
         {note ? <p className="auth-card__note">{note}</p> : null}
@@ -95,43 +176,811 @@ function AuthCard({
   );
 }
 
-export function SignInScreen() {
-  const { signIn } = useAuth();
-  const { pathname, search } = useLocation();
-  const [opening, setOpening] = useState(false);
-  // Coming back with the browser's Back button can restore this page from the cache: show the button again.
-  useEffect(() => {
-    const onShow = (e: PageTransitionEvent) => {
-      if (e.persisted) setOpening(false);
-    };
-    window.addEventListener('pageshow', onShow);
-    return () => window.removeEventListener('pageshow', onShow);
-  }, []);
+// ---------- small pieces ----------
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function emailError(email: string): string | undefined {
+  if (!email.trim()) return COPY.enterEmail;
+  if (!EMAIL_RE.test(email.trim())) return COPY.emailFormat;
+  return undefined;
+}
+
+/** Form-level problem, directly above the main button. */
+function FormAlert({ error }: { error: MappedError | null }) {
+  if (!error?.message || error.field) return null;
   return (
-    <AuthCard title={COPY.signInTitle} heading={<SignInHeading />} hero note={COPY.signInNote}>
+    <p className="auth-alert" role="alert">
+      <CircleAlert aria-hidden="true" />
+      <span>{error.message}</span>
+    </p>
+  );
+}
+
+function PasswordInput({
+  label,
+  inputRef,
+  autoComplete,
+  error,
+  rules = false,
+  onInput,
+  onBlur,
+  name,
+}: {
+  label: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  autoComplete: 'current-password' | 'new-password';
+  error?: string;
+  rules?: boolean;
+  onInput?: () => void;
+  onBlur?: () => void;
+  name: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <Field label={label} error={error} className="auth-field">
+      {(p) => (
+        <div className="auth-input-wrap">
+          <input
+            {...p}
+            ref={inputRef}
+            name={name}
+            className="auth-input auth-input--with-toggle"
+            type={shown ? 'text' : 'password'}
+            autoComplete={autoComplete}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            // iOS and Safari: the suggested strong password must pass the pool's rules.
+            {...(rules ? { passwordrules: PASSWORD_RULES_ATTR } : {})}
+            onInput={onInput}
+            onBlur={onBlur}
+          />
+          <button
+            type="button"
+            className="auth-toggle"
+            aria-pressed={shown}
+            aria-controls={p.id}
+            aria-label={shown ? `${COPY.hide} password` : `${COPY.show} password`}
+            onClick={() => {
+              const el = inputRef.current;
+              const start = el?.selectionStart ?? null;
+              const end = el?.selectionEnd ?? null;
+              flushSync(() => setShown((v) => !v));
+              if (el) {
+                el.focus();
+                if (start !== null && end !== null) el.setSelectionRange(start, end);
+              }
+            }}
+          >
+            {shown ? COPY.hide : COPY.show}
+          </button>
+        </div>
+      )}
+    </Field>
+  );
+}
+
+function CodeInput({ label, inputRef, error }: { label: string; inputRef: RefObject<HTMLInputElement | null>; error?: string }) {
+  return (
+    <Field label={label} error={error} className="auth-field">
+      {(p) => (
+        <input
+          {...p}
+          ref={inputRef}
+          name="code"
+          className="auth-input auth-input--code"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={6}
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          spellCheck={false}
+          onInput={(e) => {
+            const el = e.currentTarget;
+            const digits = el.value.replace(/\D/g, '').slice(0, 6);
+            if (digits !== el.value) el.value = digits;
+          }}
+          onPaste={(e) => {
+            const text = e.clipboardData.getData('text');
+            const digits = text.replace(/\D/g, '').slice(0, 6);
+            if (digits !== text) {
+              e.preventDefault();
+              e.currentTarget.value = digits;
+            }
+          }}
+        />
+      )}
+    </Field>
+  );
+}
+
+/** Five rows, each with an icon whose shape changes (circle, circle with a tick) and hidden words. */
+function PasswordChecklist({ met, summary }: { met: boolean[]; summary: string }) {
+  const id = useId();
+  return (
+    <div className="auth-rules">
+      <p className="auth-rules__heading" id={id}>
+        {COPY.rulesHeading}
+      </p>
+      <ul className="auth-rules__list" aria-labelledby={id}>
+        {PASSWORD_RULES.map((rule, i) => {
+          const ok = met[i] ?? false;
+          return (
+            <li key={rule.key} className="auth-rules__row" data-met={ok || undefined}>
+              {ok ? <CircleCheck aria-hidden="true" /> : <Circle aria-hidden="true" />}
+              <span>
+                {rule.label}
+                <span className="visually-hidden">{ok ? ', done' : ', not yet'}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="visually-hidden" aria-live="polite">
+        {summary}
+      </p>
+    </div>
+  );
+}
+
+function usePasswordRules(ref: RefObject<HTMLInputElement | null>) {
+  const [met, setMet] = useState<boolean[]>(() => PASSWORD_RULES.map(() => false));
+  const [summary, setSummary] = useState('');
+  const update = useCallback(() => {
+    const pw = ref.current?.value ?? '';
+    setMet(PASSWORD_RULES.map((r) => r.met(pw)));
+  }, [ref]);
+  const announce = useCallback(() => {
+    const pw = ref.current?.value ?? '';
+    const n = PASSWORD_RULES.filter((r) => r.met(pw)).length;
+    setSummary(pw ? `${n} of ${PASSWORD_RULES.length} rules met` : '');
+  }, [ref]);
+  return { met, summary, update, announce };
+}
+
+/** Step changes morph the card through a same-document View Transition; no animation without one. */
+function useFlow(initial: FlowState) {
+  const [state, rawDispatch] = useReducer(flowReducer, initial);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const dispatch = useCallback((action: FlowAction) => {
+    const next = flowReducer(stateRef.current, action);
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (next.step !== stateRef.current.step && typeof doc.startViewTransition === 'function' && getMotionPreference() === 'full') {
+      document.documentElement.dataset.authDir = next.back ? 'back' : 'forward';
+      doc.startViewTransition(() => flushSync(() => rawDispatch(action)));
+      return;
+    }
+    rawDispatch(action);
+  }, []);
+  return [state, dispatch] as const;
+}
+
+// ---------- the flow ----------
+
+/** bet-ai's own sign-in: email and password (SRP), first-time password, codes, and reset. */
+export function SignInFlow() {
+  const auth = useAuth();
+  const client = auth.client as CognitoClient;
+  const toasts = useOptionalToast();
+  const [state, dispatch] = useFlow(initialFlow(auth.notice));
+
+  /** Tokens go to the session, anything else to the next step. */
+  const handleStep = useCallback(
+    (step: AuthStep, toast?: string) => {
+      if (step.kind === 'tokens') {
+        if (toast) toasts?.toast({ title: toast, tone: 'positive' });
+        auth.adoptTokens(step.tokens);
+        return;
+      }
+      dispatch({ type: 'challenge', challenge: step.challenge });
+    },
+    [auth, dispatch, toasts],
+  );
+
+  const fail = useCallback((err: unknown, step: AuthStepName) => {
+    const mapped = mapError(err, step);
+    dispatch({ type: 'fail', error: mapped });
+    return mapped;
+  }, [dispatch]);
+
+  const back = () => dispatch({ type: 'backToSignIn' });
+
+  switch (state.step) {
+    case 'signIn':
+      return <SignInStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} />;
+    case 'newPassword':
+      return (
+        <NewPasswordStep
+          state={state}
+          onBack={back}
+          onSubmit={async (pw) => {
+            dispatch({ type: 'busy' });
+            try {
+              handleStep(await client.answerNewPassword(state.challenge!, pw), COPY.savedToast);
+            } catch (err) {
+              fail(err, 'newPassword');
+            }
+          }}
+        />
+      );
+    case 'totp':
+      return (
+        <CodeStep
+          state={state}
+          onBack={back}
+          onSubmit={async (code) => {
+            dispatch({ type: 'busy' });
+            try {
+              handleStep(await client.answerTotp(state.challenge!, code));
+            } catch (err) {
+              return fail(err, 'totp');
+            }
+            return null;
+          }}
+        />
+      );
+    case 'mfaSetup':
+      return <SetupStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} onBack={back} />;
+    case 'forgotRequest':
+      return (
+        <ForgotRequestStep
+          state={state}
+          dispatch={dispatch}
+          onBack={back}
+          onSubmit={async (email) => {
+            dispatch({ type: 'busy' });
+            try {
+              await client.forgotPassword(email);
+              dispatch({ type: 'codeSent', at: Date.now() });
+            } catch (err) {
+              fail(err, 'forgotRequest');
+            }
+          }}
+        />
+      );
+    case 'forgotConfirm':
+      return (
+        <ForgotConfirmStep
+          state={state}
+          onBack={back}
+          onResend={async () => {
+            dispatch({ type: 'busy' });
+            try {
+              await client.forgotPassword(state.email);
+              dispatch({ type: 'codeSent', at: Date.now() });
+            } catch (err) {
+              fail(err, 'forgotRequest');
+            }
+          }}
+          onSubmit={async (code, pw) => {
+            dispatch({ type: 'busy' });
+            try {
+              await client.confirmForgotPassword(state.email, code, pw);
+            } catch (err) {
+              return fail(err, 'forgotConfirm');
+            }
+            // Sign straight in with the new password. If that needs a code, show that step.
+            try {
+              handleStep(await client.signIn(state.email, pw), COPY.changedToast);
+            } catch {
+              dispatch({ type: 'changed' });
+            }
+            return null;
+          }}
+        />
+      );
+    case 'changed':
+      return (
+        <AuthCard title={COPY.changedTitle} sub>
+          <p className="auth-card__text">{COPY.changedBody}</p>
+          <div className="auth-form">
+            <Button variant="primary" size="lg" block onClick={back}>
+              {COPY.signInButton}
+            </Button>
+          </div>
+        </AuthCard>
+      );
+  }
+}
+
+interface StepProps {
+  state: FlowState;
+}
+
+function SignInStep({
+  state,
+  dispatch,
+  client,
+  onStep,
+  fail,
+}: StepProps & {
+  dispatch: (a: FlowAction) => void;
+  client: CognitoClient;
+  onStep: (s: AuthStep) => void;
+  fail: (err: unknown, step: AuthStepName) => MappedError;
+}) {
+  const pwRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [pwEmpty, setPwEmpty] = useState(false);
+  const emailErr = submitted ? emailError(state.email) : undefined;
+  const pwErr = submitted && pwEmpty ? COPY.enterPassword : undefined;
+
+  // Coming back from "Password changed" or a reset: the email is there, so start on the password.
+  useEffect(() => {
+    if (state.back && state.email) pwRef.current?.focus();
+  }, [state.back, state.email]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (state.busy) return;
+    setSubmitted(true);
+    const password = pwRef.current?.value ?? '';
+    setPwEmpty(!password);
+    const eErr = emailError(state.email);
+    if (eErr) {
+      emailRef.current?.focus();
+      return;
+    }
+    if (!password) {
+      pwRef.current?.focus();
+      return;
+    }
+    dispatch({ type: 'busy' });
+    try {
+      onStep(await client.signIn(state.email.trim(), password));
+    } catch (err) {
+      const mapped = fail(err, 'signIn');
+      if (mapped.field === 'password' && pwRef.current) {
+        pwRef.current.value = '';
+        pwRef.current.focus();
+      }
+    }
+  }
+
+  const notice = state.notice === 'signedOut' ? COPY.signedOut : state.notice === 'expired' ? COPY.expired : null;
+  const error = state.error ? { message: state.error.message } : null;
+
+  return (
+    <AuthCard title={COPY.signInTitle} heading={<SignInHeading />} hero busy={state.busy}>
       <p className="auth-card__text">{COPY.signInBody}</p>
-      <Button
-        variant="primary"
-        size="lg"
-        block
-        className="btn--glow"
-        icon={<LockKeyhole aria-hidden="true" />}
-        loading={opening}
-        loadingLabel={COPY.signInLoading}
-        onClick={() => {
-          setOpening(true);
-          signIn(`${pathname}${search}`);
-        }}
-      >
-        {COPY.signInButton}
-      </Button>
+      {notice ? (
+        <p className="auth-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
+      <form className="auth-form" noValidate onSubmit={submit} aria-label={COPY.signInButton}>
+        <Field label={COPY.email} error={emailErr} className="auth-field">
+          {(p) => (
+            <input
+              {...p}
+              ref={emailRef}
+              className="auth-input"
+              type="email"
+              name="email"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={state.email}
+              onChange={(e) => dispatch({ type: 'email', email: e.target.value })}
+            />
+          )}
+        </Field>
+        <PasswordInput
+          label={COPY.password}
+          name="password"
+          inputRef={pwRef}
+          autoComplete="current-password"
+          error={pwErr}
+          onInput={() => submitted && setPwEmpty(!(pwRef.current?.value ?? ''))}
+        />
+        <FormAlert error={error} />
+        <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.signInLoading}>
+          {COPY.signInButton}
+        </Button>
+        <button type="button" className="auth-link" onClick={() => dispatch({ type: 'forgot' })}>
+          {COPY.forgotLink}
+        </button>
+      </form>
     </AuthCard>
   );
 }
 
+/** New password plus "Type it again" with the live checklist. Used by the first sign-in and the reset. */
+function useNewPasswordFields(serverError: MappedError | null) {
+  const pwRef = useRef<HTMLInputElement>(null);
+  const againRef = useRef<HTMLInputElement>(null);
+  const rules = usePasswordRules(pwRef);
+  const [submitted, setSubmitted] = useState(false);
+  const [errs, setErrs] = useState<{ pw?: string; again?: string }>({});
+
+  const validate = useCallback((touchAgain: boolean) => {
+    const pw = pwRef.current?.value ?? '';
+    const again = againRef.current?.value ?? '';
+    const next = {
+      pw: !pw ? COPY.enterNewPassword : !passwordOk(pw) ? AUTH_ERRORS.invalidPassword : undefined,
+      again: touchAgain && again && again !== pw ? COPY.noMatch : touchAgain && !again && pw ? COPY.noMatch : undefined,
+    };
+    setErrs(next);
+    return next;
+  }, []);
+
+  const serverPwErr = serverError?.field === 'newPassword' ? serverError.message : undefined;
+
+  const fields = (
+    <>
+      <PasswordInput
+        label={COPY.newPassword}
+        name="new-password"
+        inputRef={pwRef}
+        autoComplete="new-password"
+        rules
+        error={(submitted ? errs.pw : undefined) ?? serverPwErr}
+        onInput={() => {
+          rules.update();
+          if (submitted) validate(true);
+        }}
+        onBlur={rules.announce}
+      />
+      <PasswordChecklist met={rules.met} summary={rules.summary} />
+      <PasswordInput
+        label={COPY.again}
+        name="new-password-again"
+        inputRef={againRef}
+        autoComplete="new-password"
+        rules
+        error={errs.again}
+        onBlur={() => {
+          if (againRef.current?.value) validate(true);
+        }}
+        onInput={() => submitted && validate(true)}
+      />
+    </>
+  );
+
+  /** On submit: the password when it is fine, else null (and focus goes to the first problem). */
+  const read = (): string | null => {
+    setSubmitted(true);
+    const r = validate(true);
+    if (r.pw) {
+      pwRef.current?.focus();
+      return null;
+    }
+    if (r.again) {
+      againRef.current?.focus();
+      return null;
+    }
+    return pwRef.current?.value ?? null;
+  };
+
+  return { fields, read, pwRef };
+}
+
+function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () => void; onSubmit: (pw: string) => Promise<void> }) {
+  const np = useNewPasswordFields(state.error);
+  return (
+    <AuthCard title={COPY.newPasswordTitle} sub onBack={onBack} busy={state.busy}>
+      <p className="auth-card__text">{COPY.newPasswordBody}</p>
+      <form
+        className="auth-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (state.busy) return;
+          const pw = np.read();
+          if (pw) void onSubmit(pw);
+        }}
+      >
+        {/* So the password manager saves the new password to the right account. */}
+        <input className="visually-hidden" type="text" name="username" autoComplete="username" value={state.challenge?.email ?? state.email} readOnly tabIndex={-1} aria-hidden="true" />
+        {np.fields}
+        <FormAlert error={state.error} />
+        <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.saving}>
+          {COPY.savePassword}
+        </Button>
+      </form>
+    </AuthCard>
+  );
+}
+
+function CodeStep({
+  state,
+  onBack,
+  onSubmit,
+}: StepProps & { onBack: () => void; onSubmit: (code: string) => Promise<MappedError | null> }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [localErr, setLocalErr] = useState<string | undefined>();
+  const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
+  return (
+    <AuthCard title={COPY.totpTitle} sub onBack={onBack} busy={state.busy}>
+      <p className="auth-card__text">{COPY.totpBody}</p>
+      <form
+        className="auth-form"
+        noValidate
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (state.busy) return;
+          const code = ref.current?.value ?? '';
+          if (code.length !== 6) {
+            setLocalErr(COPY.enterCode);
+            ref.current?.focus();
+            return;
+          }
+          setLocalErr(undefined);
+          const err = await onSubmit(code);
+          if (err?.field === 'code' && ref.current) {
+            ref.current.value = '';
+            ref.current.focus();
+          }
+        }}
+      >
+        <CodeInput label={COPY.code6} inputRef={ref} error={fieldErr} />
+        <FormAlert error={state.error} />
+        <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.checking}>
+          {COPY.continue}
+        </Button>
+      </form>
+    </AuthCard>
+  );
+}
+
+/** Groups of four, so the key is easy to read and type. */
+function groupKey(key: string): string {
+  return key.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function SetupStep({
+  state,
+  dispatch,
+  client,
+  onStep,
+  fail,
+  onBack,
+}: StepProps & {
+  dispatch: (a: FlowAction) => void;
+  client: CognitoClient;
+  onStep: (s: AuthStep) => void;
+  fail: (err: unknown, step: AuthStepName) => MappedError;
+  onBack: () => void;
+}) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [copied, setCopied] = useState(false);
+  const [localErr, setLocalErr] = useState<string | undefined>();
+  const asked = useRef(false);
+  const { challenge, setup } = state;
+  const coarse = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+
+  useEffect(() => {
+    if (setup || !challenge || asked.current) return;
+    asked.current = true;
+    dispatch({ type: 'busy' });
+    client.startTotpSetup(challenge).then(
+      (s) => dispatch({ type: 'setup', setup: s }),
+      (err: unknown) => fail(err, 'mfaSetup'),
+    );
+  }, [setup, challenge, client, dispatch, fail]);
+
+  const link = setup && challenge ? `otpauth://totp/bet-ai:${encodeURIComponent(challenge.email)}?secret=${setup.secret}&issuer=bet-ai` : null;
+  const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
+
+  return (
+    <AuthCard title={COPY.setupTitle} sub onBack={onBack} busy={state.busy}>
+      <p className="auth-card__text">{COPY.setupBody}</p>
+      {!setup ? (
+        state.error ? (
+          <div className="auth-form">
+            <FormAlert error={state.error} />
+          </div>
+        ) : (
+          <p className="auth-card__text auth-card__status auth-setup__loading" role="status">
+            <LoaderCircle className="auth-card__spinner" aria-hidden="true" />
+            <Ellipsis className="auth-card__dots" aria-hidden="true" />
+            {COPY.setupLoading}
+          </p>
+        )
+      ) : (
+        <form
+          className="auth-form"
+          noValidate
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (state.busy || !challenge) return;
+            const code = ref.current?.value ?? '';
+            if (code.length !== 6) {
+              setLocalErr(COPY.enterCode);
+              ref.current?.focus();
+              return;
+            }
+            setLocalErr(undefined);
+            dispatch({ type: 'busy' });
+            try {
+              onStep(await client.finishTotpSetup(challenge, setup, code));
+            } catch (err) {
+              const m = fail(err, 'mfaSetup');
+              if (m.field === 'code' && ref.current) {
+                ref.current.value = '';
+                ref.current.focus();
+              }
+            }
+          }}
+        >
+          {coarse && link ? (
+            <a className="btn btn--secondary btn--lg btn--block auth-setup__phone" href={link}>
+              <span className="btn__icon">
+                <Smartphone aria-hidden="true" />
+              </span>
+              <span className="btn__label">{COPY.setupPhone}</span>
+            </a>
+          ) : null}
+          <div className="auth-setup__key">
+            <p className="auth-setup__key-label">{COPY.setupKeyLabel}</p>
+            <p className="auth-setup__key-value" translate="no">
+              {groupKey(setup.secret)}
+            </p>
+            <button
+              type="button"
+              className="auth-link auth-setup__copy"
+              onClick={() => {
+                void navigator.clipboard?.writeText(setup.secret).then(() => setCopied(true), () => undefined);
+              }}
+            >
+              <Copy aria-hidden="true" />
+              <span aria-live="polite">{copied ? COPY.copied : COPY.copyKey}</span>
+            </button>
+          </div>
+          <CodeInput label={COPY.code6} inputRef={ref} error={fieldErr} />
+          <FormAlert error={state.error} />
+          <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.checking}>
+            {COPY.setupButton}
+          </Button>
+        </form>
+      )}
+    </AuthCard>
+  );
+}
+
+function ForgotRequestStep({
+  state,
+  dispatch,
+  onBack,
+  onSubmit,
+}: StepProps & { dispatch: (a: FlowAction) => void; onBack: () => void; onSubmit: (email: string) => Promise<void> }) {
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const emailErr = submitted ? emailError(state.email) : undefined;
+  return (
+    <AuthCard title={COPY.resetTitle} sub onBack={onBack} busy={state.busy}>
+      <p className="auth-card__text">{COPY.resetBody}</p>
+      {state.notice === 'resetRequired' ? (
+        <p className="auth-notice" role="status">
+          {COPY.resetRequired}
+        </p>
+      ) : null}
+      <form
+        className="auth-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (state.busy) return;
+          setSubmitted(true);
+          if (emailError(state.email)) {
+            emailRef.current?.focus();
+            return;
+          }
+          void onSubmit(state.email.trim());
+        }}
+      >
+        <Field label={COPY.email} error={emailErr} className="auth-field">
+          {(p) => (
+            <input
+              {...p}
+              ref={emailRef}
+              className="auth-input"
+              type="email"
+              name="email"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={state.email}
+              onChange={(e) => dispatch({ type: 'email', email: e.target.value })}
+            />
+          )}
+        </Field>
+        <FormAlert error={state.error} />
+        <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.sending}>
+          {COPY.sendCode}
+        </Button>
+      </form>
+    </AuthCard>
+  );
+}
+
+function useSecondsLeft(sentAt: number | null): number {
+  const calc = () => (sentAt ? Math.max(0, RESEND_WAIT_S - Math.floor((Date.now() - sentAt) / 1000)) : 0);
+  const [left, setLeft] = useState(calc);
+  useEffect(() => {
+    setLeft(calc());
+    if (!sentAt) return;
+    const t = setInterval(() => {
+      const v = calc();
+      setLeft(v);
+      if (v === 0) clearInterval(t);
+    }, 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentAt]);
+  return left;
+}
+
+function ForgotConfirmStep({
+  state,
+  onBack,
+  onResend,
+  onSubmit,
+}: StepProps & { onBack: () => void; onResend: () => Promise<void>; onSubmit: (code: string, pw: string) => Promise<MappedError | null> }) {
+  const codeRef = useRef<HTMLInputElement>(null);
+  const np = useNewPasswordFields(state.error);
+  const [codeErr, setCodeErr] = useState<string | undefined>();
+  const left = useSecondsLeft(state.sentAt);
+  const fieldCodeErr = codeErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
+  return (
+    <AuthCard title={COPY.checkTitle} sub onBack={onBack} busy={state.busy}>
+      <p className="auth-card__text">{COPY.checkBody(state.email)}</p>
+      <form
+        className="auth-form"
+        noValidate
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (state.busy) return;
+          const code = codeRef.current?.value ?? '';
+          const pw = np.read();
+          if (code.length !== 6) {
+            setCodeErr(COPY.enterCode);
+            codeRef.current?.focus();
+            return;
+          }
+          setCodeErr(undefined);
+          if (!pw) return;
+          const err = await onSubmit(code, pw);
+          if (err?.field === 'code') codeRef.current?.focus();
+          if (err?.field === 'newPassword') np.pwRef.current?.focus();
+        }}
+      >
+        <input className="visually-hidden" type="text" name="username" autoComplete="username" value={state.email} readOnly tabIndex={-1} aria-hidden="true" />
+        <CodeInput label={COPY.code} inputRef={codeRef} error={fieldCodeErr} />
+        {np.fields}
+        <FormAlert error={state.error} />
+        <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.saving}>
+          {COPY.saveNewPassword}
+        </Button>
+        <button
+          type="button"
+          className="auth-link"
+          aria-disabled={left > 0 || state.busy || undefined}
+          onClick={() => {
+            if (left > 0 || state.busy) return;
+            void onResend();
+          }}
+        >
+          <span aria-live="off">{left > 0 ? COPY.resendIn(left) : COPY.resend}</span>
+        </button>
+      </form>
+    </AuthCard>
+  );
+}
+
+// ---------- loading, errors, the gate, the old callback ----------
+
 export function SigningInScreen() {
   return (
-    <AuthCard title={COPY.loadingTitle} busy>
+    <AuthCard title={COPY.loadingTitle} busy note={null}>
       <p className="auth-card__text auth-card__status" role="status">
         <LoaderCircle className="auth-card__spinner" aria-hidden="true" />
         {/* Reduced motion: no spinning, a still three-dot glyph and the word instead. */}
@@ -143,27 +992,19 @@ export function SigningInScreen() {
   );
 }
 
-export function SignInErrorScreen({ message }: { message: string | null }) {
-  const { reset, signIn } = useAuth();
+export function SignInErrorScreen({ message, onRetry }: { message: string | null; onRetry?: () => void }) {
+  const { reset } = useAuth();
   return (
     <AuthCard title={COPY.errorTitle}>
       <p className="auth-card__text auth-card__problem" role="alert">
         <CircleAlert className="auth-card__alert" aria-hidden="true" />
         <span>{message ?? 'We could not sign you in. Please try again.'}</span>
       </p>
-      <Button
-        variant="primary"
-        size="lg"
-        block
-        className="btn--glow"
-        icon={<RotateCcw aria-hidden="true" />}
-        onClick={() => {
-          reset();
-          signIn('/');
-        }}
-      >
-        {COPY.retry}
-      </Button>
+      <div className="auth-form">
+        <Button variant="primary" size="lg" block onClick={onRetry ?? reset}>
+          {COPY.retry}
+        </Button>
+      </div>
     </AuthCard>
   );
 }
@@ -175,16 +1016,23 @@ export function SignInErrorScreen({ message }: { message: string | null }) {
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { mode, status, message } = useAuth();
   if (mode === 'dev') return <>{children}</>;
-  if (mode === 'broken') return <AuthCard title={COPY.brokenTitle}><p className="auth-card__text" role="alert">{COPY.brokenBody}</p></AuthCard>;
+  if (mode === 'broken')
+    return (
+      <AuthCard title={COPY.brokenTitle} note={null}>
+        <p className="auth-card__text" role="alert">
+          {COPY.brokenBody}
+        </p>
+      </AuthCard>
+    );
   if (status === 'signedIn') return <>{children}</>;
   if (status === 'restoring' || status === 'exchanging') return <SigningInScreen />;
   if (status === 'error') return <SignInErrorScreen message={message} />;
-  return <SignInScreen />;
+  return <SignInFlow />;
 }
 
-/** The page Cognito sends the browser back to (`/auth/callback?code=...&state=...`). */
+/** The page the old Cognito Hosted UI sends the browser back to (`/auth/callback?code=...&state=...`). */
 export function AuthCallbackPage() {
-  const { mode, status, message, completeSignIn } = useAuth();
+  const { mode, status, message, completeSignIn, reset } = useAuth();
   const { search } = useLocation();
   const navigate = useNavigate();
   const hasAnswer = /[?&](code|error)=/.test(search);
@@ -207,6 +1055,15 @@ export function AuthCallbackPage() {
 
   // Nothing to trade (the page was opened by hand, or reloaded after it already worked): go home.
   if (mode !== 'cognito' || !hasAnswer) return <Navigate to="/" replace />;
-  if (status === 'error') return <SignInErrorScreen message={message} />;
+  if (status === 'error')
+    return (
+      <SignInErrorScreen
+        message={message}
+        onRetry={() => {
+          reset();
+          navigate('/', { replace: true });
+        }}
+      />
+    );
   return <SigningInScreen />;
 }

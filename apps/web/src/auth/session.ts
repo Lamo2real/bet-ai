@@ -1,5 +1,10 @@
 /**
- * Sign-in session for Cognito (Hosted UI, OAuth 2.0 authorization code flow with PKCE, public client).
+ * Sign-in session for Cognito (public app client, no secret).
+ *
+ * People sign in on bet-ai's own screens (AuthScreens.tsx), which talk to the Cognito user pool API with
+ * SRP (cognito/client.ts) and hand the tokens to `adoptTokens`. Refresh uses REFRESH_TOKEN_AUTH and sign
+ * out revokes the refresh token. The old Hosted UI path (OAuth 2.0 code flow with PKCE, `signIn` and
+ * `/auth/callback`) still works, so a sign-in started before the switch finishes, but nothing starts it.
  *
  * Where things live (see docs/SECURITY.md):
  * - ACCESS TOKEN: memory only (a variable in this object). Gone on reload, never written anywhere.
@@ -11,6 +16,8 @@
  * - The ID token is ignored and thrown away. Nothing is ever logged.
  */
 import type { CognitoConfig } from './config';
+import { CognitoError } from './cognito/idp';
+import type { CognitoClient, Tokens } from './cognito/types';
 import { challengeFor, createVerifier, randomString } from './pkce';
 
 export const SIGN_IN_ERROR = 'We could not sign you in. Please try again.';
@@ -27,10 +34,14 @@ const MIN_LIFETIME_MS = 15_000;
 
 export type AuthStatus = 'restoring' | 'signedOut' | 'exchanging' | 'signedIn' | 'error';
 
+/** Why the sign-in screen is showing: after Sign out, or because the session ran out. */
+export type SignedOutNotice = 'signedOut' | 'expired' | null;
+
 export interface AuthState {
   status: AuthStatus;
   /** Plain message when status is "error". */
   message: string | null;
+  notice: SignedOutNotice;
 }
 
 export interface SessionDeps {
@@ -39,6 +50,8 @@ export interface SessionDeps {
   now: () => number;
   /** Sends the browser to another address (the Cognito pages). */
   redirect: (url: string) => void;
+  /** The user pool API (sign in, refresh, revoke). Without it the old Hosted UI token endpoint is used. */
+  client: CognitoClient | null;
 }
 
 function defaultDeps(): SessionDeps {
@@ -47,6 +60,7 @@ function defaultDeps(): SessionDeps {
     storage: globalThis.sessionStorage,
     now: () => Date.now(),
     redirect: (url) => globalThis.location.assign(url),
+    client: null,
   };
 }
 
@@ -70,7 +84,7 @@ export class AuthSession {
   constructor(config: CognitoConfig, deps: Partial<SessionDeps> = {}) {
     this.config = config;
     this.deps = { ...defaultDeps(), ...deps };
-    this.state = { status: this.readStore(KEY_REFRESH) ? 'restoring' : 'signedOut', message: null };
+    this.state = { status: this.readStore(KEY_REFRESH) ? 'restoring' : 'signedOut', message: null, notice: null };
   }
 
   // ---- state, for React (useSyncExternalStore) ----
@@ -82,8 +96,8 @@ export class AuthSession {
     return () => this.listeners.delete(listener);
   };
 
-  private setState(status: AuthStatus, message: string | null = null): void {
-    this.state = { status, message };
+  private setState(status: AuthStatus, message: string | null = null, notice: SignedOutNotice = null): void {
+    this.state = { status, message, notice };
     for (const l of this.listeners) l();
   }
 
@@ -115,6 +129,10 @@ export class AuthSession {
 
   /** `returnTo` is an in-app path to open after sign-in. */
   async signIn(returnTo = '/'): Promise<void> {
+    if (!this.config.hostedDomain) {
+      this.setState('error', SIGN_IN_ERROR);
+      return;
+    }
     try {
       const verifier = createVerifier();
       const state = randomString(24);
@@ -188,6 +206,7 @@ export class AuthSession {
   // ---- tokens ----
 
   private async postToken(form: Record<string, string>): Promise<TokenReply> {
+    if (!this.config.hostedDomain) throw new TokenError(0);
     const res = await this.deps.fetch(new URL('/oauth2/token', this.config.hostedDomain).toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -215,6 +234,11 @@ export class AuthSession {
     }
     this.schedule(expiresIn * 1000);
     this.setState('signedIn');
+  }
+
+  /** Tokens from bet-ai's own sign-in screens (the user pool API). The ID token is never passed in. */
+  adoptTokens(tokens: Tokens): void {
+    this.acceptTokens({ access_token: tokens.accessToken, expires_in: tokens.expiresIn, refresh_token: tokens.refreshToken }, null);
   }
 
   private currentRefreshToken(): string | null {
@@ -260,18 +284,27 @@ export class AuthSession {
     if (this.refreshing) return this.refreshing;
     const refreshToken = this.currentRefreshToken();
     if (!refreshToken) return Promise.resolve(null);
+    const client = this.deps.client;
     const run = (async () => {
       try {
-        const reply = await this.postToken({
-          grant_type: 'refresh_token',
-          client_id: this.config.clientId,
-          refresh_token: refreshToken,
-        });
-        this.acceptTokens(reply, refreshToken);
+        if (client) {
+          const t = await client.refresh(refreshToken);
+          this.acceptTokens({ access_token: t.accessToken, expires_in: t.expiresIn, refresh_token: t.refreshToken }, refreshToken);
+        } else {
+          const reply = await this.postToken({
+            grant_type: 'refresh_token',
+            client_id: this.config.clientId,
+            refresh_token: refreshToken,
+          });
+          this.acceptTokens(reply, refreshToken);
+        }
         return this.accessToken;
       } catch (err) {
         // Cognito said no (expired or revoked): start over. A network failure keeps what we have.
-        if (err instanceof TokenError && (err.status === 400 || err.status === 401)) this.forget('signedOut');
+        const refused =
+          (err instanceof TokenError && (err.status === 400 || err.status === 401)) ||
+          (err instanceof CognitoError && err.status >= 400 && err.status < 500);
+        if (refused) this.forget('signedOut', this.state.status === 'signedIn' ? 'expired' : null);
         return null;
       } finally {
         this.refreshing = null;
@@ -281,31 +314,35 @@ export class AuthSession {
     return run;
   }
 
-  /** Drops every token and shows the sign-in screen. */
-  giveUp = (): void => this.forget('signedOut');
+  /** Drops every token and shows the sign-in screen, saying the session ended. */
+  giveUp = (): void => this.forget('signedOut', 'expired');
 
-  private forget(status: AuthStatus): void {
+  private forget(status: AuthStatus, notice: SignedOutNotice = null): void {
     this.accessToken = null;
     this.expiresAt = 0;
     this.memoryRefresh = null;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.removeStore(KEY_REFRESH);
-    this.setState(status);
+    this.setState(status, null, notice);
   }
 
   // ---- sign out ----
 
-  /** Clears everything, then asks Cognito to end its session and send the person back to the app. */
+  /**
+   * Signs out on this device. Local tokens go first, so the screen changes at once. Then the refresh
+   * token is revoked at Cognito (best effort, errors ignored). No redirect and no GlobalSignOut (that
+   * would sign out every device). An access token already issued stays valid until it runs out (at most
+   * 60 minutes), because the API's JWT check does not look up revocations (docs/SECURITY.md).
+   */
   signOut(): void {
-    this.forget('signedOut');
+    const refreshToken = this.currentRefreshToken();
+    this.forget('signedOut', 'signedOut');
     this.removeStore(KEY_VERIFIER);
     this.removeStore(KEY_STATE);
     this.removeStore(KEY_RETURN);
-    const url = new URL('/logout', this.config.hostedDomain);
-    url.searchParams.set('client_id', this.config.clientId);
-    url.searchParams.set('logout_uri', this.config.logoutUri);
-    this.deps.redirect(url.toString());
+    const client = this.deps.client;
+    if (client && refreshToken) void client.revoke(refreshToken).catch(() => undefined);
   }
 
   /** Back to a clean sign-in screen after an error. */
