@@ -1,5 +1,5 @@
 /**
- * ACCEPT BET flow.
+ * ACCEPT BET flow. This file holds the state machine; acceptSteps.tsx draws each step.
  *
  * 1. Confirm: says exactly what will happen, in plain words.
  * 2. Submitting: "Checking the price again..." (the server revalidates).
@@ -20,30 +20,26 @@
  * same key, so the server can never create a second bet. New terms after a
  * re-approval are a new attempt with a new key.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, CircleCheck, CircleHelp, CircleX, LoaderCircle, OctagonX, TriangleExclamationPoint } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { AcceptOutcome, BetIntent, Money, Recommendation } from '../../../api/types';
-import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, useBet } from '../../../api/hooks';
+import { SENDING_POLL_FOR_MS, useAcceptRecommendation, useBet } from '../../../api/hooks';
 import { ApiClientError, errorMessage } from '../../../api/client';
-import { formatMoney, formatOdds } from '../../../lib/format';
-import { useMotionPreference } from '../../../lib/motion/preference';
-import { DUR } from '../../../lib/motion/tokens';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { useViewport } from '../../../app/useViewport';
-import { Button } from '../../ui/Button';
-import { TickFigure } from '../../ui/TickFigure';
 import { newIdempotencyKey } from '../common/hooks';
-import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
-import { BET_STATE_INFO, settingForBlockCode } from '../common/labels';
-import { betTitle, returnFor } from './recFormat';
-import { TableScroll } from '../common/TableScroll';
-
-interface Terms {
-  key: string;
-  odds: string;
-  stake: Money;
-}
+import {
+  blockedStep,
+  confirmStep,
+  errorStep,
+  placedStep,
+  reapprovalStep,
+  refusedStep,
+  sendingStep,
+  submittingStep,
+  unsureStep,
+  type StepView,
+  type Terms,
+} from './acceptSteps';
 
 type Step =
   | { kind: 'confirm'; terms: Terms }
@@ -83,184 +79,6 @@ function intentResult(intent: BetIntent): AcceptResultKind {
   }
 }
 
-/** Block codes that mean a loss limit was reached (yours, or the per-provider cap). */
-const LOSS_LIMIT_CODES = new Set(['DAILY_LOSS', 'PROVIDER_DAILY_LOSS_CAP']);
-
-function isLossLimitCode(code: string): boolean {
-  return LOSS_LIMIT_CODES.has(code);
-}
-
-function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
-  const ret = returnFor(terms.stake, terms.odds);
-  // Words wrap and read from the start; only the three figures sit right-aligned in tabular mono.
-  return (
-    <dl className="accept-summary">
-      <div>
-        <dt>The bet</dt>
-        <dd>{betTitle(rec)}</dd>
-      </div>
-      <div>
-        <dt>Match</dt>
-        <dd>
-          {rec.fixture.homeTeam} vs {rec.fixture.awayTeam}
-        </dd>
-      </div>
-      <div>
-        <dt>Bookmaker</dt>
-        <dd>{rec.quote.bookmaker}</dd>
-      </div>
-      <div>
-        <dt>Odds</dt>
-        <dd className="accept-summary__figure">
-          <TickFigure value={formatOdds(terms.odds)} decimal={terms.odds} frozen />
-        </dd>
-      </div>
-      <div>
-        <dt>Stake</dt>
-        <dd className="accept-summary__figure">
-          <TickFigure value={formatMoney(terms.stake)} decimal={terms.stake.amount} frozen />
-        </dd>
-      </div>
-      <div>
-        <dt>Pays back if it wins</dt>
-        <dd className="accept-summary__figure">
-          <TickFigure value={formatMoney(ret)} decimal={ret.amount} frozen />
-        </dd>
-      </div>
-    </dl>
-  );
-}
-
-/**
- * A "Now" figure in the new terms table: rolls once from what you saw to the new value when the table
- * mounts, and always lands on the exact string. Screen readers get only the final value.
- */
-function RollOnce({ from, to, decimalFrom, decimalTo }: { from: string; to: string; decimalFrom: string; decimalTo: string }) {
-  const [shown, setShown] = useState({ value: from, decimal: decimalFrom });
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setShown({ value: to, decimal: decimalTo }));
-    return () => cancelAnimationFrame(frame);
-  }, [to, decimalTo]);
-  return (
-    <>
-      <span className="visually-hidden">{to}</span>
-      <span aria-hidden="true">
-        <TickFigure value={shown.value} decimal={shown.decimal} />
-      </span>
-    </>
-  );
-}
-
-/** False until the price-moved roll is over (at once under reduced motion). */
-function useRollDone(): boolean {
-  const reduced = useMotionPreference() === 'reduced';
-  const [done, setDone] = useState(reduced);
-  useEffect(() => {
-    if (reduced) {
-      setDone(true);
-      return;
-    }
-    // One frame for the roll to start, then its --dur-base.
-    const t = setTimeout(() => setDone(true), DUR.base + 32);
-    return () => clearTimeout(t);
-  }, [reduced]);
-  return done;
-}
-
-function Reapproval({
-  terms,
-  newOdds,
-  newStake,
-  reason,
-  isPaper,
-}: {
-  terms: Terms;
-  newOdds: string;
-  newStake: Money;
-  reason: string;
-  isPaper: boolean;
-}) {
-  const oldRet = returnFor(terms.stake, terms.odds);
-  const newRet = returnFor(newStake, newOdds);
-  const rows = [
-    { what: 'Odds', old: formatOdds(terms.odds), now: formatOdds(newOdds), oldD: terms.odds, nowD: newOdds },
-    { what: 'Stake', old: formatMoney(terms.stake), now: formatMoney(newStake), oldD: terms.stake.amount, nowD: newStake.amount },
-    { what: 'Pays back if it wins', old: formatMoney(oldRet), now: formatMoney(newRet), oldD: oldRet.amount, nowD: newRet.amount },
-  ];
-  return (
-    <div className="accept-status" role="alert">
-      <p className="accept-lead">
-        <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {reason}
-      </p>
-      <TableScroll label="Old and new terms">
-        <table className="f-table accept-compare">
-          <caption className="visually-hidden">Old and new terms</caption>
-          <thead>
-            <tr>
-              <th scope="col">What</th>
-              <th scope="col" className="num">
-                You saw
-              </th>
-              <th scope="col" className="num">
-                Now
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => {
-              const changed = r.old !== r.now;
-              return (
-                <tr key={r.what}>
-                  <th scope="row">{r.what}</th>
-                  <td className="num figure">{r.old}</td>
-                  <td className={['num', 'figure', changed ? 'accept-compare__new' : ''].join(' ')}>
-                    {changed ? <RollOnce from={r.old} to={r.now} decimalFrom={r.oldD} decimalTo={r.nowD} /> : r.now}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </TableScroll>
-      <p className="accept-lead">
-        Place a {isPaper ? 'PAPER' : 'REAL-MONEY'} bet of <strong>{formatMoney(newStake)}</strong> at odds{' '}
-        <strong>{formatOdds(newOdds)}</strong> instead? {isPaper ? 'No real money is used.' : ''}
-      </p>
-    </div>
-  );
-}
-
-function ReapprovalActions({ onClose, onConfirm }: { onClose: () => void; onConfirm: () => void }) {
-  const ready = useRollDone();
-  return (
-    <div className="accept-actions">
-      <Button variant="secondary" onClick={onClose}>
-        No, leave it
-      </Button>
-      <Button variant="accept" size="md" onClick={onConfirm} disabled={!ready}>
-        Yes, at the new price
-      </Button>
-    </div>
-  );
-}
-
-function Working() {
-  const reduced = useMotionPreference() === 'reduced';
-  if (reduced) {
-    return (
-      <span className="spinner spinner--static accept-status__working" aria-hidden="true">
-        <span className="spinner__dots">
-          <span />
-          <span />
-          <span />
-        </span>
-        <span className="spinner__word">Working</span>
-      </span>
-    );
-  }
-  return <LoaderCircle className="accept-status__spinner" aria-hidden="true" />;
-}
-
 export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) {
   const accept = useAcceptRecommendation();
   // Phones keep the settled sheet LITE: its refraction plus the bottom bar's cost 33 ms frames at 4x
@@ -268,7 +86,6 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
   const phone = useViewport() === 'phone';
   const [step, setStep] = useState<Step>(() => ({ kind: 'confirm', terms: initialTerms(rec) }));
   const busy = step.kind === 'submitting';
-  const isPaper = rec.mode === 'PAPER';
   const onResultRef = useRef(onResult);
   onResultRef.current = onResult;
 
@@ -346,225 +163,55 @@ export function AcceptSheet({ rec, open, onClose, onResult }: AcceptSheetProps) 
     if (!busy) onClose();
   };
 
-  const paperWord = isPaper ? 'paper bet' : 'real-money bet';
-  let title: string;
-  let body: ReactNode;
-  // The action row lives in the sheet's sticky footer: always visible while the summary scrolls.
-  let actions: ReactNode = null;
-
+  let view: StepView;
   switch (step.kind) {
-    case 'confirm': {
-      title = isPaper ? 'Place this paper bet?' : 'Place this real-money bet?';
-      body = (
-        <>
-          <p className="accept-lead">
-            Place a {isPaper ? 'PAPER' : 'REAL-MONEY'} bet of <strong>{formatMoney(step.terms.stake)}</strong> on{' '}
-            <strong>{betTitle(rec)}</strong> at odds <strong>{formatOdds(step.terms.odds)}</strong> with {rec.quote.bookmaker}.{' '}
-            {isPaper ? 'No real money is used.' : `Real money will be taken from your ${rec.quote.bookmaker} account.`}
-          </p>
-          <Summary rec={rec} terms={step.terms} />
-          <p className="accept-note">
-            Before placing it, we check the price and your limits again. If the price moved too much, nothing is placed and we ask
-            you again.
-          </p>
-          <ResponsibleGamblingNote />
-        </>
-      );
-      actions = (
-        <div className="accept-actions">
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button variant="accept" size="md" onClick={() => submit(step.terms)}>
-            {isPaper ? 'Yes, place paper bet' : 'Yes, place real bet'}
-          </Button>
-        </div>
-      );
+    case 'confirm':
+      view = confirmStep({ rec, terms: step.terms, onCancel: onClose, onConfirm: () => submit(step.terms) });
       break;
-    }
-    case 'submitting': {
-      title = 'Checking the price again...';
-      body = (
-        <div className="accept-status" role="status">
-          <Working />
-          <p className="accept-lead">Please wait a moment and keep the app open.</p>
-          <p className="accept-note">We make sure the price and your limits are still OK before anything is placed.</p>
-        </div>
-      );
+    case 'submitting':
+      view = submittingStep();
       break;
-    }
     case 'done': {
       const kind = intentResult(step.intent);
-      const intent = step.intent;
-      const mode = intent.mode;
-      if (kind === 'placed') {
-        title = mode === 'PAPER' ? 'PAPER BET PLACED' : 'BET ACCEPTED';
-        body = (
-          <div className="accept-status accept-status--positive" role="status">
-            <CircleCheck className="accept-status__icon" aria-hidden="true" />
-            <p className="accept-big">{title}</p>
-            <p className="accept-lead">
-              {formatMoney(intent.stake)} on {betTitle(rec)} at odds {formatOdds(intent.acceptedOdds ?? intent.requestedOdds)}.
-              {mode === 'PAPER' ? ' No real money was used.' : ''}
-            </p>
-            {intent.platformReference ? <p className="accept-note">Reference: {intent.platformReference}</p> : null}
-            <div className="accept-actions">
-              <Link className="btn btn--secondary btn--md" to="/bets">
-                <span className="btn__label">See my bets</span>
-              </Link>
-              <Button variant="primary" onClick={onClose}>
-                Done
-              </Button>
-            </div>
-          </div>
-        );
-      } else if (kind === 'sending') {
-        const stillPolling = isStillSending(intent);
-        title = isPaper ? 'Sending your paper bet' : 'Sending your bet';
-        body = (
-          <div className="accept-status" role="status">
-            {stillPolling ? <Working /> : <CircleHelp className="accept-status__icon" aria-hidden="true" />}
-            <p className="accept-big">{BET_STATE_INFO.SUBMISSION_PENDING.label}</p>
-            <p className="accept-lead">
-              Your OK is saved and the {paperWord} is being placed. This usually takes a few seconds.
-              {mode === 'PAPER' ? ' No real money is used.' : ''}
-            </p>
-            <p className="accept-note">
-              {stillPolling
-                ? 'You can close this. The answer will show in My bets. It can never be placed twice.'
-                : 'This is taking longer than usual. We check it before you can try again. The answer will show in My bets.'}
-            </p>
-            <div className="accept-actions">
-              <Link className="btn btn--secondary btn--md" to="/bets?tab=waiting">
-                <span className="btn__label">Open My bets</span>
-              </Link>
-              <Button variant="primary" onClick={onClose}>
-                Got it
-              </Button>
-            </div>
-          </div>
-        );
-      } else if (kind === 'refused') {
-        title = intent.state === 'FAILED' ? 'Bet not placed' : 'The bookmaker said no';
-        body = (
-          <div className="accept-status accept-status--negative" role="alert">
-            <CircleX className="accept-status__icon" aria-hidden="true" />
-            <p className="accept-big">{BET_STATE_INFO[intent.state].label}</p>
-            <p className="accept-lead">{intent.stateReason ?? BET_STATE_INFO[intent.state].explain}</p>
-            <p className="accept-note">No money was used.</p>
-            <div className="accept-actions">
-              <Button variant="primary" onClick={onClose}>
-                Close
-              </Button>
-            </div>
-          </div>
-        );
-      } else {
-        title = 'Not sure yet';
-        body = (
-          <div className="accept-status accept-status--warning" role="alert">
-            <CircleHelp className="accept-status__icon" aria-hidden="true" />
-            <p className="accept-big">Not sure yet</p>
-            <p className="accept-lead">We're not sure yet if the bet went through. We'll check before you can try again.</p>
-            <p className="accept-note">You will see the answer in My bets, under Problems, as soon as we know.</p>
-            <div className="accept-actions">
-              <Link className="btn btn--secondary btn--md" to="/bets?tab=problems">
-                <span className="btn__label">Open My bets</span>
-              </Link>
-              <Button variant="primary" onClick={onClose}>
-                Got it
-              </Button>
-            </div>
-          </div>
-        );
-      }
+      if (kind === 'placed') view = placedStep({ rec, intent: step.intent, onClose });
+      else if (kind === 'sending') view = sendingStep({ intent: step.intent, onClose });
+      else if (kind === 'refused') view = refusedStep({ intent: step.intent, onClose });
+      else view = unsureStep({ onClose });
       break;
     }
     case 'reapproval': {
       const next = step;
-      title = 'The price changed. Still want it?';
-      body = <Reapproval terms={next.terms} newOdds={next.newOdds} newStake={next.newStake} reason={next.reason} isPaper={isPaper} />;
-      actions = (
-        <ReapprovalActions
-          key={`${next.terms.key}-${next.newOdds}-${next.newStake.amount}`}
-          onClose={onClose}
-          onConfirm={() => submit({ key: newIdempotencyKey(), odds: next.newOdds, stake: next.newStake })}
-        />
-      );
+      view = reapprovalStep({
+        rec,
+        terms: next.terms,
+        newTerms: { odds: next.newOdds, stake: next.newStake },
+        reason: next.reason,
+        onClose,
+        // New terms are a new attempt: a new key, made only now that the person said yes to them.
+        onConfirm: () => submit({ key: newIdempotencyKey(), odds: next.newOdds, stake: next.newStake }),
+      });
       break;
     }
-    case 'blocked': {
-      const setting = settingForBlockCode(step.code);
-      title = 'This bet was not placed';
-      body = (
-        <div className="accept-status accept-status--negative">
-          {/* Only the reason is the alert; the safer gambling note and Close stay outside it. */}
-          <div className="accept-status__alert" role="alert">
-            <OctagonX className="accept-status__icon" aria-hidden="true" />
-            <p className="accept-big">Blocked by a safety rule</p>
-            <p className="accept-lead">{step.reason}</p>
-            <p className="accept-note">Nothing was placed and no money was used.</p>
-            {setting ? (
-              <p className="accept-note">
-                This comes from your setting:{' '}
-                <Link to={setting.to} className="accept-setting-link">
-                  {setting.label}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </p>
-            ) : null}
-          </div>
-          {isLossLimitCode(step.code) ? <ResponsibleGamblingNote /> : null}
-          <div className="accept-actions">
-            <Button variant="primary" onClick={onClose}>
-              Close
-            </Button>
-          </div>
-        </div>
-      );
+    case 'blocked':
+      view = blockedStep({ reason: step.reason, code: step.code, onClose });
       break;
-    }
-    case 'error': {
-      title = step.maybeSent ? 'Not sure yet' : 'This bet was not placed';
-      body = step.maybeSent ? (
-        <div className="accept-status accept-status--warning" role="alert">
-          <CircleHelp className="accept-status__icon" aria-hidden="true" />
-          <p className="accept-big">Not sure yet</p>
-          <p className="accept-lead">
-            We lost contact while sending. We're not sure yet if the {paperWord} went through. We'll check before you can try again.
-          </p>
-          <p className="accept-note">
-            Checking again is safe: it uses the same request, so it can never place the bet twice. ({step.message})
-          </p>
-          <div className="accept-actions">
-            <Button variant="secondary" onClick={onClose}>
-              Close
-            </Button>
-            <Button variant="primary" onClick={() => submit(step.terms, true)}>
-              Check again
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="accept-status accept-status--negative" role="alert">
-          <CircleX className="accept-status__icon" aria-hidden="true" />
-          <p className="accept-lead">{step.message}</p>
-          <p className="accept-note">Nothing was placed and no money was used.</p>
-          <div className="accept-actions">
-            <Button variant="primary" onClick={onClose}>
-              Close
-            </Button>
-          </div>
-        </div>
-      );
+    case 'error':
+      view = errorStep({ message: step.message, maybeSent: step.maybeSent, onClose, onCheckAgain: () => submit(step.terms, true) });
       break;
-    }
   }
 
   return (
-    <BottomSheet open={open} onClose={closeIfIdle} title={title} className="accept-sheet" tintFloor="money" refract={phone ? 'never' : undefined} stickyFooter={actions ?? undefined}>
+    <BottomSheet
+      open={open}
+      onClose={closeIfIdle}
+      title={view.title}
+      className="accept-sheet"
+      tintFloor="money"
+      refract={phone ? 'never' : undefined}
+      stickyFooter={view.actions ?? undefined}
+    >
       <div className="accept-body" aria-live="polite">
-        {body}
+        {view.body}
       </div>
     </BottomSheet>
   );

@@ -149,7 +149,7 @@ describe('UpdatePrompt', () => {
     await act(async () => {
       answer({ body: { outcome: 'SUBMITTED', betIntent: demoBet() } });
     });
-    const done = await screen.findByRole('dialog', { name: 'PAPER BET PLACED' });
+    const done = await screen.findByRole('dialog', { name: 'Paper bet placed' });
     expect(screen.queryByRole('dialog', { name: TITLE })).not.toBeInTheDocument();
 
     await user.click(within(done).getByRole('button', { name: 'Done' }));
