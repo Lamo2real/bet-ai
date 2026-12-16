@@ -3,6 +3,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const nodeCompat = fileURLToPath(new URL('./src/test/node-compat.cjs', import.meta.url));
@@ -65,7 +66,15 @@ function versionFile(): Plugin {
         this.error('index.html has no build id placeholder');
       }
       html.source = html.source.replace(BUILD_ID_PLACEHOLDER, buildId);
-      this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ buildId })}\n` });
+      // The newest release note travels with the build id, so the "new version" card can say what is new.
+      const releases = JSON.parse(readFileSync(new URL('./src/whatsnew/releases.json', import.meta.url), 'utf8')) as {
+        id: string;
+        title: string;
+        changes: unknown[];
+      }[];
+      const latest = releases[0];
+      const release = latest ? { id: latest.id, title: latest.title, count: latest.changes.length } : undefined;
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ buildId, release })}\n` });
     },
   };
 }

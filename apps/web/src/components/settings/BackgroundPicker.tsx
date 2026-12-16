@@ -161,7 +161,7 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
             <span className="st-bg__name">Your own picture</span>
           </label>
         ) : null}
-        <label className={['st-bg__option', value === 'COLOR' ? 'is-selected' : ''].join(' ')}>
+        <label className={['st-bg__option', value === 'COLOR' ? 'is-selected' : ''].join(' ')} data-whatsnew="bg-colours">
           <input
             type="radio"
             className="visually-hidden"

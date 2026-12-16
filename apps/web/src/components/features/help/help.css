@@ -43,3 +43,9 @@
   .help-ill[data-draw] :is(.help-ill__line, .help-ill__signal) { stroke-dashoffset: 0; animation: none; }
   .help-ill[data-draw] * { opacity: 1; animation: none; }
 }
+
+/* "What's new" on the Help page (whatsnew/). */
+.help-whatsnew { display: grid; gap: var(--space-3); justify-items: start; }
+.help-whatsnew__latest { font-weight: var(--weight-semibold); }
+.help-whatsnew__latest time { color: var(--color-text-muted); font-weight: var(--weight-regular); margin-inline-end: var(--space-2); }
+.help-whatsnew__list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }

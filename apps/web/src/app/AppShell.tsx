@@ -4,6 +4,7 @@ import { AppNavigation } from './AppNav';
 import { TopBar } from './TopBar';
 import { useViewport } from './useViewport';
 import { PaletteProvider } from './palette/PaletteProvider';
+import { WhatsNewProvider } from '../whatsnew/WhatsNewProvider';
 import { Skeleton } from '../components/ui/Skeleton';
 import './shell.css';
 
@@ -24,6 +25,7 @@ export function AppShell() {
   const viewport = useViewport();
   return (
     <PaletteProvider>
+      <WhatsNewProvider>
       <div className={['shell', `shell--${viewport}`].join(' ')} data-viewport={viewport}>
         <a href="#main" className="skip-link">
           Skip to content
@@ -42,6 +44,7 @@ export function AppShell() {
         {viewport === 'phone' ? <AppNavigation viewport={viewport} /> : null}
         <ScrollRestoration />
       </div>
+      </WhatsNewProvider>
     </PaletteProvider>
   );
 }

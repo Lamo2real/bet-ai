@@ -47,3 +47,34 @@ export async function fetchDeployedBuildId(fetchImpl: typeof fetch = globalThis.
     return null;
   }
 }
+
+/** The newest release note a deployed build carries (version.json), for the "new version" card. */
+export interface ReleaseHeadline {
+  id: string;
+  title: string;
+  count: number;
+}
+
+/** Reads the release headline out of a /version.json body. Anything unexpected gives null. */
+export function parseRelease(body: unknown): ReleaseHeadline | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const r = (body as { release?: unknown }).release;
+  if (typeof r !== 'object' || r === null) return null;
+  const { id, title, count } = r as Record<string, unknown>;
+  if (typeof id !== 'string' || typeof title !== 'string' || typeof count !== 'number') return null;
+  return { id, title: title.slice(0, 120), count };
+}
+
+/** Asks the server for the release headline of the deployed build. Never throws. */
+export async function fetchDeployedRelease(fetchImpl: typeof fetch = globalThis.fetch): Promise<ReleaseHeadline | null> {
+  try {
+    const res = await fetchImpl(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    return parseRelease(await res.json());
+  } catch {
+    return null;
+  }
+}
