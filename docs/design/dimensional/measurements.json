@@ -89590,7 +89590,7 @@
      },
      {
       "name": "a.bottom-nav__item",
-      "text": "1919 picks waiting for youPicks",
+      "text": "Picks",
       "x": 92,
       "y": 764,
       "w": 68,
@@ -89695,7 +89695,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "SettingsPaper modeDemo data9+",
+     "text": "SettingsPaper modeChecking dataNotificat",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -89747,7 +89747,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeDemo data9+11. Money a",
+     "text": "SettingsPaper modeChecking dataNotificat",
      "x": 0,
      "y": 0,
      "w": 390,
@@ -90596,7 +90596,7 @@
     ],
     "doc": [
      834,
-     1325
+     1305
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -90809,11 +90809,11 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "Health",
+      "text": "System health",
       "x": 24,
       "y": 516,
       "w": 80,
-      "h": 56,
+      "h": 66,
       "pad": [
        8,
        4,
@@ -90837,7 +90837,7 @@
       "name": "a.nav-rail__item",
       "text": "Help",
       "x": 24,
-      "y": 576,
+      "y": 586,
       "w": 80,
       "h": 56,
       "pad": [
@@ -90862,7 +90862,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -90914,11 +90914,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 1325,
+     "h": 1305,
      "pad": [
       16,
       24,
@@ -90944,7 +90944,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1188,
+     "h": 1168,
      "pad": [
       0,
       0,
@@ -90970,7 +90970,7 @@
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 1188,
+     "h": 1168,
      "pad": [
       0,
       0,
@@ -90998,7 +90998,7 @@
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 1140,
+      "h": 1120,
       "pad": [
        0,
        0,
@@ -91457,7 +91457,7 @@
       "x": 136,
       "y": 297,
       "w": 674,
-      "h": 980,
+      "h": 960,
       "pad": [
        0,
        0,
@@ -91727,7 +91727,7 @@
       "x": 412,
       "y": 345,
       "w": 398,
-      "h": 932,
+      "h": 912,
       "pad": [
        0,
        0,
@@ -91754,7 +91754,7 @@
       "x": 412,
       "y": 345,
       "w": 398,
-      "h": 932,
+      "h": 912,
       "pad": [
        0,
        0,
@@ -91835,7 +91835,7 @@
       "x": 412,
       "y": 966,
       "w": 398,
-      "h": 311,
+      "h": 291,
       "pad": [
        24,
        24,
@@ -91915,7 +91915,7 @@
       "x": 412,
       "y": 966,
       "w": 398,
-      "h": 311,
+      "h": 291,
       "pad": [
        24,
        24,
@@ -92073,7 +92073,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 523,
-      "y": 1217,
+      "y": 1197,
       "w": 263,
       "h": 36,
       "pad": [
@@ -92207,7 +92207,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 523,
-      "y": 1217,
+      "y": 1197,
       "w": 263,
       "h": 36,
       "pad": [
@@ -92456,7 +92456,7 @@
     ],
     "doc": [
      1440,
-     1128
+     1108
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -92722,7 +92722,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -92774,11 +92774,11 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 1128,
+     "h": 1108,
      "pad": [
       16,
       32,
@@ -92804,7 +92804,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 985,
+     "h": 965,
      "pad": [
       0,
       0,
@@ -92830,7 +92830,7 @@
      "x": 312,
      "y": 142,
      "w": 1096,
-     "h": 985,
+     "h": 965,
      "pad": [
       0,
       0,
@@ -92858,7 +92858,7 @@
       "x": 312,
       "y": 142,
       "w": 1096,
-      "h": 937,
+      "h": 917,
       "pad": [
        0,
        0,
@@ -93317,7 +93317,7 @@
       "x": 312,
       "y": 302,
       "w": 1096,
-      "h": 778,
+      "h": 758,
       "pad": [
        0,
        0,
@@ -93479,7 +93479,7 @@
       "x": 640,
       "y": 302,
       "w": 768,
-      "h": 778,
+      "h": 758,
       "pad": [
        0,
        0,
@@ -93506,7 +93506,7 @@
       "x": 640,
       "y": 302,
       "w": 768,
-      "h": 778,
+      "h": 758,
       "pad": [
        0,
        0,
@@ -93587,7 +93587,7 @@
       "x": 640,
       "y": 789,
       "w": 768,
-      "h": 291,
+      "h": 271,
       "pad": [
        24,
        24,
@@ -93667,7 +93667,7 @@
       "x": 640,
       "y": 789,
       "w": 768,
-      "h": 291,
+      "h": 271,
       "pad": [
        24,
        24,
@@ -93799,7 +93799,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 1121,
-      "y": 1020,
+      "y": 1000,
       "w": 263,
       "h": 36,
       "pad": [
@@ -93907,7 +93907,7 @@
       "name": "button.btn.btn--ghost",
       "text": "Reset \u201cCurrency\u201d to safe values",
       "x": 1121,
-      "y": 1020,
+      "y": 1000,
       "w": 263,
       "h": 36,
       "pad": [
@@ -94347,7 +94347,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--phone",
-     "text": "SettingsPaper modeChecking data9+",
+     "text": "SettingsPaper modeChecking dataNotificat",
      "x": 16,
      "y": 16,
      "w": 358,
@@ -94399,7 +94399,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeChecking data9+Back to",
+     "text": "SettingsPaper modeChecking dataNotificat",
      "x": 0,
      "y": 0,
      "w": 390,
@@ -95649,11 +95649,11 @@
      },
      {
       "name": "a.nav-rail__item",
-      "text": "Health",
+      "text": "System health",
       "x": 24,
       "y": 516,
       "w": 80,
-      "h": 56,
+      "h": 66,
       "pad": [
        8,
        4,
@@ -95677,7 +95677,7 @@
       "name": "a.nav-rail__item",
       "text": "Help",
       "x": 24,
-      "y": 576,
+      "y": 586,
       "w": 80,
       "h": 56,
       "pad": [
@@ -95702,7 +95702,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--tablet",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 136,
      "y": 16,
      "w": 674,
@@ -95754,7 +95754,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K9",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 0,
      "y": 0,
      "w": 834,
@@ -97353,7 +97353,7 @@
     ],
     "topbar": {
      "name": "header.topbar.topbar--desktop",
-     "text": "SettingsPaper modeChecking dataSearch\u2318K",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 312,
      "y": 16,
      "w": 1096,
@@ -97405,7 +97405,7 @@
     },
     "column": {
      "name": "div.shell__column",
-     "text": "SettingsPaper modeChecking dataSearch\u2318KS",
+     "text": "SettingsPaper modeChecking dataSearch\u2318KN",
      "x": 0,
      "y": 0,
      "w": 1440,
