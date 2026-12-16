@@ -39,12 +39,12 @@ from ..timeutil import parse_ms
 from .defender_to_attacker import lineup_role_evidence
 from .gates import lineup_age_reasons, lineup_role_reasons, minutes_reasons, stats_reasons
 from .minutes import (
+    NO_MINUTES_REASON,
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
     mean_minutes,
     minutes_evidence,
-    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
@@ -419,7 +419,7 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
         # Only when nothing else explains it (today the no-lineup reason always does).
-        reasons.append(no_minutes_reason())
+        reasons.append(NO_MINUTES_REASON)
     if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 

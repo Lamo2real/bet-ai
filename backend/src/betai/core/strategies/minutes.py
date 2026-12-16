@@ -64,6 +64,9 @@ MIN_STARTS_FOR_SHAPE = 3
 #: Chance of starting when he is only in the EXPECTED lineup (illustrative, to be re-fitted).
 EXPECTED_LINEUP_START_CHANCE = Decimal("0.85")
 
+#: Abstain reason shared by the role skills when the minutes mixture cannot be built.
+NO_MINUTES_REASON = "We have no past minutes and no lineup, so we cannot tell how long he will play."
+
 #: HISTORY = built from his recent matches. POINT = one value, the expected minutes we were given.
 MinutesSource = Literal["HISTORY", "POINT"]
 
@@ -269,11 +272,6 @@ def distribution_words(dist: MinutesDistribution) -> str:
         pct = dec_to_string(to_places(c.weight * 100, 0))
         parts.append(f"{dec_to_string(c.minutes)} minutes ({pct}% chance)")
     return ", ".join(parts)
-
-
-def no_minutes_reason() -> str:
-    """Abstain reason shared by the role skills when the minutes mixture cannot be built."""
-    return "We have no past minutes and no lineup, so we cannot tell how long he will play."
 
 
 def minutes_evidence(inp: StrategyInput, dist: MinutesDistribution, skill_source: str) -> list[Evidence]:

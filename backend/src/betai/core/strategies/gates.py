@@ -7,7 +7,6 @@ has always shown them and add its own reasons in between. The reason sentences l
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 from decimal import Decimal
 
 from .rates import is_older_than
@@ -17,18 +16,6 @@ NO_STATS_DATE_REASON = "We have no player statistics with a known date."
 NO_LINEUP_REASON = "There is no lineup yet, not even an expected one."
 UNSURE_ROLE_REASON = "We are unsure about his role and the lineup is not official yet."
 UNSURE_MINUTES_REASON = "We are too unsure how long he will play."
-
-
-@dataclass(frozen=True)
-class GateThresholds:
-    #: Lineup or role information older than this is stale.
-    max_lineup_age_minutes: int
-    #: Statistics older than this are stale.
-    max_stats_age_days: int
-    #: Below this many expected minutes we abstain.
-    min_expected_minutes: int
-    #: Below this minutes certainty (0 to 1) we abstain.
-    min_minutes_certainty: Decimal
 
 
 def lineup_time(inp: StrategyInput) -> str:
@@ -86,15 +73,3 @@ def minutes_reasons(inp: StrategyInput, min_certainty: Decimal, min_expected_min
     if inp.expected_minutes.minutes < min_expected_minutes:
         reasons.append(few_minutes_reason(min_expected_minutes))
     return reasons
-
-
-def common_gate_reasons(
-    inp: StrategyInput, t: GateThresholds, lineup_stamps: Sequence[str] | None = None
-) -> list[str]:
-    """Lineup age, statistics, lineup and role, then playing time, in that order."""
-    return [
-        *lineup_age_reasons(inp, t.max_lineup_age_minutes, lineup_stamps),
-        *stats_reasons(inp, t.max_stats_age_days),
-        *lineup_role_reasons(inp),
-        *minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes),
-    ]

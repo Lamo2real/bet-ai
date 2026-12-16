@@ -6,10 +6,10 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from strategies.skillhelpers import expect_abstain, expect_signal
+from strategies.skillhelpers import expect_abstain, expect_signal, feature, prob
 
 from betai.core.decimals import to_places
-from betai.core.schemas import Evidence, Probability, Selection  # noqa: F401
+from betai.core.schemas import Evidence
 from betai.core.strategies import (
     ATTACKING_ROLE_PRIORS,
     DEFENDER_TO_ATTACKER,
@@ -80,14 +80,10 @@ def test_triggers_for_a_centre_back_starting_as_striker_and_outputs_valid_estima
 
 def test_probabilities_are_ordered_sensibly() -> None:
     r = expect_signal(run())
-
-    def p(market: str, line: str | None) -> Decimal:
-        return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-    assert p("PLAYER_SHOTS", "0.5") > p("PLAYER_SHOTS", "1.5")
-    assert p("PLAYER_SHOTS", "1.5") > p("PLAYER_SHOTS", "2.5")
-    assert p("PLAYER_SHOTS", "0.5") >= p("PLAYER_SHOTS_ON_TARGET", "0.5")
-    assert p("PLAYER_SHOTS_ON_TARGET", "0.5") > p("ANYTIME_GOALSCORER", None)
+    assert prob(r, "PLAYER_SHOTS", "0.5") > prob(r, "PLAYER_SHOTS", "1.5")
+    assert prob(r, "PLAYER_SHOTS", "1.5") > prob(r, "PLAYER_SHOTS", "2.5")
+    assert prob(r, "PLAYER_SHOTS", "0.5") >= prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5")
+    assert prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5") > prob(r, "ANYTIME_GOALSCORER")
 
 
 def test_matches_the_documented_formula_for_shots_over_half() -> None:
@@ -98,13 +94,13 @@ def test_matches_the_documented_formula_for_shots_over_half() -> None:
     rate = w * (Decimal(7) / Decimal(270) * 90) + (1 - w) * prior
     lam = rate * 80 / 90
     expected = format(to_places(1 - (-lam).exp(), 4), "f")
-    assert r.estimates[0].probability == expected
+    assert format(prob(r, "PLAYER_SHOTS", "0.5"), "f") == expected
 
 
 def test_more_expected_minutes_means_higher_probabilities() -> None:
     a = expect_signal(run(expected_minutes={"minutes": 45, "certainty": "0.8"}))
     b = expect_signal(run(expected_minutes={"minutes": 90, "certainty": "0.8"}))
-    assert Decimal(b.estimates[0].probability) > Decimal(a.estimates[0].probability)
+    assert prob(b, "PLAYER_SHOTS", "0.5") > prob(a, "PLAYER_SHOTS", "0.5")
 
 
 def test_confirmed_lineup_and_role_position_is_a_fact_tactics_are_inference() -> None:
@@ -201,8 +197,7 @@ def test_abstains_when_data_is_dated_after_the_decision_time_no_leakage() -> Non
 
 def test_works_without_any_attacking_history_prior_only() -> None:
     r = expect_signal(run(history={"DEFENSIVE": DEF_HISTORY}))
-    weight = next(f for f in r.features if f.key == "model.history_weight")
-    assert weight.value == "0.0000"
+    assert feature(r, "model.history_weight") == "0.0000"
 
 
 def test_registry_lists_all_12_skills_in_specificity_order() -> None:

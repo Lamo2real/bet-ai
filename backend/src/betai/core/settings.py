@@ -247,13 +247,13 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "picks.minConfidence",
         "below 40",
         lambda s: s.picks.min_confidence < 40,
-        lambda s: f"You would see tips we only trust {s.picks.min_confidence} out of 100. Are you sure?",
+        lambda s: f"You would see picks we only trust {s.picks.min_confidence} out of 100. Are you sure?",
     ),
     SafeLimitWarning(
         "picks.minExpectedValue",
         "below 0.02",
         lambda s: _lt(s.picks.min_expected_value, "0.02"),
-        lambda s: "Tips with a tiny edge can easily be wrong. Are you sure?",
+        lambda s: "Picks with a tiny edge can easily be wrong. Are you sure?",
     ),
     SafeLimitWarning(
         "picks.maxOddsMovement",
@@ -266,7 +266,7 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "below 0.01",
         lambda s: _lt(s.picks.min_edge_over_fair, "0.01"),
         lambda s: (
-            "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
+            "Picks that only just beat the fair price could easily be no better than fair. Are you sure?"
         ),
     ),
 )

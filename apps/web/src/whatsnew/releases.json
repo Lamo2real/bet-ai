@@ -24,6 +24,12 @@
     "title": "See what changed after every update",
     "changes": [
       {
+        "id": "pick-wording",
+        "kind": "improved",
+        "title": "One word for a suggested bet: pick",
+        "plain": "A few messages still said tip, for example when a pick had expired or when you lower a safety setting. They now say pick, like the rest of the app."
+      },
+      {
         "id": "whatsnew",
         "kind": "new",
         "title": "A list of what changed, after every update",

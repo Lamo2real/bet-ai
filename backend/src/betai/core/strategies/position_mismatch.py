@@ -55,14 +55,14 @@ from .defender_to_attacker import (
     defender_to_attacker_triggers,
     lineup_role_evidence,
 )
-from .gates import GateThresholds, common_gate_reasons
+from .gates import lineup_age_reasons, lineup_role_reasons, minutes_reasons, stats_reasons
 from .minutes import (
+    NO_MINUTES_REASON,
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
     mean_minutes,
     minutes_evidence,
-    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
@@ -143,13 +143,6 @@ PM_THRESHOLDS = _Thresholds(
     conversion_prior_strength_shots=30,
     context_min=Decimal("0.6"),
     context_max=Decimal("1.6"),
-)
-
-_GATES = GateThresholds(
-    max_lineup_age_minutes=PM_THRESHOLDS.max_lineup_age_minutes,
-    max_stats_age_days=PM_THRESHOLDS.max_stats_age_days,
-    min_expected_minutes=PM_THRESHOLDS.min_expected_minutes,
-    min_minutes_certainty=PM_THRESHOLDS.min_minutes_certainty,
 )
 
 
@@ -385,7 +378,10 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     stamps = [inp.match_role.observed_at_utc]
     if inp.timestamps.lineup_at_utc:
         stamps.append(inp.timestamps.lineup_at_utc)
-    reasons += common_gate_reasons(inp, _GATES, stamps)
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes, stamps)
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += lineup_role_reasons(inp)
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -542,7 +538,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
         # Only when nothing else explains it (today the no-lineup reason always does).
-        reasons.append(no_minutes_reason())
+        reasons.append(NO_MINUTES_REASON)
     if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 

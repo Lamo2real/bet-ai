@@ -35,14 +35,14 @@ from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec_to_string, fmt4, min_dec, to_places
 from ..schemas import Evidence, MarketType
-from .gates import GateThresholds, common_gate_reasons
+from .gates import lineup_age_reasons, lineup_role_reasons, minutes_reasons, stats_reasons
 from .minutes import (
+    NO_MINUTES_REASON,
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
     mean_minutes,
     minutes_evidence,
-    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
@@ -118,14 +118,6 @@ DTA_THRESHOLDS = _Thresholds(
 )
 
 
-_GATES = GateThresholds(
-    max_lineup_age_minutes=DTA_THRESHOLDS.max_lineup_age_minutes,
-    max_stats_age_days=DTA_THRESHOLDS.max_stats_age_days,
-    min_expected_minutes=DTA_THRESHOLDS.min_expected_minutes,
-    min_minutes_certainty=DTA_THRESHOLDS.min_minutes_certainty,
-)
-
-
 class _Prior(NamedTuple):
     shots: Decimal
     shots_on_target: Decimal
@@ -178,7 +170,10 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     observed = (inp.timestamps.lineup_at_utc, inp.timestamps.stats_at_utc, inp.match_role.observed_at_utc)
     if has_future_data(inp, observed):
         reasons.append(FUTURE_DATA_REASON)
-    reasons += common_gate_reasons(inp, _GATES)
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes)
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += lineup_role_reasons(inp)
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -352,7 +347,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
         # Only when nothing else explains it (today the no-lineup reason always does).
-        reasons.append(no_minutes_reason())
+        reasons.append(NO_MINUTES_REASON)
     if reasons or dist is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=reasons)
 
