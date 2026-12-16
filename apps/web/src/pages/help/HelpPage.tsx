@@ -70,6 +70,10 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Sometimes the connection drops while a bet is being sent. Then we do not know yet if it went through. We check first, and you cannot place it again until we know. This stops a bet from being placed twice.',
   },
   {
+    q: 'Can I use bet-ai as an app on my computer?',
+    a: 'Yes. In Chrome or Edge, press the install button at the right of the address bar. In Safari on a Mac, choose File, then Add to Dock. On an iPhone or iPad, choose Share, then Add to Home Screen. It then opens in its own window with the bet-ai icon. It still needs an internet connection, so prices and bets are never out of date.',
+  },
+  {
     q: 'How do I stop all betting right away?',
     a: 'Turn on Stop betting in Settings, Money & Safety. While it is on, nothing can be placed, not even if you press Accept bet.',
   },

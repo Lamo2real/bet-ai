@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
+import { BrandLockup } from '../components/ui/Brand';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
@@ -184,9 +185,10 @@ export function NavRail() {
   const trackRef = useRef<HTMLDivElement>(null);
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
-      <div className="nav-rail__brand" aria-hidden="true">
-        <span className="brand-mark" />
-      </div>
+      {/* The mark links home. Plain Link, not NavLink: it never takes aria-current, so the pill ignores it. */}
+      <Link to="/" className="nav-rail__brand" aria-label="bet-ai, Home" viewTransition={transition}>
+        <BrandLockup size={24} markOnly />
+      </Link>
       <div className="nav-rail__track nav-track" ref={trackRef}>
         <SlidingIndicator containerRef={trackRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
         <ul className="nav-rail__list">
@@ -234,11 +236,10 @@ export function Sidebar() {
   return (
     <LiquidGlass as="nav" variant="panel" tint="regular" className="sidebar" aria-label="Main">
       <div className="sidebar__brand">
-        <span className="brand-mark" aria-hidden="true" />
-        <span className="sidebar__brand-text">
-          <span className="sidebar__brand-name">bet-ai</span>
-          <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
-        </span>
+        <Link to="/" className="sidebar__brand-link" aria-label="bet-ai, Home" viewTransition={transition}>
+          <BrandLockup size={16} />
+        </Link>
+        <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
       </div>
       {/* One positioned track for all sections, so the pill glides between them too. */}
       <div className="sidebar__sections nav-track" ref={sectionsRef}>

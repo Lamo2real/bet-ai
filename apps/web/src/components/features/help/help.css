@@ -46,6 +46,8 @@
 
 /* "What's new" on the Help page (whatsnew/). */
 .help-whatsnew { display: grid; gap: var(--space-3); justify-items: start; }
+/* At large text sizes the button label wraps inside the card instead of pushing the page sideways. */
+.help-whatsnew > .btn { max-inline-size: 100%; white-space: normal; text-align: center; }
 .help-whatsnew__latest { font-weight: var(--weight-semibold); }
 .help-whatsnew__latest time { color: var(--color-text-muted); font-weight: var(--weight-regular); margin-inline-end: var(--space-2); }
 .help-whatsnew__list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
