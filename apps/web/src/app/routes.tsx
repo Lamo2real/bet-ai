@@ -7,19 +7,15 @@ import type { RouteHandle } from './TopBar';
 
 /**
  * Page modules are lazy loaded. CONTRACT for page files in src/pages/<area>/:
- * the file must `export default` a component with no props. Page titles and
- * eyebrows (only where they add something) shown in the top bar come from `handle` below, not from the page.
+ * the file must `export default` a component with no props. The page title shown in the top bar
+ * comes from `handle` below, not from the page.
  */
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => {
   const mod = await load();
   return { Component: mod.default };
 };
 
-/**
- * Title and an optional eyebrow. An eyebrow must add something the title and the navigation do not
- * already say; no page has one today, and the top bar keeps the line's height either way.
- */
-const h = (title: string, eyebrow?: string): RouteHandle => ({ title, eyebrow });
+const h = (title: string): RouteHandle => ({ title });
 
 function InboxRedirect() {
   const { id = '' } = useParams();
@@ -49,6 +45,8 @@ export const routes: RouteObject[] = [
       { path: 'performance', handle: h('Results'), lazy: page(() => import('../pages/performance/PerformancePage')) },
       // One route for the Settings field and every orchard and tree under it.
       { path: 'settings/*', handle: h('Settings'), lazy: page(() => import('../pages/settings/SettingsPage')) },
+      { path: 'admin', handle: h('People'), lazy: page(() => import('../pages/admin/AdminPage')) },
+      { path: 'admin/:id', handle: h('Person'), lazy: page(() => import('../pages/admin/AdminPersonPage')) },
       { path: 'health', handle: h('System health'), lazy: page(() => import('../pages/health/HealthPage')) },
       { path: 'help', handle: h('Help'), lazy: page(() => import('../pages/help/HelpPage')) },
       { path: '*', handle: h('Page not found'), lazy: page(() => import('./NotFoundPage')) },

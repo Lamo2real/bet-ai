@@ -1,9 +1,79 @@
 [
   {
+    "id": "2026-12-16-calmer",
+    "date": "2026-12-16",
+    "title": "Calmer pages and plainer names",
+    "changes": [
+      {
+        "id": "matches-page",
+        "kind": "improved",
+        "title": "Live is now called Matches",
+        "plain": "The page with coming and playing matches, lineups and role changes is now called Matches everywhere: in the menu, the bottom bar and the search."
+      },
+      {
+        "id": "bets-tabs",
+        "kind": "improved",
+        "title": "My bets is sorted into All, Open, Needs attention and Finished",
+        "plain": "Bets that need you, for example one where the bookmaker did not answer clearly, are under Needs attention. Groups with nothing in them are hidden."
+      },
+      {
+        "id": "settings-names",
+        "kind": "improved",
+        "title": "Clearer names for the settings areas",
+        "plain": "Settings is split into Money and safety, Picks and strategy, Accounts and alerts, and Look and feel. While Stop betting is on, the top bar says Betting stopped."
+      },
+      {
+        "id": "alert-channels",
+        "kind": "removed",
+        "title": "Email, push and Telegram alerts are marked Coming later",
+        "plain": "These alerts are not built yet. They now show as locked rows that say Coming later, so nobody turns on an alert that would not arrive. Alerts still show in the app."
+      },
+      {
+        "id": "home-feeds",
+        "kind": "improved",
+        "title": "Home says when prices were last checked in one line",
+        "plain": "The data feed list on Home is replaced by one line under the date. If a feed is slow or down, Home shows a notice. The full list is in System health."
+      },
+      {
+        "id": "quiet-buttons",
+        "kind": "improved",
+        "title": "Only Accept bet is solid orange",
+        "plain": "Other main buttons, like Update now and Review picks, have a dark fill with an orange edge, so the bet decision is always the loudest thing on the screen."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-people",
+    "date": "2026-12-16",
+    "title": "Private accounts for every person",
+    "changes": [
+      {
+        "id": "private-accounts",
+        "kind": "new",
+        "title": "Every person has their own private account",
+        "plain": "Other people cannot see your picks, bets, accounts or settings. Only the administrator can look at them. The administrator can switch STOP BETTING on for you, but can never accept a bet for you or change your money limits."
+      },
+      {
+        "id": "turned-off",
+        "kind": "new",
+        "title": "The administrator can turn an account off",
+        "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16",
     "date": "2026-12-16",
-    "title": "Your own colours behind the glass",
+    "title": "See what changed after every update",
     "changes": [
+      {
+        "id": "whatsnew",
+        "kind": "new",
+        "title": "A list of what changed, after every update",
+        "plain": "After you press Update now, a box like this one tells you what is new, what got better and what was taken away. You can read the whole history again on the Help page.",
+        "path": "/help",
+        "anchor": "whatsnew"
+      },
       {
         "id": "own-colours",
         "kind": "new",
@@ -11,6 +81,12 @@
         "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
+      },
+      {
+        "id": "plain-pointer",
+        "kind": "improved",
+        "title": "The mouse pointer is always the normal arrow",
+        "plain": "The pointer no longer turns into a hand or any other shape when you move over buttons and links. It stays the normal arrow everywhere."
       }
     ]
   }

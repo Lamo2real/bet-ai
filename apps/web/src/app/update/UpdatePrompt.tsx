@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Portal } from '../../components/ui/overlay';
 import { hasUnsentDeclines, usePendingDeclines } from '../../components/features/recommendation/declineStore';
 import { useModalOpen, useUpdateCheck } from './useUpdateCheck';
+import { RELEASES } from '../../whatsnew/releases';
 import { BUILD_ID, UPDATE_CHECK_ENABLED, fetchDeployedRelease, type ReleaseHeadline } from './version';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
@@ -170,7 +171,7 @@ export function UpdatePrompt({
                 A new version is ready
               </p>
               <p id={descId} className="update-prompt__desc">
-                {release
+                {release && release.id !== RELEASES[0]?.id
                   ? `New: ${release.title}. After you update, we show you what changed.`
                   : 'Update now to start using it. The page reloads, which takes a moment.'}
               </p>

@@ -33,7 +33,6 @@ function parseIso(iso: string | Date): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-/** "2 h 15 min", "45 min", "3 days". Input in milliseconds, sign ignored. */
 /** A calendar date ("2026-12-16") as "16 December 2026". The date has no time, so no zone shifts it. */
 export function formatDate(isoDate: string): string {
   const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
@@ -41,6 +40,7 @@ export function formatDate(isoDate: string): string {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
+/** "2 h 15 min", "45 min", "3 days". Input in milliseconds, sign ignored. */
 export function formatDuration(ms: number): string {
   const totalMin = Math.round(Math.abs(ms) / 60000);
   if (totalMin < 1) return 'less than a minute';

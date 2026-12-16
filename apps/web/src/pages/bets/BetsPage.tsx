@@ -68,10 +68,16 @@ export default function BetsPage() {
   const all = bets.data ?? [];
   const paperCount = all.filter((b) => b.mode === 'PAPER').length;
   const liveCount = all.length - paperCount;
-  // Paper or real money only matters once both kinds exist. Real money is locked today, so the
-  // switch stays hidden and every bet shown is a paper bet.
+  // The paper or real money switch only shows once both kinds exist. With one kind, that kind is
+  // shown (real money is locked today, so in practice every bet is a paper bet).
   const showModes = paperCount > 0 && liveCount > 0;
-  const mode: ExecutionMode = showModes && params.get('mode') === 'LIVE' ? 'LIVE' : 'PAPER';
+  const mode: ExecutionMode = showModes
+    ? params.get('mode') === 'LIVE'
+      ? 'LIVE'
+      : 'PAPER'
+    : liveCount > 0 && paperCount === 0
+      ? 'LIVE'
+      : 'PAPER';
   const inMode = all.filter((b) => b.mode === mode).sort(sortNewest);
 
   const setParam = (key: string, value: string, fallback: string) => {

@@ -2,7 +2,7 @@
 
 Status: **implemented** (Stage 1 web foundation, "Graduated glass" foundation 2026-12-14, ADR 0017). Code lives in `apps/web/src`. This page explains how the bet-ai interface looks and behaves, and the rules every screen follows.
 
-**Direction: "Graduated glass".** A calm instrument at a night desk: dark graphite glass, one amber marker, and a hairline tick scale that measures every probability, price and amount of time left. The character is calm, exact, unhurried and honest about uncertainty. Orange is the amber cursor and means exactly two things: "our estimate" and "the primary action". Everything else is graphite, white hairlines and words.
+**Direction: "Graduated glass".** A calm instrument at a night desk: dark graphite glass, one amber marker, and a hairline tick scale that measures every probability, price and amount of time left. The character is calm, exact, unhurried and honest about uncertainty. Orange is the amber cursor and means exactly two things: "our estimate" and "Accept bet". Everything else is graphite, white hairlines and words.
 
 ## 1. Principles
 
@@ -22,7 +22,7 @@ All tokens are CSS custom properties in `src/styles/tokens.css`.
 |---|---|---|
 | Base | `--color-base` `#07080b`, `--color-base-raised` `#0e1014`, `--color-base-sunken` `#040506`, `--color-ink` `#15171c` | Graphite. `body` always has an explicit background. |
 | Text | `--color-text` `#f4f5f7`, `--color-text-muted` `#b6bac4`, `--color-text-faint` `#878c98` | Muted reaches 4.5:1 on `--glass-tint-strong` over every preset (measured by `e2e/custom-background.spec.ts` on a near-white picture). Faint is for large or non-essential text only (3:1). |
-| Accent | `--color-accent` `#ff5a1f`, `-hover`, `-pressed`, `-soft`, `-line` | Used only for: the our-estimate marker and fill, the primary action fill, the active nav icon, the selected option border, and the one signal stroke in Help illustrations. Text on orange uses `--color-text-on-accent` (about 6.5:1). |
+| Accent | `--color-accent` `#ff5a1f`, `-hover`, `-pressed`, `-soft`, `-line` | Used only for: the our-estimate marker and fill, the Accept bet fill, the active nav icon, the selected option border, and the one signal stroke in Help illustrations. Text on orange uses `--color-text-on-accent` (about 6.5:1). |
 | Status | `--color-positive`, `--color-negative`, `--color-warning`, `--color-info`, `--color-neutral` (+ `-soft`) | Always with an icon and a word (`StatusChip`). Info blue is for info status only, never for meters. |
 | Surface scale | `--surface-press` 0.04, `--surface-hover` 0.06, `--surface-track` 0.08, `--surface-selected` 0.10 (white over glass), `--accent-track` (amber 0.18), `--plain-fill` `#c9ccd4`, `--confidence-fill`, `--skeleton-base`, `--skeleton-band`, `--inset-fill` (solid graphite 0.72 for controls inside glass), `--overlay-scrim` | Replaces raw `rgb(255 255 255 / x)` literals. A new white overlay picks the nearest step. |
 | Lines | `--color-line` 0.10, `--color-line-strong` 0.20, `--hairline` | `--hairline` is one device pixel: 1 px at 1x, 0.5 px from 2 dppx. Hairlines are a border or an inset box-shadow, never a scaled element, so they stay crisp. Rulers and ticks are drawn with repeating gradients at whole pixels. |
@@ -144,7 +144,7 @@ Component: `src/components/background/`. A fixed full-screen layer behind the ap
 
 | Width | Navigation | Notes |
 |---|---|---|
-| Under 768 px (phones) | Glass bottom navbar: Home, Picks (badge with picks waiting), Bets, Live, More | No sidebar at all. Labels under icons, 56 px tall targets, bar padding 8 and item radius 18 (26 - 8). More opens a glass bottom sheet: Accounts, Results, Settings, System health, Help. Respects safe-area insets. |
+| Under 768 px (phones) | Glass bottom navbar: Home, Picks (badge with picks waiting), Bets, Matches, More | No sidebar at all. Labels under icons, 56 px tall targets, bar padding 8 and item radius 18 (26 - 8). More opens a glass bottom sheet: Accounts, Results, Settings, System health, Help. Respects safe-area insets. |
 | 768 to 1179 px (tablets) | Compact glass rail on the left | Icon with a short label under it, all 9 pages. |
 | 1180 px and up (desktops) | Glass sidebar with sections Today, Money, System | Full labels; the picks count is quiet mono text after the label ("Picks 19"). |
 
@@ -176,7 +176,7 @@ When the API cannot be reached the top bar shows a "Mode unknown (offline)" chip
 |---|---|
 | `Button` | Variants `accept` (big, solid amber, check icon, square-ish corners), `decline` (big, solid graphite with a 2 px white outline, X icon), `primary` (plate tint, amber rim, text colour: never solid), `secondary`, `ghost`, `danger`. Sizes sm 36, md 44, lg 56 px. Sentence case. Press: small buttons sink 1 px and scale 0.98 over 80 ms. **accept and decline never move or scale**: a colour step and a 1 px inset shadow only. `loading` shows a spinner, sets `aria-busy`, keeps focus and blocks clicks. No accent shadow. |
 | `StatusChip` | Icon + word, tones positive, negative, warning, info, neutral, `expected` (neutral with a clock: "waiting for it"). A tone change cross-fades over 140 ms. `drawIcon` draws the icon once (300 ms stroke draw, a small SVG). |
-| `Chip` | Pill label, padding 0 8, sentence case. `glass` (quiet), `accent` (dark fill with an amber rim and icon, never solid orange, no glow), `outline`, `danger`, `checking` (dashed rim, same size: the reserved slot before the mode is known). `caps` only for PAPER and DEMO. The confirmed Paper mode chip is `glass`, not `accent`: amber means only our estimate and the primary action. |
+| `Chip` | Pill label, padding 0 8, sentence case. `glass` (quiet), `accent` (dark fill with an amber rim and icon, never solid orange, no glow), `outline`, `danger`, `checking` (dashed rim, same size: the reserved slot before the mode is known). `caps` only for PAPER and DEMO. The confirmed Paper mode chip is `glass`, not `accent`: amber means only our estimate and Accept bet. |
 | `Badge` | Neutral glass with a mono number and a 2 px ring in the surface colour, hidden at zero, spoken label with the full count. `max` caps the shown number (default 99, "99+"; bars pass 9 for "9+"). `dot` is the 6 px amber unread dot. The number pops once per change (scale 0.85 to 1, 140 ms); it never loops. |
 | `StatTile` | Three fixed rows (label, figure, hint) so the figures of a row share a baseline. The status chip sits inline after the figure. A string value goes through `TickFigure`. Loading shows a skeleton. |
 | `Disclosure` | Expander with `aria-expanded` and `aria-controls`. |

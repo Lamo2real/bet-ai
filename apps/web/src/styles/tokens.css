@@ -21,7 +21,7 @@
   --color-text-faint: #878c98;
   --color-text-on-accent: #170700;
 
-  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "the primary action". */
+  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "Accept bet". */
   --color-accent: #ff5a1f;
   --color-accent-hover: #ff7440;
   --color-accent-pressed: #e64a12;

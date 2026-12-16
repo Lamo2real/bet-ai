@@ -543,7 +543,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   inset: 0;
   z-index: -1;
   /* Neutral, high-frequency stripes at two angles, so the bend shows without spending amber (amber
-     means our estimate and the primary action only). */
+     means our estimate and Accept bet only). */
   --st-sample-stripe: rgb(255 255 255 / 0.55);
   background:
     repeating-linear-gradient(115deg, var(--st-sample-stripe) 0 4px, transparent 4px 20px),

@@ -129,6 +129,7 @@ module "auth" {
   mfa_configuration      = local.config.auth.mfa_configuration
   threat_protection      = local.config.auth.threat_protection
   deletion_protection    = local.config.database.protect_data
+  admin_email            = var.admin_email
 }
 
 module "execution" {
@@ -161,6 +162,7 @@ module "api" {
   throttle_rate_limit     = local.config.api.throttle_rate_limit
   throttle_burst_limit    = local.config.api.throttle_burst_limit
   user_pool_id            = module.auth.user_pool_id
+  user_pool_arn           = module.auth.user_pool_arn
   client_id               = module.auth.client_id
   issuer_url              = module.auth.issuer_url
   hosted_domain_url       = module.auth.hosted_domain_url

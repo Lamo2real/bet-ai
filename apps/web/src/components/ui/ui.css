@@ -145,7 +145,7 @@
   color: var(--color-text);
   box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for the primary action. */
+/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for Accept bet. */
 .chip--accent {
   background: var(--plate-tint);
   border-color: var(--color-accent-line);

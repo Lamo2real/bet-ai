@@ -1,5 +1,5 @@
 /* Accounts: practice money as three stat tiles on one baseline, bookmaker accounts as quiet rows in one
-   panel. Neutral surfaces and the surface tokens only; orange stays for the primary action. */
+   panel. Neutral surfaces and the surface tokens only; orange stays for Accept bet. */
 .acct-money-list { display: flex; flex-direction: column; gap: var(--space-8); }
 .acct-money { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
 .acct-money__head,

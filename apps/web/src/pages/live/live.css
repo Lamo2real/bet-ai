@@ -1,7 +1,7 @@
 /*
  * Matches. Signature: the role change signal, a 2 px graphite rule on the row's inline start that draws
  * in once. A big role change says so in words and weight (the change line is bold), never in amber:
- * amber means only our estimate and the primary action. Nothing here loops or pulses.
+ * amber means only our estimate and Accept bet. Nothing here loops or pulses.
  */
 /* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
    bright stripe. Full text colour, as for the section descriptions. */
@@ -66,7 +66,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
 .live-card__subtitle { font-size: var(--text-md); font-weight: var(--weight-medium); margin-block-end: var(--space-2); }
 .live-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 
-/* Role change row: a neutral raised surface. The big change gets the amber rule (the signal). */
+/* Role change row: a neutral raised surface with a graphite rule. A big change is set in semibold, never amber. */
 .live-role {
   position: relative;
   display: flex;

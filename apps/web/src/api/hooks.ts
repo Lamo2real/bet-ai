@@ -29,6 +29,7 @@ export const queryKeys = {
   performance: ['performance'] as const,
   notifications: ['notifications'] as const,
   settings: ['settings'] as const,
+  me: ['me'] as const,
   systemHealth: ['system-health'] as const,
 };
 
@@ -41,6 +42,17 @@ export interface BetsFilter {
 function compact<T extends object>(filter: T | undefined): T | undefined {
   if (!filter) return undefined;
   return Object.fromEntries(Object.entries(filter).filter(([, v]) => v !== undefined && v !== null && v !== '')) as T;
+}
+
+/** Who is signed in, and whether they are the administrator. */
+export function useMe() {
+  const ready = useAuthReady();
+  return useQuery({
+    queryKey: queryKeys.me,
+    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/me', { signal })),
+    enabled: ready,
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useOverview() {

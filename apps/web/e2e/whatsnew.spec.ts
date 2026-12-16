@@ -3,19 +3,48 @@ import { expect, test, type Page } from '@playwright/test';
 import { openPage } from './helpers';
 
 /**
- * "What's new": after an update (a person whose last seen release is older than the newest one) a
- * box lists what changed, the "Go to ..." button opens the page and lights up the new thing, and the new thing
- * keeps a "New" mark until it is used.
+ * A fixed release list (one release the person "already saw" and one new release with a single thing
+ * to show), so the walk-through does not change every time a release is added to releases.json.
  */
+async function seenOnlyAnOlderRelease(page: Page): Promise<void> {
+  const releases = [
+    {
+      id: 'e2e-new',
+      date: '2026-01-02',
+      title: 'Your own colours behind the glass',
+      changes: [
+        {
+          id: 'own-colours',
+          kind: 'new',
+          title: 'Your own colours behind the glass',
+          plain: 'Pick your own colours.',
+          path: '/settings/appearance/background',
+          anchor: 'bg-colours',
+        },
+      ],
+    },
+    { id: 'e2e-older', date: '2025-01-01', title: 'Older', changes: [{ id: 'x', kind: 'new', title: 'Old', plain: 'Old.' }] },
+  ];
+  await page.route('**/src/whatsnew/releases.json*', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(releases)};` }),
+  );
+  await page.addInitScript(() => window.localStorage.setItem('bet-ai:whatsnew-seen', 'e2e-older'));
+}
+
 async function cameFromOlderVersion(page: Page): Promise<void> {
   await page.addInitScript(() => {
     if (!window.localStorage.getItem('bet-ai:whatsnew-seen')) window.localStorage.setItem('bet-ai:whatsnew-seen', 'an-older-release');
   });
 }
 
+/**
+ * "What's new": after an update (a person whose last seen release is older than the newest one) a
+ * box lists what changed, the "Go to ..." button opens the page and lights up the new thing, and the new thing
+ * keeps a "New" mark until it is used.
+ */
 test.describe("what's new", () => {
   test('desktop: opens after an update, the named button lights up the new thing, which keeps a New mark', async ({ page }) => {
-    await cameFromOlderVersion(page);
+    await seenOnlyAnOlderRelease(page);
     await openPage(page, '/');
     const box = page.getByRole('dialog', { name: "What's new" });
     await expect(box).toBeVisible();
