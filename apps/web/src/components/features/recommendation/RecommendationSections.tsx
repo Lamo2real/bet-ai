@@ -230,7 +230,7 @@ export function ModelDetails({ rec }: { rec: Recommendation }) {
         </div>
         <div>
           <dt>Model version</dt>
-          <dd className="f-mono">{rec.modelVersion}</dd>
+          <dd className="f-code">{rec.modelVersion}</dd>
         </div>
         <div>
           <dt>Pick made</dt>
@@ -248,7 +248,7 @@ export function ModelDetails({ rec }: { rec: Recommendation }) {
         ) : null}
         <div>
           <dt>Pick reference</dt>
-          <dd className="f-mono">{rec.id}</dd>
+          <dd className="f-code">{rec.id}</dd>
         </div>
       </dl>
     </div>

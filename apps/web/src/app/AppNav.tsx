@@ -23,7 +23,7 @@ function usePicksWaiting(): number {
 const ACTIVE = '[aria-current="page"]';
 
 /**
- * Corner badge on the bar and the rail: neutral glass, mono number, "9+" above nine. The spoken label
+ * Corner badge on the bar and the rail: neutral glass, tabular number, "9+" above nine. The spoken label
  * always has the full count ("19 picks waiting for you").
  */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
@@ -31,7 +31,7 @@ function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   return <Badge count={waiting} max={9} label="picks waiting for you" className="nav-badge" />;
 }
 
-/** Sidebar count: quiet mono text after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
+/** Sidebar count: quiet tabular figure after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
 function ItemCount({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks' || waiting <= 0) return null;
   return (
@@ -239,7 +239,7 @@ export function Sidebar() {
         <Link to="/" className="sidebar__brand-link" aria-label="bet-ai, Home" viewTransition={transition}>
           <BrandLockup size={16} />
         </Link>
-        <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
+        <span className="sidebar__brand-tag">The AI reads. You decide.</span>
       </div>
       {/* One positioned track for all sections, so the pill glides between them too. */}
       <div className="sidebar__sections nav-track" ref={sectionsRef}>

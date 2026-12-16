@@ -14,7 +14,7 @@ export interface BadgeProps {
 }
 
 /**
- * Small count bubble: neutral glass with a mono number, hidden at zero. The number is always paired
+ * Small count bubble: neutral glass with a tabular number, hidden at zero. The number is always paired
  * with a spoken label. On a change the number pops once (scale 0.85 to 1 and a fade, --dur-fast).
  * It never loops or pulses.
  */

@@ -75,10 +75,10 @@ export default function HealthPage() {
                 <LiveStatusChip drawKey="health:database" tone={h.database === 'OK' ? 'positive' : 'negative'} label={h.database === 'OK' ? 'Working' : 'Down'} />
               </Fact>
               <Fact label="App version">
-                <span className="f-mono">{h.version}</span>
+                <span className="f-code">{h.version}</span>
               </Fact>
               <Fact label="Model version (the AI that makes picks)">
-                <span className="f-mono">{h.modelVersion}</span>
+                <span className="f-code">{h.modelVersion}</span>
               </Fact>
             </dl>
           </LiquidGlass>

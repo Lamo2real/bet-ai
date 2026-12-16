@@ -148,7 +148,7 @@ function EdgePanel({ e }: { e: EdgeSummary }) {
   );
 }
 
-/** Phones: one quiet row per strategy inside a single panel (not a card each). Figures are mono. */
+/** Phones: one quiet row per strategy inside a single panel (not a card each). Figures use tabular figures. */
 function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<string, number> }) {
   return (
     <li className="perf-row">

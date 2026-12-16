@@ -1,6 +1,6 @@
 /* Recommendation card, price instrument, skipped row, accept sheet, filters. Phones first.
    Graduated glass (ADR 0017): graphite surfaces, one amber marker for "our estimate" and the primary
-   action, hairline tick scales, mono tabular figures. Motion conveys state only: nothing loops,
+   action, hairline tick scales, tabular figures. Motion conveys state only: nothing loops,
    pulses or counts up, and nothing on the accept path moves after it can be read. */
 
 .rec-card-wrap { container-type: inline-size; min-inline-size: 0; }
@@ -80,8 +80,8 @@
   animation: fade-in var(--dur-fast) var(--ease-out) both;
 }
 .rec-card__move svg { inline-size: 12px; block-size: 12px; stroke-width: 1.5; flex: none; }
-/* The headline figure: the one 600 mono figure in the app. Width pinned in ch by TickFigure, so a new
-   price rolls only its changed digits and nothing beside it shifts. */
+/* The headline figure: the one 600 figure in the app (Geist, tabular figures). Width pinned by
+   TickFigure, so a new price rolls only its changed digits and nothing beside it shifts. */
 .rec-card__odds {
   font-family: var(--font-figure);
   font-size: var(--text-3xl);
@@ -91,10 +91,6 @@
   line-height: 1;
 }
 .rec-card__odds .tick-figure { font-weight: inherit; letter-spacing: inherit; }
-/* Display figures: the point and the space after EUR take 0.56ch instead of a full cell. */
-.rec-card__odds,
-.rec-card__money .rec-card__figure,
-.accept-summary__figure { --punct-tighten: 0.22ch; }
 
 /* ---------- The price instrument (PriceInstrument around the shared PriceScale) ---------- */
 .price-instrument { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
@@ -332,7 +328,7 @@
 }
 .accept-summary > div { display: contents; }
 .accept-summary dt { font-size: var(--text-sm); color: var(--color-text-muted); }
-/* Words wrap from the start; only the three figures sit right-aligned in tabular mono. */
+/* Words wrap from the start; only the three figures sit right-aligned in tabular figures. */
 .accept-summary dd { margin: 0; font-weight: var(--weight-medium); text-align: start; overflow-wrap: anywhere; }
 .accept-summary dd.accept-summary__figure { text-align: end; font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-weight: var(--weight-figure); }
 .accept-summary__figure .tick-figure { justify-content: flex-end; }

@@ -98,7 +98,7 @@ test.describe('Cognito sign-in (fake Cognito)', () => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
     await expect(page.locator('h1')).toBeFocused();
-    await expect(page.getByText('It looks at every match and shows its reasons')).toBeVisible();
+    await expect(page.getByText('It looks at every match and shows you its reasons')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.getByRole('navigation')).toHaveCount(0);

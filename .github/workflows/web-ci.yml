@@ -77,6 +77,10 @@ jobs:
         working-directory: apps/web
         run: npx vite build
 
+      - name: Exactly two typefaces in the build
+        working-directory: apps/web
+        run: npm run check:fonts
+
   e2e:
     name: Playwright against the local Python API
     # inputs.skip_e2e is only set when called. On push, pull_request and manual runs it is null,

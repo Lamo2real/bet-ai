@@ -1,14 +1,14 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /**
  * The app uses exactly two typefaces: Instrument Serif (display) and Geist (everything else, figures
- * included). These checks stop a third family, or a monospace, from creeping back in.
+ * included). These checks stop a third family, or a monospace, from creeping back in. The built CSS is
+ * checked after `vite build` by scripts/check-font-families.mjs (npm run build and web-ci).
  */
 const SRC = join(process.cwd(), 'src');
-const DIST = join(process.cwd(), 'dist');
 const ALLOWED_FAMILY = /^(var\(--font-(sans|display|figure)\)|inherit)$/;
 
 function files(dir: string): string[] {
@@ -44,14 +44,18 @@ describe('two typefaces', () => {
     expect(offenders).toEqual([]);
   });
 
-  it.runIf(existsSync(join(DIST, 'assets')))('the build declares exactly two font families plus the local fallback', () => {
-    const css = readdirSync(join(DIST, 'assets'))
-      .filter((n) => n.endsWith('.css'))
-      .map((n) => readFileSync(join(DIST, 'assets', n), 'utf8'))
-      .join('\n');
-    const families = new Set(
-      [...css.matchAll(/@font-face\s*\{[^}]*?font-family:\s*([^;}]+)/g)].map((m) => m[1]!.trim().replace(/^['"]|['"]$/g, '')),
-    );
-    expect([...families].sort()).toEqual(['Geist Variable', 'Instrument Serif', 'Instrument Serif Fallback']);
+  it('no font shorthand and no inline fontFamily (they would skip the tokens)', () => {
+    const offenders: string[] = [];
+    for (const { path, text } of sources) {
+      const withoutFaces = text.replace(/@font-face\s*\{[^}]*\}/g, '');
+      if (path.endsWith('.css')) {
+        for (const m of withoutFaces.matchAll(/(?<![-\w])font:\s*([^;}]+)[;}]/g)) {
+          if (m[1]!.trim() !== 'inherit') offenders.push(`${path}: font: ${m[1]!.trim()}`);
+        }
+      } else if (/\bfontFamily\s*:/.test(text)) {
+        offenders.push(`${path}: fontFamily`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });

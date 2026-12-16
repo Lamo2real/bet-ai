@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CognitoConfig } from './config';
@@ -67,11 +67,35 @@ describe('RequireAuth', () => {
     const h1 = screen.getByRole('heading', { level: 1, name: 'The AI does the reading. You decide.' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(h1).toHaveFocus();
-    expect(screen.getByText(/It looks at every match and shows its reasons/)).toBeInTheDocument();
+    expect(screen.getByText('It looks at every match and shows you its reasons.')).toBeInTheDocument();
     expect(screen.queryByText('The app')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
     expect(String(redirect.mock.calls[0]![0])).toContain('https://login.example.test/oauth2/authorize?');
+  });
+
+  it('the Sign in button shows "Opening sign in" and is busy while it redirects, and stays focusable', async () => {
+    const redirect = vi.fn();
+    const session = new AuthSession(config, { storage: store(), redirect, fetch: vi.fn() as unknown as typeof fetch });
+    renderApp(session);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    const busy = await screen.findByRole('button', { name: /Opening sign in/ });
+    expect(busy).toHaveAttribute('aria-busy', 'true');
+    expect(busy).toHaveAttribute('aria-disabled', 'true');
+    expect(busy).not.toBeDisabled();
+  });
+
+  it('coming back with Back (a page restored from the cache) shows the Sign in button again', async () => {
+    const redirect = vi.fn();
+    const session = new AuthSession(config, { storage: store(), redirect, fetch: vi.fn() as unknown as typeof fetch });
+    renderApp(session);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    await screen.findByRole('button', { name: /Opening sign in/ });
+    // A normal load does not reset it; only a page restored from the back-forward cache does.
+    act(() => void window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })));
+    expect(screen.getByRole('button', { name: /Opening sign in/ })).toBeInTheDocument();
+    act(() => void window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    expect(await screen.findByRole('button', { name: 'Sign in' })).not.toHaveAttribute('aria-busy');
   });
 
   it('shows a loading state while a reloaded tab signs back in, then the app', async () => {

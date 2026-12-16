@@ -136,7 +136,7 @@
   box-shadow: inset 0 0 0 var(--hairline) var(--color-line);
 }
 .st-nav__tile svg { inline-size: 20px; block-size: 20px; }
-.st-nav__num { font-family: var(--font-figure); font-size: var(--text-sm); color: var(--color-text-faint); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
+.st-nav__num { font-family: var(--font-figure); font-size: var(--text-sm); color: var(--color-text-faint); font-weight: var(--weight-figure); font-variant-numeric: var(--numeric-figure); }
 .st-nav__name { font-weight: var(--weight-medium); }
 .st-nav__orchard-row.is-current .st-nav__name { color: var(--color-text); }
 .st-nav__chev { inline-size: 18px; block-size: 18px; color: var(--color-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
@@ -187,7 +187,7 @@
 }
 .st-tree__icon svg { inline-size: 24px; block-size: 24px; stroke-width: 1.5; }
 .st-tree__where { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.st-tree__num { font-family: var(--font-figure); font-size: var(--text-sm); font-weight: var(--weight-figure); color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
+.st-tree__num { font-family: var(--font-figure); font-size: var(--text-sm); font-weight: var(--weight-figure); color: var(--color-text-faint); font-variant-numeric: var(--numeric-figure); }
 .st-tree__title { font-size: var(--text-2xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); line-height: var(--leading-snug); text-wrap: balance; }
 .st-tree__desc { color: var(--color-text-muted); max-inline-size: 60ch; }
 
@@ -463,7 +463,8 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   inset-inline-end: 12px;
   display: grid;
   place-items: center;
-  font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
@@ -601,7 +602,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 .st-tz__option.is-selected { background: var(--surface-selected); box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong); }
 .st-tz__option svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text); }
 .st-tz__city { font-weight: var(--weight-medium); }
-.st-tz__time { color: var(--color-text-muted); font-size: var(--text-sm); font-family: var(--font-figure); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
+.st-tz__time { color: var(--color-text-muted); font-size: var(--text-sm); font-family: var(--font-figure); font-weight: var(--weight-figure); font-variant-numeric: var(--numeric-figure); }
 
 /* ---------- Connected accounts ---------- */
 .st-accounts { display: grid; gap: var(--space-4); }
@@ -657,7 +658,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   font-family: var(--font-figure);
   font-size: var(--text-2xs);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--numeric-figure);
   box-shadow: inset 0 0 0 var(--hairline) var(--color-line-strong), 0 0 0 2px var(--color-base);
 }
 

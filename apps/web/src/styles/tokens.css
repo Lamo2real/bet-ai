@@ -104,9 +104,19 @@
   /* The app uses exactly two typefaces. Instrument Serif is the voice: the bet-ai name, the sign-in headline
      and page titles, never under --text-xl and never for numbers. Geist is everything else. */
   --font-display: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
-  /* Every number, odd, amount, id and code is Geist with tabular figures, so columns line up. */
+  /* Display serif settings, shared by the name, the sign-in titles and the What's new title. */
+  --weight-display: 400;
+  --tracking-display-serif: -0.01em;
+  --leading-display: 1.1;
+  /* Every number, odd, amount, id and code is Geist with tabular figures, so columns line up. Geist has
+     no slashed zero (no zero feature), so ids show a plain 0; ids are always set in Geist, never in a
+     typeface where 0 and O look alike. */
   --font-figure: var(--font-sans);
   --numeric-figure: tabular-nums;
+  /* Geist's measured advances (latin, 1000 units): a tabular digit 0.6em; the point, comma and space
+     about 0.2em. TickFigure pins its width with these. */
+  --figure-cell: 0.6em;
+  --figure-punct: 0.2em;
 
   --text-2xs: 0.6875rem; /* 11px: eyebrows only */
   --text-xs: 0.75rem;
@@ -132,8 +142,8 @@
   --tracking-heading: -0.015em;
   --tracking-eyebrow: 0.02em;
 
-  /* Sign-in headline: 36 px at 375 wide, 46 px at 1440 wide. */
-  --text-hero: clamp(2.25rem, 1.7rem + 1.6vw, 2.875rem);
+  /* Sign-in headline: 36 px at 375 wide, 52 px from about 1100 wide. */
+  --text-hero: clamp(2.25rem, 1.4rem + 2.4vw, 3.25rem);
   --leading-hero: 1.04;
   --tracking-hero: -0.01em;
 
@@ -168,9 +178,9 @@
   --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
   /* Soft accent glow, only on the sign-in and Try again buttons (.btn--glow). */
-  --glow-accent: 0 10px 28px -10px rgb(255 90 31 / 0.55), 0 0 0 1px rgb(255 90 31 / 0.28);
-  --glow-accent-hover: 0 14px 34px -8px rgb(255 90 31 / 0.65), 0 0 0 1px rgb(255 90 31 / 0.34);
-  --glow-accent-pressed: 0 4px 12px -6px rgb(255 90 31 / 0.4);
+  --glow-accent: 0 10px 28px -10px color-mix(in srgb, var(--color-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  --glow-accent-hover: 0 14px 34px -8px color-mix(in srgb, var(--color-accent) 65%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 34%, transparent);
+  --glow-accent-pressed: 0 4px 12px -6px color-mix(in srgb, var(--color-accent) 40%, transparent);
   /* Meter and tick scale geometry */
   --meter-track: 6px;
   --meter-radius: 3px;
@@ -274,7 +284,7 @@ html[data-motion='reduced'] {
   --dur-exit: 0.01ms;
   --dur-loop: 0.01ms;
   --dur-spin: 0.01ms;
-  --dur-draw: 0.01ms;
+    --dur-draw: 0.01ms;
   --stagger-step: 0ms;
   --stagger-cap: 0ms;
   --rise-sm: 0px;
@@ -295,7 +305,7 @@ html[data-motion='reduced'] {
     --dur-exit: 0.01ms;
     --dur-loop: 0.01ms;
     --dur-spin: 0.01ms;
-  --dur-draw: 0.01ms;
+    --dur-draw: 0.01ms;
     --stagger-step: 0ms;
     --stagger-cap: 0ms;
     --rise-sm: 0px;

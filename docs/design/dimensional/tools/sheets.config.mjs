@@ -542,12 +542,12 @@ export const SHEETS = [
     key: 'auth', dwg: 'UI-SCR-014', measure: 'auth', title: 'Sign-in screen',
     scope: 'The first screen when sign-in is on: lockup, serif headline with the one hand-drawn stroke, one line of copy, the glowing Sign in pill, the reading line and the paper mode note. Measured with a faked config and no click.',
     notes: [
-      [1, 'Card: glass panel, w min(100%, 480), radius RP = 28 from 480, R1 = 22 below. Centred on the page, text left aligned.'],
+      [1, 'Card: glass panel, w min(100%, 512), radius RP = 28 from 480, R1 = 22 below. Centred on the page, text left aligned.'],
       [2, 'Card pad CP: 32 / 24 / 24 under 480, 40 / 32 / 32 from 480, 48 / 48 / 40 from 768.'],
       [3, 'Lockup to headline LH: 32 / 40 / 48 (same steps as CP). Mark 24, wordmark 36 serif, "ai" italic.'],
-      [4, 'Headline TH: Instrument Serif 400, text-hero 36 to 46, leading 1.04. The stroke under "decide" is 0.3 em tall, 0.12 em into the line, drawn once (560 ms); still under reduced motion.'],
+      [4, 'Headline TH: Instrument Serif 400, text-hero 36 to 52, leading 1.04. The stroke under "decide" is 0.3 em tall, 0.12 em into the line, drawn once (560 ms); still under reduced motion.'],
       [5, 'Headline to copy 16, copy to button BG 24 under 480, 32 from 480. Button T2 = 56, pill, accent glow.'],
-      [6, 'Reading line: 1 px, 24 under the button, tick 2 × 7 at 66.67 percent. Note 12 under it, text-xs muted (4.5:1).'],
+      [6, 'Reading line: 1 px, 24 under the button, tick 2 × 10 at 66.67 percent. The only line on the screen: the backdrop has none. Note 12 under it, text-xs muted (4.5:1).'],
       [0, 'Two typefaces: the serif for the name and the headline, Geist for every control and number.'],
     ],
     marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
@@ -557,13 +557,13 @@ export const SHEETS = [
     ],
     layers: [
       { name: 'CANVAS · BACKDROP', cls: 'inset', r: 0 },
-      { name: 'GLOW · HORIZON 2/3', cls: 'phantom', r: 0 },
+      { name: 'GLOW · WARM AND COOL', cls: 'phantom', r: 0 },
       { name: 'GLASS PANEL · RP', cls: 'obj2', r: 18 },
       { name: 'LOCKUP · HEADLINE · COPY', cls: 'phantom', r: 18, kids: [[14, 12, 70, 14], [14, 34, 170, 40], [14, 82, 150, 16]] },
       { name: 'PILL · READING LINE', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug'], [14, 136, 172, 2, 0, 'slot']] },
     ],
     radii: [['RP', 28], ['R1', 22], ['RB', 28]],
-    keyVars: [['CW', 'card min(100%, 480)'], ['CP', 'pad 32·24 → 48·48'], ['LH', 'lockup gap 32 → 48'], ['TH', 'hero 36 to 46'], ['T2', 'button 56'], ['RP', 'panel 28 · 22 < 480']],
+    keyVars: [['CW', 'card min(100%, 512)'], ['CP', 'pad 32·24 → 48·48'], ['LH', 'lockup gap 32 → 48'], ['TH', 'hero 36 to 52'], ['T2', 'button 56'], ['RP', 'panel 28 · 22 < 480']],
     tables: (data) => {
       const { phone: P, tablet: T, desktop: D } = data;
       const kid = (d, re) => d.detail?.kids.find((k) => re.test(k.name));

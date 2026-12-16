@@ -12,7 +12,7 @@ export const COPY = {
   /** The h1's accessible name. It shows as two lines, with a hand-drawn stroke under "decide". */
   signInTitle: 'The AI does the reading. You decide.',
   signInLine1: 'The AI does the reading.',
-  signInBody: 'It looks at every match and shows its reasons. You choose each bet yourself.',
+  signInBody: 'It looks at every match and shows you its reasons.',
   signInButton: 'Sign in',
   signInLoading: 'Opening sign in',
   signInNote: 'Paper mode. No real money is used. You sign in on a secure page and come straight back.',
@@ -25,7 +25,7 @@ export const COPY = {
 } as const;
 
 /**
- * The one hand-drawn stroke in the app: an amber swash under "decide", ending in a small flick that
+ * The one hand-drawn stroke in the app: an accent swash under "decide", ending in a small flick that
  * echoes the tick of the mark. Decorative, so it is hidden from screen readers; the word itself stays
  * plain text. It draws in once per mount (still under reduced motion).
  */
@@ -87,7 +87,7 @@ function AuthCard({
           {heading ?? title}
         </h1>
         {children}
-        {/* The mark, rebuilt at card size: one hairline with the amber tick standing on it at two thirds. */}
+        {/* The mark, rebuilt at card size: one hairline with the accent tick standing on it at two thirds. */}
         <div className="auth-card__reading" aria-hidden="true" />
         {note ? <p className="auth-card__note">{note}</p> : null}
       </LiquidGlass>

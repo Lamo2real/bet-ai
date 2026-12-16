@@ -5,7 +5,7 @@
 .ov-lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 /* On its band (busy backdrop only) the lead text starts on the card's inner padding edge, like the section titles. */
 :root[data-backdrop='busy'] .ov-lead.plate-band { padding-inline: var(--card-pad-inline); }
-.ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: var(--numeric-figure); }
 .ov-lead__headline {
   font-size: var(--text-2xl);
   font-weight: 560;
@@ -110,7 +110,7 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
 .ov-pick__odds {
   font-family: var(--font-figure);
   font-size: var(--text-xl);
-  font-weight: 600; /* the headline odds figure of a pick: the one 600 mono exception */
+  font-weight: 600; /* the headline odds figure of a pick: the one 600 figure exception */
   font-variant-numeric: var(--numeric-figure);
   line-height: 1;
   min-inline-size: 4ch;
@@ -184,7 +184,7 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   gap: var(--space-1);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--numeric-figure);
 }
 .ov-pick__time svg { inline-size: 12px; block-size: 12px; flex: none; stroke-width: 1.5; }
 /* Expiry is a state, not an exit: the row stays in place at 60% with a clock and the words. */
