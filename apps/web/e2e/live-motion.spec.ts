@@ -66,7 +66,7 @@ test.describe('Live: a role change that is new in the tab', () => {
       return body;
     });
 
-    await openPage(page, '/live', 'Live matches');
+    await openPage(page, '/live', 'Matches');
     const rows = page.locator('main .live-role');
     const total = await rows.count();
     expect(total).toBeGreaterThan(EXTRA.length);
@@ -97,8 +97,8 @@ test.describe('Live: a role change that is new in the tab', () => {
     await clearMotion(page);
     await page.getByRole('link', { name: 'Home' }).first().click();
     await expect(page.locator('h1')).toHaveText('Home');
-    await page.getByRole('link', { name: /Live matches/ }).first().click();
-    await expect(page.locator('h1')).toHaveText('Live matches');
+    await page.getByRole('link', { name: /Matches/ }).first().click();
+    await expect(page.locator('h1')).toHaveText('Matches');
     await expect(rows).toHaveCount(total);
     await expect(page.locator('main .live-role[data-enter]')).toHaveCount(0);
 
@@ -129,7 +129,7 @@ test.describe('Live: a role change that is new in the tab', () => {
   test('reduced motion: a new row fades in with no movement and the rule is simply there', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openPage(page, '/live', 'Live matches');
+    await openPage(page, '/live', 'Matches');
     const rows = page.locator('main .live-role[data-enter]');
     expect(await rows.count()).toBeGreaterThan(0);
     const all = await rows.evaluateAll((els) =>
@@ -171,7 +171,7 @@ test.describe('Live: lineup freshness', () => {
       picked ??= structuredClone(m);
       return body;
     });
-    await openPage(page, '/live', 'Live matches');
+    await openPage(page, '/live', 'Matches');
     const card = cardOf(page, picked!);
     const fresh = card.locator('.live-fresh');
     await expect(fresh).toHaveClass(/is-expired/);
@@ -205,7 +205,7 @@ test.describe('Live: lineup freshness', () => {
       picked ??= structuredClone(m);
       return body;
     });
-    await openPage(page, '/live', 'Live matches');
+    await openPage(page, '/live', 'Matches');
     const fresh = cardOf(page, picked!).locator('.live-fresh');
     await expect(fresh).toBeVisible();
     await expect(fresh).not.toHaveClass(/is-expired/);

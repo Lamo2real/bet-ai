@@ -113,7 +113,7 @@ test('STOP BETTING blocks ACCEPT BET with a plain message, and turning it off un
   await expect(stop).toHaveAttribute('aria-checked', 'true');
   // Scoped to the settings line: the same words also appear briefly in the confirmation toast.
   await expect(page.locator('.st-fruit').getByText('Betting is STOPPED.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Stop betting on' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Betting stopped' })).toBeVisible();
 
   // On the picks page the decision is blocked and says why.
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();
@@ -134,7 +134,7 @@ test('STOP BETTING blocks ACCEPT BET with a plain message, and turning it off un
   await expect(dialog.getByRole('heading')).toHaveText('Allow betting again?');
   await dialog.getByRole('button', { name: 'Yes, allow betting' }).click();
   await expect(stop2).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('button', { name: 'Stop betting on' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Betting stopped' })).toHaveCount(0);
 
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();
   await expect(

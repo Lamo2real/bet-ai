@@ -16,7 +16,7 @@
         "id": "own-colours",
         "kind": "new",
         "title": "Your own colours behind the glass",
-        "plain": "In Settings, Look and feel, Background, you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
+        "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
       },

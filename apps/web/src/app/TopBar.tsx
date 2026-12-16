@@ -12,6 +12,7 @@ import { ModeStatusChips } from '../components/features/common/ModeChips';
 import { useMarkRead, useNotifications, useOverview, useSettings } from '../api/hooks';
 import { errorMessage } from '../api/client';
 import { timeAgo } from '../lib/format';
+import { ORCHARD_TITLE, settingsPath } from '../components/settings/tree/format';
 import { usePresence } from '../lib/motion/usePresence';
 import { DUR } from '../lib/motion/tokens';
 import type { ViewportClass } from './useViewport';
@@ -34,10 +35,12 @@ function useRouteHandle(): RouteHandle {
 
 /** Explanations behind the PAPER and DEMO chips (tap, hover or focus). */
 const CHIP_TIPS = {
-  paper: 'Practice mode. Bets are pretend and no real money moves. Nothing is sent to a bookmaker.',
-  demo: 'These clubs, players, odds and bookmakers are made up for testing. None of it is real.',
-  unknown: "We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.",
+  paper: 'Paper bets: practice, no real money. Nothing is sent to a bookmaker.',
+  demo: 'Made-up clubs, players, bookmakers and prices, so you can try the app. None of it is real.',
+  unknown: "Can't reach bet-ai right now, so the mode is unknown. No bet can be placed until it's back.",
 } as const;
+
+const STOP_PATH = settingsPath(ORCHARD_TITLE.money, 'Emergency stop');
 
 /** Writes the top bar's height to --topbar-h on <html>, so keyboard focus scrolls clear of the sticky bar. */
 function useTopbarHeight(ref: RefObject<HTMLElement | null>) {
@@ -177,10 +180,10 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
         <div className="topbar__status">
           <div className="topbar__chips">
             {stopped ? (
-              <Tooltip content="Stop betting is on. No bet can be placed until you turn it off in Settings, Money and safety.">
+              <Tooltip content={`Stop betting is on. No bet can be placed until you turn it off in ${STOP_PATH}.`}>
                 <button type="button" className="chip-tip stop-chip">
                   <Chip variant="danger" icon={<OctagonX aria-hidden="true" />}>
-                    Stop betting on
+                    Betting stopped
                   </Chip>
                 </button>
               </Tooltip>

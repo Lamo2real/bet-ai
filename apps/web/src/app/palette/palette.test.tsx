@@ -112,7 +112,7 @@ describe('palette contents', () => {
     expect(pages.items.map((i) => i.label)).toEqual([
       'Home',
       'Picks',
-      'Live matches',
+      'Matches',
       'My bets',
       'Accounts',
       'Results',
@@ -292,7 +292,7 @@ describe('command palette', () => {
     await user.keyboard('{ArrowDown}{ArrowDown}');
     const options = screen.getAllByRole('option');
     expect(box).toHaveAttribute('aria-activedescendant', options[2]!.id);
-    expect(options[2]).toHaveTextContent('Live matches');
+    expect(options[2]).toHaveTextContent('Matches');
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
     expect(box).toHaveAttribute('aria-activedescendant', options[options.length - 1]!.id);
 

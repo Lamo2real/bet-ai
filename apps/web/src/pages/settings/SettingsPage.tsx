@@ -23,7 +23,7 @@ import {
   type LeafContext,
   type LeafLocation,
   type OrchardId,
-} from '../../components/settings/settingsTree';
+} from '../../components/settings/tree';
 import '../../components/settings/settings.css';
 
 const HIGHLIGHT_MS = 2600;

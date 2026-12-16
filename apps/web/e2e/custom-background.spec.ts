@@ -81,8 +81,6 @@ const COMMON: Target[] = [
   { name: 'page title', selector: 'h1', min: AA_LARGE },
   { name: 'mode chips', selector: '.topbar__status .chip', min: AA },
 ];
-/** The eyebrow over the title, on pages that have one (Home has none: it would only repeat the title). */
-const EYEBROW: Target = { name: 'eyebrow', selector: '.topbar .eyebrow', min: AA };
 
 const PAGES: { path: string; h1: string; targets: Target[] }[] = [
   {
@@ -102,7 +100,6 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     h1: 'Picks',
     targets: [
       ...COMMON,
-      EYEBROW,
       { name: 'intro (summary)', selector: '.picks-head__summary', min: AA },
       { name: 'intro (hint)', selector: '.picks-head__hint', min: AA },
       { name: 'card competition line', selector: '.rec-card__competition', min: AA },
@@ -110,7 +107,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
   },
   {
     path: '/live',
-    h1: 'Live matches',
+    h1: 'Matches',
     targets: [
       ...COMMON,
       { name: 'intro', selector: '.live-intro', min: AA },
@@ -122,7 +119,6 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     h1: 'My bets',
     targets: [
       ...COMMON,
-      EYEBROW,
       { name: 'intro', selector: '.bets-intro', min: AA },
       { name: 'tab (not selected)', selector: '.tabs__tab:not(.is-selected)', min: AA },
     ],
@@ -130,7 +126,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
   {
     path: '/settings/appearance/background',
     h1: 'Settings',
-    targets: [...COMMON, EYEBROW, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],
+    targets: [...COMMON, { name: 'breadcrumbs', selector: '.st-two__crumbs', min: AA }],
   },
 ];
 

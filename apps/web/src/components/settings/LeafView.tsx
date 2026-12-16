@@ -10,7 +10,7 @@ import { BackgroundPicker } from './BackgroundPicker';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
 import { getAt } from './paths';
-import { fractionToSlider, sliderToFraction, type Leaf, type Orchard } from './settingsTree';
+import { fractionToSlider, sliderToFraction, type Leaf, type Orchard } from './tree';
 import { TimeZonePicker } from './TimeZonePicker';
 import { useDraft } from './useDraft';
 
@@ -42,7 +42,9 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
   // Validation is computed from the control's draft, reported up via onError.
   const errorSlot = useErrorSlot();
 
-  const describedBy = [helpId, errorSlot.message ? errorId : '', fruitId].filter(Boolean).join(' ');
+  const helpText = lockReason ?? leaf.help;
+  const showFruit = !leaf.quietFruit;
+  const describedBy = [helpText ? helpId : '', errorSlot.message ? errorId : '', showFruit ? fruitId : ''].filter(Boolean).join(' ');
   const props: ControlProps<unknown> = {
     leaf,
     value,
@@ -71,9 +73,11 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
         </div>
         {inlineSwitch ? <SwitchControl {...(props as ControlProps<boolean>)} /> : null}
       </div>
-      <p id={helpId} className="st-leaf__help">
-        {lockReason ?? leaf.help}
-      </p>
+      {helpText ? (
+        <p id={helpId} className="st-leaf__help">
+          {helpText}
+        </p>
+      ) : null}
       {!inlineSwitch ? (
         <div className="st-leaf__control">
           <Control {...props} key={editor.revision(leaf.id)} />
@@ -89,13 +93,15 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
       {status?.state === 'error' ? (
         <p className="st-leaf__error" role="alert">
           <CircleX aria-hidden="true" />
-          <span>Didn't save. {status.message}</span>
+          <span>Not saved: {status.message}</span>
         </p>
       ) : null}
-      <p id={fruitId} className="st-fruit" style={{ ['--orchard' as string]: orchard.accent }} aria-live="polite">
-        <FruitIcon fruit={orchard.fruit} className="st-fruit__icon" />
-        <span>{value === undefined ? 'Not loaded yet.' : leaf.fruit(value, settings)}</span>
-      </p>
+      {showFruit ? (
+        <p id={fruitId} className="st-fruit" style={{ ['--orchard' as string]: orchard.accent }} aria-live="polite">
+          <FruitIcon fruit={orchard.fruit} className="st-fruit__icon" />
+          <span>{value === undefined ? 'Not loaded yet.' : leaf.fruit(value, settings)}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -107,8 +113,9 @@ function useErrorSlot() {
   return { message, set };
 }
 
+/** Saving and Saved next to the title. A failure is said once, in the alert under the control. */
 function SaveStatus({ status }: { status: ReturnType<ReturnType<typeof useEditor>['status']> }) {
-  if (!status) return null;
+  if (!status || status.state === 'error') return null;
   if (status.state === 'saving')
     return (
       <span className="st-status st-status--saving" role="status">
@@ -116,17 +123,10 @@ function SaveStatus({ status }: { status: ReturnType<ReturnType<typeof useEditor
         Saving
       </span>
     );
-  if (status.state === 'saved')
-    return (
-      <span className="st-status st-status--saved" role="status">
-        <CircleCheck aria-hidden="true" />
-        Saved
-      </span>
-    );
   return (
-    <span className="st-status st-status--error" role="status">
-      <CircleX aria-hidden="true" />
-      Not saved
+    <span className="st-status st-status--saved" role="status">
+      <CircleCheck aria-hidden="true" />
+      Saved
     </span>
   );
 }
@@ -227,7 +227,7 @@ function ModeControl({ leaf, value, disabled, labelId, describedBy }: ControlPro
             </span>
           ) : null}
         </span>
-        <span className="st-mode__text">Practice with pretend money. Nothing is sent to a bookmaker.</span>
+        <span className="st-mode__text">Practice, no real money. Nothing is sent to a bookmaker.</span>
       </label>
       <label
         className={['st-mode__card', value === 'LIVE' ? 'is-selected' : '', liveLocked ? 'is-locked' : ''].join(' ')}

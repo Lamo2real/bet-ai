@@ -76,7 +76,7 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
   },
   paperMode: {
     term: 'Paper mode',
-    short: 'Practice mode. Bets are pretend and no real money moves.',
+    short: 'Paper bets: practice, no real money.',
     long: 'Paper bets are tracked like real ones so you can see how the picks would have done, but nothing is sent to a bookmaker. Every account starts in paper mode.',
   },
   liveMode: {

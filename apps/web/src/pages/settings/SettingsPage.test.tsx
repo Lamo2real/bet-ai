@@ -111,26 +111,26 @@ describe('Settings on a phone: drill-down', () => {
     const field = await screen.findByRole('navigation', { name: 'Settings groups' });
     const rows = within(field).getAllByRole('link');
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent('Money & Safety');
-    expect(rows[0]).toHaveTextContent('Practice mode');
+    expect(rows[0]).toHaveTextContent('Money and safety');
+    expect(rows[0]).toHaveTextContent('Paper mode');
     expect(screen.queryByRole('tree')).toBeNull();
 
     // Orchard
     await user.click(rows[0]!);
     const crumbs1 = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    expect(crumbs1).toHaveTextContent(/Settings.*Money & Safety/);
-    const topics = screen.getByRole('navigation', { name: 'Money & Safety topics' });
+    expect(crumbs1).toHaveTextContent(/Settings.*Money and safety/);
+    const topics = screen.getByRole('navigation', { name: 'Money and safety topics' });
     await user.click(within(topics).getByRole('link', { name: /Limits/ }));
 
     // Tree
     const crumbs2 = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    expect(crumbs2).toHaveTextContent(/Settings.*Money & Safety.*Limits/);
+    expect(crumbs2).toHaveTextContent(/Settings.*Money and safety.*Limits/);
     expect(within(crumbs2).getByText('Limits')).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByText('Your biggest single bet can be EUR 10.00.')).toBeInTheDocument();
 
     // Back
-    await user.click(screen.getByRole('link', { name: 'Back to Money & Safety' }));
-    expect(await screen.findByRole('navigation', { name: 'Money & Safety topics' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Back to Money and safety' }));
+    expect(await screen.findByRole('navigation', { name: 'Money and safety topics' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to Settings' }));
     expect(await screen.findByRole('navigation', { name: 'Settings groups' })).toBeInTheDocument();
   });

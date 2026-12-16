@@ -4,7 +4,7 @@ import { Button } from '../ui/Button';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
 import { LeafView } from './LeafView';
-import type { Orchard, Tree } from './settingsTree';
+import type { Orchard, Tree } from './tree';
 import { ConnectedAccounts, GlassSample } from './Widgets';
 
 /** Number + fruit + name. The colour is only a second signal. */
@@ -51,7 +51,7 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
                 <h3 id={`branch-${tree.id}-${branch.id}`} className="st-branch__title">
                   {branch.title}
                 </h3>
-                <p className="st-branch__desc">{branch.description}</p>
+                {branch.description ? <p className="st-branch__desc">{branch.description}</p> : null}
               </div>
             </div>
             {branch.widget === 'connected-accounts' ? <ConnectedAccounts /> : null}

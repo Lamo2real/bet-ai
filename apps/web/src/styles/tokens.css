@@ -249,7 +249,7 @@
   }
 }
 
-/* Text scale (Settings: Look & Feel > Text size). Everything is in rem. */
+/* Text scale (Settings: Look and feel > Text size). Everything is in rem. */
 html[data-text-scale='100'] { font-size: 100%; }
 html[data-text-scale='115'] { font-size: 115%; }
 html[data-text-scale='130'] { font-size: 130%; }

@@ -5,7 +5,7 @@ import { openPage } from './helpers';
 
 test('section heads are full-width bands, never shrink-wrapped pills', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openPage(page, '/live', 'Live matches');
+  await openPage(page, '/live', 'Matches');
   const heads = page.locator('main .f-section > .f-section__head');
   expect(await heads.count()).toBeGreaterThan(0);
   // Every match card still carries its DEMO chip.
@@ -18,7 +18,7 @@ test('section heads are full-width bands, never shrink-wrapped pills', async ({ 
 test('a new role change rises in once and its rule draws; reduced motion only fades', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await openPage(page, '/live', 'Live matches');
+  await openPage(page, '/live', 'Matches');
   const row = page.locator('main .live-role[data-enter]').first();
   await expect(row).toBeVisible();
   const full = await row.evaluate((el) => ({

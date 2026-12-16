@@ -288,7 +288,6 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 .st-status--saving { color: var(--color-text-muted); background: var(--color-neutral-soft); }
 .st-status--saving svg { animation: spin var(--dur-spin) linear infinite; }
 .st-status--saved { color: var(--color-positive); background: var(--color-positive-soft); }
-.st-status--error { color: var(--color-negative); background: var(--color-negative-soft); }
 
 /* ---------- Inputs ---------- */
 .st-fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }

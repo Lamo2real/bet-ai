@@ -5,6 +5,7 @@ import { Disclosure } from '../../components/ui/Disclosure';
 import { Button } from '../../components/ui/Button';
 import { KIND_LABEL } from '../../whatsnew/releases';
 import { useWhatsNew } from '../../whatsnew/WhatsNewProvider';
+import { ORCHARD_TITLE, settingsPath } from '../../components/settings/tree';
 import { PageStack, Section } from '../../components/features/common/Page';
 import {
   CompareIllustration,
@@ -46,7 +47,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Is real money used?',
-    a: 'Not right now. Every account starts in paper mode, which is practice with pretend money. Real-money betting stays locked until a bookmaker connection is checked and you switch it on yourself.',
+    a: 'Not right now. Every account starts in paper mode, which is practice with no real money. Real-money betting stays locked until a bookmaker connection is checked and you switch it on yourself.',
   },
   {
     q: 'Are the clubs and prices real?',
@@ -70,7 +71,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'How do I stop all betting right away?',
-    a: 'Turn on Stop betting in Settings, Money & Safety. While it is on, nothing can be placed, not even if you press Accept bet.',
+    a: `Turn on Stop betting in ${settingsPath(ORCHARD_TITLE.money, 'Emergency stop')}. While it is on, nothing can be placed, not even if you press Accept bet.`,
   },
 ];
 
@@ -162,7 +163,7 @@ export default function HelpPage() {
         <LiquidGlass variant="card" className="f-panel">
           <ul className="help-safety">
             <li>Only bet money you can afford to lose. Any single bet can lose, even with high confidence.</li>
-            <li>Set limits in Settings, Money & Safety: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
+            <li>Set limits in {settingsPath(ORCHARD_TITLE.money, 'Limits')}: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
             <li>Stop betting blocks every new bet straight away. Use it whenever you want a break.</li>
             <li>Expected return is an average over many bets. It is an estimate, not a promise.</li>
             <li>

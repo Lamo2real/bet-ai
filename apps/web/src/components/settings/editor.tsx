@@ -7,7 +7,7 @@
  *    -> ConfirmDialog with the exact consequence; Cancel puts the old value back
  * 3. save: PATCH /v1/settings (useUpdateSettings, optimistic) or POST /v1/stop
  *    for the STOP BETTING switch
- * 4. per-leaf status (Saving, Saved, Didn't save) and an Undo toast
+ * 4. per-leaf status (Saving and Saved by the title, 'Not saved: reason' under the control) and an Undo toast
  *
  * Debouncing of typing and dragging lives in the controls; they call
  * `request` once the user pauses.
@@ -22,7 +22,7 @@ import { deepMerge, queryKeys, useGlobalStop, useUpdateSettings } from '../../ap
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useToast } from '../ui/Toast';
 import { getAt, patchFor, patchForMany, sameValue, setAt } from './paths';
-import type { Branch, DangerPrompt, Leaf, LeafContext } from './settingsTree';
+import type { Branch, DangerPrompt, Leaf, LeafContext } from './tree';
 
 export type LeafStatus = { state: 'saving' } | { state: 'saved' } | { state: 'error'; message: string };
 
@@ -134,7 +134,7 @@ export function SettingsEditorProvider({
       const onSuccess = () => {
         setStatus(leaf.id, { state: 'saved' });
         toast({
-          title: undo ? `Put back: ${leaf.title}` : `Saved: ${leaf.title}`,
+          title: undo ? `Undone: ${leaf.title}` : `Saved: ${leaf.title}`,
           description: leaf.fruit(value, after),
           statusLabel: undo ? 'Undone' : 'Saved',
           tone: 'positive',
@@ -202,7 +202,7 @@ export function SettingsEditorProvider({
                 update.mutate(patchForMany(before), {
                   onSuccess: () => branch.leaves.forEach((l) => bumpRevision(l.id)),
                   onError: (err) =>
-                    toast({ title: "Couldn't undo the reset", description: errorMessage(err), tone: 'negative' }),
+                    toast({ title: `Couldn't undo: Reset ${branch.title}`, description: errorMessage(err), tone: 'negative' }),
                 }),
             },
           });
