@@ -8,9 +8,13 @@
  *   response with pydantic before it leaves, and CI fails when backend/openapi.json and the
  *   generated types drift apart, so a second check in the browser only added weight.
  * - Errors become ApiClientError with a message written for a non-expert.
+ * - While the server is waking up (AWS dev pauses its database when idle), GET requests are
+ *   repeated with backoff for at most about 45 s in all (see ./waking.ts). POST and PATCH (ACCEPT BET,
+ *   DON'T BET, settings) are sent exactly once and never repeated automatically.
  */
 import createClient, { type Middleware } from 'openapi-fetch';
 import type { paths } from './generated/schema';
+import { WAKE_GAVE_UP_MESSAGE, fetchWhileWaking, wakeGaveUp } from './waking';
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach the server. Check that it is running.";
 export const BAD_RESPONSE_MESSAGE =
@@ -20,13 +24,16 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: unknown;
+  /** A GET that already waited about 45 s for the server to wake up. Do not repeat it on your own. */
+  readonly wakeTimedOut: boolean;
 
-  constructor(message: string, opts: { status: number; code: string; details?: unknown }) {
+  constructor(message: string, opts: { status: number; code: string; details?: unknown; wakeTimedOut?: boolean }) {
     super(message);
     this.name = 'ApiClientError';
     this.status = opts.status;
     this.code = opts.code;
     this.details = opts.details;
+    this.wakeTimedOut = opts.wakeTimedOut ?? false;
   }
 
   get isNetwork(): boolean {
@@ -49,13 +56,16 @@ export function setAuthTokenProvider(provider: TokenProvider | null): void {
 
 /**
  * Cognito mode: what to do when the API answers 401. `refresh` gets the token that was rejected and
- * returns a fresh one (or null). The request is then repeated ONCE. If that still fails, `giveUp`
- * runs (the auth module falls back to the sign-in screen).
+ * returns a fresh one, or null with the reason. The request is then repeated ONCE. `giveUp` (the auth
+ * module drops the tokens and shows the sign-in screen) runs only when Cognito refused the refresh or
+ * the repeat is refused too, never because the sign-in service could not be reached.
  */
 export interface UnauthorizedHandler {
-  refresh: (rejectedToken: string | null) => Promise<string | null>;
+  refresh: (rejectedToken: string | null) => Promise<{ token: string | null; reason: 'ok' | 'network' | 'rejected' }>;
   giveUp: () => void;
 }
+
+export const SIGN_IN_UNREACHABLE_MESSAGE = "Can't reach sign-in. Check your connection.";
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
@@ -93,10 +103,16 @@ async function sendWithRefresh(input: Request): Promise<Response> {
   const response = await globalThis.fetch(request);
   if (response.status !== 401) return response;
   const rejected = /^Bearer (.+)$/.exec(spare.headers.get('Authorization') ?? '')?.[1] ?? null;
-  const fresh = await handler.refresh(rejected);
+  const { token: fresh, reason } = await handler.refresh(rejected);
   if (!fresh) {
-    handler.giveUp();
-    return response;
+    if (reason !== 'network') {
+      handler.giveUp();
+      return response;
+    }
+    // The sign-in service could not be reached: keep the session and answer with a 401 that says so
+    // (call() turns it into an ApiClientError with this message). Nothing was signed out.
+    const body = JSON.stringify({ error: { code: 'AUTH_UNREACHABLE', message: SIGN_IN_UNREACHABLE_MESSAGE } });
+    return new Response(body, { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   const retryRequest = new Request(spare, { headers: new Headers(spare.headers) });
   retryRequest.headers.set('Authorization', `Bearer ${fresh}`);
@@ -112,7 +128,7 @@ async function sendWithRefresh(input: Request): Promise<Response> {
  */
 export const api = createClient<paths>({
   baseUrl: initialBase,
-  fetch: (request) => sendWithRefresh(request),
+  fetch: (request) => fetchWhileWaking(request, sendWithRefresh),
 });
 api.use(authMiddleware);
 
@@ -155,12 +171,22 @@ export async function call<T>(run: () => Promise<Result<T>>): Promise<T> {
     if (err instanceof SyntaxError) {
       throw new ApiClientError(BAD_RESPONSE_MESSAGE, { status: 200, code: 'BAD_RESPONSE', details: String(err) });
     }
+    if (wakeGaveUp(err)) {
+      throw new ApiClientError(WAKE_GAVE_UP_MESSAGE, { status: 0, code: 'NETWORK', details: String(err), wakeTimedOut: true });
+    }
     throw new ApiClientError(NETWORK_ERROR_MESSAGE, { status: 0, code: 'NETWORK', details: String(err) });
   }
 
   const { response } = result;
   if (!response.ok) {
     const parsed = readApiError(result.error);
+    if (wakeGaveUp(response)) {
+      throw new ApiClientError(WAKE_GAVE_UP_MESSAGE, {
+        status: response.status,
+        code: parsed?.code ?? `HTTP_${response.status}`,
+        wakeTimedOut: true,
+      });
+    }
     if (parsed) {
       throw new ApiClientError(parsed.message, { status: response.status, code: parsed.code, details: parsed.details });
     }

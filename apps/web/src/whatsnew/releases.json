@@ -1,5 +1,115 @@
 [
   {
+    "id": "2026-12-16-links",
+    "date": "2026-12-16",
+    "title": "Messages open the right page",
+    "changes": [
+      {
+        "id": "notification-links",
+        "kind": "fixed",
+        "title": "Tapping a message opens the right page",
+        "plain": "Messages about a new tip now open that tip on the Picks page, and messages about a bet open the Bets page. Before, some of them showed Page not found."
+      },
+      {
+        "id": "demo-practice",
+        "kind": "better",
+        "title": "Practice data on the test site for your own account",
+        "plain": "On the test site, your own account can now get made-up DEMO tips and a practice wallet. It is practice only, no real money."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-steadier",
+    "date": "2026-12-16",
+    "title": "Stop betting in the menu, and steadier pages",
+    "changes": [
+      {
+        "id": "stop-in-menu",
+        "kind": "new",
+        "title": "Stop betting is in the menu",
+        "plain": "Stop betting now has its own place in the menu on every screen: under More on a phone, and in the System group of the side menu on a tablet or computer. It opens the emergency stop switch. Nothing stops until you press the switch there.",
+        "path": "/settings/money/stop",
+        "anchor": "nav-stop"
+      },
+      {
+        "id": "stop-in-search",
+        "kind": "new",
+        "title": "Search for stop or emergency",
+        "plain": "Type stop or emergency in Search to get a result that opens the page with the emergency stop switch. Nothing changes until you use the switch there."
+      },
+      {
+        "id": "keep-on-refresh",
+        "kind": "improved",
+        "title": "Pages keep what they show when a refresh fails",
+        "plain": "If the app cannot get fresh figures, the page keeps what you were reading and says Couldn't refresh, with the time of the last good figures and a Try again button."
+      },
+      {
+        "id": "waking-up",
+        "kind": "improved",
+        "title": "A line when loading takes a while",
+        "plain": "If a page takes more than a few seconds, it tells you the server can take up to 20 seconds to wake up, instead of showing empty boxes with no word."
+      },
+      {
+        "id": "mode-unknown",
+        "kind": "improved",
+        "title": "Clearer Mode unknown wording",
+        "plain": "When the app cannot tell if it is in practice mode, it says Mode unknown. It only adds offline when your internet connection is really down."
+      },
+      {
+        "id": "sign-in-unreachable",
+        "kind": "improved",
+        "title": "You stay signed in when sign-in can't be reached",
+        "plain": "If the sign-in service cannot be reached when you open the app, you are no longer sent back to the sign-in page. The app says it couldn't reach the sign-in service and offers Try again."
+      },
+      {
+        "id": "pays-back",
+        "kind": "fixed",
+        "title": "Pays back matches the stored figure",
+        "plain": "The Pays back amount you see before you accept a pick is now rounded the same way as the amount saved with the bet, so the two never differ by a cent."
+      },
+      {
+        "id": "skip-undo",
+        "kind": "fixed",
+        "title": "The skip message closes when you undo",
+        "plain": "If you skip a pick and then press Undo on the pick itself, the Skipped message now closes too, so it never offers an Undo that does nothing."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-waking",
+    "date": "2026-12-16",
+    "title": "No error after a quiet spell",
+    "changes": [
+      {
+        "id": "waking-server",
+        "kind": "fixed",
+        "title": "The app waits while the server wakes up",
+        "plain": "After a quiet spell the app now says it is waking up the server and loads the page by itself, instead of showing an error. If the server still has not woken after about 45 seconds, you see the usual message with Try again. Accepting a bet, DON'T BET and settings changes are never sent twice."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-brand",
+    "date": "2026-12-16",
+    "title": "A simpler logo, and bet-ai as an app",
+    "changes": [
+      {
+        "id": "brand-mark",
+        "kind": "improved",
+        "title": "A simpler bet-ai logo",
+        "plain": "The logo is now one orange mark standing on a line, like a single reading on the scale you see under every chance in the app. You see it in the menu, on the sign in screen and in your browser tab."
+      },
+      {
+        "id": "desktop-app",
+        "kind": "new",
+        "title": "Use bet-ai as an app on your computer",
+        "plain": "In Chrome or Edge, press the install button in the address bar. In Safari on a Mac, choose File, then Add to Dock. bet-ai then opens in its own window with its own icon. Help explains how.",
+        "path": "/help",
+        "anchor": "desktop-app"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",
@@ -15,6 +125,12 @@
         "kind": "new",
         "title": "The administrator can turn an account off",
         "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
+      },
+      {
+        "id": "help-big-text",
+        "kind": "fixed",
+        "title": "The Help page fits a phone with big text",
+        "plain": "With text size at 130 percent on a small phone, the button under What's new on the Help page was wider than the screen. It now wraps onto two lines."
       }
     ]
   },

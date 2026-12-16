@@ -79,11 +79,56 @@ run "github_roles_trust_only_the_given_repository_and_environment" {
     error_message = "Prod must not trust a branch run."
   }
   assert {
-    condition     = contains(flatten([for c in data.aws_iam_policy_document.apply_trust["dev"].statement[0].condition : c.values]), "repo:OWNER@1/bet-ai@2:ref:refs/heads/main")
-    error_message = "Dev also trusts main."
+    condition     = contains(flatten([for c in data.aws_iam_policy_document.apply_trust["dev"].statement[0].condition : c.values]), "repo:OWNER@1/bet-ai@2:environment:dev")
+    error_message = "Dev trusts its Environment."
+  }
+  assert {
+    condition     = !contains(flatten([for c in data.aws_iam_policy_document.apply_trust["dev"].statement[0].condition : c.values]), "repo:OWNER@1/bet-ai@2:ref:refs/heads/main")
+    error_message = "Dev must not trust a branch run: only the dev Environment (the apply job sets environment: dev)."
+  }
+  assert {
+    condition     = contains(flatten([for c in data.aws_iam_policy_document.plan_trust[0].statement[0].condition : c.values]), "repo:OWNER@1/bet-ai@2:ref:refs/heads/main")
+    error_message = "The plan role still trusts plan jobs on main (they have no Environment)."
   }
   assert {
     condition     = !contains(flatten([for st in data.aws_iam_policy_document.plan[0].statement : st.actions]), "secretsmanager:GetSecretValue")
     error_message = "The plan role never reads secret values."
+  }
+}
+
+run "apply_roles_are_fenced_to_their_own_stage" {
+  variables {
+    github_subject_prefix = "repo:OWNER@1/bet-ai@2"
+    apply_stages          = ["dev", "prod"]
+  }
+  assert {
+    condition = alltrue([
+      for arn in one([for st in data.aws_iam_policy_document.apply["dev"].statement : st.resources if st.sid == "NamedResources"]) :
+      strcontains(arn, "bet-ai-dev") || strcontains(arn, "bet-ai/dev/") || strcontains(arn, "event-source-mapping")
+    ])
+    error_message = "Dev NamedResources may only name dev resources (bet-ai-dev-*, bet-ai/dev/*)."
+  }
+  assert {
+    condition     = contains(one([for st in data.aws_iam_policy_document.apply["dev"].statement : st.resources if st.sid == "NamedResources"]), "arn:aws:secretsmanager:eu-north-1:123456789012:secret:bet-ai/dev/*")
+    error_message = "Dev secrets are limited to bet-ai/dev/*."
+  }
+  assert {
+    condition     = !anytrue([for arn in one([for st in data.aws_iam_policy_document.apply["dev"].statement : st.resources if st.sid == "NamedResources"]) : strcontains(arn, "prod")])
+    error_message = "The dev role must not name prod resources."
+  }
+  assert {
+    condition = alltrue([
+      for sid in ["DenyNamedWritesOutsideStage", "DenyDestructiveUntaggedProject", "DenyDestructiveOtherStage"] :
+      contains([for st in data.aws_iam_policy_document.apply["dev"].statement : st.sid if st.effect == "Deny"], sid)
+    ])
+    error_message = "The broad region grant is fenced by the stage and tag Deny statements."
+  }
+  assert {
+    condition     = contains(one([for st in data.aws_iam_policy_document.apply["dev"].statement : st.not_resources if st.sid == "DenyNamedWritesOutsideStage"]), "arn:aws:lambda:eu-north-1:123456789012:function:bet-ai-dev-*")
+    error_message = "lambda:InvokeFunction (the pipeline's migrate step) stays allowed on bet-ai-dev-* functions."
+  }
+  assert {
+    condition     = contains(one([for st in data.aws_iam_policy_document.apply["dev"].statement : st.actions if st.sid == "NamedResources"]), "lambda:*")
+    error_message = "The dev apply role may invoke its own functions (deploy.yml migrate and seed steps)."
   }
 }

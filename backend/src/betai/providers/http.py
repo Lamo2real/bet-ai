@@ -64,7 +64,7 @@ class RedactingFilter(logging.Filter):
         self._secrets = [s for s in secrets if s]
 
     def add_secret(self, secret: str) -> None:
-        if secret:
+        if secret and secret not in self._secrets:
             self._secrets.append(secret)
 
     def filter(self, record: logging.LogRecord) -> bool:

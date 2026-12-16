@@ -1,4 +1,5 @@
-# Web app checks. Runs when the web app or the API contract changes.
+# Web app checks. Runs when the web app or the API contract changes, and on every deploy: deploy.yml
+# calls this workflow (workflow_call, without the Playwright job) and the apply job waits for it.
 name: Web CI
 
 on:
@@ -16,11 +17,19 @@ on:
       - ".nvmrc"
       - ".github/workflows/web-ci.yml"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      skip_e2e:
+        description: "Skip the Playwright job (informational, about 15 minutes)."
+        type: boolean
+        required: false
+        default: false
 
 permissions: {}
 
+# github.workflow is the caller's name when called (see backend-ci.yml).
 concurrency:
-  group: web-ci-${{ github.ref }}
+  group: web-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -70,6 +79,10 @@ jobs:
 
   e2e:
     name: Playwright against the local Python API
+    # inputs.skip_e2e is only set when called. On push, pull_request and manual runs it is null,
+    # which is falsy, so the job runs. Do not write `inputs.x != false`: GitHub expressions treat
+    # null and false as equal, so that skips the job on every normal run.
+    if: ${{ !inputs.skip_e2e }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
