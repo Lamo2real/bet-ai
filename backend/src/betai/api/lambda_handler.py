@@ -15,7 +15,6 @@ send them; API Gateway events have a different shape and are never treated as ac
 from __future__ import annotations
 
 import logging
-import os
 import threading
 from typing import Any
 
@@ -43,12 +42,13 @@ def _operation(action: str) -> dict[str, Any]:
         migrate(get_engine())
         return {"ok": True, "action": "migrate"}
     if action == "seed":
-        if os.environ.get("STAGE", "").lower() == "prod":
-            return {"ok": False, "action": "seed", "error": "Refusing to seed DEMO data when STAGE=prod."}
-        from betai.seed.demo import ensure_demo_data
+        from betai.seed.demo import SeedRefused, ensure_demo_data
 
-        with get_session_factory()() as session:
-            summary = ensure_demo_data(session, system_clock(), log=log.info)
+        try:
+            with get_session_factory()() as session:
+                summary = ensure_demo_data(session, system_clock(), log=log.info)
+        except SeedRefused as refused:
+            return {"ok": False, "action": "seed", "error": str(refused)}
         return {"ok": True, "action": "seed", "skipped": summary.skipped}
     return {"ok": False, "error": f"Unknown action {action!r}."}
 

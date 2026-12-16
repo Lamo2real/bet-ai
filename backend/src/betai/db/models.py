@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 models. Mirror of apps/api/src/db/schema.ts (the executable spec).
+"""SQLAlchemy 2.0 models. The Alembic migrations in backend/alembic are the schema of record.
 
 Rules used everywhere (see docs/DATA_MODEL.md):
 

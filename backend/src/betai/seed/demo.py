@@ -18,7 +18,8 @@ Recommendations are NOT written by hand: the seed runs the real engine (core str
 confidence and ``evaluate_opportunity``). Past paper bets go through the real ACCEPT BET flow and
 the paper settlement helper.
 
-Every data row carries ``data_source = 'DEMO'``. The seed is idempotent: if the DEMO world exists
+Every data row carries ``data_source = 'DEMO'``. Seeding and resetting refuse to run when the stage is
+``prod`` (:class:`SeedRefused`), whoever calls them. The seed is idempotent: if the DEMO world exists
 (and its completion marker is in the audit trail) it does nothing. A half-built world (the process
 died midway) is detected by the missing marker and rebuilt.
 """
@@ -26,6 +27,7 @@ died midway) is detected by the missing marker and rebuilt.
 from __future__ import annotations
 
 import datetime as dt
+import os
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -137,6 +139,17 @@ RESET_TABLES = (
 )
 
 
+class SeedRefused(RuntimeError):
+    """DEMO data must never be written to the production database."""
+
+
+def refuse_in_prod(stage: str | None) -> None:
+    """Raise :class:`SeedRefused` when ``stage`` (default: the ``STAGE`` variable) is prod."""
+    resolved = os.environ.get("STAGE", "") if stage is None else stage
+    if resolved.strip().lower() == "prod":
+        raise SeedRefused("Refusing to seed DEMO data when STAGE=prod.")
+
+
 @dataclass
 class SeedSummary:
     skipped: bool = False
@@ -183,11 +196,14 @@ def demo_is_stale(session: Session, now: dt.datetime) -> bool:
     return open_tip is None
 
 
-def reset_demo_data(session: Session, now: dt.datetime, user_id: str = LOCAL_USER.id) -> None:
-    """Remove the DEMO world (local development and test stages only). Commits.
+def reset_demo_data(
+    session: Session, now: dt.datetime, user_id: str = LOCAL_USER.id, *, stage: str | None = None
+) -> None:
+    """Remove the DEMO world (never in prod, see :class:`SeedRefused`). Commits.
 
     Row triggers do not fire on TRUNCATE, which is how the immutable tables are cleared.
     """
+    refuse_in_prod(stage)
     tables = ", ".join(f'"{t}"' for t in RESET_TABLES)
     session.execute(text(f"TRUNCATE TABLE {tables} CASCADE"))
     session.commit()
@@ -210,8 +226,13 @@ def ensure_demo_data(
     refresh_if_stale: bool = False,
     user_id: str | None = None,
     log: Callable[[str], None] | None = None,
+    stage: str | None = None,
 ) -> SeedSummary:
-    """Seed when empty. With ``refresh_if_stale``, rebuild an out-of-date DEMO world."""
+    """Seed when empty. With ``refresh_if_stale``, rebuild an out-of-date DEMO world.
+
+    Raises :class:`SeedRefused` in prod (``stage``, default the ``STAGE`` variable).
+    """
+    refuse_in_prod(stage)
     say = log or (lambda _msg: None)
     if _paper_provider(session) is not None:
         if is_demo_seeded(session):
@@ -221,8 +242,8 @@ def ensure_demo_data(
             say("DEMO data is out of date (no open tips or no upcoming matches), so it is being rebuilt.")
         else:
             say("An unfinished DEMO build was found, so it is being rebuilt.")
-        reset_demo_data(session, now, user_id or LOCAL_USER.id)
-    return seed_demo(session, now, user_id=user_id, log=log)
+        reset_demo_data(session, now, user_id or LOCAL_USER.id, stage=stage)
+    return seed_demo(session, now, user_id=user_id, log=log, stage=stage)
 
 
 def seed_demo(
@@ -231,8 +252,13 @@ def seed_demo(
     *,
     user_id: str | None = None,
     log: Callable[[str], None] | None = None,
+    stage: str | None = None,
 ) -> SeedSummary:
-    """Build the DEMO world. Does nothing if a complete one exists. Commits when done."""
+    """Build the DEMO world. Does nothing if a complete one exists. Commits when done.
+
+    Raises :class:`SeedRefused` in prod (``stage``, default the ``STAGE`` variable).
+    """
+    refuse_in_prod(stage)
     if is_demo_seeded(session):
         return SeedSummary(skipped=True)
     try:
@@ -401,7 +427,7 @@ class _DemoBuilder:
         self.paper = m.DataProvider(
             id=new_id(),
             key=PAPER_PROVIDER_KEY,
-            name="Paper trading",
+            name="Paper wallet",
             kind="PAPER",
             data_source="DEMO",
             created_at=self.now,
@@ -440,11 +466,9 @@ class _DemoBuilder:
                 ),
             ]
         caps += [
-            _capability(
-                self.paper, "ODDS_FEED", "NOT_SUPPORTED", "Paper trading uses the stored DEMO prices."
-            ),
+            _capability(self.paper, "ODDS_FEED", "NOT_SUPPORTED", "Paper bets use the stored DEMO prices."),
             _capability(self.paper, "PLAYER_PROPS", "NOT_SUPPORTED", None),
-            _capability(self.paper, "BALANCE", "SUPPORTED", "Practice money only."),
+            _capability(self.paper, "BALANCE", "SUPPORTED", "Practice, no real money."),
             _capability(self.paper, "BET_HISTORY", "SUPPORTED", None),
             _capability(
                 self.paper, "BET_PLACEMENT", "SUPPORTED", "Simulated. Nothing is sent to a bookmaker."
@@ -610,7 +634,7 @@ class _DemoBuilder:
                     id=new_id(),
                     user_id=self.user_id,
                     provider_id=b.id,
-                    display_name=f"{b.name} (fictional)",
+                    display_name=b.name,  # every DEMO bookmaker name already starts with "Demo"
                     connection="PENDING_CREDENTIALS",
                     mode="LIVE",
                     currency="EUR",
@@ -1472,7 +1496,9 @@ def upcoming_demo_fixture_ids(session: Session, now: dt.datetime) -> list[str]:
 
 __all__ = [
     "PAPER_PROVIDER_KEY",
+    "SeedRefused",
     "SeedSummary",
+    "refuse_in_prod",
     "demo_is_stale",
     "ensure_demo_data",
     "is_demo_seeded",

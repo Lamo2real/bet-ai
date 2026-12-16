@@ -1,7 +1,7 @@
 """Response envelopes for the v1 API. Item shapes come from :mod:`betai.core.schemas`.
 
-Shapes that core does not define (fixtures, performance, health, me, stop) match
-apps/web/src/api/schemas.ts exactly.
+Shapes that core does not define (fixtures, performance, health, me, stop) live here. The web app
+reads all of them through the types generated into apps/web/src/api/generated.
 """
 
 from __future__ import annotations

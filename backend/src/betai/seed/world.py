@@ -1,6 +1,6 @@
 """The fictional DEMO world. Every club, player, competition and bookmaker here is MADE UP.
 
-None of it is a real team, person or price. Mirrors apps/api/src/seed/world.ts.
+None of it is a real team, person or price.
 """
 
 from __future__ import annotations
@@ -9,8 +9,6 @@ from dataclasses import dataclass
 from typing import Literal
 
 from betai.core.schemas import MarketType, Position, Selection
-
-DEMO_TAG = "DEMO"
 
 
 @dataclass(frozen=True)

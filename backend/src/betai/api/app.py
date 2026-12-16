@@ -107,11 +107,16 @@ def create_app(
             from betai.db.session import get_engine
 
             migrate(get_engine())
-        if own_database and cfg.seed_demo and cfg.stage != "prod":
-            from betai.seed.demo import ensure_demo_data
+        if own_database and cfg.seed_demo:
+            from betai.seed.demo import SeedRefused, ensure_demo_data
 
-            with ctx.session_factory()() as session:
-                ensure_demo_data(session, ctx.now(), refresh_if_stale=cfg.is_local, log=log.info)
+            try:
+                with ctx.session_factory()() as session:
+                    ensure_demo_data(
+                        session, ctx.now(), refresh_if_stale=cfg.is_local, log=log.info, stage=cfg.stage
+                    )
+            except SeedRefused as refused:
+                log.warning("%s", refused)
         yield
 
     docs = cfg.is_local
@@ -177,4 +182,3 @@ def _tidy_openapi(app: FastAPI) -> None:
         return schema
 
     app.openapi = openapi  # type: ignore[method-assign]
-
