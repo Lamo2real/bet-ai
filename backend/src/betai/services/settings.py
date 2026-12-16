@@ -95,21 +95,12 @@ def _parse_stored(stored: Any) -> Settings:
     except ValidationError:
         # Stored settings are broken (should never happen): safe defaults with STOP BETTING on.
         safe = default_settings()
-        return Settings.model_validate(
-            {**safe.model_dump(by_alias=True, mode="json"), "money": {**_money(safe), "globalStop": True}}
-        )
-
-
-def _money(s: Settings) -> dict[str, Any]:
-    result: dict[str, Any] = s.model_dump(by_alias=True, mode="json")["money"]
-    return result
+        return safe.model_copy(update={"money": safe.money.model_copy(update={"global_stop": True})})
 
 
 def save_settings(session: Session, user_id: str, value: Settings, now: dt.datetime) -> None:
     """Write settings as they are (already validated). The caller commits."""
-    wire = Settings.model_validate(value.model_dump(by_alias=True, mode="json")).model_dump(
-        by_alias=True, mode="json"
-    )
+    wire = value.model_dump(by_alias=True, mode="json")
     session.execute(
         pg_insert(m.UserSettings)
         .values(user_id=user_id, settings=wire, updated_at=now)
