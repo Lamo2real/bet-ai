@@ -1154,7 +1154,7 @@ export interface components {
              * Database
              * @enum {string}
              */
-            database: "OK" | "DOWN";
+            database: "OK" | "DOWN" | "WAKING";
             /** Modelversion */
             modelVersion: string;
             /**
@@ -1525,6 +1525,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     bets: {
@@ -1595,6 +1604,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1678,6 +1696,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     fixtures: {
@@ -1745,6 +1772,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1826,7 +1862,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description The database is not reachable. */
+            /** @description The database is not reachable (database DOWN), or it is waking up after an idle pause (database WAKING, with a Retry-After header in seconds). */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -1909,6 +1945,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     meta: {
@@ -1983,6 +2028,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     notifications: {
@@ -2050,6 +2104,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2133,6 +2196,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     overview: {
@@ -2207,6 +2279,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     performance: {
@@ -2274,6 +2355,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2362,6 +2452,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     recommendation: {
@@ -2431,6 +2530,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2520,6 +2628,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     reject: {
@@ -2602,6 +2719,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     read_settings: {
@@ -2669,6 +2795,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2754,6 +2889,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     reset_settings: {
@@ -2825,6 +2969,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2910,6 +3063,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     system_health_route: {
@@ -2977,6 +3139,15 @@ export interface operations {
             };
             /** @description Something went wrong on our side. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

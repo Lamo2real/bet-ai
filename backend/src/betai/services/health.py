@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from typing import Literal
 
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 from betai.api.contracts import PublicHealthResponse
 from betai.core.schemas import HealthReport
 from betai.db import models as m
+from betai.db.waking import DatabaseWakingError
 from betai.services.accounts import capabilities_by_provider
 from betai.services.engine import DEMO_MODEL_VERSION
 from betai.services.feeds import feed_statuses
@@ -18,20 +20,33 @@ from betai.version import API_VERSION
 
 
 def database_ok(session: Session) -> bool:
+    """True when the database answers ``select 1``, False when it is down.
+
+    Raises :class:`DatabaseWakingError` while the database is resuming after an idle pause, so
+    pages answer 503 ``DATABASE_WAKING`` (the web app waits and tries again) instead of "down".
+    """
     try:
         session.execute(text("select 1"))
         return True
+    except DatabaseWakingError:
+        session.rollback()
+        raise
     except Exception:
         session.rollback()
         return False
 
 
 def public_health(session: Session, now: dt.datetime) -> PublicHealthResponse:
-    ok = database_ok(session)
+    """Liveness. ``database`` is OK, DOWN or WAKING (resuming after an idle pause)."""
+    state: Literal["OK", "DOWN", "WAKING"]
+    try:
+        state = "OK" if database_ok(session) else "DOWN"
+    except DatabaseWakingError:
+        state = "WAKING"
     return PublicHealthResponse.model_validate(
         {
-            "status": "OK" if ok else "DOWN",
-            "database": "OK" if ok else "DOWN",
+            "status": "OK" if state == "OK" else "DOWN",
+            "database": state,
             "version": API_VERSION,
             "modelVersion": DEMO_MODEL_VERSION,
             "timeUtc": iso(now),

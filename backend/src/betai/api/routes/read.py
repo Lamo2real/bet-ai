@@ -27,6 +27,7 @@ from betai.core.schemas import (
     Notification,
     Overview,
 )
+from betai.db.waking import RETRY_AFTER_SECONDS
 from betai.services.accounts import list_accounts
 from betai.services.basics import AppUser, list_notifications, mark_notification_read
 from betai.services.bets import get_bet, list_bets
@@ -45,7 +46,15 @@ router = APIRouter(dependencies=[Depends(require_user)])
     "/v1/health",
     response_model=PublicHealthResponse,
     summary="Liveness and database status (no sign-in needed)",
-    responses={503: {"model": PublicHealthResponse, "description": "The database is not reachable."}},
+    responses={
+        503: {
+            "model": PublicHealthResponse,
+            "description": (
+                "The database is not reachable (database DOWN), or it is waking up after an idle "
+                "pause (database WAKING, with a Retry-After header in seconds)."
+            ),
+        }
+    },
 )
 def health(
     response: Response, ctx: AppContext = Depends(get_ctx), session: Session = Depends(get_session)
@@ -53,6 +62,8 @@ def health(
     result = public_health(session, ctx.now())
     if result.status != "OK":
         response.status_code = 503
+    if result.database == "WAKING":
+        response.headers["Retry-After"] = str(RETRY_AFTER_SECONDS)
     return result
 
 
@@ -159,5 +170,12 @@ ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
     404: {"model": ApiError, "description": "Not found."},
     409: {"model": ApiError, "description": "The action conflicts with the current state."},
     429: {"model": ApiError, "description": "Too many requests."},
+    503: {
+        "model": ApiError,
+        "description": (
+            "DATABASE_WAKING: the database is waking up after an idle pause. "
+            "Retry-After says how many seconds to wait."
+        ),
+    },
     500: {"model": ApiError, "description": "Something went wrong on our side."},
 }

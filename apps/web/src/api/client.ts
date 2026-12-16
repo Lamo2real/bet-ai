@@ -8,9 +8,13 @@
  *   response with pydantic before it leaves, and CI fails when backend/openapi.json and the
  *   generated types drift apart, so a second check in the browser only added weight.
  * - Errors become ApiClientError with a message written for a non-expert.
+ * - While the server is waking up (AWS dev pauses its database when idle), GET requests are
+ *   repeated with backoff for up to about 45 s (see ./waking.ts). POST and PATCH (ACCEPT BET,
+ *   DON'T BET, settings) are sent exactly once and never repeated automatically.
  */
 import createClient, { type Middleware } from 'openapi-fetch';
 import type { paths } from './generated/schema';
+import { WAKE_GAVE_UP_MESSAGE, fetchWhileWaking, wakeGaveUp } from './waking';
 
 export const NETWORK_ERROR_MESSAGE = "Can't reach the server. Check that it is running.";
 export const BAD_RESPONSE_MESSAGE =
@@ -20,13 +24,16 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: unknown;
+  /** A GET that already waited about 45 s for the server to wake up. Do not repeat it on your own. */
+  readonly wakeTimedOut: boolean;
 
-  constructor(message: string, opts: { status: number; code: string; details?: unknown }) {
+  constructor(message: string, opts: { status: number; code: string; details?: unknown; wakeTimedOut?: boolean }) {
     super(message);
     this.name = 'ApiClientError';
     this.status = opts.status;
     this.code = opts.code;
     this.details = opts.details;
+    this.wakeTimedOut = opts.wakeTimedOut ?? false;
   }
 
   get isNetwork(): boolean {
@@ -112,7 +119,7 @@ async function sendWithRefresh(input: Request): Promise<Response> {
  */
 export const api = createClient<paths>({
   baseUrl: initialBase,
-  fetch: (request) => sendWithRefresh(request),
+  fetch: (request) => fetchWhileWaking(request, sendWithRefresh),
 });
 api.use(authMiddleware);
 
@@ -155,12 +162,22 @@ export async function call<T>(run: () => Promise<Result<T>>): Promise<T> {
     if (err instanceof SyntaxError) {
       throw new ApiClientError(BAD_RESPONSE_MESSAGE, { status: 200, code: 'BAD_RESPONSE', details: String(err) });
     }
+    if (wakeGaveUp(err)) {
+      throw new ApiClientError(WAKE_GAVE_UP_MESSAGE, { status: 0, code: 'NETWORK', details: String(err), wakeTimedOut: true });
+    }
     throw new ApiClientError(NETWORK_ERROR_MESSAGE, { status: 0, code: 'NETWORK', details: String(err) });
   }
 
   const { response } = result;
   if (!response.ok) {
     const parsed = readApiError(result.error);
+    if (wakeGaveUp(response)) {
+      throw new ApiClientError(WAKE_GAVE_UP_MESSAGE, {
+        status: response.status,
+        code: parsed?.code ?? `HTTP_${response.status}`,
+        wakeTimedOut: true,
+      });
+    }
     if (parsed) {
       throw new ApiClientError(parsed.message, { status: response.status, code: parsed.code, details: parsed.details });
     }

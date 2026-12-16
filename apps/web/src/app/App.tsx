@@ -9,6 +9,7 @@ import { ToastProvider } from '../components/ui/Toast';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
 import { UpdatePrompt } from './update/UpdatePrompt';
+import { ServerWakingNotice } from './ServerWakingNotice';
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -19,6 +20,8 @@ export function createQueryClient(): QueryClient {
         retry: (failureCount, error) => {
           // Do not hammer the server on client errors (bad request, not found, signed out).
           if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) return false;
+          // The client already waited about 45 s for the server to wake up: show the error now.
+          if (error instanceof ApiClientError && error.wakeTimedOut) return false;
           return failureCount < 2;
         },
       },
@@ -42,6 +45,7 @@ export function App({ auth = DEV_AUTH }: { auth?: AuthConfig }) {
             <ToastProvider>
               <RouterProvider router={router} />
               <UpdatePrompt />
+              <ServerWakingNotice />
             </ToastProvider>
           </AppearanceProvider>
         </MetaProvider>
