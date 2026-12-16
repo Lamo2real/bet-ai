@@ -56,11 +56,6 @@ def normalize_team_name(name: str) -> str:
     return " ".join(tokens)
 
 
-# ---------------------------------------------------------------------------
-# Providers and identifier links
-# ---------------------------------------------------------------------------
-
-
 def ensure_provider(session: Session, key: str, name: str, kind: str, data_source: str = "LIVE") -> str:
     """Return the id of the ``data_providers`` row with ``key``, creating it on first use."""
     existing = session.scalar(select(m.DataProvider.id).where(m.DataProvider.key == key))
@@ -118,11 +113,6 @@ class IdentifierMapper:
         self._session.flush()
         self.link(entity_type, external_id, internal)
         return internal, True
-
-
-# ---------------------------------------------------------------------------
-# Cross provider matching
-# ---------------------------------------------------------------------------
 
 
 def match_fixture(

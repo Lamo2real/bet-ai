@@ -98,11 +98,6 @@ def test_backtest_over_the_database_matches_the_in_memory_run(session: Session) 
     assert a.n_fixtures == b.n_fixtures == 12
 
 
-# ---------------------------------------------------------------------------
-# Paper trading evaluation
-# ---------------------------------------------------------------------------
-
-
 def _finish_match(session: Session, chain, shots_on_target: int) -> None:  # type: ignore[no-untyped-def]
     fx = session.get(m.Fixture, chain.fixture_id)
     assert fx is not None

@@ -14,10 +14,6 @@ from betai.evaluation.settlement import payout_for, profit_for, settle_selection
 from betai.evaluation.splits import make_time_splits
 from support.evaluation import T0, decision
 
-# ---------------------------------------------------------------------------
-# Splits
-# ---------------------------------------------------------------------------
-
 
 def _fixtures(n: int = 100) -> list[FixtureRecord]:
     return [
@@ -67,11 +63,6 @@ def test_splits_are_deterministic_and_validate_inputs() -> None:
         make_time_splits(_fixtures(), train_fraction="0.8", validation_fraction="0.3")
     with pytest.raises(ValueError):
         make_time_splits(_fixtures(2))
-
-
-# ---------------------------------------------------------------------------
-# Settlement
-# ---------------------------------------------------------------------------
 
 
 def _stat(shots: int = 0, goals: int = 0, minutes: int = 90, assists: int = 0, sot: int = 0) -> StatRecord:
@@ -149,11 +140,6 @@ def test_payouts_and_profit_for_every_result() -> None:
     assert profit_for(stake, odds, "HALF_LOST") == -5
     assert profit_for(stake, odds, "VOID") == 0
     assert profit_for(stake, odds, "LOST") == -10
-
-
-# ---------------------------------------------------------------------------
-# Baselines
-# ---------------------------------------------------------------------------
 
 
 def test_market_baseline_removes_the_margin() -> None:

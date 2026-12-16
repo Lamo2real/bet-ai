@@ -11,10 +11,6 @@ from sqlalchemy.orm import Session
 from betai.db import models as m
 from support.db import NOW, Chain, uid
 
-# ---------------------------------------------------------------------------
-# Uniqueness and idempotency
-# ---------------------------------------------------------------------------
-
 
 def test_idempotency_key_is_unique(chain: Chain, session: Session) -> None:
     rec2 = chain.add_recommendation()
@@ -131,11 +127,6 @@ def test_evidence_position_unique(chain: Chain, session: Session) -> None:
         session.flush()
 
 
-# ---------------------------------------------------------------------------
-# Check constraints and foreign keys
-# ---------------------------------------------------------------------------
-
-
 def test_odds_must_be_greater_than_one(chain: Chain, session: Session) -> None:
     session.add(
         m.OddsSnapshot(
@@ -185,10 +176,6 @@ def test_foreign_key_enforced(session: Session) -> None:
     with pytest.raises(IntegrityError, match="user_settings_user_id_fkey"):
         session.flush()
 
-
-# ---------------------------------------------------------------------------
-# Immutability triggers
-# ---------------------------------------------------------------------------
 
 IMMUTABLE_CASES = [
     ("odds_snapshots", "odds_snapshot_id", "market_status = 'CLOSED'"),

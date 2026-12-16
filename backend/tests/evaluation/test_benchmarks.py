@@ -64,11 +64,6 @@ def _with(d: SettledDecision, **kw: object) -> SettledDecision:
     return dataclasses.replace(d, record=dataclasses.replace(d.record, **rec_kw), **top_kw)  # type: ignore[arg-type]
 
 
-# ---------------------------------------------------------------------------
-# De-vig and consensus
-# ---------------------------------------------------------------------------
-
-
 def test_devig_pair_matches_the_core_margin_adjustment() -> None:
     p = devig_pair(Decimal("1.90"), Decimal("1.90"))
     assert p == Decimal("0.5")
@@ -113,11 +108,6 @@ def test_consensus_skips_one_sided_closed_and_unknown_markets_and_uses_the_lates
     c = leave_one_out_consensus(rows, KEY, exclude_bookmaker=None, min_books=1)
     assert c is not None and c.books == 1 and c.probability == Decimal("0.5")
     assert leave_one_out_consensus(rows, ("X", None, "HOME"), exclude_bookmaker=None, min_books=1) is None
-
-
-# ---------------------------------------------------------------------------
-# Verdicts and the rule
-# ---------------------------------------------------------------------------
 
 
 def _iv(lo: str, hi: str) -> Interval:
@@ -191,11 +181,6 @@ def test_closing_benchmark_pools_models_only_but_keeps_the_market_derived_row() 
     assert "odds-comparison" in out["note"]
 
 
-# ---------------------------------------------------------------------------
-# Isotonic recalibration
-# ---------------------------------------------------------------------------
-
-
 def test_pool_adjacent_violators_gives_a_monotone_map() -> None:
     pairs = [(Decimal("0.1"), 0), (Decimal("0.2"), 1), (Decimal("0.3"), 0), (Decimal("0.4"), 1)]
     m = fit_isotonic(pairs, floor=Decimal(0))
@@ -233,11 +218,6 @@ def test_recalibration_fits_on_validation_only_and_scores_test() -> None:
     assert recalibration_report(val, flipped)["by_strategy"][0]["blocks"] == 1
     few = recalibration_report(val[:5], test)["by_strategy"][0]
     assert few["blocks"] is None and "Not fitted" in few["note"]
-
-
-# ---------------------------------------------------------------------------
-# Walk-forward
-# ---------------------------------------------------------------------------
 
 
 def _fixtures(n: int) -> list[FixtureRecord]:
@@ -323,11 +303,6 @@ def test_walk_forward_fails_the_run_on_a_leakage_finding_unless_told_not_to() ->
         resamples=20,
     )
     assert any(x.startswith("split-membership") for x in out["leakage_findings"])
-
-
-# ---------------------------------------------------------------------------
-# Report breakdowns
-# ---------------------------------------------------------------------------
 
 
 def test_odds_bands_and_clv_deciles() -> None:
