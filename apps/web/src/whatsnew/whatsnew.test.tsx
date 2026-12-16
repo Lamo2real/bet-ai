@@ -86,10 +86,10 @@ describe('WhatsNewProvider', () => {
     expect(dialog).not.toHaveTextContent('Old thing');
   });
 
-  it('"Got it" saves it as seen and leaves a New mark on the new thing', async () => {
+  it('"Close" saves it as seen and leaves a New mark on the new thing', async () => {
     window.localStorage.setItem(SEEN_KEY, OLD.id);
     renderProvider([NEW, OLD]);
-    await userEvent.click(await screen.findByRole('button', { name: 'Got it, thanks' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Close' }));
     expect(window.localStorage.getItem(SEEN_KEY)).toBe(NEW.id);
     expect(readMarks()).toEqual(['shiny']);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Shiny' })).toHaveAttribute('data-whatsnew-new'));
@@ -106,11 +106,11 @@ describe('WhatsNewProvider', () => {
     expect(readMarks()).toEqual([]);
   });
 
-  it('"Show me" walks to the thing and lights it up', async () => {
+  it('the named button walks to the thing and lights it up', async () => {
     window.localStorage.setItem(SEEN_KEY, OLD.id);
     renderProvider([NEW, OLD]);
     Element.prototype.scrollIntoView = () => undefined;
-    await userEvent.click(await screen.findByRole('button', { name: 'Show me' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Go to the page' }));
     const region = await screen.findByRole('region', { name: "What's new, walk through" });
     expect(region).toHaveTextContent('1 of 1');
     expect(region).toHaveTextContent('It is shiny.');

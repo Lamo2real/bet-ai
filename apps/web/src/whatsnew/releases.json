@@ -2,16 +2,8 @@
   {
     "id": "2026-12-16",
     "date": "2026-12-16",
-    "title": "See what changed after every update",
+    "title": "Your own colours behind the glass",
     "changes": [
-      {
-        "id": "whatsnew",
-        "kind": "new",
-        "title": "A list of what changed, after every update",
-        "plain": "After you press Update now, a box like this one tells you what is new, what got better and what was taken away. You can read the whole history again on the Help page.",
-        "path": "/help",
-        "anchor": "whatsnew"
-      },
       {
         "id": "own-colours",
         "kind": "new",
@@ -19,12 +11,6 @@
         "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
-      },
-      {
-        "id": "plain-pointer",
-        "kind": "improved",
-        "title": "The mouse pointer is always the normal arrow",
-        "plain": "The pointer no longer turns into a hand or any other shape when you move over buttons and links. It stays the normal arrow everywhere."
       }
     ]
   }

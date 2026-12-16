@@ -4,7 +4,7 @@ import { openPage } from './helpers';
 
 /**
  * "What's new": after an update (a person whose last seen release is older than the newest one) a
- * box lists what changed, "Show me" opens the page and lights up the new thing, and the new thing
+ * box lists what changed, the "Go to ..." button opens the page and lights up the new thing, and the new thing
  * keeps a "New" mark until it is used.
  */
 async function cameFromOlderVersion(page: Page): Promise<void> {
@@ -14,25 +14,20 @@ async function cameFromOlderVersion(page: Page): Promise<void> {
 }
 
 test.describe("what's new", () => {
-  test('desktop: opens after an update, Show me lights up the new thing, Got it leaves a New mark', async ({ page }) => {
+  test('desktop: opens after an update, the named button lights up the new thing, which keeps a New mark', async ({ page }) => {
     await cameFromOlderVersion(page);
     await openPage(page, '/');
     const box = page.getByRole('dialog', { name: "What's new" });
     await expect(box).toBeVisible();
     await expect(box).toContainText('Your own colours behind the glass');
-    await expect(box).toContainText('The mouse pointer is always the normal arrow');
 
     const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
     expect(results.violations).toEqual([]);
 
-    await box.getByRole('button', { name: 'Show me' }).click();
+    await box.getByRole('button', { name: 'Go to Settings' }).click();
     await expect(box).toHaveCount(0);
     const bar = page.getByRole('region', { name: "What's new, walk through" });
-    await expect(bar).toContainText('1 of 2');
-    await expect(page).toHaveURL(/\/help$/);
-    await expect(page.locator('[data-whatsnew="whatsnew"]')).toHaveAttribute('data-whatsnew-focus', '');
-
-    await bar.getByRole('button', { name: 'Next' }).click();
+    await expect(bar).toContainText('1 of 1');
     await expect(page).toHaveURL(/\/settings\/appearance\/background$/);
     await expect(page.locator('[data-whatsnew="bg-colours"]')).toHaveAttribute('data-whatsnew-focus', '');
     await bar.getByRole('button', { name: 'Done' }).click();
@@ -41,7 +36,7 @@ test.describe("what's new", () => {
     await expect(page.locator('[data-whatsnew="bg-colours"]')).toHaveAttribute('data-whatsnew-new', '');
   });
 
-  test('phone 390x844: fits the window and Got it closes it for good', async ({ page }) => {
+  test('phone 390x844: fits the window and Close closes it for good', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await cameFromOlderVersion(page);
     await openPage(page, '/');
@@ -51,7 +46,7 @@ test.describe("what's new", () => {
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(390);
     expect(rect!.y + rect!.height).toBeLessThanOrEqual(844);
-    await box.getByRole('button', { name: 'Got it, thanks' }).click();
+    await box.getByRole('button', { name: 'Close' }).click();
     await expect(box).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole('dialog', { name: "What's new" })).toHaveCount(0);

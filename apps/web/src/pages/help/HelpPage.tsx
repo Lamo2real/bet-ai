@@ -4,6 +4,7 @@ import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { Button } from '../../components/ui/Button';
 import { KIND_LABEL } from '../../whatsnew/releases';
+import { formatDate } from '../../lib/format';
 import { useWhatsNew } from '../../whatsnew/WhatsNewProvider';
 import { ORCHARD_TITLE, settingsPath } from '../../components/settings/tree';
 import { PageStack, Section } from '../../components/features/common/Page';
@@ -90,33 +91,6 @@ export default function HelpPage() {
 
   return (
     <PageStack>
-      {latest ? (
-        <Section
-          id="whatsnew"
-          title="What's new"
-          description="After every update we tell you what changed. You can read it again here at any time."
-        >
-          <LiquidGlass variant="card" className="f-panel help-whatsnew" data-whatsnew="whatsnew">
-            <p className="help-whatsnew__latest">
-              <time dateTime={latest.date}>{latest.date}</time> {latest.title}
-            </p>
-            <ul className="help-whatsnew__list">
-              {latest.changes.map((c) => (
-                <li key={c.id}>
-                  <span className="wn-kind" data-kind={c.kind}>
-                    {KIND_LABEL[c.kind]}
-                  </span>{' '}
-                  {c.title}
-                </li>
-              ))}
-            </ul>
-            <Button variant="secondary" onClick={openHistory}>
-              See everything that changed
-            </Button>
-          </LiquidGlass>
-        </Section>
-      ) : null}
-
       <Section id="how" title="How bet-ai works in 4 steps">
         <ol className="help-steps">
           {STEPS.map((s, i) => (
@@ -199,6 +173,33 @@ export default function HelpPage() {
           </dl>
         </LiquidGlass>
       </Section>
+
+      {latest ? (
+        <Section
+          id="whatsnew"
+          title="What's new"
+          description="After every update we tell you what changed. You can read it again here at any time."
+        >
+          <LiquidGlass variant="card" className="f-panel help-whatsnew" data-whatsnew="whatsnew">
+            <p className="help-whatsnew__latest">
+              <time dateTime={latest.date}>{formatDate(latest.date)}</time> {latest.title}
+            </p>
+            <ul className="help-whatsnew__list">
+              {latest.changes.map((c) => (
+                <li key={c.id}>
+                  <span className="wn-kind" data-kind={c.kind}>
+                    {KIND_LABEL[c.kind]}
+                  </span>{' '}
+                  {c.title}
+                </li>
+              ))}
+            </ul>
+            <Button variant="secondary" onClick={openHistory}>
+              See everything that changed
+            </Button>
+          </LiquidGlass>
+        </Section>
+      ) : null}
     </PageStack>
   );
 }

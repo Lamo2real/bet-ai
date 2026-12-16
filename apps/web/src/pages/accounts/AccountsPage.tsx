@@ -13,10 +13,17 @@ import { LoadingCards, Notice, PageStack, QueryError, Section } from '../../comp
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { CONNECTION_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
-import { formatMoney, timeAgo } from '../../lib/format';
+import { formatMoney, parseDecimal, timeAgo } from '../../lib/format';
 import './accounts.css';
 
 const PRACTICE = 'Every bet is a paper bet (practice, no real money).';
+
+/** Two decimal strings for the same amount ("50.00" and "50"). Compared as Decimal, never as numbers. */
+function sameAmount(a: string, b: string): boolean {
+  const x = parseDecimal(a);
+  const y = parseDecimal(b);
+  return x !== null && y !== null && x.equals(y);
+}
 
 /** A demo account is made up: there is nothing to log in to, so never ask for details. */
 function isDemoLike(a: BookmakerAccount): boolean {
@@ -43,12 +50,9 @@ function AccountChips({ a }: { a: BookmakerAccount }) {
 }
 
 function Capabilities({ a }: { a: BookmakerAccount }) {
+  const ready = a.capabilities.filter((c) => c.status === 'SUPPORTED').length;
   return (
-    <Disclosure
-      className="acct-caps"
-      summary="What this connection can do"
-      meta={`${a.capabilities.length} ${a.capabilities.length === 1 ? 'item' : 'items'}`}
-    >
+    <Disclosure className="acct-caps" summary="What it can do" meta={`${ready} of ${a.capabilities.length} ready`}>
       <CapabilityList items={a.capabilities} demo={a.dataSource === 'DEMO'} />
     </Disclosure>
   );
@@ -60,23 +64,25 @@ function money(m: Money | null): { value: string; decimal?: string } {
 }
 
 /**
- * An account that holds practice money (the paper wallet): its three figures as stat tiles on one
- * baseline (TickFigure: changed digits roll, always landing on the server string), then the
- * connection and what it can do.
+ * An account that holds practice money (the paper wallet): its figures as stat tiles on one baseline
+ * (TickFigure: changed digits roll, always landing on the server string), then what it can do.
+ * "Free to bet" shows only when it differs from the balance (money is tied up in open bets).
  */
 function MoneyAccount({ a }: { a: BookmakerAccount }) {
   const now = useNow();
   const timeZone = useTimeZone();
-  const conn = connectionOf(a);
   const balance = money(a.balance);
   const free = money(a.availableBalance);
   const open = money(a.openExposure);
+  const freeDiffers = free.decimal === undefined || balance.decimal === undefined || !sameAmount(free.decimal, balance.decimal);
   return (
     <article className="acct-money" aria-label={a.displayName}>
       <header className="acct-money__head">
         <div className="acct-card__titles">
           <h3 className="acct-card__name">{a.displayName}</h3>
-          <span className="acct-card__provider">{a.provider}</span>
+          <span className="acct-card__provider">
+            {a.provider} · <span className="figure">{a.currency}</span>
+          </span>
         </div>
         <AccountChips a={a} />
       </header>
@@ -89,7 +95,7 @@ function MoneyAccount({ a }: { a: BookmakerAccount }) {
             a.balanceAtUtc ? `Checked ${formatClock(a.balanceAtUtc, timeZone)} (${timeAgo(a.balanceAtUtc, now)})` : 'Never checked'
           }
         />
-        <StatTile label="Free to bet" value={free.value} decimal={free.decimal} hint="Not tied up in open bets" />
+        {freeDiffers ? <StatTile label="Free to bet" value={free.value} decimal={free.decimal} hint="Not tied up in open bets" /> : null}
         <StatTile
           label="In open bets"
           value={open.value}
@@ -98,10 +104,7 @@ function MoneyAccount({ a }: { a: BookmakerAccount }) {
           hint="On bets that are not finished yet"
         />
       </div>
-      <LiquidGlass variant="card" className="acct-money__more">
-        <p className="acct-card__explain">{conn.explain}</p>
-        <Capabilities a={a} />
-      </LiquidGlass>
+      <Capabilities a={a} />
     </article>
   );
 }
@@ -116,12 +119,12 @@ function AccountRow({ a }: { a: BookmakerAccount }) {
           <div className="acct-card__titles">
             <h3 className="acct-row__name">{a.displayName}</h3>
             <span className="acct-card__provider">
-              {a.provider}, <span className="figure">{a.currency}</span>
+              {a.provider} · <span className="figure">{a.currency}</span>
             </span>
           </div>
           <AccountChips a={a} />
         </header>
-        <p className="acct-card__explain">{conn.explain}</p>
+        {isDemoLike(a) ? null : <p className="acct-card__explain">{conn.explain}</p>}
         <Capabilities a={a} />
       </article>
     </li>
@@ -174,7 +177,14 @@ export default function AccountsPage() {
         </Section>
       ) : null}
       {others.length > 0 ? (
-        <Section title="Bookmaker accounts" description="No money is held in these. Each row says what the app may do with it.">
+        <Section
+          title="Bookmaker accounts"
+          description={
+            others.every(isDemoLike)
+              ? 'Made-up demo accounts: nothing to connect and no money held.'
+              : 'No money is held in these. Each row says what the app may do with it.'
+          }
+        >
           <LiquidGlass variant="card" className="acct-rows-panel">
             <ul className="acct-grid acct-rows">
               {others.map((a) => (
