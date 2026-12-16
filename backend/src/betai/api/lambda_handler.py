@@ -42,9 +42,10 @@ def _operation(action: str) -> dict[str, Any]:
         migrate(get_engine())
         return {"ok": True, "action": "migrate"}
     if action == "seed":
-        from betai.seed.demo import SeedRefused, ensure_demo_data
+        from betai.seed.demo import SeedRefused, ensure_demo_data, refuse_in_prod
 
         try:
+            refuse_in_prod(None)  # before a database connection is set up
             with get_session_factory()() as session:
                 summary = ensure_demo_data(session, system_clock(), log=log.info)
         except SeedRefused as refused:

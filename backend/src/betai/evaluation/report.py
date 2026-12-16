@@ -19,6 +19,13 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from betai.core.bootstrap import (
+    DEFAULT_BOOTSTRAP_RESAMPLES,
+    DEFAULT_SEED,
+    Interval,
+    mean_interval,
+    yield_interval,
+)
 from betai.core.decimals import CTX, fmt4, fmt_money
 from betai.core.metrics import (
     SettledBet,
@@ -45,13 +52,6 @@ from .calibrate import recalibration_report
 from .dataset import EvaluationDataset, SettledDecision
 from .leakage import label_shuffle_check
 from .settlement import profit_for
-from .stats import (
-    DEFAULT_BOOTSTRAP_RESAMPLES,
-    DEFAULT_SEED,
-    Interval,
-    mean_interval,
-    yield_interval,
-)
 
 DEMO_BANNER = "DEMO DATA, NOT EVIDENCE OF AN EDGE"
 TOO_EARLY = "TOO EARLY TO TELL"
@@ -82,11 +82,6 @@ class Report:
         return _markdown(self.data)
 
 
-# ---------------------------------------------------------------------------
-# Verdicts
-# ---------------------------------------------------------------------------
-
-
 def yield_verdict(n_bets: int, interval: Interval | None, th: Thresholds) -> str:
     if n_bets < th.min_bets or interval is None:
         return f"{TOO_EARLY} ({n_bets} settled bets, at least {th.min_bets} needed)"
@@ -105,11 +100,6 @@ def skill_verdict(n: int, interval: Interval | None, th: Thresholds) -> str:
     if interval.lower > 0:
         return "Model Brier score is worse than the baseline (interval above zero)"
     return "INCONCLUSIVE (no clear difference from the baseline)"
-
-
-# ---------------------------------------------------------------------------
-# Summaries
-# ---------------------------------------------------------------------------
 
 
 def _d(x: Decimal | None) -> str | None:
@@ -304,11 +294,6 @@ def confidence_band(d: SettledDecision) -> str:
     return "80 to 100"
 
 
-# ---------------------------------------------------------------------------
-# Build
-# ---------------------------------------------------------------------------
-
-
 def build_report(
     dataset: EvaluationDataset,
     *,
@@ -501,11 +486,6 @@ def _headline_verdict(summary: dict[str, Any], comparisons: dict[str, Any], th: 
         else:
             parts.append("Against the closing line: " + closing["verdict"])
     return " | ".join(parts)
-
-
-# ---------------------------------------------------------------------------
-# Output
-# ---------------------------------------------------------------------------
 
 
 def _cell(v: object) -> str:

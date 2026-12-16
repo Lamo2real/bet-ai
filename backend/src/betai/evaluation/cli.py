@@ -22,9 +22,6 @@ from .walkforward import WalkForwardConfig, walk_forward
 
 
 def _backtest(args: argparse.Namespace) -> int:
-    if args.dataset != "synthetic":
-        print("Only the synthetic (DEMO) dataset exists until licensed data is approved.", file=sys.stderr)
-        return 2
     store = generate(SyntheticConfig(seed=args.seed, n_teams=args.teams, n_seasons=args.seasons))
     cfg = BacktestConfig(bankroll=args.bankroll, consensus_min_books=args.consensus_min_books)
     result = run_backtest(store, cfg)
@@ -90,7 +87,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         p.add_argument("--name", default=None, help="file name without extension")
         p.add_argument("--resamples", type=int, default=1000, help="bootstrap resamples")
         if name == "backtest":
-            p.add_argument("--dataset", default="synthetic")
+            p.add_argument(
+                "--dataset",
+                choices=["synthetic"],
+                default="synthetic",
+                help="only the synthetic (DEMO) dataset exists until licensed data is approved",
+            )
             p.add_argument("--teams", type=int, default=12)
             p.add_argument("--seasons", type=int, default=2)
             p.add_argument("--bankroll", default="1000.00")

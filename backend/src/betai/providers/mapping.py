@@ -1,4 +1,4 @@
-"""Identifier mapping, name normalisation, duplicate detection and the market normaliser.
+"""Identifier mapping and name normalisation.
 
 Provider ids never become our ids: every external id is linked to an internal uuid through the
 ``provider_identifier_mappings`` table (unique per provider, entity type and external id).
@@ -10,17 +10,12 @@ import datetime as dt
 import re
 import unicodedata
 import uuid
-from collections import defaultdict
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
-from decimal import Decimal
+from collections.abc import Callable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from betai.core.schemas import MarketType, Selection
 from betai.db import models as m
-from betai.providers.models import ProviderFixture, ProviderOddsQuote
 
 _NON_WORD = re.compile(r"[^a-z0-9 ]+")
 _SPACES = re.compile(r"\s+")
@@ -171,83 +166,3 @@ def resolve_player_by_name(session: Session, fixture_id: str, player_name: str) 
     ).all()
     hits = {pid for pid, name in rows if normalize_name(name) == target}
     return next(iter(hits)) if len(hits) == 1 else None
-
-
-def find_duplicate_fixtures(
-    fixtures: Iterable[ProviderFixture], tolerance: dt.timedelta = dt.timedelta(minutes=30)
-) -> list[tuple[ProviderFixture, ProviderFixture]]:
-    """Pairs describing the same match: same normalised teams, kickoffs within ``tolerance``.
-
-    Pairs from the same provider with the same external id are the same record, not duplicates.
-    """
-    items = list(fixtures)
-    groups: dict[tuple[str, str], list[ProviderFixture]] = defaultdict(list)
-    for f in items:
-        groups[(normalize_team_name(f.home_team_name), normalize_team_name(f.away_team_name))].append(f)
-    pairs: list[tuple[ProviderFixture, ProviderFixture]] = []
-    for group in groups.values():
-        for i, a in enumerate(group):
-            for b in group[i + 1 :]:
-                same_record = a.provider_key == b.provider_key and a.external_id == b.external_id
-                if not same_record and abs(a.kickoff_utc - b.kickoff_utc) <= tolerance:
-                    pairs.append((a, b))
-    return pairs
-
-
-def find_duplicate_names(names: Sequence[str]) -> dict[str, list[str]]:
-    """Normalised name to the distinct spellings that collapse onto it (only groups of 2 or more)."""
-    groups: dict[str, set[str]] = defaultdict(set)
-    for n in names:
-        groups[normalize_name(n)].add(n)
-    return {k: sorted(v) for k, v in groups.items() if len(v) > 1}
-
-
-# ---------------------------------------------------------------------------
-# Market normaliser
-# ---------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class MarketKey:
-    """Everything that must match for two prices to be the same bet."""
-
-    event_id: str
-    player_id: str
-    market_type: MarketType
-    line: Decimal | None
-    selection: Selection
-    #: ``None`` means the provider did not document the rules, so no equivalence can be proven.
-    settlement_rules: str | None
-
-
-def market_key(quote: ProviderOddsQuote, internal_event_id: str, internal_player_id: str) -> MarketKey | None:
-    """Key of a quote once its event and player are resolved. ``None`` for unmapped markets."""
-    if quote.market_type is None:
-        return None
-    return MarketKey(
-        event_id=internal_event_id,
-        player_id=internal_player_id,
-        market_type=quote.market_type,
-        line=quote.line,
-        selection=quote.selection,
-        settlement_rules=quote.settlement_rules,
-    )
-
-
-def markets_equivalent(a: MarketKey, b: MarketKey) -> bool:
-    """True only when event, player, market type, line, selection AND settlement rules all match.
-
-    Lines compare numerically (``0.5`` equals ``0.50``). Undocumented settlement rules on either side
-    mean the answer is False: different bookmakers settle player props differently (starters only,
-    90 minutes or including extra time) and a wrong equivalence would compare unlike prices.
-    """
-    if a.settlement_rules is None or b.settlement_rules is None:
-        return False
-    return (
-        a.event_id == b.event_id
-        and a.player_id == b.player_id
-        and a.market_type == b.market_type
-        and a.line == b.line
-        and a.selection == b.selection
-        and a.settlement_rules == b.settlement_rules
-    )

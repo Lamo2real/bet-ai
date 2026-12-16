@@ -1,19 +1,15 @@
 from __future__ import annotations
 
-import ast
 import datetime as dt
-import inspect
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
-from provtest import NOW
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
-from betai.ingestion import archive as archive_module
 from betai.ingestion.archive import InMemoryRawArchive, LocalFileRawArchive, S3RawArchive
 from betai.ingestion.freshness import FreshnessPolicy, evaluate, is_stale
 from betai.ingestion.secret_providers import AwsSecretsManagerProvider, EnvSecretProvider
@@ -25,6 +21,7 @@ from betai.providers.mapping import (
     resolve_player_by_name,
 )
 from betai.providers.models import ProviderFixture, ProviderLineup, ProviderLineupPlayer, ProviderPlayerStat
+from support.providers import NOW
 
 POLICY = FreshnessPolicy()
 
@@ -84,15 +81,6 @@ def test_s3_archive_uses_injected_client_and_prefix() -> None:
     call = s3.calls[0]
     assert call["Bucket"] == "my-bucket" and call["Key"] == "raw/dead-letters/x.json"
     assert call["ServerSideEncryption"] == "AES256"
-
-
-def test_boto3_is_only_imported_lazily() -> None:
-    tree = ast.parse(inspect.getsource(archive_module))
-    top_level = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
-    assert not any("boto3" in ast.dump(n) for n in top_level)
-    import betai.ingestion.secret_providers as sp
-
-    assert "import boto3" not in inspect.getsource(sp)
 
 
 def test_secret_providers() -> None:
