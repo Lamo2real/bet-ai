@@ -143,7 +143,7 @@ def handler(
     if session_scope is None:
         from betai.db.session import get_session_factory
 
-        # The tables come from the Alembic migrations (revision 0010), never from this Lambda.
+        # The tables come from the Alembic migrations (revision 0011), never from this Lambda.
         factory = get_session_factory()
 
         def _scope() -> AbstractContextManager[Session]:

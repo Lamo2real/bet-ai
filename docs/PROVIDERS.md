@@ -99,6 +99,7 @@ Rules enforced:
 * Payloads that fail validation are archived raw through `RawArchive` and recorded in `ingestion_dead_letters`. The same payload is recorded once.
 * A statistic that is missing is skipped, never stored as zero. Player rows without a position are not stored in lineups (the database requires one and none is invented).
 * One failing feed never stops the others. Errors are recorded in the feed health table with secrets redacted, and returned in the cycle summary.
+* Redacted values read `[REDACTED]` everywhere (logs, error text and request URLs), from the one module `betai.logs`. Until December 2026 provider URLs and errors used `***REDACTED***`. `redact_url` now leaves `[` and `]` unencoded in the query, so the marker reads the same in a URL (other query values that contain brackets are no longer percent-encoded either). Anything that matched the old marker in stored errors or old log lines must look for both.
 * Mapped internal ids are created once per provider id. A fixture already known from another provider (same teams and kickoff) is linked, not duplicated.
 
 ### Freshness
@@ -112,7 +113,7 @@ Two levels:
 
 ## Tables owned by ingestion
 
-`ingestion_provenance`, `ingestion_feed_health` and `ingestion_dead_letters` are models in `betai.db.models` (`Provenance`, `FeedHealth`, `DeadLetter`) and Alembic revision 0010 creates them, so `migrate` (local start-up, or the API Lambda's `migrate` action on AWS) must run before ingestion. The ingestion Lambda never creates tables. They have no foreign keys into other tables: a provenance row outlives what it points at.
+`ingestion_provenance`, `ingestion_feed_health` and `ingestion_dead_letters` are models in `betai.db.models` (`Provenance`, `FeedHealth`, `DeadLetter`) and Alembic revision 0011 creates them, so `migrate` (local start-up, or the API Lambda's `migrate` action on AWS) must run before ingestion. The ingestion Lambda never creates tables. They have no foreign keys into other tables: a provenance row outlives what it points at.
 
 ## Getting free tokens
 

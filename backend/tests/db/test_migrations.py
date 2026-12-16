@@ -84,8 +84,8 @@ def test_the_ingestion_revision_keeps_tables_an_older_ingestion_lambda_created(
     make_database: Callable[[], Engine],
 ) -> None:
     eng = make_database()
-    migrate(eng, "0009_submit_claim")
-    # Before revision 0010 the ingestion Lambda created these tables itself with create_all.
+    migrate(eng, "0010_user_role_status")
+    # Before revision 0011 the ingestion Lambda created these tables itself with create_all.
     Base.metadata.create_all(eng, tables=[Base.metadata.tables[name] for name in INGESTION_TABLES])
     with eng.begin() as conn:
         conn.execute(

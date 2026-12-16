@@ -1,6 +1,6 @@
 """Cloudbet submit: accept, reject, malformed, timeout, duplicate, rate limit, no retry.
 
-Payloads: SYNTHETIC_FROM_SCHEMA (see cloudbet_helpers.py); error bodies follow the DOCS_EXAMPLE
+Payloads: SYNTHETIC_FROM_SCHEMA (see tests/support/cloudbet.py); error bodies follow the DOCS_EXAMPLE
 ``{"error": "...", "status": "MALFORMED_REQUEST"}`` of the Trading spec. No network.
 """
 

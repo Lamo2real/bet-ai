@@ -1,7 +1,7 @@
 """ingestion tables: provenance, feed health and dead letters move under Alembic
 
-Revision ID: 0010_ingestion_tables
-Revises: 0009_submit_claim
+Revision ID: 0011_ingestion_tables
+Revises: 0010_user_role_status
 Create Date: 2026-12-16 09:00:00.000000
 
 ``ingestion_provenance``, ``ingestion_feed_health`` and ``ingestion_dead_letters`` used to be created by
@@ -16,8 +16,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0010_ingestion_tables"
-down_revision: str | None = "0009_submit_claim"
+revision: str = "0011_ingestion_tables"
+down_revision: str | None = "0010_user_role_status"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

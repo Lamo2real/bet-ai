@@ -120,6 +120,10 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 | No seed phrases or private keys | Not stored, not accepted by any form; no wallet features (brief 6.4) | designed |
 | Security headers | Security headers middleware on the API (`middleware.py`: nosniff, frame deny, CSP `frame-ancestors 'none'`, HSTS, no-referrer, no-store; implemented and tested); CloudFront response headers policy (CSP, HSTS, frame-ancestors none, Referrer-Policy) | designed |
 
+### Private accounts and the administrator
+
+Every query is scoped by the signed-in user's id. Administrator rights come only from the `cognito:groups` claim of the verified token, on every request (`api/auth.py`), and the separate identity function checks it again. The administrator cannot create bets, lift STOP BETTING or change money limits for another person, cannot touch append-only records, and cannot turn off or remove an administrator account. A turned-off or removed person gets `403 ACCOUNT_DISABLED`, within `USER_CACHE_SECONDS` (15 s) of the change on every running API copy. Every administrator action is audited as `admin:<id>`. Details: `docs/MULTITENANCY.md`.
+
 ## 5. Bet execution safeguards
 
 These are the rules that protect money. They are enforced on the server, never only in the UI.
@@ -199,7 +203,7 @@ Open gaps (honest list): **G1** the user's approved terms are not stored as thei
 ## 7. Logging and redaction
 
 - Structured JSON logs with a correlation id per request, propagated to queue messages and adapter calls.
-- Redaction is in `backend/src/betai/logs.py`: `redact` scrubs structured data by key name (password, secret, token, apikey, x-api-key, authorization, cookie, set-cookie, credential), `scrub_text` removes registered secret values, bearer tokens, JWTs and key=value secrets (including `apiKey` style query parameters) from free text, and `RedactingFilter` applies both to every `betai` log record. It is the only redaction module: the provider clients, the Cloudbet adapter and the ingestion Lambda (which registers its provider tokens with `add_secret`) all use it. Email addresses and chat ids are not redacted by key today and must not be logged.
+- Redaction is in `backend/src/betai/logs.py`: `redact` scrubs structured data by key name (password, secret, token, apikey, x-api-key, authorization, cookie, set-cookie, credential), `scrub_text` removes registered secret values, bearer tokens, JWTs and key=value secrets (including `apiKey` style query parameters) from free text, and `RedactingFilter` applies both to every `betai` log record (the ingestion CLI also puts it on its root handlers, so library loggers such as httpx are scrubbed). It is the only redaction module: the provider clients, the Cloudbet adapter and the ingestion Lambda (which registers its provider tokens with `add_secret`) all use it. Email addresses and chat ids are not redacted by key today and must not be logged.
 - Adapters log status code, latency, provider reference and a redacted body allowlist, never full bodies.
 - Balances are logged only as "present" or "absent", not as amounts.
 - Log retention: 30 days dev, 90 days prod. Audit events in the DB are kept indefinitely.

@@ -47,6 +47,8 @@ env:
   TF_IN_AUTOMATION: "true"
   # Terraform never builds Python. It reads the zip made by build-backend.
   TF_VAR_api_zip_path: ${{ github.workspace }}/backend/dist/api.zip
+  # The one administrator (Cognito group "admin"). A repository variable, so the address is not in the code.
+  TF_VAR_admin_email: ${{ vars.ADMIN_EMAIL }}
 
 jobs:
   build-backend:
@@ -176,6 +178,14 @@ jobs:
             args+=(-backend-config="use_lockfile=true")
           fi
           terraform init "${args[@]}"
+
+      - name: Check that the administrator is named
+        # An empty address would make the next apply delete the administrator's sign-in.
+        run: |
+          if [ -z "$TF_VAR_admin_email" ]; then
+            echo "::error::Set the repository variable ADMIN_EMAIL (Settings, Secrets and variables, Variables). See docs/MULTITENANCY.md."
+            exit 1
+          fi
 
       - name: terraform plan
         working-directory: ${{ env.TF_DIR }}

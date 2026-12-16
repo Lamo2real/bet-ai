@@ -1,5 +1,37 @@
 [
   {
+    "id": "2026-12-16-names",
+    "date": "2026-12-16",
+    "title": "Shorter account names",
+    "changes": [
+      {
+        "id": "paper-wallet-name",
+        "kind": "improved",
+        "title": "Shorter names on the Accounts page",
+        "plain": "The practice account is now called Paper wallet everywhere, never Paper trading. The demo bookmakers are called DemoBook Alpha and so on, without \"(fictional)\" after the name: the DEMO label already says they are not real."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-people",
+    "date": "2026-12-16",
+    "title": "Private accounts for every person",
+    "changes": [
+      {
+        "id": "private-accounts",
+        "kind": "new",
+        "title": "Every person has their own private account",
+        "plain": "Other people cannot see your picks, bets, accounts or settings. Only the administrator can look at them. The administrator can switch STOP BETTING on for you, but can never accept a bet for you or change your money limits."
+      },
+      {
+        "id": "turned-off",
+        "kind": "new",
+        "title": "The administrator can turn an account off",
+        "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16",
     "date": "2026-12-16",
     "title": "See what changed after every update",

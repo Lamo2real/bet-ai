@@ -185,6 +185,26 @@ export async function callWithBody<T>(run: () => Promise<Result<T>>): Promise<T>
   return data;
 }
 
+/**
+ * A call to an endpoint that is not in backend/openapi.json (the identity function behind
+ * /v1/admin/identity, which is a separate Lambda). Same sign-in token, same error handling as `call`.
+ * Returns the parsed body, or undefined for a 204.
+ */
+export async function rawCall<T = undefined>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  return call<T>(async () => {
+    const headers = new Headers({ Accept: 'application/json' });
+    if (body !== undefined) headers.set('Content-Type', 'application/json');
+    const token = tokenProvider ? await tokenProvider() : null;
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    const response = await sendWithRefresh(
+      new Request(initialBase + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }),
+    );
+    const text = response.status === 204 ? '' : await response.text();
+    const parsed: unknown = text ? JSON.parse(text) : undefined;
+    return response.ok ? { data: parsed as T, response } : { error: parsed, response };
+  });
+}
+
 /** Plain message from any thrown value, for UI. */
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiClientError) return err.message;

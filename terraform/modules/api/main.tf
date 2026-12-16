@@ -240,6 +240,106 @@ resource "aws_lambda_permission" "apigw" {
   source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
 }
 
+# ---------- Identity function: who may sign in ----------
+# The API runs in a private network with no route to Cognito, so creating, turning off and deleting
+# sign-ins is done by this second function. It runs outside the network, has no database access and
+# can only call the few user calls below on this one pool. It checks again that the caller is in the
+# `admin` group (backend/src/betai/admin_identity/handler.py). It reuses the API's code package.
+resource "aws_iam_role" "identity" {
+  name        = "${local.name}-admin-identity"
+  description = "bet-ai ${var.stage} admin identity function. Cognito user calls on one pool, nothing else."
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_cloudwatch_log_group" "identity" {
+  name              = "/aws/lambda/${local.name}-admin-identity"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_iam_role_policy" "identity" {
+  name = "identity"
+  role = aws_iam_role.identity.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "ManageSignIns"
+        Effect   = "Allow"
+        Action   = ["cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser"]
+        Resource = var.user_pool_arn
+      },
+      {
+        Sid      = "WriteOwnLogs"
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.identity.arn}:*"
+      },
+    ]
+  })
+}
+
+resource "aws_lambda_function" "identity" {
+  function_name = "${local.name}-admin-identity"
+  description   = "bet-ai ${var.stage} administrator sign-in management (Cognito)"
+  role          = aws_iam_role.identity.arn
+  runtime       = "python3.13"
+  architectures = ["arm64"]
+  handler       = local.use_placeholder ? "index.handler" : "betai.admin_identity.handler.handler"
+  memory_size   = 256
+  timeout       = 15
+
+  filename         = local.use_placeholder ? data.archive_file.placeholder.output_path : var.zip_path
+  source_code_hash = local.use_placeholder ? data.archive_file.placeholder.output_base64sha256 : filebase64sha256(var.zip_path)
+
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.identity.name
+  }
+
+  environment {
+    variables = {
+      COGNITO_USER_POOL_ID = var.user_pool_id
+      COGNITO_CLIENT_ID    = var.client_id
+    }
+  }
+
+  depends_on = [aws_iam_role_policy.identity]
+}
+
+resource "aws_apigatewayv2_integration" "identity" {
+  api_id                 = aws_apigatewayv2_api.this.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.identity.invoke_arn
+  integration_method     = "POST"
+  payload_format_version = "2.0"
+}
+
+# More specific than /v1/{proxy+}, so API Gateway sends these to the identity function.
+resource "aws_apigatewayv2_route" "identity" {
+  for_each = toset(["GET", "POST", "DELETE"])
+
+  api_id             = aws_apigatewayv2_api.this.id
+  route_key          = "${each.key} /v1/admin/identity/{proxy+}"
+  target             = "integrations/${aws_apigatewayv2_integration.identity.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
+}
+
+resource "aws_lambda_permission" "identity" {
+  statement_id  = "AllowHttpApiInvokeIdentity"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.identity.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
+}
+
 # ---------- Runtime config for the SPA ----------
 # Written here (not in the web module) because only this module knows the API URL and the Cognito ids.
 resource "aws_s3_object" "web_config" {

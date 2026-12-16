@@ -30,6 +30,8 @@ from betai.api.middleware import (
     RequestLimiter,
     SecurityHeadersMiddleware,
 )
+from betai.api.routes import admin as admin_routes
+from betai.api.routes import local_identity as local_identity_routes
 from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
 from betai.api.routes import recommendations as recommendation_routes
@@ -136,8 +138,15 @@ def create_app(
 
     for router in (read_routes.public, meta_routes.router):
         app.include_router(router, responses=PUBLIC_ERROR_RESPONSES)
-    for router in (read_routes.router, recommendation_routes.router, settings_routes.router):
+    for router in (
+        read_routes.router,
+        recommendation_routes.router,
+        settings_routes.router,
+        admin_routes.router,
+    ):
         app.include_router(router, responses=ERROR_RESPONSES)
+    if cfg.is_local:
+        app.include_router(local_identity_routes.router)
 
     # Outermost first: security headers, CORS (so even 413 and 429 carry CORS headers), rate
     # limit, body size limit. Starlette wraps in reverse order of registration.
@@ -148,7 +157,7 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[cfg.web_origin],
-        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],
         expose_headers=["x-settings-warnings", "Retry-After"],
         allow_credentials=False,
