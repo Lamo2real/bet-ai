@@ -370,13 +370,13 @@ def _bet_key(e: MarketEstimate) -> _BetKey:
 #: Reason recorded when a more specific skill also estimates the same bet for the same player.
 SAME_BET_REASON = (
     "Another strategy with a more specific reason estimates this exact bet. Only its estimate is "
-    "checked against the price, so the same bet is never suggested twice. If it becomes a tip, "
+    "checked against the price, so the same bet is never suggested twice. If it becomes a pick, "
     "this strategy's evidence is shown with it."
 )
 #: Reason recorded when a skill finds a signal but has no probability to check against the price.
 SIGNAL_WITHOUT_ESTIMATE_REASON = (
     "The strategy found a signal but could not estimate a fair chance, so there is nothing to "
-    "compare with the price and no tip is made."
+    "compare with the price and no pick is made."
 )
 
 
@@ -1133,12 +1133,12 @@ def _write_recommendation(
             session,
             user_id=opts.user_id,
             kind="NEW_RECOMMENDATION",
-            title=f"New tip: {player_name}",
+            title=f"New pick: {player_name}",
             body=(
-                f"{c.best.info.market.label} at {q.odds} ({q.bookmaker}). "
-                f"We trust this analysis {c.opp.confidence} out of 100." + (" DEMO data." if opts.data_source == "DEMO" else "")
+                f"{c.best.info.market.label} at {q.odds}, {q.bookmaker}. "
+                f"Confidence {c.opp.confidence}/100." + (" DEMO data." if opts.data_source == "DEMO" else "")
             ),
-            link=f"/inbox/{rec_id}",
+            link=f"/picks/{rec_id}",
             at=now,
         )
 
