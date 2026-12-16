@@ -52,7 +52,6 @@ export async function fetchDeployedBuildId(fetchImpl: typeof fetch = globalThis.
 export interface ReleaseHeadline {
   id: string;
   title: string;
-  count: number;
 }
 
 /** Reads the release headline out of a /version.json body. Anything unexpected gives null. */
@@ -60,9 +59,9 @@ export function parseRelease(body: unknown): ReleaseHeadline | null {
   if (typeof body !== 'object' || body === null) return null;
   const r = (body as { release?: unknown }).release;
   if (typeof r !== 'object' || r === null) return null;
-  const { id, title, count } = r as Record<string, unknown>;
-  if (typeof id !== 'string' || typeof title !== 'string' || typeof count !== 'number') return null;
-  return { id, title: title.slice(0, 120), count };
+  const { id, title } = r as Record<string, unknown>;
+  if (typeof id !== 'string' || typeof title !== 'string') return null;
+  return { id, title: title.slice(0, 120) };
 }
 
 /** Asks the server for the release headline of the deployed build. Never throws. */

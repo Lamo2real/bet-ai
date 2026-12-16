@@ -26,9 +26,13 @@ class AppUser:
     id: str
     display_name: str
     email: str | None
+    #: ADMIN is decided per request from the token (see api/auth.py), never read back from the database.
+    role: str = "USER"
+    status: str = "ACTIVE"
 
 
-LOCAL_USER = AppUser(id="local-user", display_name="You", email=None)
+#: The one local user is the admin too, so the admin screens can be tried without a sign-in.
+LOCAL_USER = AppUser(id="local-user", display_name="You", email=None, role="ADMIN")
 
 
 def ensure_user(
@@ -44,7 +48,12 @@ def ensure_user(
         )
         session.commit()
         existing = session.scalars(select(m.User).where(m.User.auth_subject == auth_subject)).one()
-    return AppUser(id=existing.id, display_name=existing.display_name, email=existing.email)
+    return AppUser(
+        id=existing.id,
+        display_name=existing.display_name,
+        email=existing.email,
+        status=existing.status,
+    )
 
 
 # ---------------------------------------------------------------------------

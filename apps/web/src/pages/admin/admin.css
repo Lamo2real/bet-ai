@@ -1,0 +1,53 @@
+/* People (the administrator's pages). Built on the shared panel, row and chip styles. */
+.adm-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.adm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-line);
+}
+.adm-row:first-child { border-block-start: 0; }
+.adm-row__who { min-inline-size: 0; }
+.adm-row__email { font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.adm-row__meta { font-size: var(--text-sm); color: var(--color-text-muted); }
+.adm-row__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+
+/* Phones: the chip drops under the name and the buttons take a full line. */
+@media (max-width: 767.98px) {
+  .adm-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .adm-row__actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+.adm-add__form { display: grid; gap: var(--space-4); max-inline-size: 36rem; }
+.adm-input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line-strong);
+  background: var(--surface-track);
+  color: var(--color-text);
+  font: inherit;
+}
+.adm-input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.field--error .adm-input { border-color: var(--color-negative-line); }
+
+.adm-note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-inline-size: 65ch;
+}
+.adm-note svg { flex: none; inline-size: 1.1em; block-size: 1.1em; margin-block-start: 0.15em; }
+
+.adm-back { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); text-decoration: none; }
+.adm-back svg { inline-size: 1.1em; block-size: 1.1em; }
+.adm-summary { display: grid; gap: var(--space-4); }
+.adm-summary__name { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.adm-summary__stop { display: grid; gap: var(--space-2); justify-items: start; }
+.adm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-4); margin: 0; }
+.adm-cut { margin-block-start: var(--space-2); }

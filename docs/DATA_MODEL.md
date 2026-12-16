@@ -454,6 +454,9 @@ erDiagram
         text display_name
         text auth_subject UK
         text email
+        text role "USER or ADMIN, a mirror of the Cognito group"
+        text status "ACTIVE, DISABLED or REMOVED"
+        timestamptz last_seen_at
         timestamptz created_at
     }
     bookmaker_accounts ||--o{ account_balance_snapshots : "account_id"
