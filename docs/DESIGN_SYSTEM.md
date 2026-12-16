@@ -47,14 +47,14 @@ All tokens are CSS custom properties in `src/styles/tokens.css`.
 
 The app uses exactly **two typefaces**, both self-hosted through Vite (no font CDN, CSP `font-src 'self'` unchanged), with `font-display: swap` and `font-synthesis: none` on `:root`, so the browser never fakes a bold serif or a slanted Geist.
 
-- **Instrument Serif** (`--font-display`, weights 400 roman and 400 italic; latin 21.0 KB and 22.1 KB, plus latin-ext for accented letters such as å, ä and ö, which the browser loads only when a page uses them) is the voice: the bet-ai wordmark, the sign-in headline, other sign-in titles and the What's new title. Page titles stay Geist, so the serif never competes with the page's own headline. Serif settings come from `--weight-display` (400), `--tracking-display-serif` (-0.01em) and `--leading-display` (1.1). Never for numbers, controls, or anything smaller than `--text-xl`. A metric fallback face (`Instrument Serif Fallback`, local Georgia at `size-adjust` 75.65 percent, `ascent-override` 130.87 percent, `descent-override` 40.98 percent, measured with fontTools from the latin 400 file) keeps the headline from jumping when the font arrives.
+- **Instrument Serif** (`--font-display`, weights 400 roman and 400 italic; latin 21.0 KB and 22.1 KB, plus latin-ext for accented letters such as å, ä and ö, which the browser loads only when a page uses them) is the voice: the bet-ai wordmark, the sign-in headline, other sign-in titles, every page title (`.topbar__title`), sheet and dialog titles, and the What's new title. The same voice runs from sign-in into the app; body, figures and controls stay Geist. Serif settings come from `--weight-display` (400), `--tracking-display-serif` (-0.01em) and `--leading-display` (1.1). Never for numbers, controls, or anything smaller than `--text-xl`. A metric fallback face (`Instrument Serif Fallback`, local Georgia at `size-adjust` 75.65 percent, `ascent-override` 130.87 percent, `descent-override` 40.98 percent, measured with fontTools from the latin 400 file) keeps the headline from jumping when the font arrives. It is the one allowed third name in the built CSS: it only draws while the serif loads, or if the serif fails to load.
 - **Geist Variable** (`--font-sans`, via `@fontsource-variable/geist`) is everything else: body, labels, buttons, chips, tabs, badges, and every figure.
 - **Figures and codes** use `--font-figure` (an alias of `--font-sans`) with `font-variant-numeric: var(--numeric-figure)` (`tabular-nums`). Geist Mono was removed on 2026-12-16. Geist has tabular figures but no slashed zero, so `slashed-zero` and the old body `ss01` / `cv11` settings were dropped (they did nothing).
 - **Page title:** Geist at `--text-3xl`, weight 600, tracking -0.02em. `.display` (`--text-4xl`) is 600 too.
 - **Sign-in headline:** Instrument Serif 400 at `--text-hero` (`clamp(2.25rem, 1.4rem + 2.4vw, 3.25rem)`, 36 px at 375 wide, 52 px from about 1100 wide), leading 1.04, tracking -0.01em, in a card 32rem wide at most with a 26rem text column. Other sign-in titles use `--text-2xl`.
 - **h2 and section titles:** `--text-xl`, 560, -0.015em (`.section-head__title`). **Card titles:** `--text-lg`, 540. **Body:** 420 at line height 1.55, measure about 65ch. `em` in body text stays upright Geist at 540.
 - **Figures** (odds, stakes, EUR, percentages, counts) use `.figure`: Geist with tabular figures, weight 500, right-aligned in columns. Size carries the hierarchy, not weight. The one exception is the headline odds on a pick (600). `.tabular` gives tabular figures inside sans text.
-- A guard test (`src/styles/fonts.test.ts`) fails on any mono face or `--font-mono`, on any `font-family` other than the three font tokens, on a `font:` shorthand other than `inherit` and on an inline `fontFamily`. After `vite build`, `scripts/check-font-families.mjs` (part of `npm run build`, and a step in `web-ci.yml`) fails unless the built CSS declares exactly the two families plus the local fallback, and fails when there is no build.
+- A guard test (`src/styles/fonts.test.ts`) fails on any mono face or `--font-mono`, on any `font-family` other than the three font tokens, on a `font:` shorthand other than `inherit` and on an inline `fontFamily`. After `vite build`, `scripts/check-font-families.mjs` (part of `npm run build`, and a step in `web-ci.yml`) fails unless the built CSS declares exactly the two families plus the local fallback, fails when any `font-family` rule or `--font-*` token does not use a token or start with one of the two families, and fails when there is no build.
 
 **Fonts and licences.** The licence text ships inside each npm package (`LICENSE`).
 
@@ -98,7 +98,7 @@ Component: `src/components/glass/LiquidGlass.tsx`. Variants: `panel`, `card`, `p
 |---|---|---|---|---|---|
 | panel | 28 | 52 | 130 | 0.08 | 1.5 |
 | card | 22 | 38 | 100 | 0.08 | 1.5 |
-| navbar | 26 | 24 | 70 | 0.10 | 2 |
+| navbar | 26 | 24 | 70 | 0 | 10 |
 | pill | half height | 16 | 40 | 0.10 | 1 |
 
 - **Scale** is the strength of the bend in px. More scale, more lens. Above about 160 the rim starts to tear.
@@ -163,7 +163,7 @@ Component: `src/components/background/`. A fixed full-screen layer behind the ap
 
 | Width | Navigation | Notes |
 |---|---|---|
-| Under 768 px (phones) | Glass bottom navbar: Home, Picks (badge with picks waiting), Bets, Live, More | No sidebar at all. Labels under icons, 56 px tall targets, bar padding 8 and item radius 18 (26 - 8). More opens a glass bottom sheet: Accounts, Results, Settings, System health, Help. Respects safe-area insets. |
+| Under 768 px (phones), and phone landscape (touch, under 500 tall) | Floating glass tab bar, icons only: Home, Picks (badge with picks waiting), Bets, Live, More | No sidebar at all. No visible labels: each tab keeps its word as hidden text for screen readers and Voice Control. 48 px tabs, 24 px icons, bar padding 6, 60 tall, at most 448 wide, above the home indicator (`env(safe-area-inset-bottom)`). The current tab shows a pill, a heavier stroke and the accent colour. The bar uses `--glass-tint-chrome` and no colour split, so text under it cannot be read. More opens a glass bottom sheet: Search, Accounts, Results, Settings, System health, Help, with Sign out pinned in the sheet footer. The badge sits 4 px inside the icon's end edge and 8 px above it. |
 | 768 to 1179 px (tablets) | Compact glass rail on the left | Icon with a short label under it, all 9 pages. |
 | 1180 px and up (desktops) | Glass sidebar with sections Today, Money, System | Full labels; the picks count is quiet tabular figures after the label ("Picks 19"). |
 

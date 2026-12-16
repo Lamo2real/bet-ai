@@ -10,6 +10,8 @@ export const AUTH_ERRORS = {
   appCodeWrong: "That code isn't right. Codes change every 30 seconds, so use the newest one.",
   codeExpired: 'That code has expired. Send a new code.',
   invalidPassword: "This password doesn't meet the rules above.",
+  edgeSpace: 'Remove the space at the start or end of the password.',
+  resetTempFirst: 'Sign in first with the temporary password from your invitation email. You can choose your own password straight after.',
   blocked: "We couldn't sign you in from here. Try again later or ask the administrator.",
   offline: "You're offline. Connect to the internet and try again.",
   unknown: 'Something went wrong on our side. Try again in a moment.',
@@ -48,12 +50,17 @@ export function mapError(err: unknown, step: AuthStepName): MappedError {
       if (msg.includes('attempts exceeded')) return { message: AUTH_ERRORS.tooMany };
       if (msg.includes('security')) return { message: AUTH_ERRORS.blocked };
       if (msg.includes('temporary password has expired')) return { message: AUTH_ERRORS.tempExpired };
+      // ForgotPassword for someone still on the temporary password: "cannot be reset in the current state".
+      if (msg.includes('current state')) return { message: AUTH_ERRORS.resetTempFirst };
       if (msg.includes('session')) return { message: AUTH_ERRORS.sessionExpired, next: 'restart' };
       if (step === 'signIn') return { message: AUTH_ERRORS.wrongPassword, field: 'password' };
       if (step === 'forgotConfirm' || step === 'forgotRequest') return { message: AUTH_ERRORS.unknown };
       return { message: AUTH_ERRORS.sessionExpired, next: 'restart' };
     case 'UserNotFoundException':
-      return step === 'signIn' ? { message: AUTH_ERRORS.wrongPassword, field: 'password' } : { message: AUTH_ERRORS.emailCodeWrong, field: 'code' };
+      if (step === 'signIn') return { message: AUTH_ERRORS.wrongPassword, field: 'password' };
+      // The reset email step has no code field; the screens treat this as "code sent" (see AuthScreens).
+      if (step === 'forgotRequest') return { message: AUTH_ERRORS.unknown };
+      return { message: AUTH_ERRORS.emailCodeWrong, field: 'code' };
     case 'PasswordResetRequiredException':
       return { message: '', next: 'resetRequired' };
     case 'LimitExceededException':

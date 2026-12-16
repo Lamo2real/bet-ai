@@ -94,7 +94,9 @@ describe('completeSignIn', () => {
     expect(await s.session.getAccessToken()).toBe('access-1');
     // Refresh token in sessionStorage, the one-time values are gone, the id token is not kept.
     expect(s.storage.map.get('betai.auth.refresh')).toBe('refresh-1');
-    expect([...s.storage.map.keys()]).toEqual(['betai.auth.refresh']);
+    // Plus the marker that this session came from the Hosted UI (for Sign out), never a token.
+    expect([...s.storage.map.keys()].sort()).toEqual(['betai.auth.hosted', 'betai.auth.refresh']);
+    expect(s.storage.map.get('betai.auth.hosted')).toBe('1');
     expect([...s.storage.map.values()]).not.toContain('access-1');
     expect([...s.storage.map.values()]).not.toContain('id-1');
   });
@@ -217,20 +219,36 @@ describe('refreshing', () => {
     expect(apiCalls).toBe(2);
     expect(s.fetchMock).toHaveBeenCalledTimes(1);
     expect(s.session.getSnapshot().status).toBe('signedOut');
-    expect(s.storage.map.size).toBe(0);
+    expect(s.storage.map.has('betai.auth.refresh')).toBe(false);
   });
 });
 
 describe('signOut', () => {
-  it('clears everything at once, says so, and never leaves the app (no Cognito page)', async () => {
+  it('a Hosted UI session: clears everything at once, then also ends the Hosted UI cookie session', async () => {
     const s = setup(async () => tokens());
     const { state } = await startSignIn(s);
     await s.session.completeSignIn(`?code=abc&state=${state}`);
+    s.redirect.mockClear();
     s.session.signOut();
     expect(s.storage.map.size).toBe(0);
     expect(await s.session.getAccessToken()).toBeNull();
     expect(s.session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'signedOut' });
-    expect(s.redirect).not.toHaveBeenCalled();
+    expect(s.redirect).toHaveBeenCalledTimes(1);
+    const url = new URL(s.redirect.mock.calls[0]![0] as string);
+    expect(url.pathname).toBe('/logout');
+    expect(url.searchParams.get('client_id')).toBe('client123');
+    expect(url.searchParams.get('logout_uri')).toBe(config.logoutUri);
+  });
+
+  it('an in-app session never leaves the app on sign out (no Cognito page)', async () => {
+    const redirect = vi.fn();
+    const storage = memoryStorage();
+    const session = new AuthSession(config, { storage, redirect, fetch: vi.fn() as unknown as typeof fetch, client: fakeClient() });
+    storage.setItem('betai.auth.hosted', '1'); // left over from an older Hosted UI session in this tab
+    session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
+    session.signOut();
+    expect(redirect).not.toHaveBeenCalled();
+    expect(storage.map.size).toBe(0);
   });
 
   it('revokes the refresh token with the user pool API, and still signs out when that fails', async () => {
@@ -292,6 +310,13 @@ describe('in-app sign-in tokens (user pool API)', () => {
     session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
     expect(await session.refresh('a1')).toBeNull();
     expect(session.getSnapshot().status).toBe('signedIn');
+    // Throttling and Cognito's own errors also come back as HTTP 400: they keep the session too.
+    for (const code of ['TooManyRequestsException', 'LimitExceededException', 'InternalErrorException']) {
+      fail = new CognitoError(code, 'try later', 400);
+      expect(await session.refresh('a1')).toBeNull();
+      expect(session.getSnapshot().status).toBe('signedIn');
+      expect(storage.getItem('betai.auth.refresh')).toBe('r1');
+    }
     fail = new CognitoError('NotAuthorizedException', 'Refresh Token has expired', 400);
     expect(await session.refresh('a1')).toBeNull();
     expect(session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'expired' });

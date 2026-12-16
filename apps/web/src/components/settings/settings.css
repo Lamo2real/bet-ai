@@ -718,6 +718,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
 }
 .st-row__tile svg { inline-size: 24px; block-size: 24px; stroke-width: 1.5; }
 .st-row__text { display: grid; gap: 2px; min-inline-size: 0; }
+.st-row__text > * { min-inline-size: 0; overflow-wrap: anywhere; }
 .st-row__name { font-weight: var(--weight-medium); font-size: var(--text-md); }
 .st-row__desc { color: var(--color-text-muted); font-size: var(--text-sm); }
 /* Summary line (the current value): full text colour at the medium weight with tabular figures, so it

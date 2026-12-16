@@ -35,6 +35,16 @@ describe('mapError', () => {
     expect(mapError(e('NotAuthorizedException', 'Invalid session for the user, session is expired.'), 'totp').next).toBe('restart');
   });
 
+  it('reset before the first sign-in (temporary password) gets its own message, not "something went wrong"', () => {
+    const err = e('NotAuthorizedException', 'User password cannot be reset in the current state.');
+    expect(mapError(err, 'forgotRequest').message).toBe(AUTH_ERRORS.resetTempFirst);
+    expect(mapError(err, 'forgotConfirm').message).toBe(AUTH_ERRORS.resetTempFirst);
+  });
+
+  it('an unknown user on the reset email step names no field (that step has no code field)', () => {
+    expect(mapError(e('UserNotFoundException'), 'forgotRequest').field).toBeUndefined();
+  });
+
   it('says offline whenever the browser knows it is offline', () => {
     vi.stubGlobal('navigator', { onLine: false });
     expect(mapError(e('InternalErrorException', '', 500), 'signIn').message).toBe(AUTH_ERRORS.offline);

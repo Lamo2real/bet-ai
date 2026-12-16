@@ -2,6 +2,7 @@ import { expect, test, type Page, type Request } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakePool, type FakeUser } from '../src/auth/cognito/fakeCognito';
+import { scan } from './support/axe';
 import { WEB_ROOT, WEB_URL } from './support/env.mjs';
 
 /**
@@ -128,6 +129,8 @@ test.describe('In-app sign-in (fake user pool) @cross', () => {
     await signIn(page, OWNER.email, OWNER.password);
     await expect(page.locator('h1')).toHaveText('Picks');
     await expect(page).toHaveURL(/\/picks$/);
+    // The card that held focus is gone: focus lands on the page, not on <body>.
+    await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName)).toBe('main');
     expect(ops(fake)).toEqual(['InitiateAuth', 'RespondToAuthChallenge']);
     // SRP: the password itself never leaves the browser.
     for (const c of fake.pool.calls) expect(JSON.stringify(c.body)).not.toContain(OWNER.password);
@@ -178,8 +181,8 @@ test.describe('In-app sign-in (fake user pool) @cross', () => {
     await signIn(page, OWNER.email, 'Temp-pass-123456!');
     await expect(page.locator('h1')).toHaveText('Choose your own password');
     await expect(page.locator('h1')).toBeFocused();
-    await expect(page.getByLabel('New password')).toHaveAttribute('passwordrules', /minlength: 14/);
-    await page.getByLabel('New password').fill('Reading-desk-42!');
+    await expect(page.getByLabel('New password', { exact: true })).toHaveAttribute('passwordrules', /minlength: 14/);
+    await page.getByLabel('New password', { exact: true }).fill('Reading-desk-42!');
     await expect(page.locator('.auth-rules__row[data-met]')).toHaveCount(5);
     await page.getByLabel('Type it again').fill('Reading-desk-42!');
     await page.getByRole('button', { name: 'Save password' }).click();
@@ -224,7 +227,7 @@ test.describe('In-app sign-in (fake user pool) @cross', () => {
     await page.getByRole('button', { name: 'Send code' }).click();
     await expect(page.locator('h1')).toHaveText('Check your email');
     await page.getByLabel('Code', { exact: true }).fill('000000');
-    await page.getByLabel('New password').fill('New-password-123!');
+    await page.getByLabel('New password', { exact: true }).fill('New-password-123!');
     await page.getByLabel('Type it again').fill('New-password-123!');
     await page.getByRole('button', { name: 'Save new password' }).click();
     await expect(page.getByText('That code has expired. Send a new code.')).toBeVisible();
@@ -250,16 +253,26 @@ test.describe('In-app sign-in (fake user pool) @cross', () => {
     expect(fake.outside).toEqual([]);
   });
 
-  test('sign out is in the More sheet on a phone', async ({ page }) => {
-    await installFake(page);
-    await page.setViewportSize({ width: 402, height: 874 });
-    await page.goto('/');
-    await signIn(page, OWNER.email, OWNER.password);
-    await expect(page.locator('h1')).toHaveText('Home');
-    await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: /Sign out/ }).click();
-    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
-  });
+  for (const [width, height] of [
+    [402, 874],
+    [375, 812],
+    [320, 640],
+  ] as const) {
+    test(`sign out is pinned in the More sheet, visible without scrolling @ ${width}x${height}`, async ({ page }) => {
+      await installFake(page);
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      await signIn(page, OWNER.email, OWNER.password);
+      await expect(page.locator('h1')).toHaveText('Home');
+      await page.getByRole('button', { name: 'More' }).click();
+      const signOut = page.getByRole('dialog').getByRole('button', { name: /Sign out/ });
+      await expect(signOut).toBeInViewport({ ratio: 1 });
+      const box = (await signOut.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      await signOut.click();
+      await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
+    });
+  }
 });
 
 test.describe('Old Hosted UI callback still works', () => {
@@ -276,6 +289,32 @@ test.describe('Old Hosted UI callback still works', () => {
     expect(fake.hostedToken.map((b) => b.get('grant_type'))).toEqual(['authorization_code']);
   });
 
+  test('signing out of a Hosted UI session also ends the Hosted UI cookie session, then comes back', async ({ page }) => {
+    const fake = await installFake(page);
+    const logouts: URL[] = [];
+    await page.route(`${HOSTED}/logout**`, (route) => {
+      const url = new URL(route.request().url());
+      logouts.push(url);
+      return route.fulfill({ status: 302, headers: { location: url.searchParams.get('logout_uri') ?? '/' } });
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => {
+      sessionStorage.setItem('betai.auth.verifier', 'v'.repeat(43));
+      sessionStorage.setItem('betai.auth.state', 'state-1');
+      sessionStorage.setItem('betai.auth.return', '/');
+    });
+    await page.goto('/auth/callback?code=c1&state=state-1');
+    await expect(page.locator('h1')).toHaveText('Home');
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
+    expect(logouts).toHaveLength(1);
+    expect(logouts[0]!.searchParams.get('client_id')).toBe('fake-client-id');
+    expect(logouts[0]!.searchParams.get('logout_uri')).toBe(`${WEB_URL}/`);
+    expect(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('betai.auth')))).toEqual([]);
+    expect(fake.outside).toEqual([]);
+  });
+
   test('a callback with the wrong state shows a plain error, and Try again opens bet-ai sign-in', async ({ page }) => {
     const fake = await installFake(page);
     await page.goto('/auth/callback?code=stolen&state=not-mine');
@@ -283,6 +322,70 @@ test.describe('Old Hosted UI callback still works', () => {
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
     expect(fake.hostedToken).toHaveLength(0);
+  });
+});
+
+/** Makes the next InitiateAuth fail as offline (to reach "Password changed", which follows a failed auto sign-in). */
+async function failNextSignIn(page: Page) {
+  await page.route(`${IDP}/`, (route) =>
+    (route.request().headers()['x-amz-target'] ?? '').endsWith('.InitiateAuth') ? route.abort('internetdisconnected') : route.fallback(),
+  );
+}
+
+test.describe('Every sign-in step passes axe (WCAG 2.2 AA) on a phone', () => {
+  test.use({ viewport: { width: 402, height: 874 } });
+
+  test('sign in, its errors, choose a password, codes and code app setup', async ({ page }) => {
+    await installFake(page, [{ ...OWNER, password: 'Temp-pass-123456!', temporary: true, totp: 'setup' }]);
+    await page.goto('/');
+    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('Enter your email')).toBeVisible();
+    expect(await scan(page), 'sign in, field errors').toEqual([]);
+    await signIn(page, OWNER.email, 'Not-the-password-1!');
+    await expect(page.getByRole('alert')).toContainText("don't match");
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    expect(await scan(page), 'sign in, wrong password').toEqual([]);
+    await page.getByLabel('Password', { exact: true }).fill('Temp-pass-123456!');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.locator('h1')).toHaveText('Choose your own password');
+    expect(await scan(page), 'choose password').toEqual([]);
+    await page.getByLabel('New password', { exact: true }).fill('short');
+    await page.getByRole('button', { name: 'Save password' }).click();
+    await expect(page.getByLabel('New password', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+    expect(await scan(page), 'choose password, errors').toEqual([]);
+    await page.getByLabel('New password', { exact: true }).fill('Reading-desk-42!');
+    await page.getByLabel('Type it again').fill('Reading-desk-42!');
+    await page.getByRole('button', { name: 'Save password' }).click();
+    await expect(page.locator('h1')).toHaveText('Add a sign-in code app');
+    await expect(page.getByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')).toBeVisible();
+    expect(await scan(page), 'code app setup').toEqual([]);
+    await page.getByLabel('6-digit code').fill('999999');
+    await page.getByRole('button', { name: 'Turn on codes' }).click();
+    await expect(page.getByText("That code isn't right.", { exact: false })).toBeVisible();
+    expect(await scan(page), 'code app setup, wrong code').toEqual([]);
+  });
+
+  test('sign-in code, reset, check your email and password changed', async ({ page }) => {
+    await installFake(page, [{ ...OWNER, totp: 'on' }]);
+    await page.goto('/');
+    await signIn(page, OWNER.email, OWNER.password);
+    await expect(page.locator('h1')).toHaveText('Enter your sign-in code');
+    expect(await scan(page), 'sign-in code').toEqual([]);
+    await page.getByRole('button', { name: 'Back to sign in' }).click();
+    await page.getByRole('button', { name: 'Forgot your password?' }).click();
+    await expect(page.locator('h1')).toHaveText('Reset your password');
+    expect(await scan(page), 'reset').toEqual([]);
+    await page.getByRole('button', { name: 'Send code' }).click();
+    await expect(page.locator('h1')).toHaveText('Check your email');
+    expect(await scan(page), 'check your email').toEqual([]);
+    await failNextSignIn(page);
+    await page.getByLabel('Code', { exact: true }).fill('654321');
+    await page.getByLabel('New password', { exact: true }).fill('New-password-123!');
+    await page.getByLabel('Type it again').fill('New-password-123!');
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page.locator('h1')).toHaveText('Password changed');
+    expect(await scan(page), 'password changed').toEqual([]);
   });
 });
 

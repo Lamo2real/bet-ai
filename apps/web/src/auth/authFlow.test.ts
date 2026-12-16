@@ -43,6 +43,13 @@ describe('flowReducer', () => {
     expect(s).toMatchObject({ step: 'signIn', email: 'a@example.test', back: true });
   });
 
+  it('trims the email once a submit starts and when going to reset', () => {
+    expect(flowReducer(initialFlow(null, ' owner@example.test '), { type: 'busy' }).email).toBe('owner@example.test');
+    expect(flowReducer(initialFlow(null, ' owner@example.test '), { type: 'forgot' }).email).toBe('owner@example.test');
+    // Typing keeps what was typed (so the caret does not jump).
+    expect(flowReducer(initialFlow(), { type: 'email', email: 'a ' }).email).toBe('a ');
+  });
+
   it('a plain failure stays on the step and stops being busy', () => {
     const s = flowReducer({ ...initialFlow(), busy: true }, { type: 'fail', error: { message: 'x', field: 'password' } });
     expect(s).toMatchObject({ step: 'signIn', busy: false, error: { message: 'x', field: 'password' } });

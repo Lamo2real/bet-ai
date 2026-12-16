@@ -100,3 +100,34 @@ test.describe('browser zoom emulation (text at 130%)', () => {
     });
   }
 });
+
+// The OS or browser text size at 200 percent (the root font size doubled, beyond the 130 percent
+// setting) on the smallest and the most common phone: nothing scrolls sideways and no button label
+// is cut short with an ellipsis.
+test.describe('200 percent text on phones', () => {
+  for (const [width, height] of [
+    [320, 640],
+    [402, 874],
+  ] as const) {
+    test(`nothing scrolls sideways and labels are not cut @ ${width}x${height}`, async ({ browser, baseURL }) => {
+      const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true, baseURL });
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important'));
+      });
+      for (const def of PAGES) {
+        await openPage(page, def.path, def.h1);
+        // isMobile widens innerWidth to the content, so compare with the device width itself.
+        const sw = await page.evaluate(() => document.scrollingElement!.scrollWidth);
+        expect(sw, `200% ${width} ${def.key}: page scrolls sideways (${sw} > ${width})`).toBeLessThanOrEqual(width);
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll('.btn__label')]
+            .filter((el) => el.getClientRects().length > 0 && el.scrollWidth > el.clientWidth + 1)
+            .map((el) => el.textContent),
+        );
+        expect(cut, `${def.key}: button labels cut short`).toEqual([]);
+      }
+      await ctx.close();
+    });
+  }
+});

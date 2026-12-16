@@ -9,6 +9,7 @@ import { AuthSession } from './session';
 import { createCognitoClient } from './cognito/client';
 import { fakePool, type FakeUser } from './cognito/fakeCognito';
 import type { CognitoClient } from './cognito/types';
+import { CognitoError } from './cognito/idp';
 import { setAuthTokenProvider, setUnauthorizedHandler } from '../api/client';
 
 const config: CognitoConfig = {
@@ -115,9 +116,9 @@ describe('AuthCallbackPage', () => {
   });
 });
 
-function inApp(users: FakeUser[]) {
+function inApp(users: FakeUser[], wrap: (c: CognitoClient) => CognitoClient = (c) => c) {
   const pool = fakePool({ poolName: 'abc', users });
-  const client = createCognitoClient({ region: 'eu-north-1', userPoolId: 'eu-north-1_abc', clientId: 'client123' }, { fetch: pool.fetch as unknown as typeof fetch });
+  const client = wrap(createCognitoClient({ region: 'eu-north-1', userPoolId: 'eu-north-1_abc', clientId: 'client123' }, { fetch: pool.fetch as unknown as typeof fetch }));
   const storage = store();
   const redirect = vi.fn();
   const session = new AuthSession(config, { storage, redirect, fetch: vi.fn() as unknown as typeof fetch, client });
@@ -151,7 +152,7 @@ describe('SignInFlow (in-app sign-in)', () => {
     expect(email).toHaveAttribute('autocomplete', 'username');
     expect(email).toHaveAttribute('inputmode', 'email');
     expect(screen.getByLabelText('Password')).toHaveAttribute('autocomplete', 'current-password');
-    expect(screen.getByText('Practice bets only (paper mode). No real money moves')).toBeInTheDocument();
+    expect(screen.getByText('Practice bets only (paper mode). No real money moves.')).toBeInTheDocument();
     await signIn('owner@example.test', 'Reading-desk-42!');
     expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
     expect(pool.calls.map((c) => c.op)).toEqual(['InitiateAuth', 'RespondToAuthChallenge']);
@@ -187,7 +188,7 @@ describe('SignInFlow (in-app sign-in)', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("That email and password don't match."));
   });
 
-  it('Show and Hide switch the field type, keep focus and say what they do', async () => {
+  it('Show and Hide switch the field type, keep focus, and keep one name with aria-pressed', async () => {
     inApp([owner()]);
     const pw = screen.getByLabelText('Password');
     const toggle = screen.getByRole('button', { name: 'Show password' });
@@ -196,7 +197,9 @@ describe('SignInFlow (in-app sign-in)', () => {
     await userEvent.click(toggle);
     expect(pw).toHaveAttribute('type', 'text');
     expect(pw).toHaveFocus();
-    expect(screen.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+    // The name stays "Show password" (a toggle button); aria-pressed says it is on. The visible word says Hide.
+    expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle).toHaveTextContent('Hide');
   });
 
   it('first sign-in with a temporary password: choose your own, with the checklist, then into the app', async () => {
@@ -294,6 +297,82 @@ describe('SignInFlow (in-app sign-in)', () => {
     act(() => session.signOut());
     expect(await screen.findByRole('status')).toHaveTextContent("You're signed out");
     await waitFor(() => expect(pool.calls.some((c) => c.op === 'RevokeToken')).toBe(true));
+  });
+
+  it('the two show toggles on the new password step have different, constant names', async () => {
+    inApp([owner({ password: 'Temp-pass-123456!', temporary: true })]);
+    await signIn('owner@example.test', 'Temp-pass-123456!');
+    await screen.findByRole('heading', { level: 1, name: 'Choose your own password' });
+    expect(screen.getByRole('button', { name: 'Show new password' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Show the password typed again' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('a space at the start or end gets its own message, not "doesn\'t meet the rules"', async () => {
+    inApp([owner({ password: 'Temp-pass-123456!', temporary: true })]);
+    await signIn('owner@example.test', 'Temp-pass-123456!');
+    await screen.findByRole('heading', { level: 1, name: 'Choose your own password' });
+    await userEvent.type(screen.getByLabelText('New password'), ' Reading-desk-42!');
+    await userEvent.type(screen.getByLabelText('Type it again'), ' Reading-desk-42!');
+    await userEvent.click(screen.getByRole('button', { name: 'Save password' }));
+    expect(screen.getByText('Remove the space at the start or end of the password.')).toBeInTheDocument();
+  });
+
+  it('trims a space that autofill added to the email, for sign in and for every reset call', async () => {
+    const { pool } = inApp([owner()]);
+    await userEvent.type(screen.getByLabelText('Email'), ' owner@example.test ');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    await screen.findByRole('heading', { level: 1, name: 'Reset your password' });
+    await userEvent.click(screen.getByRole('button', { name: 'Send code' }));
+    await screen.findByRole('heading', { level: 1, name: 'Check your email' });
+    expect(screen.getByText('If owner@example.test has an account, a code is on its way. It can take a minute.')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Code'), '654321');
+    await userEvent.type(screen.getByLabelText('New password'), 'New-password-123!');
+    await userEvent.type(screen.getByLabelText('Type it again'), 'New-password-123!');
+    await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
+    for (const c of pool.calls.filter((x) => x.op === 'ForgotPassword' || x.op === 'ConfirmForgotPassword')) {
+      expect(c.body.Username).toBe('owner@example.test');
+    }
+  });
+
+  it('an unknown email on reset goes on to "Check your email", like a real one', async () => {
+    inApp([owner()], (c) => ({
+      ...c,
+      forgotPassword: async () => Promise.reject(new CognitoError('UserNotFoundException', 'Username/client id combination not found.', 400)),
+    }));
+    await userEvent.type(screen.getByLabelText('Email'), 'nobody@example.test');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Check your email' })).toBeInTheDocument();
+  });
+
+  it('reset before the first sign-in says to use the temporary password first', async () => {
+    inApp([owner()], (c) => ({
+      ...c,
+      forgotPassword: async () => Promise.reject(new CognitoError('NotAuthorizedException', 'User password cannot be reset in the current state.', 400)),
+    }));
+    await userEvent.type(screen.getByLabelText('Email'), 'owner@example.test');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send code' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sign in first with the temporary password from your invitation email.');
+  });
+
+  it('a failed code app setup offers Try again, and the second try works', async () => {
+    let tries = 0;
+    inApp([owner({ totp: 'setup' })], (c) => ({
+      ...c,
+      startTotpSetup: async (ch) => {
+        tries++;
+        if (tries === 1) throw new CognitoError('Network', 'down');
+        return c.startTotpSetup(ch);
+      },
+    }));
+    await signIn('owner@example.test', 'Reading-desk-42!');
+    await screen.findByRole('heading', { level: 1, name: 'Add a sign-in code app' });
+    expect(await screen.findByRole('alert')).toHaveTextContent("You're offline.");
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    expect(tries).toBe(2);
   });
 
   it('shows the offline message when the network is down', async () => {

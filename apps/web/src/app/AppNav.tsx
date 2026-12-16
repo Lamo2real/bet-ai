@@ -108,7 +108,6 @@ export function BottomNav() {
                 className={['bottom-nav__item', moreActive ? 'active' : ''].join(' ')}
                 aria-haspopup="dialog"
                 aria-expanded={moreOpen}
-                aria-current={moreActive ? 'page' : undefined}
                 onClick={() => setMoreOpen(true)}
               >
                 <span className="bottom-nav__icon">
@@ -120,7 +119,26 @@ export function BottomNav() {
           </ul>
         </div>
       </LiquidGlass>
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
+      <BottomSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title="More"
+        description="Everything else in bet-ai."
+        stickyFooter={
+          auth.mode === 'cognito' ? (
+            // Pinned under the list, so Sign out never needs a scroll to reach.
+            <button type="button" className="more-list__item more-list__item--button more-list__signout" onClick={auth.signOut}>
+              <span className="more-list__icon">
+                <LogOut aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">Sign out</span>
+                <span className="more-list__desc">Close bet-ai on this device.</span>
+              </span>
+            </button>
+          ) : undefined
+        }
+      >
         <ul className="more-list">
           {palette ? (
             <li>
@@ -162,19 +180,6 @@ export function BottomNav() {
               </li>
             );
           })}
-          {auth.mode === 'cognito' ? (
-            <li className="more-list__signout">
-              <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
-                <span className="more-list__icon">
-                  <LogOut aria-hidden="true" />
-                </span>
-                <span className="more-list__text">
-                  <span className="more-list__label">Sign out</span>
-                  <span className="more-list__desc">Close bet-ai on this device.</span>
-                </span>
-              </button>
-            </li>
-          ) : null}
         </ul>
       </BottomSheet>
     </>

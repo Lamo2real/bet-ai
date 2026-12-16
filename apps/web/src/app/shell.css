@@ -71,6 +71,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
   font-weight: var(--weight-semibold);
   text-decoration: none;
   /* Fully above the screen edge, also below a Dynamic Island (its top is the safe area, not 8). */
+  max-inline-size: calc(100vw - 16px);
   transform: translateY(calc(-100% - max(8px, var(--safe-top)) - 8px));
   transition: transform var(--dur-fast) var(--ease-out);
 }
@@ -155,14 +156,16 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 }
 .bottom-nav .bottom-nav__item:is(.active, [aria-current='page']) .bottom-nav__icon svg { color: var(--color-accent); stroke-width: 2.25; }
 
-/* Corner badge: at the icon's top end corner, ringed in the bar's tint so it never covers the glyph. */
+/* Corner badge: starts 4 px inside the icon's end edge and rises 8 px above it, so it clips only the
+   empty corner of the 24 px icon box (lucide glyphs keep 2 px of air), ringed in the bar's tint. Fixed px,
+   like the rest of the bar, so it never overflows at large text sizes. */
 .bottom-nav .nav-badge {
   position: absolute;
-  inset-block-start: -6px;
-  inset-inline-start: 14px;
-  min-inline-size: 16px;
-  block-size: 16px;
-  font-size: 11px;
+  inset-block-start: calc(-1 * var(--bar-badge-rise));
+  inset-inline-start: calc(100% - var(--bar-badge-overlap));
+  min-inline-size: var(--bar-badge);
+  block-size: var(--bar-badge);
+  font-size: var(--bar-badge-text);
   box-shadow: 0 0 0 2px var(--color-base-raised, var(--color-base));
 }
 /* Corner badge on the rail: inside the icon's top end corner, on the 4 px grid (8 up, 12 out from a 20 px icon). */
@@ -195,7 +198,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 .more-list__icon svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
 .more-list__text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
 .more-list__label { font-weight: var(--weight-medium); }
-.more-list__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
+.more-list__desc { font-size: var(--text-sm); color: var(--color-text-muted); text-wrap: pretty; }
 .more-list__chevron { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); flex: none; }
 
 /* ---------- Rail (tablets) ---------- */
@@ -325,8 +328,9 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 }
 
 /* Sign out (only when signed in with Cognito) */
-.more-list__signout { margin-block-start: var(--space-2); padding-block-start: var(--space-2); box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
 .more-list__signout :is(.more-list__icon, .more-list__label) { color: var(--color-negative); }
+/* Pinned in the sheet's footer, so it never needs a scroll to reach. */
+.sheet__footer .more-list__signout { min-block-size: 52px; }
 .more-list__item--button { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; }
 .nav-rail__signout { margin-block-start: auto; inline-size: 100%; border: 0; background: none; font: inherit; }
 .sidebar__user { margin-block-start: auto; padding-block-start: var(--space-3); box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
@@ -355,9 +359,11 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 .topbar__titles { grid-area: title; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
 .topbar__eyebrow { display: block; min-block-size: calc(var(--text-xs) * 1.5); line-height: 1.5; }
 .topbar__title {
+  /* The brand's serif carries every page title, as on the sign-in screen. Body, figures and buttons stay in Geist. */
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display-serif);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
@@ -452,7 +458,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 /* ---------- Notifications ---------- */
 .notif { position: relative; }
 .notif__button { position: relative; }
-.notif__badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.notif__badge { position: absolute; inset-block-start: 0; inset-inline-end: -4px; } /* past the 20 px bell's corner, not on it */
 .notif__panel {
   position: absolute;
   z-index: var(--z-popover);

@@ -11,12 +11,12 @@ export interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
   icon?: ReactNode;
   /** Figure label (short codes, counts): Geist with tabular figures. Sentence case. */
   figure?: boolean;
-  /** Small capitals: allowed only on the PAPER and DEMO chips. */
+  /** The Paper and Demo mode chips (sentence case since the sign-in redesign; the class keeps their spacing). */
   caps?: boolean;
   children: ReactNode;
 }
 
-/** Pill label with an optional icon. Sentence case except the PAPER and DEMO chips (caps). */
+/** Pill label with an optional icon. Always sentence case. */
 export function Chip({ variant = 'glass', icon, figure = true, caps = false, className, children, ...rest }: ChipProps) {
   return (
     <span

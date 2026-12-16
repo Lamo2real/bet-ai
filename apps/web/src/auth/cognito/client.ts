@@ -24,6 +24,16 @@ export interface CognitoClientDeps extends IdpDeps {
   now: () => Date;
 }
 
+/** A user pool call that takes longer than this counts as offline. */
+const CALL_TIMEOUT_MS = 15_000;
+/** Sign out revokes in the background and never waits longer than this. */
+const REVOKE_TIMEOUT_MS = 3_000;
+
+/**
+ * The challenges this pool can send: software token MFA only, no SMS or email codes, no device tracking.
+ * Anything else (SMS_MFA, EMAIL_OTP, SELECT_MFA_TYPE, DEVICE_SRP_AUTH) throws UnsupportedChallenge and
+ * shows the generic message. If the pool's MFA or device settings change in Terraform, add the step here.
+ */
 const CHALLENGES: Record<string, ChallengeKind> = {
   NEW_PASSWORD_REQUIRED: 'newPassword',
   SOFTWARE_TOKEN_MFA: 'totp',
@@ -41,7 +51,7 @@ function toTokens(r: AuthResult | undefined): Tokens {
 export function createCognitoClient(config: CognitoClientConfig, deps: Partial<CognitoClientDeps> = {}): CognitoClient {
   const d: CognitoClientDeps = {
     fetch: deps.fetch ?? ((...args) => globalThis.fetch(...args)),
-    timeoutMs: deps.timeoutMs ?? 15_000,
+    timeoutMs: deps.timeoutMs ?? CALL_TIMEOUT_MS,
     now: deps.now ?? (() => new Date()),
   };
   const { region, clientId } = config;
@@ -141,7 +151,7 @@ export function createCognitoClient(config: CognitoClientConfig, deps: Partial<C
     },
 
     async revoke(refreshToken) {
-      await callIdp(region, 'RevokeToken', { ClientId: clientId, Token: refreshToken }, { ...d, timeoutMs: 3_000 }, { keepalive: true });
+      await callIdp(region, 'RevokeToken', { ClientId: clientId, Token: refreshToken }, { ...d, timeoutMs: REVOKE_TIMEOUT_MS }, { keepalive: true });
     },
   };
 }

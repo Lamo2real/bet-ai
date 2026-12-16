@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, Smartphone } from 'lucide-react';
@@ -11,8 +11,10 @@ import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
 import { flowReducer, initialFlow, type FlowAction, type FlowState } from './authFlow';
 import { AUTH_ERRORS, mapError, type AuthStepName, type MappedError } from './cognito/errors';
-import { PASSWORD_RULES, PASSWORD_RULES_ATTR, passwordOk } from './cognito/policy';
+import { CognitoError } from './cognito/idp';
+import { PASSWORD_RULES, PASSWORD_RULES_ATTR, passwordOk, rulesMet } from './cognito/policy';
 import type { AuthStep, CognitoClient } from './cognito/types';
+import { SIGN_IN_ERROR } from './session';
 import './auth.css';
 
 /** Plain-words copy for every screen in this file (design:ux-copy pass, no dashes as punctuation). */
@@ -28,10 +30,14 @@ export const COPY = {
   forgotLink: 'Forgot your password?',
   signedOut: "You're signed out",
   expired: 'Your session ended. Sign in again to carry on.',
-  note: 'Practice bets only (paper mode). No real money moves',
+  note: 'Practice bets only (paper mode). No real money moves.',
   back: 'Back to sign in',
   show: 'Show',
   hide: 'Hide',
+  /** Constant accessible names for the show toggles; aria-pressed says whether it is on. */
+  showPassword: 'Show password',
+  showNewPassword: 'Show new password',
+  showAgain: 'Show the password typed again',
 
   newPasswordTitle: 'Choose your own password',
   newPasswordBody: 'You signed in with a temporary password. Pick a new one to keep using bet-ai.',
@@ -56,6 +62,7 @@ export const COPY = {
   copied: 'Copied',
   setupLoading: 'Getting your key',
   setupButton: 'Turn on codes',
+  setupRetry: 'Try again',
 
   resetTitle: 'Reset your password',
   resetBody: "Enter your email. If it belongs to an account, we'll send you a 6-digit code.",
@@ -69,6 +76,7 @@ export const COPY = {
   saveNewPassword: 'Save new password',
   resend: 'Send a new code',
   resendIn: (s: number) => `Send a new code in ${s} s`,
+  resendInSpoken: (s: number) => `Send a new code in ${s} ${s === 1 ? 'second' : 'seconds'}`,
   changedToast: 'Password changed',
 
   changedTitle: 'Password changed',
@@ -90,6 +98,8 @@ export const COPY = {
 } as const;
 
 const RESEND_WAIT_S = 30;
+/** How long "Copied" shows before the button says "Copy key" again. */
+const COPIED_MS = 2_000;
 
 /**
  * The one hand-drawn stroke in the app: an accent swash under "decide", ending in a small flick that
@@ -206,8 +216,11 @@ function PasswordInput({
   onInput,
   onBlur,
   name,
+  toggleName,
 }: {
   label: string;
+  /** The show toggle's accessible name. It stays the same; aria-pressed carries on or off. */
+  toggleName: string;
   inputRef: RefObject<HTMLInputElement | null>;
   autoComplete: 'current-password' | 'new-password';
   error?: string;
@@ -218,7 +231,7 @@ function PasswordInput({
 }) {
   const [shown, setShown] = useState(false);
   return (
-    <Field label={label} error={error} className="auth-field">
+    <Field label={label} error={error} className="auth-field" liveError>
       {(p) => (
         <div className="auth-input-wrap">
           <input
@@ -241,7 +254,7 @@ function PasswordInput({
             className="auth-toggle"
             aria-pressed={shown}
             aria-controls={p.id}
-            aria-label={shown ? `${COPY.hide} password` : `${COPY.show} password`}
+            aria-label={toggleName}
             onClick={() => {
               const el = inputRef.current;
               const start = el?.selectionStart ?? null;
@@ -263,7 +276,7 @@ function PasswordInput({
 
 function CodeInput({ label, inputRef, error }: { label: string; inputRef: RefObject<HTMLInputElement | null>; error?: string }) {
   return (
-    <Field label={label} error={error} className="auth-field">
+    <Field label={label} error={error} className="auth-field" liveError>
       {(p) => (
         <input
           {...p}
@@ -343,14 +356,31 @@ function usePasswordRules(ref: RefObject<HTMLInputElement | null>) {
 /** Step changes morph the card through a same-document View Transition; no animation without one. */
 function useFlow(initial: FlowState) {
   const [state, rawDispatch] = useReducer(flowReducer, initial);
+  // The state as it will be once every dispatched action has landed (React's state can lag behind a
+  // pending transition). Synced to the real state after each commit.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  });
+  // Actions dispatched while a view transition waits for its callback run inside it, in order.
+  const queue = useRef<FlowAction[] | null>(null);
   const dispatch = useCallback((action: FlowAction) => {
-    const next = flowReducer(stateRef.current, action);
+    const prev = stateRef.current;
+    const next = flowReducer(prev, action);
+    stateRef.current = next;
+    if (queue.current) {
+      queue.current.push(action);
+      return;
+    }
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-    if (next.step !== stateRef.current.step && typeof doc.startViewTransition === 'function' && getMotionPreference() === 'full') {
+    if (next.step !== prev.step && typeof doc.startViewTransition === 'function' && getMotionPreference() === 'full') {
       document.documentElement.dataset.authDir = next.back ? 'back' : 'forward';
-      doc.startViewTransition(() => flushSync(() => rawDispatch(action)));
+      queue.current = [action];
+      doc.startViewTransition(() => {
+        const actions = queue.current ?? [];
+        queue.current = null;
+        flushSync(() => actions.forEach(rawDispatch));
+      });
       return;
     }
     rawDispatch(action);
@@ -401,8 +431,9 @@ export function SignInFlow() {
             try {
               handleStep(await client.answerNewPassword(state.challenge!, pw), COPY.savedToast);
             } catch (err) {
-              fail(err, 'newPassword');
+              return fail(err, 'newPassword');
             }
+            return null;
           }}
         />
       );
@@ -436,7 +467,9 @@ export function SignInFlow() {
               await client.forgotPassword(email);
               dispatch({ type: 'codeSent', at: Date.now() });
             } catch (err) {
-              fail(err, 'forgotRequest');
+              // Unknown email: carry on exactly as if a code was sent, so nobody can probe for accounts.
+              if (isUnknownUser(err)) dispatch({ type: 'codeSent', at: Date.now() });
+              else fail(err, 'forgotRequest');
             }
           }}
         />
@@ -452,7 +485,8 @@ export function SignInFlow() {
               await client.forgotPassword(state.email);
               dispatch({ type: 'codeSent', at: Date.now() });
             } catch (err) {
-              fail(err, 'forgotRequest');
+              if (isUnknownUser(err)) dispatch({ type: 'codeSent', at: Date.now() });
+              else fail(err, 'forgotRequest');
             }
           }}
           onSubmit={async (code, pw) => {
@@ -488,6 +522,10 @@ export function SignInFlow() {
 
 interface StepProps {
   state: FlowState;
+}
+
+function isUnknownUser(err: unknown): boolean {
+  return err instanceof CognitoError && err.code === 'UserNotFoundException';
 }
 
 function SignInStep({
@@ -542,7 +580,8 @@ function SignInStep({
   }
 
   const notice = state.notice === 'signedOut' ? COPY.signedOut : state.notice === 'expired' ? COPY.expired : null;
-  const error = state.error ? { message: state.error.message } : null;
+  // A wrong password shows under the password field (red border, aria-invalid); anything else above the button.
+  const error = state.error && state.error.field !== 'password' ? { message: state.error.message } : null;
 
   return (
     <AuthCard title={COPY.signInTitle} heading={<SignInHeading />} hero busy={state.busy}>
@@ -553,7 +592,7 @@ function SignInStep({
         </p>
       ) : null}
       <form className="auth-form" noValidate onSubmit={submit} aria-label={COPY.signInButton}>
-        <Field label={COPY.email} error={emailErr} className="auth-field">
+        <Field label={COPY.email} error={emailErr} className="auth-field" liveError>
           {(p) => (
             <input
               {...p}
@@ -576,7 +615,8 @@ function SignInStep({
           name="password"
           inputRef={pwRef}
           autoComplete="current-password"
-          error={pwErr}
+          toggleName={COPY.showPassword}
+          error={pwErr ?? (state.error?.field === 'password' ? state.error.message : undefined)}
           onInput={() => submitted && setPwEmpty(!(pwRef.current?.value ?? ''))}
         />
         <FormAlert error={error} />
@@ -603,7 +643,13 @@ function useNewPasswordFields(serverError: MappedError | null) {
     const pw = pwRef.current?.value ?? '';
     const again = againRef.current?.value ?? '';
     const next = {
-      pw: !pw ? COPY.enterNewPassword : !passwordOk(pw) ? AUTH_ERRORS.invalidPassword : undefined,
+      pw: !pw
+        ? COPY.enterNewPassword
+        : passwordOk(pw)
+          ? undefined
+          : rulesMet(pw) === PASSWORD_RULES.length
+            ? AUTH_ERRORS.edgeSpace
+            : AUTH_ERRORS.invalidPassword,
       again: touchAgain && again && again !== pw ? COPY.noMatch : touchAgain && !again && pw ? COPY.noMatch : undefined,
     };
     setErrs(next);
@@ -619,6 +665,7 @@ function useNewPasswordFields(serverError: MappedError | null) {
         name="new-password"
         inputRef={pwRef}
         autoComplete="new-password"
+        toggleName={COPY.showNewPassword}
         rules
         error={(submitted ? errs.pw : undefined) ?? serverPwErr}
         onInput={() => {
@@ -633,6 +680,7 @@ function useNewPasswordFields(serverError: MappedError | null) {
         name="new-password-again"
         inputRef={againRef}
         autoComplete="new-password"
+        toggleName={COPY.showAgain}
         rules
         error={errs.again}
         onBlur={() => {
@@ -661,7 +709,7 @@ function useNewPasswordFields(serverError: MappedError | null) {
   return { fields, read, pwRef };
 }
 
-function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () => void; onSubmit: (pw: string) => Promise<void> }) {
+function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () => void; onSubmit: (pw: string) => Promise<MappedError | null> }) {
   const np = useNewPasswordFields(state.error);
   return (
     <AuthCard title={COPY.newPasswordTitle} sub onBack={onBack} busy={state.busy}>
@@ -673,7 +721,11 @@ function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () =
           e.preventDefault();
           if (state.busy) return;
           const pw = np.read();
-          if (pw) void onSubmit(pw);
+          if (!pw) return;
+          void onSubmit(pw).then((err) => {
+            // Cognito turned the password down: the message is under the field, so take focus there.
+            if (err?.field === 'newPassword') np.pwRef.current?.focus();
+          });
         }}
       >
         {/* So the password manager saves the new password to the right account. */}
@@ -752,7 +804,13 @@ function SetupStep({
   const [copied, setCopied] = useState(false);
   const [localErr, setLocalErr] = useState<string | undefined>();
   const asked = useRef(false);
+  const [attempt, setAttempt] = useState(0);
   const { challenge, setup } = state;
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), COPIED_MS);
+    return () => clearTimeout(t);
+  }, [copied]);
   const coarse = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
   useEffect(() => {
@@ -763,9 +821,9 @@ function SetupStep({
       (s) => dispatch({ type: 'setup', setup: s }),
       (err: unknown) => fail(err, 'mfaSetup'),
     );
-  }, [setup, challenge, client, dispatch, fail]);
+  }, [setup, challenge, client, dispatch, fail, attempt]);
 
-  const link = setup && challenge ? `otpauth://totp/bet-ai:${encodeURIComponent(challenge.email)}?secret=${setup.secret}&issuer=bet-ai` : null;
+  const link = setup && challenge ? `otpauth://totp/bet-ai:${encodeURIComponent(challenge.email)}?secret=${encodeURIComponent(setup.secret)}&issuer=bet-ai` : null;
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
 
   return (
@@ -774,7 +832,19 @@ function SetupStep({
       {!setup ? (
         state.error ? (
           <div className="auth-form">
-            <FormAlert error={state.error} />
+            {/* Whatever field the message names, there is no field yet: show it here. */}
+            <FormAlert error={{ message: state.error.message }} />
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              onClick={() => {
+                asked.current = false;
+                setAttempt((n) => n + 1);
+              }}
+            >
+              {COPY.setupRetry}
+            </Button>
           </div>
         ) : (
           <p className="auth-card__text auth-card__status auth-setup__loading" role="status">
@@ -875,7 +945,7 @@ function ForgotRequestStep({
           void onSubmit(state.email.trim());
         }}
       >
-        <Field label={COPY.email} error={emailErr} className="auth-field">
+        <Field label={COPY.email} error={emailErr} className="auth-field" liveError>
           {(p) => (
             <input
               {...p}
@@ -969,7 +1039,14 @@ function ForgotConfirmStep({
             void onResend();
           }}
         >
-          <span aria-live="off">{left > 0 ? COPY.resendIn(left) : COPY.resend}</span>
+          {left > 0 ? (
+            <>
+              <span aria-hidden="true">{COPY.resendIn(left)}</span>
+              <span className="visually-hidden">{COPY.resendInSpoken(left)}</span>
+            </>
+          ) : (
+            COPY.resend
+          )}
         </button>
       </form>
     </AuthCard>
@@ -998,7 +1075,7 @@ export function SignInErrorScreen({ message, onRetry }: { message: string | null
     <AuthCard title={COPY.errorTitle}>
       <p className="auth-card__text auth-card__problem" role="alert">
         <CircleAlert className="auth-card__alert" aria-hidden="true" />
-        <span>{message ?? 'We could not sign you in. Please try again.'}</span>
+        <span>{message ?? SIGN_IN_ERROR}</span>
       </p>
       <div className="auth-form">
         <Button variant="primary" size="lg" block onClick={onRetry ?? reset}>
@@ -1015,6 +1092,19 @@ export function SignInErrorScreen({ message, onRetry }: { message: string | null
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { mode, status, message } = useAuth();
+  // Signing in unmounts the card that held focus. Hand focus to the page (#main has tabIndex -1), once,
+  // so keyboard and screen reader users land in the app instead of on <body>.
+  const prevStatus = useRef(status);
+  useEffect(() => {
+    const was = prevStatus.current;
+    prevStatus.current = status;
+    if (status !== 'signedIn' || was === 'signedIn' || was === 'restoring') return;
+    const id = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) document.getElementById('main')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [status]);
   if (mode === 'dev') return <>{children}</>;
   if (mode === 'broken')
     return (

@@ -14,13 +14,19 @@
         "id": "phone-tab-bar",
         "kind": "improved",
         "title": "Clear icons in the phone bar",
-        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Live and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Screen readers still read each name."
+        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Live and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Text scrolling under it no longer shows through. Sign out now sits at the bottom of More, so you never have to scroll to find it. Screen readers still read each name."
       },
       {
         "id": "two-typefaces",
         "kind": "improved",
         "title": "A more elegant bet-ai name",
-        "plain": "The app now uses two typefaces: a serif for the bet-ai name and the sign in titles, and one clear font for everything else. Numbers still line up in neat columns."
+        "plain": "The app now uses two typefaces: a serif for the bet-ai name, the sign in titles and every page title, and one clear font for everything else. Numbers still line up in neat columns."
+      },
+      {
+        "id": "big-text-phones",
+        "kind": "fixed",
+        "title": "Very large text fits on small phones",
+        "plain": "With the biggest text size on a small phone, pages no longer slide sideways and button words are no longer cut off with three dots. Long words wrap onto the next line instead."
       }
     ]
   },

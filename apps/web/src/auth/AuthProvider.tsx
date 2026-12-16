@@ -16,8 +16,6 @@ export interface AuthContextValue {
   client: CognitoClient | null;
   /** The sign-in screens hand over the tokens here. */
   adoptTokens: (tokens: Tokens) => void;
-  /** Old Hosted UI redirect. Kept for the callback path, not used by the screens. */
-  signIn: (returnTo?: string) => void;
   signOut: () => void;
   /** Callback page: trade the one-time code for tokens. Resolves with the in-app path to open next. */
   completeSignIn: (search: string) => Promise<string>;
@@ -35,7 +33,6 @@ const DEV_VALUE: AuthContextValue = {
   notice: null,
   client: null,
   adoptTokens: noop,
-  signIn: noop,
   signOut: noop,
   completeSignIn: () => Promise.resolve('/'),
   reset: noop,
@@ -96,7 +93,6 @@ export function AuthProvider({
     session ? session.getSnapshot : () => OFFLINE_STATE,
   );
 
-  const signIn = useCallback((returnTo?: string) => void session?.signIn(returnTo), [session]);
   const signOut = useCallback(() => session?.signOut(), [session]);
   const completeSignIn = useCallback((search: string) => (session ? session.completeSignIn(search) : Promise.resolve('/')), [session]);
   const reset = useCallback(() => session?.reset(), [session]);
@@ -113,12 +109,11 @@ export function AuthProvider({
       notice: state.notice,
       client,
       adoptTokens,
-      signIn,
       signOut,
       completeSignIn,
       reset,
     };
-  }, [session, client, config.mode, state.status, state.message, state.notice, adoptTokens, signIn, signOut, completeSignIn, reset]);
+  }, [session, client, config.mode, state.status, state.message, state.notice, adoptTokens, signOut, completeSignIn, reset]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

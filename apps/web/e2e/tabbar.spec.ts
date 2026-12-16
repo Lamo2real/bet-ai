@@ -129,6 +129,35 @@ test.describe('Phone tab bar on iPhone sizes', () => {
   });
 });
 
+test.describe('200 percent text', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 402, height: 874 } });
+
+  test('the bar keeps its size, every tab stays 44 or more, and the last content clears the bar', async ({ page }) => {
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.style.setProperty('font-size', '200%', 'important'));
+    });
+    await openPage(page, '/bets', 'My bets');
+    const bar = page.locator('nav.bottom-nav');
+    const box = (await bar.boundingBox())!;
+    expect(box.height).toBe(60);
+    for (const tab of await bar.locator('.bottom-nav__item').all()) {
+      const t = (await tab.boundingBox())!;
+      expect(t.width).toBeGreaterThanOrEqual(44);
+      expect(t.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(402);
+    // Scrolled to the very end, the last thing in the page sits above the bar's top edge.
+    await page.evaluate(() => window.scrollTo(0, document.scrollingElement!.scrollHeight));
+    const lastBottom = await page.evaluate(() => {
+      const main = document.getElementById('main')!;
+      const all = [...main.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).position !== 'fixed');
+      return Math.max(...all.map((el) => el.getBoundingClientRect().bottom));
+    });
+    const barTop = (await bar.boundingBox())!.y;
+    expect(lastBottom).toBeLessThanOrEqual(barTop + 1);
+  });
+});
+
 test.describe('Phone landscape uses the bar', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 874, height: 402 } });
 

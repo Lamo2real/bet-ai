@@ -49,7 +49,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case 'email':
       return { ...state, email: action.email };
     case 'busy':
-      return { ...state, busy: true, error: null };
+      // Every submit starts here, so the email is trimmed once for every later call (iOS autofill can add a space).
+      return { ...state, busy: true, error: null, email: state.email.trim() };
     case 'idle':
       return { ...state, busy: false };
     case 'challenge':
@@ -74,7 +75,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       }
       return { ...state, error: action.error, busy: false };
     case 'forgot':
-      return { ...state, step: 'forgotRequest', challenge: null, setup: null, notice: null, error: null, busy: false, back: false };
+      return { ...state, email: state.email.trim(), step: 'forgotRequest', challenge: null, setup: null, notice: null, error: null, busy: false, back: false };
     case 'codeSent':
       return { ...state, step: 'forgotConfirm', sentAt: action.at, error: null, busy: false, notice: null, back: false };
     case 'changed':

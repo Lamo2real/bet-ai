@@ -5,6 +5,8 @@
  * SRP (cognito/client.ts) and hand the tokens to `adoptTokens`. Refresh uses REFRESH_TOKEN_AUTH and sign
  * out revokes the refresh token. The old Hosted UI path (OAuth 2.0 code flow with PKCE, `signIn` and
  * `/auth/callback`) still works, so a sign-in started before the switch finishes, but nothing starts it.
+ * Removal: drop `signIn`, PKCE, `/auth/callback`, KEY_HOSTED and the Hosted UI domain in Terraform together,
+ * at the first release after 2027-03-01 (docs/STATUS.md lists it).
  *
  * Where things live (see docs/SECURITY.md):
  * - ACCESS TOKEN: memory only (a variable in this object). Gone on reload, never written anywhere.
@@ -26,6 +28,8 @@ const KEY_REFRESH = 'betai.auth.refresh';
 const KEY_VERIFIER = 'betai.auth.verifier';
 const KEY_STATE = 'betai.auth.state';
 const KEY_RETURN = 'betai.auth.return';
+/** Set when this tab's session came from the old Hosted UI, so Sign out also ends that page's cookie session. */
+const KEY_HOSTED = 'betai.auth.hosted';
 
 /** Refresh this long before the access token runs out. */
 const REFRESH_MARGIN_MS = 60_000;
@@ -196,6 +200,7 @@ export class AuthSession {
         code_verifier: verifier,
       });
       this.acceptTokens(reply, null);
+      this.writeStore(KEY_HOSTED, '1');
       return returnTo;
     } catch (err) {
       this.setState('error', SIGN_IN_ERROR);
@@ -238,6 +243,7 @@ export class AuthSession {
 
   /** Tokens from bet-ai's own sign-in screens (the user pool API). The ID token is never passed in. */
   adoptTokens(tokens: Tokens): void {
+    this.removeStore(KEY_HOSTED);
     this.acceptTokens({ access_token: tokens.accessToken, expires_in: tokens.expiresIn, refresh_token: tokens.refreshToken }, null);
   }
 
@@ -300,10 +306,11 @@ export class AuthSession {
         }
         return this.accessToken;
       } catch (err) {
-        // Cognito said no (expired or revoked): start over. A network failure keeps what we have.
+        // Cognito said no (expired or revoked): start over. A network failure keeps what we have, and so
+        // does throttling: Cognito answers every error with HTTP 400, so only NotAuthorized means "refused".
         const refused =
           (err instanceof TokenError && (err.status === 400 || err.status === 401)) ||
-          (err instanceof CognitoError && err.status >= 400 && err.status < 500);
+          (err instanceof CognitoError && err.code === 'NotAuthorizedException');
         if (refused) this.forget('signedOut', this.state.status === 'signedIn' ? 'expired' : null);
         return null;
       } finally {
@@ -334,15 +341,27 @@ export class AuthSession {
    * token is revoked at Cognito (best effort, errors ignored). No redirect and no GlobalSignOut (that
    * would sign out every device). An access token already issued stays valid until it runs out (at most
    * 60 minutes), because the API's JWT check does not look up revocations (docs/SECURITY.md).
+   *
+   * A session that came from the old Hosted UI also leaves a cookie session on the Hosted UI domain,
+   * which could sign the person back in without a password. Then the browser is sent to its /logout as
+   * well, which ends it and comes back to bet-ai.
    */
   signOut(): void {
     const refreshToken = this.currentRefreshToken();
+    const hosted = this.readStore(KEY_HOSTED) === '1';
     this.forget('signedOut', 'signedOut');
     this.removeStore(KEY_VERIFIER);
     this.removeStore(KEY_STATE);
     this.removeStore(KEY_RETURN);
+    this.removeStore(KEY_HOSTED);
     const client = this.deps.client;
     if (client && refreshToken) void client.revoke(refreshToken).catch(() => undefined);
+    if (hosted && this.config.hostedDomain) {
+      const url = new URL('/logout', this.config.hostedDomain);
+      url.searchParams.set('client_id', this.config.clientId);
+      url.searchParams.set('logout_uri', this.config.logoutUri);
+      this.deps.redirect(url.toString());
+    }
   }
 
   /** Back to a clean sign-in screen after an error. */

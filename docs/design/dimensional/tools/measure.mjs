@@ -172,8 +172,11 @@ for (const s of SCREENS) {
       }
     }
     if (s.action === 'update-skip') {
-      // Press DON'T BET (Undo is pressed after measuring, so nothing is sent).
-      await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
+      // Press DON'T BET (Undo is pressed after measuring, so nothing is sent). Centre it first: at 1440 x 900
+      // the fixed pop-up in the lower right can sit over the button at its first scroll position.
+      const skip = page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i });
+      await skip.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await skip.click();
       await page.locator('.update-prompt[data-compact]').waitFor();
       await page.waitForTimeout(300);
     }

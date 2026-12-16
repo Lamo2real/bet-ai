@@ -149,8 +149,10 @@
 /* DON'T BET inside glass: a solid inset fill, no backdrop filter of its own. */
 .rec-card .btn--decline { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--inset-fill); }
 @container (max-width: 480px) {
-  .rec-card__price { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .rec-card__price { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; min-inline-size: 0; }
   .rec-card__price-head { justify-items: start; }
+  /* Very large text on a 320 px phone: the odds shrink to the card instead of pushing the page sideways. */
+  .rec-card__odds { font-size: min(var(--text-3xl), 18cqi); }
 }
 @container (max-width: 420px) {
   .rec-card__actions .btn { font-size: var(--text-md); gap: 6px; padding-inline: var(--space-2); }

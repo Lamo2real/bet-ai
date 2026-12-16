@@ -9,6 +9,17 @@
   position: relative;
   z-index: 1;
 }
+/* Phones: the card starts at a fixed height under the status bar, so the wordmark stays put from step
+   to step instead of jumping with the card's height. Centring comes back from 480 px. */
+@media (max-width: 479.98px) {
+  .auth-screen {
+    align-items: start;
+    padding-block-start: calc(var(--safe-top) + var(--space-8));
+  }
+}
+@media (max-width: 479.98px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
+  .auth-screen { padding-block-start: calc(var(--safe-top) + var(--space-4)); }
+}
 
 /* Backdrop: near black, a low warm glow and a cool counterweight. The only line on this screen is the
    card's own reading line. It sits over the app background without changing the saved background choice.
@@ -65,9 +76,47 @@
   .auth-card { --auth-brand-gap: var(--space-6); }
   .auth-card__title--hero { font-size: var(--text-3xl); }
 }
-/* 320 px wide (or 640 px at 200 percent zoom): keep the words, give up side padding. */
-@media (max-width: 359px) {
-  .auth-card { --auth-pad-side: var(--space-4); }
+/* Phone landscape (under 500 tall): the form must start on the first screen. Headline on the left,
+   form on the right, inside a wider card; the sub-line and the reading line give way. */
+@media (max-height: 500px) and (min-width: 600px) {
+  .auth-card { inline-size: min(100%, 52rem); --auth-brand-gap: var(--space-4); --auth-pad-top: var(--space-6); --auth-pad-bottom: var(--space-5); }
+  .auth-card .auth-card__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+  .auth-card .auth-card__content > * { grid-column: 1; }
+  .auth-card .auth-card__content > .auth-form { grid-column: 2; grid-row: 1 / span 8; margin-block-start: 0; }
+  .auth-card__title--hero { font-size: var(--text-2xl); }
+  .auth-card__title--hero ~ .auth-card__text { display: none; }
+  .auth-card__reading { margin-block-start: var(--space-4); }
+}
+@media (max-height: 500px) and (max-width: 599.98px) {
+  .auth-card { --auth-brand-gap: var(--space-4); }
+  .auth-card__title--hero ~ .auth-card__text { display: none; }
+}
+/* Phones: no box inside a box. Below 480 px the card gives up its surface (tint, rim, radius, shadow)
+   and the content sits on the backdrop with the screen gutter only, as iOS sign-in screens do. The
+   glass card comes back from 480 px. */
+@media (max-width: 479.98px) {
+  .auth-card {
+    --auth-pad-top: 0px;
+    --auth-pad-side: 0px;
+    --auth-pad-bottom: 0px;
+  }
+  .lg.auth-card,
+  .lg.auth-card[data-glass-render] {
+    --lg-tint: transparent;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .lg.auth-card > :is(.lg__refract, .lg__lite, .lg__defs) { display: none; }
+  .lg.auth-card::before,
+  .lg.auth-card::after { content: none; }
 }
 
 .auth-card__brand {
@@ -164,7 +213,8 @@ html[data-motion='reduced'] .auth-mark__stroke path { animation: none; stroke-da
   inset-inline-start: 66.67%;
   inset-block-end: 1px;
   inline-size: 2px;
-  block-size: 10px;
+  block-size: 14px;
+  border-radius: 1px;
   background: var(--color-accent);
 }
 .auth-card__note {
@@ -175,8 +225,8 @@ html[data-motion='reduced'] .auth-mark__stroke path { animation: none; stroke-da
 }
 
 /* Error: the icon carries the meaning too, not only the colour. */
-.auth-card__problem { display: flex; align-items: flex-start; gap: var(--space-2); }
-.auth-card__alert { inline-size: 1.25em; block-size: 1.25em; flex: none; margin-block-start: 0.15em; color: var(--color-negative); }
+.auth-card__problem { display: flex; align-items: flex-start; gap: var(--space-2); color: var(--color-negative); font-weight: var(--weight-medium); }
+.auth-card__alert { inline-size: 1.1em; block-size: 1.1em; flex: none; margin-block-start: 0.2em; }
 
 .auth-card__status { display: inline-flex; align-items: center; gap: var(--space-2); }
 .auth-card__spinner { inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; animation: auth-spin var(--dur-spin) linear infinite; }
@@ -331,12 +381,14 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   align-items: flex-start;
   gap: var(--space-2);
   margin: 0;
-  color: var(--color-text);
+  color: var(--color-negative);
   font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
   line-height: var(--leading-body);
-  animation: auth-fade 140ms var(--ease-out) both;
+  animation: auth-fade var(--dur-exit) var(--ease-out) both;
 }
-.auth-alert svg { inline-size: 1.15em; block-size: 1.15em; flex: none; margin-block-start: 0.15em; color: var(--color-negative); }
+/* One error look on every step: the field error's colour, weight and icon size (ui.css .field__error). */
+.auth-alert svg { inline-size: 1.1em; block-size: 1.1em; flex: none; margin-block-start: 0.2em; }
 @keyframes auth-fade { from { opacity: 0; } }
 
 .auth-notice {
@@ -398,7 +450,7 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
    crossfade, no movement (and no transition at all, because the dispatcher skips it). */
 ::view-transition-group(auth-card) { animation-duration: var(--dur-base); animation-timing-function: var(--ease-standard, ease); }
 ::view-transition-old(auth-content) { animation: auth-out var(--dur-exit) var(--ease-exit) both; }
-::view-transition-new(auth-content) { animation: auth-in var(--dur-base) var(--ease-out) 40ms both; }
+::view-transition-new(auth-content) { animation: auth-in var(--dur-base) var(--ease-out) var(--stagger-step) both; }
 html[data-auth-dir='back']::view-transition-new(auth-content) { animation-name: auth-in-back; }
 @keyframes auth-out { to { opacity: 0; transform: translateY(-4px); } }
 @keyframes auth-in { from { opacity: 0; transform: translateY(8px); } }
