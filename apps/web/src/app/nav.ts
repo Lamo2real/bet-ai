@@ -22,7 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
   { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },
   { key: 'settings', to: '/settings', label: 'Settings', short: 'Settings', icon: Settings, description: 'Limits, picks, alerts and the look.', section: 'system' },
-  { key: 'health', to: '/health', label: 'System health', short: 'System health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
+  { key: 'health', to: '/health', label: 'System health', short: 'Health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
   { key: 'help', to: '/help', label: 'Help', short: 'Help', icon: LifeBuoy, description: 'What every word means, in plain language.', section: 'system' },
 ];
 

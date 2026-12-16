@@ -164,10 +164,6 @@ function Control(props: ControlProps<unknown>) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Controls
-// ---------------------------------------------------------------------------
-
 function SwitchControl({ leaf, value, disabled, describedBy }: ControlProps<boolean>) {
   const { request } = useEditor();
   const c = leaf.control.type === 'switch' ? leaf.control : undefined;

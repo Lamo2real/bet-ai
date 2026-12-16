@@ -27,10 +27,6 @@ function groupFixed(d: Decimal, dp: number): string {
   return frac !== undefined ? `${grouped}.${frac}` : grouped;
 }
 
-// ---------------------------------------------------------------------------
-// Time
-// ---------------------------------------------------------------------------
-
 function parseIso(iso: string | Date): Date | null {
   const d = iso instanceof Date ? iso : new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d;
@@ -128,10 +124,6 @@ export function timeAgo(iso: string | Date | null | undefined, now: Date = new D
   const d = Math.floor(h / 24);
   return d === 1 ? '1 day ago' : `${d} days ago`;
 }
-
-// ---------------------------------------------------------------------------
-// Money, odds, percentages
-// ---------------------------------------------------------------------------
 
 export interface MoneyLike {
   amount: string;

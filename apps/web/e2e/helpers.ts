@@ -74,11 +74,7 @@ export function awaitingCards(page: Page): Locator {
   return page.locator('article.rec-card[data-status="AWAITING_USER"]');
 }
 
-export async function setViewport(page: Page, width: number, height: number): Promise<void> {
-  await page.setViewportSize({ width, height });
-}
-
-// ---- Direct API helpers: put the shared database back to a known state. ----
+// Direct API helpers: put the shared database back to a known state.
 
 async function api(path: string, init?: RequestInit): Promise<unknown> {
   let res: Response | undefined;
@@ -115,11 +111,6 @@ async function api(path: string, init?: RequestInit): Promise<unknown> {
 
 export async function setStopBetting(stopped: boolean): Promise<void> {
   await api('/v1/stop', { method: 'POST', body: JSON.stringify({ stopped }) });
-}
-
-export async function resetAllSettings(): Promise<void> {
-  const settings = (await api('/v1/settings')) as { money?: { globalStop?: boolean } };
-  if (settings.money?.globalStop) await setStopBetting(false);
 }
 
 export async function getSettings(): Promise<Record<string, any>> {

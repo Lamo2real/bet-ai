@@ -172,7 +172,7 @@ test.describe('Cognito sign-in (fake Cognito)', () => {
     await page.evaluate(() => sessionStorage.clear());
     await page.goto('/auth/callback?code=stolen&state=not-mine');
     await expect(page.locator('h1')).toHaveText('Sign in did not work');
-    await expect(page.getByText('We could not sign you in. Please try again.')).toBeVisible();
+    await expect(page.getByText('We could not sign you in. Try again.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
     expect(fake.tokenBodies).toHaveLength(1);
   });

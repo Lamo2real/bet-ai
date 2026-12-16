@@ -112,7 +112,7 @@ describe('completeSignIn', () => {
     const t = setup(async () => tokens());
     const { state } = await startSignIn(t);
     await expect(t.session.completeSignIn(`?error=access_denied&state=${state}`)).rejects.toThrow();
-    expect(t.session.getSnapshot().message).toBe('We could not sign you in. Please try again.');
+    expect(t.session.getSnapshot().message).toBe('We could not sign you in. Try again.');
   });
 
   it('shows the plain error when the token endpoint fails, and when it answers nonsense', async () => {

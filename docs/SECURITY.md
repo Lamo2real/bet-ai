@@ -183,7 +183,7 @@ Open gaps (honest list): **G1** the user's approved terms are not stored as thei
 | Access token | In memory only (a variable and React context). Lost on reload. Sent as `Authorization: Bearer` to `/v1` only |
 | Refresh token | `sessionStorage` (this tab only, gone when the tab closes, not shared with other tabs). Never `localStorage`. Used to refresh quietly about a minute before expiry, and once after a 401. If Cognito refuses it, the app drops everything and shows the sign-in screen |
 | ID token | Ignored and not stored |
-| Logging | No token, code or verifier is ever logged or put in an error message. Errors show "We could not sign you in. Please try again." |
+| Logging | No token, code or verifier is ever logged or put in an error message. Errors show "We could not sign you in. Try again." |
 | Sign out | Clears memory and `sessionStorage`, then goes to the Cognito `/logout` address, which returns to the app root (a registered logout URL) |
 | Return address | Only in-app paths are accepted after sign-in (no open redirect) |
 | Known limits | An XSS bug could still read the in-memory token while the page is open, so the CSP and no-`dangerouslySetInnerHTML` rules in section 3 matter. A second tab asks Cognito again (one click). Not verified against a real user pool |

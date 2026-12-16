@@ -74,7 +74,6 @@ function useReleaseHeadline(newId: string | null, fetchRelease: () => Promise<Re
       alive = false;
     };
     // fetchRelease is a stable default or a test stub: only a new build asks again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [newId]);
   return release;
 }

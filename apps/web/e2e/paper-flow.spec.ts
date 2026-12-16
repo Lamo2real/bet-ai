@@ -153,8 +153,6 @@ test('LIVE (real money) is locked and cannot be chosen', async ({ page }) => {
   expect((await (await fetch(`${API_URL}/v1/settings`)).json()).money.mode).toBe('PAPER');
 });
 
-// ---- Custom background picture ----
-
 const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
 function crc32(buf: Buffer): number {

@@ -2,10 +2,6 @@ import { useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTM
 import { ChevronDown, Search, X } from 'lucide-react';
 import { SlidingIndicator } from './SlidingIndicator';
 
-// ---------------------------------------------------------------------------
-// Switch
-// ---------------------------------------------------------------------------
-
 export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -49,10 +45,6 @@ export function Switch({ checked, onChange, label, onText = 'On', offText = 'Off
   );
 }
 
-// ---------------------------------------------------------------------------
-// Slider
-// ---------------------------------------------------------------------------
-
 export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type'> {
   value: number;
   onChange: (value: number) => void;
@@ -85,10 +77,6 @@ export function Slider({ value, onChange, min, max, step = 1, format, className,
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// MoneyInput
-// ---------------------------------------------------------------------------
 
 export interface MoneyInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type'> {
   /** Decimal string, e.g. "10.00". */
@@ -128,10 +116,6 @@ export function MoneyInput({ value, onChange, currency, decimals = 2, className,
   );
 }
 
-// ---------------------------------------------------------------------------
-// Select
-// ---------------------------------------------------------------------------
-
 export interface SelectOption {
   value: string;
   label: string;
@@ -159,10 +143,6 @@ export function Select({ options, value, onChange, className, ...rest }: SelectP
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// SearchInput
-// ---------------------------------------------------------------------------
 
 export interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'type'> {
   value: string;
@@ -207,10 +187,6 @@ export function SearchInput({ value, onChange, label, placeholder, className, ..
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// SegmentedControl
-// ---------------------------------------------------------------------------
 
 export interface SegmentOption<T extends string> {
   value: T;

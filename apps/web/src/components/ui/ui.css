@@ -800,12 +800,6 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .breadcrumbs [aria-current='page'] { color: var(--color-text); font-weight: var(--weight-semibold); }
 .breadcrumbs__sep { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); }
 
-/* ---------- Progress dashes ---------- */
-.dashes { display: flex; gap: 6px; }
-.dashes__dash { flex: 1; min-inline-size: 16px; max-inline-size: 44px; block-size: var(--meter-track); border-radius: var(--meter-radius); background: var(--surface-selected); transition: background-color var(--dur-base) var(--ease-out); }
-.dashes--accent .dashes__dash.is-done { background: var(--color-accent); }
-.dashes--light .dashes__dash.is-done { background: var(--color-text); }
-
 /* ---------- Sliding indicator ---------- */
 .sliding-indicator { position: absolute; pointer-events: none; will-change: transform; }
 
@@ -997,6 +991,6 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .spinner__word { font-size: var(--text-sm); }
 
 @media (forced-colors: active) {
-  .btn, .chip, .status-chip, .switch, .dashes__dash { border: 1px solid CanvasText; }
-  .dashes__dash.is-done, .switch.is-on { background: Highlight; }
+  .btn, .chip, .status-chip, .switch { border: 1px solid CanvasText; }
+  .switch.is-on { background: Highlight; }
 }

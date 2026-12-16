@@ -289,7 +289,6 @@ function WhatsNewTour({
       for (const el of document.querySelectorAll('[data-whatsnew-focus]')) el.removeAttribute('data-whatsnew-focus');
     };
     // pathname is read once per step on purpose: navigating must not restart the step.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour?.index, change?.anchor]);
 
   if (!tour || !change) return null;

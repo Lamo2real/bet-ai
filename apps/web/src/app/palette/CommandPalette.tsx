@@ -36,7 +36,7 @@ export interface CommandPaletteProps {
   onCloseToPage?: () => void;
   /** Called once as the exit starts: the provider puts focus back here. */
   onExitStart?: () => void;
-  apple: boolean;
+  isMac: boolean;
 }
 
 /**
@@ -89,7 +89,7 @@ function OptionLead({ item }: { item: PaletteItem }) {
  * 8 px, a 16 px rise for the phone sheet) and the refraction fades on after. Reduced motion: a 120 ms
  * fade, nothing moves. Nothing here places, skips or changes a bet.
  */
-export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, apple }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, isMac }: CommandPaletteProps) {
   const presence = usePresence<HTMLDivElement>(open, {
     exitMs: DUR.exit,
     onExitStart,
@@ -359,7 +359,7 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, appl
               <kbd>Esc</kbd> to close
             </span>
             <span className="palette__foot-end">
-              <kbd>{shortcutLabel(apple)}</kbd> opens this anywhere
+              <kbd>{shortcutLabel(isMac)}</kbd> opens this anywhere
             </span>
           </p>
         </LiquidGlass>

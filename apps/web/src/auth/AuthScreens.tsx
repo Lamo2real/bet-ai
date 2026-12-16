@@ -1,12 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Ellipsis, LoaderCircle, LockKeyhole } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Button } from '../components/ui/Button';
+import { Spinner } from '../components/ui/Spinner';
 import { useAuth } from './AuthProvider';
+import { SIGN_IN_ERROR } from './session';
 import './auth.css';
 
-/** Plain-words copy for every screen in this file. */
 export const COPY = {
   signInTitle: 'Sign in to continue',
   signInBody: 'Only you can open this app. Press the button and sign in with your own account.',
@@ -53,13 +54,10 @@ export function SignInScreen() {
 export function SigningInScreen() {
   return (
     <AuthCard title={COPY.loadingTitle} busy>
-      <p className="auth-card__text auth-card__status" role="status">
-        <LoaderCircle className="auth-card__spinner" aria-hidden="true" />
-        {/* Reduced motion: no spinning, a still three-dot glyph and the word instead. */}
-        <Ellipsis className="auth-card__dots" aria-hidden="true" />
-        <span className="auth-card__working">Working.</span>
-        {COPY.loadingBody}
-      </p>
+      <div className="auth-card__status">
+        <Spinner />
+        <p className="auth-card__text">{COPY.loadingBody}</p>
+      </div>
     </AuthCard>
   );
 }
@@ -69,7 +67,7 @@ export function SignInErrorScreen({ message }: { message: string | null }) {
   return (
     <AuthCard title={COPY.errorTitle}>
       <p className="auth-card__text" role="alert">
-        {message ?? 'We could not sign you in. Please try again.'}
+        {message ?? SIGN_IN_ERROR}
       </p>
       <Button
         variant="primary"
