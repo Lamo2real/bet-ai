@@ -8,9 +8,10 @@
 #   bet-ai-github-plan          read only, every plan job (pull requests and main)
 #   bet-ai-github-apply-<stage> write, one per stage in var.apply_stages, trusts only that GitHub Environment
 #
-# Names, buckets, queues, secrets and logs of the app all start with "bet-ai-" or "bet-ai/", and the apply roles are
-# fenced to those names. A few services cannot be limited by name (EC2, RDS, Cognito, API Gateway, CloudFront,
-# WAF): they are limited to the region instead. See docs/CICD.md.
+# Names, buckets, queues, secrets and logs of the app all start with "bet-ai-<stage>-" or "bet-ai/<stage>/", and each
+# apply role is fenced to its own stage's names. A few services cannot be limited by name (EC2, RDS, Cognito, API
+# Gateway, CloudFront, WAF): they are limited to the region, and their destructive calls are denied unless the
+# resource is tagged project = bet-ai and stage = <stage>. See docs/CICD.md for what is still broad.
 
 variable "github_subject_prefix" {
   description = "OIDC subject prefix of this repository, for example repo:OWNER@OWNER_ID/REPO@REPO_ID (immutable subject claims) or repo:OWNER/REPO. Empty disables the roles. Read it with: gh api repos/OWNER/REPO/actions/oidc/customization/sub"
@@ -25,7 +26,7 @@ variable "create_oidc_provider" {
 }
 
 variable "apply_stages" {
-  description = "Stages that get an apply role. Each role trusts only its own GitHub Environment (and, for dev, runs on main)."
+  description = "Stages that get an apply role. Each role trusts only its own GitHub Environment."
   type        = list(string)
   default     = ["dev"]
 
@@ -48,6 +49,59 @@ locals {
   oidc_arn       = local.github_enabled ? (var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn) : ""
   state_bucket   = aws_s3_bucket.state.arn
   apply_stages   = local.github_enabled ? toset(var.apply_stages) : toset([])
+
+  # ARNs of one stage's named resources. Every name in terraform/modules starts with bet-ai-<stage>- or
+  # bet-ai/<stage>/ (the VPC flow log group is /bet-ai/<stage>/..., the reconcile schedule is in the default group).
+  stage_named_arns = { for st in var.apply_stages : st => [
+    "arn:aws:lambda:${var.app_region}:${local.account_id}:function:bet-ai-${st}-*",
+    "arn:aws:lambda:${var.app_region}:${local.account_id}:event-source-mapping:*",
+    "arn:aws:sqs:${var.app_region}:${local.account_id}:bet-ai-${st}-*",
+    "arn:aws:sns:${var.app_region}:${local.account_id}:bet-ai-${st}-*",
+    "arn:aws:scheduler:${var.app_region}:${local.account_id}:schedule/bet-ai-${st}-*/*",
+    "arn:aws:scheduler:${var.app_region}:${local.account_id}:schedule/default/bet-ai-${st}-*",
+    "arn:aws:scheduler:${var.app_region}:${local.account_id}:schedule-group/bet-ai-${st}-*",
+    "arn:aws:dynamodb:${var.app_region}:${local.account_id}:table/bet-ai-${st}-*",
+    "arn:aws:s3:::bet-ai-${st}-*",
+    "arn:aws:s3:::bet-ai-${st}-*/*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/aws/*/bet-ai-${st}-*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/aws/*/bet-ai-${st}-*:*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/aws/rds/cluster/bet-ai-${st}/*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/bet-ai/${st}/*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:bet-ai-${st}-*",
+    "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:bet-ai-${st}-*:*",
+    "arn:aws:logs:us-east-1:${local.account_id}:log-group:aws-waf-logs-bet-ai-${st}-*",
+    "arn:aws:logs:us-east-1:${local.account_id}:log-group:aws-waf-logs-bet-ai-${st}-*:*",
+    "arn:aws:cloudwatch:${var.app_region}:${local.account_id}:alarm:bet-ai-${st}-*",
+    "arn:aws:secretsmanager:${var.app_region}:${local.account_id}:secret:bet-ai/${st}/*",
+    "arn:aws:kms:${var.app_region}:${local.account_id}:alias/bet-ai-${st}-*",
+  ] }
+
+  # Single-resource writes on the named services (see DenyNamedWritesOutsideStage).
+  named_write_actions = [
+    "lambda:DeleteFunction", "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration", "lambda:PublishVersion",
+    "lambda:AddPermission", "lambda:RemovePermission", "lambda:InvokeFunction", "lambda:PutFunctionConcurrency",
+    "lambda:DeleteFunctionConcurrency",
+    "sqs:DeleteQueue", "sqs:SetQueueAttributes", "sqs:PurgeQueue", "sqs:SendMessage", "sqs:DeleteMessage",
+    "sns:DeleteTopic", "sns:SetTopicAttributes", "sns:Subscribe", "sns:Publish",
+    "scheduler:DeleteSchedule", "scheduler:UpdateSchedule", "scheduler:DeleteScheduleGroup",
+    "dynamodb:DeleteTable", "dynamodb:UpdateTable",
+    "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DeleteMetricFilter",
+    "cloudwatch:DeleteAlarms", "cloudwatch:PutMetricAlarm",
+    "secretsmanager:DeleteSecret", "secretsmanager:PutSecretValue", "secretsmanager:UpdateSecret",
+    "secretsmanager:PutResourcePolicy", "secretsmanager:DeleteResourcePolicy",
+  ]
+
+  # Delete, stop and disable calls that support aws:ResourceTag (see DenyDestructive*). Modify and update calls
+  # are left out on purpose: a normal apply makes them, and a tag check there could break a deploy. They stay
+  # region scoped (docs/CICD.md lists them).
+  tagged_destructive_actions = [
+    "rds:DeleteDBCluster", "rds:DeleteDBInstance", "rds:StopDBCluster", "rds:DeleteDBSubnetGroup",
+    "rds:DeleteDBClusterParameterGroup",
+    "cognito-idp:DeleteUserPool", "cognito-idp:DeleteUserPoolClient",
+    "kms:ScheduleKeyDeletion", "kms:DisableKey",
+    "ec2:DeleteVpc", "ec2:DeleteSubnet", "ec2:DeleteSecurityGroup", "ec2:DeleteRouteTable",
+    "ec2:DeleteVpcEndpoints", "ec2:DeleteInternetGateway", "ec2:DeleteNatGateway", "ec2:TerminateInstances",
+  ]
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
@@ -179,10 +233,8 @@ data "aws_iam_policy_document" "apply_trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_url}:sub"
-      values = concat(
-        ["${var.github_subject_prefix}:environment:${each.key}"],
-        each.key == "dev" ? ["${var.github_subject_prefix}:ref:refs/heads/main"] : [],
-      )
+      # Only the stage's own GitHub Environment. A job on main without `environment:` cannot assume it.
+      values = ["${var.github_subject_prefix}:environment:${each.key}"]
     }
   }
 }
@@ -201,32 +253,17 @@ data "aws_iam_policy_document" "apply" {
     resources = [local.state_bucket]
   }
 
-  # Services whose resources can be named: limited to the bet-ai names.
+  # Services whose resources can be named: limited to this stage's names (bet-ai-<stage>-*, bet-ai/<stage>/*).
   statement {
-    sid     = "NamedResources"
-    actions = ["lambda:*", "sqs:*", "sns:*", "scheduler:*", "dynamodb:*", "s3:*", "logs:*", "cloudwatch:*", "secretsmanager:*", "kms:*Alias*"]
-    resources = [
-      "arn:aws:lambda:${var.app_region}:${local.account_id}:function:bet-ai-*",
-      "arn:aws:lambda:${var.app_region}:${local.account_id}:event-source-mapping:*",
-      "arn:aws:sqs:${var.app_region}:${local.account_id}:bet-ai-*",
-      "arn:aws:sns:${var.app_region}:${local.account_id}:bet-ai-*",
-      "arn:aws:scheduler:${var.app_region}:${local.account_id}:schedule/bet-ai-*/*",
-      "arn:aws:scheduler:${var.app_region}:${local.account_id}:schedule-group/bet-ai-*",
-      "arn:aws:dynamodb:${var.app_region}:${local.account_id}:table/bet-ai-*",
-      "arn:aws:s3:::bet-ai-${each.key}-*",
-      "arn:aws:s3:::bet-ai-${each.key}-*/*",
-      "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/aws/*/bet-ai-*",
-      "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:/aws/*/bet-ai-*:*",
-      "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:bet-ai-*",
-      "arn:aws:logs:${var.app_region}:${local.account_id}:log-group:bet-ai-*:*",
-      "arn:aws:cloudwatch:${var.app_region}:${local.account_id}:alarm:bet-ai-*",
-      "arn:aws:secretsmanager:${var.app_region}:${local.account_id}:secret:bet-ai/*",
-      "arn:aws:kms:${var.app_region}:${local.account_id}:alias/bet-ai-*",
-    ]
+    sid       = "NamedResources"
+    actions   = ["lambda:*", "sqs:*", "sns:*", "scheduler:*", "dynamodb:*", "s3:*", "logs:*", "cloudwatch:*", "secretsmanager:*", "kms:*Alias*"]
+    resources = local.stage_named_arns[each.key]
   }
 
   # Calls that have no resource to name (creating things, listing) and the services that cannot be named by
-  # resource. All are limited to the region (CloudFront and WAF live in us-east-1).
+  # resource. All are limited to the region (CloudFront and WAF live in us-east-1). The two Deny statements
+  # below fence what this broad grant can change: writes on named services only reach this stage's names, and
+  # destructive calls on EC2, RDS, Cognito and KMS only reach resources tagged project = bet-ai and stage = <stage>.
   statement {
     sid = "RegionScoped"
     actions = [
@@ -239,6 +276,42 @@ data "aws_iam_policy_document" "apply" {
       test     = "StringEquals"
       variable = "aws:RequestedRegion"
       values   = [var.app_region, "us-east-1"]
+    }
+  }
+
+  # Writes that always name one resource: deny them on anything that is not this stage's own. The actions are
+  # listed one by one (no wildcards), so List, Describe and create calls that use Resource "*" are not affected.
+  # S3 is not here: it is not in RegionScoped, and the State statement must keep writing the state bucket.
+  statement {
+    sid           = "DenyNamedWritesOutsideStage"
+    effect        = "Deny"
+    actions       = local.named_write_actions
+    not_resources = local.stage_named_arns[each.key]
+  }
+
+  # Destructive calls on services whose resources have no bet-ai name. Each listed action supports the
+  # aws:ResourceTag condition key. A resource without the tags (another app's) is denied too. Creates are not
+  # listed, so nothing new is blocked. The provider's default_tags put project and stage on every resource.
+  statement {
+    sid       = "DenyDestructiveUntaggedProject"
+    effect    = "Deny"
+    actions   = local.tagged_destructive_actions
+    resources = ["*"]
+    condition {
+      test     = "StringNotEquals"
+      variable = "aws:ResourceTag/project"
+      values   = ["bet-ai"]
+    }
+  }
+  statement {
+    sid       = "DenyDestructiveOtherStage"
+    effect    = "Deny"
+    actions   = local.tagged_destructive_actions
+    resources = ["*"]
+    condition {
+      test     = "StringNotEquals"
+      variable = "aws:ResourceTag/stage"
+      values   = [each.key]
     }
   }
 
