@@ -99,6 +99,8 @@ data "aws_iam_policy_document" "plan" {
       "ec2:Describe*",
       "rds:Describe*", "rds:ListTagsForResource",
       "cognito-idp:Describe*", "cognito-idp:Get*", "cognito-idp:List*",
+      # Terraform reads the admin user and its group while planning.
+      "cognito-idp:AdminGetUser", "cognito-idp:AdminListGroupsForUser",
       "apigateway:GET",
       "lambda:Get*", "lambda:List*",
       "sqs:Get*", "sqs:List*",

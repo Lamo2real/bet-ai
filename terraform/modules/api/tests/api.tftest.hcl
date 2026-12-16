@@ -71,6 +71,7 @@ variables {
   throttle_rate_limit     = 20
   throttle_burst_limit    = 40
   user_pool_id            = "eu-north-1_mockpool"
+  user_pool_arn           = "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mockpool"
   client_id               = "mockclientid"
   issuer_url              = "https://cognito-idp.eu-north-1.amazonaws.com/eu-north-1_mockpool"
   hosted_domain_url       = "https://bet-ai-dev.auth.eu-north-1.amazoncognito.com"
@@ -226,5 +227,30 @@ run "lambda_is_only_reachable_through_the_authorizer" {
   assert {
     condition     = one(aws_apigatewayv2_authorizer.cognito.jwt_configuration).audience == toset(["mockclientid"]) && contains(aws_apigatewayv2_authorizer.cognito.identity_sources, "$request.header.Authorization")
     error_message = "The authorizer reads the Authorization header and uses the app client id as audience (valid for Cognito access tokens)."
+  }
+}
+
+run "identity_function_is_protected_and_least_privilege" {
+  assert {
+    condition = toset([for r in aws_apigatewayv2_route.identity : r.route_key]) == toset([
+      "GET /v1/admin/identity/{proxy+}", "POST /v1/admin/identity/{proxy+}", "DELETE /v1/admin/identity/{proxy+}"
+    ])
+    error_message = "The identity function serves only GET, POST and DELETE under /v1/admin/identity."
+  }
+  assert {
+    condition     = alltrue([for r in aws_apigatewayv2_route.identity : r.authorization_type == "JWT" && r.authorizer_id != null])
+    error_message = "The identity routes must use the JWT authorizer."
+  }
+  assert {
+    condition     = length(aws_lambda_function.identity.vpc_config) == 0
+    error_message = "The identity function runs outside the VPC (it must reach Cognito) and has no database."
+  }
+  assert {
+    condition     = !contains(keys(one(aws_lambda_function.identity.environment).variables), "DB_HOST")
+    error_message = "The identity function gets no database settings."
+  }
+  assert {
+    condition     = jsondecode(aws_iam_role_policy.identity.policy).Statement[0].Resource == "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mockpool"
+    error_message = "Cognito user calls are limited to this one user pool."
   }
 }
