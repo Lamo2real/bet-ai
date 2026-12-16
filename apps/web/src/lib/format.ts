@@ -10,7 +10,8 @@ const LOCALE = 'en-GB';
 
 type DecimalInput = string | number | Decimal;
 
-function toDecimal(v: DecimalInput): Decimal | null {
+/** A finite Decimal, or null for anything that is not a number (never throws). */
+export function parseDecimal(v: DecimalInput): Decimal | null {
   try {
     const d = new Decimal(v);
     return d.isFinite() ? d : null;
@@ -139,7 +140,7 @@ export function formatMoney(
   options: { signed?: boolean; dp?: number } = {},
 ): string {
   if (!money) return 'Not available';
-  const d = toDecimal(money.amount);
+  const d = parseDecimal(money.amount);
   if (!d) return 'Not available';
   const dp = options.dp ?? 2;
   const body = `${money.currency} ${groupFixed(d, dp)}`;
@@ -151,7 +152,7 @@ export function formatMoney(
 /** Decimal odds with 2 decimals: "5" -> "5.00". */
 export function formatOdds(odds: DecimalInput | null | undefined): string {
   if (odds === null || odds === undefined) return 'Not available';
-  const d = toDecimal(odds);
+  const d = parseDecimal(odds);
   return d ? d.toFixed(2, Decimal.ROUND_HALF_UP) : 'Not available';
 }
 
@@ -161,7 +162,7 @@ export function formatPercent(
   options: { dp?: number; signed?: boolean } = {},
 ): string {
   if (fraction === null || fraction === undefined) return 'Not available';
-  const d = toDecimal(fraction);
+  const d = parseDecimal(fraction);
   if (!d) return 'Not available';
   const pct = d.times(100);
   const dp = options.dp ?? 1;
@@ -180,7 +181,7 @@ export function formatPercent(
  */
 export function formatProbabilityPlain(p: DecimalInput | null | undefined): string {
   if (p === null || p === undefined) return 'Not available';
-  const d = toDecimal(p);
+  const d = parseDecimal(p);
   if (!d || d.isNegative() || d.greaterThan(1)) return 'Not available';
   if (d.isZero()) return '0%, practically never';
   if (d.equals(1)) return '100%, certain';

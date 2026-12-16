@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { GLOSSARY, type GlossaryKey } from '../../lib/glossary';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
+import { useDismiss, useKeepInViewport } from './overlay';
 
 export interface InfoTipProps {
   /** Glossary entry to explain. */
@@ -28,24 +29,8 @@ export function InfoTip({ term, title, children, align = 'start', className }: I
   const heading = title ?? entry?.term ?? 'What does this mean?';
   const presence = usePresence<HTMLSpanElement>(open, { exitMs: DUR.exit });
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  useDismiss(wrapRef, open, () => setOpen(false), { returnFocus: btnRef });
+  useKeepInViewport(presence.ref, presence.mounted);
 
   return (
     <span ref={wrapRef} className={['infotip', className ?? ''].join(' ')}>

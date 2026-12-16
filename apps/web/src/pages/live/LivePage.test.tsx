@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import LivePage from './LivePage';
 import { mockApi, renderWithProviders } from '../../components/features/testing/render';
-import { resetSeenRows } from './freshness';
+import { resetSessionSeen } from '../../lib/motion/sessionSeen';
 import type { MonitoredFixture } from '../../api/types';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetSeenRows();
+  resetSessionSeen();
 });
 
 const iso = (msFromNow: number) => new Date(Date.now() + msFromNow).toISOString();

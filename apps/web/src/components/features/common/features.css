@@ -20,8 +20,10 @@
   padding-inline: var(--card-pad-inline);
 }
 .f-section__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
-.f-section__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
-.f-section__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
+.f-section__title { font-size: var(--text-xl); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); }
+/* The description sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1
+   over a bright stripe. Full text colour there; size carries the hierarchy. */
+.f-section__desc { color: var(--color-text); font-size: var(--text-sm); max-inline-size: 65ch; }
 .f-section__action { grid-column: 2; grid-row: 1; flex: none; }
 
 .f-more-link {
@@ -209,6 +211,3 @@
 .mode-chips__slot--mode { min-inline-size: calc(10ch + 0.2em + 34px); }
 .mode-chips__slot--data { min-inline-size: calc(9ch + 0.18em + 34px); }
 
-/* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
-   fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */
-.band-section > .section-head .section-head__desc { color: var(--color-text); }

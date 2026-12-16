@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import HealthPage from './HealthPage';
 import { mockApi, renderWithProviders } from '../../components/features/testing/render';
-import { resetDrawn } from './useDrawOnChange';
+import { resetSessionSeen } from '../../lib/motion/sessionSeen';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetDrawn();
+  resetSessionSeen();
 });
 
 const report = {
@@ -28,7 +28,7 @@ describe('HealthPage', () => {
     expect(first).toHaveClass('health-hero');
     for (const name of ['The basics', 'Data feeds', 'Bookmaker connections', 'Recent activity']) {
       const region = screen.getByRole('region', { name });
-      expect(region.querySelector('.section-head > h2')).toHaveTextContent(name);
+      expect(region.querySelector('.f-section__head h2')).toHaveTextContent(name);
     }
   });
 

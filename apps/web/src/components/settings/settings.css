@@ -91,7 +91,7 @@
 .st-search__name { font-weight: var(--weight-semibold); }
 .st-search__desc { color: var(--color-text-muted); font-size: var(--text-sm); }
 .st-search__path { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-faint); font-size: var(--text-xs); }
-.st-search__path svg { inline-size: 14px; block-size: 14px; }
+.st-search__path svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
 
 /* ---------- Two panes (tablet and desktop) ---------- */
 .st-two {
@@ -139,7 +139,7 @@
 .st-nav__num { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-faint); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums; }
 .st-nav__name { font-weight: var(--weight-medium); }
 .st-nav__orchard-row.is-current .st-nav__name { color: var(--color-text); }
-.st-nav__chev { inline-size: 18px; block-size: 18px; color: var(--color-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
+.st-nav__chev { inline-size: var(--icon-md); block-size: var(--icon-md); color: var(--color-text-muted); transition: transform var(--dur-fast) var(--ease-out); }
 .st-nav__chev.is-open { transform: rotate(90deg); }
 .st-nav__trees {
   display: grid;
@@ -193,7 +193,7 @@
 
 /* ---------- Branch (glass section) ---------- */
 .st-branch { padding: var(--space-6); display: grid; gap: var(--space-5); }
-.st-branch__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
+.st-branch__title { font-size: var(--text-xl); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); }
 .st-branch__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 60ch; margin-block-start: var(--space-1); }
 .st-branch__leaves { display: grid; }
 .st-branch__leaves > .st-leaf + .st-leaf { border-block-start: 1px solid var(--color-line); }
@@ -284,7 +284,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   font-weight: var(--weight-medium);
   animation: fade-in var(--dur-base) var(--ease-out);
 }
-.st-status svg { inline-size: 14px; block-size: 14px; }
+.st-status svg { inline-size: var(--icon-md); block-size: var(--icon-md); }
 .st-status--saving { color: var(--color-text-muted); background: var(--color-neutral-soft); }
 .st-status--saving svg { animation: spin var(--dur-spin) linear infinite; }
 .st-status--saved { color: var(--color-positive); background: var(--color-positive-soft); }
@@ -355,7 +355,7 @@ html[data-motion='reduced'] .st-leaf.is-highlighted::before { animation: st-foun
   border: 1.5px solid currentColor;
   opacity: 0.7;
 }
-.st-chip__mark svg { inline-size: 14px; block-size: 14px; }
+.st-chip__mark svg { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
 .st-chip.is-on {
   color: var(--color-text);
   border-color: var(--color-accent);

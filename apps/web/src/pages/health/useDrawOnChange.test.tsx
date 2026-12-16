@@ -1,8 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { resetDrawn, useDrawOnChange } from './useDrawOnChange';
-
-afterEach(() => resetDrawn());
+import { useDrawOnChange } from './useDrawOnChange';
 
 describe('useDrawOnChange', () => {
   it('draws when first shown and when the status changes, never on a same-status refetch', () => {

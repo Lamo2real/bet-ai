@@ -4,7 +4,7 @@
  * hairlines and words. Nothing here loops or pulses.
  */
 /* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
-   bright stripe. Full text colour, as for the BandSection descriptions. */
+   bright stripe. Full text colour, as for the section descriptions. */
 .live-intro { max-inline-size: 65ch; color: var(--color-text); }
 :root[data-backdrop='busy'] .live-intro { max-inline-size: none; }
 

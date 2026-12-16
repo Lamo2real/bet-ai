@@ -3,8 +3,7 @@ import { useSystemHealth } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { StatusChip, type StatusTone } from '../../components/ui/StatusChip';
 import { CapabilityList } from '../../components/features/common/CapabilityList';
-import { BandSection } from '../../components/features/common/BandSection';
-import { Fact, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { Fact, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, HEALTH_STATUS_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
@@ -68,7 +67,7 @@ export default function HealthPage() {
       </LiquidGlass>
 
       <div className="health-columns">
-        <BandSection id="health-basics" title="The basics" description="Where your data is kept and what runs.">
+        <Section id="health-basics" title="The basics" description="Where your data is kept and what runs.">
           <LiquidGlass variant="card" className="f-panel health-panel">
             <dl className="f-facts">
               <Fact label="Database (where your data is kept)">
@@ -82,9 +81,9 @@ export default function HealthPage() {
               </Fact>
             </dl>
           </LiquidGlass>
-        </BandSection>
+        </Section>
 
-        <BandSection id="health-feeds" title="Data feeds" description="Where lineups, stats and prices come from.">
+        <Section id="health-feeds" title="Data feeds" description="Where lineups, stats and prices come from.">
           <LiquidGlass variant="card" className="f-panel health-panel">
             {h.feeds.length === 0 ? (
               <p className="muted">No data feeds are set up yet.</p>
@@ -109,10 +108,10 @@ export default function HealthPage() {
               </ul>
             )}
           </LiquidGlass>
-        </BandSection>
+        </Section>
       </div>
 
-      <BandSection id="health-bookmakers" title="Bookmaker connections" description="What each connection is able to do today.">
+      <Section id="health-bookmakers" title="Bookmaker connections" description="What each connection is able to do today.">
         {h.integrations.length === 0 ? (
           <LiquidGlass variant="card" className="f-panel">
             <p className="muted">No bookmaker connections yet.</p>
@@ -127,9 +126,9 @@ export default function HealthPage() {
             ))}
           </div>
         )}
-      </BandSection>
+      </Section>
 
-      <BandSection id="health-activity" title="Recent activity" description="The latest things that happened, newest first. This log cannot be changed.">
+      <Section id="health-activity" title="Recent activity" description="The latest things that happened, newest first. This log cannot be changed.">
         <LiquidGlass variant="card" className="f-panel">
           {h.recentAuditEvents.length === 0 ? (
             <p className="muted">Nothing has happened yet.</p>
@@ -151,7 +150,7 @@ export default function HealthPage() {
             </ul>
           )}
         </LiquidGlass>
-      </BandSection>
+      </Section>
     </PageStack>
   );
 }

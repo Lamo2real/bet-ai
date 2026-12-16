@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { render, screen } from '@testing-library/react';
 import { CalibrationChart } from './CalibrationChart';
-import { resetSeen } from '../../../lib/motion/useInViewOnce';
+import { resetSessionSeen } from '../../../lib/motion/sessionSeen';
 
 const buckets = [
   { bucket: '0 to 10%', predicted: '0.0500', observed: '0.0600', count: 12 },
@@ -12,7 +12,7 @@ const buckets = [
 afterEach(() => {
   vi.unstubAllGlobals();
   delete document.documentElement.dataset.motion;
-  resetSeen();
+  resetSessionSeen();
 });
 
 describe('CalibrationChart', () => {

@@ -114,7 +114,7 @@ const PAGES: { path: string; h1: string; targets: Target[] }[] = [
     targets: [
       ...COMMON,
       { name: 'intro', selector: '.live-intro', min: AA },
-      { name: 'section description', selector: '.band-section .section-head__desc', min: AA },
+      { name: 'section description', selector: '.f-section__desc', min: AA },
     ],
   },
   {

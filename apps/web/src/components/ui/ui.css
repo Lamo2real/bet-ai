@@ -320,6 +320,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   z-index: var(--z-tooltip);
   inline-size: max-content;
   max-inline-size: min(320px, calc(100vw - 2 * var(--gutter)));
+  /* useKeepInViewport slides the bubble along its trigger so it stays 12 px inside the viewport. */
+  translate: var(--bubble-shift, 0px) 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--glass-solid);
@@ -346,7 +348,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .infotip__bubble--end { inset-inline-end: -8px; }
 .infotip__title { font-weight: var(--weight-semibold); }
 .infotip__long { color: var(--color-text-muted); }
-.tooltip__bubble { inset-inline-start: 50%; translate: -50% 0; max-inline-size: 260px; }
+.tooltip__bubble { inset-inline-start: 50%; translate: calc(-50% + var(--bubble-shift, 0px)) 0; max-inline-size: min(260px, calc(100vw - 2 * var(--gutter))); }
 .tooltip__bubble--bottom { inset-block-start: calc(100% + 8px); }
 .tooltip__bubble--top { inset-block-end: calc(100% + 8px); }
 @keyframes pop-from-above { from { opacity: 0; transform: translateY(calc(-1 * var(--rise-md))); } }
@@ -606,9 +608,9 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
 .select select { appearance: none; padding-inline-end: var(--space-10); }
 .select select option { background: var(--color-base-raised); color: var(--color-text); }
-.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: 18px; block-size: 18px; pointer-events: none; color: var(--color-text-muted); }
+.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: var(--icon-md); block-size: var(--icon-md); pointer-events: none; color: var(--color-text-muted); }
 .search { border-radius: var(--radius-pill); }
-.search__icon { margin-inline-start: var(--space-4); inline-size: 18px; block-size: 18px; color: var(--color-text-muted); flex: none; }
+.search__icon { margin-inline-start: var(--space-4); inline-size: var(--icon-lg); block-size: var(--icon-lg); color: var(--color-text-muted); flex: none; }
 .search input { padding-inline-start: var(--space-2); }
 .search input::-webkit-search-cancel-button { display: none; }
 .search__clear { display: grid; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border: 0; background: none; color: var(--color-text-muted); border-radius: var(--radius-pill); }

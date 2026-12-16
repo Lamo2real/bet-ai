@@ -64,8 +64,8 @@ export default function SettingsPage() {
   if (metaState.isPending) {
     return (
       <div className="st-page" aria-busy="true">
-        <Skeleton height="3rem" radius="var(--radius-pill)" label="Loading your settings" />
-        <Skeleton height="22rem" radius="var(--radius-xl)" />
+        <Skeleton height="3rem" radius="pill" label="Loading your settings" />
+        <Skeleton height="22rem" radius="panel" />
       </div>
     );
   }
@@ -116,8 +116,8 @@ function SettingsPageReady() {
   if (settingsQ.isPending) {
     return (
       <div className="st-page" aria-busy="true">
-        <Skeleton height="3rem" radius="var(--radius-pill)" label="Loading your settings" />
-        <Skeleton height="22rem" radius="var(--radius-xl)" />
+        <Skeleton height="3rem" radius="pill" label="Loading your settings" />
+        <Skeleton height="22rem" radius="panel" />
       </div>
     );
   }

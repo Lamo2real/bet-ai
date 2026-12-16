@@ -1,6 +1,5 @@
 import { ChartNoAxesColumn, Hourglass } from 'lucide-react';
 import type { EdgeSummary, EvidenceVerdict, StrategyPerformance } from '../../api/types';
-import Decimal from 'decimal.js';
 import { usePerformance, useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
@@ -9,7 +8,7 @@ import { InfoTip } from '../../components/ui/InfoTip';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { CalibrationChart } from '../../components/features/charts/CalibrationChart';
 import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
-import { formatPercent } from '../../lib/format';
+import { formatPercent, parseDecimal } from '../../lib/format';
 import { VERDICT_TEXT, aboutCount, marginText, notTakenByStrategy, rangeText, withRange } from '../../lib/performance';
 import { SampleRuler } from './SampleRuler';
 import { TableScroll } from '../../components/features/common/TableScroll';
@@ -17,13 +16,8 @@ import './performance.css';
 
 const EARLY = 'Too early to tell';
 
-function brier(v: string | null): string {
-  if (v === null) return 'Not available';
-  try {
-    return new Decimal(v).toFixed(3);
-  } catch {
-    return 'Not available';
-  }
+function score(v: string | null): string {
+  return (v === null ? null : parseDecimal(v))?.toFixed(3) ?? 'Not available';
 }
 
 /** Picks you skipped or that ran out of time. Picks still waiting are not counted. Never part of profit and loss. */
@@ -87,12 +81,7 @@ function roiText(s: StrategyPerformance): string {
 
 function logLossText(s: StrategyPerformance): string {
   if (s.sampleSizeWarning) return EARLY;
-  if (s.logLoss === null) return 'Not available';
-  try {
-    return new Decimal(s.logLoss).toFixed(3);
-  } catch {
-    return 'Not available';
-  }
+  return score(s.logLoss);
 }
 
 /** Per strategy: how far along the evidence is and what it says so far. */
@@ -179,7 +168,7 @@ function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<stri
                 <span className="figure">{roiCell(s)}</span>
               </Fact>
               <Fact label="Brier score" extra={<InfoTip term="brierScore" />}>
-                <span className="figure">{brier(s.brierScore)}</span>
+                <span className="figure">{score(s.brierScore)}</span>
               </Fact>
               <Fact label="Beat the final price" extra={<InfoTip term="closingLineValue" align="end" />}>
                 <span className="figure">{clvCell(s)}</span>
@@ -233,7 +222,7 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
                 ) : (
                   <>
                     <td className="num">{roiCell(s)}</td>
-                    <td className="num">{brier(s.brierScore)}</td>
+                    <td className="num">{score(s.brierScore)}</td>
                     <td className="num">{clvCell(s)}</td>
                   </>
                 )}

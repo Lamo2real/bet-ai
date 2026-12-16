@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link, type LinkProps } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Skeleton } from '../../ui/Skeleton';
@@ -46,23 +46,8 @@ export function Section({ title, description, action, children, className, id }:
   );
 }
 
-/** A router link that looks like a Button. */
-export function LinkButton({
-  variant = 'secondary',
-  size = 'md',
-  icon,
-  block,
-  className,
-  children,
-  ...rest
-}: LinkProps & { variant?: 'primary' | 'secondary' | 'ghost'; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; block?: boolean }) {
-  return (
-    <Link className={['btn', `btn--${variant}`, `btn--${size}`, block ? 'btn--block' : '', className ?? ''].join(' ')} {...rest}>
-      {icon ? <span className="btn__icon">{icon}</span> : null}
-      <span className="btn__label">{children}</span>
-    </Link>
-  );
-}
+// Re-exported so pages keep one import for the page building blocks.
+export { LinkButton } from '../../ui/LinkButton';
 
 /** Small "See all" style text link with a chevron. */
 export function MoreLink({ to, children }: { to: string; children: ReactNode }) {
@@ -74,7 +59,6 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
   );
 }
 
-/** Placeholder cards while a list loads. */
 export function LoadingCards({ count = 3, height = '9rem', label }: { count?: number; height?: string; label: string }) {
   return (
     <div className="f-loading" role="status" aria-label={label}>
@@ -82,7 +66,7 @@ export function LoadingCards({ count = 3, height = '9rem', label }: { count?: nu
         <LiquidGlass key={i} variant="card" className="f-loading__card" aria-hidden="true">
           <Skeleton width="40%" height="0.9rem" />
           <Skeleton width="75%" height="1.4rem" />
-          <Skeleton width="100%" height={height} radius="12px" />
+          <Skeleton width="100%" height={height} radius="card" />
         </LiquidGlass>
       ))}
     </div>

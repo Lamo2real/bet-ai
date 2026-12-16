@@ -10,6 +10,8 @@ export interface BadgeProps {
   max?: number;
   /** An unread state: a 6 px amber dot instead of a number pill. */
   dot?: boolean;
+  /** The parent already says the count in its own name: hide the whole badge from screen readers. */
+  decorative?: boolean;
   className?: string;
 }
 
@@ -18,7 +20,7 @@ export interface BadgeProps {
  * with a spoken label. On a change the number pops once (scale 0.85 to 1 and a fade, --dur-fast).
  * It never loops or pulses.
  */
-export function Badge({ count, label, max = 99, dot = false, className }: BadgeProps) {
+export function Badge({ count, label, max = 99, dot = false, decorative = false, className }: BadgeProps) {
   const numRef = useRef<HTMLSpanElement>(null);
   const prev = useRef(count);
   const motion = useMotionPreference();
@@ -47,11 +49,11 @@ export function Badge({ count, label, max = 99, dot = false, className }: BadgeP
     );
   }
   return (
-    <span className={['badge', className ?? ''].filter(Boolean).join(' ')}>
+    <span className={['badge', className ?? ''].filter(Boolean).join(' ')} aria-hidden={decorative || undefined}>
       <span ref={numRef} className="badge__num" aria-hidden="true">
         {shown}
       </span>
-      <span className="visually-hidden">{`${count} ${label}`}</span>
+      {decorative ? null : <span className="visually-hidden">{`${count} ${label}`}</span>}
     </span>
   );
 }

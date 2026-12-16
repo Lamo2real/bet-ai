@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js';
 import type { DecimalInterval, EvidenceVerdict, Recommendation } from '../api/types';
-import { formatOdds, formatPercent } from './format';
+import { formatOdds, formatPercent, parseDecimal } from './format';
 
 /**
  * How many finished bets we need before a percentage means anything.
@@ -37,13 +37,8 @@ export function betsNeededText(settled: number, betsNeeded: number | null): stri
 
 /** 0 to 100 for the progress bar, from the decimal string "0.1248". Display only, never used in money math. */
 export function progressPercent(progress: string | null): number {
-  if (progress === null) return 0;
-  try {
-    const pct = Decimal.max(0, Decimal.min(100, new Decimal(progress).times(100)));
-    return pct.toNumber();
-  } catch {
-    return 0;
-  }
+  const d = progress === null ? null : parseDecimal(progress);
+  return d ? Decimal.max(0, Decimal.min(100, d.times(100))).toNumber() : 0;
 }
 
 /** "likely +0.5% to +3.6%" for a 95% range. */

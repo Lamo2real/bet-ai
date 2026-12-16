@@ -5,8 +5,7 @@ import { useFixtures } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { StatusChip } from '../../components/ui/StatusChip';
-import { LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
-import { BandSection } from '../../components/features/common/BandSection';
+import { LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { DemoChip } from '../../components/features/common/ModeChips';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import {
@@ -19,7 +18,8 @@ import {
 } from '../../components/features/common/labels';
 import { formatKickoff, timeAgo } from '../../lib/format';
 import { STAGGER_CAP, STAGGER_STEP } from '../../lib/motion/tokens';
-import { lineupFreshness, useNewRows } from './freshness';
+import { lineupFreshness } from './freshness';
+import { useNewKeys } from '../../lib/motion/sessionSeen';
 import './live.css';
 
 /** Role certainty on Live: confirmed is positive, our guess is a neutral wait, not sure is a warning. */
@@ -92,7 +92,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
       Number(isBigRoleChange(b.player.usualPosition, b.matchRole.position)) -
       Number(isBigRoleChange(a.player.usualPosition, a.matchRole.position)),
   );
-  const fresh = useNewRows(changes.map((c) => `${f.id}:${c.player.id}`));
+  const fresh = useNewKeys(changes.map((c) => `live-row:${f.id}:${c.player.id}`));
   let enterIndex = 0;
 
   return (
@@ -145,7 +145,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
               const big = isBigRoleChange(player.usualPosition, matchRole.position);
               const text = roleChangeText(player.usualPosition, matchRole.position) ?? 'Same role as usual';
               const certainty = CERTAINTY_INFO[matchRole.certainty];
-              const isNew = fresh.has(`${f.id}:${player.id}`);
+              const isNew = fresh.has(`live-row:${f.id}:${player.id}`);
               const delay = isNew ? Math.min(enterIndex++ * STAGGER_STEP, STAGGER_CAP) : 0;
               return (
                 <li
@@ -216,13 +216,13 @@ export default function LivePage() {
 
   const group = (id: string, title: string, desc: string, items: MonitoredFixture[]) =>
     items.length > 0 ? (
-      <BandSection id={id} title={title} description={desc}>
+      <Section id={id} title={title} description={desc}>
         <div className="live-grid">
           {items.map((m) => (
             <FixtureCard key={m.fixture.id} m={m} />
           ))}
         </div>
-      </BandSection>
+      </Section>
     ) : null;
 
   return (

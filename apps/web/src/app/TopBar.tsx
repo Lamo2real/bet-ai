@@ -4,6 +4,7 @@ import { Bell, OctagonX } from 'lucide-react';
 import { CustomPictureNotice } from '../components/background/CustomPictureNotice';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Tooltip } from '../components/ui/Tooltip';
+import { useDismiss } from '../components/ui/overlay';
 import { Badge } from '../components/ui/Badge';
 import { Chip } from '../components/ui/Chip';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -66,24 +67,7 @@ function NotificationsButton() {
 
   useEffect(() => setOpen(false), [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  useDismiss(wrapRef, open, () => setOpen(false), { returnFocus: btnRef });
 
   return (
     <div className="notif" ref={wrapRef}>
@@ -93,13 +77,12 @@ function NotificationsButton() {
         className="icon-button notif__button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         onClick={() => setOpen((v) => !v)}
       >
-        {/* Named by its content, not aria-label: the visible "9+" stays part of an honest name
-            ("Notifications, 21 unread" from the hidden words, WCAG 2.5.3). */}
-        <span className="visually-hidden">Notifications{unread > 0 ? ',' : ''}</span>
         <Bell aria-hidden="true" />
-        <Badge count={unread} max={9} label="unread" className="notif__badge" />
+        {/* The name already has the full count; the visible "9+" is decoration for screen readers. */}
+        <Badge count={unread} max={9} label="unread" decorative className="notif__badge" />
       </button>
       {presence.mounted ? (
         <LiquidGlass

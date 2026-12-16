@@ -6,8 +6,7 @@ import { openPage } from './helpers';
 test('section heads are full-width bands, never shrink-wrapped pills', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openPage(page, '/live', 'Live matches');
-  await expect(page.locator('main .f-section__titles')).toHaveCount(0);
-  const heads = page.locator('main .band-section > .section-head');
+  const heads = page.locator('main .f-section > .f-section__head');
   expect(await heads.count()).toBeGreaterThan(0);
   // Every match card still carries its DEMO chip.
   const cards = page.locator('main .live-card');
