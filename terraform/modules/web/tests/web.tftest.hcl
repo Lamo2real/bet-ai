@@ -105,10 +105,10 @@ run "cloudfront_uses_oac_spa_fallback_and_https_only" {
   }
 }
 
-run "csp_allows_only_self_api_and_cognito" {
+run "csp_allows_only_self_api_cognito_and_github_api" {
   assert {
-    condition     = one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).content_security_policy).content_security_policy == "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.execute-api.eu-north-1.amazonaws.com https://bet-ai-dev.auth.eu-north-1.amazoncognito.com https://cognito-idp.eu-north-1.amazonaws.com; form-action 'self' https://bet-ai-dev.auth.eu-north-1.amazoncognito.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
-    error_message = "The CSP must allow only self, the API origin and the Cognito domains."
+    condition     = one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).content_security_policy).content_security_policy == "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.execute-api.eu-north-1.amazonaws.com https://bet-ai-dev.auth.eu-north-1.amazoncognito.com https://cognito-idp.eu-north-1.amazonaws.com https://api.github.com; form-action 'self' https://bet-ai-dev.auth.eu-north-1.amazoncognito.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    error_message = "The CSP must allow only self, the API origin, the Cognito domains and the GitHub API (desktop downloads)."
   }
   assert {
     condition     = one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).strict_transport_security).access_control_max_age_sec >= 31536000 && one(one(aws_cloudfront_response_headers_policy.security.security_headers_config).frame_options).frame_option == "DENY"

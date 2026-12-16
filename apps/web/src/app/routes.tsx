@@ -58,6 +58,7 @@ export const routes: RouteObject[] = [
         lazy: page(() => import('../pages/admin/AdminPersonPage')),
       },
       { path: 'health', handle: h('System health', 'Is it working?'), lazy: page(() => import('../pages/health/HealthPage')) },
+      { path: 'get-app', handle: h('Get the app', 'Mac, Windows, Linux, phones'), lazy: page(() => import('../pages/getapp/GetAppPage')) },
       // No eyebrow on Help: "Plain words" only repeated what the title already says.
       { path: 'help', handle: h('Help', ''), lazy: page(() => import('../pages/help/HelpPage')) },
       { path: '*', handle: h('Page not found', 'Error 404'), lazy: page(() => import('./NotFoundPage')) },

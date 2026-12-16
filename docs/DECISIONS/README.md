@@ -23,6 +23,7 @@ Each record has Context, Decision, Alternatives, Consequences and a Status. New 
 | [0017](0017-graduated-glass-motion-system.md) | Graduated glass motion system: refraction on chrome, LITE while moving | Accepted | 2026-12-14 |
 | [0018](0018-paper-execution-queue-handoff.md) | Paper bets on AWS go through the execution queue, guarded by a submit claim | Accepted | 2026-12-14 |
 | [0019](0019-multitenancy-and-one-administrator.md) | Private accounts for many people and one administrator | Accepted | 2026-12-16 |
+| [0021](0021-desktop-shell-tauri.md) | Desktop apps are a small Tauri v2 window around the web app | Accepted | 2026-12-16 |
 
 ## Template
 

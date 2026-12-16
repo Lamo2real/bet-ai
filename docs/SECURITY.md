@@ -192,6 +192,14 @@ Open gaps (honest list): **G1** the user's approved terms are not stored as thei
 | Return address | Only in-app paths are accepted after sign-in (no open redirect) |
 | Known limits | An XSS bug could still read the in-memory token while the page is open, so the CSP and no-`dangerouslySetInnerHTML` rules in section 3 matter. A second tab asks Cognito again (one click). Not verified against a real user pool |
 
+### 5c. Desktop apps and the Get the app page (ADR 0021)
+
+- **The desktop window holds nothing.** No secrets, no bookmaker code, no server. Sign-in is the web app's Cognito sign-in in the same web view; tokens live where the web app keeps them (memory and `sessionStorage`).
+- **Navigation allowlist.** Only the app origin and the Cognito sign-in origins (exact scheme, host and port) load in the window, plus its own bundled start page. Everything else opens in the system browser, limited to `https`, `http`, `mailto` and `tel`; `file:`, `javascript:`, `data:` and custom schemes are dropped. New-window requests follow the same rule. Unit tests in `apps/desktop/src-tauri/src/main.rs` cover look-alike hosts, `http` downgrades and other ports.
+- **No IPC.** No Tauri capability is granted and `withGlobalTauri` is off, so neither the remote app nor the start page can call a Tauri command. The shell exposes only a frozen `window.__BETAI_DESKTOP__` flag (version and app address, no secret).
+- **Build integrity.** Third-party actions are pinned by commit. The top-level workflow permissions are empty, build jobs read only, and only the publish job on `main` may write to releases. Signing secrets are only checked for presence and passed straight to the bundler; an App Store Connect key is written to a temporary file and deleted after the build.
+- **Get the app page.** It calls `https://api.github.com/repos/Lamo2real/bet-ai/releases/tags/desktop-latest` without credentials and without a referrer, which shares the visitor's IP address and user agent with GitHub. Download URLs are built from the fixed file names, never taken from the answer. The CSP `connect-src` allows this one extra origin.
+
 ## 6. Secret handling
 
 - Names only in `.env.example`; real values in `.env` (gitignored) for local dev, Secrets Manager in AWS.
@@ -232,4 +240,5 @@ Severity: SEV1 = money at risk or credentials exposed (act immediately). SEV2 = 
 | R5 | MCP tooling is designed but not implemented; prompt injection is a real risk for any future agent workflow | Approval token design, read and write separation | No |
 | R6 | Dev auth (`AUTH_MODE=dev`) misconfigured in AWS | API config refuses dev auth unless `STAGE=local`; the Terraform api module sets `AUTH_MODE=cognito-gateway` and its `terraform test` asserts it | No |
 | R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Turn on Dependabot security alerts (not version updates, which open branches) and secret scanning in the GitHub UI | Yes (user action) |
+| R9 | Desktop apps are unsigned (no Apple Developer ID or Windows certificate), so a person cannot tell a real download from a tampered one by the signature | Downloads come only from the repository's own GitHub Release over HTTPS, with `SHA256SUMS`; the Get the app page names the warnings people will see. Signing turns on when the secrets in `apps/desktop/README.md` exist | Yes (buy the certificates) |
 | R8 | Long-lived provider keys (Cloudbet uses a long-lived JWT) cannot be short-lived | Strict secret policy, rotation runbook, alarm on unusual use | No |

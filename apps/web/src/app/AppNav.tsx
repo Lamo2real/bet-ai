@@ -8,7 +8,7 @@ import { BrandLockup } from '../components/ui/Brand';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
-import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
+import { ADMIN_ITEM, GET_APP_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
@@ -20,6 +20,7 @@ function usePicksWaiting(): number {
 }
 
 const StopIcon = STOP_ITEM.icon;
+const GetAppIcon = GET_APP_ITEM.icon;
 
 /** The active item carries aria-current="page" (NavLink sets it). It is the only source of truth for the pill. */
 const ACTIVE = '[aria-current="page"]';
@@ -62,7 +63,7 @@ export function BottomNav() {
   const transition = useRouteTransition();
   const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavItems();
-  const moreActive = nav.more.some((i) => isActive(i, pathname));
+  const moreActive = nav.more.some((i) => isActive(i, pathname)) || isActive(GET_APP_ITEM, pathname);
   const MoreIcon = MORE_ICON;
   const trackRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -171,6 +172,18 @@ export function BottomNav() {
               <ChevronRight className="more-list__chevron" aria-hidden="true" />
             </Link>
           </li>
+          <li>
+            <NavLink to={GET_APP_ITEM.to} className="more-list__item" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+              <span className="more-list__icon">
+                <GetAppIcon aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">{GET_APP_ITEM.label}</span>
+                <span className="more-list__desc">{GET_APP_ITEM.description}</span>
+              </span>
+              <ChevronRight className="more-list__chevron" aria-hidden="true" />
+            </NavLink>
+          </li>
           {auth.mode === 'cognito' ? (
             <li>
               <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
@@ -231,6 +244,12 @@ export function NavRail() {
           </li>
         </ul>
       </div>
+      <NavLink to={GET_APP_ITEM.to} className="nav-rail__item nav-rail__getapp" viewTransition={transition}>
+        <span className="nav-rail__icon">
+          <GetAppIcon aria-hidden="true" />
+        </span>
+        <span className="nav-rail__label">{GET_APP_ITEM.short}</span>
+      </NavLink>
       {auth.mode === 'cognito' ? (
         <button type="button" className="nav-rail__item nav-rail__signout" onClick={auth.signOut}>
           <span className="nav-rail__icon">
@@ -297,14 +316,18 @@ export function Sidebar() {
           </div>
         ))}
       </div>
-      {auth.mode === 'cognito' ? (
-        <div className="sidebar__user">
+      <div className="sidebar__user">
+        <NavLink to={GET_APP_ITEM.to} className="sidebar__item" viewTransition={transition}>
+          <GetAppIcon className="sidebar__icon" aria-hidden="true" />
+          <span className="sidebar__label">{GET_APP_ITEM.label}</span>
+        </NavLink>
+        {auth.mode === 'cognito' ? (
           <button type="button" className="sidebar__item sidebar__signout" onClick={auth.signOut}>
             <LogOut className="sidebar__icon" aria-hidden="true" />
             <span className="sidebar__label">Sign out</span>
           </button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </LiquidGlass>
   );
 }

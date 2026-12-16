@@ -21,6 +21,7 @@ import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features
 import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
 import { useRouteTransition } from '../../app/useRouteTransition';
+import { GetAppPrompt } from '../getapp/GetAppPrompt';
 import './overview.css';
 
 /** How many waiting picks the Home list shows (the rest are one click away). */
@@ -431,6 +432,7 @@ export default function OverviewPage() {
         ) : null}
       </div>
 
+      <GetAppPrompt />
       <ResponsibleGamblingNote variant="footer" />
     </PageStack>
   );

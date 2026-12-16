@@ -64,6 +64,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | `docs/DECISIONS/0017-graduated-glass-motion-system.md` | Graduated glass: refraction on chrome only, LITE while moving, one motion system |
 | `docs/MULTITENANCY.md` | Private accounts, the one administrator, what the administrator can and cannot do, how sign-ins are managed |
 | `docs/DECISIONS/0019-multitenancy-and-one-administrator.md` | Admin by Cognito group, a separate identity function, no decisions made for other people |
+| `docs/DECISIONS/0021-desktop-shell-tauri.md` | Desktop apps: a Tauri v2 window around the web app, navigation allowlist, no IPC, optional signing, the Get the app page |
 | `docs/DECISIONS/0018-paper-execution-queue-handoff.md` | Paper bets on AWS: API to SQS (intent id only) to the execution Lambda, submit claim, no double submit |
 | `docs/MIGRATION_PYTHON_TERRAFORM.md` | Historical plan for replacing the TypeScript draft (complete) |
 | `docs/DISCOVERY_REPORT.md` | Historical Stage 0 snapshot of the development machine and early choices |
@@ -74,6 +75,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 |---|---|
 | `backend/README.md` | Python backend: setup, commands, environment variables, packages |
 | `apps/web/README.md` | Web app: run, environment variables, structure |
+| `apps/desktop/README.md` | Desktop apps (Tauri v2): what the window allows, download names, signing secrets, local build, manual check |
 | `terraform/modules/<name>/README.md` | One guide per Terraform module (network, database, auth, web, execution, api, ingestion, monitoring, waf) |
 | `.claude/skills/*/SKILL.md` | Project skills for Claude Code (aws-deployment, bet-execution-safety-review, football-strategy-development, model-evaluation, odds-market-analysis, responsive-ui-audit) |
 

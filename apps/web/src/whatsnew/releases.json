@@ -1,5 +1,32 @@
 [
   {
+    "id": "2026-12-16-get-the-app",
+    "date": "2026-12-16",
+    "title": "bet-ai on your computer",
+    "changes": [
+      {
+        "id": "get-the-app",
+        "kind": "new",
+        "title": "Get the app for Mac, Windows and Linux",
+        "plain": "A new Get the app page knows which computer you use and shows one download button for it: a DMG for a Mac, an installer for Windows, and an AppImage or .deb for Linux. The app opens bet-ai in its own window with its own icon. It is not signed yet, so the page shows the one extra step your computer asks for the first time. A download that is not ready yet says Coming soon.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      },
+      {
+        "id": "get-the-app-phones",
+        "kind": "new",
+        "title": "Add bet-ai to your Home Screen",
+        "plain": "On an iPhone, iPad or Android phone, the same page shows the steps to add bet-ai to your Home Screen. There is no store app. In Chrome and Edge on a computer, you can also install it straight from the browser."
+      },
+      {
+        "id": "get-the-app-menu",
+        "kind": "new",
+        "title": "Get the app in the menu",
+        "plain": "Get the app is next to Sign out in the side menu, and in More on a phone. Home shows a small tip about it once, which you can close."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-links",
     "date": "2026-12-16",
     "title": "Messages open the right page",

@@ -110,7 +110,7 @@ The execution queue has `maxReceiveCount = 1`. If processing fails, times out or
 
 ## 6. Content Security Policy
 
-`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (React inline styles and the liquid-glass SVG filters), `img-src 'self' data: blob:`, `connect-src` only self, the API origin and the Cognito hosted domain plus `cognito-idp`, `frame-ancestors 'none'`, `object-src 'none'`. CloudFront must exist before the API, so the API origin defaults to the regional `https://*.execute-api.<region>.amazonaws.com` wildcard. After the first apply set `api_connect_origin` to the exact URL and apply again to tighten it.
+`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (React inline styles and the liquid-glass SVG filters), `img-src 'self' data: blob:`, `connect-src` only self, the API origin, the Cognito hosted domain plus `cognito-idp`, and `https://api.github.com` (the Get the app page reads which desktop downloads are published, ADR 0021), `frame-ancestors 'none'`, `object-src 'none'`. CloudFront must exist before the API, so the API origin defaults to the regional `https://*.execute-api.<region>.amazonaws.com` wildcard. After the first apply set `api_connect_origin` to the exact URL and apply again to tighten it.
 
 ## 7. Environments
 

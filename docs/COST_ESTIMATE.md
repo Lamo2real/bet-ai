@@ -40,6 +40,8 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 
 Test costs about the same as dev, only while it exists.
 
+The desktop apps (ADR 0021) add nothing to AWS: they are built by GitHub Actions and hosted on a GitHub Release, both free for a public repository (a private repository would use about 60 to 120 of its included Actions minutes per desktop build, macOS minutes counting ten times). The Get the app page calls the public GitHub API from the visitor's browser, not from AWS. Signing would cost money outside AWS: an Apple Developer Program membership (99 USD a year) and a Windows code signing certificate (from about 200 to 400 USD a year, depending on the issuer).
+
 ## Aurora Serverless v2 versus the earlier RDS draft
 
 | | RDS t4g (first draft) | Aurora Serverless v2 |

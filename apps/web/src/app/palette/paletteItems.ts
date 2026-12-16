@@ -17,7 +17,7 @@ import { Layers, OctagonX, Waves } from 'lucide-react';
 import { getMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
 import { findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/settingsTree';
-import { NAV_ITEMS, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
+import { PALETTE_PAGES, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
 
 /** The only settings the palette may change. Both are appearance settings. */
 export const PREFERENCE_PATHS = ['appearance.motion', 'appearance.glass'] as const;
@@ -81,6 +81,7 @@ const PAGE_WORDS: Record<string, string> = {
   settings: 'preferences options limits rules look',
   health: 'status working feeds logs system',
   help: 'glossary words questions faq explain',
+  'get-app': 'download install desktop computer mac macos windows linux dmg exe iphone ipad android phone home screen dock',
 };
 
 export function norm(s: string): string {
@@ -106,7 +107,7 @@ function pageScore(item: NavItem, q: string, words: string[]): number {
 function pageItems(query: string, pathname: string): PageItem[] {
   const q = norm(query);
   const words = q ? q.split(' ') : [];
-  const scored = NAV_ITEMS.map((item, i) => ({
+  const scored = PALETTE_PAGES.map((item, i) => ({
     item,
     i,
     score: q ? pageScore(item, q, words) : 1,

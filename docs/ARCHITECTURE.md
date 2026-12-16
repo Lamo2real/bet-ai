@@ -279,7 +279,24 @@ Each skill is a pure module in `backend/src/betai/core/strategies/` (types, posi
 - **Backgrounds**: five generated backdrops or the user's own image, stored on the device (IndexedDB).
 - **Navigation**: phones (under 768 px) get a glass bottom bar, tablets a compact rail, desktops a sidebar.
 - **Settings tree** (the "orchard" model, ADR 0009): orchard (category), tree (topic), branch (group), leaf (one setting), with a plain-language "fruit" result, search, reset per branch and undo.
+- **Get the app** (`/get-app`, ADR 0021): picks the download for the visitor's system and reads which files are published from the GitHub releases API (`api.github.com`, the only third-party origin in the CSP `connect-src`).
 - Full detail in `docs/DESIGN_SYSTEM.md`.
+
+### Desktop apps (`apps/desktop`, ADR 0021)
+
+A Tauri v2 window (Rust) around the deployed web app, not a second app. It starts on a tiny bundled page that checks the connection, then loads the app origin from `desktop.config.json` (compiled in by `build.rs`). Navigation is limited to the app origin and the Cognito sign-in origins; every other link goes to the system browser. No Tauri capability is granted, so pages cannot call into the shell. The window-state plugin keeps the size and position. `.github/workflows/desktop.yml` builds for macOS, Windows and Linux and publishes to the GitHub Release `desktop-latest`:
+
+```mermaid
+flowchart LR
+  M[push to main<br/>apps/desktop or brand] --> B1[macOS build<br/>universal DMG]
+  M --> B2[Windows build<br/>exe and MSI]
+  M --> B3[Linux build<br/>AppImage and deb]
+  B1 & B2 & B3 --> P[publish job<br/>contents: write]
+  P --> R[(GitHub Release desktop-latest<br/>files, SHA256SUMS, latest.json)]
+  W[Get the app page] -- reads file list --> API[api.github.com]
+  W -- download link --> R
+  D[Desktop window] -- loads --> APP[CloudFront web app]
+```
 
 ## 12. Security summary
 

@@ -88,7 +88,7 @@ describe('navigation by screen width', () => {
     const labels = within(sheet)
       .getAllByRole('link')
       .map((l) => l.querySelector('.more-list__label')?.textContent);
-    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help', 'Stop betting']);
+    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help', 'Stop betting', 'Get the app']);
   });
 
   it('More has Stop betting, which only opens the switch (focused), never toggles it', async () => {
@@ -122,8 +122,8 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByText('Today')).toBeInTheDocument();
     expect(within(nav).getByText('Money')).toBeInTheDocument();
     expect(within(nav).getByText('System')).toBeInTheDocument();
-    // 9 pages, Stop betting at the end of System and the brand link home. This user is not the administrator, who also gets the People link (12).
-    expect(within(nav).getAllByRole('link')).toHaveLength(11);
+    // 9 pages, Stop betting at the end of System, Get the app at the foot and the brand link home. This user is not the administrator, who also gets the People link (13).
+    expect(within(nav).getAllByRole('link')).toHaveLength(12);
     expect(within(nav).getByRole('link', { name: 'bet-ai, Home' })).toHaveAttribute('href', '/');
     const system = within(nav).getByRole('list', { name: 'System' });
     expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'Stop betting']);
@@ -152,7 +152,7 @@ describe('navigation by screen width', () => {
 
     renderAt(1024);
     const rail = screen.getByRole('navigation', { name: 'Main' });
-    await waitFor(() => expect(within(rail).getAllByRole('link').map((l) => l.textContent).slice(-2)).toEqual(['People', 'Stop']));
+    await waitFor(() => expect(within(rail).getAllByRole('link').map((l) => l.textContent).slice(-3)).toEqual(['People', 'Stop', 'Get app']));
     cleanup();
 
     // Phone More sheet: People, then Stop betting.
@@ -164,9 +164,21 @@ describe('navigation by screen width', () => {
         within(sheet)
           .getAllByRole('link')
           .map((l) => l.querySelector('.more-list__label')?.textContent)
-          .slice(-2),
-      ).toEqual(['People', 'Stop betting']),
+          .slice(-3),
+      ).toEqual(['People', 'Stop betting', 'Get the app']),
     );
+  });
+
+  it.each([390, 1024, 1440])('Get the app is in the navigation at %i px, outside the page list', async (w) => {
+    renderAt(w);
+    if (w === 390) await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const scope = w === 390 ? screen.getByRole('dialog', { name: 'More' }) : screen.getByRole('navigation', { name: 'Main' });
+    const link = within(scope).getByRole('link', { name: /Get (the )?app/ });
+    expect(link).toHaveAttribute('href', '/get-app');
+    if (w === 1440) {
+      const system = within(scope).getByRole('list', { name: 'System' });
+      expect(within(system).queryByRole('link', { name: /Get the app/ })).toBeNull();
+    }
   });
 
   it('the rail mark links home too and never takes the current page mark', () => {

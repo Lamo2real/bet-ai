@@ -175,10 +175,21 @@ Dev and test have no deletion protection and use `force_destroy` on buckets, but
 
 ### What exists today
 
-Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (the three CI workflows as a gate, build, plan, destroy guard, apply, migrate, publish web, smoke test). All four run on GitHub runners; `deploy.yml` has deployed `dev` since 2026-12-15. The OIDC plan role (`AWS_PLAN_ROLE`) and the dev apply role (`AWS_ROLE_DEV`) exist in AWS; `AWS_ROLE_TEST` and `AWS_ROLE_PROD` are not created yet, so test and prod cannot be applied. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must set.
+Five workflows exist in the repository's workflows folder. `desktop.yml` builds the desktop apps and publishes them to the GitHub Release `desktop-latest` (no AWS access; see `apps/desktop/README.md` and section 9). The other four: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (the three CI workflows as a gate, build, plan, destroy guard, apply, migrate, publish web, smoke test). All four run on GitHub runners; `deploy.yml` has deployed `dev` since 2026-12-15. The OIDC plan role (`AWS_PLAN_ROLE`) and the dev apply role (`AWS_ROLE_DEV`) exist in AWS; `AWS_ROLE_TEST` and `AWS_ROLE_PROD` are not created yet, so test and prod cannot be applied. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must set.
 
 ### Not built yet
 
 1. `terraform providers lock` for linux and windows, and checkov in CI (tflint is optional and never fails the job).
 2. Branch protection on `main` with required checks (the CI gate inside `deploy.yml` protects the deploy, not the merge).
 3. Any automatic apply to test or prod: those stay behind required reviewers on the GitHub Environment, with OIDC to a dedicated per stage apply role (plus one read-only plan role) and never a stored access key.
+
+## 9. Desktop downloads (GitHub Release, not AWS)
+
+The desktop apps (`apps/desktop`, ADR 0021) are not deployed to AWS. `.github/workflows/desktop.yml` builds them on GitHub runners and, on `main`, replaces the files of the GitHub Release `desktop-latest`:
+
+1. Push a change under `apps/desktop/`, the brand icons or the workflow to `main`, or start Desktop apps by hand (Actions, Desktop apps, Run workflow, branch `main`).
+2. The three build jobs run (about 10 to 25 minutes each the first time, faster with the Rust cache), then the publish job uploads the files, `SHA256SUMS` and `latest.json` and moves the `desktop-latest` tag to the commit.
+3. The Get the app page shows the new files on the next visit (it caches the file list for 10 minutes per tab).
+
+The app address comes from `apps/desktop/desktop.config.json`, or the repository variables `BETAI_APP_URL` and `BETAI_AUTH_ORIGINS`. If the dev CloudFront address or the Cognito domain changes, update that file (or the variables) and the apps rebuild. For signing, add the secrets listed in `apps/desktop/README.md`. The web CSP change that lets the page read the file list (`connect-src https://api.github.com`) reaches the live site with the next dev deploy.
+
