@@ -84,13 +84,15 @@ resource "aws_rds_cluster" "this" {
   vpc_security_group_ids          = [aws_security_group.db.id]
   db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.this.name
 
-  backup_retention_period         = var.backup_retention_days
-  preferred_backup_window         = "02:00-03:00"
-  copy_tags_to_snapshot           = true
-  deletion_protection             = var.deletion_protection
-  skip_final_snapshot             = !var.protect_data
-  final_snapshot_identifier       = var.protect_data ? "${local.name}-final" : null
-  delete_automated_backups        = !var.protect_data
+  backup_retention_period = var.backup_retention_days
+  preferred_backup_window = "02:00-03:00"
+  copy_tags_to_snapshot   = true
+  deletion_protection     = var.deletion_protection
+  # A final snapshot and the automated backups survive a delete or a forced replacement, also in dev
+  # (final_snapshot and keep_automated_backups default to true). They cost almost nothing at dev size.
+  skip_final_snapshot             = !(var.protect_data || var.final_snapshot)
+  final_snapshot_identifier       = var.protect_data || var.final_snapshot ? "${local.name}-final" : null
+  delete_automated_backups        = !(var.protect_data || var.keep_automated_backups)
   apply_immediately               = !var.protect_data
   enabled_cloudwatch_logs_exports = ["postgresql"]
 
@@ -101,6 +103,13 @@ resource "aws_rds_cluster" "this" {
   }
 
   depends_on = [aws_cloudwatch_log_group.postgresql]
+
+  # auto_minor_version_upgrade is on, so AWS raises the minor version in a maintenance window. Without
+  # this, the next plan would try to set engine_version back to the old pin (a downgrade, which fails).
+  # Raise var.engine_version on purpose for a major upgrade (docs/AWS_ARCHITECTURE.md).
+  lifecycle {
+    ignore_changes = [engine_version]
+  }
 }
 
 resource "aws_rds_cluster_instance" "this" {
@@ -116,6 +125,11 @@ resource "aws_rds_cluster_instance" "this" {
   auto_minor_version_upgrade = true
   copy_tags_to_snapshot      = true
   apply_immediately          = !var.protect_data
+
+  # Follows the cluster after an automatic minor upgrade (see aws_rds_cluster.this).
+  lifecycle {
+    ignore_changes = [engine_version]
+  }
 }
 
 # ---------- S3 data bucket (raw feeds, reports) ----------

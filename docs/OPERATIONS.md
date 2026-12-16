@@ -1,6 +1,8 @@
 # Operations
 
-Status: **designed** (Stage 0). The AWS environment is not deployed yet; runbooks marked *local* work today against the embedded local PostgreSQL and DEMO data. Last updated 2026-11-29.
+Status: the AWS `dev` stage is deployed (eu-north-1, since 2026-12-15), so the AWS runbooks below apply to `dev`; `test` and `prod` are not deployed. **None of the AWS runbooks has been exercised on AWS yet**, beyond the first database setup in `docs/DEPLOYMENT.md` section 6 step 2 (users, grants, migrate and seed, by hand). Runbooks marked *local* work today against the embedded local PostgreSQL and DEMO data. Last updated 2026-12-16.
+
+**Alarms reach nobody until the owner sets `ALARM_EMAIL`.** The SNS topic `bet-ai-<stage>-alarms` and the monthly budget only get an email subscriber when the repository variable `ALARM_EMAIL` is set (`deploy.yml` passes it as `TF_VAR_alarm_email` to the plan and the apply). As of 2026-12-16 it is not set. After setting it, the next deploy creates the subscription, and AWS sends a confirmation email that the owner must click before any alarm arrives. **On dev the execution DLQ alarm (`bet-ai-dev-execution-dlq-depth`) is the only signal for a failed queued paper bet:** the stuck-bet alarm (`bet-ai-dev-stuck-bet`) stays INSUFFICIENT_DATA while the reconcile schedule is off (`reconcile_schedule_enabled = false`, the default), because its metric only comes from reconcile run log lines.
 
 bet-ai is run by one person. Everything here assumes a single owner who is also the on-call engineer. The first move in any doubt is always the same: **turn on STOP BETTING**. It is safe, reversible and blocks every new submission.
 
@@ -124,7 +126,7 @@ On AWS the API hands an accepted paper bet to the execution queue (`EXECUTION_HA
 
 - **AWS:**
   1. STOP BETTING on.
-  2. Pick the restore time (before the incident). `aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier <db> --target-db-instance-identifier <db>-restore --restore-time <UTC>`.
+  2. Pick the restore time (before the incident). Aurora restores a cluster, not an instance: `aws rds restore-db-cluster-to-point-in-time --source-db-cluster-identifier bet-ai-<stage> --db-cluster-identifier bet-ai-<stage>-restore --restore-to-time <UTC>`, then add a `db.serverless` instance to it. If the cluster was deleted or replaced, restore from the final snapshot `bet-ai-<stage>-final` (taken in every stage since 2026-12-16) or from the retained automated backups. Never exercised on AWS.
   3. Validate the restored instance (row counts, latest `audit_events`).
   4. Point the stack at the restored instance (Terraform variable or secret update in `terraform/envs/<stage>`), plan, review and apply.
   5. Reconcile every intent that changed after the restore time against the provider (2.3). The provider is the source of truth for bets placed after the restore point.
