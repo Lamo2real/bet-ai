@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-16-links",
+    "date": "2026-12-16",
+    "title": "Messages open the right page",
+    "changes": [
+      {
+        "id": "notification-links",
+        "kind": "fixed",
+        "title": "Tapping a message opens the right page",
+        "plain": "Messages about a new tip now open that tip on the Picks page, and messages about a bet open the Bets page. Before, some of them showed Page not found."
+      },
+      {
+        "id": "demo-practice",
+        "kind": "better",
+        "title": "Practice data on the test site for your own account",
+        "plain": "On the test site, your own account can now get made-up DEMO tips and a practice wallet. It is practice only, no real money."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",
