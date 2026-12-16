@@ -1,6 +1,6 @@
 # AWS architecture
 
-Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaced the first AWS CDK draft, which was deleted. Nothing is deployed from this repository, and AWS credentials are never needed for the checks (`terraform/scripts/check.sh`).
+Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaced the first AWS CDK draft, which was deleted. The `dev` stage is deployed from this Terraform by `deploy.yml` (eu-north-1, since 2026-12-15); `test` and `prod` are not. The offline checks still need no AWS credentials (`terraform/scripts/check.sh`).
 
 Everything here is serverless: Lambda, API Gateway HTTP API, Aurora Serverless v2, SQS, EventBridge Scheduler, Cognito, S3, CloudFront. Paper mode only. LIVE mode is disabled and nothing in this document enables it.
 
@@ -144,7 +144,9 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 
 - Database users must be created once by an operator.
 - A budget without cost filters covers the whole account.
-- The CSP API origin is a wildcard until a second apply.
+- The CSP API origin is a wildcard until `api_connect_origin` is set. Dev sets it to its exact API origin since 2026-12-16; test and prod still need it after their first apply.
+- **Aurora engine version.** `engine_version` (default `16.11`) is the version a new cluster is created with. `auto_minor_version_upgrade` stays on, so AWS raises the minor version in a maintenance window; `aws_rds_cluster.this` and `aws_rds_cluster_instance.this` therefore have `lifecycle { ignore_changes = [engine_version] }` (chosen 2026-12-16). Without it the next plan would try to set the old minor version back, which is a downgrade, and every automatic dev deploy would fail. The cost: Terraform no longer moves the version, so a major upgrade (for example to 17) is a deliberate change that also raises `parameter_group_family`, and needs the ignore taken out for that one apply or an upgrade outside Terraform.
+- **Database deletes keep a snapshot.** Every stage, dev included, takes a final snapshot `bet-ai-<stage>-final` and keeps its automated backups when the cluster is deleted or replaced (`final_snapshot`, `keep_automated_backups`, default true; `protect_data` forces both on). `deploy.yml` also refuses a plan that deletes or replaces the cluster, its instance, a KMS key, the user pool, a bucket, a queue or a secret unless a manual run sets `allow_destroy`.
 - NAT is 0 in dev and test. Stage 2 ingestion and any bookmaker call need `nat_gateway_count = 1`.
 - WAF exists in Terraform but is off by default in every stage, and it covers CloudFront only, not the HTTP API (section 10).
 - The RDS-managed admin secret is named by RDS (`rds!cluster-...`), unlike the old `bet-ai/<stage>/db`.
@@ -152,7 +154,7 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 
 ## 10. AWS WAF
 
-Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). Nothing is deployed.
+Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). WAF is not deployed (`waf_enabled = false`), although the dev stage is.
 
 | Item | Setting |
 |---|---|
