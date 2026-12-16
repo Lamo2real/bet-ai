@@ -2,6 +2,9 @@ import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
+import { Button } from '../../components/ui/Button';
+import { KIND_LABEL } from '../../whatsnew/releases';
+import { useWhatsNew } from '../../whatsnew/WhatsNewProvider';
 import { BandSection } from '../../components/features/common/BandSection';
 import { PageStack } from '../../components/features/common/Page';
 import {
@@ -82,8 +85,38 @@ export default function HelpPage() {
     document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
   }, [hash]);
 
+  const { releases, openHistory } = useWhatsNew();
+  const latest = releases[0];
+
   return (
     <PageStack>
+      {latest ? (
+        <BandSection
+          id="whatsnew"
+          title="What's new"
+          description="After every update we tell you what changed. You can read it again here at any time."
+        >
+          <LiquidGlass variant="card" className="f-panel help-whatsnew" data-whatsnew="whatsnew">
+            <p className="help-whatsnew__latest">
+              <time dateTime={latest.date}>{latest.date}</time> {latest.title}
+            </p>
+            <ul className="help-whatsnew__list">
+              {latest.changes.map((c) => (
+                <li key={c.id}>
+                  <span className="wn-kind" data-kind={c.kind}>
+                    {KIND_LABEL[c.kind]}
+                  </span>{' '}
+                  {c.title}
+                </li>
+              ))}
+            </ul>
+            <Button variant="secondary" onClick={openHistory}>
+              See everything that changed
+            </Button>
+          </LiquidGlass>
+        </BandSection>
+      ) : null}
+
       <BandSection id="how" title="How bet-ai works in 4 steps">
         <ol className="help-steps">
           {STEPS.map((s, i) => (

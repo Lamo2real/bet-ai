@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Portal } from '../../components/ui/overlay';
 import { hasUnsentDeclines, usePendingDeclines } from '../../components/features/recommendation/declineStore';
 import { useModalOpen, useUpdateCheck } from './useUpdateCheck';
-import { BUILD_ID, UPDATE_CHECK_ENABLED } from './version';
+import { BUILD_ID, UPDATE_CHECK_ENABLED, fetchDeployedRelease, type ReleaseHeadline } from './version';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
 import './update.css';
@@ -16,6 +16,8 @@ export interface UpdatePromptProps {
   enabled?: boolean;
   intervalMs?: number;
   fetchBuildId?: () => Promise<string | null>;
+  /** What is new in the deployed build, for the card's second line. Failing or null: the plain wording. */
+  fetchRelease?: () => Promise<ReleaseHeadline | null>;
   /** Loads the new version. Defaults to a full page reload (index.html is served no-cache). */
   onReload?: () => void;
 }
@@ -56,6 +58,25 @@ function useToastLift(ref: RefObject<HTMLElement | null>, active: boolean) {
       root.style.removeProperty(UPDATE_LIFT_VAR);
     };
   }, [ref, active]);
+}
+
+/** Loads the headline once per new build. Null while loading or when there is none. */
+function useReleaseHeadline(newId: string | null, fetchRelease: () => Promise<ReleaseHeadline | null>): ReleaseHeadline | null {
+  const [release, setRelease] = useState<ReleaseHeadline | null>(null);
+  useEffect(() => {
+    setRelease(null);
+    if (newId === null) return;
+    let alive = true;
+    fetchRelease()
+      .then((r) => alive && setRelease(r))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // fetchRelease is a stable default or a test stub: only a new build asks again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newId]);
+  return release;
 }
 
 /** Where the card sits: at the bottom (the usual place) or, on phones while a skip is pending, at the top. */
@@ -169,9 +190,11 @@ export function UpdatePrompt({
   enabled = UPDATE_CHECK_ENABLED,
   intervalMs,
   fetchBuildId,
+  fetchRelease = fetchDeployedRelease,
   onReload = reloadPage,
 }: UpdatePromptProps) {
   const { newId, later } = useUpdateCheck({ currentId, enabled, intervalMs, fetchBuildId });
+  const release = useReleaseHeadline(newId, fetchRelease);
   const modalOpen = useModalOpen(newId !== null);
   const saving = useIsMutating() > 0;
   const declines = usePendingDeclines();
@@ -267,7 +290,9 @@ export function UpdatePrompt({
                 A new version is ready
               </p>
               <p id={descId} className="update-prompt__desc">
-                Update now to start using it. The page reloads, which takes a moment.
+                {release
+                  ? `New: ${release.title}. After you update, we show you what changed.`
+                  : 'Update now to start using it. The page reloads, which takes a moment.'}
               </p>
             </div>
             <div className="update-prompt__actions">
