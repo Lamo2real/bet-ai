@@ -122,7 +122,7 @@ export const SHEETS = [
       [4, 'FIXED (Graduated glass): icons I1 = 20 at stroke 1.5 (were 24), label 12 from the icon in the sidebar, 4 under it in bar and rail; NT 56 tall. Badges sit in the icon corner on the 4 px grid and show 9+.'],
       [5, 'FIXED: tablet content has GT = 24 on both sides (the right side used the fluid gutter, about 23).'],
       [6, 'Every tab and item is at least T1 = 44 × 44.'],
-      [7, 'Stop betting (2026-12-16, PRD FR-4): the last item of the System group in the rail (Stop) and the sidebar, and the last link of the phone More sheet. Same item box (NT, SI) as every other item; only the icon takes the danger colour, with the word beside it. A link to the Emergency stop leaf with the switch focused, never the current item and never a toggle. Rail 10 items end at 702 of 1080, sidebar at 689 of 868: no scrolling.'],
+      [7, 'Stop betting (2026-12-16, PRD FR-4): the last item of the System group in the rail (Stop) and the sidebar, and the last link of the phone More sheet, also after People for the administrator. Same item box (NT, SI) as every other item; only the icon takes the danger colour, with the word beside it. A link to the Emergency stop leaf with the switch focused, never the current item and never a toggle. Measured as the administrator (People shown): rail 11 items end at 762 of 1080, sidebar at 737 of 868: no scrolling.'],
       [0, 'Phone content clears the bar: bottom pad = NB + NI + 16 = 100. Top bar: one row, title left, chips and bell in a fixed right column on the last baseline, 24 to the content, the same height on every page (an empty eyebrow line keeps it); sticky from 768.'],
     ],
     marks: [[1, 'phone', 'nav'], [2, 'tablet', 'nav'], [5, 'tablet', 'main'], [6, 'desktop', 'nav']],

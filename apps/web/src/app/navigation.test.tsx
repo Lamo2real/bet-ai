@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -126,6 +126,46 @@ describe('navigation by screen width', () => {
     expect(within(nav).getAllByRole('link')).toHaveLength(10);
     const system = within(nav).getByRole('list', { name: 'System' });
     expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'Stop betting']);
+  });
+
+  it('for the administrator, Stop betting stays the last item, after People', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: Request | string) => {
+        const url = new URL(typeof input === 'string' ? input : input.url);
+        if (url.pathname === '/v1/me') {
+          return new Response(JSON.stringify({ id: 'me', displayName: 'me', email: null, authMode: 'cognito', role: 'ADMIN' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Promise<Response>(() => {});
+      }),
+    );
+    renderAt(1440);
+    const system = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('list', { name: 'System' });
+    await waitFor(() =>
+      expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'People', 'Stop betting']),
+    );
+    cleanup();
+
+    renderAt(1024);
+    const rail = screen.getByRole('navigation', { name: 'Main' });
+    await waitFor(() => expect(within(rail).getAllByRole('link').map((l) => l.textContent).slice(-2)).toEqual(['People', 'Stop']));
+    cleanup();
+
+    // Phone More sheet: People, then Stop betting.
+    renderAt(390);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    await waitFor(() =>
+      expect(
+        within(sheet)
+          .getAllByRole('link')
+          .map((l) => l.querySelector('.more-list__label')?.textContent)
+          .slice(-2),
+      ).toEqual(['People', 'Stop betting']),
+    );
   });
 
   it('marks the current page', () => {

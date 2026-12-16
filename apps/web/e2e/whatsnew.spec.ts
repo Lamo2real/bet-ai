@@ -40,7 +40,11 @@ test.describe("what's new", () => {
     await box.getByRole('button', { name: 'Show me' }).click();
     await expect(box).toHaveCount(0);
     const bar = page.getByRole('region', { name: "What's new, walk through" });
-    await expect(bar).toContainText('1 of 2');
+    await expect(bar).toContainText('1 of 3');
+    await expect(page).toHaveURL(/\/settings\/money\/stop$/);
+    await expect(page.locator('[data-whatsnew="nav-stop"]')).toHaveAttribute('data-whatsnew-focus', '');
+
+    await bar.getByRole('button', { name: 'Next' }).click();
     await expect(page).toHaveURL(/\/help$/);
     await expect(page.locator('[data-whatsnew="whatsnew"]')).toHaveAttribute('data-whatsnew-focus', '');
 

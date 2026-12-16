@@ -159,7 +159,7 @@ export function BottomNav() {
           })}
           <li>
             {/* Opens the Emergency stop switch, focused. Turning it on is one more deliberate tap there. */}
-            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
               <span className="more-list__icon">
                 <StopIcon aria-hidden="true" />
               </span>
@@ -220,7 +220,7 @@ export function NavRail() {
             );
           })}
           <li>
-            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" viewTransition={transition}>
+            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
               <span className="nav-rail__icon">
                 <StopIcon aria-hidden="true" />
               </span>
@@ -286,7 +286,7 @@ export function Sidebar() {
               })}
               {section.key === 'system' ? (
                 <li>
-                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" viewTransition={transition}>
+                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
                     <StopIcon className="sidebar__icon" aria-hidden="true" />
                     <span className="sidebar__label">{STOP_ITEM.label}</span>
                   </Link>
