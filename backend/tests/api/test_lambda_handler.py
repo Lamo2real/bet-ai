@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -47,6 +49,31 @@ def test_lambda_handler_serves_an_api_gateway_http_api_event(
     assert res["statusCode"] == 200
     assert json.loads(res["body"])["database"] == "OK"
     assert res["headers"]["x-content-type-options"] == "nosniff"
+
+
+def test_lambda_handler_sets_the_request_deadline_for_each_invocation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import betai.api.lambda_handler as lh
+    from betai.db.waking import request_deadline
+
+    seen: list[float | None] = []
+
+    def fake_app(event: Any, context: Any) -> dict[str, Any]:
+        seen.append(request_deadline())
+        return {"statusCode": 200}
+
+    class Context:
+        def get_remaining_time_in_millis(self) -> int:
+            return 29_000
+
+    monkeypatch.setattr(lh, "_mangum", fake_app)
+    before = time.monotonic()
+    lh.handler({"requestContext": {}}, Context())
+    assert seen[0] is not None and before + 28.5 <= seen[0] <= time.monotonic() + 29.0
+    assert request_deadline() is None  # cleared after the invocation
+    lh.handler({"requestContext": {}}, None)  # no Lambda context (tests, local): no deadline
+    assert seen[1] is None
 
 
 def test_lambda_handler_refuses_unknown_operations_and_prod_seeding(monkeypatch: pytest.MonkeyPatch) -> None:

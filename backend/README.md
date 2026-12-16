@@ -173,7 +173,7 @@ SQLAlchemy 2.0 models, Alembic migrations and a local PostgreSQL that needs no D
 | Mode | When | How |
 |---|---|---|
 | URL | `DATABASE_URL` set, or `STAGE=local` | normal pooled engine |
-| Aurora IAM | `DB_HOST DB_NAME DB_USER DB_REGION` set (optional `DB_PORT`) | token from boto3 `generate_db_auth_token` for every new connection, SSL required, `NullPool`. boto3 is imported only in this mode. The token is never logged and never stored in the URL. |
+| Aurora IAM | `DB_HOST DB_NAME DB_USER DB_REGION` set (optional `DB_PORT`) | token from boto3 `generate_db_auth_token` for every new connection, SSL required, `NullPool`, 5 s `connect_timeout` per attempt and bounded retry of connection errors while Aurora resumes from auto-pause (`betai.db.waking`; 503 `DATABASE_WAKING` when time runs out). boto3 is imported only in this mode. The token is never logged and never stored in the URL. |
 
 `get_session_factory()` returns a SQLAlchemy `sessionmaker`. Odds, probabilities and money are `decimal.Decimal`, never float.
 

@@ -1,4 +1,4 @@
-"""Port of defenderToAttacker.test.ts (poisson helpers, the skill, the registry)."""
+"""Defender-to-attacker skill, the Poisson helpers and the strategy registry order."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import re
 from decimal import Decimal
 from typing import Any
 
+from strategies.skillhelpers import expect_abstain, expect_signal, feature, prob
+
 from betai.core.decimals import to_places
-from betai.core.schemas import Evidence, Probability, Selection  # noqa: F401
+from betai.core.schemas import Evidence
 from betai.core.strategies import (
     ATTACKING_ROLE_PRIORS,
     DEFENDER_TO_ATTACKER,
@@ -18,7 +20,6 @@ from betai.core.strategies import (
     default_strategy_toggles,
     defender_to_attacker_triggers,
     get_strategy_skill,
-    is_in_play_skill,
     over_line_threshold,
     poisson_at_least,
     poisson_pmf,
@@ -39,18 +40,6 @@ def run(**over: Any) -> StrategyAbstain | StrategySignalResult:
     return DEFENDER_TO_ATTACKER.evaluate(demo_strategy_input(**over))
 
 
-def signal(**over: Any) -> StrategySignalResult:
-    r = run(**over)
-    assert isinstance(r, StrategySignalResult), "expected SIGNAL"
-    return r
-
-
-def abstain(**over: Any) -> StrategyAbstain:
-    r = run(**over)
-    assert isinstance(r, StrategyAbstain), "expected ABSTAIN"
-    return r
-
-
 def test_poisson_known_values() -> None:
     def six(d: Decimal) -> str:
         return format(to_places(d, 6), "f")
@@ -65,7 +54,7 @@ def test_poisson_known_values() -> None:
 
 
 def test_triggers_for_a_centre_back_starting_as_striker_and_outputs_valid_estimates() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert r.signals[0].key == "defender-to-attacker"
     assert [f"{e.market}:{e.line}" for e in r.estimates] == [
         "PLAYER_SHOTS:0.5",
@@ -90,36 +79,32 @@ def test_triggers_for_a_centre_back_starting_as_striker_and_outputs_valid_estima
 
 
 def test_probabilities_are_ordered_sensibly() -> None:
-    r = signal()
-
-    def p(market: str, line: str | None) -> Decimal:
-        return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-    assert p("PLAYER_SHOTS", "0.5") > p("PLAYER_SHOTS", "1.5")
-    assert p("PLAYER_SHOTS", "1.5") > p("PLAYER_SHOTS", "2.5")
-    assert p("PLAYER_SHOTS", "0.5") >= p("PLAYER_SHOTS_ON_TARGET", "0.5")
-    assert p("PLAYER_SHOTS_ON_TARGET", "0.5") > p("ANYTIME_GOALSCORER", None)
+    r = expect_signal(run())
+    assert prob(r, "PLAYER_SHOTS", "0.5") > prob(r, "PLAYER_SHOTS", "1.5")
+    assert prob(r, "PLAYER_SHOTS", "1.5") > prob(r, "PLAYER_SHOTS", "2.5")
+    assert prob(r, "PLAYER_SHOTS", "0.5") >= prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5")
+    assert prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5") > prob(r, "ANYTIME_GOALSCORER")
 
 
 def test_matches_the_documented_formula_for_shots_over_half() -> None:
-    r = signal()
+    r = expect_signal(run())
     # attacking minutes 270, weight 270 / 1170; history 7 shots in 270 min = 2.3333 per 90
     w = Decimal(270) / Decimal(1170)
     prior = ATTACKING_ROLE_PRIORS["ST"].shots * DTA_THRESHOLDS.defender_volume_adjustment
     rate = w * (Decimal(7) / Decimal(270) * 90) + (1 - w) * prior
     lam = rate * 80 / 90
     expected = format(to_places(1 - (-lam).exp(), 4), "f")
-    assert r.estimates[0].probability == expected
+    assert format(prob(r, "PLAYER_SHOTS", "0.5"), "f") == expected
 
 
 def test_more_expected_minutes_means_higher_probabilities() -> None:
-    a = signal(expected_minutes={"minutes": 45, "certainty": "0.8"})
-    b = signal(expected_minutes={"minutes": 90, "certainty": "0.8"})
-    assert Decimal(b.estimates[0].probability) > Decimal(a.estimates[0].probability)
+    a = expect_signal(run(expected_minutes={"minutes": 45, "certainty": "0.8"}))
+    b = expect_signal(run(expected_minutes={"minutes": 90, "certainty": "0.8"}))
+    assert prob(b, "PLAYER_SHOTS", "0.5") > prob(a, "PLAYER_SHOTS", "0.5")
 
 
 def test_confirmed_lineup_and_role_position_is_a_fact_tactics_are_inference() -> None:
-    r = signal()
+    r = expect_signal(run())
     facts = [e for e in r.evidence if e.kind == "FACT"]
     inferences = [e for e in r.evidence if e.kind == "INFERENCE"]
     assert len(facts) == 1
@@ -130,7 +115,7 @@ def test_confirmed_lineup_and_role_position_is_a_fact_tactics_are_inference() ->
 
 def test_confirmed_lineup_but_inferred_role_only_the_selection_is_a_fact() -> None:
     base = demo_strategy_input()
-    r = signal(match_role=base.match_role.model_copy(update={"certainty": "INFERRED"}))
+    r = expect_signal(run(match_role=base.match_role.model_copy(update={"certainty": "INFERRED"})))
     facts = [e for e in r.evidence if e.kind == "FACT"]
     assert len(facts) == 1
     assert "is in the official starting lineup" in facts[0].text
@@ -140,9 +125,11 @@ def test_confirmed_lineup_but_inferred_role_only_the_selection_is_a_fact() -> No
 
 def test_expected_lineup_has_no_fact_about_the_lineup_at_all() -> None:
     base = demo_strategy_input()
-    r = signal(
-        lineup_status="EXPECTED",
-        match_role=base.match_role.model_copy(update={"certainty": "INFERRED"}),
+    r = expect_signal(
+        run(
+            lineup_status="EXPECTED",
+            match_role=base.match_role.model_copy(update={"certainty": "INFERRED"}),
+        )
     )
     assert [e for e in r.evidence if e.kind == "FACT"] == []
     assert any(e.kind == "INFERENCE" and "not official yet" in e.text for e in r.evidence)
@@ -161,7 +148,7 @@ def test_does_not_trigger_for_a_defender_staying_in_defence_or_a_natural_striker
 
 
 def test_abstains_on_stale_lineup() -> None:
-    r = abstain(now="2026-11-29T20:00:00Z")
+    r = expect_abstain(run(now="2026-11-29T20:00:00Z"))
     assert "lineup information is too old" in " ".join(r.reasons)
 
 
@@ -186,17 +173,19 @@ def test_abstains_when_the_role_is_uncertain_and_the_lineup_is_not_confirmed() -
 
 
 def test_abstains_on_insufficient_history() -> None:
-    r = abstain(
-        history={
-            "DEFENSIVE": {
-                "appearances": 3,
-                "minutes": 270,
-                "shots": 2,
-                "shotsOnTarget": 1,
-                "goals": 0,
-                "assists": 0,
+    r = expect_abstain(
+        run(
+            history={
+                "DEFENSIVE": {
+                    "appearances": 3,
+                    "minutes": 270,
+                    "shots": 2,
+                    "shotsOnTarget": 1,
+                    "goals": 0,
+                    "assists": 0,
+                }
             }
-        }
+        )
     )
     assert "Not enough past playing time" in " ".join(r.reasons)
 
@@ -207,22 +196,15 @@ def test_abstains_when_data_is_dated_after_the_decision_time_no_leakage() -> Non
 
 
 def test_works_without_any_attacking_history_prior_only() -> None:
-    r = signal(history={"DEFENSIVE": DEF_HISTORY})
-    weight = next(f for f in r.features if f.key == "model.history_weight")
-    assert weight.value == "0.0000"
+    r = expect_signal(run(history={"DEFENSIVE": DEF_HISTORY}))
+    assert feature(r, "model.history_weight") == "0.0000"
 
 
-def test_registry_lists_all_12_skills_and_every_implemented_one_runs() -> None:
+def test_registry_lists_all_12_skills_in_specificity_order() -> None:
     assert len(STRATEGY_REGISTRY) == 12
     assert len({s.key for s in STRATEGY_REGISTRY}) == 12
-    implemented = [s for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"]
-    assert "defender-to-attacker" in [s.key for s in implemented]
-    for meta in implemented:
-        skill = get_strategy_skill(meta.key)
-        assert skill is not None and skill.version == meta.version
-    for meta in STRATEGY_REGISTRY:
-        assert (meta.status == "IMPLEMENTED") == (get_strategy_skill(meta.key) is not None)
-    assert [s.key for s in implemented] == [
+    implemented = [s.key for s in STRATEGY_REGISTRY if s.status == "IMPLEMENTED"]
+    assert implemented == [
         "position-mismatch",
         "defender-to-attacker",
         "advanced-full-back",
@@ -236,18 +218,11 @@ def test_registry_lists_all_12_skills_and_every_implemented_one_runs() -> None:
         "market-lag",
         "odds-comparison",
     ]
-    assert get_strategy_skill("defender-to-attacker") is DEFENDER_TO_ATTACKER
-    assert default_strategy_toggles()["defender-to-attacker"] is True
+    # A designed skill has no code yet, so it cannot run and starts switched off.
     for s in STRATEGY_REGISTRY:
-        skill = get_strategy_skill(s.key)
-        if s.status == "IMPLEMENTED":
-            assert skill is not None and skill.version == s.version
-        else:
-            assert skill is None
-        assert default_strategy_toggles()[s.key] is (
-            s.status == "IMPLEMENTED" and not is_in_play_skill(s.key)
-        )
-    for s in STRATEGY_REGISTRY:
+        if s.status != "IMPLEMENTED":
+            assert get_strategy_skill(s.key) is None
+            assert default_strategy_toggles()[s.key] is False
         assert len(s.plain_description) > 10
-        assert re.search("[–—]|--", s.plain_description) is None
+        assert re.search("[\u2013\u2014]|--", s.plain_description) is None
         assert len(s.relevant_markets) > 0

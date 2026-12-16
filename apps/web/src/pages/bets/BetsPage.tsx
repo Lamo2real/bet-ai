@@ -8,6 +8,7 @@ import { SegmentedControl } from '../../components/ui/Inputs';
 import { Tabs } from '../../components/ui/Navigation';
 import { EmptyState } from '../../components/ui/States';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { BetCards, BetsTable } from '../../components/features/bets/BetsView';
 
 type TabKey = 'accepted' | 'waiting' | 'problems' | 'open' | 'settled';
@@ -121,9 +122,10 @@ export default function BetsPage() {
           ? 'Paper bets are practice. They are tracked like real bets, but no real money moves.'
           : 'Real-money bets use money in your bookmaker account. This is kept apart from paper bets.'}
       </p>
+      <StaleNotice queries={[bets]} />
       {bets.isPending ? (
         <LoadingCards count={3} height="4rem" label="Loading your bets" />
-      ) : bets.isError ? (
+      ) : bets.data === undefined ? (
         <QueryError error={bets.error} onRetry={() => void bets.refetch()} retrying={bets.isFetching} title="Your bets didn't load" />
       ) : (
         <Tabs<TabKey>

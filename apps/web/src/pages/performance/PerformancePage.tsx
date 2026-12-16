@@ -9,6 +9,7 @@ import { InfoTip } from '../../components/ui/InfoTip';
 import { StatusChip } from '../../components/ui/StatusChip';
 import { CalibrationChart } from '../../components/features/charts/CalibrationChart';
 import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { formatPercent } from '../../lib/format';
 import { VERDICT_TEXT, aboutCount, marginText, notTakenByStrategy, rangeText, withRange } from '../../lib/performance';
 import { SampleRuler } from './SampleRuler';
@@ -253,9 +254,9 @@ export default function PerformancePage() {
   const recs = useRecommendations();
 
   if (perf.isPending || recs.isPending) return <LoadingCards count={2} height="8rem" label="Loading results" />;
-  if (perf.isError)
+  if (perf.data === undefined)
     return <QueryError error={perf.error} onRetry={() => void perf.refetch()} retrying={perf.isFetching} title="Results didn't load" />;
-  if (recs.isError)
+  if (recs.data === undefined)
     return <QueryError error={recs.error} onRetry={() => void recs.refetch()} retrying={recs.isFetching} title="Results didn't load" />;
 
   const { strategies, calibration, overall } = perf.data;
@@ -266,6 +267,7 @@ export default function PerformancePage() {
 
   return (
     <PageStack>
+      <StaleNotice queries={[perf, recs]} />
       <Notice icon={<ChartNoAxesColumn />} title="How to read this page">
         Each strategy is one way the AI looks for picks. Results only count bets you accepted and that are finished. Picks you skipped
         or that ran out of time ({totalNotTaken} so far) are counted on their own and never change your profit or loss. Picks still

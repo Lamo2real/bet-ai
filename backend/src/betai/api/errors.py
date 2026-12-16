@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from betai.core.schemas import ApiError
 from betai.core.state_machine import IllegalTransitionError
+from betai.db.waking import RETRY_AFTER_SECONDS, DatabaseWakingError
 
 log = logging.getLogger("betai.api")
 
@@ -26,6 +27,9 @@ VALIDATION_MESSAGE = (
 UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment."
 RATE_LIMITED_MESSAGE = "Too many requests. Please wait a minute and try again."
 PAYLOAD_TOO_LARGE_MESSAGE = "That request is too big."
+DATABASE_WAKING_MESSAGE = (
+    "The server is waking up after a quiet spell. This takes about 15 seconds. Please try again in a moment."
+)
 
 _ERROR_DESCRIPTIONS = {
     400: "The request is not valid. Nothing was changed.",
@@ -34,6 +38,10 @@ _ERROR_DESCRIPTIONS = {
     409: "The action conflicts with the current state.",
     429: "Too many requests.",
     500: "Something went wrong on our side.",
+    503: (
+        "DATABASE_WAKING: the database is waking up after an idle pause. "
+        "Retry-After says how many seconds to wait."
+    ),
 }
 
 
@@ -41,8 +49,9 @@ def _documented(*codes: int) -> dict[int | str, dict[str, object]]:
     return {code: {"model": ApiError, "description": _ERROR_DESCRIPTIONS[code]} for code in codes}
 
 
-#: Error answers documented in the OpenAPI file for routes that need a signed-in user.
-ERROR_RESPONSES = _documented(400, 401, 404, 409, 429, 500)
+#: Error answers documented in the OpenAPI file for routes that need a signed-in user (the sign-in
+#: check reads the database, so a waking database answers 503).
+ERROR_RESPONSES = _documented(400, 401, 404, 409, 429, 503, 500)
 #: The same for routes anyone may call (health, app constants): no sign-in, nothing to find or conflict.
 PUBLIC_ERROR_RESPONSES = _documented(400, 429, 500)
 
@@ -134,6 +143,17 @@ def register_error_handlers(app: FastAPI) -> None:
         log.error("illegal bet state transition: %s", exc)
         return error_response(
             409, "ILLEGAL_STATE_CHANGE", "This bet cannot change like that. Nothing was changed."
+        )
+
+    @app.exception_handler(DatabaseWakingError)
+    async def _waking(_req: Request, exc: DatabaseWakingError) -> JSONResponse:
+        # Raised while opening a connection, before that connection ran any statement.
+        log.warning("database waking: %s", exc)
+        return error_response(
+            503,
+            "DATABASE_WAKING",
+            DATABASE_WAKING_MESSAGE,
+            headers={"Retry-After": str(RETRY_AFTER_SECONDS), "Cache-Control": "no-store"},
         )
 
     @app.exception_handler(StarletteHTTPException)

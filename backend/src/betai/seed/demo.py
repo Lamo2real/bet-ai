@@ -22,6 +22,13 @@ Every data row carries ``data_source = 'DEMO'``. Seeding and resetting refuse to
 ``prod`` (:class:`SeedRefused`), whoever calls them. The seed is idempotent: if the DEMO world exists
 (and its completion marker is in the audit trail) it does nothing. A half-built world (the process
 died midway) is detected by the missing marker and rebuilt.
+
+The made-up matches are shared, but tips, the paper wallet, paper bets and notifications belong to
+one user. One build can serve several users (``user_ids``): the first is the main user, every
+other user gets the same per-user steps on the same matches. A rebuild keeps every ACTIVE user who
+already had DEMO data, and user rows are never deleted (the API caches user ids per container).
+A rebuild erases every user's bets, decisions, tips, notifications and accounts (TRUNCATE), so on
+the shared AWS stages ``ensure_demo_data`` refuses it when people have clicked since the last build.
 """
 
 from __future__ import annotations
@@ -29,12 +36,13 @@ from __future__ import annotations
 import datetime as dt
 import os
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, cast
 
-from sqlalchemy import select, text, update
+from sqlalchemy import Engine, select, text, update
 from sqlalchemy.orm import Session
 
 from betai.adapters import default_adapters
@@ -79,7 +87,7 @@ from betai.seed.world import (
     SetPieceDuty,
 )
 from betai.services.basics import LOCAL_USER, audit, ensure_user, notify
-from betai.services.bets import recompute_wallet
+from betai.services.bets import paper_wallet, recompute_wallet
 from betai.services.engine import EngineOptions, EngineSummary, run_engine
 from betai.services.execution import ExecutionDeps, accept_recommendation, reject_recommendation
 from betai.services.markets import demo_settlement_rules
@@ -101,7 +109,11 @@ CALDER_LAST_START_ROUND = 5
 SEED_DONE_ACTION = "DEMO_SEED_COMPLETED"
 RNG_SEED = 20261129
 
+#: Key of the PostgreSQL advisory lock that serialises DEMO builds (seed operation, first sign-in).
+SEED_LOCK_KEY = "betai-demo-seed"
+
 #: Tables wiped by a DEMO reset. Users, settings, risk limit history and the audit trail are kept.
+#: ``users`` must never be in this list: the API keeps a per-container cache of user ids.
 RESET_TABLES = (
     "bet_closing_lines",
     "settlements",
@@ -140,7 +152,11 @@ RESET_TABLES = (
 
 
 class SeedRefused(RuntimeError):
-    """DEMO data must never be written to the production database."""
+    """The DEMO build was refused before anything was changed. The message is in plain words.
+
+    Raised in prod (DEMO data must never be written to the production database) and on the shared
+    AWS stages when a rebuild would erase what people did.
+    """
 
 
 def refuse_in_prod(stage: str | None) -> None:
@@ -179,8 +195,11 @@ def is_demo_seeded(session: Session) -> bool:
     return marker is not None
 
 
-def demo_is_stale(session: Session, now: dt.datetime) -> bool:
-    """True when the DEMO world is out of date: no upcoming match left, or every tip has expired."""
+def demo_is_stale(session: Session, now: dt.datetime, user_ids: Sequence[str] | None = None) -> bool:
+    """True when the DEMO world is out of date: no upcoming match left, or every tip has expired.
+
+    With ``user_ids`` the open tip must belong to one of those users.
+    """
     upcoming = session.scalars(
         select(m.Fixture.id)
         .where(m.Fixture.data_source == "DEMO", m.Fixture.status == "SCHEDULED", m.Fixture.kickoff_at > now)
@@ -188,12 +207,64 @@ def demo_is_stale(session: Session, now: dt.datetime) -> bool:
     ).first()
     if upcoming is None:
         return True
-    open_tip = session.scalars(
-        select(m.Recommendation.id)
-        .where(m.Recommendation.status == "AWAITING_USER", m.Recommendation.expires_at > now)
-        .limit(1)
-    ).first()
+    query = select(m.Recommendation.id).where(
+        m.Recommendation.status == "AWAITING_USER", m.Recommendation.expires_at > now
+    )
+    if user_ids is not None:
+        query = query.where(m.Recommendation.user_id.in_(list(user_ids)))
+    open_tip = session.scalars(query.limit(1)).first()
     return open_tip is None
+
+
+def has_demo_data(session: Session, user_id: str) -> bool:
+    """True when this user has a DEMO paper wallet (built by the seed for that user)."""
+    return paper_wallet(session, user_id) is not None
+
+
+def demo_users(session: Session) -> list[str]:
+    """Ids of every ACTIVE user who has a DEMO paper wallet, oldest user first.
+
+    A turned-off (DISABLED) or REMOVED person is never rebuilt: the seed would give them new bet
+    intents and notifications without any click of theirs (docs/MULTITENANCY.md).
+    """
+    return list(
+        session.scalars(
+            select(m.User.id)
+            .join(m.BookmakerAccount, m.BookmakerAccount.user_id == m.User.id)
+            .join(m.DataProvider, m.DataProvider.id == m.BookmakerAccount.provider_id)
+            .where(
+                m.DataProvider.kind == "PAPER",
+                m.BookmakerAccount.mode == "PAPER",
+                m.User.status == "ACTIVE",
+            )
+            .group_by(m.User.id, m.User.created_at)
+            .order_by(m.User.created_at, m.User.id)
+        ).all()
+    )
+
+
+def _ensure_seed_user(session: Session, user_id: str) -> None:
+    """Keep an existing user row as it is (its real ``auth_subject``). Only a missing row is created,
+    with ``auth_subject = user_id`` (the local dev user and tests)."""
+    if session.get(m.User, user_id) is None:
+        ensure_user(session, user_id=user_id, auth_subject=user_id, display_name=LOCAL_USER.display_name)
+
+
+@contextmanager
+def demo_seed_lock(engine: Engine) -> Iterator[None]:
+    """Hold a session-level PostgreSQL advisory lock on its own connection while a DEMO build runs.
+
+    The build commits many times, so a transaction lock would not last; a separate connection keeps
+    the lock even when the build's own connections are closed (NullPool on Lambda).
+    """
+    with engine.connect() as conn:
+        conn.execute(text("select pg_advisory_lock(hashtextextended(:k, 0))"), {"k": SEED_LOCK_KEY})
+        conn.commit()
+        try:
+            yield
+        finally:
+            conn.execute(text("select pg_advisory_unlock(hashtextextended(:k, 0))"), {"k": SEED_LOCK_KEY})
+            conn.commit()
 
 
 def reset_demo_data(
@@ -207,7 +278,7 @@ def reset_demo_data(
     tables = ", ".join(f'"{t}"' for t in RESET_TABLES)
     session.execute(text(f"TRUNCATE TABLE {tables} CASCADE"))
     session.commit()
-    ensure_user(session, user_id=user_id, auth_subject=user_id, display_name=LOCAL_USER.display_name)
+    _ensure_seed_user(session, user_id)
     audit(
         session,
         user_id=user_id,
@@ -219,31 +290,144 @@ def reset_demo_data(
     session.commit()
 
 
+#: Intent states where a submission may still be in flight or is unclear. A rebuild while one exists
+#: would erase an intent that is waiting for reconciliation.
+UNRESOLVED_INTENT_STATES = (
+    "CREATED",
+    "AWAITING_USER",
+    "ACCEPTED_BY_USER",
+    "REVALIDATING",
+    "SUBMISSION_PENDING",
+    "SUBMISSION_UNKNOWN",
+)
+
+
+def unresolved_intents(session: Session) -> int:
+    """Number of bet intents (any user) whose submission is still in flight or unclear."""
+    return len(
+        session.scalars(select(m.BetIntent.id).where(m.BetIntent.state.in_(UNRESOLVED_INTENT_STATES))).all()
+    )
+
+
+def people_history(session: Session) -> tuple[int, int]:
+    """Bet intents and tip decisions (ACCEPT BET or DON'T BET) that people made after the last DEMO build.
+
+    The seed's own past paper bets and decisions are dated before the build's completion marker, so
+    everything at or after the marker came from a real click. Without a marker (no world, or a half-built
+    one) nobody could have clicked on the new tips yet, so the answer is (0, 0).
+    """
+    provider = _paper_provider(session)
+    if provider is None:
+        return (0, 0)
+    built_at = session.scalars(
+        select(m.AuditEvent.at)
+        .where(m.AuditEvent.action == SEED_DONE_ACTION, m.AuditEvent.entity_id == provider.id)
+        .order_by(m.AuditEvent.at.desc())
+        .limit(1)
+    ).first()
+    if built_at is None:
+        return (0, 0)
+    intents = session.scalars(select(m.BetIntent.id).where(m.BetIntent.created_at >= built_at)).all()
+    decisions = session.scalars(
+        select(m.RecommendationDecision.id).where(m.RecommendationDecision.decided_at >= built_at)
+    ).all()
+    return (len(intents), len(decisions))
+
+
+def _check_rebuild_allowed(session: Session, *, protect_history: bool, allow_history_wipe: bool) -> None:
+    """Refuse a rebuild that would erase what people did. Only called when ``protect_history`` is on
+    (the shared AWS stages); the local stage keeps its old behaviour."""
+    if not protect_history:
+        return
+    pending = unresolved_intents(session)
+    if pending:
+        raise SeedRefused(
+            f"Refusing to rebuild the DEMO data: {pending} bet intent(s) are still being submitted or "
+            "have an unclear answer (SUBMISSION_PENDING or SUBMISSION_UNKNOWN). Reconcile them first. "
+            "Nothing was changed."
+        )
+    if allow_history_wipe:
+        return
+    intents, decisions = people_history(session)
+    if intents or decisions:
+        raise SeedRefused(
+            f"Refusing to rebuild the DEMO data: people made {intents} paper bet intent(s) and "
+            f"{decisions} tip decision(s) since the last build, and a rebuild erases every user's bets, "
+            'decisions, tips, notifications and accounts. Send "reset": true to erase them on purpose. '
+            "Nothing was changed."
+        )
+
+
+def _targets(user_id: str | None, user_ids: Sequence[str] | None) -> list[str]:
+    out: list[str] = []
+    for uid in [*([user_id] if user_id else []), *(user_ids or [])]:
+        if uid not in out:
+            out.append(uid)
+    return out or [LOCAL_USER.id]
+
+
 def ensure_demo_data(
     session: Session,
     now: dt.datetime,
     *,
     refresh_if_stale: bool = False,
     user_id: str | None = None,
+    user_ids: Sequence[str] | None = None,
     log: Callable[[str], None] | None = None,
+    protect_history: bool = False,
+    allow_history_wipe: bool = False,
+    skip_user_ids: Sequence[str] = (),
+    max_users: int | None = None,
     stage: str | None = None,
 ) -> SeedSummary:
-    """Seed when empty. With ``refresh_if_stale``, rebuild an out-of-date DEMO world.
+    """Seed when empty, or when a target user has no DEMO data yet. With ``refresh_if_stale``,
+    also rebuild an out-of-date DEMO world.
 
-    Raises :class:`SeedRefused` in prod (``stage``, default the ``STAGE`` variable).
+    The targets are ``user_id`` and ``user_ids`` (the local dev user when none is given). A rebuild
+    serves the targets plus every ACTIVE user who already had DEMO data (except ``skip_user_ids``), so
+    nobody is left empty.
+
+    A rebuild TRUNCATEs every user's bets, decisions, tips, notifications and accounts. With
+    ``protect_history`` (the shared AWS stages) it is refused while an intent is unresolved, and when
+    people clicked ACCEPT BET or DON'T BET since the last build unless ``allow_history_wipe``. With
+    ``max_users`` a build that would serve more users is refused (the API Lambda has 29 s). Every
+    refusal raises :class:`SeedRefused` before anything is changed, and so does a call in prod
+    (``stage``, default the ``STAGE`` variable).
     """
     refuse_in_prod(stage)
     say = log or (lambda _msg: None)
+    targets = _targets(user_id, user_ids)
+    keep: list[str] = []
+
+    def _check_size(users: list[str]) -> None:
+        if max_users is not None and len(users) > max_users:
+            raise SeedRefused(
+                f"Refusing to build the DEMO data for {len(users)} users: at most {max_users} fit in "
+                "one run before the API Lambda times out. Nothing was changed."
+            )
+
     if _paper_provider(session) is not None:
         if is_demo_seeded(session):
-            if not refresh_if_stale or not demo_is_stale(session, now):
+            missing = [uid for uid in targets if not has_demo_data(session, uid)]
+            stale = refresh_if_stale and demo_is_stale(session, now, targets)
+            if not missing and not stale:
                 say("DEMO data already exists, nothing to do.")
                 return SeedSummary(skipped=True)
-            say("DEMO data is out of date (no open tips or no upcoming matches), so it is being rebuilt.")
+            if stale:
+                say("DEMO data is out of date (no open tips or no upcoming matches), so it is being rebuilt.")
+            else:
+                say("A user has no DEMO data yet, so the DEMO world is being rebuilt for every user.")
         else:
             say("An unfinished DEMO build was found, so it is being rebuilt.")
-        reset_demo_data(session, now, user_id or LOCAL_USER.id, stage=stage)
-    return seed_demo(session, now, user_id=user_id, log=log, stage=stage)
+        keep = [uid for uid in demo_users(session) if uid not in skip_user_ids]
+        _check_size(_targets(None, [*targets, *keep]))
+        _check_rebuild_allowed(
+            session, protect_history=protect_history, allow_history_wipe=allow_history_wipe
+        )
+        reset_demo_data(session, now, targets[0], stage=stage)
+    else:
+        _check_size(targets)
+    return seed_demo(session, now, user_ids=_targets(None, [*targets, *keep]), log=log, stage=stage)
 
 
 def seed_demo(
@@ -251,18 +435,22 @@ def seed_demo(
     now: dt.datetime,
     *,
     user_id: str | None = None,
+    user_ids: Sequence[str] | None = None,
     log: Callable[[str], None] | None = None,
     stage: str | None = None,
 ) -> SeedSummary:
     """Build the DEMO world. Does nothing if a complete one exists. Commits when done.
 
-    Raises :class:`SeedRefused` in prod (``stage``, default the ``STAGE`` variable).
+    The first of the users is the main one (its numbers are in the summary); every user gets a
+    paper wallet, tips, past paper bets and notifications on the same made-up matches. Raises
+    :class:`SeedRefused` in prod (``stage``, default the ``STAGE`` variable).
     """
     refuse_in_prod(stage)
     if is_demo_seeded(session):
         return SeedSummary(skipped=True)
     try:
-        summary = _DemoBuilder(session, now, user_id or LOCAL_USER.id, log or (lambda _msg: None)).build()
+        builder = _DemoBuilder(session, now, _targets(user_id, user_ids), log or (lambda _msg: None))
+        summary = builder.build()
     except Exception:
         session.rollback()
         raise
@@ -381,10 +569,15 @@ class _DemoBuilder:
     world. Do not reorder the phases or the draws inside them.
     """
 
-    def __init__(self, session: Session, now: dt.datetime, user_id: str, log: Callable[[str], None]) -> None:
+    def __init__(
+        self, session: Session, now: dt.datetime, user_ids: list[str], log: Callable[[str], None]
+    ) -> None:
         self.session = session
         self.now = now
-        self.user_id = user_id
+        #: Every user gets a paper wallet, tips, past paper bets and notifications on the same
+        #: made-up matches. The first is the main user (its numbers are in the summary).
+        self.user_ids = user_ids
+        self.user_id = user_ids[0]
         self.log = log
         self.summary = SeedSummary()
         self.rng = make_rng(RNG_SEED)
@@ -397,13 +590,9 @@ class _DemoBuilder:
         self.referees: list[m.Referee] = []
 
     def build(self) -> SeedSummary:
-        ensure_user(
-            self.session,
-            user_id=self.user_id,
-            auth_subject=self.user_id,
-            display_name=LOCAL_USER.display_name,
-        )
-        get_settings(self.session, self.user_id)
+        for uid in self.user_ids:
+            _ensure_seed_user(self.session, uid)
+            get_settings(self.session, uid)
         self.providers()
         self.competitions()
         self.clubs_and_players()
@@ -613,51 +802,54 @@ class _DemoBuilder:
         )
 
     def accounts(self) -> None:
-        """The paper wallet (EUR 500.00) and one fictional account per DEMO bookmaker."""
-        self.wallet_id = new_id()
-        self.session.add(
-            m.BookmakerAccount(
-                id=self.wallet_id,
-                user_id=self.user_id,
-                provider_id=self.paper.id,
-                display_name="Paper wallet",
-                connection="DEMO",
-                mode="PAPER",
-                currency="EUR",
-                data_source="DEMO",
-                created_at=self.now,
-            )  # fmt: skip
-        )
-        self.session.add_all(
-            [
+        """Per user: the paper wallet (EUR 500.00) and one fictional account per DEMO bookmaker."""
+        self.wallet_ids: dict[str, str] = {}
+        for uid in self.user_ids:
+            wallet_id = new_id()
+            self.session.add(
                 m.BookmakerAccount(
-                    id=new_id(),
-                    user_id=self.user_id,
-                    provider_id=b.id,
-                    display_name=b.name,  # every DEMO bookmaker name already starts with "Demo"
-                    connection="PENDING_CREDENTIALS",
-                    mode="LIVE",
+                    id=wallet_id,
+                    user_id=uid,
+                    provider_id=self.paper.id,
+                    display_name="Paper wallet",
+                    connection="DEMO",
+                    mode="PAPER",
                     currency="EUR",
                     data_source="DEMO",
                     created_at=self.now,
                 )  # fmt: skip
-                for b in self.books
-            ]
-        )
-        self.session.flush()
-        self.session.add(
-            m.AccountBalanceSnapshot(
-                id=new_id(),
-                account_id=self.wallet_id,
-                balance=Decimal("500.00"),
-                available=Decimal("500.00"),
-                open_exposure=Decimal("0.00"),
-                currency="EUR",
-                captured_at=self.now - 90 * DAY,
-                reason="OPENING_BALANCE",
-                data_source="DEMO",
-            )  # fmt: skip
-        )
+            )
+            self.session.add_all(
+                [
+                    m.BookmakerAccount(
+                        id=new_id(),
+                        user_id=uid,
+                        provider_id=b.id,
+                        display_name=b.name,  # every DEMO bookmaker name already starts with "Demo"
+                        connection="PENDING_CREDENTIALS",
+                        mode="LIVE",
+                        currency="EUR",
+                        data_source="DEMO",
+                        created_at=self.now,
+                    )  # fmt: skip
+                    for b in self.books
+                ]
+            )
+            self.session.flush()
+            self.session.add(
+                m.AccountBalanceSnapshot(
+                    id=new_id(),
+                    account_id=wallet_id,
+                    balance=Decimal("500.00"),
+                    available=Decimal("500.00"),
+                    open_exposure=Decimal("0.00"),
+                    currency="EUR",
+                    captured_at=self.now - 90 * DAY,
+                    reason="OPENING_BALANCE",
+                    data_source="DEMO",
+                )  # fmt: skip
+            )
+            self.wallet_ids[uid] = wallet_id
 
     def strategy_definitions(self) -> None:
         """One definition row per registered strategy skill."""
@@ -1101,32 +1293,38 @@ class _DemoBuilder:
         self.insert_prices(
             fixture_id, featured_player.id, PRICES_DEFENDER_STYLE, decision_at, kickoff - 2 * MIN
         )
-        self.summary.past_engine.append(
-            run_engine(self.session, EngineOptions(self.user_id, decision_at, [fixture_id], "DEMO"))
-        )
-        self.past_paper_bets(fixture_id, feat["decisions"], kickoff - 35 * MIN)
+        # The same engine run and decisions for every user, on the same made-up match.
+        for uid in self.user_ids:
+            past_run = run_engine(self.session, EngineOptions(uid, decision_at, [fixture_id], "DEMO"))
+            if uid == self.user_id:
+                self.summary.past_engine.append(past_run)
+            self.past_paper_bets(uid, fixture_id, feat["decisions"], kickoff - 35 * MIN)
         self.finish_fixture(
             fixture_id, home, away, kickoff,
             {"player_name": override.player_name, "position": override.position, **feat["fixed"]},
             round_index=round_index,
         )  # fmt: skip
-        settle_paper_bets(self.session, self.user_id, kickoff + 2 * HOUR + 5 * MIN)
+        for uid in self.user_ids:
+            settle_paper_bets(self.session, uid, kickoff + 2 * HOUR + 5 * MIN)
         self.session.commit()
 
-    def past_paper_bets(self, fixture_id: str, decisions: list[str], click_at: dt.datetime) -> None:
-        """Decide the match's tips, best first, through the real ACCEPT BET and DON'T BET flow."""
+    def past_paper_bets(
+        self, user_id: str, fixture_id: str, decisions: list[str], click_at: dt.datetime
+    ) -> None:
+        """Decide this user's tips on the match, best first, through the real ACCEPT BET and DON'T BET
+        flow."""
         recs = self.session.scalars(
             select(m.Recommendation.id)
-            .where(m.Recommendation.fixture_id == fixture_id)
+            .where(m.Recommendation.fixture_id == fixture_id, m.Recommendation.user_id == user_id)
             .order_by(m.Recommendation.expected_value.desc(), m.Recommendation.id)
         ).all()
         for i, rec_id in enumerate(recs):
             decision = decisions[i] if i < len(decisions) else "NONE"
             if decision == "ACCEPT":
-                rec = get_recommendation(self.session, self.user_id, rec_id, click_at)
+                rec = get_recommendation(self.session, user_id, rec_id, click_at)
                 outcome = accept_recommendation(
                     self.exec_deps(click_at),
-                    self.user_id,
+                    user_id,
                     rec_id,
                     AcceptRecommendationRequest(
                         idempotency_key=str(uuid.uuid4()),
@@ -1137,7 +1335,8 @@ class _DemoBuilder:
                     ),
                 )
                 if outcome.outcome == "SUBMITTED":
-                    self.summary.paper_bets_placed += 1
+                    if user_id == self.user_id:
+                        self.summary.paper_bets_placed += 1
                 else:
                     self.log(
                         f"Seed note: a past DEMO paper bet was not placed "
@@ -1146,7 +1345,7 @@ class _DemoBuilder:
             elif decision == "REJECT":
                 reject_recommendation(
                     self.exec_deps(click_at),
-                    self.user_id,
+                    user_id,
                     rec_id,
                     RejectRecommendationRequest(
                         reason="TOO_RISKY", note="DEMO: one bet on this player is enough."
@@ -1314,38 +1513,42 @@ class _DemoBuilder:
             "CONFIRMED", "DEMO competition notice", self.now - 5 * HOUR,
         )  # fmt: skip
 
-        self.summary.upcoming_engine = run_engine(
-            self.session, EngineOptions(self.user_id, self.now, upcoming_ids, "DEMO")
-        )
+        for uid in self.user_ids:
+            upcoming_run = run_engine(self.session, EngineOptions(uid, self.now, upcoming_ids, "DEMO"))
+            if uid == self.user_id:
+                self.summary.upcoming_engine = upcoming_run
 
-        notify(
-            self.session, user_id=self.user_id, kind="LINEUP_CHANGE",
-            title="Official lineup: Callum Reade starts as striker",
-            body="Northbridge FC named centre-back Callum Reade as a striker against Harbour City Athletic. "
-            "DEMO data, made-up match.",
-            link="/fixtures", at=official_at,
-        )  # fmt: skip
-        notify(
-            self.session, user_id=self.user_id, kind="LINEUP_CHANGE",
-            title="Expected lineup: Jonah Whitlock on the left wing",
-            body="Eastvale Rovers are expected to play left-back Jonah Whitlock much further forward. "
-            "Not official yet. DEMO data, made-up match.",
-            link="/fixtures", at=expected_at,
-        )  # fmt: skip
+            notify(
+                self.session, user_id=uid, kind="LINEUP_CHANGE",
+                title="Official lineup: Callum Reade starts as striker",
+                body="Northbridge FC named centre-back Callum Reade as a striker against "
+                "Harbour City Athletic. DEMO data, made-up match.",
+                link="/live", at=official_at,
+            )  # fmt: skip
+            notify(
+                self.session, user_id=uid, kind="LINEUP_CHANGE",
+                title="Expected lineup: Jonah Whitlock on the left wing",
+                body="Eastvale Rovers are expected to play left-back Jonah Whitlock much further forward. "
+                "Not official yet. DEMO data, made-up match.",
+                link="/live", at=expected_at,
+            )  # fmt: skip
         self.session.flush()
 
     def mark_complete(self) -> None:
-        """Mark old notifications read, recompute the wallet and write the completion marker."""
+        """Mark old notifications read, recompute the wallets and write the completion marker."""
         upcoming = self.summary.upcoming_engine
         assert upcoming is not None  # set by upcoming_scenarios
         # Old notifications are shown as already read.
         self.session.execute(
             update(m.Notification)
-            .where(m.Notification.user_id == self.user_id, m.Notification.created_at < self.now - 12 * HOUR)
+            .where(
+                m.Notification.user_id.in_(self.user_ids), m.Notification.created_at < self.now - 12 * HOUR
+            )
             .values(read_at=m.Notification.created_at)
         )
 
-        recompute_wallet(self.session, self.wallet_id, self.now, "RECALCULATED")
+        for uid in self.user_ids:
+            recompute_wallet(self.session, self.wallet_ids[uid], self.now, "RECALCULATED")
         summary = self.summary
         audit(
             self.session,
@@ -1502,6 +1705,7 @@ __all__ = [
     "demo_is_stale",
     "ensure_demo_data",
     "is_demo_seeded",
+    "people_history",
     "reset_demo_data",
     "seed_demo",
     "upcoming_demo_fixture_ids",
