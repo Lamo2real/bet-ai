@@ -57,17 +57,17 @@ describe('RequireAuth', () => {
   it('dev mode shows the app with no sign-in', () => {
     renderApp(undefined, { mode: 'dev' });
     expect(screen.getByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
-    expect(screen.queryByText('Sign in to continue')).not.toBeInTheDocument();
+    expect(screen.queryByText('The AI does the reading. You decide.')).not.toBeInTheDocument();
   });
 
   it('cognito mode without a token shows one h1, a plain explanation and one big button', async () => {
     const redirect = vi.fn();
     const session = new AuthSession(config, { storage: store(), redirect, fetch: vi.fn() as unknown as typeof fetch });
     renderApp(session);
-    const h1 = screen.getByRole('heading', { level: 1, name: 'Sign in to continue' });
+    const h1 = screen.getByRole('heading', { level: 1, name: 'The AI does the reading. You decide.' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(h1).toHaveFocus();
-    expect(screen.getByText(/Only you can open this app/)).toBeInTheDocument();
+    expect(screen.getByText(/It looks at every match and shows its reasons/)).toBeInTheDocument();
     expect(screen.queryByText('The app')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));

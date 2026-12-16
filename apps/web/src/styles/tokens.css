@@ -7,6 +7,8 @@
 
 :root {
   color-scheme: dark;
+  /* Never fake a bold serif or a slanted Geist: only the real faces that ship. */
+  font-synthesis: none;
 
   /* Base: graphite, layered (Graduated glass, ADR 0017) */
   --color-base: #07080b;
@@ -99,7 +101,12 @@
 
   /* Typography */
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* The app uses exactly two typefaces. Instrument Serif is the voice: the bet-ai name, the sign-in headline
+     and page titles, never under --text-xl and never for numbers. Geist is everything else. */
+  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
+  /* Every number, odd, amount, id and code is Geist with tabular figures, so columns line up. */
+  --font-figure: var(--font-sans);
+  --numeric-figure: tabular-nums;
 
   --text-2xs: 0.6875rem; /* 11px: eyebrows only */
   --text-xs: 0.75rem;
@@ -114,7 +121,7 @@
   --weight-regular: 420;
   --weight-medium: 540;
   --weight-semibold: 600;
-  /* Figures (odds, stakes, EUR, percentages, counts) in Geist Mono: size carries the hierarchy, not weight. */
+  /* Figures (odds, stakes, EUR, percentages, counts): Geist, tabular figures. Size carries the hierarchy, not weight. */
   --weight-figure: 500;
 
   --leading-tight: 1.04;
@@ -124,6 +131,11 @@
   --tracking-display: -0.02em;
   --tracking-heading: -0.015em;
   --tracking-eyebrow: 0.02em;
+
+  /* Sign-in headline: 36 px at 375 wide, 46 px at 1440 wide. */
+  --text-hero: clamp(2.25rem, 1.7rem + 1.6vw, 2.875rem);
+  --leading-hero: 1.04;
+  --tracking-hero: -0.01em;
 
   /* Spacing (4 px base) */
   --space-0: 0;
@@ -155,6 +167,10 @@
   --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
   --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
+  /* Soft accent glow, only on the sign-in and Try again buttons (.btn--glow). */
+  --glow-accent: 0 10px 28px -10px rgb(255 90 31 / 0.55), 0 0 0 1px rgb(255 90 31 / 0.28);
+  --glow-accent-hover: 0 14px 34px -8px rgb(255 90 31 / 0.65), 0 0 0 1px rgb(255 90 31 / 0.34);
+  --glow-accent-pressed: 0 4px 12px -6px rgb(255 90 31 / 0.4);
   /* Meter and tick scale geometry */
   --meter-track: 6px;
   --meter-radius: 3px;
@@ -213,6 +229,7 @@
   --dur-exit: 140ms; /* sheet, dialog, toast and popover exit */
   --dur-loop: 1600ms; /* skeleton band */
   --dur-spin: 900ms; /* spinner */
+  --dur-draw: 560ms; /* the one hand-drawn stroke under the sign-in headline */
   --dur-fade-reduced: 120ms; /* the one fade left under reduced motion */
   --stagger-step: 40ms;
   --stagger-cap: 200ms; /* min(var(--i) * step, cap): at most 6 items move */
@@ -257,6 +274,7 @@ html[data-motion='reduced'] {
   --dur-exit: 0.01ms;
   --dur-loop: 0.01ms;
   --dur-spin: 0.01ms;
+  --dur-draw: 0.01ms;
   --stagger-step: 0ms;
   --stagger-cap: 0ms;
   --rise-sm: 0px;
@@ -277,6 +295,7 @@ html[data-motion='reduced'] {
     --dur-exit: 0.01ms;
     --dur-loop: 0.01ms;
     --dur-spin: 0.01ms;
+  --dur-draw: 0.01ms;
     --stagger-step: 0ms;
     --stagger-cap: 0ms;
     --rise-sm: 0px;

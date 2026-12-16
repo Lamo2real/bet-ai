@@ -63,5 +63,10 @@
   "file": "013-palette.html",
   "title": "Command palette",
   "dwg": "UI-SCR-013"
+ },
+ {
+  "file": "014-auth.html",
+  "title": "Sign-in screen",
+  "dwg": "UI-SCR-014"
  }
 ]

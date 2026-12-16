@@ -60,7 +60,7 @@
 .bet-state__icon { display: inline-flex; flex: none; inline-size: 16px; block-size: 16px; }
 .bet-state__icon svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; translate: 0 -0.5px; }
 
-/* Figures: Geist Mono tabular, right-aligned in their columns, on one baseline. */
+/* Figures: Geist tabular figures, right-aligned in their columns, on one baseline. */
 .bets-table thead .bets-sub { font-weight: var(--weight-regular); }
 .bets-table .num .figure { display: block; font-size: var(--text-sm); color: var(--color-text); }
 .bets-table th.num,

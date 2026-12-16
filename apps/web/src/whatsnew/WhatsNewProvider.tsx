@@ -211,7 +211,7 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
           data-state={state}
           tabIndex={-1}
         >
-          <h2 id={titleId} className="dialog__title">
+          <h2 id={titleId} className="dialog__title wn-title">
             What&apos;s new
           </h2>
           <p id={descId} className="dialog__desc">

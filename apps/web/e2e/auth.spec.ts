@@ -96,9 +96,9 @@ test.describe('Cognito sign-in (fake Cognito)', () => {
     const fake = await installFakeCognito(page);
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Sign in to continue');
+    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
     await expect(page.locator('h1')).toBeFocused();
-    await expect(page.getByText('Only you can open this app')).toBeVisible();
+    await expect(page.getByText('It looks at every match and shows its reasons')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.getByRole('navigation')).toHaveCount(0);
@@ -184,7 +184,7 @@ test.describe('Cognito sign-in (fake Cognito)', () => {
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.locator('h1')).toHaveText('Home');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page.locator('h1')).toHaveText('Sign in to continue');
+    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
     expect(fake.logoutUrls).toHaveLength(1);
     expect(fake.logoutUrls[0]!.searchParams.get('client_id')).toBe('fake-client-id');
     expect(fake.logoutUrls[0]!.searchParams.get('logout_uri')).toBe(`${WEB_URL}/`);
@@ -199,7 +199,7 @@ test.describe('Cognito sign-in (fake Cognito)', () => {
     await expect(page.locator('h1')).toHaveText('Home');
     await page.getByRole('button', { name: 'More' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Sign out/ }).click();
-    await expect(page.locator('h1')).toHaveText('Sign in to continue');
+    await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
   });
 });
 
@@ -211,9 +211,58 @@ test.describe('Local development (no config.json)', () => {
     });
     await page.goto('/');
     await expect(page.locator('h1')).toHaveText('Home');
-    await expect(page.getByText('Sign in to continue')).toHaveCount(0);
+    await expect(page.getByText('The AI does the reading. You decide.')).toHaveCount(0);
     expect(auth.length).toBeGreaterThan(0);
     expect(auth.every((a) => a === null)).toBe(true);
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0);
+  });
+});
+
+test.describe('Sign-in screen layout and the stroke under "decide"', () => {
+  const noSideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+  for (const { name, width, height, scale } of [
+    { name: '375 px phone', width: 375, height: 812, scale: '100' },
+    { name: '375 px phone at 130 percent text', width: 375, height: 812, scale: '130' },
+    { name: '320 px reflow at 130 percent text', width: 320, height: 640, scale: '130' },
+  ]) {
+    test(`fits with no sideways scroll: ${name}`, async ({ page }) => {
+      await installFakeCognito(page);
+      await page.setViewportSize({ width, height });
+      await page.goto('/');
+      // The same attribute the Text size setting writes.
+      await page.evaluate((s) => document.documentElement.setAttribute('data-text-scale', s), scale);
+      await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
+      expect(await noSideways(page)).toBeLessThanOrEqual(0);
+      const button = page.getByRole('button', { name: 'Sign in' });
+      const box = (await button.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      const card = (await page.locator('.auth-card').boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width);
+    });
+  }
+
+  test('the stroke is decorative and does not move under reduced motion', async ({ page }) => {
+    await installFakeCognito(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const stroke = page.locator('.auth-mark__stroke');
+    await expect(stroke).toHaveAttribute('aria-hidden', 'true');
+    const state = await page.locator('.auth-mark__main').evaluate((el) => ({
+      animation: getComputedStyle(el).animationName,
+      offset: getComputedStyle(el).strokeDashoffset,
+      running: el.getAnimations().length,
+    }));
+    expect(state.animation).toBe('none');
+    expect(state.running).toBe(0);
+    expect(parseFloat(state.offset)).toBe(0);
+  });
+
+  test('the headline is set in the serif and the button in Geist', async ({ page }) => {
+    await installFakeCognito(page);
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Instrument Serif/);
+    expect(await page.getByRole('button', { name: 'Sign in' }).evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Geist Variable/);
   });
 });

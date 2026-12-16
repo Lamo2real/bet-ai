@@ -86,7 +86,11 @@ function planView(S, d, ox, oy, sc, vp, cfg) {
   // dimensions: top chain
   const yA = oy - 14, yB = oy - 32;
   const main = d.main;
-  if (vp === 'phone') {
+  if (!d.nav) {
+    // A screen outside the shell (sign-in): the gutter and the card only.
+    S.dimH(ox, X(main.x), yA, oy, oy, 'GP', { dx: -2 });
+    S.dimH(X(main.x), X(main.x + main.w), yA, oy, oy, 'W · FILL');
+  } else if (vp === 'phone') {
     S.dimH(ox, X(main.x), yA, oy, oy, 'GP', { dx: -2 });
     S.dimH(X(main.x), X(main.x + main.w), yA, oy, oy, 'W · FILL');
     S.dimH(X(main.x + main.w), ox + W, yA, oy, oy, 'GP');

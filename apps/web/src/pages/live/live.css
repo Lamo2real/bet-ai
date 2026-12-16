@@ -47,7 +47,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
   html[data-motion='system'] .live-fresh__fill { transition: none; }
 }
 
-/* Formations: figures in Geist Mono at the figure weight; size carries the hierarchy. */
+/* Formations: figures in Geist (tabular) at the figure weight; size carries the hierarchy. */
 .live-card__formations {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -60,7 +60,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
 }
 .live-card__formations > div { min-inline-size: 0; display: grid; gap: var(--space-1); }
 .live-card__formations dt { font-size: var(--text-xs); color: var(--color-text-faint); overflow-wrap: anywhere; }
-.live-formation { margin: 0; font-family: var(--font-mono); font-size: var(--text-lg); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums slashed-zero; }
+.live-formation { margin: 0; font-family: var(--font-figure); font-size: var(--text-lg); font-weight: var(--weight-figure); font-variant-numeric: var(--numeric-figure); }
 .live-formation.is-unknown { font-family: var(--font-sans); font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--color-text-muted); }
 
 .live-card__subtitle { font-size: var(--text-md); font-weight: var(--weight-medium); margin-block-end: var(--space-2); }

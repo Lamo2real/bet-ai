@@ -83,10 +83,10 @@
 /* The headline figure: the one 600 mono figure in the app. Width pinned in ch by TickFigure, so a new
    price rolls only its changed digits and nothing beside it shifts. */
 .rec-card__odds {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-3xl);
   font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -334,7 +334,7 @@
 .accept-summary dt { font-size: var(--text-sm); color: var(--color-text-muted); }
 /* Words wrap from the start; only the three figures sit right-aligned in tabular mono. */
 .accept-summary dd { margin: 0; font-weight: var(--weight-medium); text-align: start; overflow-wrap: anywhere; }
-.accept-summary dd.accept-summary__figure { text-align: end; font-family: var(--font-mono); font-weight: var(--weight-figure); }
+.accept-summary dd.accept-summary__figure { text-align: end; font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-weight: var(--weight-figure); }
 .accept-summary__figure .tick-figure { justify-content: flex-end; }
 .accept-actions { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: var(--space-3); }
 /* Phones: stacked, full width, 56 px tall, ACCEPT on top (wrap-reverse). */

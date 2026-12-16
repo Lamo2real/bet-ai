@@ -104,7 +104,7 @@ test.describe('axe WCAG 2.2 AA', () => {
           }),
         );
         await page.goto('/');
-        await expect(page.locator('h1')).toHaveText('Sign in to continue');
+        await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
         expect(await scan(page)).toEqual([]);
       });
 

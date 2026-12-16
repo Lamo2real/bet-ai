@@ -108,10 +108,10 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   min-inline-size: 0;
 }
 .ov-pick__odds {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-xl);
   font-weight: 600; /* the headline odds figure of a pick: the one 600 mono exception */
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1;
   min-inline-size: 4ch;
   text-align: end;
@@ -160,10 +160,10 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
 .ov-fact__label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
 .ov-fact__value { margin: 0; min-block-size: 2.25rem; display: flex; align-items: center; min-inline-size: 0; }
 .ov-fact__figure {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-2xl);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1.1;
   white-space: nowrap;
 }

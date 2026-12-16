@@ -1,3 +1,5 @@
+/* The What's new title is display type: the serif, one of the app's two typefaces. */
+.dialog__title.wn-title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 400; letter-spacing: -0.01em; line-height: 1.1; }
 /* "What's new" box, its walk-through bar and the "New" marks on screen (whatsnew/WhatsNewProvider.tsx). */
 
 .wn-dialog { max-block-size: min(86dvh, 720px); display: flex; flex-direction: column; }

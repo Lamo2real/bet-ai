@@ -81,6 +81,23 @@
 }
 .btn--primary:hover:not(:disabled) { background: var(--color-accent-hover); }
 
+/* Soft accent glow: only the Sign in and Try again buttons on the sign-in screens. */
+.btn--primary.btn--glow { box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-accent); }
+.btn--primary.btn--glow:hover:not(:disabled):not([data-loading]) { box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-accent-hover); }
+.btn--primary.btn--glow:active:not(:disabled):not([data-loading]) {
+  background: var(--color-accent-pressed);
+  box-shadow: inset 0 1px 0 var(--edge-press), var(--glow-accent-pressed);
+  transition-duration: var(--dur-instant);
+}
+.btn--primary.btn--glow[data-loading] { box-shadow: inset 0 1px 0 var(--edge-highlight); }
+@media (prefers-contrast: more) {
+  .btn--primary.btn--glow,
+  .btn--primary.btn--glow:hover:not(:disabled) { box-shadow: inset 0 1px 0 var(--edge-highlight); }
+}
+@media (forced-colors: active) {
+  .btn--primary.btn--glow { box-shadow: none; border-color: ButtonText; }
+}
+
 .btn--secondary {
   background: var(--surface-track);
   border-color: var(--color-line-strong);
@@ -130,7 +147,7 @@
   white-space: nowrap;
   border: 1px solid transparent;
 }
-.chip--mono { font-family: var(--font-mono); letter-spacing: var(--tracking-eyebrow); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.chip--mono { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); letter-spacing: 0.01em; font-size: var(--text-xs); font-weight: var(--weight-medium); }
 /* Small capitals: only the PAPER and DEMO chips (mono text-xs at 0.02em reads calm). */
 .chip--caps { text-transform: uppercase; }
 .chip__icon { display: inline-flex; }
@@ -213,10 +230,10 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   background: var(--color-ink);
   color: var(--color-text);
   border: 1px solid var(--color-line-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-2xs);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1;
   box-shadow: 0 0 0 2px var(--color-base);
 }
@@ -243,7 +260,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
-/* Figures are Geist Mono at one weight; size carries the hierarchy. */
+/* Figures are Geist with tabular figures at one weight; size carries the hierarchy. */
 /* Mono glyphs run wider than the sans: 0.875em keeps a figure the width its tile was laid out for. */
 .stat-tile__value .tick-figure { font-size: 0.875em; font-weight: var(--weight-figure); letter-spacing: -0.02em; }
 .stat-tile__status { align-self: center; }
@@ -602,8 +619,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .money-input input:focus-visible,
 .select select:focus-visible,
 .search input:focus-visible { outline: none; }
-.money-input input { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; padding-inline-start: var(--space-2); }
-.money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
+.money-input input { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); padding-inline-start: var(--space-2); }
+.money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-size: var(--text-sm); color: var(--color-text-muted); }
 .select select { appearance: none; padding-inline-end: var(--space-10); }
 .select select option { background: var(--color-base-raised); color: var(--color-text); }
 .select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: 18px; block-size: 18px; pointer-events: none; color: var(--color-text-muted); }
@@ -647,7 +664,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   inset-inline-end: 12px;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-2xs);
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-eyebrow);
@@ -694,7 +711,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   box-shadow: var(--shadow-1), 0 0 0 4px var(--accent-track);
 }
 .slider input[type='range']:focus-visible { outline-offset: 2px; border-radius: var(--radius-pill); }
-.slider__value { min-inline-size: 4.5ch; text-align: end; font-family: var(--font-mono); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums slashed-zero; }
+.slider__value { min-inline-size: 4.5ch; text-align: end; font-family: var(--font-figure); font-weight: var(--weight-figure); font-variant-numeric: var(--numeric-figure); }
 
 /* ---------- Segmented control ---------- */
 .segmented { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
@@ -788,7 +805,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 /* The gliding underline: whole-pixel, 2 px, at the bottom edge. Its box comes from SlidingIndicator. */
 .tabs__indicator { inset-inline: auto; top: auto !important; height: 2px !important; transform-origin: 0 50%; pointer-events: none; }
 .tabs__list[data-indicator] .tabs__tab.is-selected::after { display: none; }
-.tabs__count { font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums slashed-zero; padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-selected); }
+.tabs__count { font-family: var(--font-figure); font-size: var(--text-xs); font-variant-numeric: var(--numeric-figure); padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-selected); }
 .tabs__panel { padding-block-start: var(--space-5); animation: fade-in var(--dur-bloom) var(--ease-out) both; }
 .tabs__panel:focus-visible { outline-offset: 6px; }
 
@@ -1023,10 +1040,14 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   line-height: 1;
 }
 .brand-lockup__word {
-  font-family: var(--font-sans);
-  font-size: calc(var(--brand-mark-h, 16px) * 1.375);
-  font-weight: 560;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: calc(var(--brand-mark-h, 16px) * 1.5);
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1;
   white-space: nowrap;
+}
+/* The second word in the true italic: the reading is ours, the decision is yours. */
+.brand-lockup__ai {
+  font-style: italic;
 }

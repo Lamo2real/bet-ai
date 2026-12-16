@@ -276,10 +276,10 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .sidebar__label { flex: 1; }
 /* Quiet count after the label: mono, tabular, muted. Not a pill. */
 .sidebar__count {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-sm);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   color: var(--color-text-muted);
 }
 
@@ -312,9 +312,10 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .topbar__titles { grid-area: title; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
 .topbar__eyebrow { display: block; min-block-size: calc(var(--text-xs) * 1.5); line-height: 1.5; }
 .topbar__title {
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }

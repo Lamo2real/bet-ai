@@ -1,46 +1,179 @@
-/* Sign-in screens. Same glass panel and tokens as the rest of the app. */
+/* Sign-in screens. Same glass panel and tokens as the rest of the app, with the brand's own calm:
+   a serif headline, one hand-drawn amber stroke, one glowing pill and the reading line at the foot. */
 .auth-screen {
   min-block-size: 100dvh;
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: var(--gutter, 16px);
   position: relative;
   z-index: 1;
 }
+
+/* Backdrop: near black, a low warm glow, a cool counterweight and one faint horizon at two thirds.
+   It sits over the app background without changing the saved background choice. No motion, no grain. */
+.auth-screen::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent calc(66.7% - 0.5px), rgb(255 255 255 / 0.05) calc(66.7% - 0.5px), rgb(255 255 255 / 0.05) calc(66.7% + 0.5px), transparent calc(66.7% + 0.5px)),
+    radial-gradient(60vmax 60vmax at 70% 85%, rgb(255 90 31 / 0.1), transparent 60%),
+    radial-gradient(50vmax 50vmax at 12% 0%, rgb(70 86 120 / 0.14), transparent 60%),
+    #07080b;
+}
+
 .auth-card {
-  inline-size: min(100%, 26rem);
+  --lg-radius: var(--radius-lg);
+  --auth-pad-top: var(--space-8);
+  --auth-pad-side: var(--space-6);
+  --auth-pad-bottom: var(--space-6);
+  --auth-brand-gap: var(--space-8);
+  --auth-cta-gap: var(--space-6);
+  inline-size: min(100%, 30rem);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--space-4);
-  padding: var(--space-10) var(--space-6);
+  align-items: stretch;
+  text-align: start;
+  gap: 0;
+  padding: var(--auth-pad-top) var(--auth-pad-side) var(--auth-pad-bottom);
+  container-type: inline-size;
 }
-/* The 24 px lockup heads the card; 8 px more than the card gap sets it apart from the title. */
+@media (min-width: 480px) {
+  .auth-card {
+    --lg-radius: var(--radius-xl);
+    --auth-pad-top: var(--space-10);
+    --auth-pad-side: var(--space-8);
+    --auth-pad-bottom: var(--space-8);
+    --auth-brand-gap: var(--space-10);
+    --auth-cta-gap: var(--space-8);
+  }
+}
+@media (min-width: 768px) {
+  .auth-card {
+    --auth-pad-top: var(--space-12);
+    --auth-pad-side: var(--space-12);
+    --auth-pad-bottom: var(--space-10);
+    --auth-brand-gap: var(--space-12);
+  }
+}
+/* 320 px wide (or 640 px at 200 percent zoom): keep the words, give up side padding. */
+@media (max-width: 359px) {
+  .auth-card { --auth-pad-side: var(--space-4); }
+}
+
 .auth-card__brand {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--auth-brand-gap);
   line-height: 1;
 }
+
 .auth-card__title {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-weight: var(--weight-semibold);
+  font-weight: 400;
   letter-spacing: var(--tracking-heading);
-  line-height: var(--leading-snug);
+  line-height: 1.1;
+  color: var(--color-text);
+  text-wrap: balance;
   outline: none;
 }
+.auth-card__title--hero {
+  font-size: var(--text-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+}
+.auth-card__line {
+  display: block;
+  text-wrap: balance;
+}
+.auth-card__line + .auth-card__line { padding-block-end: 0.2em; }
+.auth-card__keep { white-space: nowrap; }
+
+/* The stroke under "decide". The only underline in the app, on this screen only. */
+.auth-mark {
+  position: relative;
+  white-space: nowrap;
+}
+.auth-mark__stroke {
+  position: absolute;
+  inset-inline-start: -0.04em;
+  inline-size: calc(100% + 0.14em);
+  inset-block-start: calc(100% - 0.12em);
+  block-size: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+}
+.auth-mark__stroke path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: auth-draw var(--dur-draw) var(--ease-out) var(--dur-base) both;
+}
+.auth-mark__main { stroke-width: max(2px, 0.08em); }
+.auth-mark__taper { stroke-width: max(1px, 0.04em); opacity: 0.4; }
+@keyframes auth-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+html[data-motion='reduced'] .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
+}
+
+
 .auth-card__text {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-md);
   line-height: var(--leading-body);
-  max-inline-size: 22rem;
+  max-inline-size: 24rem;
 }
+/* Headline to copy: 16 below the line box (the stroke sits inside its 0.2 em foot). */
+.auth-card__title + .auth-card__text { margin-block-start: var(--space-4); }
+.auth-card .btn {
+  margin-block-start: var(--auth-cta-gap);
+  white-space: normal;
+  text-align: center;
+  padding-block: var(--space-2);
+}
+.auth-card .btn .btn__label { overflow: visible; }
+
+/* The card's foot: the mark, rebuilt at card size. A hairline with the amber tick at two thirds. */
+.auth-card__reading {
+  position: relative;
+  block-size: 1px;
+  margin-block-start: var(--space-6);
+  background: var(--color-line);
+}
+.auth-card__reading::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 66.67%;
+  inset-block-end: 1px;
+  inline-size: 2px;
+  block-size: 7px;
+  background: var(--color-accent);
+}
+.auth-card__note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  color: var(--color-text-muted);
+}
+
+/* Error: the icon carries the meaning too, not only the colour. */
+.auth-card__problem { display: flex; align-items: flex-start; gap: var(--space-2); }
+.auth-card__alert { inline-size: 1.25em; block-size: 1.25em; flex: none; margin-block-start: 0.15em; color: var(--color-negative); }
+
 .auth-card__status { display: inline-flex; align-items: center; gap: var(--space-2); }
 .auth-card__spinner { inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; animation: auth-spin var(--dur-spin) linear infinite; }
 .auth-card__dots { display: none; inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; }
 .auth-card__working { display: none; }
-.auth-card .btn { margin-block-start: var(--space-2); }
 @keyframes auth-spin { to { transform: rotate(360deg); } }
 /* Reduced motion: the loop is removed, not run once. A still glyph and the word "Working" stand in. */
 html[data-motion='reduced'] .auth-card__spinner { display: none; }
@@ -48,4 +181,29 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion='full']) .auth-card__spinner { display: none; }
   html:not([data-motion='full']) :is(.auth-card__dots, .auth-card__working) { display: inline; }
+}
+
+/* A narrow card (320 px phones, or large text): a smaller headline and tighter steps. */
+@container (inline-size < 18rem) {
+  .auth-card__title--hero { font-size: var(--text-3xl); }
+  .auth-card__brand { margin-block-end: var(--space-6); }
+  .auth-card .btn { margin-block-start: var(--space-6); }
+}
+
+@media (prefers-contrast: more) {
+  .auth-screen::before {
+    background:
+      radial-gradient(60vmax 60vmax at 70% 85%, rgb(255 90 31 / 0.05), transparent 60%),
+      radial-gradient(50vmax 50vmax at 12% 0%, rgb(70 86 120 / 0.07), transparent 60%),
+      #07080b;
+  }
+  .auth-card { --lg-tint: var(--glass-solid); box-shadow: inset 0 0 0 2px var(--color-text); }
+  .auth-mark__main { stroke-width: calc(max(2px, 0.08em) + 1px); }
+  .auth-mark__taper { display: none; }
+}
+@media (forced-colors: active) {
+  .auth-screen::before { display: none; }
+  .auth-mark__stroke path { stroke: CanvasText; }
+  .auth-card__reading,
+  .auth-card__reading::after { background: CanvasText; }
 }

@@ -1,5 +1,24 @@
 [
   {
+    "id": "2026-12-16-lettering",
+    "date": "2026-12-16",
+    "title": "A calmer sign in page and new lettering",
+    "changes": [
+      {
+        "id": "elegant-sign-in",
+        "kind": "improved",
+        "title": "A calmer sign in page",
+        "plain": "The sign in page is simpler and easier on the eye: one clear title, one line about what the app does, and one big Sign in button. It still says that this is paper mode and no real money is used."
+      },
+      {
+        "id": "two-typefaces",
+        "kind": "improved",
+        "title": "A more elegant bet-ai name and page titles",
+        "plain": "The app now uses two typefaces: a serif for the bet-ai name and big titles, and one clear font for everything else. Numbers still line up in neat columns."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-brand",
     "date": "2026-12-16",
     "title": "A simpler logo, and bet-ai as an app",

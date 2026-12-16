@@ -56,7 +56,7 @@ const shadowTable = (code, s) => ['SHADOW', [
 function typeTable(data) {
   const { phone: P, tablet: T, desktop: D } = data;
   return ['TYPE', [
-    ['T1', 'h1 p/t/d', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
+    ['T1', 'h1 p/t/d · serif 400', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
     ['T2', 'h2 text-xl', '20 to 24'],
     ['T3', 'h3 text-lg', '17 to 19'],
     ['T4', 'body text-md', '16'],
@@ -174,7 +174,7 @@ export const SHEETS = [
     details: [{ label: 'DETAIL A · MONEY FACTS (DESKTOP)', vp: 'desktop' }],
     radii: CARD_RADII,
     keyVars: KV,
-    tables: std([['MF', 'money fact row', 'pad 12 · gap 4 · figure text-2xl mono 500'], ['PR', 'pick row', 'pad 12 · price column 144 to 176 · odds mono 600'], ['RG', 'safer gambling footer', 'pad-top 16 · gap 4 · text-sm']]),
+    tables: std([['MF', 'money fact row', 'pad 12 · gap 4 · figure text-2xl Geist tabular 500'], ['PR', 'pick row', 'pad 12 · price column 144 to 176 · odds Geist tabular 600'], ['RG', 'safer gambling footer', 'pad-top 16 · gap 4 · text-sm']]),
   },
   {
     key: 'picks', dwg: 'UI-SCR-003', measure: 'picks', title: 'Picks',
@@ -308,7 +308,7 @@ export const SHEETS = [
       [2, 'FIXED: match cards use P1 / P2. They were 20 / 16, then 20 from 480 and never 24, unlike the other cards.'],
       [3, 'Card stack gap S3 = 16.'],
       [4, 'Graduated glass (2026-12-14): a role-change row is a neutral raised surface, pad 12 / 12 / 12 / 16, with a 2 px rule on its inline start inset 12 top and bottom (amber only for a big role change). The lineup freshness hairline is 2 tall, up to 192 wide, 4 under its words.'],
-      [5, 'Formations are Geist Mono 500 at text-lg. The intro gets a full-width plate band only on a busy backdrop.'],
+      [5, 'Formations are Geist 500 with tabular figures at text-lg (Geist Mono was removed 2026-12-16: two typefaces only). The intro gets a full-width plate band only on a busy backdrop.'],
     ],
     marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'panel']],
     details: [{ label: 'DETAIL A · MATCH CARD (DESKTOP)', vp: 'desktop' }],
@@ -339,7 +339,7 @@ export const SHEETS = [
       [1, 'RECORDED: the four steps are the TILE variant, pad 20 at every width (like stat tiles).'],
       [2, 'Steps: one column on phones, two on tablet, four on desktop, gap S2 = 16.'],
       [3, 'How betting edge works, questions, safety and glossary panels use P1 / P2. Edge topics reuse the question disclosures; answer paragraphs 8 apart.'],
-      [4, 'Graduated glass (2026-12-14): step numbers are Geist Mono, text-faint. Each drawing spends amber on one signal element (run line, our bar, the yes mark, the check); strokes are 1.5. Section heads are .section-head, not pills.'],
+      [4, 'Graduated glass (2026-12-14): step numbers are Geist with tabular figures, text-faint. Each drawing spends amber on one signal element (run line, our bar, the yes mark, the check); strokes are 1.5. Section heads are .section-head, not pills.'],
       [0, 'Plain words first, the trade word second.'],
     ],
     marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'gap']],
@@ -357,7 +357,7 @@ export const SHEETS = [
       [3, 'FIXED: every icon tile uses radius = size × 0.3. Tiles of 34 to 60 had 10 to 18 with mixed ratios (44 tiles had 12 and 14, 56 tiles 16 and 18).'],
       [4, 'FIXED: pill shapes use the pill token (four raw 999 values).'],
       [5, 'RECORDED: the leaf title is 32, larger than section titles (24): it is the heading of the leaf page.'],
-      [6, 'Graduated glass (2026-12-14): branch titles are text-xl at 560 (were 19 at 640). Icon tiles are neutral (text-muted on the hover surface, 1 px line); orchard colour stays only on the fruit glyph strokes. Section numbers are mono text-faint with no fill. The found-by-search ring sits 12 outside the leaf (8 between leaves) on ::before, so the leaf keeps its box.'],
+      [6, 'Graduated glass (2026-12-14): branch titles are text-xl at 560 (were 19 at 640). Icon tiles are neutral (text-muted on the hover surface, 1 px line); orchard colour stays only on the fruit glyph strokes. Section numbers are Geist tabular figures, text-faint, no fill. The found-by-search ring sits 12 outside the leaf (8 between leaves) on ::before, so the leaf keeps its box.'],
     ],
     marks: [[1, 'phone', 'panel'], [2, 'tablet', 'gap']],
     details: [
@@ -481,7 +481,7 @@ export const SHEETS = [
       [3, 'Head: icon 20, field T1 = 44, Close 44. Pad 12 / 12 / 12 / 20.'],
       [4, 'Option OH = 56, pad 8 / 12, gap 12, R3 = RP − 12 = 16.'],
       [5, 'Active: raised fill and a 2 px rule, no transition.'],
-      [6, 'Help line only on pointer: fine. Keys 20 tall, mono.'],
+      [6, 'Help line only on pointer: fine. Keys 20 tall, Geist tabular.'],
       [7, 'In 220 LITE, bloom 120, out 140. Reduced: 120 ms fade.'],
       [0, 'Top bar trigger T1 = 44, gives back 8: H1 unchanged.'],
     ],
@@ -535,6 +535,69 @@ export const SHEETS = [
         ]),
         shadowTable('SHADOW-2', TOKENS.shadow2),
         typeTable(data),
+      ];
+    },
+  },
+  {
+    key: 'auth', dwg: 'UI-SCR-014', measure: 'auth', title: 'Sign-in screen',
+    scope: 'The first screen when sign-in is on: lockup, serif headline with the one hand-drawn stroke, one line of copy, the glowing Sign in pill, the reading line and the paper mode note. Measured with a faked config and no click.',
+    notes: [
+      [1, 'Card: glass panel, w min(100%, 480), radius RP = 28 from 480, R1 = 22 below. Centred on the page, text left aligned.'],
+      [2, 'Card pad CP: 32 / 24 / 24 under 480, 40 / 32 / 32 from 480, 48 / 48 / 40 from 768.'],
+      [3, 'Lockup to headline LH: 32 / 40 / 48 (same steps as CP). Mark 24, wordmark 36 serif, "ai" italic.'],
+      [4, 'Headline TH: Instrument Serif 400, text-hero 36 to 46, leading 1.04. The stroke under "decide" is 0.3 em tall, 0.12 em into the line, drawn once (560 ms); still under reduced motion.'],
+      [5, 'Headline to copy 16, copy to button BG 24 under 480, 32 from 480. Button T2 = 56, pill, accent glow.'],
+      [6, 'Reading line: 1 px, 24 under the button, tick 2 × 7 at 66.67 percent. Note 12 under it, text-xs muted (4.5:1).'],
+      [0, 'Two typefaces: the serif for the name and the headline, Geist for every control and number.'],
+    ],
+    marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
+    details: [
+      { label: 'DETAIL A · SIGN-IN CARD (DESKTOP)', el: (d) => glassFree(d.desktop.detail), opts: { radiusCode: 'RP' } },
+      { label: 'DETAIL B · SIGN-IN CARD (PHONE)', el: (d) => glassFree(d.phone.detail), opts: { radiusCode: 'R1' } },
+    ],
+    layers: [
+      { name: 'CANVAS · BACKDROP', cls: 'inset', r: 0 },
+      { name: 'GLOW · HORIZON 2/3', cls: 'phantom', r: 0 },
+      { name: 'GLASS PANEL · RP', cls: 'obj2', r: 18 },
+      { name: 'LOCKUP · HEADLINE · COPY', cls: 'phantom', r: 18, kids: [[14, 12, 70, 14], [14, 34, 170, 40], [14, 82, 150, 16]] },
+      { name: 'PILL · READING LINE', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug'], [14, 136, 172, 2, 0, 'slot']] },
+    ],
+    radii: [['RP', 28], ['R1', 22], ['RB', 28]],
+    keyVars: [['CW', 'card min(100%, 480)'], ['CP', 'pad 32·24 → 48·48'], ['LH', 'lockup gap 32 → 48'], ['TH', 'hero 36 to 46'], ['T2', 'button 56'], ['RP', 'panel 28 · 22 < 480']],
+    tables: (data) => {
+      const { phone: P, tablet: T, desktop: D } = data;
+      const kid = (d, re) => d.detail?.kids.find((k) => re.test(k.name));
+      const gapAfter = (d, a, b) => {
+        const x = kid(d, a), y = kid(d, b);
+        return x && y ? px(y.y - (x.y + x.h)) : '[TBD]';
+      };
+      const btn = (d) => kid(d, /^button/);
+      return [
+        ['CARD', [
+          ['CW', 'card w p/t/d', `${P.detail.w} / ${T.detail.w} / ${D.detail.w}`],
+          ['CH', 'card h p/t/d HUG', `${P.detail.h} / ${T.detail.h} / ${D.detail.h}`],
+          ['CP', 'pad top·side·bottom p/t/d', [P, T, D].map((d) => d.detail.pad.slice(0, 3).join('·')).join(' / ')],
+          ['GP', 'page gutter p', `${px(P.detail.x)}`],
+          ['LH', 'lockup to h1 p/t/d', `${gapAfter(P, /auth-card__brand/, /^h1/)} / ${gapAfter(T, /auth-card__brand/, /^h1/)} / ${gapAfter(D, /auth-card__brand/, /^h1/)}`],
+          ['HC', 'h1 to copy', `${gapAfter(D, /^h1/, /auth-card__text/)}`],
+          ['BG', 'copy to button p / d', `${gapAfter(P, /auth-card__text/, /^button/)} / ${gapAfter(D, /auth-card__text/, /^button/)}`],
+          ['T2', 'button h · w d', `${btn(D)?.h ?? '[TBD]'} · ${btn(D)?.w ?? '[TBD]'}`],
+          ['RL', 'button to reading line', '24 = space-6'],
+          ['NT', 'line to note', '12 = space-3'],
+        ]],
+        radiusTable([
+          ['RP', 'radius-xl (panel) ≥ 480', '28'],
+          ['R1', 'radius-lg (panel) < 480', '22'],
+          ['RB', 'button pill = T2 ÷ 2', '28'],
+        ]),
+        ['TYPE', [
+          ['TH', 'headline p/t/d serif 400', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
+          ['TW', 'wordmark serif 400', '36 (mark 24 × 1.5)'],
+          ['T4', 'copy Geist text-md', '16'],
+          ['TB', 'button Geist 600 text-lg', '17 to 19'],
+          ['T5', 'note Geist text-xs', '12'],
+        ]],
+        shadowTable('SHADOW-2', TOKENS.shadow2),
       ];
     },
   },
