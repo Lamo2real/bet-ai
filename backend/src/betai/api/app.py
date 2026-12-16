@@ -1,8 +1,9 @@
-"""The FastAPI app: ``betai.api.app:app``.
+"""The FastAPI app factory: ``betai.api.app:create_app``.
 
-``create_app`` builds it. Nothing here touches the database or the network at import time, so the
-OpenAPI export and ``uvicorn`` start-up stay cheap. Tests inject a session factory, a clock, an
-odds source, adapters and a token verifier.
+Nothing builds an app at import time: the Lambda handler, the local server (``uvicorn --factory``)
+and the OpenAPI export each call ``create_app`` once, and a configuration error surfaces there.
+Nothing touches the database or the network until a request or the local lifespan does. Tests
+inject a session factory, a clock, an odds source, adapters and a token verifier.
 """
 
 from __future__ import annotations
@@ -177,5 +178,3 @@ def _tidy_openapi(app: FastAPI) -> None:
 
     app.openapi = openapi  # type: ignore[method-assign]
 
-
-app = create_app()

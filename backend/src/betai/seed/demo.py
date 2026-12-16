@@ -236,7 +236,7 @@ def seed_demo(
     if is_demo_seeded(session):
         return SeedSummary(skipped=True)
     try:
-        summary = _seed_into(session, now, user_id or LOCAL_USER.id, log or (lambda _msg: None))
+        summary = _DemoBuilder(session, now, user_id or LOCAL_USER.id, log or (lambda _msg: None)).build()
     except Exception:
         session.rollback()
         raise
@@ -304,276 +304,356 @@ def _dec_or_none(value: str | None) -> Decimal | None:
     return None if value is None else Decimal(value)
 
 
-def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[str], None]) -> SeedSummary:
-    summary = SeedSummary()
-    rng = make_rng(RNG_SEED)
-    # A second generator for everything added after the first DEMO world (bench players, events,
-    # crosses), so the original match statistics, and the past paper bets built on them, stay the same.
-    rng2 = make_rng(RNG_SEED + 1)
-    # A third generator for expected goals (added later still), so every earlier number stays the same.
-    rng3 = make_rng(RNG_SEED + 2)
-
-    ensure_user(session, user_id=user_id, auth_subject=user_id, display_name=LOCAL_USER.display_name)
-    get_settings(session, user_id)
-
-    # Providers (all fictional).
-    football = m.DataProvider(
+def _capability(
+    provider: m.DataProvider, capability: str, status: str, notes: str | None
+) -> m.BookmakerCapability:
+    return m.BookmakerCapability(
         id=new_id(),
-        key="demo-football",
-        name="DEMO Football Data",
-        kind="FOOTBALL_DATA",
-        data_source="DEMO",
-        created_at=now,
+        provider_id=provider.id,
+        capability=capability,
+        status=status,
+        notes=notes,
+        verified_at=None,
     )
-    paper = m.DataProvider(
-        id=new_id(),
-        key=PAPER_PROVIDER_KEY,
-        name="Paper trading",
-        kind="PAPER",
-        data_source="DEMO",
-        created_at=now,
-    )
-    books = [
-        m.DataProvider(id=new_id(), key=k, name=n, kind="BOOKMAKER", data_source="DEMO", created_at=now)
-        for k, n in DEMO_BOOKMAKERS
-    ]
-    session.add_all([football, paper, *books])
-    session.flush()
-    alpha, beta, gamma, delta = books
 
-    def cap(
-        provider: m.DataProvider, capability: str, status: str, notes: str | None
-    ) -> m.BookmakerCapability:
-        return m.BookmakerCapability(
+
+#: Past matches (by round) where a defender played in attack. Paper bets are placed on these through the
+#: real ACCEPT BET flow.
+_FEATURED_ROUNDS: dict[int, dict[str, Any]] = {
+    7: {
+        "team": "MBU",
+        "override": _Override(
+            "Owen Hartley", "CF", "Centre-back moved up front as the main striker", "CONFIRMED"
+        ),
+        "fixed": {"shots": 3, "shots_on_target": 2, "goals": 1, "assists": 0},
+        "decisions": ["ACCEPT", "ACCEPT"],
+    },
+    8: {
+        "team": "NBR",
+        "override": _Override(
+            "Callum Reade",
+            "ST",
+            "Centre-back used as a striker because of injuries up front",
+            "CONFIRMED",
+        ),
+        "fixed": {"shots": 2, "shots_on_target": 0, "goals": 0, "assists": 0},
+        "decisions": ["ACCEPT", "REJECT"],
+    },
+    9: {
+        "team": "RCT",
+        "override": _Override("Felix Marsh", "LW", "Left-back pushed up to play as left winger", "CONFIRMED"),
+        "fixed": {"shots": 1, "shots_on_target": 1, "goals": 0, "assists": 1},
+        "decisions": ["ACCEPT", "NONE"],
+    },
+}
+
+
+class _DemoBuilder:
+    """Builds the DEMO world, one phase at a time, into an open session.
+
+    The three generators are drawn in a fixed order, so the same ``now`` always gives the same
+    world. Do not reorder the phases or the draws inside them.
+    """
+
+    def __init__(self, session: Session, now: dt.datetime, user_id: str, log: Callable[[str], None]) -> None:
+        self.session = session
+        self.now = now
+        self.user_id = user_id
+        self.log = log
+        self.summary = SeedSummary()
+        self.rng = make_rng(RNG_SEED)
+        # A second generator for everything added after the first DEMO world (bench players, events,
+        # crosses), so the original match statistics, and the past paper bets built on them, stay the same.
+        self.rng2 = make_rng(RNG_SEED + 1)
+        # A third generator for expected goals (added later still), so every earlier number stays the same.
+        self.rng3 = make_rng(RNG_SEED + 2)
+        self.teams: list[_Team] = []
+        self.referees: list[m.Referee] = []
+
+    def build(self) -> SeedSummary:
+        ensure_user(
+            self.session,
+            user_id=self.user_id,
+            auth_subject=self.user_id,
+            display_name=LOCAL_USER.display_name,
+        )
+        get_settings(self.session, self.user_id)
+        self.providers()
+        self.competitions()
+        self.clubs_and_players()
+        self.accounts()
+        self.strategy_definitions()
+        self.past_rounds()
+        self.upcoming_scenarios(self.upcoming_fixtures())
+        self.mark_complete()
+        return self.summary
+
+    def providers(self) -> None:
+        """The fictional data, paper and bookmaker providers, and what each one can do."""
+        self.football = m.DataProvider(
             id=new_id(),
-            provider_id=provider.id,
-            capability=capability,
-            status=status,
-            notes=notes,
-            verified_at=None,
+            key="demo-football",
+            name="DEMO Football Data",
+            kind="FOOTBALL_DATA",
+            data_source="DEMO",
+            created_at=self.now,
         )
-
-    caps: list[m.BookmakerCapability] = []
-    for b in books:
-        caps += [
-            cap(b, "ODDS_FEED", "SUPPORTED", "DEMO: made-up prices only."),
-            cap(b, "PLAYER_PROPS", "SUPPORTED", "DEMO: made-up player markets."),
-            cap(b, "BALANCE", "PENDING_CREDENTIALS", "Fictional bookmaker. No real account exists."),
-            cap(b, "BET_HISTORY", "PENDING_CREDENTIALS", "Fictional bookmaker. No real account exists."),
-            cap(
-                b,
-                "BET_PLACEMENT",
-                "PENDING_CREDENTIALS",
-                "Real-money betting stays off until a real, tested bookmaker is connected.",
-            ),
-            cap(b, "STATUS_RECONCILIATION", "UNVERIFIED", "Not checked against any official documentation."),
-        ]
-    caps += [
-        cap(paper, "ODDS_FEED", "NOT_SUPPORTED", "Paper trading uses the stored DEMO prices."),
-        cap(paper, "PLAYER_PROPS", "NOT_SUPPORTED", None),
-        cap(paper, "BALANCE", "SUPPORTED", "Practice money only."),
-        cap(paper, "BET_HISTORY", "SUPPORTED", None),
-        cap(paper, "BET_PLACEMENT", "SUPPORTED", "Simulated. Nothing is sent to a bookmaker."),
-        cap(paper, "STATUS_RECONCILIATION", "SUPPORTED", None),
-    ]
-    session.add_all(caps)
-
-    # Competitions and seasons.
-    league = m.Competition(
-        id=new_id(), name=DEMO_COMPETITIONS["league"][0], country=DEMO_COMPETITIONS["league"][1],
-        data_source="DEMO", created_at=now,
-    )  # fmt: skip
-    cup = m.Competition(
-        id=new_id(), name=DEMO_COMPETITIONS["cup"][0], country=DEMO_COMPETITIONS["cup"][1],
-        data_source="DEMO", created_at=now,
-    )  # fmt: skip
-    session.add_all([league, cup])
-    session.flush()
-    season_start = (now - 120 * DAY).date()
-    season_end = (now + 240 * DAY).date()
-    league_season, cup_season = new_id(), new_id()
-    session.add_all(
-        [
-            m.Season(
-                id=league_season,
-                competition_id=league.id,
-                name="Demo season",
-                start_date=season_start,
-                end_date=season_end,
-                data_source="DEMO",
-            ),  # fmt: skip
-            m.Season(
-                id=cup_season,
-                competition_id=cup.id,
-                name="Demo season",
-                start_date=season_start,
-                end_date=season_end,
-                data_source="DEMO",
-            ),  # fmt: skip
-        ]
-    )
-
-    # Teams and players.
-    teams: list[_Team] = []
-    for ti, t in enumerate(DEMO_TEAMS):
-        team_id = new_id()
-        session.add(
-            m.Team(
-                id=team_id,
-                name=t.name,
-                short_name=t.short_name,
-                attack_index=Decimal(t.attack_index),
-                defence_weakness_index=Decimal(t.defence_weakness_index),
-                data_source="DEMO",
-                created_at=now,
+        self.paper = m.DataProvider(
+            id=new_id(),
+            key=PAPER_PROVIDER_KEY,
+            name="Paper trading",
+            kind="PAPER",
+            data_source="DEMO",
+            created_at=self.now,
+        )
+        self.books = [
+            m.DataProvider(
+                id=new_id(), key=k, name=n, kind="BOOKMAKER", data_source="DEMO", created_at=self.now
             )
-        )
-        session.flush()
-        ps = [_Player(new_id(), name, pos) for name, pos in t.players]
-        bench_name, bench_pos = DEMO_BENCH[t.key]
-        bench = [_Player(new_id(), bench_name, bench_pos)]
-        reserve_name = DEMO_RESERVE_KEEPERS.get(t.key)
-        reserve = _Player(new_id(), reserve_name, "GK") if reserve_name else None
-        squad = [*ps, *bench, *([reserve] if reserve else [])]
-        session.add_all(
+            for k, n in DEMO_BOOKMAKERS
+        ]
+        self.session.add_all([self.football, self.paper, *self.books])
+        self.session.flush()
+
+        caps: list[m.BookmakerCapability] = []
+        for b in self.books:
+            caps += [
+                _capability(b, "ODDS_FEED", "SUPPORTED", "DEMO: made-up prices only."),
+                _capability(b, "PLAYER_PROPS", "SUPPORTED", "DEMO: made-up player markets."),
+                _capability(
+                    b, "BALANCE", "PENDING_CREDENTIALS", "Fictional bookmaker. No real account exists."
+                ),
+                _capability(
+                    b, "BET_HISTORY", "PENDING_CREDENTIALS", "Fictional bookmaker. No real account exists."
+                ),
+                _capability(
+                    b,
+                    "BET_PLACEMENT",
+                    "PENDING_CREDENTIALS",
+                    "Real-money betting stays off until a real, tested bookmaker is connected.",
+                ),
+                _capability(
+                    b,
+                    "STATUS_RECONCILIATION",
+                    "UNVERIFIED",
+                    "Not checked against any official documentation.",
+                ),
+            ]
+        caps += [
+            _capability(
+                self.paper, "ODDS_FEED", "NOT_SUPPORTED", "Paper trading uses the stored DEMO prices."
+            ),
+            _capability(self.paper, "PLAYER_PROPS", "NOT_SUPPORTED", None),
+            _capability(self.paper, "BALANCE", "SUPPORTED", "Practice money only."),
+            _capability(self.paper, "BET_HISTORY", "SUPPORTED", None),
+            _capability(
+                self.paper, "BET_PLACEMENT", "SUPPORTED", "Simulated. Nothing is sent to a bookmaker."
+            ),
+            _capability(self.paper, "STATUS_RECONCILIATION", "SUPPORTED", None),
+        ]
+        self.session.add_all(caps)
+
+    def competitions(self) -> None:
+        """Two fictional competitions with one season each."""
+        self.league = m.Competition(
+            id=new_id(), name=DEMO_COMPETITIONS["league"][0], country=DEMO_COMPETITIONS["league"][1],
+            data_source="DEMO", created_at=self.now,
+        )  # fmt: skip
+        self.cup = m.Competition(
+            id=new_id(), name=DEMO_COMPETITIONS["cup"][0], country=DEMO_COMPETITIONS["cup"][1],
+            data_source="DEMO", created_at=self.now,
+        )  # fmt: skip
+        self.session.add_all([self.league, self.cup])
+        self.session.flush()
+        self.season_start = (self.now - 120 * DAY).date()
+        season_end = (self.now + 240 * DAY).date()
+        self.league_season, self.cup_season = new_id(), new_id()
+        self.session.add_all(
             [
-                m.Player(
-                    id=p.id,
-                    name=p.name,
-                    team_id=team_id,
-                    usual_position=p.position,
-                    date_of_birth=dt.date.fromisoformat(
-                        f"{1994 + ((ti * 3 + pi) % 10)}-0{1 + (pi % 9)}-1{pi % 10}"
-                    ),
+                m.Season(
+                    id=self.league_season,
+                    competition_id=self.league.id,
+                    name="Demo season",
+                    start_date=self.season_start,
+                    end_date=season_end,
                     data_source="DEMO",
-                    created_at=now,
+                ),  # fmt: skip
+                m.Season(
+                    id=self.cup_season,
+                    competition_id=self.cup.id,
+                    name="Demo season",
+                    start_date=self.season_start,
+                    end_date=season_end,
+                    data_source="DEMO",
+                ),  # fmt: skip
+            ]
+        )
+
+    def clubs_and_players(self) -> None:
+        """The clubs with their squads, and the referees."""
+        for ti, t in enumerate(DEMO_TEAMS):
+            team_id = new_id()
+            self.session.add(
+                m.Team(
+                    id=team_id,
+                    name=t.name,
+                    short_name=t.short_name,
+                    attack_index=Decimal(t.attack_index),
+                    defence_weakness_index=Decimal(t.defence_weakness_index),
+                    data_source="DEMO",
+                    created_at=self.now,
                 )
-                for pi, p in enumerate(squad)
-            ]
-        )
-        session.flush()
-        session.add_all(
-            [
-                m.PlayerPositionHistory(
-                    id=new_id(),
-                    player_id=p.id,
-                    position=p.position,
-                    from_date=season_start,
-                    to_date=None,
-                    source="DEMO squad list",
-                    data_source="DEMO",
-                )  # fmt: skip
-                for p in squad
-            ]
-        )
-        session.add(
-            m.ProviderIdentifierMapping(
-                id=new_id(),
-                provider_id=football.id,
-                entity_type="team",
-                internal_id=team_id,
-                external_id=f"DEMO-T-{t.key}",
-                created_at=now,
-            )  # fmt: skip
-        )
-        session.add_all(
-            [
+            )
+            self.session.flush()
+            ps = [_Player(new_id(), name, pos) for name, pos in t.players]
+            bench_name, bench_pos = DEMO_BENCH[t.key]
+            bench = [_Player(new_id(), bench_name, bench_pos)]
+            reserve_name = DEMO_RESERVE_KEEPERS.get(t.key)
+            reserve = _Player(new_id(), reserve_name, "GK") if reserve_name else None
+            squad = [*ps, *bench, *([reserve] if reserve else [])]
+            self.session.add_all(
+                [
+                    m.Player(
+                        id=p.id,
+                        name=p.name,
+                        team_id=team_id,
+                        usual_position=p.position,
+                        date_of_birth=dt.date.fromisoformat(
+                            f"{1994 + ((ti * 3 + pi) % 10)}-0{1 + (pi % 9)}-1{pi % 10}"
+                        ),
+                        data_source="DEMO",
+                        created_at=self.now,
+                    )
+                    for pi, p in enumerate(squad)
+                ]
+            )
+            self.session.flush()
+            self.session.add_all(
+                [
+                    m.PlayerPositionHistory(
+                        id=new_id(),
+                        player_id=p.id,
+                        position=p.position,
+                        from_date=self.season_start,
+                        to_date=None,
+                        source="DEMO squad list",
+                        data_source="DEMO",
+                    )  # fmt: skip
+                    for p in squad
+                ]
+            )
+            self.session.add(
                 m.ProviderIdentifierMapping(
                     id=new_id(),
-                    provider_id=football.id,
-                    entity_type="player",
-                    internal_id=p.id,
-                    external_id=f"DEMO-P-{t.key}-{pi + 1:02d}",
-                    created_at=now,
+                    provider_id=self.football.id,
+                    entity_type="team",
+                    internal_id=team_id,
+                    external_id=f"DEMO-T-{t.key}",
+                    created_at=self.now,
                 )  # fmt: skip
-                for pi, p in enumerate(squad)
-            ]
+            )
+            self.session.add_all(
+                [
+                    m.ProviderIdentifierMapping(
+                        id=new_id(),
+                        provider_id=self.football.id,
+                        entity_type="player",
+                        internal_id=p.id,
+                        external_id=f"DEMO-P-{t.key}-{pi + 1:02d}",
+                        created_at=self.now,
+                    )  # fmt: skip
+                    for pi, p in enumerate(squad)
+                ]
+            )
+            self.teams.append(_Team(team_id, t.key, t.name, ps, bench, reserve))
+        self.summary.teams = len(self.teams)
+        self.summary.players = sum(
+            len(t.players) + len(t.bench) + (1 if t.reserve_keeper else 0) for t in self.teams
         )
-        teams.append(_Team(team_id, t.key, t.name, ps, bench, reserve))
-    summary.teams = len(teams)
-    summary.players = sum(len(t.players) + len(t.bench) + (1 if t.reserve_keeper else 0) for t in teams)
-    referees = [
-        m.Referee(id=new_id(), name=name, data_source="DEMO", created_at=now) for name in DEMO_REFEREES
-    ]
-    session.add_all(referees)
-    session.flush()
+        self.referees = [
+            m.Referee(id=new_id(), name=name, data_source="DEMO", created_at=self.now)
+            for name in DEMO_REFEREES
+        ]
+        self.session.add_all(self.referees)
+        self.session.flush()
 
-    def team(key: str) -> _Team:
-        return next(t for t in teams if t.key == key)
+    def team(self, key: str) -> _Team:
+        return next(t for t in self.teams if t.key == key)
 
-    def player_by_name(name: str) -> _Player:
+    def player_by_name(self, name: str) -> _Player:
         return next(
             p
-            for t in teams
+            for t in self.teams
             for p in (*t.players, *t.bench, *([t.reserve_keeper] if t.reserve_keeper else []))
             if p.name == name
         )
 
-    # Accounts: the paper wallet (EUR 500.00 practice money) and two fictional bookmaker accounts.
-    wallet_id = new_id()
-    session.add(
-        m.BookmakerAccount(
-            id=wallet_id,
-            user_id=user_id,
-            provider_id=paper.id,
-            display_name="Paper wallet",
-            connection="DEMO",
-            mode="PAPER",
-            currency="EUR",
-            data_source="DEMO",
-            created_at=now,
-        )  # fmt: skip
-    )
-    session.add_all(
-        [
+    def accounts(self) -> None:
+        """The paper wallet (EUR 500.00) and one fictional account per DEMO bookmaker."""
+        self.wallet_id = new_id()
+        self.session.add(
             m.BookmakerAccount(
-                id=new_id(),
-                user_id=user_id,
-                provider_id=b.id,
-                display_name=f"{b.name} (fictional)",
-                connection="PENDING_CREDENTIALS",
-                mode="LIVE",
+                id=self.wallet_id,
+                user_id=self.user_id,
+                provider_id=self.paper.id,
+                display_name="Paper wallet",
+                connection="DEMO",
+                mode="PAPER",
                 currency="EUR",
                 data_source="DEMO",
-                created_at=now,
+                created_at=self.now,
             )  # fmt: skip
-            for b in books
-        ]
-    )
-    session.flush()
-    session.add(
-        m.AccountBalanceSnapshot(
-            id=new_id(),
-            account_id=wallet_id,
-            balance=Decimal("500.00"),
-            available=Decimal("500.00"),
-            open_exposure=Decimal("0.00"),
-            currency="EUR",
-            captured_at=now - 90 * DAY,
-            reason="OPENING_BALANCE",
-            data_source="DEMO",
-        )  # fmt: skip
-    )
-    session.add_all(
-        [
-            m.StrategyDefinition(
-                key=s.key,
-                version=s.version,
-                name=s.name,
-                plain_description=s.plain_description,
-                status=s.status,
-                relevant_markets=list(s.relevant_markets),
-                created_at=now,
+        )
+        self.session.add_all(
+            [
+                m.BookmakerAccount(
+                    id=new_id(),
+                    user_id=self.user_id,
+                    provider_id=b.id,
+                    display_name=f"{b.name} (fictional)",
+                    connection="PENDING_CREDENTIALS",
+                    mode="LIVE",
+                    currency="EUR",
+                    data_source="DEMO",
+                    created_at=self.now,
+                )  # fmt: skip
+                for b in self.books
+            ]
+        )
+        self.session.flush()
+        self.session.add(
+            m.AccountBalanceSnapshot(
+                id=new_id(),
+                account_id=self.wallet_id,
+                balance=Decimal("500.00"),
+                available=Decimal("500.00"),
+                open_exposure=Decimal("0.00"),
+                currency="EUR",
+                captured_at=self.now - 90 * DAY,
+                reason="OPENING_BALANCE",
+                data_source="DEMO",
             )  # fmt: skip
-            for s in STRATEGY_REGISTRY
-        ]
-    )
+        )
 
-    # -----------------------------------------------------------------
-    # Helpers
-    # -----------------------------------------------------------------
+    def strategy_definitions(self) -> None:
+        """One definition row per registered strategy skill."""
+        self.session.add_all(
+            [
+                m.StrategyDefinition(
+                    key=s.key,
+                    version=s.version,
+                    name=s.name,
+                    plain_description=s.plain_description,
+                    status=s.status,
+                    relevant_markets=list(s.relevant_markets),
+                    created_at=self.now,
+                )  # fmt: skip
+                for s in STRATEGY_REGISTRY
+            ]
+        )
 
     def insert_fixture(
+        self,
         competition_id: str,
         season_id: str,
         home: _Team,
@@ -582,7 +662,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         referee: m.Referee,
     ) -> str:
         fid = new_id()
-        session.add(
+        self.session.add(
             m.Fixture(
                 id=fid,
                 competition_id=competition_id,
@@ -596,15 +676,16 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 referee_id=referee.id,
                 referee_assigned_at=kickoff - REFEREE_LEAD_DAYS * DAY,
                 data_source="DEMO",
-                created_at=now,
-                updated_at=now,
+                created_at=self.now,
+                updated_at=self.now,
             )  # fmt: skip
         )
-        session.flush()
-        summary.fixtures += 1
+        self.session.flush()
+        self.summary.fixtures += 1
         return fid
 
     def insert_lineup(
+        self,
         fixture_id: str,
         tm: _Team,
         status: str,
@@ -626,7 +707,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         keeper is then not in the squad).
         """
         lineup_id = new_id()
-        session.add(
+        self.session.add(
             m.Lineup(
                 id=lineup_id,
                 fixture_id=fixture_id,
@@ -638,7 +719,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 data_source="DEMO",
             )  # fmt: skip
         )
-        session.flush()
+        self.session.flush()
         confirmed = status == "CONFIRMED"
         overrides = {o.player_name: o for o in (*([override] if override else []), *more_overrides)}
         starters: list[_Player] = []
@@ -687,9 +768,10 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                     minutes_certainty=Decimal("0.5000"),
                 )
             )
-        session.add_all(rows)
+        self.session.add_all(rows)
 
     def finish_fixture(
+        self,
         fixture_id: str,
         home: _Team,
         away: _Team,
@@ -712,11 +794,11 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 f = fixed if fixed is not None and fixed["player_name"] == p.name else None
                 position: Position = f["position"] if f else p.position
                 shots_rate, sot_share, assists_rate, passes_rate, tackles_rate = POSITION_RATES[position]
-                minutes = 90 if (p.position in ("GK", "CB") or f) else int_between(rng, 62, 90)
-                shots = f["shots"] if f else poisson(rng, (shots_rate * minutes) / 90)
-                sot = f["shots_on_target"] if f else binomial(rng, shots, sot_share)
-                goals = f["goals"] if f else binomial(rng, sot, 0.3)
-                assists = f["assists"] if f else poisson(rng, (assists_rate * minutes) / 90)
+                minutes = 90 if (p.position in ("GK", "CB") or f) else int_between(self.rng, 62, 90)
+                shots = f["shots"] if f else poisson(self.rng, (shots_rate * minutes) / 90)
+                sot = f["shots_on_target"] if f else binomial(self.rng, shots, sot_share)
+                goals = f["goals"] if f else binomial(self.rng, sot, 0.3)
+                assists = f["assists"] if f else poisson(self.rng, (assists_rate * minutes) / 90)
                 stats.append(
                     m.PlayerMatchStatistic(
                         id=new_id(),
@@ -729,8 +811,8 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                         shots_on_target=sot,
                         goals=goals,
                         assists=assists,
-                        passes=poisson(rng, (passes_rate * minutes) / 90),
-                        tackles=poisson(rng, (tackles_rate * minutes) / 90),
+                        passes=poisson(self.rng, (passes_rate * minutes) / 90),
+                        tackles=poisson(self.rng, (tackles_rate * minutes) / 90),
                         recorded_at=recorded_at,
                         data_source="DEMO",
                     )  # fmt: skip
@@ -743,7 +825,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                     fixture_id=fixture_id,
                     player_id=s.player_id,
                     team_id=s.team_id,
-                    minute=int_between(rng, 3, 90),
+                    minute=int_between(self.rng, 3, 90),
                     event_type="GOAL",
                     detail="DEMO goal",
                     recorded_at=recorded_at,
@@ -762,21 +844,21 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
             swap = swaps.get(t.key)
             for p in t.bench:
                 if swap is not None and swap[0] == p.name:
-                    minutes = int_between(rng2, 86, 90)
-                elif rng2() < 0.5:
-                    minutes = int_between(rng2, 8, 30)
+                    minutes = int_between(self.rng2, 86, 90)
+                elif self.rng2() < 0.5:
+                    minutes = int_between(self.rng2, 8, 30)
                 else:
                     continue  # an unused substitute: no statistics row
                 shots_rate, sot_share, assists_rate, passes_rate, tackles_rate = POSITION_RATES[p.position]
-                shots = poisson(rng2, (shots_rate * minutes) / 90)
-                sot = binomial(rng2, shots, sot_share)
-                goals = binomial(rng2, sot, 0.3)
+                shots = poisson(self.rng2, (shots_rate * minutes) / 90)
+                sot = binomial(self.rng2, shots, sot_share)
+                goals = binomial(self.rng2, sot, 0.3)
                 row = m.PlayerMatchStatistic(
                     id=new_id(), fixture_id=fixture_id, player_id=p.id, team_id=t.id,
                     position_played=p.position, minutes=minutes, shots=shots, shots_on_target=sot,
-                    goals=goals, assists=poisson(rng2, (assists_rate * minutes) / 90),
-                    passes=poisson(rng2, (passes_rate * minutes) / 90),
-                    tackles=poisson(rng2, (tackles_rate * minutes) / 90),
+                    goals=goals, assists=poisson(self.rng2, (assists_rate * minutes) / 90),
+                    passes=poisson(self.rng2, (passes_rate * minutes) / 90),
+                    tackles=poisson(self.rng2, (tackles_rate * minutes) / 90),
                     recorded_at=recorded_at, data_source="DEMO",
                 )  # fmt: skip
                 stats.append(row)
@@ -786,7 +868,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                         fixture_id=fixture_id,
                         player_id=p.id,
                         team_id=t.id,
-                        minute=int_between(rng2, 60, 90),
+                        minute=int_between(self.rng2, 60, 90),
                         event_type="GOAL",
                         detail="DEMO goal",
                         recorded_at=recorded_at,
@@ -796,18 +878,18 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 ]
         for s in stats:
             cross_rate, key_pass_rate = CROSS_RATES[cast(Position, s.position_played)]
-            s.crosses = poisson(rng2, (cross_rate * s.minutes) / 90)
-            s.key_passes = poisson(rng2, (key_pass_rate * s.minutes) / 90)
-        events += _shot_events(fixture_id, home, away, stats, recorded_at, rng2)
-        events += _set_piece_events(fixture_id, home, away, stats, names, round_index, recorded_at, rng2)
-        _add_expected_goals(stats, events, rng3)
-        session.add_all(stats)
-        session.add_all(events)
-        session.flush()
+            s.crosses = poisson(self.rng2, (cross_rate * s.minutes) / 90)
+            s.key_passes = poisson(self.rng2, (key_pass_rate * s.minutes) / 90)
+        events += _shot_events(fixture_id, home, away, stats, recorded_at, self.rng2)
+        events += _set_piece_events(fixture_id, home, away, stats, names, round_index, recorded_at, self.rng2)
+        _add_expected_goals(stats, events, self.rng3)
+        self.session.add_all(stats)
+        self.session.add_all(events)
+        self.session.flush()
         goals_by: dict[str, int] = {}
         for s in stats:
             goals_by[s.team_id] = goals_by.get(s.team_id, 0) + s.goals
-        session.execute(
+        self.session.execute(
             update(m.Fixture)
             .where(m.Fixture.id == fixture_id)
             .values(
@@ -819,6 +901,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         )
 
     def insert_prices(
+        self,
         fixture_id: str,
         player_id: str,
         table: tuple[PriceLine, ...],
@@ -826,6 +909,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         closing_at: dt.datetime | None = None,
     ) -> None:
         """Markets, selections and price history for one player at the fictional bookmakers."""
+        alpha, beta, gamma, delta = self.books
         snaps: list[m.OddsSnapshot] = []
         for line in table:
             for book, prices in (
@@ -837,7 +921,7 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 if prices is None:
                     continue
                 market_id = new_id()
-                session.add(
+                self.session.add(
                     m.Market(
                         id=market_id,
                         fixture_id=fixture_id,
@@ -847,16 +931,16 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                         line=_dec_or_none(line.line),
                         settlement_rules=demo_settlement_rules(line.market),
                         data_source="DEMO",
-                        created_at=now,
+                        created_at=self.now,
                     )  # fmt: skip
                 )
-                session.flush()
+                self.session.flush()
                 for i, sel in enumerate(line.selections):
                     odds = prices[i]
                     if odds is None:
                         continue
                     sel_id = new_id()
-                    session.add(
+                    self.session.add(
                         m.MarketSelection(
                             id=sel_id,
                             market_id=market_id,
@@ -868,26 +952,29 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                     # and further down by kick-off (the made-up market catches up).
                     first = i == 0
                     snaps.append(
-                        _snap(sel_id, _round2(odds, "1.02") if first else odds, decision_at - 15 * MIN, now)
+                        _snap(
+                            sel_id, _round2(odds, "1.02") if first else odds, decision_at - 15 * MIN, self.now
+                        )
                     )
-                    snaps.append(_snap(sel_id, odds, decision_at - 2 * MIN, now))
+                    snaps.append(_snap(sel_id, odds, decision_at - 2 * MIN, self.now))
                     if closing_at is not None:
                         closing = _round2(odds, "0.93") if first else _round2(odds, "1.03")
-                        snaps.append(_snap(sel_id, closing, closing_at, now))
-        session.flush()
-        session.add_all(snaps)
+                        snaps.append(_snap(sel_id, closing, closing_at, self.now))
+        self.session.flush()
+        self.session.add_all(snaps)
 
-    def insert_price_series(fixture_id: str, player_id: str, news_at: dt.datetime) -> None:
+    def insert_price_series(self, fixture_id: str, player_id: str, news_at: dt.datetime) -> None:
         """A price path, one snapshot a minute around the news (the official lineup).
 
         DemoBook Beta cuts the price a minute after the news; DemoBook Alpha keeps the old price.
         """
-        times = [news_at - MIN + i * MIN for i in range(int((now - news_at) / MIN) + 1)]
+        alpha, beta, _gamma, _delta = self.books
+        times = [news_at - MIN + i * MIN for i in range(int((self.now - news_at) / MIN) + 1)]
         snaps: list[m.OddsSnapshot] = []
         paths = ((alpha, LAG_PRICES.alpha, LAG_PRICES.alpha), (beta, LAG_PRICES.alpha, LAG_AFTER_NEWS))
         for book, before, after in paths:
             market_id = new_id()
-            session.add(
+            self.session.add(
                 m.Market(
                     id=market_id,
                     fixture_id=fixture_id,
@@ -897,13 +984,13 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                     line=_dec_or_none(LAG_PRICES.line),
                     settlement_rules=demo_settlement_rules(LAG_PRICES.market),
                     data_source="DEMO",
-                    created_at=now,
+                    created_at=self.now,
                 )  # fmt: skip
             )
-            session.flush()
+            self.session.flush()
             for i, sel in enumerate(LAG_PRICES.selections):
                 sel_id = new_id()
-                session.add(
+                self.session.add(
                     m.MarketSelection(
                         id=sel_id,
                         market_id=market_id,
@@ -914,183 +1001,163 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
                 for at in times:
                     odds = (after if at > news_at else before)[i]
                     assert odds is not None
-                    snaps.append(_snap(sel_id, odds, at, now))
-        session.flush()
-        session.add_all(snaps)
+                    snaps.append(_snap(sel_id, odds, at, self.now))
+        self.session.flush()
+        self.session.add_all(snaps)
 
-    def exec_deps(at: dt.datetime) -> ExecutionDeps:
+    def exec_deps(self, at: dt.datetime) -> ExecutionDeps:
         return ExecutionDeps(
-            session=session, odds_source=DemoOddsSource(), adapters=default_adapters(), now=lambda: at
+            session=self.session, odds_source=DemoOddsSource(), adapters=default_adapters(), now=lambda: at
         )
 
-    # -----------------------------------------------------------------
-    # Past matches: double round robin, one round a week, last round 3 days ago.
-    # -----------------------------------------------------------------
-    order = ["NBR", "EVR", "HCA", "MBU", "RCT", "SGW"]
-    first_leg: list[list[tuple[str, str]]] = []
-    rot = list(order)
-    for r in range(5):
-        pairs: list[tuple[str, str]] = []
-        for i in range(3):
-            ka, kb = rot[i], rot[5 - i]
-            pairs.append((ka, kb) if r % 2 == 0 else (kb, ka))
-        first_leg.append(pairs)
-        rot = [rot[0], rot[5], rot[1], rot[2], rot[3], rot[4]]
-    rounds = [*first_leg, *[[(a, h) for h, a in ps] for ps in first_leg]]
-    last_round_day = (now - 3 * DAY).replace(hour=12, minute=0, second=0, microsecond=0)
-
-    # Past matches where a defender played in attack. Paper bets are placed on these through the real flow.
-    featured: dict[int, dict[str, Any]] = {
-        7: {
-            "team": "MBU",
-            "override": _Override(
-                "Owen Hartley", "CF", "Centre-back moved up front as the main striker", "CONFIRMED"
-            ),
-            "fixed": {"shots": 3, "shots_on_target": 2, "goals": 1, "assists": 0},
-            "decisions": ["ACCEPT", "ACCEPT"],
-        },
-        8: {
-            "team": "NBR",
-            "override": _Override(
-                "Callum Reade",
-                "ST",
-                "Centre-back used as a striker because of injuries up front",
-                "CONFIRMED",
-            ),
-            "fixed": {"shots": 2, "shots_on_target": 0, "goals": 0, "assists": 0},
-            "decisions": ["ACCEPT", "REJECT"],
-        },
-        9: {
-            "team": "RCT",
-            "override": _Override(
-                "Felix Marsh", "LW", "Left-back pushed up to play as left winger", "CONFIRMED"
-            ),
-            "fixed": {"shots": 1, "shots_on_target": 1, "goals": 0, "assists": 1},
-            "decisions": ["ACCEPT", "NONE"],
-        },
-    }
-
-    def past_referee(round_index: int, match_index: int) -> m.Referee:
-        """Corin Ashdale takes the first match of every round with penalties (a strict referee);
-        the others share the rest in turn."""
-        if round_index in PENALTY_ROUNDS and match_index == 0:
-            return referees[0]
-        return referees[1 + (round_index * 3 + match_index) % (len(referees) - 1)]
-
-    for ri, pairs in enumerate(rounds):
-        round_start = last_round_day - (len(rounds) - 1 - ri) * 7 * DAY
-        for mi, (hk, ak) in enumerate(pairs):
-            home, away = team(hk), team(ak)
-            kickoff = round_start + [1, 3.5, 6][mi] * HOUR
-            fixture_id = insert_fixture(league.id, league_season, home, away, kickoff, past_referee(ri, mi))
-            feat = featured.get(ri)
-            if feat is None or feat["team"] not in (hk, ak):
+    def past_rounds(self) -> None:
+        """A double round robin, one round a week, the last round 3 days ago."""
+        order = [t.key for t in DEMO_TEAMS]
+        first_leg: list[list[tuple[str, str]]] = []
+        rot = list(order)
+        for r in range(5):
+            pairs: list[tuple[str, str]] = []
+            for i in range(3):
+                ka, kb = rot[i], rot[5 - i]
+                pairs.append((ka, kb) if r % 2 == 0 else (kb, ka))
+            first_leg.append(pairs)
+            rot = [rot[0], rot[5], rot[1], rot[2], rot[3], rot[4]]
+        rounds = [*first_leg, *[[(a, h) for h, a in ps] for ps in first_leg]]
+        last_round_day = (self.now - 3 * DAY).replace(hour=12, minute=0, second=0, microsecond=0)
+        for ri, pairs in enumerate(rounds):
+            round_start = last_round_day - (len(rounds) - 1 - ri) * 7 * DAY
+            for mi, (hk, ak) in enumerate(pairs):
+                home, away = self.team(hk), self.team(ak)
+                kickoff = round_start + [1, 3.5, 6][mi] * HOUR
+                fixture_id = self.insert_fixture(
+                    self.league.id, self.league_season, home, away, kickoff, self.past_referee(ri, mi)
+                )
+                feat = _FEATURED_ROUNDS.get(ri)
+                if feat is not None and feat["team"] in (hk, ak):
+                    self.featured_match(fixture_id, home, away, kickoff, ri, feat)
+                    continue
                 # Official lineups in the usual shapes. Early in the season Northbridge's bench
                 # player Rhys Calder started in central midfield instead of Joel Marsden.
                 swaps = {k: CALDER_SWAP for k in (hk, ak) if k == "NBR" and ri <= CALDER_LAST_START_ROUND}
                 for side in (home, away):
-                    insert_lineup(
+                    self.insert_lineup(
                         fixture_id, side, "CONFIRMED", USUAL_FORMATIONS[side.key], kickoff - 60 * MIN,
                         "DEMO official team sheet", swap=swaps.get(side.key),
                     )  # fmt: skip
-                finish_fixture(fixture_id, home, away, kickoff, round_index=ri, swaps=swaps)
-                continue
+                self.finish_fixture(fixture_id, home, away, kickoff, round_index=ri, swaps=swaps)
 
-            # A featured match: official lineups an hour before, prices, the engine, then decisions.
-            published_at = kickoff - 60 * MIN
-            decision_at = kickoff - 40 * MIN
-            click_at = kickoff - 35 * MIN
-            override: _Override = feat["override"]
-            for side in (home, away):
-                insert_lineup(
-                    fixture_id, side, "CONFIRMED",
-                    USUAL_FORMATIONS[side.key],
-                    published_at, "DEMO official team sheet",
-                    override if side.key == feat["team"] else None,
-                )  # fmt: skip
-            featured_player = player_by_name(override.player_name)
-            insert_prices(
-                fixture_id, featured_player.id, PRICES_DEFENDER_STYLE, decision_at, kickoff - 2 * MIN
-            )
-            summary.past_engine.append(
-                run_engine(session, EngineOptions(user_id, decision_at, [fixture_id], "DEMO"))
-            )
+    def past_referee(self, round_index: int, match_index: int) -> m.Referee:
+        """Corin Ashdale takes the first match of every round with penalties (a strict referee);
+        the others share the rest in turn."""
+        if round_index in PENALTY_ROUNDS and match_index == 0:
+            return self.referees[0]
+        return self.referees[1 + (round_index * 3 + match_index) % (len(self.referees) - 1)]
 
-            recs = session.scalars(
-                select(m.Recommendation.id)
-                .where(m.Recommendation.fixture_id == fixture_id)
-                .order_by(m.Recommendation.expected_value.desc(), m.Recommendation.id)
-            ).all()
-            for i, rec_id in enumerate(recs):
-                decision = feat["decisions"][i] if i < len(feat["decisions"]) else "NONE"
-                if decision == "ACCEPT":
-                    rec = get_recommendation(session, user_id, rec_id, click_at)
-                    outcome = accept_recommendation(
-                        exec_deps(click_at),
-                        user_id,
-                        rec_id,
-                        AcceptRecommendationRequest(
-                            idempotency_key=str(uuid.uuid4()),
-                            seen_odds=rec.quote.odds,
-                            seen_stake=Money(
-                                amount=rec.proposed_stake.amount, currency=rec.proposed_stake.currency
-                            ),
-                        ),
-                    )
-                    if outcome.outcome == "SUBMITTED":
-                        summary.paper_bets_placed += 1
-                    else:
-                        log(
-                            f"Seed note: a past DEMO paper bet was not placed "
-                            f"({outcome.outcome}: {outcome.reason})."
-                        )
-                elif decision == "REJECT":
-                    reject_recommendation(
-                        exec_deps(click_at),
-                        user_id,
-                        rec_id,
-                        RejectRecommendationRequest(
-                            reason="TOO_RISKY", note="DEMO: one bet on this player is enough."
-                        ),
-                    )
-
-            finish_fixture(
-                fixture_id, home, away, kickoff,
-                {"player_name": override.player_name, "position": override.position, **feat["fixed"]},
-                round_index=ri,
+    def featured_match(
+        self,
+        fixture_id: str,
+        home: _Team,
+        away: _Team,
+        kickoff: dt.datetime,
+        round_index: int,
+        feat: dict[str, Any],
+    ) -> None:
+        """Official lineups an hour before, prices, the engine, the decisions, then the result."""
+        published_at = kickoff - 60 * MIN
+        decision_at = kickoff - 40 * MIN
+        override: _Override = feat["override"]
+        for side in (home, away):
+            self.insert_lineup(
+                fixture_id, side, "CONFIRMED",
+                USUAL_FORMATIONS[side.key],
+                published_at, "DEMO official team sheet",
+                override if side.key == feat["team"] else None,
             )  # fmt: skip
-            settle_paper_bets(session, user_id, kickoff + 2 * HOUR + 5 * MIN)
-            session.commit()
-
-    # -----------------------------------------------------------------
-    # Upcoming matches (2 to 72 hours ahead).
-    # -----------------------------------------------------------------
-    upcoming = [
-        ("NBR", "HCA", 2.25, "league"),
-        ("EVR", "MBU", 26, "league"),
-        ("MBU", "RCT", 40, "league"),
-        ("RCT", "SGW", 50, "league"),
-        ("SGW", "NBR", 68, "cup"),
-    ]
-    upcoming_ids: list[str] = []
-    for ui, (home_key, away_key, in_hours, comp) in enumerate(upcoming):
-        kickoff = _floor_5min(now + dt.timedelta(hours=in_hours))
-        is_league = comp == "league"
-        upcoming_ids.append(
-            insert_fixture(
-                (league if is_league else cup).id,
-                league_season if is_league else cup_season,
-                team(home_key),
-                team(away_key),
-                kickoff,
-                # The first upcoming match gets the strict referee (penalty-responsibility).
-                referees[0] if ui == 0 else referees[1 + ui % (len(referees) - 1)],
-            )
+        featured_player = self.player_by_name(override.player_name)
+        self.insert_prices(
+            fixture_id, featured_player.id, PRICES_DEFENDER_STYLE, decision_at, kickoff - 2 * MIN
         )
-    summary.upcoming_fixtures = len(upcoming_ids)
-    u1, u2, u3, _u_unknown, u_cup = upcoming_ids
+        self.summary.past_engine.append(
+            run_engine(self.session, EngineOptions(self.user_id, decision_at, [fixture_id], "DEMO"))
+        )
+        self.past_paper_bets(fixture_id, feat["decisions"], kickoff - 35 * MIN)
+        self.finish_fixture(
+            fixture_id, home, away, kickoff,
+            {"player_name": override.player_name, "position": override.position, **feat["fixed"]},
+            round_index=round_index,
+        )  # fmt: skip
+        settle_paper_bets(self.session, self.user_id, kickoff + 2 * HOUR + 5 * MIN)
+        self.session.commit()
+
+    def past_paper_bets(self, fixture_id: str, decisions: list[str], click_at: dt.datetime) -> None:
+        """Decide the match's tips, best first, through the real ACCEPT BET and DON'T BET flow."""
+        recs = self.session.scalars(
+            select(m.Recommendation.id)
+            .where(m.Recommendation.fixture_id == fixture_id)
+            .order_by(m.Recommendation.expected_value.desc(), m.Recommendation.id)
+        ).all()
+        for i, rec_id in enumerate(recs):
+            decision = decisions[i] if i < len(decisions) else "NONE"
+            if decision == "ACCEPT":
+                rec = get_recommendation(self.session, self.user_id, rec_id, click_at)
+                outcome = accept_recommendation(
+                    self.exec_deps(click_at),
+                    self.user_id,
+                    rec_id,
+                    AcceptRecommendationRequest(
+                        idempotency_key=str(uuid.uuid4()),
+                        seen_odds=rec.quote.odds,
+                        seen_stake=Money(
+                            amount=rec.proposed_stake.amount, currency=rec.proposed_stake.currency
+                        ),
+                    ),
+                )
+                if outcome.outcome == "SUBMITTED":
+                    self.summary.paper_bets_placed += 1
+                else:
+                    self.log(
+                        f"Seed note: a past DEMO paper bet was not placed "
+                        f"({outcome.outcome}: {outcome.reason})."
+                    )
+            elif decision == "REJECT":
+                reject_recommendation(
+                    self.exec_deps(click_at),
+                    self.user_id,
+                    rec_id,
+                    RejectRecommendationRequest(
+                        reason="TOO_RISKY", note="DEMO: one bet on this player is enough."
+                    ),
+                )
+
+    def upcoming_fixtures(self) -> list[str]:
+        """Five upcoming matches, 2 to 72 hours ahead."""
+        upcoming = [
+            ("NBR", "HCA", 2.25, "league"),
+            ("EVR", "MBU", 26, "league"),
+            ("MBU", "RCT", 40, "league"),
+            ("RCT", "SGW", 50, "league"),
+            ("SGW", "NBR", 68, "cup"),
+        ]
+        ids: list[str] = []
+        for ui, (home_key, away_key, in_hours, comp) in enumerate(upcoming):
+            kickoff = _floor_5min(self.now + dt.timedelta(hours=in_hours))
+            is_league = comp == "league"
+            ids.append(
+                self.insert_fixture(
+                    (self.league if is_league else self.cup).id,
+                    self.league_season if is_league else self.cup_season,
+                    self.team(home_key),
+                    self.team(away_key),
+                    kickoff,
+                    # The first upcoming match gets the strict referee (penalty-responsibility).
+                    self.referees[0] if ui == 0 else self.referees[1 + ui % (len(self.referees) - 1)],
+                )
+            )
+        self.summary.upcoming_fixtures = len(ids)
+        return ids
 
     def observe(
+        self,
         fixture_id: str,
         player_name: str,
         team_key: str,
@@ -1100,12 +1167,12 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
         source: str,
         at: dt.datetime,
     ) -> None:
-        session.add(
+        self.session.add(
             m.TacticalObservation(
                 id=new_id(),
                 fixture_id=fixture_id,
-                player_id=player_by_name(player_name).id,
-                team_id=team(team_key).id,
+                player_id=self.player_by_name(player_name).id,
+                team_id=self.team(team_key).id,
                 kind=kind,
                 description=description,
                 certainty=certainty,
@@ -1115,147 +1182,165 @@ def _seed_into(session: Session, now: dt.datetime, user_id: str, log: Callable[[
             )  # fmt: skip
         )
 
-    # 1) Official (CONFIRMED) lineups, Northbridge v Harbour City.
-    official_at = now - 12 * MIN
-    official_source = "DEMO official team sheet"
-    # Northbridge: a centre-back starts as striker (defender-to-attacker), and the bench player
-    # Rhys Calder starts in midfield after weeks on the bench (expected-minutes-mismatch).
-    insert_lineup(
-        u1, team("NBR"), "CONFIRMED", "4-4-2", official_at, official_source,
-        _Override("Callum Reade", "ST", "Centre-back named as striker next to Marco Bellini", "CONFIRMED"),
-        swap=CALDER_SWAP,
-    )  # fmt: skip
-    # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak, with
-    # the strict referee Corin Ashdale), the holding midfielder drops into central defence
-    # (position-mismatch), and the usual keeper Erik Solberg is injured, so the stand-in Ansel
-    # Brightwater starts in goal (goalkeeper-change for Northbridge's striker Marco Bellini).
-    insert_lineup(
-        u1, team("HCA"), "CONFIRMED", "4-3-3", official_at, official_source,
-        _Override("Hugo Ferrant", "CB", "Holding midfielder named at centre-back", "CONFIRMED"),
-        absent=("Dario Conti", "Erik Solberg"), swap=("Lewin Okafor", "Dario Conti"), keeper_out=True,
-    )  # fmt: skip
-    insert_prices(u1, player_by_name("Callum Reade").id, PRICES_PARTLY_ADJUSTED, now)
-    insert_prices(u1, player_by_name("Rhys Calder").id, PRICES_BENCH_PLAYER_STARTS, now)
-    insert_prices(u1, player_by_name("Pavel Novak").id, PRICES_STAND_IN_PENALTY_TAKER, now)
-    insert_prices(u1, player_by_name("Hugo Ferrant").id, PRICES_MIDFIELDER_AT_CENTRE_BACK, now)
-    insert_prices(u1, player_by_name("Ricky Shaw").id, PRICES_ONE_GENEROUS_BOOKMAKER, now)
-    insert_prices(u1, player_by_name("Marco Bellini").id, PRICES_STAND_IN_KEEPER, now)
-    # Market lag: after the official lineup DemoBook Beta cut Kieran Doyle's price, Alpha did not.
-    insert_price_series(u1, player_by_name("Kieran Doyle").id, official_at)
-    observe(
-        u1, "Callum Reade", "NBR", "ROLE_CHANGE",
-        "Callum Reade, usually a centre-back, is named as a striker on the DEMO team sheet.",
-        "CONFIRMED", official_source, official_at,
-    )  # fmt: skip
-    observe(
-        u1, "Dario Conti", "HCA", "AVAILABILITY_INJURED",
-        "Dario Conti is out injured, says the made-up club statement.",
-        "CONFIRMED", "DEMO club news", now - 3 * HOUR,
-    )  # fmt: skip
-    observe(
-        u1, "Erik Solberg", "HCA", "AVAILABILITY_INJURED",
-        "Goalkeeper Erik Solberg is out injured, says the made-up club statement.",
-        "CONFIRMED", "DEMO club news", now - 3 * HOUR,
-    )  # fmt: skip
+    def upcoming_scenarios(self, upcoming_ids: list[str]) -> None:
+        """One fictional scenario per pre-match strategy skill, then the engine on the upcoming matches."""
+        u1, u2, u3, _u_unknown, u_cup = upcoming_ids
 
-    # 2) EXPECTED lineups, Eastvale v Millbrook: a left-back expected on the left wing
-    # (defender-to-attacker), and Millbrook's right-back expected in right midfield (advanced-full-back).
-    expected_at = now - 25 * MIN
-    expected_source = "DEMO expected lineup (made-up press reports)"
-    insert_lineup(
-        u2, team("EVR"), "EXPECTED", "3-4-3", expected_at, expected_source,
-        _Override(
-            "Jonah Whitlock", "LW",
-            "Left-back expected to push up as a left winger in a back three system", "INFERRED",
-        ),
-    )  # fmt: skip
-    insert_lineup(
-        u2, team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source,
-        _Override("Andre Lucas", "RM", "Right-back expected in right midfield", "INFERRED"),
-    )  # fmt: skip
-    insert_prices(u2, player_by_name("Jonah Whitlock").id, PRICES_DEFENDER_STYLE, now)
-    insert_prices(u2, player_by_name("Andre Lucas").id, PRICES_FULL_BACK_IN_MIDFIELD, now)
-    observe(
-        u2, "Jonah Whitlock", "EVR", "ROLE_CHANGE",
-        "Made-up press reports expect left-back Jonah Whitlock to play much higher, on the left wing.",
-        "INFERRED", expected_source, expected_at,
-    )  # fmt: skip
-    observe(
-        u2, "Andre Lucas", "MBU", "INSTRUCTION_OVERLAPPING",
-        "Made-up press reports expect Andre Lucas to push high and wide on the right.",
-        "INFERRED", expected_source, expected_at,
-    )  # fmt: skip
+        # 1) Official (CONFIRMED) lineups, Northbridge v Harbour City.
+        official_at = self.now - 12 * MIN
+        official_source = "DEMO official team sheet"
+        # Northbridge: a centre-back starts as striker (defender-to-attacker), and the bench player
+        # Rhys Calder starts in midfield after weeks on the bench (expected-minutes-mismatch).
+        self.insert_lineup(
+            u1, self.team("NBR"), "CONFIRMED", "4-4-2", official_at, official_source,
+            _Override(
+                "Callum Reade", "ST", "Centre-back named as striker next to Marco Bellini", "CONFIRMED"
+            ),
+            swap=CALDER_SWAP,
+        )  # fmt: skip
+        # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak, with
+        # the strict referee Corin Ashdale), the holding midfielder drops into central defence
+        # (position-mismatch), and the usual keeper Erik Solberg is injured, so the stand-in Ansel
+        # Brightwater starts in goal (goalkeeper-change for Northbridge's striker Marco Bellini).
+        self.insert_lineup(
+            u1, self.team("HCA"), "CONFIRMED", "4-3-3", official_at, official_source,
+            _Override("Hugo Ferrant", "CB", "Holding midfielder named at centre-back", "CONFIRMED"),
+            absent=("Dario Conti", "Erik Solberg"), swap=("Lewin Okafor", "Dario Conti"), keeper_out=True,
+        )  # fmt: skip
+        self.insert_prices(u1, self.player_by_name("Callum Reade").id, PRICES_PARTLY_ADJUSTED, self.now)
+        self.insert_prices(u1, self.player_by_name("Rhys Calder").id, PRICES_BENCH_PLAYER_STARTS, self.now)
+        self.insert_prices(u1, self.player_by_name("Pavel Novak").id, PRICES_STAND_IN_PENALTY_TAKER, self.now)
+        self.insert_prices(
+            u1, self.player_by_name("Hugo Ferrant").id, PRICES_MIDFIELDER_AT_CENTRE_BACK, self.now
+        )
+        self.insert_prices(u1, self.player_by_name("Ricky Shaw").id, PRICES_ONE_GENEROUS_BOOKMAKER, self.now)
+        self.insert_prices(u1, self.player_by_name("Marco Bellini").id, PRICES_STAND_IN_KEEPER, self.now)
+        # Market lag: after the official lineup DemoBook Beta cut Kieran Doyle's price, Alpha did not.
+        self.insert_price_series(u1, self.player_by_name("Kieran Doyle").id, official_at)
+        self.observe(
+            u1, "Callum Reade", "NBR", "ROLE_CHANGE",
+            "Callum Reade, usually a centre-back, is named as a striker on the DEMO team sheet.",
+            "CONFIRMED", official_source, official_at,
+        )  # fmt: skip
+        self.observe(
+            u1, "Dario Conti", "HCA", "AVAILABILITY_INJURED",
+            "Dario Conti is out injured, says the made-up club statement.",
+            "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
+        )  # fmt: skip
+        self.observe(
+            u1, "Erik Solberg", "HCA", "AVAILABILITY_INJURED",
+            "Goalkeeper Erik Solberg is out injured, says the made-up club statement.",
+            "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
+        )  # fmt: skip
 
-    # 3) EXPECTED lineups, Millbrook v Redcliff: Redcliff are expected to switch to a back three
-    # (formation-change), and Redcliff's leaky left side meets Millbrook's right winger (opponent-weakness).
-    insert_lineup(u3, team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source)
-    insert_lineup(u3, team("RCT"), "EXPECTED", "3-5-2", expected_at, expected_source)
-    insert_prices(u3, player_by_name("Felix Marsh").id, PRICES_NEW_SHAPE, now)
-    insert_prices(u3, player_by_name("Eli Brook").id, PRICES_WEAK_SIDE, now)
+        # 2) EXPECTED lineups, Eastvale v Millbrook: a left-back expected on the left wing
+        # (defender-to-attacker), and Millbrook's right-back expected in right midfield (advanced-full-back).
+        expected_at = self.now - 25 * MIN
+        expected_source = "DEMO expected lineup (made-up press reports)"
+        self.insert_lineup(
+            u2, self.team("EVR"), "EXPECTED", "3-4-3", expected_at, expected_source,
+            _Override(
+                "Jonah Whitlock", "LW",
+                "Left-back expected to push up as a left winger in a back three system", "INFERRED",
+            ),
+        )  # fmt: skip
+        self.insert_lineup(
+            u2, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source,
+            _Override("Andre Lucas", "RM", "Right-back expected in right midfield", "INFERRED"),
+        )  # fmt: skip
+        self.insert_prices(u2, self.player_by_name("Jonah Whitlock").id, PRICES_DEFENDER_STYLE, self.now)
+        self.insert_prices(u2, self.player_by_name("Andre Lucas").id, PRICES_FULL_BACK_IN_MIDFIELD, self.now)
+        self.observe(
+            u2, "Jonah Whitlock", "EVR", "ROLE_CHANGE",
+            "Made-up press reports expect left-back Jonah Whitlock to play much higher, on the left wing.",
+            "INFERRED", expected_source, expected_at,
+        )  # fmt: skip
+        self.observe(
+            u2, "Andre Lucas", "MBU", "INSTRUCTION_OVERLAPPING",
+            "Made-up press reports expect Andre Lucas to push high and wide on the right.",
+            "INFERRED", expected_source, expected_at,
+        )  # fmt: skip
 
-    # 4) Redcliff v Stonegate has no lineup yet: UNKNOWN. Nothing to insert.
+        # 3) EXPECTED lineups, Millbrook v Redcliff: Redcliff are expected to switch to a back three
+        # (formation-change), and Redcliff's leaky left side meets Millbrook's right winger
+        # (opponent-weakness).
+        self.insert_lineup(u3, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source)
+        self.insert_lineup(u3, self.team("RCT"), "EXPECTED", "3-5-2", expected_at, expected_source)
+        self.insert_prices(u3, self.player_by_name("Felix Marsh").id, PRICES_NEW_SHAPE, self.now)
+        self.insert_prices(u3, self.player_by_name("Eli Brook").id, PRICES_WEAK_SIDE, self.now)
 
-    # 5) Cup match: a right-back MIGHT play on the wing, but nobody is sure, so defender-to-attacker
-    # abstains. Stonegate's usual corner and free-kick taker is suspended (set-piece-responsibility).
-    insert_lineup(
-        u_cup, team("SGW"), "EXPECTED", "4-3-3", expected_at, expected_source,
-        _Override("Danny Pryce", "RW", "Right-back rumoured to play right wing (unconfirmed)", "UNCERTAIN"),
-        absent=("Joe Barnaby",), swap=("Vince Harrow", "Joe Barnaby"),
-    )  # fmt: skip
-    insert_prices(u_cup, player_by_name("Danny Pryce").id, PRICES_ONE_BOOKMAKER_ONLY, now)
-    insert_prices(u_cup, player_by_name("Stefan Ilic").id, PRICES_STAND_IN_SET_PIECE_TAKER, now)
-    observe(
-        u_cup, "Joe Barnaby", "SGW", "AVAILABILITY_SUSPENDED",
-        "Joe Barnaby is suspended for the cup match, says the made-up competition notice.",
-        "CONFIRMED", "DEMO competition notice", now - 5 * HOUR,
-    )  # fmt: skip
+        # 4) Redcliff v Stonegate has no lineup yet: UNKNOWN. Nothing to insert.
 
-    summary.upcoming_engine = run_engine(session, EngineOptions(user_id, now, upcoming_ids, "DEMO"))
+        # 5) Cup match: a right-back MIGHT play on the wing, but nobody is sure, so defender-to-attacker
+        # abstains. Stonegate's usual corner and free-kick taker is suspended (set-piece-responsibility).
+        self.insert_lineup(
+            u_cup, self.team("SGW"), "EXPECTED", "4-3-3", expected_at, expected_source,
+            _Override(
+                "Danny Pryce", "RW", "Right-back rumoured to play right wing (unconfirmed)", "UNCERTAIN"
+            ),
+            absent=("Joe Barnaby",), swap=("Vince Harrow", "Joe Barnaby"),
+        )  # fmt: skip
+        self.insert_prices(u_cup, self.player_by_name("Danny Pryce").id, PRICES_ONE_BOOKMAKER_ONLY, self.now)
+        self.insert_prices(
+            u_cup, self.player_by_name("Stefan Ilic").id, PRICES_STAND_IN_SET_PIECE_TAKER, self.now
+        )
+        self.observe(
+            u_cup, "Joe Barnaby", "SGW", "AVAILABILITY_SUSPENDED",
+            "Joe Barnaby is suspended for the cup match, says the made-up competition notice.",
+            "CONFIRMED", "DEMO competition notice", self.now - 5 * HOUR,
+        )  # fmt: skip
 
-    notify(
-        session, user_id=user_id, kind="LINEUP_CHANGE",
-        title="Official lineup: Callum Reade starts as striker",
-        body="Northbridge FC named centre-back Callum Reade as a striker against Harbour City Athletic. "
-        "DEMO data, made-up match.",
-        link="/fixtures", at=official_at,
-    )  # fmt: skip
-    notify(
-        session, user_id=user_id, kind="LINEUP_CHANGE",
-        title="Expected lineup: Jonah Whitlock on the left wing",
-        body="Eastvale Rovers are expected to play left-back Jonah Whitlock much further forward. "
-        "Not official yet. DEMO data, made-up match.",
-        link="/fixtures", at=expected_at,
-    )  # fmt: skip
-    session.flush()
+        self.summary.upcoming_engine = run_engine(
+            self.session, EngineOptions(self.user_id, self.now, upcoming_ids, "DEMO")
+        )
 
-    # Old notifications are shown as already read.
-    session.execute(
-        update(m.Notification)
-        .where(m.Notification.user_id == user_id, m.Notification.created_at < now - 12 * HOUR)
-        .values(read_at=m.Notification.created_at)
-    )
+        notify(
+            self.session, user_id=self.user_id, kind="LINEUP_CHANGE",
+            title="Official lineup: Callum Reade starts as striker",
+            body="Northbridge FC named centre-back Callum Reade as a striker against Harbour City Athletic. "
+            "DEMO data, made-up match.",
+            link="/fixtures", at=official_at,
+        )  # fmt: skip
+        notify(
+            self.session, user_id=self.user_id, kind="LINEUP_CHANGE",
+            title="Expected lineup: Jonah Whitlock on the left wing",
+            body="Eastvale Rovers are expected to play left-back Jonah Whitlock much further forward. "
+            "Not official yet. DEMO data, made-up match.",
+            link="/fixtures", at=expected_at,
+        )  # fmt: skip
+        self.session.flush()
 
-    recompute_wallet(session, wallet_id, now, "RECALCULATED")
-    audit(
-        session,
-        user_id=user_id,
-        actor="system",
-        action=SEED_DONE_ACTION,
-        entity_type="data_provider",
-        entity_id=paper.id,
-        detail=(
-            f"DEMO data created: {summary.teams} made-up clubs, {summary.players} made-up players, "
-            f"{summary.fixtures} matches, {summary.paper_bets_placed} past paper bets."
-        ),
-        data={"upcomingEngine": summary.upcoming_engine.as_dict()},
-        at=now,
-    )
-    recommended = summary.upcoming_engine.recommended
-    log(
-        f"DEMO data created: {summary.fixtures} made-up matches ({summary.upcoming_fixtures} upcoming), "
-        f"{recommended} new tips from the engine, {summary.paper_bets_placed} past paper bets."
-    )
-    return summary
+    def mark_complete(self) -> None:
+        """Mark old notifications read, recompute the wallet and write the completion marker."""
+        upcoming = self.summary.upcoming_engine
+        assert upcoming is not None  # set by upcoming_scenarios
+        # Old notifications are shown as already read.
+        self.session.execute(
+            update(m.Notification)
+            .where(m.Notification.user_id == self.user_id, m.Notification.created_at < self.now - 12 * HOUR)
+            .values(read_at=m.Notification.created_at)
+        )
+
+        recompute_wallet(self.session, self.wallet_id, self.now, "RECALCULATED")
+        summary = self.summary
+        audit(
+            self.session,
+            user_id=self.user_id,
+            actor="system",
+            action=SEED_DONE_ACTION,
+            entity_type="data_provider",
+            entity_id=self.paper.id,
+            detail=(
+                f"DEMO data created: {summary.teams} made-up clubs, {summary.players} made-up players, "
+                f"{summary.fixtures} matches, {summary.paper_bets_placed} past paper bets."
+            ),
+            data={"upcomingEngine": upcoming.as_dict()},
+            at=self.now,
+        )
+        self.log(
+            f"DEMO data created: {summary.fixtures} made-up matches ({summary.upcoming_fixtures} upcoming), "
+            f"{upcoming.recommended} new tips from the engine, {summary.paper_bets_placed} past paper bets."
+        )
 
 
 def _snap(selection_id: str, odds: str, captured_at: dt.datetime, now: dt.datetime) -> m.OddsSnapshot:
@@ -1388,7 +1473,6 @@ def upcoming_demo_fixture_ids(session: Session, now: dt.datetime) -> list[str]:
 __all__ = [
     "PAPER_PROVIDER_KEY",
     "SeedSummary",
-    "cast",
     "demo_is_stale",
     "ensure_demo_data",
     "is_demo_seeded",

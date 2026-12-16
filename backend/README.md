@@ -8,7 +8,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
 | `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
-| `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
+| `betai.api` | FastAPI app factory `betai.api.app:create_app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
 | `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow, with one fictional scenario per pre-match strategy skill. |
 | `betai.execution` | the execution queue handoff (ADR 0018): the message format (`{"intentId"}` only), the SQS sender the API uses with `EXECUTION_HANDOFF=queue`, and the execution worker Lambda `betai.execution.lambda_handler.handler`, which hands each message to `execute_queued_intent` in the execution service with the paper adapter only. |
 
@@ -52,7 +52,7 @@ uv run python scripts/build_lambda.py     # build dist/api.zip
 ```powershell
 cd backend
 $env:STAGE = "local"
-uv run betai-api                     # or: uv run uvicorn betai.api.app:app --port 4000
+uv run betai-api                     # or: uv run uvicorn betai.api.app:create_app --factory --port 4000
 ```
 
 - Listens on `http://127.0.0.1:4000` (`HOST`, `PORT`). Interactive docs at `/docs` (local stage only).
