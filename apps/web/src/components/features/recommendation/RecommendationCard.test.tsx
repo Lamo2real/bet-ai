@@ -176,7 +176,7 @@ describe('RecommendationCard', () => {
     await user.click(screen.getByRole('button', { name: /accept bet/i }));
     const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
     // One line says whose money it is; the table carries the exact terms.
-    expect(sheet).toHaveTextContent('Paper bet, no real money is used.');
+    expect(sheet).toHaveTextContent('Paper bet. No real money is used.');
     const summary = sheet.querySelector('.accept-summary') as HTMLElement;
     expect(summary).toHaveTextContent('The betAlex Demoson: Over 0.5 shots on target');
     expect(summary).toHaveTextContent('BookmakerDemoBook Alpha');
@@ -224,7 +224,7 @@ describe('RecommendationCard', () => {
     const row = within(within(sheet).getByRole('table')).getByRole('row', { name: /Pays back if it wins/ });
     expect(row).toHaveTextContent('EUR 25.00');
     expect(row).toHaveTextContent('EUR 12.21');
-    expect(sheet).toHaveTextContent('Paper bet, no real money is used.');
+    expect(sheet).toHaveTextContent('Paper bet. No real money is used.');
   });
 
   it('ACCEPT: NEEDS_REAPPROVAL shows old vs new and asks again with a new key', async () => {

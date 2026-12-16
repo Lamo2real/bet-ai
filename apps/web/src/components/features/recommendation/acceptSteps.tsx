@@ -42,7 +42,7 @@ const LOSS_LIMIT_CODES = new Set(['DAILY_LOSS', 'PROVIDER_DAILY_LOSS_CAP']);
 
 /** The one line that says whose money this is. The summary table carries the facts. */
 function moneyLine(rec: Recommendation): string {
-  return rec.mode === 'PAPER' ? 'Paper bet, no real money is used.' : `Real money will be taken from your ${rec.quote.bookmaker} account.`;
+  return rec.mode === 'PAPER' ? 'Paper bet. No real money is used.' : `Real money will be taken from your ${rec.quote.bookmaker} account.`;
 }
 
 /**
