@@ -1,8 +1,10 @@
-"""ACCEPT BET, DON'T BET and reconciliation (docs/ARCHITECTURE.md section 5).
+"""ACCEPT BET, DON'T BET and the bookmaker calls behind them (docs/ARCHITECTURE.md section 5).
 
-This module is the ONLY place that creates bet intents and the ONLY place that calls a
-bookmaker adapter (``adapter.submit`` and ``adapter.get_status``). A test scans the source tree
-to keep it that way.
+This module is the ONLY place that creates bet intents and bet rows and the ONLY place that calls a
+bookmaker adapter (``adapter.submit`` in ``_submit`` and ``adapter.get_status`` in ``query_status``).
+A test scans the source tree to keep it that way. The reconciliation steps around the status query
+(which intents to look at, what each answer means) live in ``betai.services.reconciliation``, which
+asks for the status and records an accepted bet only through the helpers exported here.
 
 Safety rules:
 
@@ -19,7 +21,7 @@ Safety rules:
   crash can never hide a bet. The adapter answer is stored in transaction 2.
 * An unclear answer, an exception or an answer that does not make sense becomes
   SUBMISSION_UNKNOWN, which blocks any new submission until reconciled. No blind retries: the
-  only call after an unclear answer is a status query (``reconcile_intent``).
+  only call after an unclear answer is a status query (``reconciliation.reconcile_intent``).
 * Every state change goes through the core transition table and writes a bet_status_events row
   and an audit event.
 * LIVE mode is blocked: only the paper adapter exists.
@@ -55,7 +57,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Protocol, cast
 
-from sqlalchemy import CursorResult, func, select, text, update
+from sqlalchemy import CursorResult, select, text, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -101,7 +104,7 @@ from betai.core.schemas import (
     Settings,
     SubmittedOutcome,
 )
-from betai.core.stake import StakeResult, compute_stake
+from betai.core.stake import StakeInput, StakeResult, compute_stake
 from betai.core.state_machine import blocks_resubmission, initial_history_entry, transition
 from betai.db import models as m
 from betai.services.basics import audit, notify
@@ -123,12 +126,17 @@ log = logging.getLogger("betai.execution")
 
 LIVE_DISABLED_MESSAGE = "Real-money betting is switched off until a real bookmaker is connected and tested."
 STOP_MESSAGE = "Betting is paused because the STOP BETTING switch is on."
-ALREADY_DECIDED_MESSAGE = "You already chose DON'T BET for this tip."
-INVALIDATED_MESSAGE = "This tip is no longer valid because the facts behind it changed."
-EXPIRED_MESSAGE = "This tip has expired. Things may have changed, so we do not bet on it."
+ALREADY_DECIDED_MESSAGE = "You already chose Don't bet for this pick."
+INVALIDATED_MESSAGE = "This pick is no longer valid because the facts behind it changed."
+EXPIRED_MESSAGE = "This pick has expired. Things may have changed, so we do not bet on it."
 KEY_REUSED_MESSAGE = (
     "This request key was already used for a different bet. Please reload the page and try again."
 )
+CHECKING_EARLIER_MESSAGE = (
+    "We are still checking whether your earlier bet on this pick went through. "
+    "No new bet is placed until we know."
+)
+ALREADY_BET_MESSAGE = "You already have a bet on this pick. We never place the same bet twice."
 
 #: Risk codes that also create a RISK_LIMIT notification.
 LIMIT_CODES = frozenset(
@@ -262,11 +270,6 @@ def persist_transition(
     return nxt
 
 
-# ---------------------------------------------------------------------------
-# Risk context
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class RiskContext:
     open_exposure: str
@@ -381,8 +384,6 @@ def _stake_for(
     rec: Recommendation,
     odds: str,
 ) -> StakeResult:
-    from betai.core.stake import StakeInput
-
     return compute_stake(
         StakeInput(
             settings=settings,
@@ -405,30 +406,29 @@ def _currency_message(wallet_currency: str, settings_currency: str) -> str:
     )
 
 
-def _lock_user(session: Session, user_id: str) -> None:
-    """Serialise bet creation for one user until the transaction ends."""
+def lock_user(session: Session, user_id: str) -> None:
+    """Serialise every bet decision for one user (ACCEPT BET, DON'T BET, the queue worker and
+    reconciliation) until the transaction ends."""
     session.execute(
         text("select pg_advisory_xact_lock(hashtextextended(:k, 0))"), {"k": f"bet-exec:{user_id}"}
     )
 
 
-# ---------------------------------------------------------------------------
-# ACCEPT BET
-# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class _Click:
+    """One ACCEPT BET click: what a refusal needs to record why the bet was stopped."""
+
+    deps: ExecutionDeps
+    user_id: str
+    recommendation_id: str
+    body: AcceptRecommendationRequest
+    now: dt.datetime
 
 
-def _blocked_outcome(
-    deps: ExecutionDeps,
-    user_id: str,
-    recommendation_id: str,
-    body: AcceptRecommendationRequest,
-    now: dt.datetime,
-    code: str,
-    reason: str,
-    data: dict[str, Any] | None = None,
-) -> BlockedOutcome:
+def _refuse(click: _Click, code: str, reason: str, data: dict[str, Any] | None = None) -> BlockedOutcome:
     """Record why a bet was stopped (audit, and a notification for limit codes) and answer BLOCKED."""
-    s = deps.session
+    s, user_id, recommendation_id = click.deps.session, click.user_id, click.recommendation_id
+    body, now = click.body, click.now
     audit(
         s,
         user_id=user_id,
@@ -453,7 +453,7 @@ def _blocked_outcome(
             kind="RISK_LIMIT",
             title="A bet was stopped by your safety limits",
             body=reason,
-            link=f"/inbox/{recommendation_id}",
+            link=f"/picks/{recommendation_id}",
             at=now,
         )
     s.commit()
@@ -469,7 +469,7 @@ def accept_recommendation(
 
     row = get_recommendation_row(session, user_id, recommendation_id)
     if row is None:
-        raise not_found("tip")
+        raise not_found("pick")
     market_selection_id = row.market_selection_id
     row_status, row_mode, row_expires = row.status, row.mode, row.expires_at
 
@@ -480,29 +480,27 @@ def accept_recommendation(
             raise conflict("IDEMPOTENCY_KEY_REUSED", KEY_REUSED_MESSAGE)
         return _submitted(session, existing)
 
-    def stop(code: str, reason: str, data: dict[str, Any] | None = None) -> BlockedOutcome:
-        return _blocked_outcome(deps, user_id, recommendation_id, body, now, code, reason, data)
-
+    click = _Click(deps, user_id, recommendation_id, body, now)
     settings = get_settings(session, user_id)
 
     # 2. Real money is locked.
     if settings.money.mode == "LIVE" or row_mode == "LIVE":
-        return stop("LIVE_DISABLED", LIVE_DISABLED_MESSAGE)
+        return _refuse(click, "LIVE_DISABLED", LIVE_DISABLED_MESSAGE)
 
     # 3. Is the tip still open for a decision?
     if row_status == "REJECTED":
-        return stop("ALREADY_DECIDED", ALREADY_DECIDED_MESSAGE)
+        return _refuse(click, "ALREADY_DECIDED", ALREADY_DECIDED_MESSAGE)
     if row_status == "INVALIDATED":
-        return stop("INVALIDATED", INVALIDATED_MESSAGE)
+        return _refuse(click, "INVALIDATED", INVALIDATED_MESSAGE)
     blocking = _blocking_intent(session, recommendation_id)
     if blocking is not None:
-        return _blocked_by_earlier(stop, blocking)
+        return _refuse(click, *_earlier_bet_refusal(blocking))
     if effective_status(row_status, row_expires, now) == "EXPIRED":
-        return stop("EXPIRED", EXPIRED_MESSAGE)
+        return _refuse(click, "EXPIRED", EXPIRED_MESSAGE)
 
     # 4. STOP BETTING beats everything else.
     if settings.money.global_stop:
-        return stop("GLOBAL_STOP", STOP_MESSAGE)
+        return _refuse(click, "GLOBAL_STOP", STOP_MESSAGE)
 
     # 5. Re-fetch the price and market terms, compare with what the user saw.
     rec = get_recommendation(session, user_id, recommendation_id, now)
@@ -519,7 +517,9 @@ def accept_recommendation(
         )
     )
     if isinstance(rv, RevalidationBlocked):
-        return stop(rv.code, rv.reason, {"currentOdds": current.quote.odds if current.quote else None})
+        return _refuse(
+            click, rv.code, rv.reason, {"currentOdds": current.quote.odds if current.quote else None}
+        )
     if isinstance(rv, RevalidationNeedsReapproval):
         new_stake: Money | None = None
         wallet = paper_wallet(session, user_id)
@@ -530,7 +530,9 @@ def accept_recommendation(
                     settings, ws.balance, ws.available, ws.currency, rec, rv.new_odds
                 ).stake
             except RangeError:
-                return stop("CURRENCY_MISMATCH", _currency_message(ws.currency, settings.money.currency))
+                return _refuse(
+                    click, "CURRENCY_MISMATCH", _currency_message(ws.currency, settings.money.currency)
+                )
         audit(
             session,
             user_id=user_id,
@@ -551,9 +553,9 @@ def accept_recommendation(
             session,
             user_id=user_id,
             kind="ODDS_MOVED",
-            title="Please check this tip again",
+            title="Check this pick again",
             body=f"{rv.reason} Nothing was placed.",
-            link=f"/inbox/{recommendation_id}",
+            link=f"/picks/{recommendation_id}",
             at=now,
         )
         session.commit()
@@ -568,7 +570,7 @@ def accept_recommendation(
 
     wallet = paper_wallet(session, user_id)
     if wallet is None:
-        return stop("NO_ACCOUNT", "There is no practice wallet to place this paper bet from.")
+        return _refuse(click, "NO_ACCOUNT", "There is no practice wallet to place this paper bet from.")
     wallet_id = wallet.id
 
     provider_id = session.scalars(
@@ -577,7 +579,7 @@ def accept_recommendation(
         .where(m.MarketSelection.id == market_selection_id)
     ).first()
     if provider_id is None:
-        return stop("MARKET_GONE", "This bet is no longer offered by the bookmaker.")
+        return _refuse(click, "MARKET_GONE", "This bet is no longer offered by the bookmaker.")
 
     # 6. Transaction 1: under the user lock, check stake, limits and STOP BETTING again, then
     #    store the intent and walk it to SUBMISSION_PENDING. Nothing has gone to the adapter yet.
@@ -610,7 +612,7 @@ def accept_recommendation(
             )
             session.commit()
             return stopped.outcome
-        return stop(stopped.outcome.code, stopped.outcome.reason, stopped.audit_data)
+        return _refuse(click, stopped.outcome.code, stopped.outcome.reason, stopped.audit_data)
     except _ReturnExisting as dup:
         session.rollback()
         return _submitted(
@@ -623,9 +625,10 @@ def accept_recommendation(
             return _submitted(session, again)
         if "idempotency" in _constraint_name(err):
             raise conflict("IDEMPOTENCY_KEY_REUSED", KEY_REUSED_MESSAGE) from err
-        return stop(
+        return _refuse(
+            click,
             "ALREADY_BET",
-            "Another bet on this tip is already being placed. We never place the same bet twice.",
+            "Another bet on this pick is already being placed. We never place the same bet twice.",
         )
 
     # 7a. Queue: hand only the intent id to the execution worker and answer with the pending intent.
@@ -671,14 +674,11 @@ def _still_checking(blocking: m.BetIntent) -> bool:
     )
 
 
-def _blocked_by_earlier(stop: Callable[[str, str], BlockedOutcome], blocking: m.BetIntent) -> BlockedOutcome:
+def _earlier_bet_refusal(blocking: m.BetIntent) -> tuple[str, str]:
+    """Refusal code and reason for a pick that already has a blocking intent."""
     if _still_checking(blocking):
-        return stop(
-            "CHECKING_EARLIER_BET",
-            "We are still checking whether your earlier bet on this tip went through. "
-            "No new bet is placed until we know.",
-        )
-    return stop("ALREADY_BET", "You already have a bet on this tip. We never place the same bet twice.")
+        return "CHECKING_EARLIER_BET", CHECKING_EARLIER_MESSAGE
+    return "ALREADY_BET", ALREADY_BET_MESSAGE
 
 
 def _constraint_name(err: IntegrityError) -> str:
@@ -699,10 +699,73 @@ def _transaction_one(
     accepted_odds: str,
     now: dt.datetime,
 ) -> tuple[BetIntent, BookmakerAdapter]:
+    """Transaction 1: under the per-user lock, check the pick, the stake and the limits again, store
+    the intent as SUBMISSION_PENDING and commit it. Nothing has gone to the adapter yet.
+
+    A refusal raises ``_Stop`` (or ``_ReturnExisting`` for a concurrent click with the same key) and
+    the caller rolls back, so nothing of this transaction is stored.
+    """
+    lock_user(deps.session, user_id)
+    fresh = _recheck_pick_under_lock(
+        deps,
+        user_id=user_id,
+        body=body,
+        rec=rec,
+        market_selection_id=market_selection_id,
+        accepted_odds=accepted_odds,
+    )
+    stake, adapter = _recheck_limits_under_lock(
+        deps,
+        user_id=user_id,
+        body=body,
+        rec=rec,
+        fresh=fresh,
+        wallet_id=wallet_id,
+        provider_id=provider_id,
+        accepted_odds=accepted_odds,
+        now=now,
+    )
+    bi = _store_intent(
+        deps,
+        user_id=user_id,
+        body=body,
+        rec=rec,
+        rv=rv,
+        fresh=fresh,
+        stake=stake,
+        wallet_id=wallet_id,
+        provider_id=provider_id,
+        accepted_odds=accepted_odds,
+        now=now,
+    )
+    _record_decision_and_commit(
+        deps.session,
+        user_id=user_id,
+        body=body,
+        rec=rec,
+        rv=rv,
+        bi=bi,
+        stake=stake,
+        wallet_id=wallet_id,
+        accepted_odds=accepted_odds,
+        now=now,
+    )
+    return bi, adapter
+
+
+def _recheck_pick_under_lock(
+    deps: ExecutionDeps,
+    *,
+    user_id: str,
+    body: AcceptRecommendationRequest,
+    rec: Recommendation,
+    market_selection_id: str,
+    accepted_odds: str,
+) -> Settings:
+    """STOP BETTING, LIVE, earlier clicks, the pick's status and its exact terms, read again under the
+    user lock. Returns the fresh settings the rest of transaction 1 uses."""
     s = deps.session
     recommendation_id = rec.id
-    _lock_user(s, user_id)
-
     # Fresh settings under a shared row lock: STOP BETTING and LIVE are decided here, for good.
     fresh = get_settings(s, user_id, lock_shared=True)
     if fresh.money.mode == "LIVE":
@@ -719,25 +782,13 @@ def _transaction_one(
         raise _ReturnExisting(same_key.id)
     earlier = _blocking_intent(s, recommendation_id)
     if earlier is not None:
-        if _still_checking(earlier):
-            raise _Stop(
-                _blocked(
-                    "CHECKING_EARLIER_BET",
-                    "We are still checking whether your earlier bet on this tip went through. "
-                    "No new bet is placed until we know.",
-                ),
-                {},
-            )
-        raise _Stop(
-            _blocked("ALREADY_BET", "You already have a bet on this tip. We never place the same bet twice."),
-            {},
-        )
+        raise _Stop(_blocked(*_earlier_bet_refusal(earlier)), {})
 
     # The tip itself is read again under the lock: DON'T BET (which takes the same lock), a change
     # of the facts or the clock may have decided it since the first check. One decision only.
     fresh_rec = get_recommendation_row(s, user_id, recommendation_id)
     if fresh_rec is None:
-        raise _Stop(_blocked("MARKET_GONE", "This tip is no longer available."), {})
+        raise _Stop(_blocked("MARKET_GONE", "This pick is no longer available."), {})
     if fresh_rec.status == "REJECTED":
         raise _Stop(_blocked("ALREADY_DECIDED", ALREADY_DECIDED_MESSAGE), {})
     if fresh_rec.status == "INVALIDATED":
@@ -770,6 +821,24 @@ def _transaction_one(
             {"code": "TERMS_CHANGED"},
         )
 
+    return fresh
+
+
+def _recheck_limits_under_lock(
+    deps: ExecutionDeps,
+    *,
+    user_id: str,
+    body: AcceptRecommendationRequest,
+    rec: Recommendation,
+    fresh: Settings,
+    wallet_id: str,
+    provider_id: str,
+    accepted_odds: str,
+    now: dt.datetime,
+) -> tuple[StakeResult, BookmakerAdapter]:
+    """The stake, the risk limits, the paper adapter and the provider guard, with every amount read
+    under the user lock. Returns the stake to place and the adapter that will place it."""
+    s = deps.session
     ws = latest_wallet_state(s, wallet_id) or recompute_wallet(s, wallet_id, now, "RECALCULATED")
     try:
         stake = _stake_for(fresh, ws.balance, ws.available, ws.currency, rec, accepted_odds)
@@ -873,6 +942,26 @@ def _transaction_one(
                 {"provider": adapter.key, "stake": stake.stake.model_dump(by_alias=True)},
             )
 
+    return stake, adapter
+
+
+def _store_intent(
+    deps: ExecutionDeps,
+    *,
+    user_id: str,
+    body: AcceptRecommendationRequest,
+    rec: Recommendation,
+    rv: RevalidationOk,
+    fresh: Settings,
+    stake: StakeResult,
+    wallet_id: str,
+    provider_id: str,
+    accepted_odds: str,
+    now: dt.datetime,
+) -> BetIntent:
+    """Insert the intent and walk it from CREATED to SUBMISSION_PENDING. Not committed yet."""
+    s = deps.session
+    recommendation_id = rec.id
     ret = potential_return(stake.stake, accepted_odds)
     intent_id = new_id()
     now_iso = iso(now)
@@ -941,7 +1030,7 @@ def _transaction_one(
         s,
         bi,
         "ACCEPTED_BY_USER",
-        f"You clicked ACCEPT BET at odds {body.seen_odds}.",
+        f"You clicked Accept bet at odds {body.seen_odds}.",
         user_id,
         now,
         user_id=user_id,
@@ -966,7 +1055,27 @@ def _transaction_one(
         user_id=user_id,
         data={"termsHash": _terms_hash(rec, accepted_odds, stake.stake)},
     )
+    return bi
 
+
+def _record_decision_and_commit(
+    s: Session,
+    *,
+    user_id: str,
+    body: AcceptRecommendationRequest,
+    rec: Recommendation,
+    rv: RevalidationOk,
+    bi: BetIntent,
+    stake: StakeResult,
+    wallet_id: str,
+    accepted_odds: str,
+    now: dt.datetime,
+) -> None:
+    """Store the ACCEPT decision and the audit event, hold the stake in the wallet and commit.
+
+    The commit makes the intent (and, in process, its submit claim) durable BEFORE any adapter call.
+    """
+    recommendation_id = rec.id
     decision_values = {
         "id": new_id(),
         "recommendation_id": recommendation_id,
@@ -977,8 +1086,6 @@ def _transaction_one(
         "seen_odds": Decimal(body.seen_odds),
         "decided_at": now,
     }
-    from sqlalchemy.dialects.postgresql import insert as pg_insert
-
     stmt = pg_insert(m.RecommendationDecision).values(**decision_values)
     s.execute(
         stmt.on_conflict_do_update(
@@ -992,9 +1099,9 @@ def _transaction_one(
         actor=user_id,
         action="BET_INTENT_CREATED",
         entity_type="bet_intent",
-        entity_id=intent_id,
+        entity_id=bi.id,
         detail=(
-            f'ACCEPT BET on "{rec.market.label}" for {rec.player.name}: '
+            f'Accept bet on "{rec.market.label}" for {rec.player.name}: '
             f"{stake.stake.currency} {stake.stake.amount} at {accepted_odds} ({bi.mode})."
         ),
         data={
@@ -1014,7 +1121,6 @@ def _transaction_one(
     )
     recompute_wallet(s, wallet_id, now, "BET_PENDING")
     s.commit()  # releases the locks: the intent is now durable, before any adapter call
-    return bi, adapter
 
 
 class _ReturnExisting(Exception):
@@ -1030,6 +1136,9 @@ def _submit(adapter: BookmakerAdapter, intent: BetIntent) -> SubmitResult:
     try:
         result = adapter.submit(intent)
     except Exception as err:
+        # Fail safe: the bet MAY exist, so the answer is UNKNOWN (never a retry). The traceback goes
+        # to the log so a person can see why; no ids, keys or stakes are logged with it.
+        log.warning("a bookmaker submit raised: the bet is recorded as unclear", exc_info=True)
         return SubmitUnknown(
             reason="The bookmaker did not answer clearly.", raw={"error": type(err).__name__}
         )
@@ -1102,7 +1211,7 @@ def _record_late_accept_conflict(
         body=(
             f"{rec.player.name}: {rec.market.label}. The bookmaker answered late that it took this bet, "
             "after we had recorded it as not placed. We are checking it by hand. "
-            "No new bet can be placed on this tip."
+            "No new bet can be placed on this pick."
         ),
         link=f"/bets/{bi.id}",
         at=at,
@@ -1123,7 +1232,7 @@ def _transaction_two(
     # Serialise with scheduled reconciliation (same per-user lock) and read the state again. The job
     # only touches an intent after PENDING_STALE_AFTER, far longer than any submit can take (the API
     # Lambda times out at 29 seconds), so this guard is a second line of defence, not the main one.
-    _lock_user(s, user_id)
+    lock_user(s, user_id)
     s.expire_all()
     current = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent.id)).one()
     bi = intent
@@ -1151,7 +1260,6 @@ def _transaction_two(
             return _submitted(s, current)
     if isinstance(result, SubmitAccepted):
         accepted_stake = Money(amount=fmt_money(dec(result.accepted_stake)), currency=bi.stake.currency)
-        accepted_return = potential_return(accepted_stake, result.accepted_odds)
         bi = bi.model_copy(
             update={"accepted_odds": result.accepted_odds, "platform_reference": result.platform_reference}
         )
@@ -1172,31 +1280,15 @@ def _transaction_two(
             user_id=user_id,
             data={"response": result.raw, "status": "ACCEPTED"},
         )
-        s.execute(
-            update(m.BetIntent)
-            .where(m.BetIntent.id == bi.id)
-            .values(stake=Decimal(accepted_stake.amount), potential_return=Decimal(accepted_return.amount))
-        )
-        s.add(
-            m.Bet(
-                id=new_id(),
-                bet_intent_id=bi.id,
-                account_id=_account_of(s, bi.id),
-                mode=bi.mode,
-                platform_reference=result.platform_reference,
-                accepted_odds=Decimal(result.accepted_odds),
-                stake=Decimal(accepted_stake.amount),
-                potential_return=Decimal(accepted_return.amount),
-                currency=accepted_stake.currency,
-                status="OPEN",
-                placed_at=after,
-                raw_response=result.raw,
-            )
-        )
-        s.execute(
-            update(m.Recommendation)
-            .where(m.Recommendation.id == rec.id)
-            .values(status="ACCEPTED", updated_at=after)
+        record_accepted_bet(
+            s,
+            bi,
+            account_id=_account_of(s, bi.id),
+            platform_reference=result.platform_reference,
+            accepted_odds=result.accepted_odds,
+            stake=accepted_stake,
+            placed_at=after,
+            raw=result.raw,
         )
         notify(
             s,
@@ -1249,7 +1341,7 @@ def _transaction_two(
             title="We are not sure the bet went through",
             body=(
                 f"{rec.player.name}: {rec.market.label}. We are checking with the bookmaker. "
-                "No new bet will be placed on this tip until we know."
+                "No new bet will be placed on this pick until we know."
             ),
             link=f"/bets/{bi.id}",
             at=after,
@@ -1260,13 +1352,80 @@ def _transaction_two(
     return _submitted(s, row)
 
 
+def record_accepted_bet(
+    s: Session,
+    intent: BetIntent,
+    *,
+    account_id: str,
+    platform_reference: str,
+    accepted_odds: str,
+    stake: Money,
+    placed_at: dt.datetime,
+    raw: dict[str, Any],
+) -> None:
+    """Write the bet the bookmaker took: the intent's final stake, the bet row, the pick ACCEPTED.
+
+    Called right after the BOOKMAKER_ACCEPTED transition, by transaction 2 for a submit answer and by
+    reconciliation for a status answer. The caller commits.
+    """
+    ret = potential_return(stake, accepted_odds)
+    s.execute(
+        update(m.BetIntent)
+        .where(m.BetIntent.id == intent.id)
+        .values(stake=Decimal(stake.amount), potential_return=Decimal(ret.amount))
+    )
+    s.add(
+        m.Bet(
+            id=new_id(),
+            bet_intent_id=intent.id,
+            account_id=account_id,
+            mode=intent.mode,
+            platform_reference=platform_reference,
+            accepted_odds=Decimal(accepted_odds),
+            stake=Decimal(stake.amount),
+            potential_return=Decimal(ret.amount),
+            currency=stake.currency,
+            status="OPEN",
+            placed_at=placed_at,
+            raw_response=raw,
+        )
+    )
+    s.execute(
+        update(m.Recommendation)
+        .where(m.Recommendation.id == intent.recommendation_id)
+        .values(status="ACCEPTED", updated_at=placed_at)
+    )
+
+
+@dataclass(frozen=True)
+class StatusAnswer:
+    """What the bookmaker said about one stored intent, and the key of the adapter that said it."""
+
+    adapter_key: str
+    status: StatusResult
+
+
+def query_status(deps: ExecutionDeps, intent: BetIntent) -> StatusAnswer | None:
+    """Ask the intent's adapter for the status of the bet: the only call allowed after an unclear answer.
+
+    ``None`` when no adapter for the intent supports status queries (nothing was asked). An error is
+    an UNKNOWN answer: the intent stays unresolved and keeps blocking resubmission. Never a submit.
+    """
+    adapter = deps.adapters.for_mode(intent.mode, intent.bookmaker)
+    if adapter is None or adapter.capabilities.get("STATUS_RECONCILIATION") != "SUPPORTED":
+        return None
+    try:
+        status = adapter.get_status(intent.idempotency_key)
+    except Exception:
+        # Fail safe, as for a submit: no ids, keys or stakes are logged with the traceback.
+        log.warning("a bookmaker status query raised: the bet stays unclear", exc_info=True)
+        status = StatusResult(status="UNKNOWN")
+    return StatusAnswer(adapter.key, status)
+
+
 def _account_of(session: Session, intent_id: str) -> str:
     return str(session.scalars(select(m.BetIntent.account_id).where(m.BetIntent.id == intent_id)).one())
 
-
-# ---------------------------------------------------------------------------
-# Submit claim and the queue handoff
-# ---------------------------------------------------------------------------
 
 #: Why a stale SUBMISSION_PENDING intent without a claim is closed by reconciliation.
 NEVER_SENT_MESSAGE = (
@@ -1282,12 +1441,12 @@ QUEUE_TOO_LATE_MESSAGE = (
     "Nothing was placed. You can try again."
 )
 QUEUE_TERMS_CHANGED_MESSAGE = (
-    "The details of this bet changed after you said yes. Nothing was placed. Please check the tip again."
+    "The details of this bet changed after you said yes. Nothing was placed. Check the pick again."
 )
-QUEUE_TIP_CLOSED_MESSAGE = "This tip ran out of time or is no longer valid. Nothing was placed."
+QUEUE_TIP_CLOSED_MESSAGE = "This pick ran out of time or is no longer valid. Nothing was placed."
 
 
-def _take_claim(s: Session, intent_id: str, now: dt.datetime) -> bool:
+def take_claim(s: Session, intent_id: str, now: dt.datetime) -> bool:
     """Take the submit claim. True only for the one caller that found it empty on a PENDING intent.
 
     The caller holds the per-user lock; the WHERE clause makes it safe even without it.
@@ -1309,7 +1468,7 @@ def _take_claim(s: Session, intent_id: str, now: dt.datetime) -> bool:
     return result.rowcount == 1
 
 
-def _fail_unsent(
+def fail_unsent(
     s: Session,
     *,
     user_id: str,
@@ -1322,7 +1481,7 @@ def _fail_unsent(
 ) -> BetIntent:
     """SUBMISSION_PENDING to FAILED for an intent no adapter was ever asked to place.
 
-    Only called by the holder of a claim it has just taken (``_take_claim`` returned True in the same
+    Only called by the holder of a claim it has just taken (``take_claim`` returned True in the same
     transaction), which proves no submit happened and none can happen later. The caller commits.
     """
     bi = persist_transition(
@@ -1354,11 +1513,11 @@ def _hand_off(deps: ExecutionDeps, handoff: IntentHandoff, *, user_id: str, inte
     except Exception as err:  # any failure of the send: never retry here, decide under the lock
         log.error("a paper bet could not be handed to the execution queue: %s", type(err).__name__)
         now = deps.now()
-        _lock_user(s, user_id)
+        lock_user(s, user_id)
         s.expire_all()
         row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
-        if _take_claim(s, intent_id, now):
-            _fail_unsent(
+        if take_claim(s, intent_id, now):
+            fail_unsent(
                 s,
                 user_id=user_id,
                 intent=assemble_intents(s, [row])[0],
@@ -1467,19 +1626,19 @@ def execute_queued_intent(deps: ExecutionDeps, intent_id: str) -> QueueResult:
     if user_id is None:
         s.rollback()
         return QueueResult("UNKNOWN_INTENT", None)
-    _lock_user(s, user_id)
+    lock_user(s, user_id)
     s.expire_all()
     now = deps.now()
     row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
     if row.state != "SUBMISSION_PENDING":
         return _ignore_message(s, row, "NOT_PENDING", now)
-    if row.submit_claimed_at is not None or not _take_claim(s, intent_id, now):
+    if row.submit_claimed_at is not None or not take_claim(s, intent_id, now):
         return _ignore_message(s, row, "ALREADY_CLAIMED", now)
     bi = assemble_intents(s, [row])[0]
     checked = _queue_refusal(deps, s, row, bi, now)
     if isinstance(checked[0], str):
         code, reason = checked
-        _fail_unsent(
+        fail_unsent(
             s,
             user_id=user_id,
             intent=bi,
@@ -1535,32 +1694,25 @@ def queue_worker_deps(
     )
 
 
-# ---------------------------------------------------------------------------
-# DON'T BET
-# ---------------------------------------------------------------------------
-
-
 def reject_recommendation(
     deps: ExecutionDeps, user_id: str, recommendation_id: str, body: RejectRecommendationRequest
 ) -> Recommendation:
     """DON'T BET: records the decision. Never creates a bet intent and never counts in P&L."""
-    from sqlalchemy.dialects.postgresql import insert as pg_insert
-
     s = deps.session
     now = deps.now()
     row = get_recommendation_row(s, user_id, recommendation_id)
     if row is None:
-        raise not_found("tip")
+        raise not_found("pick")
     if row.status == "REJECTED":
         return get_recommendation(s, user_id, recommendation_id, now)
     # Same per-user lock as ACCEPT BET: either the bet is created first (and we see it below) or
     # this decision is stored first (and ACCEPT BET sees it under its lock).
-    _lock_user(s, user_id)
+    lock_user(s, user_id)
     s.expire_all()
     row = get_recommendation_row(s, user_id, recommendation_id)
     if row is None:
         s.rollback()
-        raise not_found("tip")
+        raise not_found("pick")
     if row.status == "REJECTED":
         s.rollback()
         return get_recommendation(s, user_id, recommendation_id, now)
@@ -1569,7 +1721,7 @@ def reject_recommendation(
         s.rollback()  # release the lock
         raise conflict(
             "ALREADY_BET",
-            "You already accepted this tip and a bet exists, so it cannot be changed to DON'T BET.",
+            "You already accepted this pick and a bet exists, so it cannot be changed to Don't bet.",
         )
     stmt = pg_insert(m.RecommendationDecision).values(
         id=new_id(),
@@ -1599,165 +1751,12 @@ def reject_recommendation(
         action="RECOMMENDATION_REJECTED",
         entity_type="recommendation",
         entity_id=recommendation_id,
-        detail=f"You chose DON'T BET{f' ({body.reason})' if body.reason else ''}. No bet was placed.",
+        detail=f"You chose Don't bet{f' ({body.reason})' if body.reason else ''}. No bet was placed.",
         data={"reason": body.reason, "note": body.note, "statusBefore": status_before},
         at=now,
     )
     s.commit()
     return get_recommendation(s, user_id, recommendation_id, now)
-
-
-# ---------------------------------------------------------------------------
-# Reconciliation: the only thing allowed after an unclear answer
-# ---------------------------------------------------------------------------
-
-
-def reconcile_intent(deps: ExecutionDeps, intent_id: str) -> BetIntent:
-    """Resolve an intent stuck in SUBMISSION_PENDING (stale) or SUBMISSION_UNKNOWN.
-
-    Only a STATUS QUERY is sent, never a second submit. The bookmaker's answer decides:
-    ACCEPTED becomes BOOKMAKER_ACCEPTED (and the bet row is created), REJECTED becomes
-    BOOKMAKER_REJECTED, NOT_FOUND becomes FAILED (the bookmaker confirms there is no such bet).
-    An unclear answer leaves the intent as it is, and resubmission stays blocked.
-    """
-    s = deps.session
-    now = deps.now()
-    found = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).first()
-    if found is None:
-        raise not_found("bet")
-    user_id = found.user_id
-    # The same per-user lock as ACCEPT BET and DON'T BET: two reconciliation runs (or a run and a
-    # late submit answer) can never both act on one intent. Read the state again under the lock.
-    _lock_user(s, user_id)
-    s.expire_all()
-    row = s.scalars(select(m.BetIntent).where(m.BetIntent.id == intent_id)).one()
-    intent = assemble_intents(s, [row])[0]
-    if intent.state not in ("SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"):
-        s.commit()  # nothing written: ends the transaction and releases the lock
-        return intent
-    was_pending = row.state == "SUBMISSION_PENDING"
-    if was_pending:
-        if utc(now) - utc(row.updated_at) < PENDING_STALE_AFTER:
-            s.commit()  # nothing written: an answer may still be on its way
-            return intent
-        if _take_claim(s, intent_id, now):
-            # No claim: no adapter was ever asked to place it (a queue message that never arrived or
-            # never ran). Taking the claim now means none ever will, so "nothing placed" is a fact.
-            failed = _fail_unsent(
-                s,
-                user_id=user_id,
-                intent=intent,
-                account_id=row.account_id,
-                code="NEVER_SENT",
-                reason=NEVER_SENT_MESSAGE,
-                actor="reconciliation",
-                now=now,
-            )
-            s.commit()
-            return failed
-        intent = persist_transition(
-            s,
-            intent,
-            "SUBMISSION_UNKNOWN",
-            "No answer from the bookmaker was recorded. We will check whether the bet exists.",
-            "reconciliation",
-            now,
-            user_id=user_id,
-        )
-    adapter = deps.adapters.for_mode(intent.mode, intent.bookmaker)
-    if adapter is None or adapter.capabilities.get("STATUS_RECONCILIATION") != "SUPPORTED":
-        intent = _mark_checked(s, intent, now)
-        s.commit()
-        return intent
-    try:
-        status: StatusResult = adapter.get_status(intent.idempotency_key)
-    except Exception:
-        status = StatusResult(status="UNKNOWN")
-    if status.status == "ACCEPTED" and status.accepted_odds and status.platform_reference:
-        stake = Money(amount=status.accepted_stake or intent.stake.amount, currency=intent.stake.currency)
-        ret = potential_return(stake, status.accepted_odds)
-        intent = intent.model_copy(
-            update={"accepted_odds": status.accepted_odds, "platform_reference": status.platform_reference}
-        )
-        intent = persist_transition(
-            s,
-            intent,
-            "BOOKMAKER_ACCEPTED",
-            f"The bookmaker confirmed the bet. Reference {status.platform_reference}.",
-            adapter.key,
-            now,
-            user_id=user_id,
-            data={"reconciled": True},
-        )
-        s.execute(
-            update(m.BetIntent)
-            .where(m.BetIntent.id == intent.id)
-            .values(stake=Decimal(stake.amount), potential_return=Decimal(ret.amount))
-        )
-        s.add(
-            m.Bet(
-                id=new_id(),
-                bet_intent_id=intent.id,
-                account_id=row.account_id,
-                mode=intent.mode,
-                platform_reference=status.platform_reference,
-                accepted_odds=Decimal(status.accepted_odds),
-                stake=Decimal(stake.amount),
-                potential_return=Decimal(ret.amount),
-                currency=stake.currency,
-                status="OPEN",
-                placed_at=now,
-                raw_response={"reconciled": True},
-            )
-        )
-        s.execute(
-            update(m.Recommendation)
-            .where(m.Recommendation.id == intent.recommendation_id)
-            .values(status="ACCEPTED", updated_at=now)
-        )
-    elif status.status == "REJECTED":
-        intent = persist_transition(
-            s,
-            intent,
-            "BOOKMAKER_REJECTED",
-            f"The bookmaker confirmed it did not take the bet. {status.reason or ''}".strip(),
-            adapter.key,
-            now,
-            user_id=user_id,
-            data={"reconciled": True},
-        )
-    elif status.status == "NOT_FOUND":
-        intent = persist_transition(
-            s,
-            intent,
-            "FAILED",
-            "The bookmaker confirmed there is no such bet. Nothing was placed.",
-            adapter.key,
-            now,
-            user_id=user_id,
-            data={"reconciled": True},
-        )
-    else:
-        # Still unclear: nothing changes and resubmission stays blocked.
-        intent = _mark_checked(s, intent, now)
-        if was_pending:
-            recompute_wallet(s, row.account_id, now, f"RECONCILED_{intent.state}")
-        s.commit()
-        return intent
-    recompute_wallet(s, row.account_id, now, f"RECONCILED_{intent.state}")
-    s.commit()
-    return intent
-
-
-def _mark_checked(s: Session, intent: BetIntent, now: dt.datetime) -> BetIntent:
-    """Record that an intent which stays SUBMISSION_UNKNOWN was just checked (``updated_at``).
-
-    ``reconcile_unresolved`` takes the least recently touched intents first, so this moves an intent
-    that cannot be resolved yet to the back of the queue. Without it, a batch full of permanently
-    unclear intents would be checked on every run and newer intents would never be looked at.
-    """
-    s.execute(update(m.BetIntent).where(m.BetIntent.id == intent.id).values(updated_at=now))
-    return intent.model_copy(update={"updated_at_utc": iso(now)})
 
 
 class SubmitForbiddenError(RuntimeError):
@@ -1826,115 +1825,4 @@ def reconcile_job_deps(
     inner = adapters if adapters is not None else AdapterRegistry(PaperAdapter())
     return ExecutionDeps(
         session=session, odds_source=DemoOddsSource(), adapters=StatusOnlyRegistry(inner), now=now
-    )
-
-
-#: Final states a reconciliation run can reach.
-RESOLVED_STATES: frozenset[str] = frozenset({"BOOKMAKER_ACCEPTED", "BOOKMAKER_REJECTED", "FAILED"})
-
-
-@dataclass
-class ReconcileSummary:
-    """Counts from one reconciliation run. Only numbers: no ids, keys, references or amounts."""
-
-    looked_at: int = 0
-    accepted: int = 0
-    rejected: int = 0
-    failed: int = 0
-    still_unknown: int = 0
-    waiting: int = 0
-    already_resolved: int = 0
-    errors: int = 0
-
-    def as_dict(self) -> dict[str, int]:
-        return {
-            "lookedAt": self.looked_at,
-            "accepted": self.accepted,
-            "rejected": self.rejected,
-            "failed": self.failed,
-            "stillUnknown": self.still_unknown,
-            "waiting": self.waiting,
-            "alreadyResolved": self.already_resolved,
-            "errors": self.errors,
-        }
-
-
-def reconcile_unresolved(deps: ExecutionDeps, *, limit: int | None = None) -> ReconcileSummary:
-    """Reconcile every unresolved intent (the scheduled job). Only status queries, never a submit.
-
-    Oldest first, at most ``limit`` intents. One intent that fails does not stop the others: its
-    transaction is rolled back, it stays as it was (resubmission stays blocked) and it is counted
-    in ``errors``. Safe to run twice at the same time: ``reconcile_intent`` takes the per-user lock
-    and reads the state again, so the second run sees the first run's answer.
-    """
-    stmt = (
-        select(m.BetIntent.id)
-        .where(m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN"]))
-        .order_by(m.BetIntent.updated_at, m.BetIntent.id)
-    )
-    if limit is not None:
-        stmt = stmt.limit(limit)
-    ids = list(deps.session.scalars(stmt))
-    deps.session.commit()  # end the read before taking any per-user lock
-    summary = ReconcileSummary(looked_at=len(ids))
-    for i in ids:
-        try:
-            state = reconcile_intent(deps, i).state
-        except Exception as err:  # one bad intent must not block the rest
-            deps.session.rollback()
-            summary.errors += 1
-            log.warning("reconciliation failed for one intent: %s", type(err).__name__)
-            continue
-        if state == "BOOKMAKER_ACCEPTED":
-            summary.accepted += 1
-        elif state == "BOOKMAKER_REJECTED":
-            summary.rejected += 1
-        elif state == "FAILED":
-            summary.failed += 1
-        elif state == "SUBMISSION_UNKNOWN":
-            summary.still_unknown += 1
-        elif state == "SUBMISSION_PENDING":
-            summary.waiting += 1
-        else:
-            summary.already_resolved += 1  # moved on since the read (for example settled)
-    return summary
-
-
-@dataclass(frozen=True)
-class UnknownIntentsSnapshot:
-    """Bet intents still SUBMISSION_UNKNOWN: how many, and how old the oldest is (whole minutes).
-
-    Only numbers: no ids, keys, users, references or amounts. Feeds the stuck bet alarm.
-    """
-
-    count: int
-    oldest_minutes: int
-
-
-def unknown_intents_snapshot(session: Session, now: dt.datetime) -> UnknownIntentsSnapshot:
-    """Count every SUBMISSION_UNKNOWN intent (all of them, not only one batch) and the oldest age.
-
-    Read only: it never changes an intent and never talks to an adapter. The age runs from
-    ``created_at`` (when the bet was asked for), because ``updated_at`` moves each time the
-    reconciliation job checks the intent again. Rounded down to whole minutes, never negative.
-    """
-    count, oldest = session.execute(
-        select(func.count(), func.min(m.BetIntent.created_at)).where(
-            m.BetIntent.state == "SUBMISSION_UNKNOWN"
-        )
-    ).one()
-    if not count or oldest is None:
-        return UnknownIntentsSnapshot(count=0, oldest_minutes=0)
-    seconds = (now - oldest).total_seconds()
-    return UnknownIntentsSnapshot(count=int(count), oldest_minutes=max(0, int(seconds // 60)))
-
-
-def count_intents(session: Session, recommendation_id: str) -> int:
-    """Number of bet intents stored for a recommendation (used by tests and reports)."""
-    return int(
-        session.scalars(
-            select(func.count())
-            .select_from(m.BetIntent)
-            .where(m.BetIntent.recommendation_id == recommendation_id)
-        ).one()
     )

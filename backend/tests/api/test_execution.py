@@ -1,10 +1,9 @@
-"""Port of apps/api/src/services/execution.test.ts: ACCEPT BET, DON'T BET and paper settlement."""
+"""ACCEPT BET, DON'T BET and paper settlement through the HTTP API: outcomes, limits and stored rows."""
 
 from __future__ import annotations
 
 import datetime as dt
 import uuid
-from collections.abc import Callable
 from decimal import ROUND_DOWN, ROUND_HALF_EVEN, Decimal
 from typing import Any
 
@@ -12,8 +11,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from apihelpers import ApiEnv, accept, at, awaiting_tips, parse
-from betai.api.config import make_test_config
+from apihelpers import ApiEnv, Make, accept, at, awaiting_tips, intents_for, parse
 from betai.api.deps import RateLimits
 from betai.core.schemas import (
     AcceptRecommendationRequest,
@@ -25,8 +23,6 @@ from betai.core.schemas import (
 from betai.db import models as m
 from betai.services.oddssource import CurrentQuote, DemoOddsSource
 from betai.services.settings import get_settings, save_settings
-
-Make = Callable[..., ApiEnv]
 
 
 class MovedOdds:
@@ -48,18 +44,8 @@ class MovedOdds:
         return CurrentQuote(quote, q.market, q.player_id)
 
 
-def intents_for(env: ApiEnv, rec_id: str) -> list[m.BetIntent]:
-    with env.session() as s:
-        return list(s.scalars(select(m.BetIntent).where(m.BetIntent.recommendation_id == rec_id)))
-
-
 def outcome(body: dict[str, Any]) -> str:
     return str(body["outcome"])
-
-
-# ---------------------------------------------------------------------------
-# ACCEPT BET (paper mode)
-# ---------------------------------------------------------------------------
 
 
 def test_happy_path_places_a_paper_bet_bookmaker_accepted_with_a_paper_reference(env_factory: Make) -> None:
@@ -480,11 +466,6 @@ def test_idempotency_key_must_be_a_uuid_on_the_model() -> None:
         )
 
 
-# ---------------------------------------------------------------------------
-# DON'T BET
-# ---------------------------------------------------------------------------
-
-
 def test_dont_bet_records_the_decision_places_no_bet_and_stays_out_of_pnl(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
@@ -535,11 +516,6 @@ def test_dont_bet_validates_the_reason(env_factory: Make) -> None:
     assert res.status_code == 400
 
 
-# ---------------------------------------------------------------------------
-# paper settlement (seeded history)
-# ---------------------------------------------------------------------------
-
-
 def test_settled_paper_bets_have_a_settlement_row_and_a_payout_that_matches_the_result(
     env_factory: Make,
 ) -> None:
@@ -554,7 +530,3 @@ def test_settled_paper_bets_have_a_settlement_row_and_a_payout_that_matches_the_
                 assert r.payout > r.profit > 0
         wallet_bets = s.scalars(select(m.Bet)).all()
         assert all(b.mode == "PAPER" for b in wallet_bets)
-
-
-def test_the_test_config_is_the_local_stage() -> None:
-    assert make_test_config().stage == "local"

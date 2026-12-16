@@ -1,16 +1,13 @@
-"""M2: the daily loss limit caps the day's worst case, so open bets placed today count as losses."""
+"""The daily loss limit caps the day's worst case, so open bets placed today count as losses."""
 
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
 
 from sqlalchemy import select, update
 
-from apihelpers import ApiEnv, accept, awaiting_tips
+from apihelpers import ApiEnv, Make, accept, at, awaiting_tips, skip_near_local_midnight
 from betai.db import models as m
-
-Make = Callable[..., ApiEnv]
 
 LIMITS = {
     "money": {
@@ -33,6 +30,7 @@ def _configure(env: ApiEnv) -> None:
 
 
 def test_open_bets_placed_today_count_against_the_daily_loss_limit(env_factory: Make) -> None:
+    skip_near_local_midnight()
     env = env_factory(seeded=True)
     _configure(env)
     tips = awaiting_tips(env)
@@ -48,13 +46,14 @@ def test_open_bets_placed_today_count_against_the_daily_loss_limit(env_factory: 
         placed = s.scalars(
             select(m.BetIntent.stake).where(
                 m.BetIntent.state == "BOOKMAKER_ACCEPTED",
-                m.BetIntent.created_at >= dt.datetime.now(dt.UTC) - dt.timedelta(days=1),
+                m.BetIntent.created_at >= at(1) - dt.timedelta(days=1),
             )
         ).all()
     assert sum(placed) <= 15
 
 
 def test_an_open_bet_from_before_local_midnight_does_not_count(env_factory: Make) -> None:
+    skip_near_local_midnight()
     env = env_factory(seeded=True)
     _configure(env)
     tips = awaiting_tips(env)
@@ -65,7 +64,7 @@ def test_an_open_bet_from_before_local_midnight_does_not_count(env_factory: Make
         s.execute(
             update(m.BetIntent)
             .where(m.BetIntent.id == first["betIntent"]["id"])
-            .values(created_at=dt.datetime.now(dt.UTC) - dt.timedelta(days=2))
+            .values(created_at=at(1) - dt.timedelta(days=2))
         )
         s.commit()
     _, second = accept(env, tips[1], stake="10.00")

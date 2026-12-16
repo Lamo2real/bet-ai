@@ -3,14 +3,16 @@
 EventBridge Scheduler invokes it directly (never through API Gateway) with ``{"job": "reconcile"}``.
 It looks at every bet intent stuck in SUBMISSION_PENDING (older than ``PENDING_STALE_AFTER``) or
 SUBMISSION_UNKNOWN and asks the bookmaker adapter for the bet's STATUS. It never submits a bet and
-never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry`` and only
-``reconcile_intent`` in ``betai.services.execution`` talks to them.
+never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry``, and
+``betai.services.reconciliation.reconcile_intent`` asks them for a status through
+``betai.services.execution.query_status``, the only status call site.
 
 * Idempotent: a resolved intent is skipped, and an unclear answer leaves the intent as it was
   (resubmission stays blocked).
 * Safe under concurrent runs: every intent is handled under the same per-user advisory lock as
   ACCEPT BET and DON'T BET, and its state is read again under that lock.
-* Logs and returns counts only. No user ids, idempotency keys, references, amounts or error text.
+* Logs and returns counts only. No user ids, idempotency keys, references or amounts. A warning for
+  a read that failed carries the exception traceback, so a person can see why.
 * Only the paper adapter exists, so LIVE intents (there are none) would be left untouched.
 * NOT_FOUND is trusted only from an adapter that declares ``not_found_is_definitive = True``. Any other
   NOT_FOUND counts as unclear. The paper adapter keeps its simulated bets in the memory of the process
@@ -43,17 +45,20 @@ import logging
 import os
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
-from betai.services.execution import (
+from betai.services.execution import reconcile_job_deps
+from betai.services.reconciliation import (
     UnknownIntentsSnapshot,
-    reconcile_job_deps,
     reconcile_unresolved,
     unknown_intents_snapshot,
 )
 from betai.util import system_clock
+
+if TYPE_CHECKING:  # type only: the job never touches an adapter outside ``reconcile_job_deps``
+    from betai.adapters import AdapterRegistry
 
 log = logging.getLogger("betai.reconcile")
 
@@ -93,10 +98,10 @@ def run_once(
     session: Session,
     *,
     now: Callable[[], dt.datetime] = system_clock,
-    adapters: Any = None,
+    adapters: AdapterRegistry | None = None,
     limit: int = DEFAULT_BATCH_LIMIT,
 ) -> dict[str, int]:
-    """One run on an open session. ``adapters`` (an ``AdapterRegistry``) is injectable for tests."""
+    """One run on an open session. ``adapters`` is injectable for tests."""
     deps = reconcile_job_deps(session, now, adapters)
     return reconcile_unresolved(deps, limit=limit).as_dict()
 
@@ -137,7 +142,8 @@ def _stuck_bets_after_run(
     except Exception:
         log.warning(
             "stuck bet check skipped: unclear bets could not be counted, the stuck bet alarm keeps its "
-            "last state (see docs/OPERATIONS.md)"
+            "last state (see docs/OPERATIONS.md)",
+            exc_info=True,
         )
         return None
 
@@ -147,7 +153,7 @@ def handler(
     context: object | None = None,
     *,
     session_scope: SessionScope | None = None,
-    adapters: Any = None,
+    adapters: AdapterRegistry | None = None,
     now: Callable[[], dt.datetime] | None = None,
     env: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:

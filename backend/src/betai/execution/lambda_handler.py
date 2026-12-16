@@ -16,7 +16,10 @@ For every record:
   failed; the intent stays as it was and reconciliation decides (a claimed intent becomes
   SUBMISSION_UNKNOWN, an unclaimed one FAILED, after two minutes).
 
-Logs carry counts and codes only: no intent ids, keys, users, stakes or odds.
+Logs carry counts and codes only: no intent ids, keys, users, stakes or odds. A message that raised
+is also logged with its traceback, so a person can see why it went to the DLQ.
+The ``betai`` loggers are set up at import (level from ``LOG_LEVEL``, secret redaction on the Lambda
+handlers), the same way the API does it.
 Real-money execution (bookmaker secrets, a live adapter) does not exist and is not reachable here.
 
 Database: ``DATABASE_URL`` or ``DB_HOST DB_NAME DB_USER DB_REGION`` (see ``betai.db.session``).
@@ -26,17 +29,33 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
+from betai.api.logs import configure_logging
 from betai.execution.queue import parse_message
 from betai.services.execution import execute_queued_intent, queue_worker_deps
 from betai.util import system_clock
 
+if TYPE_CHECKING:  # type only: the worker gets its adapters through ``queue_worker_deps``
+    from betai.adapters import AdapterRegistry
+
 log = logging.getLogger("betai.execution.worker")
+
+
+def _log_level(raw: str | None) -> int:
+    """``LOG_LEVEL`` as the API reads it (``trace`` is debug); anything unknown is info."""
+    name = (raw or "info").strip().upper()
+    if name == "TRACE":
+        return logging.DEBUG
+    return logging.getLevelNamesMapping().get(name, logging.INFO)
+
+
+configure_logging(_log_level(os.environ.get("LOG_LEVEL")))
 
 SessionScope = Callable[[], AbstractContextManager[Session]]
 
@@ -61,7 +80,7 @@ def handler(
     context: object | None = None,
     *,
     session_scope: SessionScope | None = None,
-    adapters: Any = None,
+    adapters: AdapterRegistry | None = None,
     now: Callable[[], dt.datetime] | None = None,
 ) -> dict[str, Any]:
     """Lambda handler. ``session_scope``, ``adapters`` and ``now`` are injectable for tests."""
@@ -90,6 +109,7 @@ def handler(
                     failures.append({"itemIdentifier": message_id})
             except Exception as err:  # the intent stays as it was; reconciliation decides
                 code = f"ERROR_{type(err).__name__}"
+                log.exception("bet execution failed", extra={"code": code})
                 failures.append({"itemIdentifier": message_id})
         codes[code] = codes.get(code, 0) + 1
     if failures:
