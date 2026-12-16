@@ -51,6 +51,12 @@ export const routes: RouteObject[] = [
       },
       { path: 'settings', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'settings/*', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
+      { path: 'admin', handle: h('People', 'Administrator'), lazy: page(() => import('../pages/admin/AdminPage')) },
+      {
+        path: 'admin/:id',
+        handle: h('Person', 'Administrator'),
+        lazy: page(() => import('../pages/admin/AdminPersonPage')),
+      },
       { path: 'health', handle: h('System health', 'Is it working?'), lazy: page(() => import('../pages/health/HealthPage')) },
       // No eyebrow on Help: "Plain words" only repeated what the title already says.
       { path: 'help', handle: h('Help', ''), lazy: page(() => import('../pages/help/HelpPage')) },

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
@@ -6,8 +6,8 @@ import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
-import { useOverview } from '../api/hooks';
-import { MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
+import { useMe, useOverview } from '../api/hooks';
+import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
@@ -43,6 +43,16 @@ function ItemCount({ item, waiting }: { item: NavItem; waiting: number }) {
   );
 }
 
+/** The navigation lists. The administrator gets one more page, People. */
+function useNavItems(): { all: NavItem[]; more: NavItem[] } {
+  const { data } = useMe();
+  const admin = data?.role === 'ADMIN';
+  return useMemo(
+    () => (admin ? { all: [...NAV_ITEMS, ADMIN_ITEM], more: [...PHONE_MORE, ADMIN_ITEM] } : { all: NAV_ITEMS, more: PHONE_MORE }),
+    [admin],
+  );
+}
+
 /** Phones: glass bottom bar with 4 tabs and More. Labels always under icons. */
 export function BottomNav() {
   const { pathname } = useLocation();
@@ -50,7 +60,8 @@ export function BottomNav() {
   const auth = useAuth();
   const transition = useRouteTransition();
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = PHONE_MORE.some((i) => isActive(i, pathname));
+  const nav = useNavItems();
+  const moreActive = nav.more.some((i) => isActive(i, pathname));
   const MoreIcon = MORE_ICON;
   const trackRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -129,7 +140,7 @@ export function BottomNav() {
               </button>
             </li>
           ) : null}
-          {PHONE_MORE.map((item) => {
+          {nav.more.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.key}>
@@ -184,6 +195,7 @@ export function NavRail() {
   const waiting = usePicksWaiting();
   const auth = useAuth();
   const transition = useRouteTransition();
+  const nav = useNavItems();
   const trackRef = useRef<HTMLDivElement>(null);
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
@@ -193,7 +205,7 @@ export function NavRail() {
       <div className="nav-rail__track nav-track" ref={trackRef}>
         <SlidingIndicator containerRef={trackRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
         <ul className="nav-rail__list">
-          {NAV_ITEMS.map((item) => {
+          {nav.all.map((item) => {
             const Icon = item.icon;
             return (
               <li key={item.key}>
@@ -235,11 +247,12 @@ export function Sidebar() {
   const waiting = usePicksWaiting();
   const auth = useAuth();
   const transition = useRouteTransition();
+  const nav = useNavItems();
   const sectionsRef = useRef<HTMLDivElement>(null);
   const sections = (['today', 'money', 'system'] as const).map((s) => ({
     key: s,
     label: SECTION_LABELS[s],
-    items: NAV_ITEMS.filter((i) => i.section === s),
+    items: nav.all.filter((i) => i.section === s),
   }));
   return (
     <LiquidGlass as="nav" variant="panel" tint="regular" className="sidebar" aria-label="Main">

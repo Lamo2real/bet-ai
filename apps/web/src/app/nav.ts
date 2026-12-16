@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, Ticket, Timer, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -25,6 +25,17 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'health', to: '/health', label: 'System health', short: 'System health', icon: HeartPulse, description: 'Is everything working? Data feeds and logs.', section: 'system' },
   { key: 'help', to: '/help', label: 'Help', short: 'Help', icon: LifeBuoy, description: 'What every word means, in plain language.', section: 'system' },
 ];
+
+/** Shown only to the administrator (GET /v1/me, role ADMIN). The API refuses everyone else too. */
+export const ADMIN_ITEM: NavItem = {
+  key: 'admin',
+  to: '/admin',
+  label: 'People',
+  short: 'People',
+  icon: ShieldUser,
+  description: 'Add and remove people and see their data.',
+  section: 'system',
+};
 
 /**
  * STOP BETTING, in the phone More sheet and in the System group of the tablet rail and desktop sidebar

@@ -51,3 +51,14 @@ variable "deletion_protection" {
   type        = bool
   default     = false
 }
+
+variable "admin_email" {
+  description = "Email of the one administrator. Empty creates the admin group but no user (then add the user by hand and put them in the group)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.admin_email == "" || can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.admin_email))
+    error_message = "admin_email must be an email address or empty."
+  }
+}
