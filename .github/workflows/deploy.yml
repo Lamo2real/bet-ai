@@ -4,10 +4,18 @@
 #   push to main            -> deploy the dev stage.
 #   workflow_dispatch       -> deploy the chosen stage (dev, test, prod) from main.
 #
+# Gates before the apply job (docs/CICD.md):
+#   - Backend CI, Web CI (without Playwright) and Terraform CI run inside this workflow and must pass.
+#   - The plan job fails when the plan deletes or replaces a stateful resource (database, KMS key, user pool,
+#     bucket, queue, secret), unless a manual run sets allow_destroy.
+# After the apply: the API Lambda runs the Alembic migrations (and, for dev, the DEMO seed), then the web
+# app is published, then /v1/health is smoke tested.
+#
 # Roles: ALL plan jobs use the read-only AWS_PLAN_ROLE. The apply job (apply + web publish) uses
 # the role of its own stage: AWS_ROLE_DEV, AWS_ROLE_TEST or AWS_ROLE_PROD. Test and prod roles
-# trust only their own GitHub Environment, so the required reviewers are enforced by IAM too.
-# Nothing here has been run against a real AWS account. See docs/CICD.md before the first run.
+# trust only their own GitHub Environment (dev too, once the owner re-runs the bootstrap), so the required reviewers of
+# test and prod are enforced by IAM too.
+# The dev stage has been deployed by this workflow since 2026-12-15. See docs/CICD.md.
 name: Deploy
 
 on:
@@ -17,6 +25,7 @@ on:
       - "apps/web/**"
       - "terraform/**"
       - ".github/workflows/deploy.yml"
+      - ".github/scripts/**"
   push:
     branches: [main]
   workflow_dispatch:
@@ -30,6 +39,11 @@ on:
           - dev
           - test
           - prod
+      allow_destroy:
+        description: "Allow a plan that deletes or replaces a database, KMS key, user pool, bucket, queue or secret (data loss)"
+        type: boolean
+        required: false
+        default: false
 
 permissions: {}
 
@@ -49,8 +63,37 @@ env:
   TF_VAR_api_zip_path: ${{ github.workspace }}/backend/dist/api.zip
   # The one administrator (Cognito group "admin"). A repository variable, so the address is not in the code.
   TF_VAR_admin_email: ${{ vars.ADMIN_EMAIL }}
+  # Alarm and budget email (repository variable ALARM_EMAIL). Set here, at workflow level, so the plan and
+  # the apply see the same value: the saved plan includes it. Empty means no subscription (harmless).
+  TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
 
 jobs:
+  # The same checks as the standalone CI workflows. The apply job waits for all three, so code that fails
+  # tests, lint or types never reaches AWS (main has no branch protection). Pull requests already run the
+  # standalone workflows, so these are skipped there.
+  backend-ci:
+    name: Backend CI
+    if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/backend-ci.yml
+    permissions:
+      contents: read
+
+  web-ci:
+    name: Web CI
+    if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/web-ci.yml
+    with:
+      skip_e2e: true
+    permissions:
+      contents: read
+
+  terraform-ci:
+    name: Terraform CI
+    if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/terraform-ci.yml
+    permissions:
+      contents: read
+
   build-backend:
     name: Build Lambda zip
     if: github.repository == 'Lamo2real/bet-ai'
@@ -199,6 +242,36 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Data-loss guard. The apply runs straight after this job with no reviewer on dev, so a plan that deletes
+      # or replaces a stateful resource stops here. A manual run with allow_destroy = true lets it through.
+      - name: Refuse to delete stateful resources
+        working-directory: ${{ env.TF_DIR }}
+        env:
+          ALLOW_DESTROY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_destroy || false }}
+        run: |
+          terraform show -json tfplan > plan.json
+          blocked=$(jq -r '
+            [.resource_changes[]?
+              | select(.type | IN("aws_rds_cluster", "aws_rds_cluster_instance", "aws_kms_key",
+                  "aws_cognito_user_pool", "aws_s3_bucket", "aws_sqs_queue", "aws_secretsmanager_secret"))
+              | select(.change.actions | any(. == "delete"))
+              | "\(.address) (\(.change.actions | join(", ")))"]
+            | .[]' plan.json)
+          # The JSON plan can hold sensitive values. It is never uploaded.
+          rm -f plan.json
+          if [ -z "$blocked" ]; then
+            echo "No stateful resource is deleted or replaced."
+            exit 0
+          fi
+          echo "Stateful resources this plan deletes or replaces:"
+          echo "$blocked"
+          if [ "$ALLOW_DESTROY" = "true" ]; then
+            echo "::warning::allow_destroy is set: the apply will delete or replace the resources above."
+            exit 0
+          fi
+          echo "::error::This plan deletes or replaces a stateful resource (data loss). Nothing was applied. If it is intended, run Deploy by hand from main with allow_destroy = true."
+          exit 1
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tfplan-${{ inputs.stage || 'dev' }}
@@ -249,7 +322,8 @@ jobs:
       github.repository == 'Lamo2real/bet-ai' &&
       github.event_name != 'pull_request' &&
       github.ref == 'refs/heads/main'
-    needs: [plan, build-web]
+    # The CI jobs are skipped on pull requests, and this job never runs there.
+    needs: [plan, build-web, backend-ci, web-ci, terraform-ci]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # The Environment named after the stage holds the required reviewers for test and prod.
@@ -345,6 +419,20 @@ jobs:
             echo "web_bucket=$(terraform output -raw site_bucket_name)"
             echo "distribution_id=$(terraform output -raw distribution_id)"
           } >> "$GITHUB_OUTPUT"
+
+      # New Lambda code may need a newer schema, so the migrations run before the web app is published.
+      # A direct invoke (never HTTP) as betai_app. Alembic upgrade is idempotent, so one retry is safe: the
+      # first call can time out while a paused Aurora Serverless v2 cluster resumes (about 15 s).
+      # Migrations do not GRANT anything to betai_execution: a new table needs a grant (docs/DEPLOYMENT.md).
+      - name: Run database migrations
+        run: |
+          .github/scripts/invoke-api-action.sh "bet-ai-$STAGE-api" '{"betaiAction":"migrate"}' migrate
+
+      # Dev only: refresh the fictional DEMO data. The API refuses to seed when STAGE=prod.
+      - name: Refresh DEMO data (dev)
+        if: env.STAGE == 'dev'
+        run: |
+          .github/scripts/invoke-api-action.sh "bet-ai-$STAGE-api" '{"betaiAction":"seed","refresh":true}' seed
 
       # Publishing runs in this job on purpose: the stage role trusts only the stage Environment,
       # so publishing needs the same approval as the apply and no second prompt.

@@ -1,4 +1,5 @@
 # Terraform checks. No AWS access: init uses -backend=false, so nothing touches real state.
+# deploy.yml also calls this workflow (workflow_call) and the apply job waits for it.
 name: Terraform CI
 
 on:
@@ -12,11 +13,13 @@ on:
       - "terraform/**"
       - ".github/workflows/terraform-ci.yml"
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
+# github.workflow is the caller's name when called (see backend-ci.yml).
 concurrency:
-  group: terraform-ci-${{ github.ref }}
+  group: terraform-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
