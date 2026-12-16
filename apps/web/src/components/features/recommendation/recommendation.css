@@ -169,7 +169,7 @@
 @media (max-width: 767.98px) {
   .rec-card[data-bar='sticky'] .rec-card__decide { position: sticky; }
   .rec-card__decide {
-    inset-block-end: calc(var(--bottom-nav-h) + max(var(--nav-inset), var(--safe-bottom)) + var(--space-2));
+    inset-block-end: calc(var(--bottom-nav-h) + var(--bottom-nav-offset) + var(--space-2));
     z-index: 2;
     margin-inline: calc(var(--space-2) * -1);
     padding: var(--space-2);

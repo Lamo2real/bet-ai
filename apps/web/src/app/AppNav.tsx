@@ -52,7 +52,11 @@ function useNavItems(): { all: NavItem[]; more: NavItem[] } {
   );
 }
 
-/** Phones: glass bottom bar with 4 tabs and More. Labels always under icons. */
+/**
+ * Phones: a floating glass tab bar with 4 tabs and More, icons only. Each tab carries its word as hidden
+ * text (not aria-label), so screen readers, translation and Voice Control ("tap Picks") all get it, and
+ * there is no tooltip. The current tab has aria-current="page".
+ */
 export function BottomNav() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
@@ -88,9 +92,11 @@ export function BottomNav() {
                   <NavLink to={item.to} end={item.to === '/'} className="bottom-nav__item" viewTransition={transition}>
                     <span className="bottom-nav__icon">
                       <Icon aria-hidden="true" />
-                      <ItemBadge item={item} waiting={waiting} />
+                      {item.key === 'picks' ? <Badge count={waiting} max={9} label="waiting" className="nav-badge" silent /> : null}
                     </span>
-                    <span className="bottom-nav__label">{item.short}</span>
+                    <span className="visually-hidden">
+                      {item.key === 'picks' && waiting > 0 ? `${item.short}, ${waiting} waiting` : item.short}
+                    </span>
                   </NavLink>
                 </li>
               );
@@ -108,7 +114,7 @@ export function BottomNav() {
                 <span className="bottom-nav__icon">
                   <MoreIcon aria-hidden="true" />
                 </span>
-                <span className="bottom-nav__label">More</span>
+                <span className="visually-hidden">More</span>
               </button>
             </li>
           </ul>
@@ -157,7 +163,7 @@ export function BottomNav() {
             );
           })}
           {auth.mode === 'cognito' ? (
-            <li>
+            <li className="more-list__signout">
               <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
                 <span className="more-list__icon">
                   <LogOut aria-hidden="true" />

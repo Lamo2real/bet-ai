@@ -222,6 +222,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 
 /* Badge: neutral glass with a tabular number and a 2 px ring in the surface colour. Never a filled orange
    pill; only an unread state gets a 6 px amber dot. */
+.bottom-nav .badge.nav-badge { padding-inline: 4px; }
 .badge {
   display: inline-grid;
   place-items: center;
@@ -486,6 +487,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   pointer-events: none;
 }
 /* Toasts are portaled to <body>, outside .shell--phone, so the phone offset is set here too. */
+/* Phone landscape uses the bar too (useViewport), so the app shell is the test, not only the width. */
+:root:has(.shell--phone) .toast-region { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
 @media (max-width: 767.98px) {
   .toast-region { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
   /* The sticky ACCEPT BET and DON'T BET bar (Picks) sits right above the navbar: toasts go above that bar, never over the buttons. */

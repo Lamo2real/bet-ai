@@ -45,7 +45,7 @@ export const SECTION_LABELS: Record<NavItem['section'], string> = {
 
 const byKey = (k: string) => NAV_ITEMS.find((i) => i.key === k)!;
 
-/** Phone bottom bar: 4 tabs + More. */
+/** Phone bottom bar: 4 icon-only tabs + More (each keeps its word for screen readers). */
 export const PHONE_PRIMARY: NavItem[] = [byKey('home'), byKey('picks'), byKey('bets'), byKey('live')];
 /** Opened from "More" on phones. */
 export const PHONE_MORE: NavItem[] = [byKey('accounts'), byKey('performance'), byKey('settings'), byKey('health'), byKey('help')];

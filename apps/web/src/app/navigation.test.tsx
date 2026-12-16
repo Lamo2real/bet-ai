@@ -7,13 +7,20 @@ import { AppNavigation } from './AppNav';
 import { useViewport } from './useViewport';
 
 /** Fake matchMedia that answers max-width / min-width queries for a given width. */
-function mockViewport(width: number) {
+function mockViewport(width: number, height = 900, coarse = false) {
   window.matchMedia = ((query: string) => {
-    const max = /max-width:\s*([\d.]+)px/.exec(query);
-    const min = /min-width:\s*([\d.]+)px/.exec(query);
-    let matches = false;
-    if (max) matches = width <= Number(max[1]);
-    if (min) matches = width >= Number(min[1]);
+    // A comma list matches when any part does ("(max-width: 767.98px), (max-height: 499.98px) and (pointer: coarse)").
+    const matches = query.split(',').some((part) => {
+      const max = /max-width:\s*([\d.]+)px/.exec(part);
+      const min = /min-width:\s*([\d.]+)px/.exec(part);
+      const maxH = /max-height:\s*([\d.]+)px/.exec(part);
+      let ok = true;
+      if (max) ok &&= width <= Number(max[1]);
+      if (min) ok &&= width >= Number(min[1]);
+      if (maxH) ok &&= height <= Number(maxH[1]);
+      if (/pointer:\s*coarse/.test(part)) ok &&= coarse;
+      return ok && Boolean(max || min || maxH);
+    });
     return {
       matches,
       media: query,
@@ -36,8 +43,8 @@ function ResponsiveNav() {
   );
 }
 
-function renderAt(width: number) {
-  mockViewport(width);
+function renderAt(width: number, height?: number, coarse?: boolean) {
+  mockViewport(width, height, coarse);
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -73,12 +80,30 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByRole('button', { name: 'More' })).toBeInTheDocument();
   });
 
-  it('phone tabs always show a text label, not only an icon', () => {
-    renderAt(390);
+  it('phone tabs are icons only on screen, but every tab keeps its word for screen readers and Voice Control', () => {
+    renderAt(402);
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    for (const item of within(nav).getAllByRole('link')) {
-      expect(item.textContent?.trim().length).toBeGreaterThan(0);
+    for (const item of [...within(nav).getAllByRole('link'), within(nav).getByRole('button', { name: 'More' })]) {
+      // The word is real text in a visually hidden span: no aria-label, no title, no tooltip.
+      expect(item).not.toHaveAttribute('aria-label');
+      expect(item).not.toHaveAttribute('title');
+      const visible = [...item.querySelectorAll('span')].filter((el) => !el.closest('.visually-hidden') && el.children.length === 0 && el.textContent);
+      expect(visible.every((el) => el.closest('.badge'))).toBe(true);
+      expect(item.querySelector('.visually-hidden')?.textContent?.length).toBeGreaterThan(0);
+      for (const svg of item.querySelectorAll('svg')) expect(svg).toHaveAttribute('aria-hidden', 'true');
     }
+    expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('phone landscape (874 x 402, touch) gets the bar too, not the rail', () => {
+    renderAt(874, 402, true);
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-viewport', 'phone');
+    expect(screen.getByRole('navigation', { name: 'Main' })).toHaveClass('bottom-nav');
+  });
+
+  it('a short desktop window with a mouse keeps its layout', () => {
+    renderAt(1280, 480, false);
+    expect(screen.getByTestId('viewport')).toHaveAttribute('data-viewport', 'desktop');
   });
 
   it('More opens a sheet with the other pages', async () => {
