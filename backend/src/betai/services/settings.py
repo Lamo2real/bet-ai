@@ -1,7 +1,9 @@
 """Settings service: stored as jsonb per user, always validated with the core Settings schema.
 
 Uses core ``merge_settings``, ``reset_section`` and ``default_settings``. Every function that
-writes commits its own transaction.
+writes commits its own transaction, except where noted: ``get_settings(lock_shared=True)``,
+``get_settings_for_update`` and ``save_settings`` run inside the caller's transaction and never
+commit it.
 """
 
 from __future__ import annotations
@@ -51,6 +53,12 @@ def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -
     ``lock_shared`` takes a row lock (FOR SHARE) so that a concurrent STOP BETTING change has to
     wait until this transaction ends. The execution service uses it while it moves a bet to
     SUBMISSION_PENDING, so every bet is either clearly before or clearly after a stop.
+
+    With ``lock_shared`` this function never commits: the caller holds the per-user advisory lock
+    in the same transaction, and a commit here would release that lock and the row lock before the
+    exposure read and the intent insert. A missing row is then inserted with the defaults and read
+    again under the lock; the caller's commit makes it durable. Any caller that already holds a
+    lock must pass ``lock_shared=True``. Without it the defaults are committed at once, as before.
     """
     stmt = select(m.UserSettings).where(m.UserSettings.user_id == user_id)
     if lock_shared:
@@ -64,8 +72,14 @@ def get_settings(session: Session, user_id: str, *, lock_shared: bool = False) -
         .values(user_id=user_id, settings=defaults.model_dump(by_alias=True, mode="json"))
         .on_conflict_do_nothing()
     )
-    session.commit()
-    return defaults
+    if not lock_shared:
+        session.commit()
+        return defaults
+    # Inside the caller's locked transaction: no commit. Read the row again under the shared lock.
+    # It is either the one inserted just now (held by this transaction until the caller commits) or
+    # one another transaction committed first (for example STOP BETTING), which then wins.
+    row = session.scalars(stmt.execution_options(populate_existing=True)).one()
+    return _parse_stored(row.settings)
 
 
 def get_settings_for_update(session: Session, user_id: str) -> Settings:
