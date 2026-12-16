@@ -173,6 +173,22 @@ describe('palette contents', () => {
     expect([...PREFERENCE_PATHS]).toEqual(['appearance.motion', 'appearance.glass']);
   });
 
+  it('points "stop", "stop betting" and "emergency" to the Emergency stop page, without focusing the switch', () => {
+    for (const q of ['stop', 'stop betting', 'emergency', 'Emergency stop']) {
+      const items = flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS }));
+      const hit = items.find((i) => i.id === 'page-emergency-stop');
+      expect(hit, q).toBeDefined();
+      expect(hit!.kind).toBe('page');
+      expect(hit!.label).toBe('Emergency stop (Settings, Money & Safety)');
+      // The branch page only: no #leaf- hash, so the switch is not focused, and nothing is written.
+      if (hit!.kind === 'page') expect(hit!.to).toBe('/settings/money/stop');
+    }
+    // Not for unrelated searches, and not in the full list.
+    for (const q of ['', 'bet', 'bets', 'limit', 'picks']) {
+      expect(flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS })).some((i) => i.id === 'page-emergency-stop'), q).toBe(false);
+    }
+  });
+
   it('offers pages only while the app constants (and so the Settings index) are not loaded', () => {
     setMeta(null);
     try {

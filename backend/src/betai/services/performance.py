@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -39,7 +39,9 @@ from betai.core.schemas import EdgeSummary, StrategyPerformance
 from betai.core.strategies import STRATEGY_REGISTRY
 from betai.db import models as m
 from betai.services.closing import closing_snapshot
-from betai.services.markets import StatLine, selection_result
+from betai.services.lookups import MARKET_TYPES, SELECTIONS, as_literal
+from betai.services.markets import selection_result
+from betai.services.settlement import stat_line
 from betai.util import norm_line
 
 __all__ = ["MIN_CLV_SAMPLE", "MIN_SETTLED_SAMPLE", "get_performance"]
@@ -52,12 +54,6 @@ class _Scored:
     strategy_key: str
     probability: str
     outcome: int
-
-
-def _stat_line(s: m.PlayerMatchStatistic | None) -> StatLine | None:
-    if s is None:
-        return None
-    return StatLine(s.minutes, s.shots, s.shots_on_target, s.goals, s.assists, s.passes, s.tackles)
 
 
 def _scored_predictions(session: Session, user_id: str) -> list[_Scored]:
@@ -76,7 +72,10 @@ def _scored_predictions(session: Session, user_id: str) -> list[_Scored]:
     out: list[_Scored] = []
     for key, pred, stats in rows:
         result = selection_result(
-            cast(Any, pred.market_type), norm_line(pred.line), cast(Any, pred.selection), _stat_line(stats)
+            as_literal(MARKET_TYPES, pred.market_type),
+            norm_line(pred.line),
+            as_literal(SELECTIONS, pred.selection),
+            stat_line(stats),
         )
         if result == "VOID":
             continue

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 8" width="576" height="512">
+  <title>bet-ai</title>
+  <!-- bet-ai mark, "the reading". 9 x 8 module grid. Line 9 x 1 modules, currentColor.
+       Tick 2 x 7 modules standing on the line, 5 modules in, amber #ff5a1f (token color-accent).
+       Filled rectangles only. Same drawing as apps/web/src/components/ui/Brand.tsx. -->
+  <rect x="0" y="7" width="9" height="1" fill="currentColor"/>
+  <rect x="5" y="0" width="2" height="7" fill="#ff5a1f"/>
+</svg>
