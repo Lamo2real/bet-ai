@@ -189,7 +189,7 @@ def test_paper_dataset_keeps_rejected_out_of_pnl(session: Session, chain) -> Non
     assert head["n_bets"] == 1 and head["profit"] == "11.00" and head["staked"] == "10.00"
     assert head["n_scored"] == 3 and rep.data["banner"] == DEMO_BANNER
     assert rep.data["mode"] == "PAPER" and "never real money" in rep.data["pnl_kind"]
-    assert "TOO EARLY TO TELL" in rep.data["headline"]["verdict"]
+    assert "TOO EARLY TO TELL" in rep.headline.verdict
 
 
 def test_recorded_paper_settlement_is_used_for_accepted_bets(session: Session, chain) -> None:  # type: ignore[no-untyped-def]

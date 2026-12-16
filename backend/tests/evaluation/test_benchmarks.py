@@ -357,6 +357,6 @@ def test_report_carries_benchmarks_and_marks_demo_breakdowns_not_validated() -> 
     assert "Benchmark: the closing line" in md and "Kaunitz" in md
     assert NOT_VALIDATED in md
     assert rep.data["baselines"]["closing_market"]["n"] == 10
-    assert "NO EDGE YET" in rep.data["headline"]["verdict"]
+    assert "NO EDGE YET" in rep.headline.verdict
     assert rep.data["value_breakdowns"]["validated"] is False
     assert rep.data["recalibration"] is not None and rep.data["walk_forward"] is None

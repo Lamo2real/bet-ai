@@ -72,8 +72,29 @@ class Thresholds:
 
 
 @dataclass(frozen=True, slots=True)
+class Headline:
+    """The verdict on the headline slice and the summary numbers behind it."""
+
+    verdict: str
+    summary: dict[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
 class Report:
+    """A finished evaluation. ``data`` is the saved JSON contract (``report --input`` reads it back)."""
+
     data: dict[str, Any]
+
+    @property
+    def headline(self) -> Headline:
+        h = self.data["headline"]
+        return Headline(verdict=h["verdict"], summary=h["summary"])
+
+    @property
+    def banner(self) -> str | None:
+        """The DEMO banner, or ``None`` for real data."""
+        banner: str | None = self.data["banner"]
+        return banner
 
     def to_json(self) -> str:
         return json.dumps(self.data, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
@@ -520,7 +541,14 @@ def _breakdown(rows: list[dict[str, Any]], th: dict[str, Any]) -> list[str]:
 
 
 def _markdown(d: dict[str, Any]) -> str:
-    th = d["thresholds"]
+    lines: list[str] = []
+    for section in _SECTIONS:
+        lines += section(d)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _title_md(d: dict[str, Any]) -> list[str]:
+    """Title, DEMO banner and what the run was."""
     lines: list[str] = [f"# {d['title']}", ""]
     if d["banner"]:
         lines += [
@@ -536,11 +564,15 @@ def _markdown(d: dict[str, Any]) -> str:
         f"- Headline slice: {d['headline_split']}. Dataset fingerprint: `{d['fingerprint'][:16]}`.",
         *[f"- {k}: {v}" for k, v in d["meta"].items()],
         "",
-        "## Headline",
-        "",
     ]
+    return lines
+
+
+def _headline_md(d: dict[str, Any]) -> list[str]:
+    """The headline verdict and its numbers."""
+    th = d["thresholds"]
     h = d["headline"]["summary"]
-    lines += [f"**{d['headline']['verdict']}**", ""]
+    lines: list[str] = ["## Headline", "", f"**{d['headline']['verdict']}**", ""]
     lines += _table(
         [
             "Settled bets",
@@ -569,8 +601,13 @@ def _markdown(d: dict[str, Any]) -> str:
         f"{TOO_EARLY}. A positive number in a small sample is noise, not an edge.",
         "",
     ]
+    return lines
+
+
+def _coverage_md(d: dict[str, Any]) -> list[str]:
+    """What is in the data, with the sample size per skill."""
     c = d["coverage"]
-    lines += ["## What is in the data", ""]
+    lines: list[str] = ["## What is in the data", ""]
     lines += [
         f"- Fixtures replayed: {c['fixtures']}. Decisions kept: {c['decisions']}. "
         f"Skill evaluations that abstained: {c['skill_evaluations_abstained']}.",
@@ -623,7 +660,13 @@ def _markdown(d: dict[str, Any]) -> str:
         ]
         if d["banner"]:
             lines += [SYNTHETIC_NOTE, ""]
-    lines += ["## Probability quality (headline slice)", ""]
+    return lines
+
+
+def _probability_md(d: dict[str, Any]) -> list[str]:
+    """Probability quality and the reliability curve."""
+    h = d["headline"]["summary"]
+    lines: list[str] = ["## Probability quality (headline slice)", ""]
     lines += _table(
         ["Scored", "Brier (lower is better)", "Log loss", "Mean predicted", "Observed frequency"],
         [
@@ -649,7 +692,12 @@ def _markdown(d: dict[str, Any]) -> str:
             for b in d["reliability"]
         ],
     )
-    lines += ["## Baselines", ""]
+    return lines
+
+
+def _baselines_md(d: dict[str, Any]) -> list[str]:
+    """The model against the market, the base rate, the closing line and no bet."""
+    lines: list[str] = ["## Baselines", ""]
     rows = []
     for name in ("market", "league_base_rate", "closing_market"):
         b = d["baselines"].get(name)
@@ -684,8 +732,13 @@ def _markdown(d: dict[str, Any]) -> str:
         f"{d['baselines']['no_bet']['model_profit']} (no-bet: 0.00).",
         "",
     ]
+    return lines
+
+
+def _clv_md(d: dict[str, Any]) -> list[str]:
+    """Closing line value of bets and recommendations."""
     clv = d["closing_line_value"]
-    lines += ["## Closing line value", ""]
+    lines: list[str] = ["## Closing line value", ""]
     lines += _table(
         ["Group", "n", "Mean CLV", "Share positive", "95% interval"],
         [
@@ -700,7 +753,12 @@ def _markdown(d: dict[str, Any]) -> str:
         ],
     )
     lines += [clv["note"], ""]
-    lines += _benchmarks_md(d)
+    return lines
+
+
+def _leakage_md(d: dict[str, Any]) -> list[str]:
+    """Leakage findings and the label shuffle check."""
+    lines: list[str] = []
     if d["label_shuffle"]:
         s = d["label_shuffle"]
         shuffle_text = (
@@ -716,7 +774,13 @@ def _markdown(d: dict[str, Any]) -> str:
             f"with shuffled labels ({shuffle_text}).",
             "",
         ]
-    lines += ["## Breakdowns", "", "Slices are small. Read the verdict column, not the yield.", ""]
+    return lines
+
+
+def _breakdowns_md(d: dict[str, Any]) -> list[str]:
+    """Breakdowns by slice and the honest reporting statement."""
+    th = d["thresholds"]
+    lines: list[str] = ["## Breakdowns", "", "Slices are small. Read the verdict column, not the yield.", ""]
     for name, title in (
         ("split", "By split (all decisions)"),
         ("market", "By market"),
@@ -728,175 +792,233 @@ def _markdown(d: dict[str, Any]) -> str:
     ):
         lines += [f"### {title}", ""] + _breakdown(d["breakdowns"][name], th)
     lines += ["## Honest reporting", "", d["statement"], ""]
-    return "\n".join(lines).rstrip() + "\n"
-
-
-def _benchmarks_md(d: dict[str, Any]) -> list[str]:
-    lines: list[str] = []
-    bm = d.get("benchmarks")
-    if bm:
-        cl = bm["closing_line"]
-        lines += ["## Benchmark: the closing line", ""]
-        lines += [
-            "**If the closing line has a lower log loss than the model on the same events, the model has "
-            "no edge yet, whatever the profit says.**",
-            "",
-        ]
-        lines += _bench_table(cl["rows"], "Closing log loss", "Closing Brier", "Verdict")
-        lines += [cl["note"], ""]
-        cs = bm["consensus"]
-        lines += ["## Benchmark: the bookmaker consensus (Kaunitz rule)", ""]
-        lines += [f"Minimum other bookmakers for a consensus: {_cell(cs['min_books'])}.", ""]
-        lines += _bench_table(cs["rows"], "Consensus log loss", "Consensus Brier", "Beats consensus")
-        r = cs["rule"]
-        lines += [
-            f"The rule itself (back a price above 1 / (consensus minus {r['alpha']})): "
-            f"{r['bets']} bets out of {r['events_with_consensus']} events with a consensus, flat yield "
-            f"{_cell(r['yield'])} (95% interval {_iv(r['yield_interval'])}), "
-            f"hit rate {_cell(r['hit_rate'])}. "
-            f"{r['note']}",
-            "",
-            cs["note"],
-            "",
-        ]
-    vb = d.get("value_breakdowns")
-    if vb:
-        lines += ["## Closing line value deciles and expected value by odds band", ""]
-        if vb["label"]:
-            lines += [f"> **{vb['label']}**", ""]
-        lines += ["### By closing line value decile (recommendations)", ""]
-        lines += _table(
-            ["Decile", "CLV from", "CLV to", "Count", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
-            [
-                [
-                    str(r["decile"]),
-                    r["clv_from"],
-                    r["clv_to"],
-                    str(r["n"]),
-                    _cell(r["mean_clv"]),
-                    _cell(r["flat_yield"]),
-                    _iv(r["yield_interval"]),
-                    _cell(r["hit_rate"]),
-                ]
-                for r in vb["clv_deciles"]
-            ],
-        )
-        lines += ["### Expected value by odds band (recommendations)", ""]
-        lines += _table(
-            ["Odds band", "Count", "Mean EV", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
-            [
-                [
-                    r["band"],
-                    str(r["n"]),
-                    _cell(r["mean_ev"]),
-                    _cell(r["mean_clv"]),
-                    _cell(r["flat_yield"]),
-                    _iv(r["yield_interval"]),
-                    _cell(r["hit_rate"]),
-                ]
-                for r in vb["ev_by_odds_band"]
-            ],
-        )
-        lines += [vb["note"], ""]
-    rc = d.get("recalibration")
-    if rc:
-        lines += ["## Isotonic recalibration (offline only)", ""]
-        lines += _table(
-            ["Skill", "Fit rows", "Test rows", "Blocks", "Brier before", "Brier after", "Log loss before",
-             "Log loss after", "Note"],
-            [
-                [
-                    r["strategy"],
-                    str(r["n_fit"]),
-                    str(r["n_test"]),
-                    _cell(r["blocks"]),
-                    _cell(r["brier_before"]),
-                    _cell(r["brier_after"]),
-                    _cell(r["log_loss_before"]),
-                    _cell(r["log_loss_after"]),
-                    _cell(r["note"]),
-                ]
-                for r in rc["by_strategy"]
-            ],
-        )  # fmt: skip
-        t = rc["total"]
-        if t:
-            lines += [
-                f"All fitted skills on the test split ({t['n_test']} rows): Brier {t['brier_before']} to "
-                f"{t['brier_after']}, log loss {t['log_loss_before']} to {t['log_loss_after']}.",
-                "",
-            ]
-        lines += [rc["note"], ""]
-    bf = d.get("blend_fit")
-    if bf:
-        lines += ["## Blend of model and market (offline only)", ""]
-        lw = bf["live_weights"]
-        lines += [
-            f"Live weights ({bf['live_version']}): model {lw['model']}, market {lw['market']} "
-            f"(illustrative, not fitted). Validation rows {bf['n_fit']}, test rows {bf['n_test']}.",
-            "",
-        ]
-        fw = bf["fitted_weights"]
-        if fw:
-            lines += [f"Fitted on the validation split: model {fw['model']}, market {fw['market']}.", ""]
-            rows = [
-                [
-                    name,
-                    _cell((bf["validation_log_loss"] or {}).get(key)),
-                    _cell((bf["test_log_loss"] or {}).get(key)),
-                ]
-                for name, key in (
-                    ("Fitted weights", "fitted"),
-                    ("Live weights", "live"),
-                    ("Market alone", "market_only"),
-                    ("Model alone", "model_only"),
-                )
-            ]
-            lines += _table(["Probability", "Validation log loss", "Test log loss"], rows)
-        lines += [bf["note"], ""]
-    wf = d.get("walk_forward")
-    if wf:
-        lines += ["## Walk-forward folds", ""]
-        lines += [
-            f"Mode: {wf['mode']}, {wf['n_folds']} folds, first {wf['initial_fraction']} of fixtures before "
-            f"the first test window, purge gap {wf['purge_gap_days']} days. Leakage findings: "
-            f"{len(wf['leakage_findings'])}.",
-            "",
-        ]
-        lines += _table(
-            ["Fold", "Test window", "Test fixtures", "Scored", "Brier", "Log loss",
-             "Model / closing log loss (same events)", "Recalibrated log loss", "Bets", "Yield"],
-            [
-                [
-                    str(r["fold"]),
-                    f"{r['test_start']} to {r['test_end']}",
-                    str(r["fixtures"]["TEST"]),
-                    str(r["n_scored"]),
-                    _cell(r["brier"]),
-                    _cell(r["log_loss"]),
-                    _same_events(r["closing"]),
-                    _cell(r["recalibrated_log_loss"]),
-                    str(r["n_bets"]),
-                    _cell(r["yield"]),
-                ]
-                for r in wf["folds"]
-            ],
-        )  # fmt: skip
-        st = wf["stability"]
-        lines += [
-            "Stability across folds:",
-            "",
-            f"- Brier: {_spread_md(st['brier'])}",
-            f"- Log loss: {_spread_md(st['log_loss'])}",
-            f"- Yield: {_spread_md(st['yield'])}",
-            f"- Folds where the model beat the closing line: {st['folds_beating_closing_line']}. "
-            f"Folds where it beat the market at decision time: {st['folds_beating_market']}.",
-            f"- {st['verdict']}",
-            "",
-            wf["note"],
-            "",
-        ]
     return lines
+
+
+def _closing_line_md(d: dict[str, Any]) -> list[str]:
+    """Benchmark: the model against the closing line on the same events."""
+    bm = d.get("benchmarks")
+    if not bm:
+        return []
+    lines: list[str] = []
+    cl = bm["closing_line"]
+    lines += ["## Benchmark: the closing line", ""]
+    lines += [
+        "**If the closing line has a lower log loss than the model on the same events, the model has "
+        "no edge yet, whatever the profit says.**",
+        "",
+    ]
+    lines += _bench_table(cl["rows"], "Closing log loss", "Closing Brier", "Verdict")
+    lines += [cl["note"], ""]
+    return lines
+
+
+def _consensus_md(d: dict[str, Any]) -> list[str]:
+    """Benchmark: the bookmaker consensus and the Kaunitz rule."""
+    bm = d.get("benchmarks")
+    if not bm:
+        return []
+    lines: list[str] = []
+    cs = bm["consensus"]
+    lines += ["## Benchmark: the bookmaker consensus (Kaunitz rule)", ""]
+    lines += [f"Minimum other bookmakers for a consensus: {_cell(cs['min_books'])}.", ""]
+    lines += _bench_table(cs["rows"], "Consensus log loss", "Consensus Brier", "Beats consensus")
+    r = cs["rule"]
+    lines += [
+        f"The rule itself (back a price above 1 / (consensus minus {r['alpha']})): "
+        f"{r['bets']} bets out of {r['events_with_consensus']} events with a consensus, flat yield "
+        f"{_cell(r['yield'])} (95% interval {_iv(r['yield_interval'])}), "
+        f"hit rate {_cell(r['hit_rate'])}. "
+        f"{r['note']}",
+        "",
+        cs["note"],
+        "",
+    ]
+    return lines
+
+
+def _value_breakdowns_md(d: dict[str, Any]) -> list[str]:
+    """Closing line value deciles and expected value by odds band."""
+    vb = d.get("value_breakdowns")
+    if not vb:
+        return []
+    lines: list[str] = []
+    lines += ["## Closing line value deciles and expected value by odds band", ""]
+    if vb["label"]:
+        lines += [f"> **{vb['label']}**", ""]
+    lines += ["### By closing line value decile (recommendations)", ""]
+    lines += _table(
+        ["Decile", "CLV from", "CLV to", "Count", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
+        [
+            [
+                str(r["decile"]),
+                r["clv_from"],
+                r["clv_to"],
+                str(r["n"]),
+                _cell(r["mean_clv"]),
+                _cell(r["flat_yield"]),
+                _iv(r["yield_interval"]),
+                _cell(r["hit_rate"]),
+            ]
+            for r in vb["clv_deciles"]
+        ],
+    )
+    lines += ["### Expected value by odds band (recommendations)", ""]
+    lines += _table(
+        ["Odds band", "Count", "Mean EV", "Mean CLV", "Flat yield", "95% interval", "Hit rate"],
+        [
+            [
+                r["band"],
+                str(r["n"]),
+                _cell(r["mean_ev"]),
+                _cell(r["mean_clv"]),
+                _cell(r["flat_yield"]),
+                _iv(r["yield_interval"]),
+                _cell(r["hit_rate"]),
+            ]
+            for r in vb["ev_by_odds_band"]
+        ],
+    )
+    lines += [vb["note"], ""]
+    return lines
+
+
+def _recalibration_md(d: dict[str, Any]) -> list[str]:
+    """Isotonic recalibration, fitted offline."""
+    rc = d.get("recalibration")
+    if not rc:
+        return []
+    lines: list[str] = []
+    lines += ["## Isotonic recalibration (offline only)", ""]
+    lines += _table(
+        ["Skill", "Fit rows", "Test rows", "Blocks", "Brier before", "Brier after", "Log loss before",
+         "Log loss after", "Note"],
+        [
+            [
+                r["strategy"],
+                str(r["n_fit"]),
+                str(r["n_test"]),
+                _cell(r["blocks"]),
+                _cell(r["brier_before"]),
+                _cell(r["brier_after"]),
+                _cell(r["log_loss_before"]),
+                _cell(r["log_loss_after"]),
+                _cell(r["note"]),
+            ]
+            for r in rc["by_strategy"]
+        ],
+    )  # fmt: skip
+    t = rc["total"]
+    if t:
+        lines += [
+            f"All fitted skills on the test split ({t['n_test']} rows): Brier {t['brier_before']} to "
+            f"{t['brier_after']}, log loss {t['log_loss_before']} to {t['log_loss_after']}.",
+            "",
+        ]
+    lines += [rc["note"], ""]
+    return lines
+
+
+def _blend_fit_md(d: dict[str, Any]) -> list[str]:
+    """The fitted blend of model and market, offline."""
+    bf = d.get("blend_fit")
+    if not bf:
+        return []
+    lines: list[str] = []
+    lines += ["## Blend of model and market (offline only)", ""]
+    lw = bf["live_weights"]
+    lines += [
+        f"Live weights ({bf['live_version']}): model {lw['model']}, market {lw['market']} "
+        f"(illustrative, not fitted). Validation rows {bf['n_fit']}, test rows {bf['n_test']}.",
+        "",
+    ]
+    fw = bf["fitted_weights"]
+    if fw:
+        lines += [f"Fitted on the validation split: model {fw['model']}, market {fw['market']}.", ""]
+        rows = [
+            [
+                name,
+                _cell((bf["validation_log_loss"] or {}).get(key)),
+                _cell((bf["test_log_loss"] or {}).get(key)),
+            ]
+            for name, key in (
+                ("Fitted weights", "fitted"),
+                ("Live weights", "live"),
+                ("Market alone", "market_only"),
+                ("Model alone", "model_only"),
+            )
+        ]
+        lines += _table(["Probability", "Validation log loss", "Test log loss"], rows)
+    lines += [bf["note"], ""]
+    return lines
+
+
+def _walk_forward_md(d: dict[str, Any]) -> list[str]:
+    """Walk-forward folds and their stability."""
+    wf = d.get("walk_forward")
+    if not wf:
+        return []
+    lines: list[str] = []
+    lines += ["## Walk-forward folds", ""]
+    lines += [
+        f"Mode: {wf['mode']}, {wf['n_folds']} folds, first {wf['initial_fraction']} of fixtures before "
+        f"the first test window, purge gap {wf['purge_gap_days']} days. Leakage findings: "
+        f"{len(wf['leakage_findings'])}.",
+        "",
+    ]
+    lines += _table(
+        ["Fold", "Test window", "Test fixtures", "Scored", "Brier", "Log loss",
+         "Model / closing log loss (same events)", "Recalibrated log loss", "Bets", "Yield"],
+        [
+            [
+                str(r["fold"]),
+                f"{r['test_start']} to {r['test_end']}",
+                str(r["fixtures"]["TEST"]),
+                str(r["n_scored"]),
+                _cell(r["brier"]),
+                _cell(r["log_loss"]),
+                _same_events(r["closing"]),
+                _cell(r["recalibrated_log_loss"]),
+                str(r["n_bets"]),
+                _cell(r["yield"]),
+            ]
+            for r in wf["folds"]
+        ],
+    )  # fmt: skip
+    st = wf["stability"]
+    lines += [
+        "Stability across folds:",
+        "",
+        f"- Brier: {_spread_md(st['brier'])}",
+        f"- Log loss: {_spread_md(st['log_loss'])}",
+        f"- Yield: {_spread_md(st['yield'])}",
+        f"- Folds where the model beat the closing line: {st['folds_beating_closing_line']}. "
+        f"Folds where it beat the market at decision time: {st['folds_beating_market']}.",
+        f"- {st['verdict']}",
+        "",
+        wf["note"],
+        "",
+    ]
+    return lines
+
+
+#: Report sections in the order they appear. Each returns its Markdown lines (none when absent).
+_SECTIONS: tuple[Callable[[dict[str, Any]], list[str]], ...] = (
+    _title_md,
+    _headline_md,
+    _coverage_md,
+    _probability_md,
+    _baselines_md,
+    _clv_md,
+    _closing_line_md,
+    _consensus_md,
+    _value_breakdowns_md,
+    _recalibration_md,
+    _blend_fit_md,
+    _walk_forward_md,
+    _leakage_md,
+    _breakdowns_md,
+)
 
 
 def _same_events(c: dict[str, Any] | None) -> str:

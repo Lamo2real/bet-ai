@@ -111,7 +111,7 @@ def test_report_is_identical_for_the_same_seed() -> None:
 def test_too_early_to_tell_below_the_documented_threshold() -> None:
     rows = [decision(i, outcome=1, odds="3.00") for i in range(40)]  # 40 winning bets: looks amazing
     rep = build_report(dataset(rows), thresholds=Thresholds(), headline_split="TEST")  # default: 300 bets
-    verdict = rep.data["headline"]["verdict"]
+    verdict = rep.headline.verdict
     assert verdict.startswith(TOO_EARLY)
     assert "40 settled bets" in verdict and "300" in verdict
     assert TOO_EARLY in rep.to_markdown()

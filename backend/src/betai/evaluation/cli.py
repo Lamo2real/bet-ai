@@ -50,8 +50,8 @@ def _backtest(args: argparse.Namespace) -> int:
     name = args.name or f"BACKTEST_synthetic_seed{args.seed}"
     md, js = write_report(report, Path(args.out), name)
     print(f"Wrote {md} and {js}")
-    print(report.data["banner"] or "")
-    print(report.data["headline"]["verdict"])
+    print(report.banner or "")
+    print(report.headline.verdict)
     return 0
 
 
@@ -73,7 +73,7 @@ def _report(args: argparse.Namespace) -> int:
         report = paper_report(session, seed=args.seed, thresholds=Thresholds(resamples=args.resamples))
     md, js = write_report(report, Path(args.out), args.name or "PAPER_TRADING")
     print(f"Wrote {md} and {js}")
-    print(report.data["headline"]["verdict"])
+    print(report.headline.verdict)
     return 0
 
 
