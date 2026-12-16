@@ -80,6 +80,9 @@ describe('audit wording', () => {
     expect(auditActorText('paper')).toBe('Paper wallet');
     expect(auditActorText('paper-settlement')).toBe('Result check');
     expect(auditActorText('some-new-job')).toBe('Some new job');
+    expect(auditActorText('execution')).toBe('bet-ai');
+    expect(auditActorText('reconciliation')).toBe('bet-ai');
+    expect(auditActorText('admin:admin-1')).toBe('The administrator');
   });
 
   it('orders events with the same time by how far the bet had got, newest first', () => {

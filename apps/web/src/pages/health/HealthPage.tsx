@@ -8,7 +8,7 @@ import { Fact, LoadingCards, PageStack, QueryError } from '../../components/feat
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { FEED_STATUS_INFO, HEALTH_STATUS_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
-import { auditActionText, auditDetailText, sortAuditNewestFirst } from '../../lib/audit';
+import { auditActionText, auditActorText, auditDetailText, sortAuditNewestFirst } from '../../lib/audit';
 import { timeAgo } from '../../lib/format';
 import { useDrawOnChange } from './useDrawOnChange';
 import './health.css';
@@ -136,18 +136,21 @@ export default function HealthPage() {
           ) : (
             <ul className="f-rows">
               {sortAuditNewestFirst(h.recentAuditEvents)
-                .map((e, idx) => (
-                  <li key={`${e.atUtc}-${idx}`} className="f-row health-event">
-                    <ScrollText className="health-event__icon" aria-hidden="true" />
-                    <div className="f-row__main">
-                      <span className="f-row__title">{auditActionText(e.action)}</span>
-                      <span className="f-row__sub">{auditDetailText(e.detail)}</span>
-                      <span className="f-row__sub">
-                        {formatClock(e.atUtc, timeZone)} ({timeAgo(e.atUtc, now)}) · by {e.actor}
-                      </span>
-                    </div>
-                  </li>
-                ))}
+                .map((e, idx) => {
+                  const detail = auditDetailText(e.detail);
+                  return (
+                    <li key={`${e.atUtc}-${idx}`} className="f-row health-event">
+                      <ScrollText className="health-event__icon" aria-hidden="true" />
+                      <div className="f-row__main">
+                        <span className="f-row__title">{auditActionText(e.action)}</span>
+                        {detail ? <span className="f-row__sub">{detail}</span> : null}
+                        <span className="f-row__sub">
+                          {formatClock(e.atUtc, timeZone)} ({timeAgo(e.atUtc, now)}) · by {auditActorText(e.actor)}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
             </ul>
           )}
         </LiquidGlass>

@@ -32,11 +32,11 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   DEMO_SEED_COMPLETED: 'Demo data created',
 };
 
-/** Who did it. The API sends internal ids ("paper-settlement"); these are the words people see. */
+/**
+ * Who did it. The API sends "You" for the signed-in person and internal ids for the rest
+ * ("execution", "paper-settlement", "admin:<id>"); these are the words people see.
+ */
 const ACTOR_TEXT: Record<string, string> = {
-  // The API already sends "You" for the signed-in person.
-  you: 'You',
-  user: 'You',
   system: 'bet-ai',
   execution: 'bet-ai',
   reconciliation: 'bet-ai',
@@ -60,7 +60,10 @@ export function auditActionText(code: string): string {
 }
 
 export function auditActorText(actor: string): string {
-  return ACTOR_TEXT[actor.trim().toLowerCase()] ?? humaniseCode(actor);
+  const key = actor.trim();
+  if (key === 'You') return 'You';
+  if (key.startsWith('admin:')) return 'The administrator';
+  return ACTOR_TEXT[key.toLowerCase()] ?? humaniseCode(key);
 }
 
 const REASON_TEXT: Record<string, string> = {
