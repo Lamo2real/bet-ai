@@ -29,6 +29,7 @@ export type Certainty = MatchRole['certainty'];
 export type MonitoredFixture = S['MonitoredFixture'];
 export type FixturesResponse = S['MonitoredFixturesResponse'];
 export type LineupStatus = MonitoredFixture['lineupStatus'];
+export type FixtureStatus = FixtureSummary['status'];
 
 // Recommendations and bets
 export type Money = S['Money'];
@@ -36,6 +37,8 @@ export type Recommendation = S['Recommendation'];
 export type RecommendationStatus = Recommendation['status'];
 export type MarketType = S['MarketSpec']['type'];
 export type Evidence = S['Evidence'];
+export type EvidenceKind = Evidence['kind'];
+export type DevigMethod = PicksSettings['devigMethod'];
 export type ConfidenceFactor = S['ConfidenceFactor'];
 export type ConfidenceFactorKey = ConfidenceFactor['key'];
 export type RecommendationFilter = NonNullable<operations['recommendations']['parameters']['query']>;
@@ -46,12 +49,17 @@ export type BetIntent = S['BetIntent'];
 export type BetIntentState = BetIntent['state'];
 /** A bet as My bets shows it: the intent plus its closing line value (filled once it settles). */
 export type BetView = S['BetIntentView'];
+export type BetResult = NonNullable<BetIntent['result']>;
 export type DataSource = S['MonitoredFixture']['dataSource'];
 
 // Pages
 export type Overview = S['Overview'];
 export type BookmakerAccount = S['BookmakerAccount'];
 export type Capability = S['CapabilityEntry']['capability'];
+export type CapabilityStatus = S['CapabilityEntry']['status'];
+export type ConnectionStatus = BookmakerAccount['connection'];
+export type FeedStatus = S['Feed']['status'];
+export type HealthStatus = S['HealthReport']['status'];
 export type Notification = S['Notification'];
 export type StrategyPerformance = S['StrategyPerformance'];
 export type EdgeSummary = S['EdgeSummary'];

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { BET_STATE_INFO } from '../components/features/common/labels';
-import { AUDIT_ACTION_TEXT, auditActionText, auditDetailText, humaniseCode, sortAuditNewestFirst } from './audit';
+import { AUDIT_ACTION_TEXT, auditActionText, auditActorText, auditDetailText, humaniseCode, sortAuditNewestFirst } from './audit';
 
 const BACKEND_SRC = join(process.cwd(), '..', '..', 'backend', 'src');
 
@@ -60,11 +60,26 @@ describe('audit wording', () => {
 
   it('turns codes inside the detail into words', () => {
     expect(auditDetailText("You chose DON'T BET (TOO_RISKY). No bet was placed.")).toBe(
-      "You chose DON'T BET (too risky). No bet was placed.",
+      "You chose Don't bet (too risky). No bet was placed.",
     );
+    expect(auditDetailText('You clicked ACCEPT BET at odds 2.10.')).toBe('You clicked Accept bet at odds 2.10.');
     expect(auditDetailText('You chose DON\'T BET (SOME_NEW_REASON). No bet was placed.')).not.toMatch(/SOME_NEW_REASON/);
     for (const state of Object.keys(BET_STATE_INFO)) expect(auditDetailText(state), state).not.toBe(state);
     expect(auditDetailText('Settings were changed.')).toBe('Settings were changed.');
+  });
+
+  it('adds no sentence that only repeats the title, but always explains an unclear answer', () => {
+    expect(auditDetailText('ACCEPTED_BY_USER')).toBe('');
+    expect(auditDetailText('BOOKMAKER_ACCEPTED')).toBe('');
+    expect(auditDetailText('SUBMISSION_UNKNOWN')).toBe("We don't know yet if the bet went through. You can't place it again until we know.");
+  });
+
+  it('names who did it in words, never an internal id', () => {
+    expect(auditActorText('You')).toBe('You');
+    expect(auditActorText('system')).toBe('bet-ai');
+    expect(auditActorText('paper')).toBe('Paper wallet');
+    expect(auditActorText('paper-settlement')).toBe('Result check');
+    expect(auditActorText('some-new-job')).toBe('Some new job');
   });
 
   it('orders events with the same time by how far the bet had got, newest first', () => {
