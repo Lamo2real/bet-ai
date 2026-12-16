@@ -74,12 +74,15 @@
   transition-duration: var(--dur-instant);
 }
 
+/* primary: the main step outside a bet decision. A dark fill with an amber rim (the chip recipe), never
+   solid orange: only accept is solid amber (DESIGN_SYSTEM principle 2). */
 .btn--primary {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-1);
+  background: var(--plate-tint);
+  border-color: var(--color-accent-line);
+  color: var(--color-text);
+  box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-.btn--primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+.btn--primary:hover:not(:disabled) { background: var(--surface-selected); border-color: var(--color-accent); }
 
 .btn--secondary {
   background: var(--surface-track);

@@ -1,7 +1,7 @@
 /*
- * Live matches. Signature: the role change signal. A big role change is the one thing the product looks
- * for, so it alone carries amber: a 2 px rule on the row's inline start. Everything else is graphite,
- * hairlines and words. Nothing here loops or pulses.
+ * Matches. Signature: the role change signal, a 2 px graphite rule on the row's inline start that draws
+ * in once. A big role change says so in words and weight (the change line is bold), never in amber:
+ * amber means only our estimate and the primary action. Nothing here loops or pulses.
  */
 /* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
    bright stripe. Full text colour, as for the section descriptions. */
@@ -89,7 +89,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
   background: var(--color-line-strong);
   transform-origin: 50% 0;
 }
-.live-role.is-big::before { background: var(--color-accent); }
+.live-role.is-big .live-role__name { font-weight: var(--weight-semibold); }
 .live-role__main { flex: 1 1 12rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .live-role__name { font-weight: var(--weight-medium); }
 .live-role__change { color: var(--color-text-muted); }
@@ -112,5 +112,4 @@ html[data-motion='reduced'] .live-role[data-enter]::before { animation: none; }
 
 @media (forced-colors: active) {
   .live-role { border: 1px solid CanvasText; }
-  .live-role.is-big::before { background: Highlight; }
 }
