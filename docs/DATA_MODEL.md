@@ -1,6 +1,6 @@
 # Data model
 
-Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more; `0006_referees.py` adds `referees` and the nullable `fixtures.referee_id` and `fixtures.referee_assigned_at`, both set or both empty, with an index on `fixtures.referee_id`; `0007_benter_blend.py` adds `recommendations.model_probability` (backfilled from `estimated_probability`, then NOT NULL), `market_probability`, `blended_probability` and `blend_version`, with the check `recommendations_blend_chk`; `0008_recommendation_stake_explanation.py` adds `recommendations.stake_explanation` and `stake_capped_by`, with the check `recommendations_stake_capped_by_chk`; `0009_submit_claim.py` adds the nullable `bet_intents.submit_claimed_at`, backfilled with `created_at` for existing rows, ADR 0018). The TypeScript draft in `apps/api/src/db/schema.ts` was the specification for the first 35 tables, columns, types, constraints and indexes; `bet_closing_lines` and `referees` came later (37 tables now).
+Status: **implemented in Python** (ADR 0013). Source of truth: `backend/src/betai/db/models.py` (SQLAlchemy 2.0). Migrations: `backend/alembic/versions` (`0001_initial_schema.py` creates every table and the immutability triggers; `0002_strategy_inputs.py` adds the optional columns the strategy skills read: `player_match_statistics.crosses` and `key_passes`, `match_events.zone` and `recorded_at`, and an index on `match_events (team_id, event_type)`; `0003_bet_closing_lines.py` adds `bet_closing_lines`, the closing line value of each settled bet; `0004_devig_method.py` adds `recommendations.devig_method`; `0005_player_xg.py` adds `player_match_statistics.xg` and `npxg`, numeric(10,4), nullable, with a check that both are zero or more; `0006_referees.py` adds `referees` and the nullable `fixtures.referee_id` and `fixtures.referee_assigned_at`, both set or both empty, with an index on `fixtures.referee_id`; `0007_benter_blend.py` adds `recommendations.model_probability` (backfilled from `estimated_probability`, then NOT NULL), `market_probability`, `blended_probability` and `blend_version`, with the check `recommendations_blend_chk`; `0008_recommendation_stake_explanation.py` adds `recommendations.stake_explanation` and `stake_capped_by`, with the check `recommendations_stake_capped_by_chk`; `0009_submit_claim.py` adds the nullable `bet_intents.submit_claimed_at`, backfilled with `created_at` for existing rows, ADR 0018; `0010_ingestion_tables.py` adds `ingestion_provenance`, `ingestion_feed_health` and `ingestion_dead_letters`, each only when it is missing, because older ingestion Lambdas created them outside Alembic). 40 tables in all.
 
 The ER diagram below is generated from the SQLAlchemy metadata, so it matches the models exactly. Types are PostgreSQL types: `numeric_18_8` is `numeric(18,8)`.
 
@@ -533,7 +533,7 @@ erDiagram
 
 | Table | What it holds |
 |---|---|
-| `data_providers` | Football data providers, odds feeds, bookmakers and the paper trading provider. `kind` is `FOOTBALL_DATA`, `ODDS_FEED`, `BOOKMAKER` or `PAPER`. DEMO providers are fictional ("DemoBook Alpha", "DemoBook Beta"). |
+| `data_providers` | Football data providers, odds feeds, bookmakers and the paper wallet provider. `kind` is `FOOTBALL_DATA`, `ODDS_FEED`, `BOOKMAKER` or `PAPER`. DEMO providers are fictional ("DemoBook Alpha", "DemoBook Beta"). |
 | `provider_identifier_mappings` | Maps a provider's own id (`external_id`) to our id (`internal_id`) for an `entity_type` (`team`, `player`, ...). Unique per `(provider_id, entity_type, external_id)`. |
 
 ### Football
@@ -591,6 +591,14 @@ erDiagram
 | `account_balance_snapshots` | Balance, available money and open exposure over time. The paper wallet starts with an `OPENING_BALANCE` row and gets a new row after every bet change and settlement. |
 | `notifications` | In-app notifications. Never contain secrets or account details. |
 | `audit_events` | **Append-only.** Who did what and when: settings changes, STOP BETTING, every ACCEPT BET attempt (including blocked ones, with the odds the user saw and the idempotency key), adapter responses, settlements and DEMO data resets. |
+
+### Ingestion
+
+| Table | What it holds |
+|---|---|
+| `ingestion_provenance` | One row per ingested observation (`fixture`, `lineup`, `player_stat`, `odds_snapshot`): provider key, our id and the provider's id, the provider and capture timestamps, latency and the stale flag. `content_key` is unique, which makes re-ingestion idempotent. No foreign keys, so a row outlives what it points at. |
+| `ingestion_feed_health` | One row per feed: last attempt, success and error, records in the last success, and `freshness_status` (`FRESH`, `STALE` or `NEVER`). |
+| `ingestion_dead_letters` | Provider payloads that failed validation: reason, the payload hash and a reference to the raw archive. |
 
 
 ## Immutability

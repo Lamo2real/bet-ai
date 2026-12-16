@@ -11,20 +11,21 @@ from typing import Any
 
 import httpx
 import pytest
-from provtest import NOW, Recorder, json_response, load
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
+from betai.db.models import DeadLetter, FeedHealth, Provenance
 from betai.ingestion.archive import InMemoryRawArchive
 from betai.ingestion.handler import handler, run_once
-from betai.ingestion.secret_providers import DictSecretProvider
-from betai.ingestion.tables import DeadLetter, FeedHealth, Provenance
+from betai.ingestion.secret_providers import EnvSecretProvider
+from support.http import Recorder, json_response
+from support.providers import NOW, load
 
 SM_TOKEN = "sm_SECRET_TOKEN_123"
 ODDS_KEY = "odds_SECRET_KEY_456"
 ENV = {"ODDS_API_SPORT_KEYS": "soccer_epl", "ODDS_API_CREDIT_RESERVE": "0"}
-SECRETS = DictSecretProvider({"SPORTMONKS_API_TOKEN": SM_TOKEN, "ODDS_API_KEY": ODDS_KEY})
+SECRETS = EnvSecretProvider({"SPORTMONKS_API_TOKEN": SM_TOKEN, "ODDS_API_KEY": ODDS_KEY})
 CREDITS = {"x-requests-remaining": "480", "x-requests-used": "20", "x-requests-last": "3"}
 
 
@@ -149,14 +150,14 @@ def test_changed_price_adds_a_new_immutable_snapshot(session: Session) -> None:
     props["bookmakers"][0]["markets"][0]["outcomes"][0]["price"] = 1.8
     props["bookmakers"][0]["markets"][0]["last_update"] = "2026-11-30T12:01:00Z"
     rec = router()
-    base = rec._answer
+    base = rec.answer
 
     def answer(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/events/ev1/odds"):
             return json_response(props, headers=CREDITS)
         return base(request)
 
-    rec._answer = answer
+    rec.answer = answer
     report = run(session, rec, at(12, 2))
     # the Over price changed, the Under price was re-stamped by the provider: both are new observations
     assert report["snapshots_written"] == 2 and report["snapshots_duplicate"] == 2
@@ -211,7 +212,7 @@ def test_one_failing_feed_does_not_stop_the_others_and_never_leaks_the_key(
 
 
 def test_missing_tokens_skip_providers(session: Session) -> None:
-    report = run_once(session, {}, DictSecretProvider({}), now=at(12), transport=router().transport)
+    report = run_once(session, {}, EnvSecretProvider({}), now=at(12), transport=router().transport)
     assert report["providers_skipped"] == [
         "sportmonks (no SPORTMONKS_API_TOKEN)",
         "the-odds-api (no ODDS_API_KEY)",
@@ -226,7 +227,7 @@ def test_lambda_handler_with_injected_secrets_and_session(session: Session) -> N
     def scope() -> Any:
         yield session
 
-    out = handler({}, None, secrets=DictSecretProvider({}), session_scope=scope, env={})
+    out = handler({}, None, secrets=EnvSecretProvider({}), session_scope=scope, env={})
     assert out["statusCode"] == 200
     assert out["body"]["providers_skipped"]
     assert SM_TOKEN not in json.dumps(out)

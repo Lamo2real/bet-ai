@@ -141,12 +141,10 @@ def handler(
         arn = environ.get("SECRETS_ARN")
         secrets = AwsSecretsManagerProvider(arn) if arn else EnvSecretProvider(environ)
     if session_scope is None:
-        from betai.db.session import get_engine, get_session_factory
-        from betai.ingestion.tables import ensure_schema
+        from betai.db.session import get_session_factory
 
-        engine = get_engine()
-        ensure_schema(engine)
-        factory = get_session_factory(engine)
+        # The tables come from the Alembic migrations (revision 0010), never from this Lambda.
+        factory = get_session_factory()
 
         def _scope() -> AbstractContextManager[Session]:
             return factory()

@@ -29,10 +29,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
+from betai.db.models import DeadLetter, FeedHealth, Provenance
 from betai.ingestion import freshness
 from betai.ingestion.archive import RawArchive
 from betai.ingestion.freshness import FeedKind, FreshnessPolicy
-from betai.ingestion.tables import DeadLetter, FeedHealth, Provenance
 from betai.logs import scrub_text
 from betai.providers.base import FootballDataProvider, OddsProvider
 from betai.providers.http import ProviderError

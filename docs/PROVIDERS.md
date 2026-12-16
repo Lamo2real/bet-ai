@@ -13,13 +13,12 @@ Packages: `backend/src/betai/providers` (clients) and `backend/src/betai/ingesti
 | `providers/http.py` | httpx client: timeouts, retries with jitter on transient errors only, sliding window rate limiter, circuit breaker, secret redaction, injectable transport |
 | `providers/sportmonks.py` | Sportmonks Football API v3 client |
 | `providers/the_odds_api.py` | The Odds API v4 client |
-| `providers/mapping.py` | Identifier mapping (`provider_identifier_mappings`), name normalisation, duplicate detection, market normaliser |
+| `providers/mapping.py` | Identifier mapping (`provider_identifier_mappings`), name normalisation, fixture and player matching |
 | `ingestion/service.py` | One ingestion cycle: fetch, validate, de-duplicate, map, persist, provenance, feed health |
 | `ingestion/freshness.py` | Freshness thresholds and STALE checks (pure, takes `now`) |
 | `ingestion/archive.py` | `RawArchive` interface with in memory, local file and S3 (lazy boto3) implementations |
 | `ingestion/handler.py` | Lambda handler `betai.ingestion.handler.handler` |
 | `ingestion/__main__.py` | CLI `python -m betai.ingestion run --once` |
-| `ingestion/tables.py` | Ingestion owned tables (provenance, feed health, dead letters) |
 
 ## Sportmonks client
 
@@ -69,7 +68,7 @@ Unverified:
 
 1. The soccer sport keys. The docs show `soccer_epl` inside a cost example and `soccer_usa_mls` in the `/sports` example only. Sport keys are therefore configuration (`ODDS_API_SPORT_KEYS`). Call `GET /v4/sports` (free) to list them.
 2. The outcome shape of `player_goal_scorer_anytime`. The client accepts name Yes or No with the player in `description`, or the player name in `name` with no description (read as Yes). Anything else is dead-lettered.
-3. Settlement rules (90 minutes, starter required). `settlement_rules` stays `None`, so the market normaliser never calls two such markets equivalent.
+3. Settlement rules (90 minutes, starter required). `settlement_rules` stays `None` on every quote: nothing may treat prices from two bookmakers as the same bet until the rules are documented.
 4. HTTP statuses and bodies for 401 and 422. The client treats 401 and 403 as authentication problems and never retries them.
 5. Whether `us_dfs` and `us_ex` are valid `regions`. Only `us` is used by default.
 6. Market status. The API has no explicit status. A suspended market stops advancing `last_update` and drops out after about 15 minutes, so quotes are always stored as OPEN and the freshness check (below) is what protects you.
@@ -113,7 +112,7 @@ Two levels:
 
 ## Tables owned by ingestion
 
-`ingestion_provenance`, `ingestion_feed_health` and `ingestion_dead_letters` are defined in `ingestion/tables.py` and created by `ensure_schema(engine)` (`create_all`, additive and idempotent). They are not in Alembic because this work package may not edit `betai.db`. They have no foreign keys into `betai.db` tables, so a later Alembic migration can adopt them unchanged. Hand-over note: the orchestrator should add that migration and call it from `betai.db.migrate`, then drop `ensure_schema`.
+`ingestion_provenance`, `ingestion_feed_health` and `ingestion_dead_letters` are models in `betai.db.models` (`Provenance`, `FeedHealth`, `DeadLetter`) and Alembic revision 0010 creates them, so `migrate` (local start-up, or the API Lambda's `migrate` action on AWS) must run before ingestion. The ingestion Lambda never creates tables. They have no foreign keys into other tables: a provenance row outlives what it points at.
 
 ## Getting free tokens
 

@@ -18,7 +18,7 @@ EXPECTED_TABLES = {
     "market_selections", "odds_snapshots", "strategy_definitions", "strategy_runs", "model_versions",
     "model_predictions", "recommendations", "recommendation_evidence", "recommendation_decisions",
     "bet_intents", "bets", "bet_status_events", "settlements", "bet_closing_lines", "notifications",
-    "audit_events", "referees",
+    "audit_events", "referees", "ingestion_provenance", "ingestion_feed_health", "ingestion_dead_letters",
 }  # fmt: skip
 
 EXPECTED_INDEXES = {
@@ -49,8 +49,7 @@ def _script_config() -> Config:
     return cfg
 
 
-def test_expected_table_list_has_37_tables() -> None:
-    assert len(EXPECTED_TABLES) == 37
+def test_the_models_declare_exactly_the_expected_tables() -> None:
     assert set(Base.metadata.tables) == EXPECTED_TABLES
 
 
@@ -76,6 +75,31 @@ def test_downgrade_then_upgrade(make_database: Callable[[], Engine]) -> None:
     assert set(inspect(eng).get_table_names()) == {"alembic_version"}
     migrate(eng)
     assert set(inspect(eng).get_table_names()) >= EXPECTED_TABLES
+
+
+INGESTION_TABLES = ("ingestion_provenance", "ingestion_feed_health", "ingestion_dead_letters")
+
+
+def test_the_ingestion_revision_keeps_tables_an_older_ingestion_lambda_created(
+    make_database: Callable[[], Engine],
+) -> None:
+    eng = make_database()
+    migrate(eng, "0009_submit_claim")
+    # Before revision 0010 the ingestion Lambda created these tables itself with create_all.
+    Base.metadata.create_all(eng, tables=[Base.metadata.tables[name] for name in INGESTION_TABLES])
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO ingestion_feed_health "
+                "(feed_key, provider_key, records_last_success, freshness_status, updated_at) "
+                "VALUES ('demo-feed:fixtures', 'demo-feed', 0, 'NEVER', now())"
+            )
+        )
+    migrate(eng)
+    with eng.connect() as conn:
+        assert conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == _head()
+        assert conn.execute(text("SELECT count(*) FROM ingestion_feed_health")).scalar_one() == 1
+    assert set(inspect(eng).get_table_names()) - {"alembic_version"} == EXPECTED_TABLES
 
 
 def test_every_table_has_the_model_columns(engine: Engine) -> None:

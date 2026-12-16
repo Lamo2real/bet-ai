@@ -1,7 +1,8 @@
 """CLI: ``python -m betai.ingestion run --once``.
 
 Reads ``SPORTMONKS_API_TOKEN`` and ``ODDS_API_KEY`` from the environment, uses ``DATABASE_URL`` (or
-``STAGE=local`` for the embedded PostgreSQL), and prints a JSON summary. Tokens are never printed.
+``STAGE=local`` for the embedded PostgreSQL), and prints a JSON summary. Tokens are never printed. The
+database must be migrated first (the local API does it on start).
 """
 
 from __future__ import annotations
@@ -31,10 +32,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     from betai.db.session import get_engine, get_session_factory
     from betai.ingestion.archive import LocalFileRawArchive
-    from betai.ingestion.tables import ensure_schema
 
     engine = get_engine()
-    ensure_schema(engine)
     env = dict(os.environ)
     archive = LocalFileRawArchive(args.archive_dir) if args.archive_dir else None
     with get_session_factory(engine)() as session:
