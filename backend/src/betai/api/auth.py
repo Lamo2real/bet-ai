@@ -136,14 +136,13 @@ class UserResolver:
     """Maps a request to a user row (created on first sign-in) with a small in-process cache."""
 
     def __init__(self, config: AppConfig, verifier: TokenVerifier | None) -> None:
-        if config.auth_mode == "cognito" and verifier is None:
+        gateway = config.auth_mode == "cognito-gateway"
+        if (config.auth_mode == "cognito" and verifier is None) or (gateway and config.cognito is None):
             raise RuntimeError("Cognito sign-in is selected but not configured.")
         self.config = config
         self.verifier = verifier
         self.gateway: GatewayClaimsVerifier | None = None
-        if config.auth_mode == "cognito-gateway":
-            if config.cognito is None:
-                raise RuntimeError("Cognito sign-in is selected but not configured.")
+        if gateway and config.cognito is not None:
             self.gateway = GatewayClaimsVerifier(config.cognito)
         self._cache: dict[str, AppUser] = {}
         self._lock = threading.Lock()

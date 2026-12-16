@@ -23,17 +23,17 @@ from betai.api.auth import CognitoVerifier, TokenVerifier, UserResolver
 from betai.api.config import AppConfig, load_config
 from betai.api.deps import AppContext, RateLimits
 from betai.api.errors import register_error_handlers
-from betai.api.logs import configure_logging
 from betai.api.middleware import (
     BodyLimitMiddleware,
-    RateLimiter,
     RateLimitMiddleware,
+    RequestLimiter,
     SecurityHeadersMiddleware,
 )
 from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
 from betai.api.routes import recommendations as recommendation_routes
 from betai.api.routes import settings as settings_routes
+from betai.logs import configure_logging
 from betai.services.execution import IntentHandoff
 from betai.services.oddssource import DemoOddsSource, OddsSource
 from betai.util import system_clock
@@ -92,7 +92,7 @@ def create_app(
         odds_source=odds_source or DemoOddsSource(),
         adapters=adapters or default_adapters(),
         users=UserResolver(cfg, verifier),
-        limiter=RateLimiter(),
+        limiter=RequestLimiter(),
         rate_limits=rate_limits or RateLimits(),
         handoff=handoff if handoff is not None else _default_handoff(cfg),
     )

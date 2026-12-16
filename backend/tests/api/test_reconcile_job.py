@@ -19,7 +19,6 @@ from apihelpers import ApiEnv, accept, at, awaiting_tips
 from betai.adapters import AdapterRegistry
 from betai.adapters.paper import PaperAdapter
 from betai.adapters.types import StatusResult, SubmitResult
-from betai.api.logs import _STANDARD, JsonFormatter
 from betai.core.schemas import (
     AcceptRecommendationRequest,
     BetIntent,
@@ -28,6 +27,7 @@ from betai.core.schemas import (
     Recommendation,
 )
 from betai.db import models as m
+from betai.logs import _STANDARD, JsonFormatter
 from betai.services import execution, reconcile_job
 from betai.services.execution import (
     ExecutionDeps,

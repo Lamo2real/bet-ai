@@ -7,8 +7,8 @@ import httpx
 import pytest
 from provtest import Recorder, json_response, no_sleep
 
+from betai.logs import REDACTED, RedactingFilter, scrub_text
 from betai.providers.http import (
-    REDACTED,
     CircuitBreaker,
     CircuitOpenError,
     PayloadDecodeError,
@@ -17,11 +17,8 @@ from betai.providers.http import (
     ProviderHttpError,
     ProviderRateLimited,
     ProviderTransportError,
-    RateLimiter,
-    RedactingFilter,
     RetryPolicy,
-    redact_headers,
-    redact_text,
+    Throttle,
     redact_url,
 )
 
@@ -159,7 +156,7 @@ def test_rate_limiter_waits_for_the_window() -> None:
         slept.append(seconds)
         clock["t"] += seconds
 
-    limiter = RateLimiter(2, 10.0, clock=lambda: clock["t"], sleep=sleep)
+    limiter = Throttle(2, 10.0, clock=lambda: clock["t"], sleep=sleep)
     assert limiter.acquire() == 0.0
     assert limiter.acquire() == 0.0
     waited = limiter.acquire()  # third call must wait for the first to leave the window
@@ -169,7 +166,7 @@ def test_rate_limiter_waits_for_the_window() -> None:
 
 def test_rate_limiter_is_used_by_the_client() -> None:
     clock = {"t": 0.0}
-    limiter = RateLimiter(1, 5.0, clock=lambda: clock["t"], sleep=lambda s: clock.update(t=clock["t"] + s))
+    limiter = Throttle(1, 5.0, clock=lambda: clock["t"], sleep=lambda s: clock.update(t=clock["t"] + s))
     rec = Recorder(lambda r: json_response({}))
     c = client(rec, rate_limiter=limiter)
     c.get_json("/a")
@@ -188,12 +185,10 @@ def test_redact_url_hides_secret_params_only() -> None:
     assert REDACTED in out
 
 
-def test_redact_text_and_headers() -> None:
-    assert SECRET not in redact_text(f"failed with {SECRET} and apiKey=hello&x=1", [SECRET])
-    assert "hello" not in redact_text("GET /x?apiKey=hello&x=1")
-    headers = redact_headers({"Authorization": SECRET, "x-api-key": SECRET, "Accept": "json"})
-    assert headers["Authorization"] == REDACTED and headers["x-api-key"] == REDACTED
-    assert headers["Accept"] == "json"
+def test_scrub_text_hides_known_secrets_and_query_params() -> None:
+    assert SECRET not in scrub_text(f"failed with {SECRET} and apiKey=hello&x=1", [SECRET])
+    assert "hello" not in scrub_text("GET /x?apiKey=hello&x=1")
+    assert "x=1" in scrub_text("GET /x?apiKey=hello&x=1")
 
 
 def test_client_never_logs_or_raises_the_token(caplog: pytest.LogCaptureFixture) -> None:

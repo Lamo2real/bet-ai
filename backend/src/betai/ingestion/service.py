@@ -33,8 +33,9 @@ from betai.ingestion import freshness
 from betai.ingestion.archive import RawArchive
 from betai.ingestion.freshness import FeedKind, FreshnessPolicy
 from betai.ingestion.tables import DeadLetter, FeedHealth, Provenance
+from betai.logs import scrub_text
 from betai.providers.base import FootballDataProvider, OddsProvider
-from betai.providers.http import ProviderError, redact_text
+from betai.providers.http import ProviderError
 from betai.providers.mapping import (
     IdentifierMapper,
     ensure_provider,
@@ -50,6 +51,7 @@ from betai.providers.models import (
     ProviderOddsQuote,
     ProviderPlayerStat,
 )
+from betai.util import system_clock
 
 log = logging.getLogger("betai.ingestion")
 DATA_SOURCE = "LIVE"
@@ -57,10 +59,6 @@ DATA_SOURCE = "LIVE"
 
 def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def _utc_now() -> dt.datetime:
-    return dt.datetime.now(dt.UTC)
 
 
 @dataclass
@@ -110,7 +108,7 @@ class IngestionService:
         odds: OddsProvider | None = None,
         config: IngestionConfig | None = None,
         policy: FreshnessPolicy | None = None,
-        now: Callable[[], dt.datetime] = _utc_now,
+        now: Callable[[], dt.datetime] = system_clock,
     ) -> None:
         self.session = session
         self.archive = archive
@@ -150,10 +148,10 @@ class IngestionService:
         except ProviderError as exc:
             self.session.rollback()
             self._record_error(feed_key, provider_key, attempted, f"{type(exc).__name__}: {exc}")
-            report.errors[feed_key] = redact_text(f"{type(exc).__name__}: {exc}")
+            report.errors[feed_key] = scrub_text(f"{type(exc).__name__}: {exc}")
         except Exception as exc:  # noqa: BLE001 - one broken feed must not stop the others
             self.session.rollback()
-            msg = f"unexpected {type(exc).__name__}: {redact_text(str(exc))[:300]}"
+            msg = f"unexpected {type(exc).__name__}: {scrub_text(str(exc))[:300]}"
             log.exception("feed %s failed", feed_key)
             self._record_error(feed_key, provider_key, attempted, msg)
             report.errors[feed_key] = msg
@@ -189,7 +187,7 @@ class IngestionService:
         row = self._health(feed_key, provider_key)
         row.last_attempt_at = at
         row.last_error_at = self._now()
-        row.last_error = redact_text(error)[:500]
+        row.last_error = scrub_text(error)[:500]
         row.updated_at = self._now()
 
     @staticmethod
@@ -252,7 +250,7 @@ class IngestionService:
                 provider_key=item.provider_key,
                 entity=item.entity,
                 external_id=item.external_id,
-                reason=redact_text(item.reason)[:500],
+                reason=scrub_text(item.reason)[:500],
                 raw_ref=ref,
                 payload_sha256=digest,
                 created_at=self._now(),

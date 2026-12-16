@@ -27,7 +27,7 @@ def build_document() -> str:
     os.environ["STAGE"] = "local"
     os.environ["AUTH_MODE"] = "dev"
     os.environ["SEED_DEMO"] = "false"
-    os.environ["LOG_LEVEL"] = "silent"
+    os.environ["LOG_LEVEL"] = "off"
     os.environ.pop("DATABASE_URL", None)
     os.environ.pop("DB_HOST", None)
     sys.path.insert(0, str(BACKEND_DIR / "src"))

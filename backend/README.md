@@ -74,7 +74,7 @@ Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section
 | `WEB_ORIGIN` | the only origin CORS allows (default `http://localhost:5173`). |
 | `SEED_DEMO` | `true` or `false`. Default `true` on the local stage only. Never seeds when `STAGE=prod`. |
 | `BETAI_LOCAL_PG_DIR` | local stage only: directory for the embedded PostgreSQL data. Default `backend/.data/postgres`. The Playwright suite points it at a throwaway folder. |
-| `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
+| `LOG_LEVEL` | `critical error warning info debug off` (any case, default `info`). |
 | `HOST`, `PORT` | local server only. |
 | `EXECUTION_HANDOFF` | `in-process` (default: the API places the paper bet itself, used locally and in tests) or `queue` (Terraform on AWS: the API stores the intent, sends only its id to the execution queue and answers SUBMISSION_PENDING; the execution Lambda places it). |
 | `EXECUTION_QUEUE_URL` | needed for `EXECUTION_HANDOFF=queue`: the execution SQS queue URL. The API refuses to start in queue mode without a valid one. |

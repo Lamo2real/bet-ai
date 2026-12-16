@@ -14,12 +14,14 @@ Environment variables:
 * ``INGEST_LOOKAHEAD_DAYS`` (default 3), ``INGEST_ODDS_WINDOW_HOURS`` (default 24).
 * ``RAW_ARCHIVE_BUCKET`` (S3, optional prefix ``RAW_ARCHIVE_PREFIX``) or ``RAW_ARCHIVE_DIR`` (local).
 * Database: ``DATABASE_URL`` or ``DB_HOST DB_NAME DB_USER DB_REGION`` (see ``betai.db.session``).
+* ``LOG_LEVEL`` (default ``info``): critical, error, warning, info, debug or off.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
 from pathlib import Path
@@ -35,10 +37,11 @@ from betai.ingestion.secret_providers import (
     SecretProvider,
 )
 from betai.ingestion.service import IngestionConfig, IngestionService
+from betai.logs import add_secret, configure_logging, parse_log_level
 from betai.providers.base import FootballDataProvider, OddsProvider
-from betai.providers.http import RedactingFilter
 from betai.providers.sportmonks import SportmonksClient
 from betai.providers.the_odds_api import DEFAULT_MARKETS, OddsApiClient
+from betai.util import system_clock
 
 log = logging.getLogger("betai.ingestion")
 
@@ -68,36 +71,34 @@ def build_providers(
     env: Mapping[str, str],
     secrets: SecretProvider,
     transport: httpx.BaseTransport | None = None,
-    now: Callable[[], dt.datetime] | None = None,
+    now: Callable[[], dt.datetime] = system_clock,
 ) -> tuple[FootballDataProvider | None, OddsProvider | None, list[str]]:
-    """Build the clients whose secrets exist. The list says which providers were skipped."""
+    """Build the clients whose secrets exist. The list says which providers were skipped.
+
+    Every token is registered with the log redaction filter (``betai.logs``) before a client uses it.
+    """
     skipped: list[str] = []
     football: FootballDataProvider | None = None
     odds: OddsProvider | None = None
-    redactor = RedactingFilter()
-    clock: dict[str, Any] = {} if now is None else {"now": now}
     token = secrets.get("SPORTMONKS_API_TOKEN")
     if token:
-        redactor.add_secret(token)
-        football = SportmonksClient(token, transport=transport, **clock)
+        add_secret(token)
+        football = SportmonksClient(token, transport=transport, now=now)
     else:
         skipped.append("sportmonks (no SPORTMONKS_API_TOKEN)")
     key = secrets.get("ODDS_API_KEY")
     if key:
-        redactor.add_secret(key)
+        add_secret(key)
         regions = tuple(r.strip() for r in env.get("ODDS_API_REGIONS", "us").split(",") if r.strip())
         odds = OddsApiClient(
             key,
             regions=regions,
             transport=transport,
             min_credits_reserve=int(env.get("ODDS_API_CREDIT_RESERVE", "50")),
-            **clock,
+            now=now,
         )
     else:
         skipped.append("the-odds-api (no ODDS_API_KEY)")
-    logging.getLogger("betai").addFilter(redactor)
-    for handler in logging.getLogger().handlers:
-        handler.addFilter(redactor)
     return football, odds, skipped
 
 
@@ -108,17 +109,16 @@ def run_once(
     *,
     archive: RawArchive | None = None,
     transport: httpx.BaseTransport | None = None,
-    now: Callable[[], dt.datetime] | None = None,
+    now: Callable[[], dt.datetime] = system_clock,
 ) -> dict[str, Any]:
     football, odds, skipped = build_providers(env, secrets, transport, now)
-    kwargs: dict[str, Any] = {} if now is None else {"now": now}
     service = IngestionService(
         session,
         archive or archive_from_env(env),
         football=football,
         odds=odds,
         config=config_from_env(env),
-        **kwargs,
+        now=now,
     )
     report = service.run_cycle().as_dict()
     report["providers_skipped"] = skipped
@@ -134,9 +134,9 @@ def handler(
     env: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Lambda handler. ``secrets``, ``session_scope`` and ``env`` are injectable for tests."""
-    import os
-
     environ: Mapping[str, str] = os.environ if env is None else env
+    # An unknown LOG_LEVEL falls back to info: a typo must not stop the redaction filter going on.
+    configure_logging(parse_log_level(environ.get("LOG_LEVEL")) or logging.INFO)
     if secrets is None:
         arn = environ.get("SECRETS_ARN")
         secrets = AwsSecretsManagerProvider(arn) if arn else EnvSecretProvider(environ)

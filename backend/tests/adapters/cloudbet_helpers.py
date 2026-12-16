@@ -19,7 +19,7 @@ import httpx
 
 from betai.adapters.cloudbet import CloudbetTradingClient, reference_id_for
 from betai.core.schemas import BetIntent, MarketSpec
-from betai.providers.http import RateLimiter
+from betai.providers.http import Throttle
 
 #: SYNTHETIC key shaped like a JWT. Not a real credential.
 KEY = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJzeW50aGV0aWMtdGVzdCJ9.c3ludGhldGljLXNpZ25hdHVyZS1ub3QtcmVhbA"  # noqa: E501
@@ -68,7 +68,7 @@ def make_client(
 ) -> tuple[CloudbetTradingClient, Recorder, FakeTime]:
     fake = fake or FakeTime()
     rec = Recorder(responder)
-    limiter = RateLimiter(2, 1.0, clock=fake.now, sleep=fake.sleep)
+    limiter = Throttle(2, 1.0, clock=fake.now, sleep=fake.sleep)
     client = CloudbetTradingClient(
         lambda: key, transport=httpx.MockTransport(rec), limiter=limiter, clock=fake.now, sleep=fake.sleep
     )

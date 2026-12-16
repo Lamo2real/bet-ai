@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from betai.adapters import AdapterRegistry
 from betai.api.config import AppConfig
-from betai.api.middleware import RateLimiter
+from betai.api.middleware import RequestLimiter
 from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 @dataclass
 class RateLimits:
-    """Request limits per minute, kept in memory (see ``RateLimiter``: one count per Lambda instance).
+    """Request limits per minute, kept in memory (see ``RequestLimiter``: one count per Lambda instance).
 
     ``global_per_minute`` and ``accept_per_minute`` count per client address. The per-user limits
     count per signed-in user id, so one account cannot click through many tips from many
@@ -44,7 +44,7 @@ class AppContext:
     odds_source: OddsSource
     adapters: AdapterRegistry
     users: UserResolver
-    limiter: RateLimiter = field(default_factory=RateLimiter)
+    limiter: RequestLimiter = field(default_factory=RequestLimiter)
     rate_limits: RateLimits = field(default_factory=RateLimits)
     #: ``None``: paper bets are placed in this process. Otherwise the queue sender (AWS).
     handoff: IntentHandoff | None = None

@@ -21,8 +21,8 @@ from apihelpers import ApiEnv
 from betai.api.auth import CognitoVerifier
 from betai.api.config import CognitoConfig, ConfigError, load_config
 from betai.api.deps import RateLimits
-from betai.api.logs import REDACTED, JsonFormatter, RedactingFilter, redact, scrub_text
-from betai.api.middleware import RateLimiter
+from betai.api.middleware import RequestLimiter
+from betai.logs import REDACTED, JsonFormatter, RedactingFilter, redact, scrub_text
 
 Make = Callable[..., ApiEnv]
 BACKEND = Path(__file__).resolve().parents[2]
@@ -83,11 +83,11 @@ def test_a_rate_limited_answer_still_carries_cors_headers(env_factory: Make) -> 
 
 def test_the_rate_limiter_window_slides() -> None:
     now = [0.0]
-    limiter = RateLimiter(window_seconds=60, clock=lambda: now[0])
-    assert [limiter.allow("k", 2) for _ in range(3)] == [True, True, False]
-    assert limiter.allow("other", 2) is True
+    limiter = RequestLimiter(window_seconds=60, clock=lambda: now[0])
+    assert [limiter.acquire([("k", 2)]) is None for _ in range(3)] == [True, True, False]
+    assert limiter.acquire([("other", 2)]) is None
     now[0] = 61
-    assert limiter.allow("k", 2) is True
+    assert limiter.acquire([("k", 2)]) is None
 
 
 def test_redacts_tokens_cookies_and_secrets_from_log_lines() -> None:
