@@ -140,7 +140,7 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
             if result == "LOST"
             else "Paper bet void",
             body=f"{label}: {reason} Practice only, no real money.",
-            link=f"/bets/{intent_row.id}",
+            link="/bets",
             at=now,
         )
         recompute_wallet(session, bet.account_id, now, "BET_SETTLED")

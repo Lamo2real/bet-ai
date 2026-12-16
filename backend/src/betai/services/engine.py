@@ -1033,7 +1033,7 @@ def _write_recommendation(
                 f"We trust this analysis {c.opp.confidence} out of 100."
                 + (" DEMO data." if opts.data_source == "DEMO" else "")
             ),
-            link=f"/inbox/{rec_id}",
+            link=f"/picks/{rec_id}",
             at=now,
         )
 

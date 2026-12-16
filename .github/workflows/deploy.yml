@@ -429,10 +429,14 @@ jobs:
           .github/scripts/invoke-api-action.sh "bet-ai-$STAGE-api" '{"betaiAction":"migrate"}' migrate
 
       # Dev only: refresh the fictional DEMO data. The API refuses to seed when STAGE=prod.
+      # Best effort: once people have clicked on dev the API refuses a rebuild (it would erase their
+      # bets), and that refusal must not stop the web app from being published.
       - name: Refresh DEMO data (dev)
         if: env.STAGE == 'dev'
         run: |
-          .github/scripts/invoke-api-action.sh "bet-ai-$STAGE-api" '{"betaiAction":"seed","refresh":true}' seed
+          if ! .github/scripts/invoke-api-action.sh "bet-ai-$STAGE-api" '{"betaiAction":"seed","refresh":true}' seed; then
+            echo "::warning::The DEMO refresh was refused or failed, so the DEMO data was left as it is. The deploy goes on. See docs/DEPLOYMENT.md section 6."
+          fi
 
       # Publishing runs in this job on purpose: the stage role trusts only the stage Environment,
       # so publishing needs the same approval as the apply and no second prompt.

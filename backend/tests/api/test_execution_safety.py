@@ -361,12 +361,13 @@ def test_concurrent_clicks_with_different_keys_on_one_tip_create_one_bet(env_fac
 
 def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
-    a, b = awaiting_tips(env)[:2]
-    # The limit fits either stake alone but not both. It comes from the two tips picked, because
-    # tips with the same confidence come back in random id order and their stakes differ.
-    small, big = sorted(Decimal(t.proposed_stake.amount) for t in (a, b))
+    # The two largest proposed stakes, and a limit each fits under alone but not both together
+    # (the larger stake plus half the smaller), so the race is what decides the outcome.
+    tips = sorted(awaiting_tips(env), key=lambda r: (Decimal(r.proposed_stake.amount), r.id), reverse=True)
+    a, b = tips[:2]
+    big, small = Decimal(a.proposed_stake.amount), Decimal(b.proposed_stake.amount)
     limit = (big + small / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
-    assert big < limit < big + small
+    assert big <= limit < big + small
     env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
     results = _race(env, [(a.id, request(a)), (b.id, request(b))])
     assert all(not isinstance(r, Exception) for r in results), results
