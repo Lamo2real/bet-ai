@@ -236,7 +236,10 @@ test('a custom background picture sits behind the app with a dim layer, and can 
   expect(layers.imageBeforeDim, 'dim layer is drawn above the picture').toBe(true);
   expect(layers.dimOpacity, 'dim layer darkens the picture').toBeGreaterThan(0);
   expect(layers.behindContent, 'backdrop is behind the app').toBe(true);
-  expect((await (await fetch(`${API_URL}/v1/settings`)).json()).appearance.background).toBe('CUSTOM');
+  // The radio turns on before the save answers: wait for the stored value.
+  await expect
+    .poll(async () => (await (await fetch(`${API_URL}/v1/settings`)).json()).appearance.background)
+    .toBe('CUSTOM');
 
   // The picture is on every page (persisted on this device), and the heading is still there.
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();
