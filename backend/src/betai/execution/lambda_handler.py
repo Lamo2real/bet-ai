@@ -17,7 +17,8 @@ For every record:
   SUBMISSION_UNKNOWN, an unclaimed one FAILED, after two minutes).
 
 Logs carry counts and codes only: no intent ids, keys, users, stakes or odds. A message that raised
-is also logged with its traceback, so a person can see why it went to the DLQ.
+is also logged with its error type and code frames (never the error text, which may hold values),
+so a person can see why it went to the DLQ.
 The ``betai`` loggers are set up at import (level from ``LOG_LEVEL``, secret redaction on the Lambda
 handlers), the same way the API does it.
 Real-money execution (bookmaker secrets, a live adapter) does not exist and is not reachable here.
@@ -38,7 +39,7 @@ from sqlalchemy.orm import Session
 
 from betai.api.logs import configure_logging
 from betai.execution.queue import parse_message
-from betai.services.execution import execute_queued_intent, queue_worker_deps
+from betai.services.execution import execute_queued_intent, log_failure, queue_worker_deps
 from betai.util import system_clock
 
 if TYPE_CHECKING:  # type only: the worker gets its adapters through ``queue_worker_deps``
@@ -48,10 +49,13 @@ log = logging.getLogger("betai.execution.worker")
 
 
 def _log_level(raw: str | None) -> int:
-    """``LOG_LEVEL`` as the API reads it (``trace`` is debug); anything unknown is info."""
+    """``LOG_LEVEL`` as the API reads it (``betai.api.config``): ``trace`` is debug, ``silent`` logs
+    nothing. The API refuses an unknown name at start; the worker cannot, so it uses info."""
     name = (raw or "info").strip().upper()
     if name == "TRACE":
         return logging.DEBUG
+    if name == "SILENT":
+        return logging.CRITICAL + 10
     return logging.getLevelNamesMapping().get(name, logging.INFO)
 
 
@@ -109,7 +113,7 @@ def handler(
                     failures.append({"itemIdentifier": message_id})
             except Exception as err:  # the intent stays as it was; reconciliation decides
                 code = f"ERROR_{type(err).__name__}"
-                log.exception("bet execution failed", extra={"code": code})
+                log_failure(log, "bet execution failed", err, level=logging.ERROR, extra={"code": code})
                 failures.append({"itemIdentifier": message_id})
         codes[code] = codes.get(code, 0) + 1
     if failures:

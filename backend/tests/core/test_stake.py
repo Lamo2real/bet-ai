@@ -15,7 +15,6 @@ from betai.core.stake import (
     bankroll_cap,
     compute_stake,
     kelly_fraction,
-    kelly_name,
     round_down_to_step,
 )
 from demo import eur
@@ -60,14 +59,14 @@ def test_fixed_is_capped_by_max_stake_per_bet() -> None:
     assert r.stake == eur("10.00")
     assert r.uncapped_amount == "25.00"
     assert r.capped_by == "MAX_STAKE_PER_BET"
-    assert r.summary == "Fixed stake: EUR 25.00, cut to your EUR 10.00 biggest-bet limit"
+    assert r.summary == "Fixed stake: EUR 25.00, capped at your EUR 10.00 biggest-bet limit"
 
 
 def test_is_capped_by_available_balance() -> None:
     r = compute_stake(stake_input(fixed(), available=eur("3.50")))
     assert r.stake == eur("3.50")
     assert r.capped_by == "AVAILABLE_BALANCE"
-    assert "EUR 3.50 available" in r.summary
+    assert r.summary.endswith(", capped at the EUR 3.50 you have available")
 
 
 def test_negative_available_balance_gives_stake_zero() -> None:
@@ -141,15 +140,6 @@ def test_report_example_quarter_kelly_is_under_the_1_percent_cap() -> None:
     assert r.stake == eur("8.50")
     assert r.capped_by is None
     assert r.summary == "Sized to 0.85% of your money"
-
-
-@pytest.mark.parametrize(
-    ("fraction", "name"),
-    [("0.25", "Quarter Kelly"), ("0.5", "Half Kelly"), ("0.50", "Half Kelly"), ("1", "Full Kelly"),
-     ("0.1", "Tenth Kelly"), ("0.35", "35% Kelly")],
-)  # fmt: skip
-def test_kelly_names_are_plain(fraction: str, name: str) -> None:
-    assert kelly_name(fraction) == name
 
 
 # ---------------------------------------------------------------------------

@@ -12,7 +12,8 @@ never retries a submit: the adapters it gets are wrapped in ``StatusOnlyRegistry
 * Safe under concurrent runs: every intent is handled under the same per-user advisory lock as
   ACCEPT BET and DON'T BET, and its state is read again under that lock.
 * Logs and returns counts only. No user ids, idempotency keys, references or amounts. A warning for
-  a read that failed carries the exception traceback, so a person can see why.
+  a read that failed carries the error type and its code frames (never the error text, which may
+  hold values), so a person can see why.
 * Only the paper adapter exists, so LIVE intents (there are none) would be left untouched.
 * NOT_FOUND is trusted only from an adapter that declares ``not_found_is_definitive = True``. Any other
   NOT_FOUND counts as unclear. The paper adapter keeps its simulated bets in the memory of the process
@@ -49,7 +50,7 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
-from betai.services.execution import reconcile_job_deps
+from betai.services.execution import log_failure, reconcile_job_deps
 from betai.services.reconciliation import (
     UnknownIntentsSnapshot,
     reconcile_unresolved,
@@ -139,11 +140,12 @@ def _stuck_bets_after_run(
     try:
         with session_scope() as session:
             return unknown_intents_snapshot(session, clock())
-    except Exception:
-        log.warning(
+    except Exception as err:
+        log_failure(
+            log,
             "stuck bet check skipped: unclear bets could not be counted, the stuck bet alarm keeps its "
             "last state (see docs/OPERATIONS.md)",
-            exc_info=True,
+            err,
         )
         return None
 

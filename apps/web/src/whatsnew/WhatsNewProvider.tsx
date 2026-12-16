@@ -218,7 +218,8 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
               ? 'You are on the newest version. Here is what changed since you last looked.'
               : 'Everything that changed, newest first.'}
           </p>
-          <div className="wn-scroll">
+          {/* A long list scrolls: focusable and named, so keyboard users can scroll it too. */}
+          <div className="wn-scroll" role="region" aria-label="Changes" tabIndex={0}>
             {view.releases.map((r) => (
               <section key={r.id} className="wn-release" aria-label={r.title}>
                 {many || !view.fresh ? (

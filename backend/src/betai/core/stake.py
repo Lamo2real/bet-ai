@@ -39,7 +39,6 @@ __all__ = [
     "bankroll_cap",
     "compute_stake",
     "kelly_fraction",
-    "kelly_name",
     "round_down_to_step",
 ]
 
@@ -81,22 +80,6 @@ def kelly_fraction(probability: DecimalInput, odds: DecimalInput) -> str:
     p = prob_dec(probability)
     o = odds_dec(odds)
     return format(to_places((p * o - 1) / (o - 1), 6), "f")
-
-
-@core_context
-def kelly_name(fraction: DecimalInput) -> str:
-    """Plain name of a Kelly fraction: "Quarter Kelly", "Half Kelly", "35% Kelly"."""
-    f = dec(fraction, "Kelly fraction")
-    names = {
-        Decimal("0.1"): "Tenth Kelly",
-        Decimal("0.25"): "Quarter Kelly",
-        Decimal("0.5"): "Half Kelly",
-        Decimal("1"): "Full Kelly",
-    }
-    for value, name in names.items():
-        if f == value:
-            return name
-    return f"{_pct(f * 100)}% Kelly"
 
 
 @core_context
@@ -225,7 +208,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" That is more than your biggest-bet limit, so it is cut to {currency} "
                 f"{fmt_stake(max_stake)}."
             )
-            summary += f", cut to your {money(max_stake)} biggest-bet limit"
+            summary += f", capped at your {money(max_stake)} biggest-bet limit"
         else:
             pct_cap = dec(settings.money.limits.max_stake_percent_of_bankroll)
             why += (
@@ -244,7 +227,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" You only have {currency} {fmt_stake(avail_non_neg)} available, "
                 "so the stake is cut to that."
             )
-            summary += f", cut to the {money(avail_non_neg)} available"
+            summary += f", capped at the {money(avail_non_neg)} you have available"
     if step is not None and below_step:
         why += f" That is less than one rounding step of {money(step)}, so there is no stake."
         summary += ", below one step, so no stake"

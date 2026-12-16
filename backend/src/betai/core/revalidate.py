@@ -106,7 +106,7 @@ def revalidate(
         or (expires_ms is not None and now_ms >= expires_ms)
         or (age_minutes is not None and age_minutes > settings.picks.max_recommendation_age_minutes)
     ):
-        return _blocked("EXPIRED", "This tip has expired. Things may have changed, so we do not bet on it.")
+        return _blocked("EXPIRED", "This pick has expired. Things may have changed, so we do not bet on it.")
     if q is None:
         return _blocked(
             "NO_PRICE",

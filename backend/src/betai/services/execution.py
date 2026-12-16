@@ -52,6 +52,7 @@ import hashlib
 import json
 import logging
 import os
+import traceback
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
@@ -123,6 +124,25 @@ from betai.services.settings import get_settings
 from betai.util import decimal_odds, iso, new_id, start_of_local_day, utc
 
 log = logging.getLogger("betai.execution")
+
+
+def log_failure(
+    logger: logging.Logger,
+    message: str,
+    err: BaseException,
+    *,
+    level: int = logging.WARNING,
+    extra: Mapping[str, object] | None = None,
+) -> None:
+    """Log ``message`` with the type of ``err`` and its traceback frames, never the error text.
+
+    WHY: error text can carry values. A SQLAlchemy error prints the bound SQL parameters (user and
+    intent ids, idempotency keys, stakes), and on Lambda the redaction filter cleans the message,
+    not the traceback. The frames name file, line and source code only, which is enough to see why.
+    """
+    frames = "".join(traceback.format_tb(err.__traceback__)).rstrip()
+    logger.log(level, "%s (%s)\n%s", message, type(err).__name__, frames, extra=extra)
+
 
 LIVE_DISABLED_MESSAGE = "Real-money betting is switched off until a real bookmaker is connected and tested."
 STOP_MESSAGE = "Betting is paused because the STOP BETTING switch is on."
@@ -1136,9 +1156,10 @@ def _submit(adapter: BookmakerAdapter, intent: BetIntent) -> SubmitResult:
     try:
         result = adapter.submit(intent)
     except Exception as err:
-        # Fail safe: the bet MAY exist, so the answer is UNKNOWN (never a retry). The traceback goes
-        # to the log so a person can see why; no ids, keys or stakes are logged with it.
-        log.warning("a bookmaker submit raised: the bet is recorded as unclear", exc_info=True)
+        # Fail safe: the bet MAY exist, so the answer is UNKNOWN (never a retry). The log gets the
+        # error type and code frames so a person can see why, never the error text (it may hold ids,
+        # keys or stakes).
+        log_failure(log, "a bookmaker submit raised: the bet is recorded as unclear", err)
         return SubmitUnknown(
             reason="The bookmaker did not answer clearly.", raw={"error": type(err).__name__}
         )
@@ -1416,9 +1437,9 @@ def query_status(deps: ExecutionDeps, intent: BetIntent) -> StatusAnswer | None:
         return None
     try:
         status = adapter.get_status(intent.idempotency_key)
-    except Exception:
-        # Fail safe, as for a submit: no ids, keys or stakes are logged with the traceback.
-        log.warning("a bookmaker status query raised: the bet stays unclear", exc_info=True)
+    except Exception as err:
+        # Fail safe, as for a submit: the error type and code frames are logged, never the error text.
+        log_failure(log, "a bookmaker status query raised: the bet stays unclear", err)
         status = StatusResult(status="UNKNOWN")
     return StatusAnswer(adapter.key, status)
 

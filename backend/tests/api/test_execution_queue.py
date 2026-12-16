@@ -10,6 +10,7 @@ LIVE are refused for queued messages, and the reconciliation job closes a bet th
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import uuid
 from contextlib import AbstractContextManager
@@ -30,6 +31,7 @@ from betai.execution.queue import SqsIntentHandoff, build_message, parse_message
 from betai.services.execution import (
     PaperOnlyRegistry,
     execute_queued_intent,
+    log_failure,
     queue_worker_deps,
     reconcile_job_deps,
 )
@@ -520,3 +522,36 @@ def test_the_message_body_is_the_intent_id_only() -> None:
     assert q.bodies == ['{"intentId":"0b9c2f1e-1111-4222-8333-444455556666"}']
     with pytest.raises(ValueError):
         build_message("not an id!")
+
+
+def test_a_failure_is_logged_with_its_type_and_frames_but_never_its_text(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Database errors print their bound parameters (ids, keys, stakes); none of that may reach a log.
+    values = {"key": "idem-123", "stake": "25.00"}
+
+    def fail() -> None:
+        raise ValueError(f"parameters {values}")  # the source line in the frames names no value
+
+    logger = logging.getLogger("betai.execution.test")
+    try:
+        fail()
+    except ValueError as err:
+        with caplog.at_level(logging.WARNING, logger="betai.execution.test"):
+            log_failure(logger, "it failed", err, extra={"code": "ERROR_ValueError"})
+    (record,) = caplog.records
+    text = record.getMessage()
+    assert text.startswith("it failed (ValueError)")
+    assert "in fail" in text
+    assert "idem-123" not in text and "25.00" not in text
+    assert record.exc_info is None and record.levelno == logging.WARNING
+    assert record.__dict__["code"] == "ERROR_ValueError"
+
+
+@pytest.mark.parametrize(
+    ("raw", "level"),
+    [(None, logging.INFO), ("debug", logging.DEBUG), ("trace", logging.DEBUG), ("warn", logging.WARNING),
+     ("silent", logging.CRITICAL + 10), ("nonsense", logging.INFO)],
+)  # fmt: skip
+def test_the_worker_reads_log_level_like_the_api(raw: str | None, level: int) -> None:
+    assert lambda_handler._log_level(raw) == level
