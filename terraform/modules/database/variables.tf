@@ -89,3 +89,15 @@ variable "log_retention_days" {
   type        = number
   default     = 7
 }
+
+variable "final_snapshot" {
+  description = "Take a final snapshot (named <stage>-final) when the cluster is deleted or replaced. On by default, also in dev. protect_data forces it on. The name is fixed: delete or rename the old snapshot before a second delete (docs/OPERATIONS.md 2.6)."
+  type        = bool
+  default     = true
+}
+
+variable "keep_automated_backups" {
+  description = "Keep the automated backups after the cluster is deleted, until their retention ends. On by default, also in dev. protect_data forces it on."
+  type        = bool
+  default     = true
+}

@@ -1,6 +1,6 @@
 # Deployment
 
-Infrastructure is Terraform in `terraform/` (see `docs/AWS_ARCHITECTURE.md`). **Nothing has been deployed.** `deploy.yml` can apply through GitHub Actions only after the owner configures the OIDC roles, variables and Environments in `docs/CICD.md`; until then a deploy is a deliberate manual action by the owner. Never run `terraform apply` or `destroy` unless the owner asked for it.
+Infrastructure is Terraform in `terraform/` (see `docs/AWS_ARCHITECTURE.md`). **The `dev` stage is deployed** (eu-north-1, first deploy 2026-12-15, web `https://dg11cfk7semno.cloudfront.net`). Every push to `main` applies `dev` through `deploy.yml` with no manual approval, after the backend, web and Terraform checks pass and the plan passes the destroy guard (`docs/CICD.md`). `test` and `prod` are not deployed and have no apply role yet. Never run `terraform apply` or `destroy` by hand unless the owner asked for it.
 
 ## 1. What you need first
 
@@ -61,7 +61,7 @@ terraform plan -out tfplan
 terraform apply tfplan
 ```
 
-Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1), `waf_enabled` (AWS WAF on CloudFront, off by default, section 6 step 9).
+Useful variables: `cognito_domain_prefix` (must be unique), `alarm_email` (confirm the SNS email afterwards; the pipeline sets it from the repository variable `ALARM_EMAIL`), `admin_email` (the pipeline sets it from `ADMIN_EMAIL`), `monthly_budget_usd`, `nat_gateway_count`, `api_zip_path`, `web_domain_name` with `web_certificate_arn` (ACM certificate in us-east-1), `waf_enabled` (AWS WAF on CloudFront, off by default, section 6 step 9).
 
 Run `test` and `prod` the same way from their folders. Prod: read the plan twice.
 
@@ -103,18 +103,20 @@ Run `test` and `prod` the same way from their folders. Prod: read the plan twice
      account_balance_snapshots TO betai_execution;
    ```
 
-   When a later change makes these paths read another table, add it here. The migration tooling is delivered by the backend work package.
+   When a later change makes these paths read another table, add it here.
+
+   **New tables need grants.** Since 2026-12-16 `deploy.yml` runs the migrations on every deploy (as `betai_app`, which owns the tables). No migration grants anything to `betai_execution`, and there are no `ALTER DEFAULT PRIVILEGES`. So a migration that adds a table the execution or reconcile path reads must come with the matching `GRANT` sent by hand (the RDS Data API steps below) before the first queued bet uses it, or that bet fails with a permission error and lands in the DLQ. Adding columns to a table that is already granted needs nothing.
 
    **How `dev` was set up (2026-12-15), without a host in the VPC.** The database has no public address, so the SQL was sent through the RDS Data API with the admin secret passed by ARN (the password was never read or printed):
 
    1. `aws rds enable-http-endpoint --resource-arn <cluster arn>` and wait until the cluster is `available`.
    2. For each statement: `aws rds-data execute-statement --resource-arn <cluster arn> --secret-arn <admin secret arn> --database betai --sql "<statement>"`. Statements used: the four `CREATE USER` and `GRANT rds_iam` lines above, `GRANT CONNECT ON DATABASE betai TO betai_app, betai_execution`, `GRANT USAGE, CREATE ON SCHEMA public TO betai_app`, `GRANT USAGE ON SCHEMA public TO betai_execution`.
-   3. Migrate: invoke the API Lambda with `{"betaiAction": "migrate"}` (`aws lambda invoke --function-name bet-ai-dev-api --payload ...`). The migration runs as `betai_app`, so that user owns the tables and keeps `CREATE` on the schema. This is a trade-off for dev: the runtime login can change the schema. For prod, add a separate admin migrate function and give the runtime login data rights only.
-   4. Send the execution grants above, seed DEMO data with `{"betaiAction": "seed"}` (refused when `STAGE=prod`).
+   3. Migrate: invoke the API Lambda with `{"betaiAction": "migrate"}` (`aws lambda invoke --function-name bet-ai-dev-api --payload ...`). Since 2026-12-16 `deploy.yml` does this on every deploy, right after `terraform apply` and before the web app is published, and fails the deploy when the answer is not `"ok": true` (one retry for an Aurora resume). The migration runs as `betai_app`, so that user owns the tables and keeps `CREATE` on the schema. This is a trade-off for dev: the runtime login can change the schema. For prod, add a separate admin migrate function and give the runtime login data rights only.
+   4. Send the execution grants above, seed DEMO data with `{"betaiAction": "seed"}` (refused when `STAGE=prod`). The pipeline now sends `{"betaiAction":"seed","refresh":true}` on every dev deploy; until the API understands `refresh` the key is ignored and the seed skips existing data.
    5. `aws rds disable-http-endpoint --resource-arn <cluster arn>`, so the cluster matches Terraform again.
-3. **Create the owner in Cognito** (self sign-up is off): `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
-4. **Tighten the CSP** (optional): set `api_connect_origin` to `terraform output -raw api_url` and apply again.
-5. **Confirm the SNS email subscription** and check the budget in the Billing console.
+3. **Create the owner in Cognito** (self sign-up is off). Since the multitenancy change Terraform creates the administrator from `ADMIN_EMAIL`; by hand it is: `aws cognito-idp admin-create-user --user-pool-id <id> --username <email> --user-attributes Name=email,Value=<email> Name=email_verified,Value=true`. The password is set at first sign-in. Prod requires TOTP MFA.
+4. **Tighten the CSP**: set `api_connect_origin` to `terraform output -raw api_url` and apply again. Done for dev on 2026-12-16 as the default in `terraform/envs/dev/variables.tf` (`https://7bie4iztb7.execute-api.eu-north-1.amazonaws.com`); after the next deploy the CSP `connect-src` names that origin instead of `https://*.execute-api.eu-north-1.amazonaws.com`.
+5. **Confirm the SNS email subscription** and check the budget in the Billing console. For dev this needs the repository variable `ALARM_EMAIL` first (not set as of 2026-12-16, so no alarm or budget email reaches anyone yet).
 6. **Smoke test:** open `web_url`, check `GET <api_url>/v1/health` answers, and that another `/v1/` route answers 401 without a token.
 7. **Reconciliation schedule** (optional): the `bet-ai-<stage>-reconcile` schedule is created DISABLED. To switch it on, set `reconcile_schedule_enabled = true` for the stage and apply in a reviewed change. In dev and test it keeps Aurora from pausing (`docs/COST_ESTIMATE.md`). It only sends status queries.
 8. Bookmaker secrets (Stage 7 only) are created by the owner under `bet-ai/<stage>/bookmaker/` encrypted with the `alias/bet-ai-<stage>-bookmaker` key. LIVE mode stays disabled.
@@ -131,16 +133,16 @@ terraform plan -destroy
 terraform destroy
 ```
 
-Dev and test have no deletion protection and use `force_destroy` on buckets. Prod cannot be destroyed in one step: deletion protection must be switched off in a reviewed change first, and prod keeps a final snapshot. Destroy the bootstrap state bucket last, by hand, only when nothing uses it.
+Dev and test have no deletion protection and use `force_destroy` on buckets, but since 2026-12-16 the database still takes a final snapshot (`bet-ai-<stage>-final`) and keeps its automated backups until their retention ends (`final_snapshot` and `keep_automated_backups`, both true by default). A second destroy fails while a snapshot with that name exists: delete or rename the old one first. The pipeline never destroys: its plan job refuses any plan that deletes a stateful resource unless a manual run sets `allow_destroy`. Prod cannot be destroyed in one step: deletion protection must be switched off in a reviewed change first, and prod keeps a final snapshot. Destroy the bootstrap state bucket last, by hand, only when nothing uses it.
 
 ## 8. CI
 
 ### What exists today
 
-Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (build, plan, apply, publish web, smoke test). None has run against a real GitHub runner or AWS account yet. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must create. Until the owner has created the OIDC roles (`AWS_PLAN_ROLE`, `AWS_ROLE_DEV`, `AWS_ROLE_TEST`, `AWS_ROLE_PROD`), variables and Environments described there, `deploy.yml` cannot apply anything.
+Four workflows exist in the repository's workflows folder: `backend-ci.yml` (ruff, mypy, pytest, OpenAPI drift), `web-ci.yml` (generated types drift, typecheck, vitest, build, and a non-blocking Playwright job), `terraform-ci.yml` (fmt, validate for dev, test and prod, `terraform test`) and `deploy.yml` (the three CI workflows as a gate, build, plan, destroy guard, apply, migrate, publish web, smoke test). All four run on GitHub runners; `deploy.yml` has deployed `dev` since 2026-12-15. The OIDC plan role (`AWS_PLAN_ROLE`) and the dev apply role (`AWS_ROLE_DEV`) exist in AWS; `AWS_ROLE_TEST` and `AWS_ROLE_PROD` are not created yet, so test and prod cannot be applied. The Terraform checks (`terraform/scripts/check.sh` or `npm run terraform:check`) need no credentials. See `docs/CICD.md` for triggers, safety properties and what the owner must set.
 
 ### Not built yet
 
 1. `terraform providers lock` for linux and windows, and checkov in CI (tflint is optional and never fails the job).
-2. A required status check for the plan job (it needs the AWS variables first).
+2. Branch protection on `main` with required checks (the CI gate inside `deploy.yml` protects the deploy, not the merge).
 3. Any automatic apply to test or prod: those stay behind required reviewers on the GitHub Environment, with OIDC to a dedicated per stage apply role (plus one read-only plan role) and never a stored access key.

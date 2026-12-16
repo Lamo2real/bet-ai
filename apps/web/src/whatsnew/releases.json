@@ -36,6 +36,12 @@
         "kind": "new",
         "title": "The administrator can turn an account off",
         "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
+      },
+      {
+        "id": "help-big-text",
+        "kind": "fixed",
+        "title": "The Help page fits a phone with big text",
+        "plain": "With text size at 130 percent on a small phone, the button under What's new on the Help page was wider than the screen. It now wraps onto two lines."
       }
     ]
   },

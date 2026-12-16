@@ -30,7 +30,7 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (454 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (470 tests in 55 files, 2026-12-16) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
 | `npm run icons -w @bet-ai/web` | Rebuilds the favicon and app icons in `public/` from the SVG masters in `brand/` (uses the Playwright Chromium) |
 
