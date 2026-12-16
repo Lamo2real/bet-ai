@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { API_URL } from './support/env.mjs';
-import { awaitingRecs, getRec, listBets, openPage, patchSettings, setStopBetting } from './helpers';
+import { UNDO_WINDOW_MS } from '../src/components/features/recommendation/declineStore';
+import { awaitingRecs, cardFor, getRec, listBets, openPage, patchSettings, setStopBetting } from './helpers';
 
 /**
  * The money-safety journey on the real API in PAPER mode: accept, reject with undo, reject with a
@@ -21,10 +22,6 @@ test.afterAll(async () => {
   await patchSettings({ appearance: { background: 'STRIPES', backgroundDim: 30 } });
 });
 
-/** The card for one pick, found through its "full details" link. */
-function cardFor(page: Page, id: string) {
-  return page.locator('article.rec-card', { has: page.locator(`a[href="/picks/${id}"]`) });
-}
 
 test('accept a pick in paper mode: PAPER BET PLACED, and it shows up under Bets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -76,11 +73,11 @@ test("DON'T BET with undo sends nothing", async ({ page }) => {
   await expect(skipped).toContainText('No bet placed.');
   await skipped.getByRole('button', { name: 'Undo' }).click();
 
-  // The card is back with both buttons, and nothing was sent, even after the undo window.
+  // The card is back with both buttons, and nothing was sent, even after the whole undo window.
   await expect(cardFor(page, rec.id).getByRole('button', { name: /accept bet/i })).toBeVisible();
-  await page.waitForTimeout(6_000);
-  const again = await getRec(rec.id);
-  expect(again.status).toBe('AWAITING_USER');
+  await page.waitForTimeout(UNDO_WINDOW_MS + 1_000);
+  expect((await getRec(rec.id)).status).toBe('AWAITING_USER');
+  expect((await listBets()).some((b) => b.recommendationId === rec.id)).toBe(false);
 });
 
 test("DON'T BET with a reason is sent and the pick is closed", async ({ page }) => {
