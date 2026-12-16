@@ -1,5 +1,42 @@
 [
   {
+    "id": "2026-12-16-picks",
+    "date": "2026-12-16",
+    "title": "Calmer Picks and a clearer Accept bet box",
+    "changes": [
+      {
+        "id": "picks-by-match",
+        "kind": "improved",
+        "title": "Picks are grouped by match",
+        "plain": "The match name now shows once, above all the picks for that match, instead of on every card. The Slow label is gone."
+      },
+      {
+        "id": "picks-plain-words",
+        "kind": "improved",
+        "title": "Plainer words on every pick",
+        "plain": "A pick now says, for example, \"Our chance is 4 points higher\" and \"+6% expected return\". Chances read like \"28% (about 1 in 4)\". The longer explanations sit behind the ? buttons."
+      },
+      {
+        "id": "ran-out-of-time",
+        "kind": "improved",
+        "title": "\"Ran out of time\" instead of \"Closed\"",
+        "plain": "When the time to accept a pick is over, the card says it ran out of time. As before, it can no longer be accepted."
+      },
+      {
+        "id": "accept-box",
+        "kind": "improved",
+        "title": "A calmer Accept bet box",
+        "plain": "The box uses normal sentences instead of capital letters, for example \"Paper bet placed\". All its buttons sit together at the bottom. The amount you could get back is the same amount the server works out. Paper bets still use no real money."
+      },
+      {
+        "id": "activity-words",
+        "kind": "improved",
+        "title": "The activity log says who did what in words",
+        "plain": "On System health, Recent activity now says \"by bet-ai\" or \"by Paper wallet\" instead of internal names, and leaves out lines that only repeated the title."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",
