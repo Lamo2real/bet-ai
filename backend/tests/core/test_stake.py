@@ -59,14 +59,14 @@ def test_fixed_is_capped_by_max_stake_per_bet() -> None:
     assert r.stake == eur("10.00")
     assert r.uncapped_amount == "25.00"
     assert r.capped_by == "MAX_STAKE_PER_BET"
-    assert r.summary == "Fixed stake: EUR 25.00, capped at your EUR 10.00 biggest-bet limit"
+    assert r.summary == "Capped at your EUR 10.00 biggest-bet limit"
 
 
 def test_is_capped_by_available_balance() -> None:
     r = compute_stake(stake_input(fixed(), available=eur("3.50")))
     assert r.stake == eur("3.50")
     assert r.capped_by == "AVAILABLE_BALANCE"
-    assert r.summary.endswith(", capped at the EUR 3.50 you have available")
+    assert r.summary == "Capped at the EUR 3.50 you have available"
 
 
 def test_negative_available_balance_gives_stake_zero() -> None:
@@ -154,7 +154,8 @@ def test_bankroll_cap_cuts_kelly_to_1_percent() -> None:
     assert r.uncapped_amount == "25.00"
     assert r.stake == eur("10.00")
     assert r.capped_by == "BANKROLL_PERCENT"
-    assert r.summary == "Sized to 2.5% of your money, capped at your 1% limit"
+    assert r.summary == "Capped at your 1% limit"
+    assert "suggests 10" in r.explanation
     assert "per-bet cap of 1% of your bankroll (EUR 10.00)" in r.explanation
 
 
@@ -202,7 +203,7 @@ def test_bankroll_cap_percentage_is_configurable() -> None:
     )
     r = compute_stake(stake_input(s, bankroll=eur("1000.00"), available=None))
     assert r.stake == eur("25.00")
-    assert r.summary.endswith("capped at your 2.5% limit")
+    assert r.summary == "Capped at your 2.5% limit"
 
 
 def test_available_balance_still_cuts_below_the_bankroll_cap() -> None:

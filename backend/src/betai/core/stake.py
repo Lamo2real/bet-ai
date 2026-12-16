@@ -69,8 +69,9 @@ class StakeResult(CamelModel):
     capped_by: StakeCap | None
     #: Plain-language explanation for the UI (several sentences).
     explanation: str
-    #: One short line for the pick card in plain words, e.g. "Sized to 3.5% of your money, capped at
-    #: your 1% limit". The method name (Kelly) stays in ``explanation`` for the model details.
+    #: One short line for the pick card in plain words, e.g. "Sized to 0.5% of your money" or, when a
+    #: limit cut the stake, just that limit ("Capped at your 1% limit"). The method name (Kelly) and
+    #: the size before the cut stay in ``explanation`` for the model details.
     summary: str = ""
 
 
@@ -208,14 +209,14 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" That is more than your biggest-bet limit, so it is cut to {currency} "
                 f"{fmt_stake(max_stake)}."
             )
-            summary += f", capped at your {money(max_stake)} biggest-bet limit"
+            summary = f"Capped at your {money(max_stake)} biggest-bet limit"
         else:
             pct_cap = dec(settings.money.limits.max_stake_percent_of_bankroll)
             why += (
                 f" That is more than your per-bet cap of {_pct(pct_cap)}% of your bankroll "
                 f"({money(cap)}), so it is cut to {money(amount)}."
             )
-            summary += f", capped at your {_pct(pct_cap)}% limit"
+            summary = f"Capped at your {_pct(pct_cap)}% limit"
     if input.available is not None:
         avail = min_dec(dec(input.available.amount, "available balance"), cap)
         avail_non_neg = Decimal(0) if avail < 0 else avail
@@ -227,7 +228,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" You only have {currency} {fmt_stake(avail_non_neg)} available, "
                 "so the stake is cut to that."
             )
-            summary += f", capped at the {money(avail_non_neg)} you have available"
+            summary = f"Capped at the {money(avail_non_neg)} you have available"
     if step is not None and below_step:
         why += f" That is less than one rounding step of {money(step)}, so there is no stake."
         summary += ", below one step, so no stake"
