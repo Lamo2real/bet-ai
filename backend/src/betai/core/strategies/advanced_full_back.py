@@ -33,20 +33,24 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Literal, NamedTuple
 
-from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
+from ..decimals import core_context, dec_to_string, fmt4, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position
-from ..timeutil import minutes_between, parse_ms
-from .defender_to_attacker import minutes_evidence, no_minutes_reason
+from ..timeutil import parse_ms
+from .defender_to_attacker import lineup_role_evidence
+from .gates import lineup_age_reasons, lineup_role_reasons, minutes_reasons, stats_reasons
 from .minutes import (
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
     mean_minutes,
+    minutes_evidence,
+    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
 from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of
+from .rates import context_multiplier, history_weight, is_older_than, per90, sum_history
 from .types import (
     FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
@@ -173,42 +177,6 @@ _FLAG_NAMES: MappingProxyType[RoleInstructionFlag, str] = MappingProxyType(
 )
 
 
-class _Totals(NamedTuple):
-    appearances: int
-    minutes: Decimal
-    shots: int
-    assists: int
-    #: None when any group with minutes lacks the number (partial data is not used).
-    key_passes: int | None
-    crosses: int | None
-    passes: int | None
-
-
-def _optional_total(histories: list[RoleHistory], attr: str) -> int | None:
-    total = 0
-    for h in histories:
-        value: int | None = getattr(h, attr)
-        if value is None:
-            if h.minutes > 0:
-                return None
-            continue
-        total += value
-    return total
-
-
-def _sum_history(inp: StrategyInput) -> _Totals:
-    histories = list(inp.history.values())
-    return _Totals(
-        appearances=sum(h.appearances for h in histories),
-        minutes=sum((h.minutes for h in histories), Decimal(0)),
-        shots=sum(h.shots for h in histories),
-        assists=sum(h.assists for h in histories),
-        key_passes=_optional_total(histories, "key_passes"),
-        crosses=_optional_total(histories, "crosses"),
-        passes=_optional_total(histories, "passes"),
-    )
-
-
 def _usable_instructions(inp: StrategyInput) -> list[RoleInstruction]:
     """Instructions we act on: UNCERTAIN ones are ignored."""
     return [i for i in inp.role_instructions if i.certainty != "UNCERTAIN"]
@@ -237,14 +205,7 @@ def advanced_profile(inp: StrategyInput) -> AdvancedProfile:
     return "WING_BACK"
 
 
-def _too_old(stamp: str | None, now: str, limit_minutes: int) -> bool:
-    if stamp is None:
-        return True
-    age = minutes_between(stamp, now)
-    return age is None or age > limit_minutes
-
-
-def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
+def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     t = AFB_THRESHOLDS
     reasons: list[str] = []
     # Leakage guard: nothing in the input may be observed after the decision time.
@@ -257,10 +218,8 @@ def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
         reasons.append("He is told to stay back and defend in this match, so he will not push forward.")
     # The role is the trigger itself, so the role time is always checked. The lineup time is
     # checked too when the provider gives one (without it the role time stands in for it).
-    lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    if _too_old(lineup_at, inp.now, t.max_lineup_age_minutes):
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
-    if _too_old(inp.match_role.observed_at_utc, inp.now, t.max_lineup_age_minutes):
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes)
+    if is_older_than(inp.match_role.observed_at_utc, inp.now, t.max_lineup_age_minutes):
         reasons.append(
             "The information about his role in this match is too old "
             f"(older than {t.max_lineup_age_minutes} minutes)."
@@ -268,28 +227,21 @@ def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
     formation = inp.team.formation
     if formation is None or formation.certainty == "UNCERTAIN":
         reasons.append("We do not know the team's formation for this match.")
-    elif _too_old(formation.observed_at_utc, inp.now, t.max_tactics_age_minutes):
+    elif is_older_than(formation.observed_at_utc, inp.now, t.max_tactics_age_minutes):
         reasons.append(
             f"The formation information is too old (older than {t.max_tactics_age_minutes} minutes)."
         )
-    if any(_too_old(i.observed_at_utc, inp.now, t.max_tactics_age_minutes) for i in inp.role_instructions):
+    if any(
+        is_older_than(i.observed_at_utc, inp.now, t.max_tactics_age_minutes) for i in inp.role_instructions
+    ):
         reasons.append(
             f"A tactical instruction for him is too old (older than {t.max_tactics_age_minutes} minutes)."
         )
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    elif _too_old(inp.timestamps.stats_at_utc, inp.now, t.max_stats_age_days * 24 * 60):
-        reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    if inp.lineup_status == "UNKNOWN":
-        reasons.append("There is no lineup yet, not even an expected one.")
-    if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
-        reasons.append("We are unsure about his role and the lineup is not official yet.")
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += lineup_role_reasons(inp)
     if total.crosses is None or total.key_passes is None:
         reasons.append("We have no complete cross and key pass numbers for him.")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -298,28 +250,22 @@ def _abstain_reasons(inp: StrategyInput, total: _Totals) -> list[str]:
     return reasons
 
 
-def _per90(count: int | None, minutes: Decimal) -> Decimal:
-    if count is None or minutes <= 0:
-        return Decimal(0)
-    return dec(count) / minutes * 90
-
-
-def _own_rates(total: _Totals) -> _Rates:
+def _own_rates(total: RoleHistory) -> _Rates:
     """The player's own per-90 rates over his whole history. Assists are chance based."""
     m = total.minutes
-    key_passes = _per90(total.key_passes, m)
-    assists = (_per90(total.assists, m) + key_passes * AFB_THRESHOLDS.key_pass_assist_rate) / 2
+    key_passes = per90(total.key_passes, m)
+    assists = (per90(total.assists, m) + key_passes * AFB_THRESHOLDS.key_pass_assist_rate) / 2
     return _Rates(
-        shots=_per90(total.shots, m),
+        shots=per90(total.shots, m),
         assists=assists,
         key_passes=key_passes,
-        crosses=_per90(total.crosses, m),
-        passes=_per90(total.passes, m),
+        crosses=per90(total.crosses, m),
+        passes=per90(total.passes, m),
     )
 
 
 def _blended_rates(
-    total: _Totals, profile: AdvancedProfile, scale: Decimal = Decimal(1)
+    total: RoleHistory, profile: AdvancedProfile, scale: Decimal = Decimal(1)
 ) -> tuple[_Rates, Decimal]:
     """Blend the player's own rates (with the role uplift) with the role prior.
 
@@ -330,7 +276,7 @@ def _blended_rates(
     uplift = ADVANCED_ROLE_UPLIFT[profile]
     own = _own_rates(total)
     m = total.minutes
-    weight = m / (m + t.prior_strength_minutes)
+    weight = history_weight(m, t.prior_strength_minutes)
 
     def blend(own_rate: Decimal, up: Decimal, prior_rate: Decimal) -> Decimal:
         return weight * own_rate * up * scale + (1 - weight) * prior_rate * scale
@@ -347,63 +293,12 @@ def _blended_rates(
     )
 
 
-def _context_multiplier(inp: StrategyInput) -> Decimal:
-    t = AFB_THRESHOLDS
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
-    )
-    return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
-
-
 def _assist_probability(rates: _Rates, dist: MinutesDistribution, ctx: Decimal) -> Decimal:
     return prob_at_least_mixture(rates.assists * ctx, dist, 1)
 
 
-def _role_evidence(inp: StrategyInput) -> list[Evidence]:
-    p = inp.player
-    role = inp.match_role
-    pos = role.position
-    where = f"{POSITION_NAMES[pos]} ({pos})"
-    if inp.lineup_status == "CONFIRMED" and role.certainty == "CONFIRMED":
-        return [
-            Evidence(
-                kind="FACT",
-                text=f"The official lineup lists {p.name} as {where}.",
-                source=role.source,
-                observed_at_utc=role.observed_at_utc,
-            )
-        ]
-    if inp.lineup_status == "CONFIRMED":
-        return [
-            Evidence(
-                kind="FACT",
-                text=f"{p.name} is in the official starting lineup.",
-                source=role.source,
-                observed_at_utc=role.observed_at_utc,
-            ),
-            Evidence(
-                kind="INFERENCE",
-                text=(
-                    f"From the shape of the lineup we think he will play as {where}. "
-                    "The lineup does not say this directly."
-                ),
-                source=role.source,
-                observed_at_utc=role.observed_at_utc,
-            ),
-        ]
-    return [
-        Evidence(
-            kind="INFERENCE",
-            text=f"The expected lineup (not official yet) suggests {p.name} will play as {where}.",
-            source=role.source,
-            observed_at_utc=role.observed_at_utc,
-        )
-    ]
-
-
 def _build_evidence(
-    inp: StrategyInput, total: _Totals, own: _Rates, rates: _Rates, profile: AdvancedProfile
+    inp: StrategyInput, total: RoleHistory, own: _Rates, rates: _Rates, profile: AdvancedProfile
 ) -> list[Evidence]:
     p = inp.player
     stats_at = inp.timestamps.stats_at_utc or inp.now
@@ -420,7 +315,7 @@ def _build_evidence(
             source="player history",
             observed_at_utc=stats_at,
         ),
-        *_role_evidence(inp),
+        *lineup_role_evidence(inp),
     ]
     formation = inp.team.formation
     if formation is not None:
@@ -519,7 +414,7 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
             kind="ABSTAIN",
             reasons=["This player is not a full-back set to play higher up than usual."],
         )
-    total = _sum_history(inp)
+    total = sum_history(inp)
     reasons = _abstain_reasons(inp, total)
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
@@ -531,7 +426,7 @@ def evaluate_advanced_full_back(inp: StrategyInput) -> StrategyAbstain | Strateg
     profile = advanced_profile(inp)
     own = _own_rates(total)
     rates, weight = _blended_rates(total, profile)
-    ctx = _context_multiplier(inp)
+    ctx = context_multiplier(inp, AFB_THRESHOLDS.context_min, AFB_THRESHOLDS.context_max)
     minutes = inp.expected_minutes.minutes
     # The lambda features show the mean exposure; the probabilities average over the mixture.
     mean = mean_minutes(dist)

@@ -31,8 +31,16 @@ from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, min_dec, to_places
 from ..schemas import Evidence, MarketType
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import parse_ms
+from .gates import (
+    NO_LINEUP_REASON,
+    UNSURE_ROLE_REASON,
+    lineup_age_reasons,
+    minutes_reasons,
+    stats_reasons,
+)
 from .poisson import over_line_threshold, poisson_at_least
+from .rates import NINETY_MINUTES, is_older_than, percent, sum_history
 from .types import (
     FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
@@ -174,23 +182,6 @@ class _Model(NamedTuple):
     assist_per_take: dict[SetPieceDuty, Decimal]
 
 
-def _age_days_over(stamp: str, now: str, days: int) -> bool:
-    age = minutes_between(stamp, now)
-    return age is None or age > days * 24 * 60
-
-
-def _sum_history(inp: StrategyInput) -> RoleHistory:
-    histories = list(inp.history.values())
-    return RoleHistory(
-        appearances=sum(h.appearances for h in histories),
-        minutes=sum((h.minutes for h in histories), Decimal(0)),
-        shots=sum(h.shots for h in histories),
-        shots_on_target=sum(h.shots_on_target for h in histories),
-        goals=sum(h.goals for h in histories),
-        assists=sum(h.assists for h in histories),
-    )
-
-
 def _latest_order(inp: StrategyInput, kind: SetPieceDuty) -> SetPieceTakerOrder | None:
     latest: SetPieceTakerOrder | None = None
     latest_ms = -1
@@ -223,9 +214,11 @@ def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> 
     records = [r for r in inp.team.set_piece_takers if r.kind == kind]
     if not records:
         return f"We have no {one} taker data for this team."
-    if any(_age_days_over(r.observed_at_utc, inp.now, t.max_set_piece_data_age_days) for r in records):
+    if any(
+        is_older_than(r.observed_at_utc, inp.now, t.max_set_piece_data_age_days * 24 * 60) for r in records
+    ):
         return f"The {one} taker data is too old (older than {t.max_set_piece_data_age_days} days)."
-    if any(_age_days_over(r.window_end_utc, inp.now, t.max_window_end_age_days) for r in records):
+    if any(is_older_than(r.window_end_utc, inp.now, t.max_window_end_age_days * 24 * 60) for r in records):
         return (
             f"The {one} taker data does not cover recent matches "
             f"(it ends more than {t.max_window_end_age_days} days ago)."
@@ -252,7 +245,7 @@ def _duty_change(inp: StrategyInput, kind: SetPieceDuty, lineup: TeamLineup) -> 
     assignment: TakerAssignment | None = None
     order = _latest_order(inp, kind)
     if order is not None:
-        if _age_days_over(order.observed_at_utc, inp.now, t.max_set_piece_data_age_days):
+        if is_older_than(order.observed_at_utc, inp.now, t.max_set_piece_data_age_days * 24 * 60):
             return f"The {one} taker order is too old (older than {t.max_set_piece_data_age_days} days)."
         if order.certainty != "UNCERTAIN":
             others = [p for p in order.player_ids if p != usual.player_id]
@@ -326,39 +319,29 @@ def _general_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
         reasons.append("There is no team lineup yet, so we cannot tell who is missing.")
     else:
         if lineup.status == "UNKNOWN":
-            reasons.append("There is no lineup yet, not even an expected one.")
-        age = minutes_between(lineup.observed_at_utc, inp.now)
-        if age is None or age > t.max_lineup_age_minutes:
-            reasons.append(
-                f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes)."
-            )
+            reasons.append(NO_LINEUP_REASON)
+        reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes, [lineup.observed_at_utc])
         if inp.player.id not in lineup.starter_ids:
             reasons.append(f"{inp.player.name} is not in the starting lineup.")
         if inp.match_role.certainty == "UNCERTAIN" and lineup.status != "CONFIRMED":
-            reasons.append("We are unsure about his role and the lineup is not official yet.")
+            reasons.append(UNSURE_ROLE_REASON)
     if not any(r.kind in _DUTIES for r in inp.team.set_piece_takers):
         reasons.append("We have no corner or free-kick taker data for this team.")
     vol = inp.team.set_piece_volume
     if vol is not None:
-        if _age_days_over(vol.observed_at_utc, inp.now, t.max_set_piece_data_age_days):
+        if is_older_than(vol.observed_at_utc, inp.now, t.max_set_piece_data_age_days * 24 * 60):
             reasons.append(
                 f"The team set-piece totals are too old (older than {t.max_set_piece_data_age_days} days)."
             )
-        if _age_days_over(vol.window_end_utc, inp.now, t.max_window_end_age_days):
+        if is_older_than(vol.window_end_utc, inp.now, t.max_window_end_age_days * 24 * 60):
             reasons.append(
                 "The team set-piece totals do not cover recent matches "
                 f"(they end more than {t.max_window_end_age_days} days ago)."
             )
         if vol.matches < t.min_window_matches or vol.minutes <= 0:
             reasons.append(f"The team set-piece totals cover fewer than {t.min_window_matches} matches.")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    elif _age_days_over(inp.timestamps.stats_at_utc, inp.now, t.max_stats_age_days):
-        reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -423,10 +406,6 @@ def _model(
         takes=takes,
         assist_per_take=per_take,
     )
-
-
-def _in_100(p: Decimal) -> str:
-    return dec_to_string(to_places(p * 100, 0))
 
 
 def _absence_evidence(inp: StrategyInput, lineup: TeamLineup, usual: SetPieceTakerRecord) -> list[Evidence]:
@@ -599,7 +578,7 @@ def _build_evidence(
             kind="STATISTIC",
             text=(
                 f"Our estimate: he takes {takes_text} in this match. His chance of an assist is "
-                f"about {_in_100(p_assist)} in 100, compared with about {_in_100(p_assist_before)} "
+                f"about {percent(p_assist)} in 100, compared with about {percent(p_assist_before)} "
                 "in 100 without the extra set pieces. This is an estimate, not a guarantee."
             ),
             source=skill_source,
@@ -638,7 +617,7 @@ def set_piece_responsibility_triggers(inp: StrategyInput) -> bool:
 
 @core_context
 def evaluate_set_piece_responsibility(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
-    total = _sum_history(inp)
+    total = sum_history(inp)
     reasons = _general_reasons(inp, total)
     lineup = inp.team.lineup
     if lineup is None:
@@ -681,7 +660,7 @@ def evaluate_set_piece_responsibility(inp: StrategyInput) -> StrategyAbstain | S
     high = _model(
         changes,
         open_play,
-        min(Decimal(90), minutes * Decimal("1.15")),
+        min(NINETY_MINUTES, minutes * Decimal("1.15")),
         share_scale=Decimal("1.2"),
         prior_scale=Decimal("1.2"),
     )

@@ -49,8 +49,10 @@ from decimal import Decimal
 from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, min_dec, to_places
+from ..schemas import Evidence
 from ..timeutil import epoch_ms
 from .poisson import poisson_at_least
+from .rates import NINETY_MINUTES, percent
 from .types import MatchMinutes, StrategyInput
 
 #: How many recent matches the distribution reads.
@@ -61,8 +63,6 @@ FULL_MATCH_MIN_MINUTES = 85
 MIN_STARTS_FOR_SHAPE = 3
 #: Chance of starting when he is only in the EXPECTED lineup (illustrative, to be re-fitted).
 EXPECTED_LINEUP_START_CHANCE = Decimal("0.85")
-
-_NINETY = Decimal(90)
 
 #: HISTORY = built from his recent matches. POINT = one value, the expected minutes we were given.
 MinutesSource = Literal["HISTORY", "POINT"]
@@ -119,7 +119,7 @@ def _one_decimal(value: Decimal) -> Decimal:
 
 def _anchored(minutes: Decimal, factor: Decimal) -> Decimal:
     """``minutes`` scaled by ``factor`` (expected minutes / his average start), capped at 90."""
-    return _one_decimal(min_dec(_NINETY, minutes * factor))
+    return _one_decimal(min_dec(NINETY_MINUTES, minutes * factor))
 
 
 @core_context
@@ -172,7 +172,7 @@ def _merge(components: list[MinutesComponent]) -> tuple[tuple[MinutesComponent, 
 def build_minutes_distribution(inp: StrategyInput) -> MinutesDistribution | None:
     """The minutes mixture for this player in this match (see the module docstring)."""
     recent = recent_match_minutes(inp.minutes_history, inp.now)
-    point = min_dec(_NINETY, max(Decimal(0), inp.expected_minutes.minutes))
+    point = min_dec(NINETY_MINUTES, max(Decimal(0), inp.expected_minutes.minutes))
     if not recent:
         no_lineup = inp.lineup_status == "UNKNOWN" and inp.team.lineup is None
         if no_lineup:
@@ -243,7 +243,7 @@ def scale_minutes(dist: MinutesDistribution, factor: Decimal) -> MinutesDistribu
     """Every minute value times ``factor``, capped at 90 (for the sensitivity check)."""
     return dist._replace(
         components=tuple(
-            MinutesComponent(min_dec(_NINETY, c.minutes * factor), c.weight) for c in dist.components
+            MinutesComponent(min_dec(NINETY_MINUTES, c.minutes * factor), c.weight) for c in dist.components
         )
     )
 
@@ -269,3 +269,43 @@ def distribution_words(dist: MinutesDistribution) -> str:
         pct = dec_to_string(to_places(c.weight * 100, 0))
         parts.append(f"{dec_to_string(c.minutes)} minutes ({pct}% chance)")
     return ", ".join(parts)
+
+
+def no_minutes_reason() -> str:
+    """Abstain reason shared by the role skills when the minutes mixture cannot be built."""
+    return "We have no past minutes and no lineup, so we cannot tell how long he will play."
+
+
+def minutes_evidence(inp: StrategyInput, dist: MinutesDistribution, skill_source: str) -> list[Evidence]:
+    """Evidence for a history-built minutes mixture: the record (STATISTIC), then our reading."""
+    if dist.source != "HISTORY":
+        return []
+    stats_at = inp.timestamps.stats_at_utc or inp.now
+    record = f"In his last {dist.matches} matches"
+    if dist.full_match_share is not None:
+        record += f" he played the full match in {percent(dist.full_match_share)}% of his starts"
+        if dist.typical_sub_minute is not None:
+            record += (
+                f" and was taken off after about {dec_to_string(dist.typical_sub_minute)} minutes otherwise"
+            )
+    else:
+        record += " he started too rarely to show a pattern"
+    reading = (
+        f"We expect one of these if he plays: {distribution_words(dist)}. We average the chances "
+        "over these cases instead of using one minutes number."
+    )
+    if dist.did_not_play_share > 0:
+        left_out = percent(dist.did_not_play_share)
+        reading += (
+            f" We leave out the {left_out}% chance that he does not play at all, because player bets "
+            "are normally void (stake returned) then. Check the bookmaker's rules."
+        )
+    return [
+        Evidence(kind="STATISTIC", text=f"{record}.", source="minutes history", observed_at_utc=stats_at),
+        Evidence(
+            kind="INFERENCE",
+            text=f"{reading} This is our estimate, not a fact.",
+            source=skill_source,
+            observed_at_utc=inp.now,
+        ),
+    ]

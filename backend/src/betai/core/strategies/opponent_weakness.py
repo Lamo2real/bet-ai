@@ -31,15 +31,17 @@ on licensed data yet. They must be validated (Stage 4) before LIVE use.
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 from types import MappingProxyType
 from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType
 from ..timeutil import minutes_between, parse_ms
+from .gates import lineup_age_reasons, lineup_role_reasons, minutes_reasons, stats_reasons
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, role_group_of
+from .rates import NINETY_MINUTES, blend_rate, clamp_probability, history_weight, per90, percent
 from .types import (
     FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
@@ -183,9 +185,6 @@ _LINES: MappingProxyType[_Market, tuple[str | None, ...]] = MappingProxyType(
         "PLAYER_ASSIST": (None,),
     }
 )
-
-_PROB_MIN = Decimal("0.0001")
-_PROB_MAX = Decimal("0.9999")
 
 
 class _Rates(NamedTuple):
@@ -372,12 +371,7 @@ def _abstain_reasons(
             )
 
     # Freshness of every statistic we read.
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    else:
-        stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
-        if stats_age is None or stats_age > max_stats_minutes:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
+    reasons += stats_reasons(inp, t.max_stats_age_days)
     for w in weakness.values():
         age = minutes_between(w.observed_at_utc, inp.now)
         if age is None or age > max_stats_minutes:
@@ -392,20 +386,11 @@ def _abstain_reasons(
             break
 
     # Shared gates on lineup, role and playing time.
-    lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    lineup_age = minutes_between(lineup_at, inp.now)
-    if lineup_age is None or lineup_age > t.max_lineup_age_minutes:
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
-    if inp.lineup_status == "UNKNOWN":
-        reasons.append("There is no lineup yet, not even an expected one.")
-    if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
-        reasons.append("We are unsure about his role and the lineup is not official yet.")
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes)
+    reasons += lineup_role_reasons(inp)
     if inp.match_role.position == "GK":
         reasons.append("Goalkeepers are not covered by this skill.")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     role = _role_history(inp)
     role_minutes = role.minutes if role is not None else Decimal(0)
     if role_minutes < t.min_role_minutes:
@@ -417,8 +402,7 @@ def _abstain_reasons(
 
 
 def _history_weight(role: RoleHistory) -> Decimal:
-    m = max_dec(Decimal(0), role.minutes)
-    return m / (m + OW_THRESHOLDS.rate_prior_strength_minutes)
+    return history_weight(max_dec(Decimal(0), role.minutes), OW_THRESHOLDS.rate_prior_strength_minutes)
 
 
 def _own_rates(role: RoleHistory, group: RoleGroup) -> _Rates:
@@ -428,8 +412,7 @@ def _own_rates(role: RoleHistory, group: RoleGroup) -> _Rates:
     weight = _history_weight(role)
 
     def blend(count: int, prior_rate: Decimal) -> Decimal:
-        own = dec(count) / m * 90 if m > 0 else Decimal(0)
-        return weight * own + (1 - weight) * prior_rate
+        return blend_rate(per90(count, m), prior_rate, weight)
 
     shots = blend(role.shots, prior.shots)
     return _Rates(
@@ -441,11 +424,7 @@ def _own_rates(role: RoleHistory, group: RoleGroup) -> _Rates:
 
 
 def _percent_above(index: Decimal) -> str:
-    return dec_to_string(to_places((index - 1) * 100, 0, ROUND_HALF_EVEN))
-
-
-def _percent(share: Decimal) -> str:
-    return dec_to_string(to_places(share * 100, 0, ROUND_HALF_EVEN))
+    return percent(index - 1)
 
 
 def _build_evidence(
@@ -476,7 +455,7 @@ def _build_evidence(
         Evidence(
             kind="STATISTIC",
             text=(
-                f"About {_percent(main.usage.share)}% of {p.name}'s actions happen in the {zone} "
+                f"About {percent(main.usage.share)}% of {p.name}'s actions happen in the {zone} "
                 f"(over {main.usage.matches} matches)."
             ),
             source=main.usage.source,
@@ -572,8 +551,9 @@ _METRIC_NAMES_BY_MARKET: MappingProxyType[_Market, str] = MappingProxyType(
 def _estimate(
     market: MarketType, line: str | None, selection: Literal["OVER", "YES"], p: Decimal
 ) -> MarketEstimate:
-    bounded = max_dec(_PROB_MIN, min_dec(_PROB_MAX, p))
-    return MarketEstimate(market=market, line=line, selection=selection, probability=fmt4(bounded))
+    return MarketEstimate(
+        market=market, line=line, selection=selection, probability=fmt4(clamp_probability(p))
+    )
 
 
 @core_context
@@ -641,7 +621,7 @@ def evaluate_opponent_weakness(inp: StrategyInput) -> StrategyAbstain | Strategy
 
     base = poisson_at_least(lambdas[head], 1)
     low = p_head(minutes * Decimal("0.85"), Decimal("0.5"))
-    high = p_head(min(Decimal(90), minutes * Decimal("1.15")), Decimal("1.5"))
+    high = p_head(min(NINETY_MINUTES, minutes * Decimal("1.15")), Decimal("1.5"))
     sensitivity = (high - low) / (base * 2) if base > 0 else Decimal(1)
 
     features: list[StrategyFeature] = [

@@ -42,6 +42,7 @@ from ..decimals import core_context, dec, dec_to_string, fmt4, to_places
 from ..odds import fair_probabilities_dec
 from ..schemas import DevigMethod, Evidence, MarketType, Selection
 from ..timeutil import epoch_ms, parse_ms
+from .rates import percent
 from .types import (
     FUTURE_DATA_REASON,
     MarketEstimate,
@@ -350,10 +351,6 @@ def _describe(key: _Key) -> str:
     return f"{key.selection.lower()} {key.line} {_LINE_NOUNS[key.market]}"
 
 
-def _pct(fraction: Decimal) -> str:
-    return dec_to_string(to_places(fraction * 100, 1))
-
-
 def _minutes(value: Decimal) -> str:
     return dec_to_string(to_places(value, 1))
 
@@ -397,7 +394,7 @@ def _build_evidence(
                     kind="MARKET",
                     text=(
                         f"{peer.bookmaker} moved {p.name} {what} from {peer.pre.odds} to "
-                        f"{peer.current.odds} ({_pct(peer.change)}%) after the news."
+                        f"{peer.current.odds} ({percent(peer.change, 1)}%) after the news."
                     ),
                     source=f"{peer.bookmaker} prices ({peer.current.data_source})",
                     observed_at_utc=peer.current.captured_at_utc,
@@ -442,7 +439,7 @@ def _no_lag_reasons(scan: _Scan) -> list[str]:
         reasons.append(
             f"No bookmaker is lagging among {checked}: each one reacted to the news within "
             f"{dec_to_string(ML_THRESHOLDS.min_lag_minutes)} minutes, or prices elsewhere did not drop "
-            f"by more than {_pct(ML_THRESHOLDS.move_tolerance)}%, or the settlement rules differ."
+            f"by more than {percent(ML_THRESHOLDS.move_tolerance, 1)}%, or the settlement rules differ."
         )
     elif not reasons and not scan.comparable_seen:
         reasons.append("No two bookmakers price the same bet, so there is nothing to compare.")

@@ -49,35 +49,38 @@ from typing import NamedTuple
 
 from ..decimals import core_context, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position, Selection
-from ..timeutil import minutes_between
 from .advanced_full_back import advanced_full_back_triggers
 from .defender_to_attacker import (
     ATTACKING_ROLE_PRIORS,
-    blend_rate,
-    blended_conversion,
-    context_multiplier,
     defender_to_attacker_triggers,
-    empty_role_history,
-    has_npxg,
-    history_weight,
     lineup_role_evidence,
-    minutes_evidence,
-    no_minutes_reason,
-    npxg_per90,
-    per90,
-    sum_role_history,
-    xg_evidence,
 )
+from .gates import GateThresholds, common_gate_reasons
 from .minutes import (
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
     mean_minutes,
+    minutes_evidence,
+    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
 from .poisson import over_line_threshold
 from .positions import POSITION_NAMES, position_group_of, role_group_of
+from .rates import (
+    blend_rate,
+    blended_conversion,
+    clamp_probability,
+    context_multiplier,
+    empty_role_history,
+    has_npxg,
+    history_weight,
+    npxg_per90,
+    per90,
+    sum_history,
+    xg_evidence,
+)
 from .types import (
     FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
@@ -117,6 +120,12 @@ class _Thresholds(NamedTuple):
     #: fit (especially for passes), so we never present an outcome as certain or impossible.
     min_probability: Decimal
     max_probability: Decimal
+    #: The rate baseline is the defender-to-attacker one: minutes at which his own history and
+    #: the prior get equal weight, shots for the same on conversion, and the context limits.
+    prior_strength_minutes: int
+    conversion_prior_strength_shots: int
+    context_min: Decimal
+    context_max: Decimal
 
 
 PM_THRESHOLDS = _Thresholds(
@@ -130,6 +139,17 @@ PM_THRESHOLDS = _Thresholds(
     player_factor_max=Decimal("2"),
     min_probability=Decimal("0.01"),
     max_probability=Decimal("0.99"),
+    prior_strength_minutes=900,
+    conversion_prior_strength_shots=30,
+    context_min=Decimal("0.6"),
+    context_max=Decimal("1.6"),
+)
+
+_GATES = GateThresholds(
+    max_lineup_age_minutes=PM_THRESHOLDS.max_lineup_age_minutes,
+    max_stats_age_days=PM_THRESHOLDS.max_stats_age_days,
+    min_expected_minutes=PM_THRESHOLDS.min_expected_minutes,
+    min_minutes_certainty=PM_THRESHOLDS.min_minutes_certainty,
 )
 
 
@@ -304,8 +324,8 @@ def _usual_rates(inp: StrategyInput, total: RoleHistory, xg: bool = False) -> _R
     position = inp.player.usual_position
     prior = POSITION_PRIORS[position]
     hist = inp.history.get(role_group_of(position)) or empty_role_history()
-    weight = history_weight(hist.minutes)
-    conversion = blended_conversion(total, prior.conversion)
+    weight = history_weight(hist.minutes, PM_THRESHOLDS.prior_strength_minutes)
+    conversion = blended_conversion(total, prior.conversion, PM_THRESHOLDS.conversion_prior_strength_shots)
     priors: dict[str, Decimal | None] = {n: _prior_rate(prior, n) for n in _COUNTED}
     if hist.minutes <= 0:
         # No usual role history at all: there is no player data for passes or tackles, so a
@@ -343,8 +363,8 @@ def _new_rates(
     group = role_group_of(position)
     same_group = group == role_group_of(inp.player.usual_position)
     hist = empty_role_history() if same_group else inp.history.get(group) or empty_role_history()
-    weight = history_weight(hist.minutes)
-    conversion = blended_conversion(total, new_prior.conversion * scale)
+    weight = history_weight(hist.minutes, t.prior_strength_minutes)
+    conversion = blended_conversion(total, new_prior.conversion * scale, t.conversion_prior_strength_shots)
     goals_prior: Decimal | None = None
     usual_goals = usual.per90["goals"]
     if xg and usual_goals is not None:
@@ -365,23 +385,7 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     stamps = [inp.match_role.observed_at_utc]
     if inp.timestamps.lineup_at_utc:
         stamps.append(inp.timestamps.lineup_at_utc)
-    ages = [minutes_between(stamp, inp.now) for stamp in stamps]
-    if any(age is None or age > t.max_lineup_age_minutes for age in ages):
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    else:
-        stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
-        if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    if inp.lineup_status == "UNKNOWN":
-        reasons.append("There is no lineup yet, not even an expected one.")
-    if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
-        reasons.append("We are unsure about his role and the lineup is not official yet.")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += common_gate_reasons(inp, _GATES, stamps)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -400,11 +404,6 @@ def _change(new: Decimal | None, usual: Decimal | None) -> Decimal | None:
 def _probability(rate: Decimal, dist: MinutesDistribution, line: str | None, selection: Selection) -> Decimal:
     p_over = prob_at_least_mixture(rate, dist, 1 if line is None else over_line_threshold(line))
     return p_over if selection in ("OVER", "YES") else Decimal(1) - p_over
-
-
-def _clamp_probability(p: Decimal) -> Decimal:
-    t = PM_THRESHOLDS
-    return max_dec(t.min_probability, min_dec(t.max_probability, p))
 
 
 def _with_article(words: str) -> str:
@@ -538,7 +537,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
                 "(for example centre-back to left-back), so this is not a position mismatch."
             ],
         )
-    total = sum_role_history(inp)
+    total = sum_history(inp)
     reasons = _abstain_reasons(inp, total)
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
@@ -561,7 +560,7 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
             ],
         )
 
-    ctx = context_multiplier(inp)
+    ctx = context_multiplier(inp, PM_THRESHOLDS.context_min, PM_THRESHOLDS.context_max)
     minutes = inp.expected_minutes.minutes
     base = _probabilities(picks, new, dist, ctx)
     estimates = [
@@ -569,7 +568,9 @@ def evaluate_position_mismatch(inp: StrategyInput) -> StrategyAbstain | Strategy
             market=pk.metric.market,
             line=pk.line,
             selection=pk.selection,
-            probability=fmt4(_clamp_probability(p)),
+            probability=fmt4(
+                clamp_probability(p, PM_THRESHOLDS.min_probability, PM_THRESHOLDS.max_probability)
+            ),
         )
         for pk, p in zip(picks, base, strict=True)
     ]

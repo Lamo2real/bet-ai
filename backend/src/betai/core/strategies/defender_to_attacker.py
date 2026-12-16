@@ -33,20 +33,34 @@ from decimal import Decimal
 from types import MappingProxyType
 from typing import Literal, NamedTuple
 
-from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
+from ..decimals import core_context, dec_to_string, fmt4, min_dec, to_places
 from ..schemas import Evidence, MarketType
-from ..timeutil import minutes_between
+from .gates import GateThresholds, common_gate_reasons
 from .minutes import (
     MinutesDistribution,
     build_minutes_distribution,
     describe_distribution,
-    distribution_words,
     mean_minutes,
+    minutes_evidence,
+    no_minutes_reason,
     prob_at_least_mixture,
     scale_minutes,
 )
 from .poisson import over_line_threshold
 from .positions import ATTACKING_POSITIONS, POSITION_NAMES, position_group_of
+from .rates import (
+    SHOTS_ON_TARGET_LINES,
+    blend_rate,
+    blended_conversion,
+    context_multiplier,
+    empty_role_history,
+    has_npxg,
+    history_weight,
+    npxg_per90,
+    per90,
+    sum_history,
+    xg_evidence,
+)
 from .types import (
     FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
@@ -104,6 +118,14 @@ DTA_THRESHOLDS = _Thresholds(
 )
 
 
+_GATES = GateThresholds(
+    max_lineup_age_minutes=DTA_THRESHOLDS.max_lineup_age_minutes,
+    max_stats_age_days=DTA_THRESHOLDS.max_stats_age_days,
+    min_expected_minutes=DTA_THRESHOLDS.min_expected_minutes,
+    min_minutes_certainty=DTA_THRESHOLDS.min_minutes_certainty,
+)
+
+
 class _Prior(NamedTuple):
     shots: Decimal
     shots_on_target: Decimal
@@ -128,7 +150,6 @@ ATTACKING_ROLE_PRIORS: MappingProxyType[str, _Prior] = MappingProxyType(
 )
 
 _SHOT_LINES = ("0.5", "1.5", "2.5")
-_SOT_LINES = ("0.5", "1.5")
 
 
 class _Rates(NamedTuple):
@@ -138,124 +159,6 @@ class _Rates(NamedTuple):
     conversion: Decimal
     #: Blended non-penalty expected goals per 90. None = no npxG in his attacking history.
     npxg: Decimal | None = None
-
-
-def empty_role_history() -> RoleHistory:
-    """A role history with no matches (used when a role group is missing)."""
-    return RoleHistory(appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0)
-
-
-def _optional_sum(histories: list[RoleHistory], attr: str) -> Decimal | None:
-    """Total of an optional number, None when any group with minutes lacks it."""
-    total = Decimal(0)
-    for h in histories:
-        value: Decimal | None = getattr(h, attr)
-        if value is None:
-            if h.minutes > 0:
-                return None
-            continue
-        total += value
-    return total
-
-
-def sum_role_history(inp: StrategyInput) -> RoleHistory:
-    """Totals over every role group in the player's history."""
-    histories = list(inp.history.values())
-    return RoleHistory(
-        appearances=sum(h.appearances for h in histories),
-        minutes=sum((h.minutes for h in histories), Decimal(0)),
-        shots=sum(h.shots for h in histories),
-        shots_on_target=sum(h.shots_on_target for h in histories),
-        goals=sum(h.goals for h in histories),
-        assists=sum(h.assists for h in histories),
-        xg=_optional_sum(histories, "xg"),
-        npxg=_optional_sum(histories, "npxg"),
-    )
-
-
-def has_npxg(hist: RoleHistory) -> bool:
-    """True when the history has minutes and the provider supplied npxG for them."""
-    return hist.minutes > 0 and hist.npxg is not None
-
-
-def npxg_per90(hist: RoleHistory) -> Decimal:
-    """Non-penalty expected goals per 90 (0 without minutes or npxG)."""
-    if hist.npxg is None or hist.minutes <= 0:
-        return Decimal(0)
-    return hist.npxg / hist.minutes * 90
-
-
-def no_minutes_reason() -> str:
-    """Abstain reason shared by the role skills when the minutes mixture cannot be built."""
-    return "We have no past minutes and no lineup, so we cannot tell how long he will play."
-
-
-def minutes_evidence(inp: StrategyInput, dist: MinutesDistribution, skill_source: str) -> list[Evidence]:
-    """Evidence for a history-built minutes mixture: the record (STATISTIC), then our reading."""
-    if dist.source != "HISTORY":
-        return []
-    stats_at = inp.timestamps.stats_at_utc or inp.now
-    record = f"In his last {dist.matches} matches"
-    if dist.full_match_share is not None:
-        pct = dec_to_string(to_places(dist.full_match_share * 100, 0))
-        record += f" he played the full match in {pct}% of his starts"
-        if dist.typical_sub_minute is not None:
-            record += (
-                f" and was taken off after about {dec_to_string(dist.typical_sub_minute)} minutes otherwise"
-            )
-    else:
-        record += " he started too rarely to show a pattern"
-    reading = (
-        f"We expect one of these if he plays: {distribution_words(dist)}. We average the chances "
-        "over these cases instead of using one minutes number."
-    )
-    if dist.did_not_play_share > 0:
-        left_out = dec_to_string(to_places(dist.did_not_play_share * 100, 0))
-        reading += (
-            f" We leave out the {left_out}% chance that he does not play at all, because player bets "
-            "are normally void (stake returned) then. Check the bookmaker's rules."
-        )
-    return [
-        Evidence(kind="STATISTIC", text=f"{record}.", source="minutes history", observed_at_utc=stats_at),
-        Evidence(
-            kind="INFERENCE",
-            text=f"{reading} This is our estimate, not a fact.",
-            source=skill_source,
-            observed_at_utc=inp.now,
-        ),
-    ]
-
-
-def xg_evidence(
-    inp: StrategyInput, hist: RoleHistory, where: str, p_goal: Decimal, skill_source: str
-) -> list[Evidence]:
-    """npxG evidence: the provider's number is a FACT, the scoring chance we derive is INFERENCE."""
-    if hist.npxg is None:
-        return []
-    stats_at = inp.timestamps.stats_at_utc or inp.now
-    per90_text = dec_to_string(to_places(npxg_per90(hist), 2))
-    return [
-        Evidence(
-            kind="FACT",
-            text=(
-                f"The data provider records {dec_to_string(to_places(hist.npxg, 2))} non-penalty "
-                f"expected goals (npxG) for him in {dec_to_string(hist.minutes)} minutes {where} "
-                f"({per90_text} per 90 minutes)."
-            ),
-            source="player history",
-            observed_at_utc=stats_at,
-        ),
-        Evidence(
-            kind="INFERENCE",
-            text=(
-                "Expected goals measure the quality of his chances. Blended with a typical player "
-                f"in this role, they give about a {dec_to_string(to_places(p_goal * 100, 0))}% "
-                "chance that he scores at least once. This is a model estimate, not a fact."
-            ),
-            source=skill_source,
-            observed_at_utc=inp.now,
-        ),
-    ]
 
 
 def defender_to_attacker_triggers(inp: StrategyInput) -> bool:
@@ -275,53 +178,13 @@ def _abstain_reasons(inp: StrategyInput, total: RoleHistory) -> list[str]:
     observed = (inp.timestamps.lineup_at_utc, inp.timestamps.stats_at_utc, inp.match_role.observed_at_utc)
     if has_future_data(inp, observed):
         reasons.append(FUTURE_DATA_REASON)
-    lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    lineup_age = minutes_between(lineup_at, inp.now)
-    if lineup_age is None or lineup_age > t.max_lineup_age_minutes:
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    else:
-        stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
-        if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    if inp.lineup_status == "UNKNOWN":
-        reasons.append("There is no lineup yet, not even an expected one.")
-    if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
-        reasons.append("We are unsure about his role and the lineup is not official yet.")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += common_gate_reasons(inp, _GATES)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
             f"we need {t.min_history_minutes})."
         )
     return reasons
-
-
-def per90(count: int, minutes: Decimal) -> Decimal:
-    """Per 90 rate of a total over ``minutes`` (0 when there are no minutes)."""
-    return dec(count) / minutes * 90 if minutes > 0 else Decimal(0)
-
-
-def history_weight(minutes: Decimal) -> Decimal:
-    """Shrinkage weight of the player's own history: minutes / (minutes + prior strength)."""
-    return minutes / (minutes + DTA_THRESHOLDS.prior_strength_minutes)
-
-
-def blend_rate(own_rate90: Decimal, prior_rate90: Decimal, weight: Decimal) -> Decimal:
-    """Blend the player's own per 90 rate with a positional prior: w * own + (1 - w) * prior."""
-    return weight * own_rate90 + (1 - weight) * prior_rate90
-
-
-def blended_conversion(total: RoleHistory, prior_conversion: Decimal) -> Decimal:
-    """Goals per shot: career conversion blended with a prior, v = shots / (shots + 30)."""
-    s = dec(total.shots)
-    cw = s / (s + DTA_THRESHOLDS.conversion_prior_strength_shots)
-    own_conversion = dec(total.goals) / s if s > 0 else Decimal(0)
-    return cw * own_conversion + (1 - cw) * prior_conversion
 
 
 def _blended_rates(
@@ -334,7 +197,7 @@ def _blended_rates(
     prior = ATTACKING_ROLE_PRIORS[position]
     att = inp.history.get("ATTACKING") or empty_role_history()
     m = att.minutes
-    weight = history_weight(m)
+    weight = history_weight(m, t.prior_strength_minutes)
 
     def blend(count: int, prior_rate: Decimal) -> Decimal:
         return blend_rate(per90(count, m), prior_rate * t.defender_volume_adjustment * scale, weight)
@@ -343,7 +206,9 @@ def _blended_rates(
     shots_on_target = min_dec(blend(att.shots_on_target, prior.shots_on_target), shots)
     assists = blend(att.assists, prior.assists)
 
-    conversion = blended_conversion(total, prior.conversion * t.defender_conversion_adjustment * scale)
+    conversion = blended_conversion(
+        total, prior.conversion * t.defender_conversion_adjustment * scale, t.conversion_prior_strength_shots
+    )
     npxg: Decimal | None = None
     if has_npxg(att):
         prior_goals = (
@@ -351,16 +216,6 @@ def _blended_rates(
         )
         npxg = blend_rate(npxg_per90(att), prior_goals * scale, weight)
     return _Rates(shots, shots_on_target, assists, conversion, npxg), weight
-
-
-def context_multiplier(inp: StrategyInput) -> Decimal:
-    """Team attack index times opponent defence weakness, clamped to 0.6 to 1.6 (1.0 if unknown)."""
-    t = DTA_THRESHOLDS
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
-    )
-    return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
 
 
 def _goals_per90(rates: _Rates) -> Decimal:
@@ -492,7 +347,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
             kind="ABSTAIN",
             reasons=["This player is not a defender playing in an attacking role."],
         )
-    total = sum_role_history(inp)
+    total = sum_history(inp)
     reasons = _abstain_reasons(inp, total)
     dist = build_minutes_distribution(inp)
     if dist is None and not reasons:
@@ -503,7 +358,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
 
     pos = inp.match_role.position
     rates, weight = _blended_rates(inp, pos, total)
-    ctx = context_multiplier(inp)
+    ctx = context_multiplier(inp, DTA_THRESHOLDS.context_min, DTA_THRESHOLDS.context_max)
     minutes = inp.expected_minutes.minutes
     # The lambda features show the mean exposure; the probabilities average over the mixture.
     exposure = mean_minutes(dist) / 90 * ctx
@@ -528,7 +383,7 @@ def evaluate_defender_to_attacker(inp: StrategyInput) -> StrategyAbstain | Strat
                 "OVER",
                 prob_at_least_mixture(rates.shots_on_target * ctx, dist, over_line_threshold(line)),
             )
-            for line in _SOT_LINES
+            for line in SHOTS_ON_TARGET_LINES
         ),
         _estimate("ANYTIME_GOALSCORER", None, "YES", p_goal),
         _estimate("PLAYER_ASSIST", None, "YES", prob_at_least_mixture(rates.assists * ctx, dist, 1)),

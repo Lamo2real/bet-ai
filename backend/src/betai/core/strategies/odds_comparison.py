@@ -50,10 +50,11 @@ from collections import defaultdict
 from decimal import Decimal
 from typing import NamedTuple
 
-from ..decimals import core_context, dec, dec_to_string, fmt4, to_places
+from ..decimals import core_context, dec, dec_to_string, fmt4
 from ..odds import bookmaker_margin, fair_probabilities, relative_odds_change
 from ..schemas import DevigMethod, Evidence, MarketType, Selection
 from ..timeutil import minutes_between, parse_ms
+from .rates import percent
 from .types import (
     FUTURE_DATA_REASON,
     MarketEstimate,
@@ -326,10 +327,6 @@ def _feature_suffix(bet: _BetKey) -> str:
     return f"{market}:{selection}" if line is None else f"{market}:{selection}:{line}"
 
 
-def _pct(fraction: Decimal) -> str:
-    return dec_to_string(to_places(fraction * 100, 1))
-
-
 #: Plain names of the margin removal methods, for evidence text.
 DEVIG_METHOD_WORDS: dict[DevigMethod, str] = {
     "PROPORTIONAL": "the proportional method",
@@ -386,7 +383,7 @@ def _no_outlier_reasons(comparisons: list[_Comparison], t: OddsComparisonThresho
     if any(c.consensus is not None for c in comparisons):
         why.append(
             "The best price is not clearly above the fair price of the other bookmakers "
-            f"(it must pay more than {_pct(t.outlier_margin)}% above it)."
+            f"(it must pay more than {percent(t.outlier_margin, 1)}% above it)."
         )
     return why
 
@@ -509,9 +506,10 @@ def evaluate_odds_comparison_with(
                 kind="INFERENCE",
                 text=(
                     f"If that fair chance is right, {dec_to_string(best.odds)} would win back on average "
-                    f"about {_pct(c.edge)}% more than the stake over many bets like this (we need more "
-                    f"than {_pct(t.outlier_margin)}%). We think {best_names} is slow or generous on this "
-                    "price. Such prices often move quickly, and the other bookmakers can be wrong too."
+                    f"about {percent(c.edge, 1)}% more than the stake over many bets like this (we need "
+                    f"more than {percent(t.outlier_margin, 1)}%). We think {best_names} is slow or generous "
+                    "on this price. Such prices often move quickly, and the other bookmakers can be wrong "
+                    "too."
                 ),
                 source=skill_source,
                 observed_at_utc=inp.now,
