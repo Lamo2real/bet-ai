@@ -120,6 +120,10 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 | No seed phrases or private keys | Not stored, not accepted by any form; no wallet features (brief 6.4) | designed |
 | Security headers | Security headers middleware on the API (`middleware.py`: nosniff, frame deny, CSP `frame-ancestors 'none'`, HSTS, no-referrer, no-store; implemented and tested); CloudFront response headers policy (CSP, HSTS, frame-ancestors none, Referrer-Policy) | designed |
 
+### Private accounts and the administrator
+
+Every query is scoped by the signed-in user's id. Administrator rights come only from the `cognito:groups` claim of the verified token, on every request (`api/auth.py`), and the separate identity function checks it again. The administrator cannot create bets, lift STOP BETTING or change money limits for another person, cannot touch append-only records, and cannot turn off or remove an administrator account. A turned-off or removed person gets `403 ACCOUNT_DISABLED`, within `USER_CACHE_SECONDS` (15 s) of the change on every running API copy. Every administrator action is audited as `admin:<id>`. Details: `docs/MULTITENANCY.md`.
+
 ## 5. Bet execution safeguards
 
 These are the rules that protect money. They are enforced on the server, never only in the UI.

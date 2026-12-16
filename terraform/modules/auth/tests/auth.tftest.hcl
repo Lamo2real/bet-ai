@@ -161,3 +161,32 @@ run "bad_domain_prefix_is_rejected" {
   }
   expect_failures = [var.domain_prefix]
 }
+
+run "the_admin_group_exists_but_no_admin_user_without_an_email" {
+  assert {
+    condition     = aws_cognito_user_group.admin.name == "admin"
+    error_message = "The group `admin` is what makes someone the administrator."
+  }
+  assert {
+    condition     = length(aws_cognito_user.admin) == 0 && length(aws_cognito_user_in_group.admin) == 0
+    error_message = "Without an admin email no admin user is created."
+  }
+}
+
+run "one_admin_user_in_the_admin_group_when_an_email_is_given" {
+  variables {
+    admin_email = "owner@example.test"
+  }
+  assert {
+    condition     = length(aws_cognito_user.admin) == 1 && length(aws_cognito_user_in_group.admin) == 1 && aws_cognito_user_in_group.admin[0].group_name == "admin"
+    error_message = "Exactly one admin user, in the admin group."
+  }
+}
+
+run "a_bad_admin_email_is_refused" {
+  command = plan
+  variables {
+    admin_email = "not an email"
+  }
+  expect_failures = [var.admin_email]
+}

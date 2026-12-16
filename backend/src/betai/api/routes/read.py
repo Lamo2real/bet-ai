@@ -71,7 +71,8 @@ def health(
 def me(user: AppUser = Depends(require_user), ctx: AppContext = Depends(get_ctx)) -> MeResponse:
     # The web contract knows two modes: the gateway mode is a Cognito sign-in too.
     mode: Literal["dev", "cognito"] = "dev" if ctx.config.auth_mode == "dev" else "cognito"
-    return MeResponse(id=user.id, display_name=user.display_name, email=user.email, auth_mode=mode)
+    role: Literal["USER", "ADMIN"] = "ADMIN" if user.role == "ADMIN" else "USER"
+    return MeResponse(id=user.id, display_name=user.display_name, email=user.email, auth_mode=mode, role=role)
 
 
 @router.get("/v1/overview", response_model=Overview, summary="Bankroll, exposure, P&L, ROI, feed health")

@@ -46,7 +46,7 @@ describe('unseenReleases', () => {
 
 describe('parseRelease', () => {
   it('reads a headline and rejects anything else', () => {
-    expect(parseRelease({ buildId: 'x', release: { id: 'r', title: 'T', count: 3 } })).toEqual({ id: 'r', title: 'T', count: 3 });
+    expect(parseRelease({ buildId: 'x', release: { id: 'r', title: 'T' } })).toEqual({ id: 'r', title: 'T' });
     expect(parseRelease({ buildId: 'x' })).toBeNull();
     expect(parseRelease({ release: { id: 1 } })).toBeNull();
     expect(parseRelease(null)).toBeNull();

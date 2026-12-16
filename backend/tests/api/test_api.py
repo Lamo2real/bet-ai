@@ -110,7 +110,13 @@ def test_cors_only_allows_the_configured_web_origin(env_factory: Make) -> None:
 def test_dev_mode_signs_in_the_single_local_user(env_factory: Make) -> None:
     env = env_factory()
     body = env.client.get("/v1/me").json()
-    assert body == {"id": "local-user", "displayName": "You", "email": None, "authMode": "dev"}
+    assert body == {
+        "id": "local-user",
+        "displayName": "You",
+        "email": None,
+        "authMode": "dev",
+        "role": "ADMIN",
+    }
 
 
 def test_cognito_mode_needs_a_valid_bearer_token_and_maps_sub_to_a_user(env_factory: Make) -> None:
