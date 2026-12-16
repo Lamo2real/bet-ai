@@ -6,6 +6,7 @@ import re
 import threading
 import uuid
 from collections.abc import Callable
+from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -361,7 +362,12 @@ def test_concurrent_clicks_with_different_keys_on_one_tip_create_one_bet(env_fac
 def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     a, b = awaiting_tips(env)[:2]
-    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": "7.00"}}})
+    # The limit fits either stake alone but not both. It comes from the two tips picked, because
+    # tips with the same confidence come back in random id order and their stakes differ.
+    small, big = sorted(Decimal(t.proposed_stake.amount) for t in (a, b))
+    limit = (big + small / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    assert big < limit < big + small
+    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
     results = _race(env, [(a.id, request(a)), (b.id, request(b))])
     assert all(not isinstance(r, Exception) for r in results), results
     kinds = sorted(r.outcome if r.outcome != "BLOCKED" else f"BLOCKED:{r.code}" for r in results)
@@ -372,7 +378,7 @@ def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_f
                 m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN", "BOOKMAKER_ACCEPTED"])
             )
         ).one()
-        assert total <= 7
+        assert total <= limit
 
 
 def test_stop_betting_waits_for_a_bet_that_is_being_stored_and_then_blocks_the_next_one(

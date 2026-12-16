@@ -116,8 +116,35 @@ run "serverless_v2_dev_pauses_when_idle" {
     error_message = "All instances must be Serverless v2."
   }
   assert {
-    condition     = aws_rds_cluster.this.deletion_protection == false && aws_rds_cluster.this.skip_final_snapshot == true
-    error_message = "Dev is disposable: no deletion protection."
+    condition     = aws_rds_cluster.this.deletion_protection == false
+    error_message = "Dev has no deletion protection."
+  }
+  assert {
+    condition     = aws_rds_cluster.this.skip_final_snapshot == false && aws_rds_cluster.this.final_snapshot_identifier == "bet-ai-dev-final" && aws_rds_cluster.this.delete_automated_backups == false
+    error_message = "Dev still takes a final snapshot and keeps its automated backups when the cluster is deleted or replaced."
+  }
+}
+
+run "final_snapshot_can_be_switched_off_outside_protected_stages" {
+  variables {
+    final_snapshot         = false
+    keep_automated_backups = false
+  }
+  assert {
+    condition     = aws_rds_cluster.this.skip_final_snapshot == true && aws_rds_cluster.this.final_snapshot_identifier == null && aws_rds_cluster.this.delete_automated_backups == true
+    error_message = "With both switches off and protect_data false, no final snapshot and no kept backups."
+  }
+}
+
+run "protect_data_forces_the_final_snapshot_on" {
+  variables {
+    protect_data           = true
+    final_snapshot         = false
+    keep_automated_backups = false
+  }
+  assert {
+    condition     = aws_rds_cluster.this.skip_final_snapshot == false && aws_rds_cluster.this.delete_automated_backups == false
+    error_message = "protect_data must keep the final snapshot and the backups whatever the switches say."
   }
 }
 
