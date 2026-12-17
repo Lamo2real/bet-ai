@@ -39,6 +39,7 @@ const FAKE_AUTH_CONFIG = {
   stage: 'test',
   auth: { mode: 'cognito', region: 'eu-north-1', userPoolId: 'eu-north-1_fake', clientId: 'fake-client-id', hostedDomain: 'https://fake-cognito.test', redirectPath: '/auth/callback' },
 };
+const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
 function collect([scopeSel, detailSel, partSels]) {
@@ -105,6 +106,8 @@ function collect([scopeSel, detailSel, partSels]) {
     nav: nav ? info(nav) : null,
     navItems: nav ? all('a, button', nav) : [],
     topbar: document.querySelector('.topbar') ? info(document.querySelector('.topbar')) : null,
+    download: document.querySelector('.dl-app') ? info(document.querySelector('.dl-app')) : null,
+    topbarStatus: document.querySelector('.topbar__status') ? info(document.querySelector('.topbar__status')) : null,
     h1: document.querySelector('h1') ? info(document.querySelector('h1')) : null,
     column: document.querySelector('.shell__column') ? info(document.querySelector('.shell__column')) : null,
     main: info(document.querySelector('main')),
@@ -124,7 +127,12 @@ for (const s of SCREENS) {
   if (ONLY && !ONLY.has(s.key)) continue;
   out.screens[s.key] = {};
   for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
-    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    // A fixed Mac browser, so the top bar Download button (shown in a browser tab on a computer) is
+    // measured the same on every machine.
+    const page = await browser.newPage({ viewport: { width: w, height: h }, userAgent: MAC_UA });
+    // GitHub is never asked: the release list is "not reachable", so the Download button shows with its
+    // fixed link, the same on every run.
+    await page.route('https://api.github.com/**', (route) => route.abort('internetdisconnected'));
     if (s.action === 'auth') {
       await page.route('**/config.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(FAKE_AUTH_CONFIG) }));
       await page.route('https://fake-cognito.test/**', (route) => route.abort());
