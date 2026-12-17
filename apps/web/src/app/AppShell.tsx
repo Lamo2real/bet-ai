@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { AppNavigation } from './AppNav';
 import { TopBar } from './TopBar';
 import { useViewport } from './useViewport';
+import { usePrefetchOnIdle } from './prefetch/usePrefetch';
 import { PaletteProvider } from './palette/PaletteProvider';
 import { WhatsNewProvider } from '../whatsnew/WhatsNewProvider';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -23,6 +24,8 @@ function PageFallback() {
  */
 export function AppShell() {
   const viewport = useViewport();
+  // Every page's code and the phone-bar tabs' lists load once the first page is idle.
+  usePrefetchOnIdle();
   return (
     <PaletteProvider>
       <WhatsNewProvider>

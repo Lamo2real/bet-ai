@@ -129,6 +129,10 @@ src/
 └─ test/                       Test setup
 ```
 
+## Tab speed
+
+Tab changes are an instant cut (no view transition). `src/app/prefetch` loads every page's code once the first page is idle and on hover, focus or touch of a navigation link; `src/api/prefetch.ts` does the same for the lists each tab reads, through the shared `queries` in `src/api/hooks.ts` (GET only, one at a time when idle). The query cache keeps answers fresh for 30 s and in memory for 30 minutes. Numbers and method: `docs/PERFORMANCE.md`; budget test: `e2e/tab-speed.spec.ts`.
+
 ## Rules
 
 - Plain words first, jargon second. Every number should be explainable.

@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from apihelpers import ApiEnv, at, awaiting_tips, parse
 from betai.api.auth import TokenClaims
@@ -333,6 +333,34 @@ def test_tips_past_their_expiry_time_come_back_as_expired(env_factory: Make) -> 
     recs = _recs(env)
     assert not any(r.status == "AWAITING_USER" for r in recs)
     assert len([r for r in recs if r.status == "EXPIRED"]) >= 2
+
+
+def test_status_filter_gives_the_same_tips_as_filtering_the_full_list(env_factory: Make) -> None:
+    # The status filter runs in the database (services/recommendations._status_prefilter). It must
+    # give exactly the tips the full list shows with that status, also once tips have run out of time.
+    for now in (None, lambda: at(45)):
+        env = env_factory(seeded=True) if now is None else env_factory(seeded=True, now=now)
+        everything = _recs(env)
+        for status in ("AWAITING_USER", "ACCEPTED", "REJECTED", "EXPIRED", "INVALIDATED"):
+            expected = [r.id for r in everything if r.status == status]
+            assert [r.id for r in _recs(env, f"status={status}")] == expected, status
+
+
+def test_status_filter_loads_only_matching_rows(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    statements: list[str] = []
+
+    def record(_conn: Any, _cursor: Any, statement: str, *_rest: Any) -> None:
+        statements.append(statement.lower())
+
+    event.listen(env.engine, "before_cursor_execute", record)
+    try:
+        assert _recs(env, "status=AWAITING_USER")
+    finally:
+        event.remove(env.engine, "before_cursor_execute", record)
+    listing = [s for s in statements if "from recommendations" in s and "recommendations.user_id" in s]
+    assert listing, statements
+    assert "recommendations.status" in listing[0] and "recommendations.expires_at" in listing[0]
 
 
 def test_fixtures_show_confirmed_expected_and_unknown_lineups_with_role_changes(env_factory: Make) -> None:
