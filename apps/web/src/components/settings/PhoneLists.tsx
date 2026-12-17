@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
-import { getSettingsField, treeHref, type Orchard } from './settingsTree';
+import { getSettingsField, treeHref, type Orchard } from './tree';
 
 /** Phone screen 1, the Field: the four orchards as big rows. */
 export function FieldList() {

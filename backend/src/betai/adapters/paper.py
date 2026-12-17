@@ -1,7 +1,7 @@
 """Paper adapter: simulates a bookmaker. It never contacts anyone and never moves money.
 
 It accepts every bet at the requested odds and returns a reference like ``PAPER-1a2b3c4d``.
-It is the ONLY adapter in this codebase. LIVE mode has no adapter (Stage 7).
+It is the only adapter the registry hands out for submission; LIVE mode has no adapter.
 """
 
 from __future__ import annotations

@@ -58,8 +58,8 @@ from betai.providers.http import (
     CircuitBreaker,
     CreditBudgetExceeded,
     ProviderHttpClient,
-    RateLimiter,
     RetryPolicy,
+    Throttle,
 )
 from betai.providers.models import (
     Capability,
@@ -69,6 +69,7 @@ from betai.providers.models import (
     ProviderOddsEvent,
     ProviderOddsQuote,
 )
+from betai.util import system_clock
 
 PROVIDER_KEY = "the-odds-api"
 BASE_URL = "https://api.the-odds-api.com"
@@ -167,9 +168,9 @@ class OddsApiClient(OddsProvider):
         transport: httpx.BaseTransport | None = None,
         requests_per_second: int = 5,
         min_credits_reserve: int = 0,
-        now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.UTC),
+        now: Callable[[], dt.datetime] = system_clock,
         sleep: Callable[[float], None] | None = None,
-        rate_limiter: RateLimiter | None = None,
+        rate_limiter: Throttle | None = None,
         retry: RetryPolicy | None = None,
         breaker: CircuitBreaker | None = None,
     ) -> None:
@@ -188,7 +189,7 @@ class OddsApiClient(OddsProvider):
             auth_header="x-api-key",
             auth_value=api_key,
             transport=transport,
-            rate_limiter=rate_limiter or RateLimiter(requests_per_second, 1.0),
+            rate_limiter=rate_limiter or Throttle(requests_per_second, 1.0),
             retry=retry or RetryPolicy(),
             breaker=breaker or CircuitBreaker(),
             **kwargs,
@@ -239,14 +240,7 @@ class OddsApiClient(OddsProvider):
 
     @staticmethod
     def _invalid(entity: str, raw: Any, reason: str) -> InvalidPayload:
-        ext = raw.get("id") if isinstance(raw, dict) else None
-        return InvalidPayload(
-            provider_key=PROVIDER_KEY,
-            entity=entity,
-            reason=reason[:500],
-            raw=raw,
-            external_id=None if ext is None else str(ext),
-        )
+        return InvalidPayload.from_raw(PROVIDER_KEY, entity, raw, reason)
 
     @staticmethod
     def _parse_event(raw: Any, sport_key: str) -> ProviderOddsEvent:

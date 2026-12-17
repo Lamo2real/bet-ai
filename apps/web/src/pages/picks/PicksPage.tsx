@@ -9,7 +9,9 @@ import { Button } from '../../components/ui/Button';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
 import { useNowEvery, useTimeZone } from '../../components/features/common/hooks';
 import { PICKS_TIMING } from '../../components/features/common/labels';
+import { SLOW_TEXT, StaleNotice, useSlow } from '../../components/features/common/QueryState';
 import { MatchHeader } from '../../components/features/recommendation/cardParts';
+import { useOpenSheets } from '../../components/features/recommendation/openSheets';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import {
   EMPTY_FILTERS,
@@ -24,9 +26,6 @@ import '../../components/features/recommendation/recommendation.css';
 import './picks.css';
 
 const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
-
-/** After this long without an answer the intro says the server is slow (the skeleton stays). */
-export const SLOW_AFTER_MS = 4_000;
 
 /** Filters live in the URL, so a filtered list can be bookmarked and Back works. */
 function useFilterParams(): [FilterValues, (v: FilterValues) => void] {
@@ -51,20 +50,6 @@ function uniqueSorted(list: string[]): string[] {
   return Array.from(new Set(list.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 }
 
-/** True once `pending` has lasted `ms`. */
-function useSlow(pending: boolean, ms: number): boolean {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (!pending) {
-      setSlow(false);
-      return;
-    }
-    const t = setTimeout(() => setSlow(true), ms);
-    return () => clearTimeout(t);
-  }, [pending, ms]);
-  return slow;
-}
-
 export default function PicksPage() {
   const viewport = useViewport();
   const timeZone = useTimeZone();
@@ -75,7 +60,9 @@ export default function PicksPage() {
   const list = useRecommendations(apiFilter);
   // Unfiltered list, only to fill the filter menus with what exists.
   const all = useRecommendations();
-  const slow = useSlow(list.isPending, SLOW_AFTER_MS);
+  const slow = useSlow(list.isPending);
+  // Cards whose ACCEPT BET sheet is open never leave the list under it (heldList.ts).
+  const openSheets = useOpenSheets();
 
   // What is on screen. Background refetches never insert above the card in view (heldList.ts).
   const [held, setHeld] = useState<HeldList | null>(null);
@@ -83,8 +70,8 @@ export default function PicksPage() {
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!list.data) return;
-    setHeld((prev) => reconcileHeld(prev, filterKey, list.data, Date.now()));
-  }, [list.data, filterKey]);
+    setHeld((prev) => reconcileHeld(prev, filterKey, list.data, Date.now(), openSheets));
+  }, [list.data, filterKey, openSheets]);
 
   const options: FilterOptions = useMemo(() => {
     const src = all.data ?? list.data ?? [];
@@ -116,8 +103,8 @@ export default function PicksPage() {
   };
 
   let summary: string;
-  if (list.isPending) summary = slow ? 'Still loading. The server is slow to answer.' : 'Loading your picks...';
-  else if (list.isError) summary = 'Your picks could not be loaded.';
+  if (list.isPending) summary = slow ? SLOW_TEXT : 'Loading your picks...';
+  else if (list.data === undefined) summary = 'Your picks could not be loaded.';
   else if (filters.status === 'AWAITING_USER') {
     summary = waiting === 0 ? 'Nothing is waiting for you right now.' : `${waiting} ${waiting === 1 ? 'pick' : 'picks'} waiting.`;
   } else summary = `${recs.length} ${recs.length === 1 ? 'pick' : 'picks'} match your filters.`;
@@ -126,8 +113,11 @@ export default function PicksPage() {
     <PageStack className="picks-page">
       <div className="picks-head">
         <div className="picks-head__text plate-band">
-          <p className="picks-head__summary" aria-live="polite">
+          <p className="picks-head__summary" role="status">
             {summary}
+          </p>
+          <p className="picks-head__hint">
+            The AI only suggests. Nothing is ever placed until you press Accept bet and confirm.
           </p>
           <p className="picks-head__hint">{PICKS_TIMING}</p>
         </div>
@@ -140,9 +130,11 @@ export default function PicksPage() {
         />
       </div>
 
+      <StaleNotice queries={[list]} />
+
       {list.isPending ? (
-        <LoadingCards count={2} height="12rem" label="Loading picks" />
-      ) : list.isError ? (
+        <LoadingCards count={2} height="12rem" label="Loading picks" slowNote={false} />
+      ) : list.data === undefined ? (
         <QueryError error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} title="Your picks didn't load" />
       ) : recs.length === 0 ? (
         filtered ? (

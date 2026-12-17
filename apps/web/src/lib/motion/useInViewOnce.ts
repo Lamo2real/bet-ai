@@ -1,15 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react';
+import { hasSeen, markSeen } from './sessionSeen';
 
-/** Ids that already played their first-view animation in this session (tab). */
-const seenIds = new Set<string>();
-
+/** Has the element with this id already played its first-view animation in this tab? */
 export function hasBeenSeen(id: string): boolean {
-  return seenIds.has(id);
-}
-
-/** Test helper. */
-export function resetSeen(): void {
-  seenIds.clear();
+  return hasSeen(`in-view:${id}`);
 }
 
 export interface InViewOnceOptions {
@@ -25,7 +19,7 @@ export interface InViewOnceOptions {
  * it is true at once.
  */
 export function useInViewOnce(ref: RefObject<Element | null>, { threshold = 0.6, id }: InViewOnceOptions = {}): boolean {
-  const [seen, setSeen] = useState(() => (id ? seenIds.has(id) : false) || typeof IntersectionObserver === 'undefined');
+  const [seen, setSeen] = useState(() => (id ? hasBeenSeen(id) : false) || typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
     if (seen) return;
@@ -34,7 +28,7 @@ export function useInViewOnce(ref: RefObject<Element | null>, { threshold = 0.6,
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting && e.intersectionRatio >= threshold)) {
-          if (id) seenIds.add(id);
+          if (id) markSeen(`in-view:${id}`);
           setSeen(true);
           io.disconnect();
         }

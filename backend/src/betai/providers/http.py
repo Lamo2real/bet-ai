@@ -4,7 +4,8 @@
 * retries with jitter on transient errors only (transport errors, 429 and 500, 502, 503, 504),
 * a per-provider rate limiter (sliding window, injectable clock and sleeper),
 * a simple circuit breaker,
-* secret safe logging: tokens and ``apiKey`` style query parameters are redacted everywhere,
+* secret safe logging: tokens and ``apiKey`` style query parameters are redacted everywhere
+  (``betai.logs``),
 * an injectable ``httpx`` transport, so tests use ``httpx.MockTransport`` and never touch the network.
 
 JSON bodies are parsed with ``parse_float=Decimal`` so odds never pass through binary floats.
@@ -15,7 +16,6 @@ from __future__ import annotations
 import json
 import logging
 import random
-import re
 import time
 from collections import deque
 from collections.abc import Callable, Mapping, Sequence
@@ -26,21 +26,11 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 
+from betai.logs import REDACTED, scrub_text
+
 log = logging.getLogger("betai.providers.http")
 
-REDACTED = "***REDACTED***"
 _SECRET_PARAMS = frozenset({"apikey", "api_key", "api_token", "token", "access_token", "key", "secret"})
-_SECRET_HEADERS = frozenset({"authorization", "x-api-key", "x-auth-token", "proxy-authorization"})
-_PARAM_PATTERN = re.compile(r"(?i)\b(apikey|api_key|api_token|access_token|token|secret)=([^&\s\"']+)")
-
-
-def redact_text(text: str, secrets: Sequence[str] = ()) -> str:
-    """Remove known secret values and ``key=value`` query parameters from free text."""
-    out = _PARAM_PATTERN.sub(lambda m: f"{m.group(1)}={REDACTED}", text)
-    for secret in secrets:
-        if secret:
-            out = out.replace(secret, REDACTED)
-    return out
 
 
 def redact_url(url: str) -> str:
@@ -49,33 +39,18 @@ def redact_url(url: str) -> str:
     if not parts.query:
         return url
     query = [(k, REDACTED if k.lower() in _SECRET_PARAMS else v) for k, v in parse_qsl(parts.query)]
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, safe="*"), parts.fragment))
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, safe="*[]"), parts.fragment))
 
 
-def redact_headers(headers: Mapping[str, str]) -> dict[str, str]:
-    return {k: (REDACTED if k.lower() in _SECRET_HEADERS else v) for k, v in headers.items()}
+def decode_json(text: str, error: type[Exception]) -> Any:
+    """Parse a JSON body with ``parse_float=Decimal`` (odds never pass through binary floats).
 
-
-class RedactingFilter(logging.Filter):
-    """Logging filter that scrubs secrets from message and arguments. Attach to handlers or loggers."""
-
-    def __init__(self, secrets: Sequence[str] = ()) -> None:
-        super().__init__()
-        self._secrets = [s for s in secrets if s]
-
-    def add_secret(self, secret: str) -> None:
-        if secret:
-            self._secrets.append(secret)
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        record.msg = redact_text(record.getMessage(), self._secrets)
-        record.args = None
-        return True
-
-
-# ---------------------------------------------------------------------------
-# Errors
-# ---------------------------------------------------------------------------
+    Raises ``error`` with a fixed message, so a body that may echo a secret never reaches it.
+    """
+    try:
+        return json.loads(text, parse_float=Decimal)
+    except ValueError:
+        raise error("response body is not valid JSON") from None
 
 
 class ProviderError(Exception):
@@ -113,13 +88,12 @@ class CreditBudgetExceeded(ProviderError):
     """A call was refused locally because it would drop the remaining credits below the reserve."""
 
 
-# ---------------------------------------------------------------------------
-# Rate limiter and circuit breaker
-# ---------------------------------------------------------------------------
+class Throttle:
+    """Blocking sliding window: at most ``max_calls`` calls in any ``period`` seconds.
 
-
-class RateLimiter:
-    """Sliding window limiter: at most ``max_calls`` calls in any ``period`` seconds."""
+    ``acquire`` sleeps until a call is allowed (the API side refuses instead, see
+    ``betai.api.middleware.RequestLimiter``).
+    """
 
     def __init__(
         self,
@@ -203,11 +177,6 @@ class RetryPolicy:
         return float(ceiling * rng())
 
 
-# ---------------------------------------------------------------------------
-# Client
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class HttpResult:
     status: int
@@ -228,7 +197,7 @@ class ProviderHttpClient:
     auth_value: str
     timeout: float = 20.0
     transport: httpx.BaseTransport | None = None
-    rate_limiter: RateLimiter | None = None
+    rate_limiter: Throttle | None = None
     breaker: CircuitBreaker = field(default_factory=CircuitBreaker)
     retry: RetryPolicy = field(default_factory=RetryPolicy)
     sleep: Callable[[float], None] = time.sleep
@@ -271,7 +240,7 @@ class ProviderHttpClient:
             try:
                 response = self._http().get(path, params=dict(params or {}))
             except httpx.TransportError as exc:  # timeouts and connection errors are transient
-                last_error = ProviderTransportError(redact_text(f"{type(exc).__name__}: {exc}", secrets))
+                last_error = ProviderTransportError(scrub_text(f"{type(exc).__name__}: {exc}", secrets))
                 log.warning("%s transport error on %s (attempt %d)", self.provider, path, attempt)
             else:
                 elapsed = self.clock() - started
@@ -281,9 +250,14 @@ class ProviderHttpClient:
                 if 200 <= status < 300:
                     self.breaker.record_success()
                     return HttpResult(
-                        status, _decode(response.text), dict(response.headers), elapsed, url, attempt
+                        status,
+                        decode_json(response.text, PayloadDecodeError),
+                        dict(response.headers),
+                        elapsed,
+                        url,
+                        attempt,
                     )
-                snippet = redact_text(response.text[:300], secrets)
+                snippet = scrub_text(response.text[:300], secrets)
                 if status in (401, 403):
                     raise ProviderAuthError(status, "authentication or plan problem", snippet)
                 if status not in self.retry.retry_statuses:
@@ -305,10 +279,3 @@ def _retry_after(value: str | None) -> float | None:
         return min(float(value), 60.0)
     except ValueError:
         return None
-
-
-def _decode(text: str) -> Any:
-    try:
-        return json.loads(text, parse_float=Decimal)
-    except ValueError as exc:
-        raise PayloadDecodeError("response body is not valid JSON") from exc

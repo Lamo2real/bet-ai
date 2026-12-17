@@ -32,7 +32,6 @@ Safety rules enforced here (each has a test in ``tests/adapters``):
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import re
@@ -63,7 +62,8 @@ from betai.adapters.cloudbet_models import (
 )
 from betai.adapters.types import StatusResult, SubmitAccepted, SubmitRejected, SubmitResult, SubmitUnknown
 from betai.core.schemas import BetIntent, Capability, CapabilityStatus, ExecutionMode, MarketSpec
-from betai.providers.http import REDACTED, RateLimiter, redact_text
+from betai.logs import REDACTED, scrub_text
+from betai.providers.http import Throttle, decode_json
 
 log = logging.getLogger("betai.adapters.cloudbet")
 
@@ -88,14 +88,7 @@ _MAX_FRAC_DIGITS = 8
 #: Namespace for the deterministic referenceId. Fixed forever: changing it would orphan open bets.
 REFERENCE_NAMESPACE = uuid.UUID("6f1d3a52-9b1e-5c47-8d0a-2b7c1e9a4f10")
 
-_JWT_RE = re.compile(r"eyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*")
-
 SecretProvider = Callable[[], str | None]
-
-
-# ---------------------------------------------------------------------------
-# Secrets and errors
-# ---------------------------------------------------------------------------
 
 
 class ApiKey:
@@ -127,8 +120,7 @@ def env_secret_provider(environ: Mapping[str, str] | None = None) -> SecretProvi
 
 def scrub(text: str, key: str | None = None) -> str:
     """Remove the key, JWT-shaped tokens and ``key=value`` secrets from free text."""
-    out = redact_text(text, [key] if key else [])
-    return _JWT_RE.sub(REDACTED, out)
+    return scrub_text(text, [key] if key else [])
 
 
 class CloudbetError(Exception):
@@ -169,13 +161,6 @@ class RawResponse:
     text: str
 
 
-def _decode(text: str) -> Any:
-    try:
-        return json.loads(text, parse_float=Decimal)
-    except ValueError:
-        raise CloudbetPayloadError("response body is not valid JSON") from None
-
-
 def parse_model[T: BaseModel](model: type[T], data: Any) -> T:
     """Validate ``data`` against a documented model. Raises ``CloudbetPayloadError`` on any mismatch."""
     try:
@@ -206,11 +191,6 @@ def reference_id_for(idempotency_key: str) -> str:
     return str(uuid.uuid5(REFERENCE_NAMESPACE, idempotency_key))
 
 
-# ---------------------------------------------------------------------------
-# HTTP clients
-# ---------------------------------------------------------------------------
-
-
 class CloudbetReadClient:
     """Feed, Account and bet status/history calls. It cannot place a bet."""
 
@@ -221,7 +201,7 @@ class CloudbetReadClient:
         base_url: str = BASE_URL,
         transport: httpx.BaseTransport | None = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
-        limiter: RateLimiter | None = None,
+        limiter: Throttle | None = None,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -229,7 +209,7 @@ class CloudbetReadClient:
         self._base_url = base_url.rstrip("/")
         self._transport = transport
         self._timeout = httpx.Timeout(timeout, connect=min(timeout, 5.0))
-        self._limiter = limiter or RateLimiter(
+        self._limiter = limiter or Throttle(
             RATE_LIMIT_CALLS, RATE_LIMIT_PERIOD_SECONDS, clock=clock, sleep=sleep
         )
         self._http: httpx.Client | None = None
@@ -285,7 +265,7 @@ class CloudbetReadClient:
         api_status: str | None = None
         message = "request failed"
         try:
-            body = ApiError.model_validate(_decode(raw.text))
+            body = ApiError.model_validate(decode_json(raw.text, CloudbetPayloadError))
             api_status = body.status if body.status in ERROR_STATUSES else None
             message = scrub(body.error or message, None)[:200]
         except (CloudbetPayloadError, ValidationError):
@@ -300,7 +280,7 @@ class CloudbetReadClient:
         raw = self._send("GET", path, params=params)
         if not 200 <= raw.status < 300:
             raise self._error_for(raw)
-        return _decode(raw.text)
+        return decode_json(raw.text, CloudbetPayloadError)
 
     # Account API v1 ---------------------------------------------------------
 
@@ -375,7 +355,7 @@ class CloudbetReadClient:
         )
         if not 200 <= raw.status < 300:
             raise self._error_for(raw)
-        return parse_model(FeedLine, _decode(raw.text))
+        return parse_model(FeedLine, decode_json(raw.text, CloudbetPayloadError))
 
 
 class CloudbetTradingClient(CloudbetReadClient):
@@ -384,11 +364,6 @@ class CloudbetTradingClient(CloudbetReadClient):
     def place_straight(self, request: PlaceStraightRequest) -> RawResponse:
         """``POST /pub/v4/bets/place/straight``. Returns the raw answer; NEVER retried here or by callers."""
         return self._send("POST", "/pub/v4/bets/place/straight", json_body=request.wire())
-
-
-# ---------------------------------------------------------------------------
-# Market mapping
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -445,11 +420,6 @@ def market_url_from_feed(mapping: MarketMapping, feed_market_url: str) -> str | 
     return None
 
 
-# ---------------------------------------------------------------------------
-# Status mapping (reconciliation)
-# ---------------------------------------------------------------------------
-
-
 def _reason(code: str | None) -> str:
     return scrub(code or "no reason given")[:120]
 
@@ -491,10 +461,6 @@ def status_from_history_item(item: HistoryBet) -> StatusResult:
         status="UNKNOWN", reason=f"unexpected bet state {item.state}", platform_reference=item.bet_id
     )
 
-
-# ---------------------------------------------------------------------------
-# Read adapter (the only thing the registry hands out)
-# ---------------------------------------------------------------------------
 
 _READ_CAPABILITIES: tuple[Capability, ...] = (
     "ODDS_FEED",
@@ -621,11 +587,6 @@ class CloudbetReadAdapter:
         if len(page.items) > 1:
             return StatusResult(status="UNKNOWN", reason="more than one bet matched the reference")
         return status_from_history_item(page.items[0])
-
-
-# ---------------------------------------------------------------------------
-# Full adapter (LOCKED: not registered anywhere)
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -757,7 +718,7 @@ def _interpret_place(raw: RawResponse, request: PlaceStraightRequest) -> SubmitR
     status = raw.status
     if status in (401, 403, 429):
         try:
-            body = ApiError.model_validate(_decode(raw.text))
+            body = ApiError.model_validate(decode_json(raw.text, CloudbetPayloadError))
             code = body.status if body.status in ERROR_STATUSES else None
         except (CloudbetPayloadError, ValidationError):
             code = None
@@ -771,7 +732,7 @@ def _interpret_place(raw: RawResponse, request: PlaceStraightRequest) -> SubmitR
         )
     if status == 400:
         try:
-            body = ApiError.model_validate(_decode(raw.text))
+            body = ApiError.model_validate(decode_json(raw.text, CloudbetPayloadError))
         except (CloudbetPayloadError, ValidationError):
             return SubmitUnknown(
                 reason="Cloudbet answered 400 with an unreadable body.", raw={**ref, "http": 400}
@@ -789,7 +750,7 @@ def _interpret_place(raw: RawResponse, request: PlaceStraightRequest) -> SubmitR
     if status != 200:
         return SubmitUnknown(reason=f"Unexpected HTTP {status} from Cloudbet.", raw={**ref, "http": status})
     try:
-        data = _decode(raw.text)
+        data = decode_json(raw.text, CloudbetPayloadError)
         placed = parse_model(PlaceStraightResponse, data)
     except CloudbetPayloadError as exc:
         return SubmitUnknown(reason=f"Unexpected answer from Cloudbet: {exc}", raw=ref)

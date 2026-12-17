@@ -8,7 +8,6 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from sqlalchemy import event
 from sqlalchemy.pool import NullPool
 
 from betai.db import session as db_session
@@ -77,25 +76,47 @@ def test_iam_engine_requires_ssl_uses_nullpool_and_keeps_token_out_of_url(fake_b
     fake_boto3.generate_db_auth_token.assert_not_called()  # token only on connect
 
 
-def test_iam_token_is_injected_per_connection_and_never_logged(
+def test_iam_token_and_timeout_are_set_per_connection_attempt_and_never_logged(
     fake_boto3: MagicMock,
     caplog: pytest.LogCaptureFixture,
     capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     caplog.set_level(logging.DEBUG)
-    hooks: list[Any] = []
-    real = db_session.iam_token_injector
-    monkeypatch.setattr(db_session, "iam_token_injector", lambda s: hooks.append(real(s)) or hooks[-1])
     engine = create_iam_engine(SETTINGS)
-    assert event.contains(engine, "do_connect", hooks[0])  # registered on the engine
-    for _ in range(2):
-        cparams: dict[str, Any] = {"host": "x"}
-        hooks[0](engine.dialect, None, (), cparams)
-        assert cparams["password"] == TOKEN
-    assert fake_boto3.generate_db_auth_token.call_count == 2  # fresh token each connection
+    assert len(engine.dialect.dispatch.do_connect) == 1  # the retrying connect hook is registered
+    prepare = db_session.iam_connect_params(SETTINGS)
+    for timeout in (5, 3):
+        params: dict[str, Any] = {"host": "x"}
+        prepare(params, timeout)
+        assert params["password"] == TOKEN
+        assert params["connect_timeout"] == timeout
+    assert fake_boto3.generate_db_auth_token.call_count == 2  # fresh token each attempt
     out = capsys.readouterr()
     assert TOKEN not in caplog.text and TOKEN not in out.out and TOKEN not in out.err
+
+
+def test_iam_engine_retries_a_resuming_cluster_with_a_fresh_token_each_attempt(
+    fake_boto3: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import psycopg
+
+    from betai.db.waking import ConnectRetryPolicy, DatabaseWakingError
+
+    engine = create_iam_engine(
+        SETTINGS, policy=ConnectRetryPolicy(budget_seconds=2.3, first_delay_seconds=0.05)
+    )
+    seen: list[dict[str, Any]] = []
+
+    def connect(*cargs: Any, **cparams: Any) -> Any:
+        seen.append(cparams)
+        raise psycopg.OperationalError("connection timeout expired")
+
+    monkeypatch.setattr(engine.dialect, "connect", connect)
+    with pytest.raises(DatabaseWakingError):
+        engine.connect()
+    assert len(seen) >= 2
+    assert all(p["password"] == TOKEN and p["connect_timeout"] >= 2 for p in seen)
+    assert fake_boto3.generate_db_auth_token.call_count == len(seen)
 
 
 def test_importing_session_does_not_import_boto3() -> None:

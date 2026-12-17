@@ -1,7 +1,8 @@
 """CLI: ``python -m betai.ingestion run --once``.
 
 Reads ``SPORTMONKS_API_TOKEN`` and ``ODDS_API_KEY`` from the environment, uses ``DATABASE_URL`` (or
-``STAGE=local`` for the embedded PostgreSQL), and prints a JSON summary. Tokens are never printed.
+``STAGE=local`` for the embedded PostgreSQL), and prints a JSON summary. Tokens are never printed. The
+database must be migrated first (the local API does it on start).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from betai.ingestion.handler import run_once
 from betai.ingestion.secret_providers import EnvSecretProvider
+from betai.logs import configure_logging, parse_log_level
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -28,13 +30,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.once:
         parser.error("only --once is supported: schedule it (EventBridge) instead of looping here")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # Without this the tokens build_providers registers with add_secret would reach the log
+    # unscrubbed: the redaction filter only works on handlers configure_logging attached it to.
+    configure_logging(parse_log_level(os.environ.get("LOG_LEVEL")) or logging.INFO, root_handlers=True)
 
     from betai.db.session import get_engine, get_session_factory
     from betai.ingestion.archive import LocalFileRawArchive
-    from betai.ingestion.tables import ensure_schema
 
     engine = get_engine()
-    ensure_schema(engine)
     env = dict(os.environ)
     archive = LocalFileRawArchive(args.archive_dir) if args.archive_dir else None
     with get_session_factory(engine)() as session:

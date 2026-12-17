@@ -70,7 +70,6 @@ export function MetaProvider({ children }: { children: ReactNode }) {
       error: q.error,
       refetch: () => void q.refetch(),
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [q.data, q.isPending, q.isFetching, q.error],
   );
   return <MetaContext.Provider value={value}>{children}</MetaContext.Provider>;

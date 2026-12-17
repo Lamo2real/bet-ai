@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { demoId, rewriteJson, stopRewrites } from './intercept';
-import { awaitingCards, getRec, listBets, openPage, reseedDemo } from './helpers';
+import { awaitingCards, cardFor, getRec, listBets, openPage, reseedDemo } from './helpers';
 
 /**
  * Picks that change while the page is open, in a real browser:
@@ -24,9 +24,6 @@ interface ListBody {
 
 const NEWCOMER = 'Ossian Vantberg';
 
-function cardFor(page: Page, id: string) {
-  return page.locator(`.rec-card-wrap[data-rec-id="${id}"]`);
-}
 
 /** Every POST the page sends to accept or reject a pick. */
 function decisionPosts(page: Page): string[] {

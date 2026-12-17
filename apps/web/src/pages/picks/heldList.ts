@@ -5,6 +5,8 @@
  *   them" pill, instead of being inserted above the card in view.
  * - A pick that runs out of time stays where it is (the card shows it ran out) until the next manual
  *   refresh, even when the server has already dropped it from the list.
+ * - A pick whose ACCEPT BET sheet is open stays where it is until the sheet closes, whatever the server
+ *   says, so a refetch can never take the sheet (or the answer of a bet being sent) away.
  * - Anything else the server dropped (accepted, skipped and sent, closed) leaves at once, as before.
  *
  * A new filter, or the first answer, shows the server's list as it is. Pure functions, for tests.
@@ -28,7 +30,13 @@ export function hasRunOut(rec: Pick<Recommendation, 'expiresAtUtc'>, nowMs: numb
 }
 
 /** Fold the server's latest list into what is on screen. */
-export function reconcileHeld(prev: HeldList | null, key: string, data: Recommendation[], nowMs: number): HeldList {
+export function reconcileHeld(
+  prev: HeldList | null,
+  key: string,
+  data: Recommendation[],
+  nowMs: number,
+  pinned: ReadonlySet<string> = new Set(),
+): HeldList {
   if (!prev || prev.key !== key) return { key, shown: data, held: [], cleared: [] };
   const cleared = new Set(prev.cleared);
   const incoming = data.filter((r) => !cleared.has(r.id));
@@ -40,6 +48,7 @@ export function reconcileHeld(prev: HeldList | null, key: string, data: Recommen
     const fresh = byId.get(r.id);
     if (fresh) shown.push(fresh);
     else if (hasRunOut(r, nowMs)) shown.push(r); // ran out: stays in place until a manual refresh
+    else if (pinned.has(r.id)) shown.push(r); // its accept sheet is open: stays until the sheet closes
   }
   const onScreen = new Set(shown.map((r) => r.id));
   const held = incoming.filter((r) => !onScreen.has(r.id));

@@ -24,6 +24,16 @@ describe('heldList', () => {
     expect(ids(s1.held)).toEqual(['new']);
   });
 
+  it('keeps a pick whose accept sheet is open, even when the server dropped it, until the sheet closes', () => {
+    const s0 = reconcileHeld(null, 'k', [rec('a'), rec('b')], NOW);
+    // The bet was placed: the poll no longer lists "a" (it is not waiting any more).
+    const s1 = reconcileHeld(s0, 'k', [rec('b')], NOW, new Set(['a']));
+    expect(ids(s1.shown)).toEqual(['a', 'b']);
+    // The sheet closed: the next fold lets it go.
+    const s2 = reconcileHeld(s1, 'k', [rec('b')], NOW, new Set());
+    expect(ids(s2.shown)).toEqual(['b']);
+  });
+
   it('keeps a pick that ran out of time in place, even when the server dropped it', () => {
     const s0 = reconcileHeld(null, 'k', [rec('a', -1), rec('b')], NOW);
     const s1 = reconcileHeld(s0, 'k', [rec('b')], NOW);

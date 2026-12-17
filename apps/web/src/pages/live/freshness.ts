@@ -1,5 +1,3 @@
-import { useEffect, useMemo } from 'react';
-
 const MINUTE = 60_000;
 
 /**
@@ -35,25 +33,4 @@ export function lineupFreshness(updatedIso: string, kickoffIso: string, nowMs: n
   const ageMs = Math.max(0, Math.floor((nowMs - updated) / MINUTE) * MINUTE);
   const expired = ageMs >= windowMs;
   return { used: expired ? 1 : ageMs / windowMs, expired, windowMs, tracked: true };
-}
-
-/** Role changes already shown in this tab. Only rows that were not seen before get the entrance. */
-const seenRows = new Set<string>();
-
-/** Test helper. */
-export function resetSeenRows(): void {
-  seenRows.clear();
-}
-
-/**
- * Keys that appear for the first time in this session. The first data arrival counts as new (one
- * staggered entrance); a refetch only marks rows that were not there before, and a revisit marks none.
- */
-export function useNewRows(keys: readonly string[]): ReadonlySet<string> {
-  const joined = keys.join('|');
-  const fresh = useMemo(() => new Set(keys.filter((k) => !seenRows.has(k))), [joined]);
-  useEffect(() => {
-    for (const k of joined.split('|')) if (k) seenRows.add(k);
-  }, [joined]);
-  return fresh;
 }

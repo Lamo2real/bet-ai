@@ -1,12 +1,14 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Ellipsis, LoaderCircle, LockKeyhole } from 'lucide-react';
+import { LockKeyhole, RotateCcw } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
+import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
+import { Spinner } from '../components/ui/Spinner';
 import { useAuth } from './AuthProvider';
+import { SIGN_IN_ERROR } from './session';
 import './auth.css';
 
-/** Plain-words copy for every screen in this file. */
 export const COPY = {
   signInTitle: 'Sign in to continue',
   signInBody: 'Only you can open this app. Press the button and sign in with your own account.',
@@ -17,6 +19,8 @@ export const COPY = {
   retry: 'Try again',
   brokenTitle: 'Sign in is not set up yet',
   brokenBody: 'The sign in settings for this app are missing. Ask the person who set it up to check them.',
+  unreachableTitle: "We couldn't reach the sign-in service",
+  unreachableBody: 'You are still signed in on this tab, but we could not check it just now. Check your internet connection, then try again.',
 } as const;
 
 function AuthCard({ title, children, busy = false }: { title: string; children: ReactNode; busy?: boolean }) {
@@ -26,8 +30,9 @@ function AuthCard({ title, children, busy = false }: { title: string; children: 
   return (
     <main className="auth-screen" aria-busy={busy || undefined}>
       <LiquidGlass variant="panel" tint="strong" className="auth-card">
-        <span className="brand-mark auth-card__mark" aria-hidden="true" />
-        <p className="auth-card__brand">bet-ai</p>
+        <p className="auth-card__brand">
+          <BrandLockup size={24} />
+        </p>
         <h1 className="auth-card__title" ref={headingRef} tabIndex={-1}>
           {title}
         </h1>
@@ -53,13 +58,10 @@ export function SignInScreen() {
 export function SigningInScreen() {
   return (
     <AuthCard title={COPY.loadingTitle} busy>
-      <p className="auth-card__text auth-card__status" role="status">
-        <LoaderCircle className="auth-card__spinner" aria-hidden="true" />
-        {/* Reduced motion: no spinning, a still three-dot glyph and the word instead. */}
-        <Ellipsis className="auth-card__dots" aria-hidden="true" />
-        <span className="auth-card__working">Working.</span>
-        {COPY.loadingBody}
-      </p>
+      <div className="auth-card__status">
+        <Spinner />
+        <p className="auth-card__text">{COPY.loadingBody}</p>
+      </div>
     </AuthCard>
   );
 }
@@ -69,7 +71,7 @@ export function SignInErrorScreen({ message }: { message: string | null }) {
   return (
     <AuthCard title={COPY.errorTitle}>
       <p className="auth-card__text" role="alert">
-        {message ?? 'We could not sign you in. Please try again.'}
+        {message ?? SIGN_IN_ERROR}
       </p>
       <Button
         variant="primary"
@@ -80,6 +82,21 @@ export function SignInErrorScreen({ message }: { message: string | null }) {
           signIn('/');
         }}
       >
+        {COPY.retry}
+      </Button>
+    </AuthCard>
+  );
+}
+
+/** A reload could not reach Cognito, but this tab still holds its refresh token: offer Try again. */
+export function SignInUnreachableScreen() {
+  const { retryRestore } = useAuth();
+  return (
+    <AuthCard title={COPY.unreachableTitle}>
+      <p className="auth-card__text" role="alert">
+        {COPY.unreachableBody}
+      </p>
+      <Button variant="primary" size="lg" block icon={<RotateCcw aria-hidden="true" />} onClick={retryRestore}>
         {COPY.retry}
       </Button>
     </AuthCard>
@@ -97,6 +114,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'signedIn') return <>{children}</>;
   if (status === 'restoring' || status === 'exchanging') return <SigningInScreen />;
   if (status === 'error') return <SignInErrorScreen message={message} />;
+  if (status === 'unreachable') return <SignInUnreachableScreen />;
   return <SignInScreen />;
 }
 

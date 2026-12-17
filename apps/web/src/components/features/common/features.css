@@ -20,8 +20,10 @@
   padding-inline: var(--card-pad-inline);
 }
 .f-section__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
-.f-section__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
-.f-section__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
+.f-section__title { font-size: var(--text-xl); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); }
+/* The description sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1
+   over a bright stripe. Full text colour there; size carries the hierarchy. */
+.f-section__desc { color: var(--color-text); font-size: var(--text-sm); max-inline-size: 65ch; }
 .f-section__action { grid-column: 2; grid-row: 1; flex: none; }
 
 .f-more-link {
@@ -98,6 +100,32 @@
 /* ---------- Loading ---------- */
 .f-loading { display: grid; gap: var(--space-4); }
 .f-loading__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad-block) var(--card-pad-inline); }
+/* The loading live region: read quietly at first, shown as a line once the wait passes about 4 s. */
+.f-slow { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.f-slow:not([data-slow]) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A refresh failed but the last answer is still shown. One quiet line, never a full error. */
+.f-stale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--glass-tint-strong);
+}
+.f-stale__text { margin: 0; flex: 1; min-inline-size: 12rem; font-size: var(--text-sm); color: var(--color-text-muted); }
 
 /* ---------- Facts (dl) ---------- */
 .f-facts { display: grid; gap: var(--space-3) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 0; }
@@ -186,7 +214,6 @@
   border-block-end: 1px solid var(--color-line);
 }
 .f-caps__row:last-child { border-block-end: 0; }
-.f-caps--compact .f-caps__row { padding-block: var(--space-2); }
 .f-caps__name { display: flex; flex-direction: column; gap: 0; min-inline-size: 0; flex: 1 1 10rem; }
 .f-caps__label { font-weight: var(--weight-semibold); }
 .f-caps__explain { font-size: var(--text-sm); color: var(--color-text-muted); }
@@ -209,6 +236,3 @@
 .mode-chips__slot--mode { min-inline-size: calc(10ch + 0.2em + 34px); }
 .mode-chips__slot--data { min-inline-size: calc(9ch + 0.18em + 34px); }
 
-/* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
-   fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */
-.band-section > .section-head .section-head__desc { color: var(--color-text); }

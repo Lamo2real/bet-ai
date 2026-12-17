@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { CompareIllustration, DecideIllustration, TrackIllustration, WatchIllustration } from './StepIllustrations';
-import { resetSeen } from '../../../lib/motion/useInViewOnce';
+import { resetSessionSeen } from '../../../lib/motion/sessionSeen';
 
 afterEach(() => {
   delete document.documentElement.dataset.motion;
-  resetSeen();
+  resetSessionSeen();
 });
 
 const all = [WatchIllustration, CompareIllustration, DecideIllustration, TrackIllustration];

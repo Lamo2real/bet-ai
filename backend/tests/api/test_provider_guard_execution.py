@@ -8,46 +8,28 @@ nothing touches the network or real money. LIVE stays LIVE_DISABLED whatever the
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
 from decimal import Decimal
-from typing import Any
 
 import httpx
 import pytest
 from sqlalchemy import select, update
 
-from apihelpers import ApiEnv, accept, at, awaiting_tips
+from apihelpers import Make, accept, at, awaiting_tips, intents_for
 from betai.adapters import AdapterRegistry
 from betai.adapters.cloudbet import CloudbetAdapter, CloudbetSelection, CloudbetTradingClient
-from betai.adapters.paper import PaperAdapter
-from betai.adapters.types import StatusResult, SubmitResult
 from betai.core.provider_guard import env_names
-from betai.core.schemas import BetIntent, ExecutionMode, Recommendation, Settings
+from betai.core.schemas import Recommendation, Settings
 from betai.db import models as m
 from betai.services.settings import get_settings, save_settings
+from fakes import ScriptedBookmaker
 
-Make = Callable[..., ApiEnv]
 KILL, STAKE, LOSS, CUR = env_names("cloudbet")
 KEY = "synthetic-not-a-real-key"
 
 
-class GuardedDouble:
+def guarded_double() -> ScriptedBookmaker:
     """Claims to be the Cloudbet provider but places on the in-memory paper adapter. Tests only."""
-
-    key = "cloudbet"
-    mode: ExecutionMode = "PAPER"
-
-    def __init__(self) -> None:
-        self.capabilities: dict[Any, Any] = {"STATUS_RECONCILIATION": "SUPPORTED"}
-        self.paper = PaperAdapter()
-        self.submits = 0
-
-    def submit(self, intent: BetIntent) -> SubmitResult:
-        self.submits += 1
-        return self.paper.submit(intent)
-
-    def get_status(self, client_reference: str) -> StatusResult:
-        return self.paper.get_status(client_reference)
+    return ScriptedBookmaker(key="cloudbet", status="placed")
 
 
 @pytest.fixture(autouse=True)
@@ -63,18 +45,13 @@ def release(monkeypatch: pytest.MonkeyPatch, rec: Recommendation, max_stake: str
     monkeypatch.setenv(CUR, rec.proposed_stake.currency)
 
 
-def intents(env: ApiEnv, rec_id: str) -> list[m.BetIntent]:
-    with env.session() as s:
-        return list(s.scalars(select(m.BetIntent).where(m.BetIntent.recommendation_id == rec_id)))
-
-
 def test_killed_provider_is_refused_by_default(env_factory: Make) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     status, out = accept(env, rec)
     assert status == 200 and out["outcome"] == "BLOCKED" and out["code"] == "PROVIDER_KILLED"
-    assert adapter.submits == 0 and intents(env, rec.id) == []
+    assert adapter.submits == 0 and intents_for(env, rec.id) == []
     with env.session() as s:
         blocked = s.scalars(
             select(m.AuditEvent).where(
@@ -89,18 +66,18 @@ def test_killed_provider_is_refused_by_default(env_factory: Make) -> None:
 def test_kill_switch_on_refuses_even_with_generous_caps(
     env_factory: Make, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     release(monkeypatch, rec, "100000", "100000")
     monkeypatch.setenv(KILL, "on")
     _, out = accept(env, rec)
     assert out["code"] == "PROVIDER_KILLED"
-    assert adapter.submits == 0 and intents(env, rec.id) == []
+    assert adapter.submits == 0 and intents_for(env, rec.id) == []
 
 
 def test_stake_above_the_cap_is_refused(env_factory: Make, monkeypatch: pytest.MonkeyPatch) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     stake = Decimal(rec.proposed_stake.amount)
@@ -108,11 +85,11 @@ def test_stake_above_the_cap_is_refused(env_factory: Make, monkeypatch: pytest.M
     release(monkeypatch, rec, str(stake - Decimal("0.01")), "100000")
     _, out = accept(env, rec)
     assert out["outcome"] == "BLOCKED" and out["code"] == "PROVIDER_STAKE_CAP"
-    assert adapter.submits == 0 and intents(env, rec.id) == []
+    assert adapter.submits == 0 and intents_for(env, rec.id) == []
 
 
 def test_unset_caps_refuse(env_factory: Make, monkeypatch: pytest.MonkeyPatch) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     monkeypatch.setenv(KILL, "off")
@@ -123,7 +100,7 @@ def test_unset_caps_refuse(env_factory: Make, monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_cap_in_another_currency_is_refused(env_factory: Make, monkeypatch: pytest.MonkeyPatch) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     release(monkeypatch, rec, "100000", "100000")
@@ -136,7 +113,7 @@ def test_cap_in_another_currency_is_refused(env_factory: Make, monkeypatch: pyte
 def test_daily_loss_cap_counts_open_bets_as_possible_losses(
     env_factory: Make, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     tips = awaiting_tips(env)
     first, second = tips[0], tips[1]
@@ -147,14 +124,14 @@ def test_daily_loss_cap_counts_open_bets_as_possible_losses(
     assert adapter.submits == 1
     _, out2 = accept(env, second)
     assert out2["outcome"] == "BLOCKED" and out2["code"] == "PROVIDER_DAILY_LOSS_CAP"
-    assert adapter.submits == 1 and intents(env, second.id) == []
+    assert adapter.submits == 1 and intents_for(env, second.id) == []
 
 
 def test_daily_loss_cap_counts_open_bets_from_earlier_days(
     env_factory: Make, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # An open bet placed before local midnight can still lose today, so it must count too.
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     tips = awaiting_tips(env)
     first, second = tips[0], tips[1]
@@ -165,18 +142,18 @@ def test_daily_loss_cap_counts_open_bets_from_earlier_days(
         s.execute(
             update(m.BetIntent)
             .where(m.BetIntent.id == out["betIntent"]["id"])
-            .values(created_at=dt.datetime.now(dt.UTC) - dt.timedelta(days=2))
+            .values(created_at=at(1) - dt.timedelta(days=2))
         )
         s.commit()
     _, out2 = accept(env, second)
     assert out2["outcome"] == "BLOCKED" and out2["code"] == "PROVIDER_DAILY_LOSS_CAP"
-    assert adapter.submits == 1 and intents(env, second.id) == []
+    assert adapter.submits == 1 and intents_for(env, second.id) == []
 
 
 def test_released_guard_within_caps_lets_the_double_place(
     env_factory: Make, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    adapter = GuardedDouble()
+    adapter = guarded_double()
     env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     release(monkeypatch, rec, "100000", "100000")
@@ -225,7 +202,7 @@ def test_live_stays_disabled_even_with_the_guard_released(
         s.commit()
     _, live = accept(env, rec)
     assert live["code"] == "LIVE_DISABLED"
-    assert seen == [] and intents(env, rec.id) == []
+    assert seen == [] and intents_for(env, rec.id) == []
 
 
 def test_paper_settings_refuse_a_play_money_currency(env_factory: Make) -> None:

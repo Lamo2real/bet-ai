@@ -16,7 +16,6 @@ from typing import Any
 
 import httpx
 import pytest
-from cloudbet_helpers import KEY, json_response, make_client, make_intent, place_answer, sent_body
 
 from betai.adapters.cloudbet import (
     CloudbetAdapter,
@@ -34,6 +33,8 @@ from betai.adapters.cloudbet_resolver import (
 )
 from betai.adapters.types import SubmitAccepted, SubmitRejected
 from betai.core.schemas import FixtureSummary, MarketSpec, PlayerSummary
+from support.cloudbet import KEY, make_client, make_intent, place_answer, sent_body
+from support.http import json_response
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "betai"
 
@@ -143,13 +144,13 @@ class Feed:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path = request.url.path
         if request.method == "GET" and path == "/pub/v2/odds/fixtures":
-            return json_response(200, self.fixtures)
+            return json_response(self.fixtures)
         m = re.fullmatch(r"/pub/v2/odds/events/(\d+)", path)
         if request.method == "GET" and m:
             body = self.events.get(m.group(1))
-            return json_response(200, body) if body else json_response(404, {"error": "not found"})
+            return json_response(body) if body else json_response({"error": "not found"}, 404)
         if request.method == "POST" and path == "/pub/v2/odds/lines":
-            return self.line if isinstance(self.line, httpx.Response) else json_response(200, self.line)
+            return self.line if isinstance(self.line, httpx.Response) else json_response(self.line)
         raise AssertionError(f"unexpected call {request.method} {path}")
 
 
@@ -444,7 +445,7 @@ def test_an_armed_test_adapter_sends_the_resolved_selection_and_refuses_unresolv
         if request.url.path == "/pub/v4/bets/place/straight":
             answer = place_answer(intent, price="3.35")
             answer["selection"] = {"eventId": EVENT, "marketUrl": PLAYER_URL, "price": "3.35"}
-            return json_response(200, answer)
+            return json_response(answer)
         return feed(request)
 
     client, rec, fake = make_client(responder)

@@ -84,9 +84,29 @@ describe('RequireAuth', () => {
     });
     renderApp(session);
     expect(screen.getByRole('heading', { level: 1, name: 'Signing you in' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('This only takes a moment.');
+    expect(screen.getByRole('status')).toHaveTextContent('Working');
+    expect(screen.getByText('This only takes a moment.')).toBeInTheDocument();
     finish(new Response(JSON.stringify({ access_token: 'a', expires_in: 3600 })));
     expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
+  });
+
+  it('says it could not reach the sign-in service after a reload, with Try again instead of Sign in', async () => {
+    let online = false;
+    const fetchMock = vi.fn(async () => {
+      if (!online) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify({ access_token: 'a', expires_in: 3600 }));
+    });
+    const storage = store({ 'betai.auth.refresh': 'r1' });
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: fetchMock as unknown as typeof fetch });
+    renderApp(session);
+    expect(await screen.findByRole('heading', { level: 1, name: "We couldn't reach the sign-in service" })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(storage.getItem('betai.auth.refresh')).toBe('r1');
+
+    online = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('a broken config says so in plain words instead of opening the app', () => {
@@ -112,7 +132,7 @@ describe('AuthCallbackPage', () => {
     const fetchMock = vi.fn();
     const session = new AuthSession(config, { storage, redirect, fetch: fetchMock as unknown as typeof fetch });
     renderApp(session, config, '/auth/callback?code=c1&state=wrong');
-    expect(await screen.findByText('We could not sign you in. Please try again.')).toBeInTheDocument();
+    expect(await screen.findByText('We could not sign you in. Try again.')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));

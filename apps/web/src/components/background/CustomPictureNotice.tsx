@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { LinkButton } from '../ui/LinkButton';
 import { ImageOff, X } from 'lucide-react';
 import { useAppearance } from '../../app/AppearanceProvider';
 import { useCustomPicture } from './useCustomPicture';
@@ -42,9 +42,9 @@ export function CustomPictureNotice() {
       <p className="picture-notice__text">
         <strong>Your own picture is not on this device.</strong> Pictures are saved on one device only, so you see the default Night lines backdrop here.
       </p>
-      <Link to="/settings/appearance/background" className="btn btn--secondary btn--sm picture-notice__choose" onClick={dismiss}>
-        <span className="btn__label">Choose a picture</span>
-      </Link>
+      <LinkButton to="/settings/appearance/background" size="sm" className="picture-notice__choose" onClick={dismiss}>
+        Choose a picture
+      </LinkButton>
       <button type="button" className="picture-notice__close" aria-label="Close this message" onClick={dismiss}>
         <X aria-hidden="true" />
       </button>

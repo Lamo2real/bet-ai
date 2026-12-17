@@ -32,6 +32,33 @@ export function formatChance(p: string | null | undefined): string {
   return comma === -1 ? plain : `${plain.slice(0, comma)} (${plain.slice(comma + 2)})`;
 }
 
+/** Decimal string equality (never as numbers). False when either side is not a number. */
+function sameDecimal(a: string, b: string): boolean {
+  try {
+    return new Decimal(a).equals(b);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What the bet pays back if it wins. When the stake and odds are the ones the API priced the pick at,
+ * this is the API's own `potentialReturn` (the same figure as on the card and in My bets); for other
+ * terms it is worked out with {@link returnFor}, and null when a figure is not a number.
+ */
+export function returnForTerms(
+  rec: Pick<Recommendation, 'proposedStake' | 'quote' | 'potentialReturn'>,
+  stake: Money,
+  odds: string,
+): Money | null {
+  const priced =
+    stake.currency === rec.proposedStake.currency &&
+    sameDecimal(stake.amount, rec.proposedStake.amount) &&
+    sameDecimal(odds, rec.quote.odds) &&
+    rec.potentialReturn.currency === stake.currency;
+  return priced ? rec.potentialReturn : returnFor(stake, odds);
+}
+
 export function matchTitle(rec: Pick<Recommendation, 'fixture'>): string {
   return `${rec.fixture.homeTeam} vs ${rec.fixture.awayTeam}`;
 }

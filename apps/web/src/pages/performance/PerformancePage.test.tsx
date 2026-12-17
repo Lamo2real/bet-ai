@@ -85,6 +85,21 @@ function setup(width: number, strategies: StrategyPerformance[], summary: EdgeSu
   return renderWithProviders(<PerformancePage />, { route: '/performance' });
 }
 
+describe('PerformancePage quiet parts', () => {
+  it('names strategies with no picks in one line, and waits for 20 finished bets before the chart', async () => {
+    setup(1440, [strategy(), strategy({ strategyKey: 'idle', strategyName: 'Idle demo strategy', recommendations: 0, accepted: 0, settled: 0, wins: 0 })]);
+    expect(await screen.findByText('No picks yet: Idle demo strategy.')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).queryByText('Idle demo strategy')).toBeNull();
+    expect(screen.getByText(/The chart needs about 20 finished bets/)).toBeInTheDocument();
+  });
+
+  it('leaves a missing figure empty on screen but says it to a screen reader', async () => {
+    setup(1440, [strategy({ roi: null })]);
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('Not available')).toHaveClass('visually-hidden');
+  });
+});
+
 describe('PerformancePage evidence', () => {
   it('answers "Is there an edge?" with progress, the verdict and the margin', async () => {
     setup(1440, [strategy()]);
@@ -154,7 +169,7 @@ describe('PerformancePage strategy table', () => {
     expect(cell).toHaveAttribute('colspan', '3');
     // The chip in the name cell, and no other "Too early to tell" cell in the row.
     expect(within(table).getAllByText('Too early to tell')).toHaveLength(1);
-    for (const name of ['ROI', 'Brier score', 'Beat the final price']) {
+    for (const name of ['ROI', 'Accuracy score (Brier)', 'Beat the final price']) {
       expect(within(table).getByRole('columnheader', { name })).toHaveClass('num');
     }
   });

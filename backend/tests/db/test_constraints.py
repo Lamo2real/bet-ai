@@ -4,16 +4,12 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from dbhelpers import NOW, Chain, uid
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
-
-# ---------------------------------------------------------------------------
-# Uniqueness and idempotency
-# ---------------------------------------------------------------------------
+from support.db import NOW, Chain, uid
 
 
 def test_idempotency_key_is_unique(chain: Chain, session: Session) -> None:
@@ -131,11 +127,6 @@ def test_evidence_position_unique(chain: Chain, session: Session) -> None:
         session.flush()
 
 
-# ---------------------------------------------------------------------------
-# Check constraints and foreign keys
-# ---------------------------------------------------------------------------
-
-
 def test_odds_must_be_greater_than_one(chain: Chain, session: Session) -> None:
     session.add(
         m.OddsSnapshot(
@@ -185,10 +176,6 @@ def test_foreign_key_enforced(session: Session) -> None:
     with pytest.raises(IntegrityError, match="user_settings_user_id_fkey"):
         session.flush()
 
-
-# ---------------------------------------------------------------------------
-# Immutability triggers
-# ---------------------------------------------------------------------------
 
 IMMUTABLE_CASES = [
     ("odds_snapshots", "odds_snapshot_id", "market_status = 'CLOSED'"),

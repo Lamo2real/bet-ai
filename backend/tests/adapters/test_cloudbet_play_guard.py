@@ -10,7 +10,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from cloudbet_helpers import EVENT_ID, MARKET_URL, json_response, make_client, make_intent, place_answer
 from cloudbet_play import (
     PLAY_CURRENCY,
     PLAY_PLACEMENT_ENV,
@@ -26,6 +25,8 @@ from cloudbet_play import (
 
 from betai.adapters.cloudbet import API_KEY_ENV, TEST_CURRENCY, CloudbetSelection
 from betai.adapters.types import SubmitAccepted
+from support.cloudbet import EVENT_ID, MARKET_URL, make_client, make_intent, place_answer
+from support.http import json_response
 
 SELECTION = CloudbetSelection(EVENT_ID, MARKET_URL)
 NOT_PLAY = ["EUR", "USDT", "BTC", "PLAY_USD", "play_eur", "PLAY_EUR ", ""]
@@ -68,7 +69,7 @@ def test_placing_a_non_play_intent_is_refused_before_any_call(currency: str) -> 
 def test_a_play_intent_is_sent_once_in_play_eur() -> None:
     intent = play_intent(stake=Decimal("5.00"), odds=Decimal("2.76"))
     answer = place_answer(intent, currency="PLAY_EUR")
-    client, rec, _ = make_client(lambda r: json_response(200, answer))
+    client, rec, _ = make_client(lambda r: json_response(answer))
     result = place_play(armed_play_adapter(client, SELECTION), intent)
     assert isinstance(result, SubmitAccepted)
     assert len(rec.posts) == 1

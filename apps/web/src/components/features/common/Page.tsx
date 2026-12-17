@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { Link, type LinkProps } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Skeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { errorMessage } from '../../../api/client';
+import { SlowNote } from './QueryState';
 import './features.css';
 
 /** Vertical stack for a page. Pages do not render their own h1: the top bar does. */
@@ -46,23 +47,8 @@ export function Section({ title, description, action, children, className, id }:
   );
 }
 
-/** A router link that looks like a Button. */
-export function LinkButton({
-  variant = 'secondary',
-  size = 'md',
-  icon,
-  block,
-  className,
-  children,
-  ...rest
-}: LinkProps & { variant?: 'primary' | 'secondary' | 'ghost'; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; block?: boolean }) {
-  return (
-    <Link className={['btn', `btn--${variant}`, `btn--${size}`, block ? 'btn--block' : '', className ?? ''].join(' ')} {...rest}>
-      {icon ? <span className="btn__icon">{icon}</span> : null}
-      <span className="btn__label">{children}</span>
-    </Link>
-  );
-}
+// Re-exported so pages keep one import for the page building blocks.
+export { LinkButton } from '../../ui/LinkButton';
 
 /** Small "See all" style text link with a chevron. */
 export function MoreLink({ to, children }: { to: string; children: ReactNode }) {
@@ -74,15 +60,30 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
   );
 }
 
-/** Placeholder cards while a list loads. */
-export function LoadingCards({ count = 3, height = '9rem', label }: { count?: number; height?: string; label: string }) {
+/**
+ * Placeholder cards while a list loads. It is only on screen while something is pending, so it carries
+ * the page's loading live region: the label at first, then after about 4 s the "server is waking up"
+ * line (SlowNote). Pass `slowNote={false}` when the page already shows that line elsewhere.
+ */
+export function LoadingCards({
+  count = 3,
+  height = '9rem',
+  label,
+  slowNote = true,
+}: {
+  count?: number;
+  height?: string;
+  label: string;
+  slowNote?: boolean;
+}) {
   return (
-    <div className="f-loading" role="status" aria-label={label}>
+    <div className="f-loading" aria-busy="true">
+      {slowNote ? <SlowNote pending label={label} /> : <span className="visually-hidden" role="status">{label}</span>}
       {Array.from({ length: count }, (_, i) => (
         <LiquidGlass key={i} variant="card" className="f-loading__card" aria-hidden="true">
           <Skeleton width="40%" height="0.9rem" />
           <Skeleton width="75%" height="1.4rem" />
-          <Skeleton width="100%" height={height} radius="12px" />
+          <Skeleton width="100%" height={height} radius="card" />
         </LiquidGlass>
       ))}
     </div>

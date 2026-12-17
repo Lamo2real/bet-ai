@@ -2,119 +2,53 @@
 
 from __future__ import annotations
 
-import re
+import ast
 import threading
 import uuid
-from collections.abc import Callable
+from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, text
+from sqlalchemy import event as sa_event
+from sqlalchemy.exc import OperationalError
 
-from apihelpers import ApiEnv, accept, at, awaiting_tips, parse
-from betai.adapters import AdapterRegistry
-from betai.adapters.paper import PaperAdapter
-from betai.adapters.types import StatusResult, SubmitAccepted, SubmitRejected, SubmitResult
-from betai.core.schemas import (
-    AcceptRecommendationRequest,
-    BetIntent,
-    ExecutionMode,
-    Money,
-    Recommendation,
+from apihelpers import (
+    ApiEnv,
+    Make,
+    accept,
+    accept_request,
+    at,
+    awaiting_tips,
+    bet_count,
+    intents_for,
 )
+from betai.adapters import AdapterRegistry
+from betai.core.schemas import AcceptRecommendationRequest, BetIntent
 from betai.db import models as m
-from betai.services.execution import ExecutionDeps, accept_recommendation, reconcile_intent
+from betai.services import execution
+from betai.services.execution import ExecutionDeps, accept_recommendation
 from betai.services.oddssource import DemoOddsSource
+from betai.services.reconciliation import reconcile_intent
+from betai.services.settings import get_settings_for_update
+from fakes import Crash, ScriptedBookmaker
 
-Make = Callable[..., ApiEnv]
 SRC = Path(__file__).resolve().parents[2] / "src" / "betai"
 
 
-class Crash(BaseException):
-    """Simulates the process dying (not an Exception, so nothing can catch it by accident)."""
-
-
-class ScriptedAdapter:
-    """A bookmaker double: counts calls, can lie, fail or die. Never used outside tests."""
-
-    key = "scripted"
-    mode: ExecutionMode = "PAPER"
-
-    def __init__(self, submit: str = "ok", status: str = "NOT_FOUND") -> None:
-        self.capabilities: dict[Any, Any] = {"STATUS_RECONCILIATION": "SUPPORTED"}
-        self.submit_mode, self.status_mode = submit, status
-        self.submits = 0
-        self.status_calls = 0
-        self.seen_state: str | None = None
-        self.probe: Callable[[BetIntent], None] | None = None
-        self.paper = PaperAdapter()
-
-    def submit(self, intent: BetIntent) -> SubmitResult:
-        self.submits += 1
-        if self.probe:
-            self.probe(intent)
-        if self.submit_mode == "raise":
-            raise TimeoutError("socket timed out")
-        if self.submit_mode == "place_then_raise":
-            self.paper.submit(intent)
-            raise TimeoutError("response lost")
-        if self.submit_mode == "crash":
-            raise Crash
-        if self.submit_mode == "reject":
-            return SubmitRejected(reason="Market closed.", raw={"code": 7})
-        if self.submit_mode == "nonsense":
-            return SubmitAccepted(platform_reference="X-1", accepted_odds="0.40", accepted_stake="5.00")
-        if self.submit_mode == "bigger_stake":
-            return SubmitAccepted(
-                platform_reference="X-2", accepted_odds=intent.requested_odds, accepted_stake="500.00"
-            )
-        return self.paper.submit(intent)
-
-    def get_status(self, client_reference: str) -> StatusResult:
-        self.status_calls += 1
-        if self.status_mode == "placed":
-            return self.paper.get_status(client_reference)
-        if self.status_mode == "rejected":
-            return StatusResult(status="REJECTED", reason="Not taken.")
-        if self.status_mode == "unknown":
-            return StatusResult(status="UNKNOWN")
-        return StatusResult(status="NOT_FOUND")
-
-
-def registry(adapter: ScriptedAdapter) -> AdapterRegistry:
-    return AdapterRegistry(adapter)
-
-
-def intents(env: ApiEnv, rec_id: str) -> list[m.BetIntent]:
-    with env.session() as s:
-        return list(s.scalars(select(m.BetIntent).where(m.BetIntent.recommendation_id == rec_id)))
-
-
-def deps(env: ApiEnv, session: Any, adapter: ScriptedAdapter, minutes: float = 1) -> ExecutionDeps:
-    return ExecutionDeps(session, DemoOddsSource(), registry(adapter), lambda: at(minutes))
-
-
-def request(rec: Recommendation, key: str | None = None) -> AcceptRecommendationRequest:
-    return AcceptRecommendationRequest(
-        idempotency_key=key or str(uuid.uuid4()),
-        seen_odds=rec.quote.odds,
-        seen_stake=Money(amount=rec.proposed_stake.amount, currency=rec.proposed_stake.currency),
-    )
-
-
-# ---------------------------------------------------------------------------
-# No blind retry, SUBMISSION_UNKNOWN
-# ---------------------------------------------------------------------------
+def deps(env: ApiEnv, session: Any, adapter: ScriptedBookmaker, minutes: float = 1) -> ExecutionDeps:
+    return ExecutionDeps(session, DemoOddsSource(), AdapterRegistry(adapter), lambda: at(minutes))
 
 
 @pytest.mark.parametrize("mode", ["raise", "nonsense", "bigger_stake"])
 def test_an_unclear_answer_becomes_submission_unknown_and_blocks_a_second_bet(
     env_factory: Make, mode: str
 ) -> None:
-    adapter = ScriptedAdapter(submit=mode)
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit=mode)
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
+    bets_before = bet_count(env)
     status, out = accept(env, rec)
     assert status == 200 and out["outcome"] == "SUBMITTED"
     assert out["betIntent"]["state"] == "SUBMISSION_UNKNOWN"
@@ -122,8 +56,8 @@ def test_an_unclear_answer_becomes_submission_unknown_and_blocks_a_second_bet(
     assert adapter.submits == 1
     # Nothing is shown as a placed bet, and the tip is not marked ACCEPTED.
     assert env.client.get(f"/v1/recommendations/{rec.id}").json()["status"] == "AWAITING_USER"
-    with env.session() as s:
-        assert s.scalars(select(func.count()).select_from(m.Bet)).one() == _seeded_bets(env)
+    assert bet_count(env, out["betIntent"]["id"]) == 0
+    assert bet_count(env) == bets_before
     # A new click with a new key must not place a second bet.
     _, again = accept(env, rec)
     assert again["outcome"] == "BLOCKED" and again["code"] == "CHECKING_EARLIER_BET"
@@ -139,20 +73,9 @@ def test_an_unclear_answer_becomes_submission_unknown_and_blocks_a_second_bet(
     assert env.client.post(f"/v1/recommendations/{rec.id}/reject", json={}).status_code == 409
 
 
-def _seeded_bets(env: ApiEnv) -> int:
-    with env.session() as s:
-        return int(
-            s.scalars(
-                select(func.count())
-                .select_from(m.Bet)
-                .join(m.BetIntent, m.BetIntent.id == m.Bet.bet_intent_id)
-            ).one()
-        )
-
-
 def test_the_adapter_never_hears_a_second_submit_for_the_same_tip(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="raise")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="raise")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     for _ in range(4):
         accept(env, rec)
@@ -160,8 +83,8 @@ def test_the_adapter_never_hears_a_second_submit_for_the_same_tip(env_factory: M
 
 
 def test_a_bookmaker_rejection_is_recorded_and_the_tip_can_be_tried_again(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="reject")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="reject")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     _, out = accept(env, rec)
     assert out["betIntent"]["state"] == "BOOKMAKER_REJECTED"
@@ -171,12 +94,12 @@ def test_a_bookmaker_rejection_is_recorded_and_the_tip_can_be_tried_again(env_fa
     adapter.submit_mode = "ok"
     _, retry = accept(env, rec)
     assert retry["betIntent"]["state"] == "BOOKMAKER_ACCEPTED"
-    assert len(intents(env, rec.id)) == 2
+    assert len(intents_for(env, rec.id)) == 2
 
 
 def test_the_intent_is_stored_and_committed_before_the_adapter_is_called(env_factory: Make) -> None:
-    adapter = ScriptedAdapter()
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker()
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     observed: dict[str, Any] = {}
 
@@ -202,12 +125,12 @@ def test_the_intent_is_stored_and_committed_before_the_adapter_is_called(env_fac
 
 
 def test_a_crash_after_the_intent_is_stored_leaves_a_blocking_pending_intent(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="crash")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="crash")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     with env.session() as s, pytest.raises(Crash):
-        accept_recommendation(deps(env, s, adapter), "local-user", rec.id, request(rec))
-    rows = intents(env, rec.id)
+        accept_recommendation(deps(env, s, adapter), "local-user", rec.id, accept_request(rec))
+    rows = intents_for(env, rec.id)
     assert [r.state for r in rows] == ["SUBMISSION_PENDING"]
     # Resubmission is blocked, and the stake counts as exposure.
     _, out = accept(env, rec)
@@ -215,14 +138,9 @@ def test_a_crash_after_the_intent_is_stored_leaves_a_blocking_pending_intent(env
     assert adapter.submits == 1
 
 
-# ---------------------------------------------------------------------------
-# Reconciliation: only status queries, never a second submit
-# ---------------------------------------------------------------------------
-
-
 def test_reconcile_finds_the_bet_the_bookmaker_really_placed(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="place_then_raise", status="placed")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="place_then_raise", status="placed")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     _, out = accept(env, rec)
     intent_id = out["betIntent"]["id"]
@@ -245,8 +163,8 @@ def test_reconcile_finds_the_bet_the_bookmaker_really_placed(env_factory: Make) 
 
 
 def test_reconcile_not_found_fails_the_intent_and_unblocks_the_tip(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="raise", status="NOT_FOUND")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="raise", status="NOT_FOUND")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     _, out = accept(env, rec)
     with env.session() as s:
@@ -258,8 +176,8 @@ def test_reconcile_not_found_fails_the_intent_and_unblocks_the_tip(env_factory: 
 
 
 def test_reconcile_with_an_unclear_status_changes_nothing(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="raise", status="unknown")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="raise", status="unknown")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     _, out = accept(env, rec)
     with env.session() as s:
@@ -270,8 +188,8 @@ def test_reconcile_with_an_unclear_status_changes_nothing(env_factory: Make) -> 
 
 
 def test_reconcile_rejected_marks_the_intent_rejected(env_factory: Make) -> None:
-    adapter = ScriptedAdapter(submit="raise", status="rejected")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="raise", status="rejected")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     _, out = accept(env, rec)
     with env.session() as s:
@@ -281,12 +199,12 @@ def test_reconcile_rejected_marks_the_intent_rejected(env_factory: Make) -> None
 def test_reconcile_waits_for_a_fresh_pending_intent_then_treats_a_stale_one_as_unclear(
     env_factory: Make,
 ) -> None:
-    adapter = ScriptedAdapter(submit="crash", status="NOT_FOUND")
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker(submit="crash", status="NOT_FOUND")
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     with env.session() as s, pytest.raises(Crash):
-        accept_recommendation(deps(env, s, adapter), "local-user", rec.id, request(rec))
-    intent_id = intents(env, rec.id)[0].id
+        accept_recommendation(deps(env, s, adapter), "local-user", rec.id, accept_request(rec))
+    intent_id = intents_for(env, rec.id)[0].id
     with env.session() as s:
         assert reconcile_intent(deps(env, s, adapter, minutes=1.5), intent_id).state == "SUBMISSION_PENDING"
     assert adapter.status_calls == 0
@@ -297,22 +215,17 @@ def test_reconcile_waits_for_a_fresh_pending_intent_then_treats_a_stale_one_as_u
     assert adapter.submits == 1
 
 
-# ---------------------------------------------------------------------------
-# Concurrency: duplicate clicks, limits and STOP BETTING
-# ---------------------------------------------------------------------------
-
-
 def _race(env: ApiEnv, jobs: list[tuple[str, AcceptRecommendationRequest]]) -> list[Any]:
     barrier = threading.Barrier(len(jobs))
     results: list[Any] = [None] * len(jobs)
 
     def run(i: int, rec_id: str, body: AcceptRecommendationRequest) -> None:
-        adapter = ScriptedAdapter()
+        adapter = ScriptedBookmaker()
         with env.factory() as s:
             barrier.wait()
             try:
                 results[i] = accept_recommendation(
-                    ExecutionDeps(s, DemoOddsSource(), registry(adapter), lambda: at(1)),
+                    ExecutionDeps(s, DemoOddsSource(), AdapterRegistry(adapter), lambda: at(1)),
                     "local-user",
                     rec_id,
                     body,
@@ -325,18 +238,19 @@ def _race(env: ApiEnv, jobs: list[tuple[str, AcceptRecommendationRequest]]) -> l
         t.start()
     for t in threads:
         t.join(60)
+        assert not t.is_alive(), "an ACCEPT BET call did not finish"
     return results
 
 
 def test_a_concurrent_double_click_with_the_same_key_creates_one_bet(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
-    body = request(rec)
+    body = accept_request(rec)
     results = _race(env, [(rec.id, body)] * 4)
     assert all(not isinstance(r, Exception) for r in results), results
     assert {r.outcome for r in results} == {"SUBMITTED"}
     assert len({r.bet_intent.id for r in results}) == 1
-    assert len(intents(env, rec.id)) == 1
+    assert len(intents_for(env, rec.id)) == 1
     with env.session() as s:
         assert (
             s.scalars(
@@ -349,20 +263,28 @@ def test_a_concurrent_double_click_with_the_same_key_creates_one_bet(env_factory
 def test_concurrent_clicks_with_different_keys_on_one_tip_create_one_bet(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     rec = awaiting_tips(env)[0]
-    results = _race(env, [(rec.id, request(rec)) for _ in range(4)])
+    results = _race(env, [(rec.id, accept_request(rec)) for _ in range(4)])
     assert all(not isinstance(r, Exception) for r in results), results
     assert (
         sum(1 for r in results if r.outcome == "SUBMITTED" and r.bet_intent.state == "BOOKMAKER_ACCEPTED")
         >= 1
     )
-    assert len(intents(env, rec.id)) == 1
+    assert len(intents_for(env, rec.id)) == 1
 
 
 def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
-    a, b = awaiting_tips(env)[:2]
-    env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": "7.00"}}})
-    results = _race(env, [(a.id, request(a)), (b.id, request(b))])
+    # The two largest proposed stakes, and a limit each fits under alone but not both together
+    # (what is already open, plus the larger stake, plus half the smaller), so the race decides.
+    tips = sorted(awaiting_tips(env), key=lambda r: (Decimal(r.proposed_stake.amount), r.id), reverse=True)
+    a, b = tips[:2]
+    big, small = Decimal(a.proposed_stake.amount), Decimal(b.proposed_stake.amount)
+    open_now = Decimal(env.client.get("/v1/overview").json()["openExposure"]["amount"])
+    limit = (open_now + big + small / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    assert open_now + big <= limit < open_now + big + small
+    res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
+    assert res.status_code == 200, res.text
+    results = _race(env, [(a.id, accept_request(a)), (b.id, accept_request(b))])
     assert all(not isinstance(r, Exception) for r in results), results
     kinds = sorted(r.outcome if r.outcome != "BLOCKED" else f"BLOCKED:{r.code}" for r in results)
     assert kinds == ["BLOCKED:MAX_EXPOSURE", "SUBMITTED"]
@@ -372,7 +294,7 @@ def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_f
                 m.BetIntent.state.in_(["SUBMISSION_PENDING", "SUBMISSION_UNKNOWN", "BOOKMAKER_ACCEPTED"])
             )
         ).one()
-        assert total <= 7
+        assert total <= limit
 
 
 def test_stop_betting_waits_for_a_bet_that_is_being_stored_and_then_blocks_the_next_one(
@@ -384,7 +306,83 @@ def test_stop_betting_waits_for_a_bet_that_is_being_stored_and_then_blocks_the_n
     assert env.client.post("/v1/stop", json={"stopped": True}).status_code == 200
     _, out = accept(env, b)
     assert out["outcome"] == "BLOCKED" and out["code"] == "GLOBAL_STOP"
-    assert intents(env, b.id) == []
+    assert intents_for(env, b.id) == []
+
+
+def test_a_missing_settings_row_never_releases_the_lock_before_the_intent_is_stored(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defaults created under the per-user lock must not commit (that would end the lock early)."""
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    user = "local-user"
+    real_lock = execution.lock_user
+    state = {"locked": False, "deleted": False}
+    commits: list[dict[str, bool]] = []
+
+    def lock_then_lose_the_settings(session: Any, user_id: str) -> None:
+        real_lock(session, user_id)
+        if not state["deleted"]:
+            # The row disappears after the lock is taken and before the settings are read under it.
+            with env.session() as other:
+                other.execute(delete(m.UserSettings).where(m.UserSettings.user_id == user))
+                other.commit()
+            state["deleted"] = state["locked"] = True
+
+    def lock_is_free() -> bool:
+        with env.session() as other:
+            free = bool(
+                other.scalar(
+                    text("select pg_try_advisory_xact_lock(hashtextextended(:k, 0))"),
+                    {"k": f"bet-exec:{user}"},
+                )
+            )
+            other.rollback()
+            return free
+
+    def stop_betting_would_wait() -> bool:
+        # The same read STOP BETTING starts with: it must have to wait for the bet being stored.
+        with env.session() as other:
+            other.execute(text("set local lock_timeout = '200ms'"))
+            try:
+                get_settings_for_update(other, user)
+            except OperationalError:
+                return True
+            finally:
+                other.rollback()
+            return False
+
+    monkeypatch.setattr(execution, "lock_user", lock_then_lose_the_settings)
+    adapter = ScriptedBookmaker()
+    with env.factory() as s:
+
+        @sa_event.listens_for(s, "before_commit")
+        def check(session: Any) -> None:
+            if state["locked"] and not commits:
+                # Read inside the transaction being committed: is the intent part of this commit?
+                stored = session.scalar(
+                    select(func.count())
+                    .select_from(m.BetIntent)
+                    .where(m.BetIntent.recommendation_id == rec.id)
+                )
+                commits.append(
+                    {
+                        "intent_stored": stored == 1,
+                        "lock_held": not lock_is_free(),
+                        "stop_waits": stop_betting_would_wait(),
+                    }
+                )
+
+        out = accept_recommendation(deps(env, s, adapter), user, rec.id, accept_request(rec))
+
+    assert state["deleted"]
+    # The first commit after the lock is the one that stores the intent, with both locks still held.
+    assert commits == [{"intent_stored": True, "lock_held": True, "stop_waits": True}]
+    assert out.outcome == "SUBMITTED"
+    assert [r.state for r in intents_for(env, rec.id)] == ["BOOKMAKER_ACCEPTED"]
+    assert adapter.submits == 1
+    with env.session() as s:
+        assert s.get(m.UserSettings, user) is not None  # the defaults were stored by that commit
 
 
 def test_changed_settlement_rules_from_the_price_source_need_a_new_click(env_factory: Make) -> None:
@@ -402,59 +400,128 @@ def test_changed_settlement_rules_from_the_price_source_need_a_new_click(env_fac
     _, out = accept(env, rec)
     assert out["outcome"] == "NEEDS_REAPPROVAL"
     assert "rules" in out["reason"]
-    assert intents(env, rec.id) == []
+    assert intents_for(env, rec.id) == []
 
 
-# ---------------------------------------------------------------------------
-# Structure: who may create intents and call adapters
-# ---------------------------------------------------------------------------
+#: Files that may call ``.submit(...)`` or ``.get_status(...)``: the execution service, and the
+#: adapters themselves (cloudbet.py delegates its own status call and is registered for reads only).
+ADAPTER_CALLERS = {"services/execution.py", "adapters/paper.py", "adapters/types.py", "adapters/cloudbet.py"}
+
+#: The only file that may build a ``m.BetIntent(...)`` or ``m.Bet(...)`` row.
+BET_WRITERS = {"services/execution.py"}
+
+#: Files outside ``adapters/`` that may import from ``betai.adapters`` at run time.
+ADAPTER_IMPORTERS = {
+    "services/execution.py",
+    "api/app.py",
+    "api/deps.py",
+    "seed/demo.py",
+    "services/accounts.py",  # optional read-only Cloudbet balance row
+}
 
 
-def _py_files() -> list[Path]:
-    return [p for p in SRC.rglob("*.py")]
+def _sources() -> dict[str, ast.Module]:
+    """Every module under ``src/betai``, parsed, keyed by its path relative to the package."""
+    return {
+        p.relative_to(SRC).as_posix(): ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        for p in sorted(SRC.rglob("*.py"))
+    }
+
+
+def _calls_an_adapter(tree: ast.AST) -> bool:
+    """A real call of ``<anything>.submit(...)`` or ``<anything>.get_status(...)``.
+
+    Parsed, not searched as text, so a mention in a comment or a string does not count, and a
+    definition (``def get_status``) is not a call.
+    """
+    return any(
+        isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr in {"submit", "get_status"}
+        for n in ast.walk(tree)
+    )
+
+
+def _builds_a_bet_row(tree: ast.AST) -> bool:
+    """A call of ``m.BetIntent(...)``, ``m.Bet(...)`` or the same through ``models``."""
+    return any(
+        isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr in {"BetIntent", "Bet"}
+        and isinstance(n.func.value, ast.Name)
+        and n.func.value.id in {"m", "models"}
+        for n in ast.walk(tree)
+    )
+
+
+def _is_type_checking(test: ast.expr) -> bool:
+    return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
+        isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
+    )
+
+
+def _imports_adapters_at_run_time(tree: ast.Module, rel: str) -> bool:
+    """An import from ``betai.adapters`` that runs (an import under ``if TYPE_CHECKING:`` only names a
+    type for the checker and never runs). Relative imports are resolved against ``rel``."""
+    type_only: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If) and _is_type_checking(node.test):
+            type_only.update(id(sub) for stmt in node.body for sub in ast.walk(stmt))
+    package = ["betai", *rel.split("/")[:-1]]
+    for node in ast.walk(tree):
+        if id(node) in type_only:
+            continue
+        names: list[str] = []
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = package[: len(package) - node.level + 1] if node.level else []
+            names = [".".join([*base, *([node.module] if node.module else [])])]
+        if any(n == "betai.adapters" or n.startswith("betai.adapters.") for n in names):
+            return True
+    return False
+
+
+def test_the_structure_guards_see_real_code_and_ignore_comments_and_type_only_imports() -> None:
+    assert _calls_an_adapter(ast.parse("adapter.submit(intent)"))
+    assert _calls_an_adapter(ast.parse("x = deps.adapters.for_mode(a, b).get_status(key)"))
+    assert not _calls_an_adapter(ast.parse("# adapter.submit(intent)\nnote = 'adapter.get_status(x)'"))
+    assert not _calls_an_adapter(ast.parse("def get_status(self, ref): return ref"))
+    assert _builds_a_bet_row(ast.parse("s.add(m.Bet(id=1))"))
+    assert not _builds_a_bet_row(ast.parse("select(m.Bet).where(m.Bet.id == 1)"))
+    assert _imports_adapters_at_run_time(ast.parse("from betai.adapters import AdapterRegistry"), "x/y.py")
+    assert _imports_adapters_at_run_time(ast.parse("import betai.adapters.paper"), "x/y.py")
+    assert _imports_adapters_at_run_time(ast.parse("from ..adapters.paper import PaperAdapter"), "api/x.py")
+    assert _imports_adapters_at_run_time(
+        ast.parse("def f():\n    from betai.adapters.paper import PaperAdapter"), "x/y.py"
+    )
+    assert not _imports_adapters_at_run_time(
+        ast.parse("if TYPE_CHECKING:\n    from betai.adapters import AdapterRegistry"), "x/y.py"
+    )
 
 
 def test_only_the_execution_service_calls_a_bookmaker_adapter() -> None:
-    offenders = []
-    for path in _py_files():
-        text = path.read_text(encoding="utf-8")
-        if re.search(r"\.(submit|get_status)\(", text) and path.name not in (
-            "execution.py",
-            "paper.py",
-            "types.py",
-            "cloudbet.py",  # defines its own get_status delegation; registered for reads only
-        ):
-            offenders.append(path.relative_to(SRC).as_posix())
+    offenders = [
+        rel for rel, tree in _sources().items() if _calls_an_adapter(tree) and rel not in ADAPTER_CALLERS
+    ]
     assert offenders == []
 
 
 def test_only_the_execution_service_creates_bet_intents_and_bets() -> None:
-    offenders = []
-    for path in _py_files():
-        text = path.read_text(encoding="utf-8")
-        if re.search(r"\bm\.(BetIntent|Bet)\(", text) and path.name != "execution.py":
-            offenders.append(path.relative_to(SRC).as_posix())
+    offenders = [
+        rel for rel, tree in _sources().items() if _builds_a_bet_row(tree) and rel not in BET_WRITERS
+    ]
     assert offenders == []
 
 
 def test_adapters_are_imported_only_by_the_execution_service_registry_and_wiring() -> None:
-    allowed = {
-        "services/execution.py",
-        "api/app.py",
-        "api/deps.py",
-        "seed/demo.py",
-        "adapters/__init__.py",
-        "adapters/paper.py",
-        "services/accounts.py",  # optional read-only Cloudbet balance row
-    }
-    offenders = []
-    for path in _py_files():
-        rel = path.relative_to(SRC).as_posix()
-        if rel.startswith("adapters/"):
-            continue
-        text = path.read_text(encoding="utf-8")
-        if re.search(r"from betai\.adapters(\.\w+)? import", text) and rel not in allowed:
-            offenders.append(rel)
+    offenders = [
+        rel
+        for rel, tree in _sources().items()
+        if not rel.startswith("adapters/")
+        and _imports_adapters_at_run_time(tree, rel)
+        and rel not in ADAPTER_IMPORTERS
+    ]
     assert offenders == []
 
 
@@ -479,8 +546,8 @@ def test_live_mode_never_reaches_an_adapter(env_factory: Make) -> None:
     from betai.core.schemas import Settings
     from betai.services.settings import get_settings, save_settings
 
-    adapter = ScriptedAdapter()
-    env = env_factory(seeded=True, adapters=registry(adapter))
+    adapter = ScriptedBookmaker()
+    env = env_factory(seeded=True, adapters=AdapterRegistry(adapter))
     rec = awaiting_tips(env)[0]
     with env.session() as s:
         wire = get_settings(s, "local-user").model_dump(by_alias=True, mode="json")
@@ -489,7 +556,7 @@ def test_live_mode_never_reaches_an_adapter(env_factory: Make) -> None:
         s.commit()
     for _ in range(3):
         assert accept(env, rec)[1]["code"] == "LIVE_DISABLED"
-    assert adapter.submits == 0 and intents(env, rec.id) == []
+    assert adapter.submits == 0 and intents_for(env, rec.id) == []
 
 
 def test_the_execution_worker_lambda_refuses_anything_that_is_not_an_sqs_event() -> None:
@@ -520,4 +587,3 @@ def test_every_intent_state_change_is_in_the_core_transition_table(env_factory: 
             ).all()
             assert chain[0].to_state == "CREATED" and chain[-1].to_state == intent.state
             assert [c.seq for c in chain] == list(range(len(chain)))
-    assert parse is not None

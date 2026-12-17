@@ -5,7 +5,7 @@
  * test suite proves each rule gives the same answer and the same message as the Python rule it
  * describes, so the thresholds live in one place only.
  */
-import Decimal from 'decimal.js';
+import { parseDecimal } from './format';
 import type { SafeLimitRule, Settings } from '../api/types';
 
 export interface SettingsWarning {
@@ -31,12 +31,9 @@ export function isRisky(rule: SafeLimitRule, settings: Settings): boolean {
   const value = valueAt(settings, rule.path);
   if (value === undefined || value === null) return false;
   if (rule.kind === 'equals') return text(value) === rule.threshold;
-  try {
-    const n = new Decimal(text(value));
-    return rule.kind === 'greaterThan' ? n.gt(rule.threshold) : n.lt(rule.threshold);
-  } catch {
-    return false;
-  }
+  const n = parseDecimal(text(value));
+  if (!n) return false;
+  return rule.kind === 'greaterThan' ? n.gt(rule.threshold) : n.lt(rule.threshold);
 }
 
 function render(rule: SafeLimitRule, settings: Settings): string {

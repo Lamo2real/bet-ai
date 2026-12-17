@@ -2,6 +2,11 @@
 
 Database tests and API tests share the server. API tests clone a migrated (and optionally seeded)
 template database for every test, so tests never see each other's rows and every commit is real.
+The database fixtures (``engine``, ``session``, ``chain``, ``make_database``) live in
+``support/db.py`` and reach every package through ``pytest_plugins``.
+
+Tests that start or use the database are marked ``slow`` automatically, so
+``pytest -m "not slow"`` is a quick loop.
 """
 
 from __future__ import annotations
@@ -20,10 +25,25 @@ from sqlalchemy.engine import URL, make_url
 
 # The API reads these when it is created: dev sign-in is only allowed on the local stage.
 os.environ.setdefault("STAGE", "local")
+# support.db is also a fixture plugin (pytest_plugins below). Importing it here first would skip
+# pytest's assert rewriting for it, so register it before the import.
+pytest.register_assert_rewrite("support.db")
 
 from apihelpers import SEED_NOW, ApiEnv, make_env  # noqa: E402
 from betai.db.local import start_local_postgres, stop_local_postgres  # noqa: E402
 from betai.db.migrate import migrate  # noqa: E402
+from support.db import ThrowawayDatabases  # noqa: E402
+
+pytest_plugins = ("support.db",)
+
+#: Fixtures that need the PostgreSQL server; a test that uses any of them is marked slow.
+_DATABASE_FIXTURES = frozenset({"server_url", "env_factory", "engine", "session", "make_database"})
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if _DATABASE_FIXTURES.intersection(getattr(item, "fixturenames", ())):
+            item.add_marker(pytest.mark.slow)
 
 
 @pytest.fixture(scope="session")
@@ -79,19 +99,9 @@ def seeded_template(server_url: str, empty_template: str) -> str:
 @pytest.fixture
 def clone_database(server_url: str) -> Iterator[Callable[[str], str]]:
     """Returns ``clone(template_name) -> SQLAlchemy URL string`` of a fresh copy; dropped afterwards."""
-    created: list[str] = []
-
-    def _clone(template: str) -> str:
-        name = "t_" + uuid.uuid4().hex[:12]
-        with psycopg.connect(_admin_dsn(server_url), autocommit=True) as conn:
-            conn.execute(f'CREATE DATABASE "{name}" TEMPLATE "{template}"')
-        created.append(name)
-        return _url_for(server_url, name).render_as_string(hide_password=False)
-
-    yield _clone
-    with psycopg.connect(_admin_dsn(server_url), autocommit=True) as conn:
-        for name in created:
-            conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+    databases = ThrowawayDatabases(server_url)
+    yield lambda template: databases.create(template).render_as_string(hide_password=False)
+    databases.close()
 
 
 @pytest.fixture

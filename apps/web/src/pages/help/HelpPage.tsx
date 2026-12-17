@@ -4,9 +4,10 @@ import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { Button } from '../../components/ui/Button';
 import { KIND_LABEL } from '../../whatsnew/releases';
+import { formatDate } from '../../lib/format';
 import { useWhatsNew } from '../../whatsnew/WhatsNewProvider';
-import { BandSection } from '../../components/features/common/BandSection';
-import { PageStack } from '../../components/features/common/Page';
+import { ORCHARD_TITLE, settingsPath } from '../../components/settings/tree';
+import { PageStack, Section } from '../../components/features/common/Page';
 import {
   CompareIllustration,
   DecideIllustration,
@@ -40,14 +41,15 @@ const STEPS: { title: string; text: string; art: ReactNode }[] = [
   },
 ];
 
-const FAQ: { q: string; a: string }[] = [
+/** `anchor` marks an answer that a What's new entry can point at ("Show me"). */
+const FAQ: { q: string; a: string; anchor?: string }[] = [
   {
     q: 'Can it bet on its own?',
     a: 'No. The AI can only suggest. A bet is only made when you press Accept bet and confirm. There is no automatic betting.',
   },
   {
     q: 'Is real money used?',
-    a: 'Not right now. Every account starts in paper mode, which is practice with pretend money. Real-money betting stays locked until a bookmaker connection is checked and you switch it on yourself.',
+    a: 'Not right now. Every account starts in paper mode, which is practice with no real money. Real-money betting stays locked until a bookmaker connection is checked and you switch it on yourself.',
   },
   {
     q: 'Are the clubs and prices real?',
@@ -70,8 +72,13 @@ const FAQ: { q: string; a: string }[] = [
     a: 'Sometimes the connection drops while a bet is being sent. Then we do not know yet if it went through. We check first, and you cannot place it again until we know. This stops a bet from being placed twice.',
   },
   {
+    q: 'Can I use bet-ai as an app on my computer?',
+    anchor: 'desktop-app',
+    a: 'Yes. In Chrome or Edge, press the install button at the right of the address bar. In Safari on a Mac, choose File, then Add to Dock. On an iPhone or iPad, choose Share, then Add to Home Screen. It then opens in its own window with the bet-ai icon. It still needs an internet connection, so prices and bets are never out of date.',
+  },
+  {
     q: 'How do I stop all betting right away?',
-    a: 'Turn on Stop betting in Settings, Money & Safety. While it is on, nothing can be placed, not even if you press Accept bet.',
+    a: `Press Stop betting in the menu (under More on a phone, under System on a tablet or computer). It opens the Stop betting switch: turn it on there. You can also find it in ${settingsPath(ORCHARD_TITLE.money, 'Emergency stop')}. While it is on, nothing can be placed, not even if you press Accept bet.`,
   },
 ];
 
@@ -90,36 +97,7 @@ export default function HelpPage() {
 
   return (
     <PageStack>
-      {latest ? (
-        <BandSection
-          id="whatsnew"
-          title="What's new"
-          description="After every update we tell you what changed. You can read it again here at any time."
-        >
-          <div className="help-whatsnew-anchor" data-whatsnew="whatsnew">
-          <LiquidGlass variant="card" className="f-panel help-whatsnew">
-            <p className="help-whatsnew__latest">
-              <time dateTime={latest.date}>{latest.date}</time> {latest.title}
-            </p>
-            <ul className="help-whatsnew__list">
-              {latest.changes.map((c) => (
-                <li key={c.id}>
-                  <span className="wn-kind" data-kind={c.kind}>
-                    {KIND_LABEL[c.kind]}
-                  </span>{' '}
-                  {c.title}
-                </li>
-              ))}
-            </ul>
-            <Button variant="secondary" onClick={openHistory}>
-              See everything that changed
-            </Button>
-          </LiquidGlass>
-          </div>
-        </BandSection>
-      ) : null}
-
-      <BandSection id="how" title="How bet-ai works in 4 steps">
+      <Section id="how" title="How bet-ai works in 4 steps">
         <ol className="help-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
@@ -133,9 +111,9 @@ export default function HelpPage() {
             </li>
           ))}
         </ol>
-      </BandSection>
+      </Section>
 
-      <BandSection
+      <Section
         id="edge"
         title="How betting edge works"
         description="Why a good price matters more than picking winners. Plain words, not financial advice: no bet is ever sure to win."
@@ -149,23 +127,25 @@ export default function HelpPage() {
             </Disclosure>
           ))}
         </LiquidGlass>
-      </BandSection>
+      </Section>
 
-      <BandSection id="faq" title="Questions people ask">
+      <Section id="faq" title="Questions people ask">
         <LiquidGlass variant="card" className="f-panel help-faq">
           {FAQ.map((f, i) => (
-            <Disclosure key={f.q} summary={f.q} defaultOpen={i === 0}>
-              <p>{f.a}</p>
-            </Disclosure>
+            <div key={f.q} data-whatsnew={f.anchor}>
+              <Disclosure summary={f.q} defaultOpen={i === 0}>
+                <p>{f.a}</p>
+              </Disclosure>
+            </div>
           ))}
         </LiquidGlass>
-      </BandSection>
+      </Section>
 
-      <BandSection id="safety" title="Staying safe">
+      <Section id="safety" title="Staying safe">
         <LiquidGlass variant="card" className="f-panel">
           <ul className="help-safety">
             <li>Only bet money you can afford to lose. Any single bet can lose, even with high confidence.</li>
-            <li>Set limits in Settings, Money & Safety: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
+            <li>Set limits in {settingsPath(ORCHARD_TITLE.money, 'Limits')}: the biggest bet, the most money in open bets, and the most you can lose in a day.</li>
             <li>Stop betting blocks every new bet straight away. Use it whenever you want a break.</li>
             <li>Expected return is an average over many bets. It is an estimate, not a promise.</li>
             <li>
@@ -186,9 +166,9 @@ export default function HelpPage() {
             </li>
           </ul>
         </LiquidGlass>
-      </BandSection>
+      </Section>
 
-      <BandSection id="words" title="Words explained" description="The betting words used in the app, in plain language.">
+      <Section id="words" title="Words explained" description="The betting words used in the app, in plain language.">
         <LiquidGlass variant="card" className="f-panel">
           <dl className="help-glossary">
             {glossary.map((g) => (
@@ -200,7 +180,36 @@ export default function HelpPage() {
             ))}
           </dl>
         </LiquidGlass>
-      </BandSection>
+      </Section>
+
+      {latest ? (
+        <Section
+          id="whatsnew"
+          title="What's new"
+          description="After every update we tell you what changed. You can read it again here at any time."
+        >
+          <div className="help-whatsnew-anchor" data-whatsnew="whatsnew">
+            <LiquidGlass variant="card" className="f-panel help-whatsnew">
+              <p className="help-whatsnew__latest">
+                <time dateTime={latest.date}>{formatDate(latest.date)}</time> {latest.title}
+              </p>
+              <ul className="help-whatsnew__list">
+                {latest.changes.map((c) => (
+                  <li key={c.id}>
+                    <span className="wn-kind" data-kind={c.kind}>
+                      {KIND_LABEL[c.kind]}
+                    </span>{' '}
+                    {c.title}
+                  </li>
+                ))}
+              </ul>
+              <Button variant="secondary" onClick={openHistory}>
+                See everything that changed
+              </Button>
+            </LiquidGlass>
+          </div>
+        </Section>
+      ) : null}
     </PageStack>
   );
 }

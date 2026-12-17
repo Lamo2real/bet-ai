@@ -1,9 +1,8 @@
 """Read-only app constants for the web app: ``GET /v1/meta``.
 
-The React app no longer imports backend domain code, so everything it needs at runtime that is
-not per-user data comes from here: the safe default settings, the strategy registry, the market
-and position lists and the "are you sure?" rules for risky settings. It reads no database and
-changes nothing.
+The React app gets its runtime constants from here (it never imports backend code): the safe
+default settings, the strategy registry, the market and position lists and the "are you sure?"
+rules for risky settings. It reads no database and changes nothing.
 
 The "are you sure?" rules in :data:`betai.core.settings.SAFE_LIMIT_WARNINGS` are Python callables,
 so this module describes the same rules as data (a comparison, a threshold and a message
@@ -158,14 +157,14 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         rule="below 40",
         kind="lessThan",
         threshold="40",
-        message="You would see tips we only trust {value} out of 100. Are you sure?",
+        message="You would see picks we only trust {value} out of 100. Are you sure?",
     ),
     SafeLimitRule(
         path="picks.minExpectedValue",
         rule="below 0.02",
         kind="lessThan",
         threshold="0.02",
-        message="Tips with a tiny edge can easily be wrong. Are you sure?",
+        message="Picks with a tiny edge can easily be wrong. Are you sure?",
     ),
     SafeLimitRule(
         path="picks.maxOddsMovement",
@@ -179,7 +178,7 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         rule="below 0.01",
         kind="lessThan",
         threshold="0.01",
-        message="Tips that only just beat the fair price could easily be no better than fair. Are you sure?",
+        message="Picks that only just beat the fair price could easily be no better than fair. Are you sure?",
     ),
 )
 

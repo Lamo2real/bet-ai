@@ -3,10 +3,10 @@
  * labels.ts) because it reads the tree, and the tree reads labels.ts.
  */
 import { isMetaLoaded } from '../../api/meta';
-import { findOrchard, findTree, treeHref, type OrchardId } from './settingsTree';
+import { findOrchard, findTree, treeHref, type OrchardId } from './tree';
 
 export interface SettingLink {
-  /** Path shown to the user, built from the settings tree: "Settings > Money & Safety > Limits". */
+  /** Path shown to the user, built from the settings tree: "Settings > Money and safety > Limits". */
   label: string;
   /** The topic page, with a #leaf- hash so the setting is highlighted when it opens. */
   to: string;

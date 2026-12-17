@@ -8,12 +8,14 @@ never disagree. Skills that read the prices are not blended again.
 
 from __future__ import annotations
 
+import datetime as dt
 from collections.abc import Callable
 from decimal import Decimal
 
 import pytest
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 from test_execution import intents_for
 
 from apihelpers import ApiEnv, accept, at, awaiting_tips
@@ -22,8 +24,8 @@ from betai.core.decimals import fmt4
 from betai.core.odds import expected_value
 from betai.core.strategies import is_market_derived_skill
 from betai.db import models as m
-from betai.services import engine
 from betai.services.engine import EngineOptions, run_engine
+from betai.util import new_id
 
 Make = Callable[..., ApiEnv]
 
@@ -70,12 +72,33 @@ def test_market_derived_tips_are_not_blended_again(env_factory: Make) -> None:
         assert rec.estimated_probability == rec.model_probability
 
 
-def test_without_a_fair_market_the_model_probability_is_used(
-    env_factory: Make, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def _suspend_the_other_side(s: Session, now: dt.datetime) -> None:
+    """Suspend every UNDER and NO price, so no OVER or YES bet has a complete market to de-vig."""
+    rows = s.execute(
+        select(m.MarketSelection.id, m.OddsSnapshot.odds)
+        .join(m.OddsSnapshot, m.OddsSnapshot.market_selection_id == m.MarketSelection.id)
+        .where(m.MarketSelection.selection.in_(("UNDER", "NO")), m.OddsSnapshot.captured_at <= now)
+        .order_by(m.MarketSelection.id, m.OddsSnapshot.captured_at)
+    ).all()
+    latest = {selection_id: odds for selection_id, odds in rows}
+    for selection_id, odds in latest.items():
+        s.add(
+            m.OddsSnapshot(
+                id=new_id(),
+                market_selection_id=selection_id,
+                odds=odds,
+                market_status="SUSPENDED",
+                captured_at=now,
+                data_source="DEMO",
+            )
+        )
+    s.flush()
+
+
+def test_without_a_fair_market_the_model_probability_is_used(env_factory: Make) -> None:
     env = env_factory(seeded=True)
-    monkeypatch.setattr(engine, "_complete_market", lambda *_a, **_k: None)
     with env.session() as s:
+        _suspend_the_other_side(s, at(4))
         user_id = s.scalars(select(m.User.id)).first()
         assert user_id is not None
         fixture_ids = list(s.scalars(select(m.Fixture.id).where(m.Fixture.status == "SCHEDULED")).all())

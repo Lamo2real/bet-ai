@@ -1,10 +1,12 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { API_URL, BACKEND_DIR, PG_DIR, findPython } from './support/env.mjs';
+import type { components } from '../src/api/generated/schema';
+import { DESKTOP_MIN_WIDTH, PHONE_MAX_WIDTH } from '../src/app/breakpoints';
 
 /**
  * Rebuilds the DEMO world against the running API's database, so picks are fresh again.
- * DEMO picks expire after about 10 minutes (shorter than a full run), so specs that run late call this first.
+ * DEMO picks expire after about 30 minutes (shorter than a full run), so specs that run late call this first.
  */
 export function reseedDemo(): void {
   const res = spawnSync(findPython(), ['-m', 'betai.seed.cli', '--reset'], {
@@ -30,8 +32,9 @@ export const PAGES = [
 
 export type PageDef = (typeof PAGES)[number];
 
-export const PHONE_MAX = 767;
-export const DESKTOP_MIN = 1180;
+/** The app's own breakpoints, so a layout check never drifts from useViewport. */
+export const PHONE_MAX = PHONE_MAX_WIDTH;
+export const DESKTOP_MIN = DESKTOP_MIN_WIDTH;
 
 export type Layout = 'phone' | 'tablet' | 'desktop';
 
@@ -55,9 +58,12 @@ export async function openPage(page: Page, path: string, h1?: string): Promise<v
       .locator('main .state:has(.state__icon--error), main .st-offline')
       .getByRole('button', { name: 'Try again' });
     if ((await retry.count()) === 0) break;
-    await page.waitForTimeout(10_000);
-    // The page may have retried on its own while we waited; only click if the button is still there.
-    if ((await retry.count()) === 0) break;
+    // Up to 10 s for the window to pass; done early when the page retried on its own.
+    const cleared = await expect(retry).toHaveCount(0, { timeout: 10_000 }).then(
+      () => true,
+      () => false,
+    );
+    if (cleared) break;
     await retry.first().click().catch(() => undefined);
     await waitForContent(page);
   }
@@ -69,25 +75,29 @@ export async function waitForContent(page: Page): Promise<void> {
   await expect(page.locator('main .skeleton')).toHaveCount(0, { timeout: 20_000 });
 }
 
+/** The card for one pick (its wrapper also holds the skipped row while Undo is open). */
+export function cardFor(page: Page, id: string): Locator {
+  return page.locator(`.rec-card-wrap[data-rec-id="${id}"]`);
+}
+
 /** The first pick card that can still be accepted. */
 export function awaitingCards(page: Page): Locator {
   return page.locator('article.rec-card[data-status="AWAITING_USER"]');
 }
 
-export async function setViewport(page: Page, width: number, height: number): Promise<void> {
-  await page.setViewportSize({ width, height });
-}
+// Direct API helpers: put the shared database back to a known state. Typed from the generated schema.
 
-// ---- Direct API helpers: put the shared database back to a known state. ----
+type Schemas = components['schemas'];
+export type Rec = Schemas['Recommendation'];
+export type Settings = Schemas['Settings'];
+export type Bet = Schemas['BetIntentView'];
 
-async function api(path: string, init?: RequestInit): Promise<unknown> {
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const send = () => fetch(`${API_URL}${path}`, { ...init, headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) } });
   let res: Response | undefined;
   for (let attempt = 0; attempt < 4 && !res; attempt++) {
     try {
-      res = await fetch(`${API_URL}${path}`, {
-        ...init,
-        headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
-      });
+      res = await send();
     } catch (err) {
       // A kept-alive socket can be reset right after the database was rebuilt: try again.
       if (attempt === 3) throw err;
@@ -104,48 +114,32 @@ async function api(path: string, init?: RequestInit): Promise<unknown> {
     const ms = Math.min((Number.isFinite(seconds) && seconds > 0 ? seconds : 1) * 1000 + 250, 15_000);
     waited += ms;
     await new Promise((r) => setTimeout(r, ms));
-    res = await fetch(`${API_URL}${path}`, {
-      ...init,
-      headers: { 'content-type': 'application/json', ...(init?.headers ?? {}) },
-    });
+    res = await send();
   }
   if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed: ${res.status} ${await res.text()}`);
-  return res.json();
+  return (await res.json()) as T;
 }
 
 export async function setStopBetting(stopped: boolean): Promise<void> {
   await api('/v1/stop', { method: 'POST', body: JSON.stringify({ stopped }) });
 }
 
-export async function resetAllSettings(): Promise<void> {
-  const settings = (await api('/v1/settings')) as { money?: { globalStop?: boolean } };
-  if (settings.money?.globalStop) await setStopBetting(false);
+export async function getSettings(): Promise<Settings> {
+  return api<Settings>('/v1/settings');
 }
 
-export async function getSettings(): Promise<Record<string, any>> {
-  return (await api('/v1/settings')) as Record<string, any>;
-}
-
-export async function patchSettings(body: unknown): Promise<unknown> {
-  return api('/v1/settings', { method: 'PATCH', body: JSON.stringify(body) });
-}
-
-export interface Rec {
-  id: string;
-  status: string;
-  player: { name: string };
-  market: { label: string };
+export async function patchSettings(body: unknown): Promise<Settings> {
+  return api<Settings>('/v1/settings', { method: 'PATCH', body: JSON.stringify(body) });
 }
 
 export async function awaitingRecs(): Promise<Rec[]> {
-  const res = (await api('/v1/recommendations?status=AWAITING_USER')) as { recommendations: Rec[] };
-  return res.recommendations;
+  return (await api<{ recommendations: Rec[] }>('/v1/recommendations?status=AWAITING_USER')).recommendations;
 }
 
-export async function getRec(id: string): Promise<Rec & Record<string, any>> {
-  return (await api(`/v1/recommendations/${id}`)) as Rec & Record<string, any>;
+export async function getRec(id: string): Promise<Rec> {
+  return api<Rec>(`/v1/recommendations/${id}`);
 }
 
-export async function listBets(): Promise<{ id: string; recommendationId: string; mode: string; state: string }[]> {
-  return ((await api('/v1/bets')) as { bets: { id: string; recommendationId: string; mode: string; state: string }[] }).bets;
+export async function listBets(): Promise<Bet[]> {
+  return (await api<{ bets: Bet[] }>('/v1/bets')).bets;
 }

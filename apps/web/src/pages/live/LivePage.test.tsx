@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import LivePage from './LivePage';
 import { mockApi, renderWithProviders } from '../../components/features/testing/render';
-import { resetSeenRows } from './freshness';
+import { resetSessionSeen } from '../../lib/motion/sessionSeen';
 import type { MonitoredFixture } from '../../api/types';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetSeenRows();
+  resetSessionSeen();
 });
 
 const iso = (msFromNow: number) => new Date(Date.now() + msFromNow).toISOString();
@@ -81,7 +81,7 @@ describe('LivePage', () => {
       'GET /v1/fixtures': () => ({ body: { fixtures: [fixture({ id: 'f3', lineupUpdatedAtUtc: iso(-20 * MIN) })] } }),
     });
     renderWithProviders(<LivePage />, { route: '/live' });
-    const expired = await screen.findByText('Expired.');
+    const expired = await screen.findByText('Lineup out of date.');
     const words = expired.closest('.live-fresh')!;
     expect(words).toHaveClass('is-expired');
     expect(words.querySelector('svg')).not.toBeNull();
@@ -103,9 +103,9 @@ describe('LivePage', () => {
     const cards = await screen.findAllByRole('article');
     expect(cards).toHaveLength(2);
     for (const card of cards) {
-      expect(within(card).queryByText('Expired.')).toBeNull();
+      expect(within(card).queryByText('Lineup out of date.')).toBeNull();
       expect(card.querySelector('.live-fresh__line')).toBeNull();
-      expect(within(card).getByText(/^Updated .+ ago$/)).toBeInTheDocument();
+      expect(within(card).getByText(/^Lineup updated .+ ago$/)).toBeInTheDocument();
     }
   });
 });

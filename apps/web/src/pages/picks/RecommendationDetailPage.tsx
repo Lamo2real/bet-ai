@@ -5,6 +5,7 @@ import { ApiClientError } from '../../api/client';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import { formatClock } from '../../components/features/recommendation/recFormat';
@@ -41,7 +42,7 @@ export default function RecommendationDetailPage() {
     );
   }
 
-  if (rec.isError) {
+  if (rec.data === undefined) {
     const notFound = rec.error instanceof ApiClientError && rec.error.status === 404;
     return (
       <PageStack className="detail-page">
@@ -74,6 +75,7 @@ export default function RecommendationDetailPage() {
   return (
     <PageStack className="detail-page">
       {back}
+      <StaleNotice queries={[rec, bets]} />
       <RecommendationCard rec={r} expanded />
 
       <Section title="History">
@@ -103,7 +105,7 @@ export default function RecommendationDetailPage() {
       <Section title="Bets from this pick">
         {bets.isPending ? (
           <LoadingCards count={1} height="4rem" label="Loading bets for this pick" />
-        ) : bets.isError ? (
+        ) : bets.data === undefined ? (
           <QueryError error={bets.error} onRetry={() => void bets.refetch()} retrying={bets.isFetching} title="Bets didn't load" />
         ) : related.length === 0 ? (
           <p className="muted">No bet was made from this pick.</p>

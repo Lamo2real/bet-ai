@@ -29,6 +29,7 @@ import { acceptBlockReason } from './recFormat';
 import { SkippedRow } from './SkippedRow';
 import { useMostVisibleCard, useStickyBarActive } from './stickyBar';
 import { useSkipMorph } from './useSkipMorph';
+import { holdSheet, releaseSheet } from './openSheets';
 import './recommendation.css';
 
 const PriceInstrument = memo(PriceInstrumentImpl);
@@ -118,6 +119,12 @@ const AcceptSheetHost = memo(function AcceptSheetHost({
   const [open, setOpen] = useState(false);
   const [built, setBuilt] = useState(false);
   const refreshPicks = useRefreshRecommendations();
+  // While the sheet is open the picks list keeps this card, whatever a refetch says (openSheets.ts).
+  useEffect(() => {
+    if (!open) return;
+    holdSheet(rec.id);
+    return () => releaseSheet(rec.id);
+  }, [open, rec.id]);
   // The setters are stable, so the handle is made once.
   useImperativeHandle(ref, () => ({
     open: () => {

@@ -5,15 +5,44 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import get_args
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from betai.core.schemas import FixtureSummary, MarketSpec, OddsQuote, PlayerSummary
+from betai.core.confidence import LineupStatus
+from betai.core.schemas import (
+    Certainty,
+    FixtureSummary,
+    MarketSpec,
+    MarketType,
+    OddsQuote,
+    PlayerSummary,
+    RecommendationStatus,
+    Selection,
+)
 from betai.db import models as m
 from betai.services.markets import market_label
 from betai.util import decimal_odds, iso, norm_line, utc
+
+#: The allowed values of the text columns that core reads as literals.
+MARKET_TYPES: tuple[MarketType, ...] = get_args(MarketType)
+SELECTIONS: tuple[Selection, ...] = get_args(Selection)
+LINEUP_STATUSES: tuple[LineupStatus, ...] = get_args(LineupStatus)
+CERTAINTIES: tuple[Certainty, ...] = get_args(Certainty)
+RECOMMENDATION_STATUSES: tuple[RecommendationStatus, ...] = get_args(RecommendationStatus)
+
+
+def as_literal[T: str](allowed: tuple[T, ...], value: str) -> T:
+    """``value`` as one of the ``allowed`` literals.
+
+    A stored value outside them raises, so a bad row fails loudly here instead of reaching core
+    code typed as something it is not (for example an unknown selection settling as UNDER).
+    """
+    for option in allowed:
+        if option == value:
+            return option
+    raise ValueError(f"Unexpected stored value {value!r}; expected one of {', '.join(allowed)}.")
 
 
 def _uniq(ids: Iterable[str]) -> list[str]:
@@ -116,7 +145,9 @@ def to_selection_info(s: m.MarketSelection, mk: m.Market, bookmaker: str) -> Sel
                 "type": mk.market_type,
                 "line": line,
                 "selection": s.selection,
-                "label": market_label(cast(Any, mk.market_type), line, cast(Any, s.selection)),
+                "label": market_label(
+                    as_literal(MARKET_TYPES, mk.market_type), line, as_literal(SELECTIONS, s.selection)
+                ),
                 "settlementRules": mk.settlement_rules,
             }
         ),

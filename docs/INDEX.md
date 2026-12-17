@@ -41,13 +41,16 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | `docs/SECURITY.md` | Threat model, controls and the execution safety rules |
 | `docs/TEST_PLAN.md` | Test strategy, layers and commands |
 | `docs/OPERATIONS.md` | Runbooks for local and AWS operation |
+| `docs/BOOKMAKER_CLOUDBET.md` | Cloudbet adapter (Stage 7, locked): what exists, why real money is not enabled, how it stays off until the owner decides |
+| `docs/reports/RESPONSIVE_TEST_REPORT.md` | Responsive and end-to-end test report (Playwright against the real Python API with DEMO data) |
+| `apps/web/e2e/README.md` | How to run the Playwright end-to-end and responsive suite, ports, projects and reports |
 
 ## AWS and delivery
 
 | Document | Purpose |
 |---|---|
 | `docs/AWS_ARCHITECTURE.md` | Terraform modules, network, IAM boundaries, environments, trade-offs |
-| `docs/DEPLOYMENT.md` | How to bootstrap, plan and apply (never run so far) |
+| `docs/DEPLOYMENT.md` | Bootstrap, plan, apply, first database setup (dev deployed 2026-12-15), grants for new tables, teardown |
 | `docs/COST_ESTIMATE.md` | Monthly cost estimate per stage |
 | `docs/CICD.md` | GitHub Actions workflows and the OIDC setup |
 | `terraform/README.md` | Terraform layout, offline checks, conventions |
@@ -71,7 +74,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 |---|---|
 | `backend/README.md` | Python backend: setup, commands, environment variables, packages |
 | `apps/web/README.md` | Web app: run, environment variables, structure |
-| `terraform/modules/<name>/README.md` | One guide per Terraform module (network, database, auth, web, execution, api, ingestion, monitoring) |
+| `terraform/modules/<name>/README.md` | One guide per Terraform module (network, database, auth, web, execution, api, ingestion, monitoring, waf) |
 | `.claude/skills/*/SKILL.md` | Project skills for Claude Code (aws-deployment, bet-execution-safety-review, football-strategy-development, model-evaluation, odds-market-analysis, responsive-ui-audit) |
 
 ## Diagrams
@@ -88,5 +91,5 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | Trust boundaries | `docs/SECURITY.md` |
 | Stages | `docs/ROADMAP.md` |
 | MCP servers | `docs/MCP_INTEGRATIONS.md` |
-| Recommendation card design-intent drawing and animation | `docs/diagrams/` (see `docs/diagrams/README.md`) |
+| Recommendation card design-intent drawing and animation | `docs/diagrams/` (see `docs/diagrams/README.md` and `docs/diagrams/recommendation-card-design-intent-motion/README.md`) |
 | Screen dimensional drawings (UI-SCR-001 to 011) and motion films | `docs/design/dimensional/sheets/` and `docs/design/dimensional/films/` (see `docs/design/dimensional/README.md`) |

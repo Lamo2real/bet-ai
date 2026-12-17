@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Badge } from '../components/ui/Badge';
+import { BrandLockup } from '../components/ui/Brand';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
-import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, isActive, type NavItem } from './nav';
+import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
@@ -18,16 +19,18 @@ function usePicksWaiting(): number {
   return data?.awaitingRecommendations ?? 0;
 }
 
+const StopIcon = STOP_ITEM.icon;
+
 /** The active item carries aria-current="page" (NavLink sets it). It is the only source of truth for the pill. */
 const ACTIVE = '[aria-current="page"]';
 
 /**
- * Corner badge on the bar and the rail: neutral glass, mono number, "9+" above nine. The spoken label
- * always has the full count ("19 picks waiting for you").
+ * Corner badge on the bar and the rail: neutral glass, mono number, "99+" above 99 (the same count the
+ * sidebar shows). The spoken label always has the full count ("19 picks waiting for you").
  */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks') return null;
-  return <Badge count={waiting} max={9} label="picks waiting for you" className="nav-badge" />;
+  return <Badge count={waiting} label="picks waiting for you" className="nav-badge" />;
 }
 
 /** Sidebar count: quiet mono text after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
@@ -113,7 +116,7 @@ export function BottomNav() {
           </ul>
         </div>
       </LiquidGlass>
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
         <ul className="more-list">
           {palette ? (
             <li>
@@ -155,6 +158,19 @@ export function BottomNav() {
               </li>
             );
           })}
+          <li>
+            {/* Opens the Emergency stop switch, focused. Turning it on is one more deliberate tap there. */}
+            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+              <span className="more-list__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">{STOP_ITEM.label}</span>
+                <span className="more-list__desc">{STOP_ITEM.description}</span>
+              </span>
+              <ChevronRight className="more-list__chevron" aria-hidden="true" />
+            </Link>
+          </li>
           {auth.mode === 'cognito' ? (
             <li>
               <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
@@ -184,9 +200,10 @@ export function NavRail() {
   const trackRef = useRef<HTMLDivElement>(null);
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
-      <div className="nav-rail__brand" aria-hidden="true">
-        <span className="brand-mark" />
-      </div>
+      {/* The mark links home. Plain Link, not NavLink: it never takes aria-current, so the pill ignores it. */}
+      <Link to="/" className="nav-rail__brand" aria-label="bet-ai, Home" viewTransition={transition}>
+        <BrandLockup size={24} markOnly />
+      </Link>
       <div className="nav-rail__track nav-track" ref={trackRef}>
         <SlidingIndicator containerRef={trackRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
         <ul className="nav-rail__list">
@@ -204,6 +221,14 @@ export function NavRail() {
               </li>
             );
           })}
+          <li>
+            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+              <span className="nav-rail__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="nav-rail__label">{STOP_ITEM.short}</span>
+            </Link>
+          </li>
         </ul>
       </div>
       {auth.mode === 'cognito' ? (
@@ -234,11 +259,10 @@ export function Sidebar() {
   return (
     <LiquidGlass as="nav" variant="panel" tint="regular" className="sidebar" aria-label="Main">
       <div className="sidebar__brand">
-        <span className="brand-mark" aria-hidden="true" />
-        <span className="sidebar__brand-text">
-          <span className="sidebar__brand-name">bet-ai</span>
-          <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
-        </span>
+        <Link to="/" className="sidebar__brand-link" aria-label="bet-ai, Home" viewTransition={transition}>
+          <BrandLockup size={16} />
+        </Link>
+        <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
       </div>
       {/* One positioned track for all sections, so the pill glides between them too. */}
       <div className="sidebar__sections nav-track" ref={sectionsRef}>
@@ -261,6 +285,14 @@ export function Sidebar() {
                   </li>
                 );
               })}
+              {section.key === 'system' ? (
+                <li>
+                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+                    <StopIcon className="sidebar__icon" aria-hidden="true" />
+                    <span className="sidebar__label">{STOP_ITEM.label}</span>
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         ))}

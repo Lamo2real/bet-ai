@@ -19,7 +19,7 @@ import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
 import { BET_STATE_INFO, UNSURE_TEXT } from '../common/labels';
 import { settingForBlockCode } from '../../settings/blockCodeSetting';
 import { TableScroll } from '../common/TableScroll';
-import { betTitle, returnFor } from './recFormat';
+import { betTitle, returnForTerms } from './recFormat';
 
 /** One attempt: the idempotency key and the exact figures the person agrees to. */
 export interface Terms {
@@ -47,13 +47,18 @@ function moneyLine(rec: Recommendation): string {
 }
 
 /**
- * What the bet pays back on these terms. For the pick as it was offered this is the server's own
- * figure, so the sheet shows exactly what the card showed; only changed terms are worked out here.
+ * What the bet pays back on these terms. For the pick as it was offered (stake and odds compared as
+ * decimals) this is the server's own figure, so the sheet shows exactly what the card showed; only
+ * changed terms are worked out here.
  */
 function returnOf(rec: Recommendation, terms: Figures): Money | null {
-  const offered =
-    terms.odds === rec.quote.odds && terms.stake.amount === rec.proposedStake.amount && terms.stake.currency === rec.proposedStake.currency;
-  return offered ? rec.potentialReturn : returnFor(terms.stake, terms.odds);
+  return returnForTerms(rec, terms.stake, terms.odds);
+}
+
+/** The reapproval lead says "Nothing was placed." exactly once (the API reason usually ends with it). */
+export function withNothingPlaced(reason: string): string {
+  const text = reason.trim();
+  return /nothing was placed/i.test(text) ? text : `${text} Nothing was placed.`.trim();
 }
 
 function Actions({ children }: { children: ReactNode }) {
@@ -360,7 +365,7 @@ export function reapprovalStep({
     body: (
       <div className="accept-status" role="alert">
         <p className="accept-lead">
-          <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {reason}
+          <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> {withNothingPlaced(reason)}
         </p>
         <CompareTable rec={rec} terms={terms} newTerms={newTerms} />
         <p className="accept-lead">{moneyLine(rec)}</p>

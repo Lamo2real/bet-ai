@@ -8,38 +8,46 @@ import { SegmentedControl } from '../../components/ui/Inputs';
 import { Tabs } from '../../components/ui/Navigation';
 import { EmptyState } from '../../components/ui/States';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { BetCards, BetsTable } from '../../components/features/bets/BetsView';
 
-type TabKey = 'accepted' | 'waiting' | 'problems' | 'open' | 'settled';
+type TabKey = 'all' | 'open' | 'problems' | 'finished';
 
-const TAB_STATES: Record<TabKey, BetIntentState[]> = {
-  accepted: ['BOOKMAKER_ACCEPTED', 'SETTLED', 'VOIDED'],
-  waiting: ['CREATED', 'AWAITING_USER', 'ACCEPTED_BY_USER', 'REVALIDATING', 'SUBMISSION_PENDING'],
+/** The groups split the bets with no overlap: every bet is in All and in exactly one other tab. */
+const TAB_STATES: Record<Exclude<TabKey, 'all'>, readonly BetIntentState[]> = {
+  open: ['CREATED', 'AWAITING_USER', 'ACCEPTED_BY_USER', 'REVALIDATING', 'SUBMISSION_PENDING', 'BOOKMAKER_ACCEPTED'],
   problems: ['BOOKMAKER_REJECTED', 'FAILED', 'SUBMISSION_UNKNOWN'],
-  open: ['BOOKMAKER_ACCEPTED'],
-  settled: ['SETTLED', 'VOIDED'],
+  finished: ['SETTLED', 'VOIDED'],
 };
 
 const TAB_LABEL: Record<TabKey, string> = {
-  accepted: 'Accepted',
-  waiting: 'Waiting',
-  problems: 'Problems',
+  all: 'All',
   open: 'Open',
-  settled: 'Settled',
+  problems: 'Needs attention',
+  finished: 'Finished',
 };
 
 const TAB_EMPTY: Record<TabKey, { title: string; text: string }> = {
-  accepted: { title: 'No accepted bets yet', text: 'Bets show up here once they are placed. Accept a pick to place your first one.' },
-  waiting: { title: 'Nothing is waiting', text: 'Bets that are being checked or sent show up here for a few seconds.' },
-  problems: {
-    title: 'No problems',
-    text: 'Bets that were refused, stopped, or where we are not sure yet if they went through would show up here.',
-  },
+  all: { title: 'No bets yet', text: 'Accept a pick to place your first one.' },
   open: { title: 'No open bets', text: 'Placed bets wait here until the match is over.' },
-  settled: { title: 'No finished bets yet', text: 'When a match is over, its bets move here with the result.' },
+  problems: { title: 'Nothing needs attention', text: 'Refused bets, and bets we are not sure went through, show here.' },
+  finished: { title: 'No finished bets yet', text: 'When a match is over, its bets move here with the result.' },
 };
 
-const TAB_KEYS = Object.keys(TAB_STATES) as TabKey[];
+const TAB_KEYS: TabKey[] = ['all', 'open', 'problems', 'finished'];
+
+/** Older links (the accept sheet, saved bookmarks) used these names. */
+const OLD_TAB: Record<string, TabKey> = { accepted: 'all', waiting: 'open', settled: 'finished' };
+
+function readTab(raw: string | null): TabKey {
+  if (!raw) return 'all';
+  if ((TAB_KEYS as string[]).includes(raw)) return raw as TabKey;
+  return OLD_TAB[raw] ?? 'all';
+}
+
+function inTab(key: TabKey, bet: BetView): boolean {
+  return key === 'all' || TAB_STATES[key].includes(bet.state);
+}
 
 function sortNewest(a: BetView, b: BetView) {
   return b.updatedAtUtc.localeCompare(a.updatedAtUtc);
@@ -48,9 +56,7 @@ function sortNewest(a: BetView, b: BetView) {
 export default function BetsPage() {
   const viewport = useViewport();
   const [params, setParams] = useSearchParams();
-  const tabParam = params.get('tab') as TabKey | null;
-  const tab: TabKey = tabParam && TAB_KEYS.includes(tabParam) ? tabParam : 'accepted';
-  const mode: ExecutionMode = params.get('mode') === 'LIVE' ? 'LIVE' : 'PAPER';
+  const tab = readTab(params.get('tab'));
   const bets = useBets();
   const recsQuery = useRecommendations();
 
@@ -63,6 +69,16 @@ export default function BetsPage() {
   const all = bets.data ?? [];
   const paperCount = all.filter((b) => b.mode === 'PAPER').length;
   const liveCount = all.length - paperCount;
+  // The paper or real money switch only shows once both kinds exist. With one kind, that kind is
+  // shown (real money is locked today, so in practice every bet is a paper bet).
+  const showModes = paperCount > 0 && liveCount > 0;
+  const mode: ExecutionMode = showModes
+    ? params.get('mode') === 'LIVE'
+      ? 'LIVE'
+      : 'PAPER'
+    : liveCount > 0 && paperCount === 0
+      ? 'LIVE'
+      : 'PAPER';
   const inMode = all.filter((b) => b.mode === mode).sort(sortNewest);
 
   const setParam = (key: string, value: string, fallback: string) => {
@@ -73,24 +89,15 @@ export default function BetsPage() {
   };
 
   const renderList = (key: TabKey) => {
-    const list = inMode.filter((b) => TAB_STATES[key].includes(b.state));
+    const list = inMode.filter((b) => inTab(key, b));
     if (list.length === 0) {
-      if (mode === 'LIVE') {
-        return (
-          <EmptyState
-            icon={<Zap />}
-            title="No real-money bets"
-            description="Real-money betting is locked for now. Every bet you make is a paper bet (practice, no real money)."
-          />
-        );
-      }
       return (
         <EmptyState
           icon={<Inbox />}
           title={TAB_EMPTY[key].title}
           description={TAB_EMPTY[key].text}
           action={
-            key === 'accepted' ? (
+            key === 'all' ? (
               <LinkButton to="/picks" variant="secondary">
                 Review picks
               </LinkButton>
@@ -105,37 +112,32 @@ export default function BetsPage() {
 
   return (
     <PageStack>
-      <SegmentedControl<ExecutionMode>
-        label="Which bets"
-        hideLabel
-        value={mode}
-        onChange={(v) => setParam('mode', v, 'PAPER')}
-        options={[
-          // No counts until the bets are loaded: "(0)" on an error screen would be a lie.
-          { value: 'PAPER', label: bets.data ? `Paper bets (${paperCount})` : 'Paper bets', icon: <FlaskConical /> },
-          { value: 'LIVE', label: bets.data ? `Real money (${liveCount})` : 'Real money', icon: <Zap /> },
-        ]}
-      />
-      <p className="bets-intro plate-band">
-        {mode === 'PAPER'
-          ? 'Paper bets are practice. They are tracked like real bets, but no real money moves.'
-          : 'Real-money bets use money in your bookmaker account. This is kept apart from paper bets.'}
-      </p>
+      {showModes ? (
+        <SegmentedControl<ExecutionMode>
+          label="Which bets"
+          hideLabel
+          value={mode}
+          onChange={(v) => setParam('mode', v, 'PAPER')}
+          options={[
+            { value: 'PAPER', label: `Paper bets (${paperCount})`, icon: <FlaskConical /> },
+            { value: 'LIVE', label: `Real money (${liveCount})`, icon: <Zap /> },
+          ]}
+        />
+      ) : null}
+      <StaleNotice queries={[bets]} />
       {bets.isPending ? (
         <LoadingCards count={3} height="4rem" label="Loading your bets" />
-      ) : bets.isError ? (
+      ) : bets.data === undefined ? (
         <QueryError error={bets.error} onRetry={() => void bets.refetch()} retrying={bets.isFetching} title="Your bets didn't load" />
       ) : (
         <Tabs<TabKey>
           label="Bet groups"
           value={tab}
-          onChange={(v) => setParam('tab', v, 'accepted')}
-          items={TAB_KEYS.map((k) => ({
-            value: k,
-            label: TAB_LABEL[k],
-            count: inMode.filter((b) => TAB_STATES[k].includes(b.state)).length,
-            content: renderList(k),
-          }))}
+          onChange={(v) => setParam('tab', v, 'all')}
+          items={TAB_KEYS.map((k) => ({ key: k, count: inMode.filter((b) => inTab(k, b)).length }))
+            // An empty group is a tab to nowhere: only All and the open tab show at zero.
+            .filter(({ key, count }) => count > 0 || key === 'all' || key === tab)
+            .map(({ key, count }) => ({ value: key, label: TAB_LABEL[key], count, content: renderList(key) }))}
         />
       )}
     </PageStack>

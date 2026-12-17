@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setMeta } from '../../api/meta';
 import { META_FIXTURE } from '../../test/metaFixture';
 import { BLOCK_CODE_SETTING, settingForBlockCode } from './blockCodeSetting';
-import { findLeaf, treeHref } from './settingsTree';
+import { findLeaf, treeHref } from './tree';
 
 describe('settingForBlockCode', () => {
   beforeAll(() => setMeta(META_FIXTURE));
@@ -22,7 +22,7 @@ describe('settingForBlockCode', () => {
 
   it('sends each gate to the page that holds its setting', () => {
     expect(settingForBlockCode('GLOBAL_STOP')).toEqual({
-      label: 'Settings > Money & Safety > Emergency stop',
+      label: 'Settings > Money and safety > Emergency stop',
       to: '/settings/money/stop#leaf-money-globalStop',
     });
     expect(settingForBlockCode('TOO_OLD')?.to).toBe('/settings/picks/prices#leaf-picks-maxRecommendationAgeMinutes');

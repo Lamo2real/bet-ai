@@ -30,8 +30,9 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 | `npm run build -w @bet-ai/web` | Type checks, then builds to `apps/web/dist` |
 | `npm run preview -w @bet-ai/web` | Serves the build on port 4173 |
 | `npm run typecheck -w @bet-ai/web` | Type checks only. Node types (`@types/node`, major 22 to match `.nvmrc`) are referenced only from `vite.config.ts` and Node-side tests through `/// <reference types="node" />`, so app code cannot use Node APIs by accident |
-| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (213 tests) |
+| `npm run test -w @bet-ai/web` | Vitest with jsdom and Testing Library (510 tests in 58 files on 2026-12-16) |
 | `npm run test:e2e -w @bet-ai/web` | Playwright suite in `apps/web/e2e`. First run `npx playwright install chromium` |
+| `npm run icons -w @bet-ai/web` | Rebuilds the favicon and app icons in `public/` from the SVG masters in `brand/` (uses the Playwright Chromium) |
 
 ## Sign-in (Cognito)
 
@@ -53,7 +54,7 @@ Local development has **no sign-in**: with `VITE_AUTH_MODE=dev` (or no config at
 | Refresh token | `sessionStorage` | Keeps a reload of the same tab signed in. Gone when the tab closes. Not shared with other tabs, so a new tab asks Cognito again (one click) |
 | PKCE verifier, `state`, return path | `sessionStorage`, only during the redirect | Deleted as soon as the callback is read |
 
-The access token is refreshed quietly about a minute before it expires. After a 401 from the API the app refreshes once and repeats the request once. If that fails too, it shows the sign-in screen. Tokens are never logged.
+The access token is refreshed quietly about a minute before it expires. After a 401 from the API the app refreshes once and repeats the request once. If Cognito refuses the refresh (400 or 401), or the repeat gets a 401 too, it shows the sign-in screen. If the sign-in service only could not be reached, nothing is signed out: the request fails with "Can't reach sign-in. Check your connection.", and after a reload the app shows "We couldn't reach the sign-in service" with Try again (the stored refresh token is kept). Tokens are never logged.
 
 **`/config.json` keys** (Terraform module `api`, resource `aws_s3_object.web_config`, `Cache-Control: no-cache`; all public):
 
@@ -83,16 +84,28 @@ When a new build is deployed while someone has the app open, a small card says *
 - **Build id.** `vite.config.ts` hashes the built files (code, CSS, `index.html`; `BETAI_BUILD_ID` overrides it), writes the id into `<meta name="betai-build">` in `index.html` and into `dist/version.json` (`{"buildId": "..."}`). A commit that does not change the web app (backend, Terraform or docs only) gives the same id, so open tabs are not told about a new version that is not new. The dev server reports `dev` in both places.
 - **Checking.** A visible tab fetches `/version.json?t=<now>` with `cache: 'no-store'` every 5 minutes and once each time the tab becomes visible again. Nothing runs while the tab is hidden. Network errors, a missing file or the HTML fallback page are ignored silently. A rollback to the running build hides the offer.
 - **Later** hides it for that build id. A newer build, or the next full load, shows it again.
-- **Never in the way.** It is non-modal (`role="dialog"`, `aria-modal="false"`, in a polite live region) and never takes the focus. Escape inside it means Later. It waits while any modal is open (the ACCEPT BET sheet, confirmations, the More sheet). While any change is still being saved, or a DON'T BET is still in its 10 second Undo window, the card stays put but Update now shows a spinner and waits (checked again at the click), so a reload never cuts off an accept or takes away Undo.
-- **Out of the way of a skip.** While a DON'T BET can still be undone the card shrinks to one line (a pill with the title and the waiting Update now; the sentence and Later come back after, Escape still means Later). It is the same element, so nothing is announced again. On phones it stays at the bottom while it covers none of the skipped row's buttons (Undo, the reason chips, Send now, with 8 px to spare) and otherwise moves to the top of the window (16 px, the nav inset). Both places are measured from the real layout (bottom bar, sticky decide bar, safe areas) through two zero-size edge markers in the region, again on scroll, resize and when the row changes size (`data-skip-pending` on the row, `data-place` on the region). At 320 x 568 with the sticky decide bar a tall row can reach both ends at some scroll positions; then the card takes the end that covers fewer buttons and a small scroll frees them. At the top it sets no `--update-lift`. Tested in `UpdatePrompt.test.tsx` and in `e2e/update-prompt.spec.ts`, which scrolls the row through the whole window in 24 px steps (before and after a reason is picked) at every phone width from 320 to 480 and asserts nothing is covered from 360 px up.
+- **Never in the way.** It is non-modal (`role="dialog"`, `aria-modal="false"`, in a polite live region) and never takes the focus. Escape inside it means Later. It waits while any modal is open (the ACCEPT BET sheet, confirmations, the More sheet). While any change is still being saved the card stays put but Update now shows a spinner and waits (checked again at the click, which also refuses while a DON'T BET can still be undone), so a reload never cuts off an accept or takes away Undo.
+- **Out of the way of a skip.** While a DON'T BET can still be undone the card steps aside, like it does for a modal, so it never covers Undo, the reason chips or Send now. It comes back once the skip is sent or undone. Tested in `UpdatePrompt.test.tsx` and in `e2e/update-prompt.spec.ts` at phone, tablet and desktop sizes.
 - **Where.** Phones: the content column edges, above the bottom bar (and above the sticky decide bar on Picks). Tablets and desktops: bottom right, lined up with the content column (24 and 32 px). Drawing: `docs/design/dimensional/sheets/012-update.html`.
 - **Development.** Off with `npm run dev`. `VITE_UPDATE_CHECK=on` turns it on (the Playwright suite does, and serves a newer id through `page.route` in `e2e/update-prompt.spec.ts`).
 
 ### What's new after an update
 
-The card also names the release (`release` in `version.json`, taken from `src/whatsnew/releases.json`). After the reload the app opens a **What's new** box with everything that changed since the newest release the person saw: New, Better, Removed or Fixed, in plain words. **Show me** opens each page and lights up the element carrying `data-whatsnew="<anchor>"`; it keeps a "New" pill until the person clicks or focuses it. A first visit shows nothing. The Help page keeps the history. Code: `src/whatsnew/`. **Add a release to the top of `releases.json` with every change a person can see.**
+The card also names the release (`release` in `version.json`, taken from `src/whatsnew/releases.json`). After the reload the app opens a **What's new** box with everything that changed since the newest release the person saw: New, Better, Removed or Fixed, in plain words. A button that names where it goes (**Go to Settings**, or **Show all 3**) opens each page and lights up the element carrying `data-whatsnew="<anchor>"`; it keeps a "New" pill until the person clicks or focuses it. A first visit shows nothing. The Help page keeps the history. Code: `src/whatsnew/`. **Add a release to the top of `releases.json` with every change a person can see.**
 - **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`). Old hashed files under `assets/` are kept, so a tab still on the previous build can load its lazy routes.
 - **Toasts.** While the card is on screen it sets `--update-lift` on `<html>` and toasts stack above it, so neither covers the other's buttons.
+
+## Install as a desktop app
+
+bet-ai is an installable web app (a PWA without offline mode). Once it is served over HTTPS (CloudFront), it can be installed and then opens in its own window with its own icon in the Dock, the taskbar or the Start menu:
+
+- **Chrome or Edge** (macOS, Windows, Linux): the install button at the right of the address bar, or the menu, then **Cast, save and share**, **Install page as app** (Edge: **Apps**, **Install this site as an app**).
+- **Safari on macOS** (Sonoma or later): **File**, **Add to Dock**.
+- **Safari on iPhone or iPad**: **Share**, **Add to Home Screen**.
+
+What makes it installable: `public/manifest.webmanifest` (name `bet-ai`, `start_url` `/`, `display: standalone`, theme and background `#07080b`, which is `--color-base`), linked from `index.html` with `theme-color` and the Apple meta tags. Icons (all in `public/`, built by `npm run icons` from `brand/`): `favicon.svg` (hinted for 16 px), `favicon-32.png`, `favicon.ico` (16, 32 and 48), `apple-touch-icon.png` (180, full bleed), and `icons/` with 192 and 512 (desktop icon on the macOS grid), maskable 192 and 512, and a monochrome 512.
+
+**No service worker, on purpose.** Chrome and Edge install from the manifest alone. A cache would risk showing old prices, bets or balances, so the installed app always loads live from the server like the browser tab does, and it needs a connection. The update card and What's new work the same way in the installed window. Caching: `deploy.yml` uploads the icons with a one day cache and the manifest with `no-cache` (`docs/DEPLOYMENT.md`).
 
 ## Structure
 
@@ -102,7 +115,7 @@ src/
 ├─ app/                        Shell: routes, top bar, navigation (bottom bar on phones, rail and sidebar larger), error pages
 ├─ pages/                      One folder per route: overview, picks, live, bets, accounts, performance, settings, health, help
 ├─ components/
-│  ├─ ui/                      Buttons, inputs, dialogs, bottom sheet, toast, badges, skeletons
+│  ├─ ui/                      Brand mark, buttons, inputs, dialogs, bottom sheet, toast, badges, skeletons
 │  ├─ glass/                   Liquid-glass renderer with fallbacks
 │  ├─ features/                Recommendation card, bets view, charts, help illustrations
 │  ├─ settings/                The settings "orchard" tree, editors and search

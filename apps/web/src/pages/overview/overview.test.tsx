@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import type { ReactNode } from 'react';
 import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import type { Overview } from '../../api/types';
-import { MoneyFacts, contextLine, localDateText, practiceLine, pricesCheckedAt, summarySentence } from './OverviewPage';
+import { FeedProblem, FeedsLine, MoneyFacts, contextLine, localDateText, practiceLine, pricesCheckedAt, summarySentence } from './OverviewPage';
 
 type Feed = Overview['feeds'][number];
+
+const renderRouter = (ui: ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 const base: Overview = {
   awaitingRecommendations: 19,
@@ -56,13 +60,13 @@ describe('Home headline and practice line', () => {
   it('states picks and risk in two sentences', () => {
     expect(summarySentence(base)).toBe('You have 19 picks waiting. Nothing is at risk right now.');
     expect(summarySentence({ ...base, awaitingRecommendations: 1, openBets: 2, openExposure: { amount: '20.00', currency: 'EUR' } })).toBe(
-      'You have 1 pick waiting. EUR 20.00 of practice money is in 2 open bets.',
+      'You have 1 pick waiting. EUR 20.00 of paper money is in 2 open bets.',
     );
   });
 
   it('folds the paper and demo notes into one plain line', () => {
-    expect(practiceLine(base)).toBe('Practice mode with made-up data. No real money.');
-    expect(practiceLine({ mode: 'PAPER', dataSource: 'LIVE' })).toBe('Practice mode. No real money.');
+    expect(practiceLine(base)).toBe('Paper mode with made-up data. No real money.');
+    expect(practiceLine({ mode: 'PAPER', dataSource: 'LIVE' })).toBe('Paper mode. No real money.');
   });
 });
 
@@ -101,11 +105,29 @@ describe('Money facts', () => {
   it('keeps the final labels while loading (skeletons in the figure slots)', () => {
     const { container } = render(<MoneyFacts o={undefined} loading />);
     expect([...container.querySelectorAll('.ov-fact__label > span:first-child')].map((n) => n.textContent)).toEqual([
-      'Practice money',
+      'Paper money',
       'In open bets',
       'Profit or loss',
       'Return on money bet (ROI)',
     ]);
     expect(container.querySelectorAll('.ov-fact__value .skeleton')).toHaveLength(4);
+  });
+});
+
+describe('Data feeds on Home', () => {
+  const feed = (name: string, status: Feed['status']): Feed => ({ name, status, lastUpdateUtc: null }) as Feed;
+
+  it('never lists a feed that is not set up, and says one line while every connected feed works', () => {
+    const feeds = [feed('Odds', 'OK'), feed('Lineups', 'OK'), feed('Licensed odds feed', 'NOT_CONFIGURED')];
+    const { container } = renderRouter(<FeedsLine feeds={feeds} />);
+    expect(container).toHaveTextContent('All 2 data feeds are working.');
+    expect(container).not.toHaveTextContent('Licensed odds feed');
+    expect(renderRouter(<FeedProblem feeds={feeds} />).container).toBeEmptyDOMElement();
+  });
+
+  it('shows a notice, and no line, when a connected feed is slow or down', () => {
+    const feeds = [feed('Odds', 'DEGRADED'), feed('Lineups', 'OK')];
+    expect(renderRouter(<FeedProblem feeds={feeds} />).container).toHaveTextContent('Odds is slow');
+    expect(renderRouter(<FeedsLine feeds={feeds} />).container).toBeEmptyDOMElement();
   });
 });

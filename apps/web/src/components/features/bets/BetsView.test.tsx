@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BetCards, BetHistory, BetsTable, closingLineSentence, resetBetsStagger } from './BetsView';
+import { BetCards, BetHistory, BetsTable, closingLineSentence } from './BetsView';
+import { resetSessionSeen } from '../../../lib/motion/sessionSeen';
 import { demoBet } from '../testing/fixtures';
 import { renderWithProviders } from '../testing/render';
 import { MemoryRouter } from 'react-router-dom';
@@ -87,7 +88,7 @@ describe('ClosingLine in My bets', () => {
 
 describe('BetsTable motion and layout', () => {
   it('staggers rows on the first data of the session only, never again (refetch, tab switch)', () => {
-    resetBetsStagger();
+    resetSessionSeen();
     const first = renderWithProviders(<BetsTable bets={[settled()]} recs={new Map()} />);
     expect(first.container.querySelector('tbody')).toHaveClass('enter-stagger');
     first.unmount();
@@ -98,7 +99,7 @@ describe('BetsTable motion and layout', () => {
   it('drops the stagger class once the first rise is over, so a row added later never rises', () => {
     vi.useFakeTimers();
     try {
-      resetBetsStagger();
+      resetSessionSeen();
       const { container } = renderWithProviders(<BetCards bets={[settled()]} recs={new Map()} />);
       expect(container.querySelector('.bet-cards')).toHaveClass('enter-stagger');
       act(() => {

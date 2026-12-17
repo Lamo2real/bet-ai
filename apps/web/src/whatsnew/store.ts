@@ -68,11 +68,6 @@ export function removeMark(anchor: string) {
   emit();
 }
 
-export function clearMarks() {
-  write(MARKS_KEY, '[]');
-  emit();
-}
-
 function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener('storage', listener);

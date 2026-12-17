@@ -15,21 +15,18 @@ from betai.core.schemas import Evidence
 from betai.core.strategies import (
     FC_THRESHOLDS,
     FORMATION_CHANGE,
-    IMPLEMENTED_SKILLS,
     SLOT_LOADS,
-    STRATEGY_REGISTRY,
     SUPPORTED_FORMATIONS,
     StrategyAbstain,
     StrategyInput,
     StrategySignalResult,
-    default_strategy_toggles,
     formation_change_triggers,
-    get_strategy_meta,
-    get_strategy_skill,
     slot_of,
     usual_formation,
 )
 from demo import NOW, demo_strategy_input_data
+
+from .skillhelpers import expect_abstain, expect_signal, feature, has_reason, prob
 
 FULL_BACK_HISTORY = {
     "appearances": 40,
@@ -115,31 +112,8 @@ def run(mutate: Any = None) -> StrategyAbstain | StrategySignalResult:
     return FORMATION_CHANGE.evaluate(make(mutate))
 
 
-def signal(mutate: Any = None) -> StrategySignalResult:
-    r = run(mutate)
-    assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
-    return r
-
-
-def abstain(mutate: Any = None) -> StrategyAbstain:
-    r = run(mutate)
-    assert isinstance(r, StrategyAbstain), "expected ABSTAIN"
-    return r
-
-
-def prob(r: StrategySignalResult, market: str, line: str | None) -> Decimal:
-    return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
-# Triggers and the positive case --------------------------------------------------------------
-
-
 def test_full_back_in_a_switch_to_a_back_three_fires_with_valid_estimates() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert [s.key for s in r.signals] == ["formation-change"]
     assert "4-3-3 to 3-5-2" in r.signals[0].headline
     assert "wing-back" in r.signals[0].headline
@@ -192,7 +166,7 @@ def test_usual_shape_is_the_team_usual_shape_so_it_abstains() -> None:
     def same(d: dict[str, Any]) -> None:
         d["team"]["formation"]["formation"] = "4-3-3"
 
-    r = abstain(same)
+    r = expect_abstain(run(same))
     assert r.reasons == ["The team is set to use its usual shape (4-3-3), so nothing changes."]
 
 
@@ -313,61 +287,54 @@ def test_slot_mapping_returns_none_for_unknown_shapes_and_positions() -> None:
             assert slot_of(f, pos) in SLOT_LOADS  # type: ignore[arg-type]
 
 
-# Abstain reasons ----------------------------------------------------------------------------
-
-
-def _has(r: StrategyAbstain, text: str) -> bool:
-    return any(text in reason for reason in r.reasons)
-
-
 def test_abstains_without_a_shape_for_this_match() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"] = None
 
-    assert _has(abstain(f), "We do not know the team's shape for this match.")
+    assert has_reason(expect_abstain(run(f)), "We do not know the team's shape for this match.")
 
 
 def test_abstains_when_the_shape_source_is_unknown() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["source"] = "  "
 
-    assert _has(abstain(f), "source of the team's shape")
+    assert has_reason(expect_abstain(run(f)), "source of the team's shape")
 
 
 def test_abstains_when_the_shape_is_uncertain() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["certainty"] = "UNCERTAIN"
 
-    assert _has(abstain(f), "unsure which shape")
+    assert has_reason(expect_abstain(run(f)), "unsure which shape")
 
 
 def test_abstains_when_the_shape_is_stale() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["observedAtUtc"] = "2026-11-29T15:59:00Z"
 
-    assert _has(abstain(f), "shape for this match is too old")
+    assert has_reason(expect_abstain(run(f)), "shape for this match is too old")
 
 
 def test_shape_just_inside_the_freshness_limit_is_fine() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["observedAtUtc"] = "2026-11-29T16:00:00Z"
 
-    signal(f)
+    expect_signal(run(f))
 
 
 def test_abstains_with_fewer_than_five_past_shapes() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formationHistory"] = d["team"]["formationHistory"][-4:]
 
-    r = abstain(f)
-    assert _has(r, "only 4 past matches, we need 5")
+    r = expect_abstain(run(f))
+    assert has_reason(r, "only 4 past matches, we need 5")
 
 
 def test_abstains_when_the_lineup_is_stale() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["lineup"]["observedAtUtc"] = "2026-11-29T15:30:00Z"
 
-    assert _has(abstain(f), "lineup information is too old")
+    assert has_reason(expect_abstain(run(f)), "lineup information is too old")
 
 
 def test_abstains_when_the_lineup_is_stale_without_a_team_lineup() -> None:
@@ -375,21 +342,21 @@ def test_abstains_when_the_lineup_is_stale_without_a_team_lineup() -> None:
         d["team"]["lineup"] = None
         d["timestamps"]["lineupAtUtc"] = "2026-11-29T15:30:00Z"
 
-    assert _has(abstain(f), "lineup information is too old")
+    assert has_reason(expect_abstain(run(f)), "lineup information is too old")
 
 
 def test_abstains_when_there_is_no_lineup() -> None:
     def f(d: dict[str, Any]) -> None:
         d["lineupStatus"] = "UNKNOWN"
 
-    assert _has(abstain(f), "no lineup yet")
+    assert has_reason(expect_abstain(run(f)), "no lineup yet")
 
 
 def test_abstains_when_he_is_not_a_starter() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["lineup"]["starterIds"] = ["pl-demo-8"]
 
-    assert _has(abstain(f), "not in the team's starting lineup")
+    assert has_reason(expect_abstain(run(f)), "not in the team's starting lineup")
 
 
 def test_abstains_when_he_is_injured() -> None:
@@ -404,7 +371,7 @@ def test_abstains_when_he_is_injured() -> None:
             }
         ]
 
-    assert _has(abstain(f), "injured or suspended")
+    assert has_reason(expect_abstain(run(f)), "injured or suspended")
 
 
 def test_abstains_on_uncertain_role_with_an_unofficial_lineup() -> None:
@@ -412,7 +379,7 @@ def test_abstains_on_uncertain_role_with_an_unofficial_lineup() -> None:
         d["matchRole"]["certainty"] = "UNCERTAIN"
         d["lineupStatus"] = "EXPECTED"
 
-    assert _has(abstain(f), "unsure about his role")
+    assert has_reason(expect_abstain(run(f)), "unsure about his role")
 
 
 def test_abstains_on_missing_or_stale_stats() -> None:
@@ -422,8 +389,8 @@ def test_abstains_on_missing_or_stale_stats() -> None:
     def stale(d: dict[str, Any]) -> None:
         d["timestamps"]["statsAtUtc"] = "2026-11-10T06:00:00Z"
 
-    assert _has(abstain(missing), "no player statistics")
-    assert _has(abstain(stale), "statistics are too old")
+    assert has_reason(expect_abstain(run(missing)), "no player statistics")
+    assert has_reason(expect_abstain(run(stale)), "statistics are too old")
 
 
 def test_abstains_on_unsure_or_short_minutes() -> None:
@@ -433,22 +400,22 @@ def test_abstains_on_unsure_or_short_minutes() -> None:
     def short(d: dict[str, Any]) -> None:
         d["expectedMinutes"] = {"minutes": 20, "certainty": "0.9"}
 
-    assert _has(abstain(unsure), "too unsure how long")
-    assert _has(abstain(short), "fewer than 30 minutes")
+    assert has_reason(expect_abstain(run(unsure)), "too unsure how long")
+    assert has_reason(expect_abstain(run(short)), "fewer than 30 minutes")
 
 
 def test_abstains_on_a_short_playing_history() -> None:
     def f(d: dict[str, Any]) -> None:
         d["history"] = {"DEFENSIVE": dict(FULL_BACK_HISTORY, minutes=400, appearances=5)}
 
-    assert _has(abstain(f), "Not enough past playing time")
+    assert has_reason(expect_abstain(run(f)), "Not enough past playing time")
 
 
 def test_abstains_on_a_shape_we_cannot_map() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["formation"] = "4-1-2-1-2"
 
-    assert _has(abstain(f), "cannot map players to slots")
+    assert has_reason(expect_abstain(run(f)), "cannot map players to slots")
 
 
 def test_abstains_when_his_position_has_no_slot_in_the_new_shape() -> None:
@@ -456,7 +423,7 @@ def test_abstains_when_his_position_has_no_slot_in_the_new_shape() -> None:
         d["player"]["usualPosition"] = "RW"
         d["matchRole"]["position"] = "RW"
 
-    assert _has(abstain(f), "cannot tell which job he has")
+    assert has_reason(expect_abstain(run(f)), "cannot tell which job he has")
 
 
 def test_abstains_when_the_new_shape_does_not_change_his_job() -> None:
@@ -466,11 +433,9 @@ def test_abstains_when_the_new_shape_does_not_change_his_job() -> None:
         d["matchRole"]["position"] = "ST"
         d["team"]["formation"]["formation"] = "4-2-3-1"
 
-    r = abstain(f)
-    assert _has(r, "does not change his job enough")
+    r = expect_abstain(run(f))
+    assert has_reason(r, "does not change his job enough")
 
-
-# Leakage ------------------------------------------------------------------------------------
 
 FUTURE = "2026-11-29T18:30:00Z"
 
@@ -505,15 +470,12 @@ def test_future_dated_data_abstains(where: str) -> None:
         else:
             d["matchRole"]["observedAtUtc"] = FUTURE
 
-    r = abstain(f)
+    r = expect_abstain(run(f))
     assert r.reasons[0].startswith("Some data is dated after the decision time.")
 
 
-# Evidence: FACT versus INFERENCE -------------------------------------------------------------
-
-
 def test_announced_shape_is_a_fact_and_the_slot_is_an_inference() -> None:
-    r = signal()
+    r = expect_signal(run())
     kinds = [e.kind for e in r.evidence]
     assert kinds[0] == "STATISTIC"
     assert "4-3-3 in 4 of its last 5 matches" in r.evidence[0].text
@@ -533,7 +495,7 @@ def test_inferred_shape_is_never_a_fact() -> None:
     def f(d: dict[str, Any]) -> None:
         d["team"]["formation"]["certainty"] = "INFERRED"
 
-    r = signal(f)
+    r = expect_signal(run(f))
     assert not any(e.kind == "FACT" and "shape" in e.text for e in r.evidence)
     inferred = next(e for e in r.evidence if "has not been announced" in e.text)
     assert inferred.kind == "INFERENCE"
@@ -544,16 +506,13 @@ def test_expected_lineup_role_is_an_inference_only() -> None:
         d["lineupStatus"] = "EXPECTED"
         d["matchRole"]["certainty"] = "INFERRED"
 
-    r = signal(f)
+    r = expect_signal(run(f))
     role = [e for e in r.evidence if "lineup" in e.text and "Leo Marwick" in e.text]
     assert role and all(e.kind == "INFERENCE" for e in role)
 
 
-# Probabilities ------------------------------------------------------------------------------
-
-
 def test_matches_the_documented_formula_for_shots_over_half() -> None:
-    r = signal()
+    r = expect_signal(run())
     # 20 shots in 3500 minutes, full-back (1.0) to wing-back (1.4), 85 minutes, context 1.
     rate = Decimal(20) / Decimal(3500) * 90 * Decimal("1.4")
     lam = rate * 85 / 90
@@ -562,7 +521,7 @@ def test_matches_the_documented_formula_for_shots_over_half() -> None:
 
 
 def test_lines_are_ordered() -> None:
-    r = signal()
+    r = expect_signal(run())
     for market, lines in (
         ("PLAYER_SHOTS", ("0.5", "1.5", "2.5")),
         ("PLAYER_PASSES", ("19.5", "29.5", "39.5", "49.5", "59.5")),
@@ -578,7 +537,7 @@ def test_more_minutes_means_higher_probabilities() -> None:
     def short(d: dict[str, Any]) -> None:
         d["expectedMinutes"] = {"minutes": 45, "certainty": "0.8"}
 
-    a, b = signal(short), signal()
+    a, b = expect_signal(run(short)), expect_signal(run())
     # Lines outside the 0.05 to 0.95 band are left out, so compare the lines both runs kept.
     short_p = {(e.market, e.line): Decimal(e.probability) for e in a.estimates}
     long_p = {(e.market, e.line): Decimal(e.probability) for e in b.estimates}
@@ -590,7 +549,7 @@ def test_more_minutes_means_higher_probabilities() -> None:
 
 
 def test_direction_follows_the_slot_change() -> None:
-    r = signal()
+    r = expect_signal(run())
     # A wing-back shoots and assists more than a full-back, and tackles less.
     assert Decimal(feature(r, "formation.shots_ratio")) > 1
     assert Decimal(feature(r, "formation.assists_ratio")) > 1
@@ -599,12 +558,12 @@ def test_direction_follows_the_slot_change() -> None:
     def to_back_five(d: dict[str, Any]) -> None:
         d["team"]["formation"]["formation"] = "5-3-2"
 
-    deep = signal(to_back_five)
+    deep = expect_signal(run(to_back_five))
     assert prob(deep, "PLAYER_SHOTS", "0.5") < prob(r, "PLAYER_SHOTS", "0.5")
 
 
 def test_sensitivity_does_not_depend_on_the_direction_of_the_change() -> None:
-    up = signal()
+    up = expect_signal(run())
 
     def mirror(d: dict[str, Any]) -> None:
         # Usual shape 3-5-2 with him at RWB, now 4-3-3 with him at RB: shots fall.
@@ -614,7 +573,7 @@ def test_sensitivity_does_not_depend_on_the_direction_of_the_change() -> None:
         for rec in d["team"]["formationHistory"]:
             rec["formation"] = "3-5-2"
 
-    down = signal(mirror)
+    down = expect_signal(run(mirror))
     assert Decimal(feature(down, "formation.shots_ratio")) < 1
     s_up = Decimal(feature(up, "model.assumption_sensitivity"))
     s_down = Decimal(feature(down, "model.assumption_sensitivity"))
@@ -630,7 +589,7 @@ def test_ratio_is_clamped() -> None:
         d["matchRole"]["position"] = "ST"
         d["history"] = {"MIDFIELD": dict(FULL_BACK_HISTORY)}
 
-    r = signal(f)
+    r = expect_signal(run(f))
     for key in ("shots", "passes", "tackles", "assists"):
         ratio = Decimal(feature(r, f"formation.{key}_ratio"))
         assert FC_THRESHOLDS.ratio_min <= ratio <= FC_THRESHOLDS.ratio_max
@@ -643,7 +602,7 @@ def test_without_pass_and_tackle_counts_only_shots_and_assists_are_estimated() -
         del h["tackles"]
         d["history"] = {"DEFENSIVE": h}
 
-    r = signal(f)
+    r = expect_signal(run(f))
     assert {e.market for e in r.estimates} == {"PLAYER_SHOTS", "PLAYER_ASSIST"}
 
 
@@ -654,7 +613,7 @@ def test_only_markets_that_move_get_estimates() -> None:
         d["player"]["usualPosition"] = "CB"
         d["matchRole"]["position"] = "CB"
 
-    r = signal(f)
+    r = expect_signal(run(f))
     assert {e.market for e in r.estimates} == {
         "PLAYER_SHOTS",
         "PLAYER_PASSES",
@@ -668,29 +627,21 @@ def test_only_markets_that_move_get_estimates() -> None:
         d["matchRole"]["position"] = "DM"
         d["team"]["formation"]["formation"] = "4-2-3-1"
 
-    r2 = signal(g)
+    r2 = expect_signal(run(g))
     assert "PLAYER_PASSES" not in {e.market for e in r2.estimates}
     assert "PLAYER_TACKLES" in {e.market for e in r2.estimates}
 
 
 def test_deterministic_and_history_order_does_not_matter() -> None:
-    a = signal()
-    b = signal()
+    a = expect_signal(run())
+    b = expect_signal(run())
     assert a.model_dump() == b.model_dump()
 
     def shuffled(d: dict[str, Any]) -> None:
         h = d["team"]["formationHistory"]
         d["team"]["formationHistory"] = [h[3], h[0], h[5], h[1], h[4], h[2]]
 
-    assert signal(shuffled).model_dump() == a.model_dump()
-
-
-def test_no_floats_anywhere_in_the_output() -> None:
-    r = signal()
-    for e in r.estimates:
-        assert isinstance(e.probability, str)
-    for f in r.features:
-        assert not isinstance(f.value, float)
+    assert expect_signal(run(shuffled)).model_dump() == a.model_dump()
 
 
 def test_rejects_float_numbers_in_the_input() -> None:
@@ -704,7 +655,7 @@ def test_rejects_float_numbers_in_the_input() -> None:
 
 
 def test_text_has_no_dashes_used_as_punctuation() -> None:
-    r = signal()
+    r = expect_signal(run())
     texts = [s.headline for s in r.signals] + [e.text for e in r.evidence]
     texts += [FORMATION_CHANGE.plain_description, FORMATION_CHANGE.description]
 
@@ -712,24 +663,9 @@ def test_text_has_no_dashes_used_as_punctuation() -> None:
         d["team"]["formation"] = None
         d["team"]["formationHistory"] = []
 
-    texts += abstain(everything_wrong).reasons
+    texts += expect_abstain(run(everything_wrong)).reasons
     for t in texts:
         assert re.search("[\u2013\u2014]|--", t) is None, t
-
-
-# Registry -----------------------------------------------------------------------------------
-
-
-def test_registered_as_implemented() -> None:
-    meta = get_strategy_meta("formation-change")
-    assert meta is not None
-    assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.0.2" == FORMATION_CHANGE.version
-    assert list(meta.relevant_markets) == list(FORMATION_CHANGE.relevant_markets)
-    assert IMPLEMENTED_SKILLS["formation-change"] is FORMATION_CHANGE
-    assert get_strategy_skill("formation-change") is FORMATION_CHANGE
-    assert default_strategy_toggles()["formation-change"] is True
-    assert len(STRATEGY_REGISTRY) == 12
 
 
 def test_old_inputs_without_formation_data_simply_abstain() -> None:
@@ -739,14 +675,11 @@ def test_old_inputs_without_formation_data_simply_abstain() -> None:
     assert isinstance(r, StrategyAbstain)
 
 
-# Probability limits ---------------------------------------------------------------------------
-
-
 def test_no_estimate_is_ever_near_certain() -> None:
     def heavy_passer(d: dict[str, Any]) -> None:
         d["history"]["DEFENSIVE"]["passes"] = 4800  # about 123 per 90: every low line is a lock
 
-    r = signal(heavy_passer)
+    r = expect_signal(run(heavy_passer))
     cap = FC_THRESHOLDS.max_estimate_probability
     for e in r.estimates:
         assert Decimal(e.probability) <= cap

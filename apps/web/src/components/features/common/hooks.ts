@@ -2,9 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { useSettings } from '../../../api/hooks';
 import { DEFAULT_TIME_ZONE } from '../../../lib/format';
 
-// ---------------------------------------------------------------------------
 // One shared clock for every countdown on screen (one timer, not one per card).
-// ---------------------------------------------------------------------------
 
 const TICK_MS = 1000;
 let now = Date.now();

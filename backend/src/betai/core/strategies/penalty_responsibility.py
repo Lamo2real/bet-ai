@@ -40,9 +40,12 @@ from typing import Literal, NamedTuple
 
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType
-from ..timeutil import minutes_between, parse_ms
+from ..timeutil import parse_ms
+from .gates import lineup_age_reasons, minutes_reasons, stats_reasons
 from .poisson import over_line_threshold, poisson_at_least
+from .rates import NINETY_MINUTES, SHOTS_ON_TARGET_LINES, context_multiplier, is_older_than, percent
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     MarketEstimate,
     PlayerAvailability,
@@ -57,7 +60,7 @@ from .types import (
     StrategySkill,
     TeamLineup,
     TeamSetPieceVolume,
-    input_observation_times,
+    has_future_data,
 )
 
 PENALTY_RESPONSIBILITY_KEY = "penalty-responsibility"
@@ -134,8 +137,6 @@ PR_THRESHOLDS = _Thresholds(
     referee_factor_max=Decimal("1.25"),
 )
 
-_SOT_LINES = ("0.5", "1.5")
-
 OrderBasis = Literal["CONFIRMED_ORDER", "INFERRED_ORDER", "HISTORY"]
 
 
@@ -170,16 +171,6 @@ class _Model(NamedTuple):
     open_sot90: Decimal
     ctx: Decimal
     referee: _Referee
-
-
-_LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
-
-
-def _age_over(stamp: str | None, now: str, limit_minutes: int) -> bool:
-    if stamp is None:
-        return True
-    age = minutes_between(stamp, now)
-    return age is None or age > limit_minutes
 
 
 def _penalty_records(inp: StrategyInput) -> list[SetPieceTakerRecord]:
@@ -240,7 +231,7 @@ def _usual_absence(
         news is not None
         and news.status in ("INJURED", "SUSPENDED")
         and news.certainty != "UNCERTAIN"
-        and not _age_over(news.observed_at_utc, inp.now, PR_THRESHOLDS.max_availability_age_minutes)
+        and not is_older_than(news.observed_at_utc, inp.now, PR_THRESHOLDS.max_availability_age_minutes)
     ):
         return _Usual(usual, "AVAILABILITY", news), None
     return None, (
@@ -313,20 +304,17 @@ def _stat_reasons(inp: StrategyInput, lineup: TeamLineup, records: list[SetPiece
     stats_limit = t.max_stats_age_days * 24 * 60
     window_limit = t.max_window_end_age_days * 24 * 60
     reasons: list[str] = []
-    if _age_over(lineup.observed_at_utc, inp.now, t.max_lineup_age_minutes):
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    elif _age_over(inp.timestamps.stats_at_utc, inp.now, stats_limit):
-        reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
+    # The team sheet is what names the takers, so its own observation time counts here.
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes, [lineup.observed_at_utc])
+    reasons += stats_reasons(inp, t.max_stats_age_days)
     if any(
-        _age_over(r.observed_at_utc, inp.now, stats_limit)
-        or _age_over(r.window_end_utc, inp.now, window_limit)
+        is_older_than(r.observed_at_utc, inp.now, stats_limit)
+        or is_older_than(r.window_end_utc, inp.now, window_limit)
         for r in records
     ):
         reasons.append("The penalty taker history is out of date.")
     order = _penalty_order(inp)
-    if order is not None and _age_over(order.observed_at_utc, inp.now, stats_limit):
+    if order is not None and is_older_than(order.observed_at_utc, inp.now, stats_limit):
         reasons.append(f"The penalty taker list is too old (older than {t.max_stats_age_days} days).")
     return reasons
 
@@ -341,7 +329,7 @@ def _volume_reasons(inp: StrategyInput, volume: TeamSetPieceVolume | None) -> li
             f"The team penalty count covers too few matches ({volume.matches}, "
             f"we need {t.min_volume_matches})."
         )
-    if _age_over(volume.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60) or _age_over(
+    if is_older_than(volume.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60) or is_older_than(
         volume.window_end_utc, inp.now, t.max_window_end_age_days * 24 * 60
     ):
         reasons.append("The team penalty count is out of date.")
@@ -351,10 +339,7 @@ def _volume_reasons(inp: StrategyInput, volume: TeamSetPieceVolume | None) -> li
 def _player_reasons(inp: StrategyInput) -> list[str]:
     t = PR_THRESHOLDS
     reasons: list[str] = []
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     total_minutes = sum((h.minutes for h in inp.history.values()), Decimal(0))
     if total_minutes < t.min_history_minutes:
         reasons.append(
@@ -378,9 +363,9 @@ def _referee(inp: StrategyInput) -> _Referee:
     # A referee with no past matches in the window says nothing about him: no factor, no evidence.
     if ref.matches <= 0 or ref.penalties_awarded < 0:
         return _NO_REFEREE
-    if _age_over(ref.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60):
+    if is_older_than(ref.observed_at_utc, inp.now, t.max_stats_age_days * 24 * 60):
         return _NO_REFEREE
-    if _age_over(ref.assigned_at_utc, inp.now, t.max_window_end_age_days * 24 * 60):
+    if is_older_than(ref.assigned_at_utc, inp.now, t.max_window_end_age_days * 24 * 60):
         return _NO_REFEREE
     league = ref.league_penalties_per_match
     rate = (dec(ref.penalties_awarded) + league * t.referee_prior_matches) / (
@@ -412,11 +397,7 @@ def _model(inp: StrategyInput, volume: TeamSetPieceVolume, own: SetPieceTakerRec
     pen_sot = max_dec(pen_goals, pen_taken * t.penalty_on_target_rate)
     open_goals = max_dec(Decimal(0), dec(sum(h.goals for h in histories)) - pen_goals)
     open_sot = max_dec(Decimal(0), dec(sum(h.shots_on_target for h in histories)) - pen_sot)
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
-    )
-    ctx = max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
+    ctx = context_multiplier(inp, t.context_min, t.context_max)
     return _Model(
         pens90=pens90,
         conversion=conversion,
@@ -558,7 +539,7 @@ def _build_evidence(
             text=(
                 f"The team won {volume.penalties_won} penalties in its last {volume.matches} matches. "
                 f"Our estimate: about {dec_to_string(to_places(m.pens90, 2))} penalties per 90 minutes, "
-                f"and he would score about {dec_to_string(to_places(m.conversion * 100, 0))} in 100."
+                f"and he would score about {percent(m.conversion)} in 100."
             ),
             source=volume.source,
             observed_at_utc=volume.observed_at_utc,
@@ -593,7 +574,7 @@ def _build_evidence(
                 kind="INFERENCE",
                 text=(
                     "Pulled toward the league average because one referee's sample is small, we expect "
-                    f"about {dec_to_string(to_places(m.referee.factor * 100, 0))} penalties for every 100 "
+                    f"about {percent(m.referee.factor)} penalties for every 100 "
                     "a typical referee would give. Our reading, with a cap, not a fact."
                 ),
                 source=f"{PENALTY_RESPONSIBILITY_KEY} v{PENALTY_RESPONSIBILITY_VERSION}",
@@ -616,11 +597,8 @@ def _abstain(reasons: list[str]) -> StrategyAbstain:
 @core_context
 def evaluate_penalty_responsibility(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     reasons: list[str] = []
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None and any(
-        (ms := parse_ms(s)) is not None and ms > now_ms for s in input_observation_times(inp)
-    ):
-        reasons.append(_LEAKAGE)
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
 
     lineup = inp.team.lineup
     if lineup is None or lineup.status == "UNKNOWN":
@@ -671,7 +649,7 @@ def evaluate_penalty_responsibility(inp: StrategyInput) -> StrategyAbstain | Str
                 "OVER",
                 poisson_at_least(lambda_sot, over_line_threshold(line)),
             )
-            for line in _SOT_LINES
+            for line in SHOTS_ON_TARGET_LINES
         ),
     ]
 
@@ -679,7 +657,7 @@ def evaluate_penalty_responsibility(inp: StrategyInput) -> StrategyAbstain | Str
     low = _goal_probability(m, minutes * Decimal("0.85"), nxt.take_share * Decimal("0.8"), Decimal("0.8"))
     high = _goal_probability(
         m,
-        min(Decimal(90), minutes * Decimal("1.15")),
+        min(NINETY_MINUTES, minutes * Decimal("1.15")),
         min_dec(Decimal(1), nxt.take_share * Decimal("1.2")),
         Decimal("1.2"),
     )

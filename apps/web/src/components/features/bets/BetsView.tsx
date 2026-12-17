@@ -31,6 +31,7 @@ import { TableScroll } from '../common/TableScroll';
 import { useNow, useTimeZone } from '../common/hooks';
 import { BET_RESULT_INFO, BET_STATE_INFO } from '../common/labels';
 import { formatClock } from '../recommendation/recFormat';
+import { useSeenOnce } from '../../../lib/motion/sessionSeen';
 import '../common/features.css';
 import './bets.css';
 
@@ -95,24 +96,17 @@ export function BetResultText({ bet }: { bet: BetIntent }) {
   return <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />;
 }
 
-/** Lists that already rose in this session: rows stagger on the first data only, never on refetch. */
-const staggeredLists = new Set<string>();
-
-/** Test helper. */
-export function resetBetsStagger(): void {
-  staggeredLists.clear();
-}
-
 /**
  * Longest first-load rise: the stagger cap (200 ms) plus one entrance (220 ms), with headroom.
  * After it the class comes off, so a row added by a refetch or a history row shown later never rises.
  */
 const STAGGER_DONE_MS = 600;
 
+/** Rows stagger on the list's first data in this tab only, never on a refetch or a revisit. */
 function useFirstLoadStagger(key: string): boolean {
-  const [play, setPlay] = useState(() => !staggeredLists.has(key));
+  const first = useSeenOnce(`bets-list:${key}`);
+  const [play, setPlay] = useState(first);
   useEffect(() => {
-    staggeredLists.add(key);
     if (!play) return;
     const t = window.setTimeout(() => setPlay(false), STAGGER_DONE_MS);
     return () => window.clearTimeout(t);
