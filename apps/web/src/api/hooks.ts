@@ -3,7 +3,7 @@
  * Pages use these; they never call fetch directly.
  */
 import { useAuthReady } from '../auth/AuthProvider';
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, callWithBody } from './client';
 import type {
   AcceptRecommendationRequest,
@@ -55,22 +55,63 @@ export function useMe() {
   });
 }
 
+/**
+ * Key and fetch function of every list a tab shows, shared by the hooks below and by the prefetch on
+ * hover and idle (./prefetch.ts), so a prefetched answer is exactly the one the page reads. GET only.
+ */
+export const queries = {
+  overview: () =>
+    queryOptions({
+      queryKey: queryKeys.overview,
+      queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/overview', { signal })),
+    }),
+  recommendations: (filter?: RecommendationFilter) =>
+    queryOptions({
+      queryKey: queryKeys.recommendations(filter),
+      queryFn: async ({ signal }) =>
+        (await callWithBody(() => api.GET('/v1/recommendations', { params: { query: compact(filter) }, signal })))
+          .recommendations,
+    }),
+  bets: (filter?: BetsFilter) =>
+    queryOptions({
+      queryKey: queryKeys.bets(filter),
+      queryFn: async ({ signal }) =>
+        (await callWithBody(() => api.GET('/v1/bets', { params: { query: compact(filter) }, signal }))).bets,
+    }),
+  fixtures: () =>
+    queryOptions({
+      queryKey: queryKeys.fixtures,
+      queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/fixtures', { signal })),
+    }),
+  accounts: () =>
+    queryOptions({
+      queryKey: queryKeys.accounts,
+      queryFn: async ({ signal }) => (await callWithBody(() => api.GET('/v1/accounts', { signal }))).accounts,
+    }),
+  performance: () =>
+    queryOptions({
+      queryKey: queryKeys.performance,
+      queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/performance', { signal })),
+    }),
+  settings: () =>
+    queryOptions({
+      queryKey: queryKeys.settings,
+      queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/settings', { signal })),
+      staleTime: 5 * 60_000,
+    }),
+  systemHealth: () =>
+    queryOptions({
+      queryKey: queryKeys.systemHealth,
+      queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/system/health', { signal })),
+    }),
+};
+
 export function useOverview() {
-  return useQuery({
-    queryKey: queryKeys.overview,
-    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/overview', { signal })),
-    refetchInterval: 60_000,
-  });
+  return useQuery({ ...queries.overview(), refetchInterval: 60_000 });
 }
 
 export function useRecommendations(filter?: RecommendationFilter) {
-  return useQuery({
-    queryKey: queryKeys.recommendations(filter),
-    queryFn: async ({ signal }) =>
-      (await callWithBody(() => api.GET('/v1/recommendations', { params: { query: compact(filter) }, signal })))
-        .recommendations,
-    refetchInterval: 30_000,
-  });
+  return useQuery({ ...queries.recommendations(filter), refetchInterval: 30_000 });
 }
 
 export function useRecommendation(id: string | undefined) {
@@ -99,9 +140,7 @@ export function isStillSending(bet: Pick<BetIntent, 'state' | 'updatedAtUtc'>, n
 
 export function useBets(filter?: BetsFilter) {
   return useQuery({
-    queryKey: queryKeys.bets(filter),
-    queryFn: async ({ signal }) =>
-      (await callWithBody(() => api.GET('/v1/bets', { params: { query: compact(filter) }, signal }))).bets,
+    ...queries.bets(filter),
     refetchInterval: (query) => (query.state.data?.some((b) => isStillSending(b)) ? SENDING_POLL_MS : false),
   });
 }
@@ -116,25 +155,15 @@ export function useBet(id: string | undefined) {
 }
 
 export function useFixtures() {
-  return useQuery({
-    queryKey: queryKeys.fixtures,
-    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/fixtures', { signal })),
-    refetchInterval: 60_000,
-  });
+  return useQuery({ ...queries.fixtures(), refetchInterval: 60_000 });
 }
 
 export function useAccounts() {
-  return useQuery({
-    queryKey: queryKeys.accounts,
-    queryFn: async ({ signal }) => (await callWithBody(() => api.GET('/v1/accounts', { signal }))).accounts,
-  });
+  return useQuery(queries.accounts());
 }
 
 export function usePerformance() {
-  return useQuery({
-    queryKey: queryKeys.performance,
-    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/performance', { signal })),
-  });
+  return useQuery(queries.performance());
 }
 
 export function useNotifications() {
@@ -149,20 +178,11 @@ export function useNotifications() {
 export function useSettings() {
   // Also used by the appearance provider, which sits above the sign-in gate: wait for the token.
   const ready = useAuthReady();
-  return useQuery({
-    enabled: ready,
-    queryKey: queryKeys.settings,
-    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/settings', { signal })),
-    staleTime: 5 * 60_000,
-  });
+  return useQuery({ ...queries.settings(), enabled: ready });
 }
 
 export function useSystemHealth() {
-  return useQuery({
-    queryKey: queryKeys.systemHealth,
-    queryFn: ({ signal }) => callWithBody(() => api.GET('/v1/system/health', { signal })),
-    refetchInterval: 30_000,
-  });
+  return useQuery({ ...queries.systemHealth(), refetchInterval: 30_000 });
 }
 
 function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {

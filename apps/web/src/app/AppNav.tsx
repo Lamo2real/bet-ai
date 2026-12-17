@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { ChevronRight, LogOut, Search } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
@@ -9,7 +9,7 @@ import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
 import { ADMIN_ITEM, GET_APP_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
-import { useRouteTransition } from './useRouteTransition';
+import { PrefetchLink, TabLink } from './prefetch/PrefetchLink';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
 
@@ -65,7 +65,6 @@ export function BottomNav() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
-  const transition = useRouteTransition();
   const [moreOpen, setMoreOpen] = useState(false);
   const nav = useNavItems();
   const moreActive = nav.more.some((i) => isActive(i, pathname)) || isActive(GET_APP_ITEM, pathname);
@@ -93,7 +92,7 @@ export function BottomNav() {
               const Icon = item.icon;
               return (
                 <li key={item.key}>
-                  <NavLink to={item.to} end={item.to === '/'} className="bottom-nav__item" viewTransition={transition}>
+                  <TabLink to={item.to} end={item.to === '/'} className="bottom-nav__item">
                     <span className="bottom-nav__icon">
                       <Icon aria-hidden="true" />
                       {item.key === 'picks' ? <Badge count={waiting} max={9} label="waiting" className="nav-badge" silent /> : null}
@@ -101,7 +100,7 @@ export function BottomNav() {
                     <span className="visually-hidden">
                       {item.key === 'picks' && waiting > 0 ? `${item.short}, ${waiting} waiting` : item.short}
                     </span>
-                  </NavLink>
+                  </TabLink>
                 </li>
               );
             })}
@@ -170,7 +169,7 @@ export function BottomNav() {
             const Icon = item.icon;
             return (
               <li key={item.key}>
-                <NavLink to={item.to} className="more-list__item" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+                <TabLink to={item.to} className="more-list__item" onClick={() => setMoreOpen(false)}>
                   <span className="more-list__icon">
                     <Icon aria-hidden="true" />
                   </span>
@@ -179,13 +178,13 @@ export function BottomNav() {
                     <span className="more-list__desc">{item.description}</span>
                   </span>
                   <ChevronRight className="more-list__chevron" aria-hidden="true" />
-                </NavLink>
+                </TabLink>
               </li>
             );
           })}
           <li>
             {/* Opens the Emergency stop switch, focused. Turning it on is one more deliberate tap there. */}
-            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+            <PrefetchLink to={STOP_ITEM.to} className="more-list__item nav-stop" data-whatsnew="nav-stop" onClick={() => setMoreOpen(false)}>
               <span className="more-list__icon">
                 <StopIcon aria-hidden="true" />
               </span>
@@ -194,10 +193,10 @@ export function BottomNav() {
                 <span className="more-list__desc">{STOP_ITEM.description}</span>
               </span>
               <ChevronRight className="more-list__chevron" aria-hidden="true" />
-            </Link>
+            </PrefetchLink>
           </li>
           <li>
-            <NavLink to={GET_APP_ITEM.to} className="more-list__item" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+            <TabLink to={GET_APP_ITEM.to} className="more-list__item" onClick={() => setMoreOpen(false)}>
               <span className="more-list__icon">
                 <GetAppIcon aria-hidden="true" />
               </span>
@@ -206,7 +205,7 @@ export function BottomNav() {
                 <span className="more-list__desc">{GET_APP_ITEM.description}</span>
               </span>
               <ChevronRight className="more-list__chevron" aria-hidden="true" />
-            </NavLink>
+            </TabLink>
           </li>
         </ul>
       </BottomSheet>
@@ -219,15 +218,14 @@ export function NavRail() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
-  const transition = useRouteTransition();
   const nav = useNavItems();
   const trackRef = useRef<HTMLDivElement>(null);
   return (
     <LiquidGlass as="nav" variant="navbar" tint="regular" className="nav-rail" aria-label="Main">
       {/* The mark links home. Plain Link, not NavLink: it never takes aria-current, so the pill ignores it. */}
-      <Link to="/" className="nav-rail__brand" aria-label="bet-ai, Home" viewTransition={transition}>
+      <PrefetchLink to="/" className="nav-rail__brand" aria-label="bet-ai, Home">
         <BrandLockup size={24} markOnly />
-      </Link>
+      </PrefetchLink>
       <div className="nav-rail__track nav-track" ref={trackRef}>
         <SlidingIndicator containerRef={trackRef} selector={ACTIVE} selectedKey={pathname} axis="y" className="nav-pill" />
         <ul className="nav-rail__list">
@@ -235,32 +233,32 @@ export function NavRail() {
             const Icon = item.icon;
             return (
               <li key={item.key}>
-                <NavLink to={item.to} end={item.to === '/'} className="nav-rail__item" viewTransition={transition}>
+                <TabLink to={item.to} end={item.to === '/'} className="nav-rail__item">
                   <span className="nav-rail__icon">
                     <Icon aria-hidden="true" />
                     <ItemBadge item={item} waiting={waiting} />
                   </span>
                   <span className="nav-rail__label">{item.short}</span>
-                </NavLink>
+                </TabLink>
               </li>
             );
           })}
           <li>
-            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+            <PrefetchLink to={STOP_ITEM.to} className="nav-rail__item nav-stop" data-whatsnew="nav-stop">
               <span className="nav-rail__icon">
                 <StopIcon aria-hidden="true" />
               </span>
               <span className="nav-rail__label">{STOP_ITEM.short}</span>
-            </Link>
+            </PrefetchLink>
           </li>
         </ul>
       </div>
-      <NavLink to={GET_APP_ITEM.to} className="nav-rail__item nav-rail__getapp" viewTransition={transition}>
+      <TabLink to={GET_APP_ITEM.to} className="nav-rail__item nav-rail__getapp">
         <span className="nav-rail__icon">
           <GetAppIcon aria-hidden="true" />
         </span>
         <span className="nav-rail__label">{GET_APP_ITEM.short}</span>
-      </NavLink>
+      </TabLink>
       {auth.mode === 'cognito' ? (
         <button type="button" className="nav-rail__item nav-rail__signout" onClick={auth.signOut}>
           <span className="nav-rail__icon">
@@ -278,7 +276,6 @@ export function Sidebar() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
-  const transition = useRouteTransition();
   const nav = useNavItems();
   const sectionsRef = useRef<HTMLDivElement>(null);
   const sections = (['today', 'money', 'system'] as const).map((s) => ({
@@ -289,9 +286,9 @@ export function Sidebar() {
   return (
     <LiquidGlass as="nav" variant="panel" tint="regular" className="sidebar" aria-label="Main">
       <div className="sidebar__brand">
-        <Link to="/" className="sidebar__brand-link" aria-label="bet-ai, Home" viewTransition={transition}>
+        <PrefetchLink to="/" className="sidebar__brand-link" aria-label="bet-ai, Home">
           <BrandLockup size={16} />
-        </Link>
+        </PrefetchLink>
         <span className="sidebar__brand-tag">The AI reads. You decide.</span>
       </div>
       {/* One positioned track for all sections, so the pill glides between them too. */}
@@ -307,20 +304,20 @@ export function Sidebar() {
                 const Icon = item.icon;
                 return (
                   <li key={item.key}>
-                    <NavLink to={item.to} end={item.to === '/'} className="sidebar__item" viewTransition={transition}>
+                    <TabLink to={item.to} end={item.to === '/'} className="sidebar__item">
                       <Icon className="sidebar__icon" aria-hidden="true" />
                       <span className="sidebar__label">{item.label}</span>
                       <ItemCount item={item} waiting={waiting} />
-                    </NavLink>
+                    </TabLink>
                   </li>
                 );
               })}
               {section.key === 'system' ? (
                 <li>
-                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+                  <PrefetchLink to={STOP_ITEM.to} className="sidebar__item nav-stop" data-whatsnew="nav-stop">
                     <StopIcon className="sidebar__icon" aria-hidden="true" />
                     <span className="sidebar__label">{STOP_ITEM.label}</span>
-                  </Link>
+                  </PrefetchLink>
                 </li>
               ) : null}
             </ul>
@@ -328,10 +325,10 @@ export function Sidebar() {
         ))}
       </div>
       <div className="sidebar__user">
-        <NavLink to={GET_APP_ITEM.to} className="sidebar__item" viewTransition={transition}>
+        <TabLink to={GET_APP_ITEM.to} className="sidebar__item">
           <GetAppIcon className="sidebar__icon" aria-hidden="true" />
           <span className="sidebar__label">{GET_APP_ITEM.label}</span>
-        </NavLink>
+        </TabLink>
         {auth.mode === 'cognito' ? (
           <button type="button" className="sidebar__item sidebar__signout" onClick={auth.signOut}>
             <LogOut className="sidebar__icon" aria-hidden="true" />
