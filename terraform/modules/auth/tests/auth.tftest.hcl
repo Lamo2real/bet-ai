@@ -286,3 +286,11 @@ run "a_sender_with_its_ses_identity_is_accepted" {
     error_message = "With a sender and its identity, Cognito sends through SES."
   }
 }
+
+run "people_cannot_change_their_own_name" {
+  command = plan
+  assert {
+    condition     = !contains(aws_cognito_user_pool_client.web.write_attributes, "name") && contains(aws_cognito_user_pool_client.web.write_attributes, "email")
+    error_message = "The app client must not let a signed-in person write name, and must keep the required email writable."
+  }
+}
