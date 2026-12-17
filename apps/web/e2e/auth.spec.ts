@@ -580,20 +580,22 @@ test.describe('Every sign-in step in its own style (pictures)', () => {
     await expect(page.locator('h1')).toHaveText('Home');
   });
 
-  test('the brand side builds in once, then stays still on later steps', async ({ page }) => {
+  test('the brand side builds in once, then only the reading drifts slowly', async ({ page }) => {
     await installFake(page, [{ ...OWNER, totp: 'on' }]);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await expect(page.locator('.auth-stage')).toHaveAttribute('data-intro', 'true');
-    // Every part of the picture ends within one second.
-    const longest = await page.locator('.auth-scene').evaluate((el) =>
-      Math.max(0, ...el.getAnimations({ subtree: true }).map((a) => Number(a.effect?.getComputedTiming().endTime ?? 0))),
+    // Every part of the build ends within one second. The only loop is the reading's slow drift.
+    const timings = await page.locator('.auth-scene').evaluate((el) =>
+      el.getAnimations({ subtree: true }).map((a) => ({ name: (a as CSSAnimation).animationName, end: Number(a.effect?.getComputedTiming().endTime ?? 0) })),
     );
-    expect(longest).toBeLessThan(1000);
+    expect(Math.max(0, ...timings.filter((t) => t.name !== 'auth-drift').map((t) => t.end))).toBeLessThan(1000);
+    expect(timings.filter((t) => t.end === Infinity).map((t) => t.name)).toEqual(['auth-drift']);
     await page.getByRole('button', { name: 'Forgot your password?' }).click();
     await expect(page.locator('h1')).toHaveText('Reset your password');
     await expect(page.locator('.auth-stage')).not.toHaveAttribute('data-intro', 'true');
-    expect(await page.locator('.auth-scene').evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+    // Later steps do not build again: only the drift runs.
+    expect(await page.locator('.auth-scene').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName))).toEqual(['auth-drift']);
     // The headline is a still copy on later steps, hidden from screen readers.
     await expect(page.locator('.auth-brand__title')).toHaveAttribute('aria-hidden', 'true');
   });
@@ -610,12 +612,21 @@ test.describe('Every sign-in step in its own style (pictures)', () => {
 test.describe('On a touch phone the brand band folds while typing', () => {
   test.use({ viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });
 
+  /** The fold runs over --dur-base and a new step slides in: wait until nothing but the slow drift loop
+   * is running, as a person would before the next tap. */
+  async function settled(page: Page) {
+    await page.waitForFunction(() =>
+      !document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity),
+    );
+  }
+
   test('focus in a field folds the band, the headline stays the h1, nothing scrolls sideways', async ({ page }) => {
     await installFake(page);
     await page.goto('/');
     await expect(page.locator('h1')).toBeFocused();
     const open = (await page.locator('.auth-brand').boundingBox())!.height;
     await page.getByLabel('Email').focus();
+    await settled(page);
     const folded = (await page.locator('.auth-brand').boundingBox())!.height;
     expect(folded).toBeLessThan(open / 2);
     await expect(page.locator('h1')).toHaveText('The AI does the reading. You decide.');
@@ -627,5 +638,56 @@ test.describe('On a touch phone the brand band folds while typing', () => {
     mkdirSync(SHOTS, { recursive: true });
     await page.waitForTimeout(900);
     await page.screenshot({ path: join(SHOTS, 'iphone17-402-12-keyboard-open.png') });
+  });
+
+  /** A finger tap on the middle of the control, where it is when the finger goes down. */
+  async function tap(page: Page, name: string) {
+    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  }
+
+  test('a tap on a button with a field focused lands: the band stays folded when the field lets go', async ({ page }) => {
+    await installFake(page);
+    await page.goto('/');
+    await page.getByLabel('Email').fill(OWNER.email);
+    await page.getByLabel('Password', { exact: true }).fill(OWNER.password);
+    await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
+    await settled(page);
+    const folded = (await page.locator('.auth-brand').boundingBox())!.height;
+
+    // Show password: the field shows its text, and nothing moved.
+    const before = (await page.getByRole('button', { name: 'Sign in', exact: true }).boundingBox())!.y;
+    await tap(page, 'Show password');
+    await expect(page.getByLabel('Password', { exact: true })).toHaveAttribute('type', 'text');
+    expect((await page.locator('.auth-brand').boundingBox())!.height).toBe(folded);
+    expect((await page.getByRole('button', { name: 'Sign in', exact: true }).boundingBox())!.y).toBe(before);
+
+    // Back in the field, then a tap on Sign in signs in.
+    await page.getByLabel('Password', { exact: true }).focus();
+    await tap(page, 'Sign in');
+    await expect(page.locator('h1')).toHaveText('Home');
+  });
+
+  test('taps on Forgot your password?, Send code and Save new password land with a field focused', async ({ page }) => {
+    await installFake(page, [{ ...OWNER, password: 'Old-password-123!' }]);
+    await page.goto('/');
+    await page.getByLabel('Email').fill(OWNER.email);
+    await expect(page.getByLabel('Email')).toBeFocused();
+    await settled(page);
+    await tap(page, 'Forgot your password?');
+    await expect(page.locator('h1')).toHaveText('Reset your password');
+
+    await page.getByLabel('Email').focus();
+    await settled(page);
+    await tap(page, 'Send code');
+    await expect(page.locator('h1')).toHaveText('Check your email');
+
+    await page.getByLabel('Code', { exact: true }).fill('654321');
+    await page.getByLabel('New password', { exact: true }).fill('New-password-123!');
+    await page.getByLabel('Type it again').fill('New-password-123!');
+    await expect(page.getByLabel('Type it again')).toBeFocused();
+    await settled(page);
+    await tap(page, 'Save new password');
+    await expect(page.locator('h1')).toHaveText('Home');
   });
 });

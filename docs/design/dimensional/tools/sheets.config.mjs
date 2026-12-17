@@ -538,15 +538,25 @@ export const SHEETS = [
       [1, 'Own style (2026-12-17): side by side from 960 wide and on phones held sideways (brand 1.12 fr, form 1 fr, brand sticky). Under 960 the brand side is a full-bleed top band. No glass, no card frame.'],
       [2, 'Brand pad BP 48 side by side, the gutter on phones (safe-top + 16 on top). Lockup to headline LH clamp(48, 12 cqh, 144), 40 on phones.'],
       [3, 'Headline TH: serif 400, 38 to 72, one stroke under "decide". Lede 16 under it. Two typefaces: serif for the name and titles, Geist for the rest.'],
-      [4, 'Picture: baseline BL, the amber reading RW on it at 5/9 (as in the mark), ruler ticks, dot grid. Builds once by 0.8 s; still under reduced motion.'],
+      [4, 'Picture: baseline BL, the amber reading RW on it at 5/9 (as in the mark), ruler ticks, dot grid. Builds by 0.8 s, then RW drifts (9 s loop).'],
       [5, 'Form side: solid, content CW max 416. Fields and the solid amber Sign in pill 52 tall, field edge at 3:1, 16 between fields, 24 to the button.'],
-      [6, 'Phones: picture band 112 (72 on later steps). A focused field on a touch phone folds the band so the form stays above the keyboard.'],
+      [6, 'Phones: band 112 (72 on later steps), 40 on a touch phone once a field had focus, until the step changes.'],
     ],
     marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
     details: [
       { label: 'DETAIL A · FORM SIDE (DESKTOP)', el: (d) => d.desktop.detail, opts: { radiusCode: 'RB' } },
-      { label: 'DETAIL B · BRAND BAND (PHONE)', el: (d) => d.phone.parts?.['.auth-brand'], opts: {} },
+      { label: 'DETAIL B · BRAND BAND (PHONE)', el: (d) => d.phone.parts?.['.auth-brand'], opts: { backdrop: /auth-scene/ } },
     ],
+    shadow: null,
+    // The form side has no glass, so the plan walk draws it empty: draw its content column and the note.
+    planExtra: (S, d, { X, Y }) => {
+      const vh = d.viewport[1];
+      for (const k of d.detail?.kids.filter((q) => q.depth === 1 && q.y < vh - 4) ?? []) {
+        const h = Math.min(k.h, vh - k.y - 2);
+        S.rect(X(k.x), Y(k.y), k.w * (X(1) - X(0)), h * (X(1) - X(0)), 0, 'slot');
+        if (k.w * (X(1) - X(0)) > 70 && h * (X(1) - X(0)) > 12) S.text(X(k.x) + 4, Y(k.y) + 9, /note/.test(k.name) ? 'TEXT SLOT · NOTE' : 'FORM SLOT · FILL', 'slott', 'start');
+      }
+    },
     layers: [
       { name: 'FORM SIDE · SOLID', cls: 'inset', r: 0 },
       { name: 'BRAND SIDE · DOT GRID', cls: 'phantom', r: 0 },
@@ -555,7 +565,7 @@ export const SHEETS = [
       { name: 'FIELDS · SIGN IN PILL', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug']] },
     ],
     radii: [['RB', 26], ['RN', 16]],
-    keyVars: [['BP', 'brand pad 48 · gutter'], ['LH', 'lockup gap 40 to 144'], ['TH', 'headline 38 to 72'], ['RW · RT', 'reading 14×76 to 40×30cqh'], ['FH · T2', 'field and button 52'], ['FW', 'form max 416']],
+    keyVars: [['BP', 'brand pad 48 · gutter'], ['LH', 'lockup gap 40 to 144'], ['TH', 'headline 38 to 72'], ['RW', 'reading 14×76 to 40×30cqh'], ['FH · T2', 'field and button 52'], ['FW', 'form max 416']],
     tables: (data) => {
       const { phone: P, tablet: T, desktop: D } = data;
       const brand = (d) => d.parts?.['.auth-brand'];
@@ -568,11 +578,13 @@ export const SHEETS = [
       const size = (k) => (k ? `${Math.round(k.w)}×${Math.round(k.h)}` : '[TBD]');
       return [
         ['BRAND SIDE', [
-          ['BW', 'brand w×h p / d', [P, D].map((d) => size(brand(d))).join(' / ')],
+          ['BW', 'brand w×h phone', size(brand(P))],
+          ['BW', 'brand w×h desktop', size(brand(D))],
           ['BP', 'pad top·side p / d', [P, D].map((d) => (brand(d) ? `${px(brand(d).pad[0])}·${px(brand(d).pad[3])}` : '[TBD]')).join(' / ')],
           ['LH', 'lockup to h1 p/t/d', [P, T, D].map((d) => gapB(d, /auth-brand__lockup/, /auth-brand__title/)).join(' / ')],
           ['HL', 'h1 to lede', gapB(D, /auth-brand__title/, /auth-brand__lede/)],
-          ['RW', 'reading w×h p / d', [P, D].map((d) => size(bk(d, /auth-scene__tick/))).join(' / ')],
+          ['RW', 'reading w×h phone', size(bk(P, /auth-scene__tick/))],
+          ['RW', 'reading w×h desktop', size(bk(D, /auth-scene__tick/))],
           ['BL', 'baseline h p / d', [P, D].map((d) => px(bk(d, /auth-scene__line/)?.h ?? 0)).join(' / ')],
         ]],
         ['FORM SIDE', [

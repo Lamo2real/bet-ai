@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FocusEvent, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, RotateCcw, Smartphone } from 'lucide-react';
@@ -140,9 +140,21 @@ function SignInHeading() {
  * The brand side's picture: the mark rebuilt at room size. A white baseline across the whole side, the
  * amber reading standing on it past the middle (5/9, as in the mark), with a quiet dot grid and ruler
  * ticks behind (the scale it reads on). Decorative only. It builds once per page load (under
- * 1 s); later steps and reduced motion show it still.
+ * 1 s), then the reading drifts slowly (a 9 s loop, paused while the tab is hidden). Reduced motion
+ * shows it still.
  */
 function BrandScene() {
+  // The slow drift loop pauses while the tab is hidden (auth.css, html[data-page-hidden]).
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => root.toggleAttribute('data-page-hidden', document.hidden);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      root.removeAttribute('data-page-hidden');
+    };
+  }, []);
   return (
     <div className="auth-scene" aria-hidden="true">
       <span className="auth-scene__grid" />
@@ -171,8 +183,6 @@ function AuthCard({
   heading?: ReactNode;
   /** The first step: its h1 is the big headline on the brand side. */
   hero?: boolean;
-  /** Kept for the callers; every later step has the same layout now. */
-  sub?: boolean;
   /** Small print at the foot of the form side. */
   note?: ReactNode;
   /** Shows "Back to sign in" above the title. */
@@ -182,13 +192,29 @@ function AuthCard({
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [intro] = useState(() => introPending);
+  // Set once a field on this step has had focus. On a touch phone the CSS then folds the brand band so
+  // the form stays above the keyboard, and it stays folded until the step changes: if it unfolded when
+  // the field lost focus, a tap on a button (which takes the focus first) would move the button down
+  // before the click landed.
+  const [typingOn, setTypingOn] = useState<string | null>(null);
+  const typing = typingOn === title;
   useEffect(() => {
     introPending = false;
   }, []);
   // Move focus to the heading so a screen reader says what the screen is, and keyboard users start here.
   useEffect(() => headingRef.current?.focus(), [title]);
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    if (!typing && event.target instanceof HTMLInputElement) setTypingOn(title);
+  };
   return (
-    <main className="auth-stage" data-hero={hero || undefined} data-intro={intro || undefined} aria-busy={busy || undefined}>
+    <main
+      className="auth-stage"
+      data-hero={hero || undefined}
+      data-intro={intro || undefined}
+      data-typing={typing || undefined}
+      aria-busy={busy || undefined}
+      onFocus={onFocus}
+    >
       {/* The brand side: the same picture on every step. On the first step its headline is the h1;
           on the others it is a still copy, hidden from screen readers (the step's own h1 says where you are). */}
       <div className="auth-brand">
@@ -554,7 +580,7 @@ export function SignInFlow() {
       );
     case 'changed':
       return (
-        <AuthCard title={COPY.changedTitle} sub>
+        <AuthCard title={COPY.changedTitle}>
           <p className="auth-card__text">{COPY.changedBody}</p>
           <div className="auth-form">
             <Button variant="primary" size="lg" block onClick={back}>
@@ -757,7 +783,7 @@ function useNewPasswordFields(serverError: MappedError | null) {
 function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () => void; onSubmit: (pw: string) => Promise<MappedError | null> }) {
   const np = useNewPasswordFields(state.error);
   return (
-    <AuthCard title={COPY.newPasswordTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.newPasswordTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.newPasswordBody}</p>
       <form
         className="auth-form"
@@ -794,7 +820,7 @@ function CodeStep({
   const [localErr, setLocalErr] = useState<string | undefined>();
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
   return (
-    <AuthCard title={COPY.totpTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.totpTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.totpBody}</p>
       <form
         className="auth-form"
@@ -872,7 +898,7 @@ function SetupStep({
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
 
   return (
-    <AuthCard title={COPY.setupTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.setupTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.setupBody}</p>
       {!setup ? (
         state.error ? (
@@ -969,7 +995,7 @@ function ForgotRequestStep({
   const [submitted, setSubmitted] = useState(false);
   const emailErr = submitted ? emailError(state.email) : undefined;
   return (
-    <AuthCard title={COPY.resetTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.resetTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.resetBody}</p>
       {state.notice === 'resetRequired' ? (
         <p className="auth-notice" role="status">
@@ -1046,7 +1072,7 @@ function ForgotConfirmStep({
   const left = useSecondsLeft(state.sentAt);
   const fieldCodeErr = codeErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
   return (
-    <AuthCard title={COPY.checkTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.checkTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.checkBody(state.email)}</p>
       <form
         className="auth-form"

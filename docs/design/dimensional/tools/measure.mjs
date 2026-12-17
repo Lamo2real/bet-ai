@@ -135,8 +135,12 @@ for (const s of SCREENS) {
     await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"], main .skeleton'), null, { timeout: 20000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     let scope = 'main';
-    // The sign-in picture builds in once (under 1 s): measure it at rest.
-    if (s.action === 'auth') await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+    // The sign-in picture builds in once (under 1 s): measure it at rest. allSettled, because a cancelled
+    // animation rejects its finished promise. The reading's slow drift loop is held at its start (full height).
+    if (s.action === 'auth') {
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+      await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'auth-drift').forEach((a) => { a.pause(); a.currentTime = 0; }));
+    }
     if (s.action === 'accept') {
       await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /accept bet/i }).click();
       await page.locator('.accept-sheet').waitFor();

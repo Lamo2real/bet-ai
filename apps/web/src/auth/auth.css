@@ -5,25 +5,29 @@
    everything else. */
 
 /* ---------- The first paint while the app loads (AppLoading) ----------
-   Not a sign-in screen: it keeps the plain centred look and costs nothing. */
-.auth-screen {
+   The sign-in's near-black brand look with the lockup where the sign-in puts it, and one status line in
+   the middle. No headline and no form: a signed-in owner sees this too. */
+.app-loading {
   min-block-size: 100dvh;
   display: grid;
-  place-items: safe center;
-  padding-block: max(var(--space-6), var(--safe-top)) max(var(--space-6), var(--safe-bottom));
+  grid-template-rows: auto 1fr;
+  padding-block: max(var(--space-6), calc(var(--safe-top) + var(--space-4))) max(var(--space-6), var(--safe-bottom));
   padding-inline: max(var(--gutter, 16px), var(--safe-left), var(--safe-right));
+  background: var(--color-base);
+  color: var(--color-text);
+  /* Above the app's fixed backdrop, as the sign-in stage is. */
   position: relative;
   z-index: 1;
+  isolation: isolate;
 }
-.auth-screen::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--color-base);
+.app-loading__lockup { margin: 0; line-height: 1; }
+.app-loading__status { place-self: center; margin: 0; }
+@media (min-width: 960px) and (min-height: 501px) {
+  .app-loading {
+    padding-block: max(var(--space-12), calc(var(--safe-top) + var(--space-8))) var(--space-12);
+    padding-inline: max(var(--space-12), var(--safe-left)) max(var(--space-12), var(--safe-right));
+  }
 }
-.auth-screen .auth-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; inline-size: min(100%, 32rem); }
 
 /* ---------- The stage ---------- */
 .auth-stage {
@@ -90,14 +94,19 @@
 .auth-stage:not([data-hero]) .auth-brand { --scene-band: 72px; --scene-tick-h: 44px; }
 .auth-stage:not([data-hero]) :is(.auth-brand__title, .auth-brand__lede) { display: none; }
 
-/* The keyboard is up (a field has focus on a touch phone): the band folds to the lockup, the headline on
-   one small line and a thin picture, so the field and the button stay above the keyboard. Buttons do not
-   fold it: a layout jump under a finger could move the button away from the tap. */
+/* The keyboard is up on a touch phone: once a field on this step has had focus (data-typing, set by
+   AuthCard), the band folds to the lockup, the headline on one small line and a thin picture, so the field
+   and the button stay above the keyboard. It stays folded until the step changes, so it never unfolds when
+   a button takes the focus: the button does not move between the finger going down and the click.
+   The fold runs over --dur-base instead of jumping (instant under reduced motion). */
 @media (max-width: 959.98px) and (pointer: coarse) {
-  .auth-stage:has(.auth-card input:focus) .auth-brand { --scene-band: 40px; --scene-tick-h: 24px; }
-  .auth-stage[data-hero]:has(.auth-card input:focus) .auth-brand__title { margin-block-start: var(--space-3); font-size: var(--text-xl); }
-  .auth-stage[data-hero]:has(.auth-card input:focus) .auth-card__line { display: inline; }
-  .auth-stage[data-hero]:has(.auth-card input:focus) .auth-brand__lede { display: none; }
+  .auth-brand { transition: padding-block-end var(--dur-base) var(--ease-standard); }
+  .auth-brand__title { transition: margin-block-start var(--dur-base) var(--ease-standard), font-size var(--dur-base) var(--ease-standard); }
+  .auth-scene__tick { transition: block-size var(--dur-base) var(--ease-standard); }
+  .auth-stage[data-typing] .auth-brand { --scene-band: 40px; --scene-tick-h: 24px; }
+  .auth-stage[data-hero][data-typing] .auth-brand__title { margin-block-start: var(--space-3); font-size: var(--text-xl); }
+  .auth-stage[data-hero][data-typing] .auth-card__line { display: inline; }
+  .auth-stage[data-hero][data-typing] .auth-brand__lede { display: none; }
 }
 
 /* ---------- The picture ---------- */
@@ -150,14 +159,25 @@
   transform-origin: center bottom;
 }
 
-/* It builds once per page load: the line draws from the left, the ruler fades in, the amber reading rises.
-   All of it ends by 0.8 s. Later steps, reduced motion and the second visit are still. */
+/* It builds once per page load: the line draws from the left, the ruler fades in, the amber reading rises,
+   all of it by 0.8 s. After that the reading drifts slowly, like a needle settling (a 9 s breath, on every
+   step). Composite only (transform). Still under reduced motion, paused while the tab is hidden. */
+.auth-stage .auth-scene__tick { animation: auth-drift 9s var(--ease-in-out) 1s infinite alternate; }
 .auth-stage[data-intro] .auth-scene__grid { animation: auth-fade var(--dur-slow) var(--ease-out) both; }
 .auth-stage[data-intro] .auth-scene__line { animation: auth-scale-x var(--dur-draw) var(--ease-out) both; }
 .auth-stage[data-intro] .auth-scene__ruler { animation: auth-fade var(--dur-slow) var(--ease-out) var(--dur-fast) both; }
-.auth-stage[data-intro] .auth-scene__tick { animation: auth-rise var(--dur-draw) var(--ease-out) var(--dur-base) both; }
+.auth-stage[data-intro] .auth-scene__tick {
+  animation:
+    auth-rise var(--dur-draw) var(--ease-out) var(--dur-base) both,
+    auth-drift 9s var(--ease-in-out) 1s infinite alternate;
+}
 @keyframes auth-scale-x { from { transform: scaleX(0); } }
 @keyframes auth-rise { from { transform: scaleY(0); } }
+@keyframes auth-drift {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.84); }
+}
+html[data-page-hidden] .auth-stage .auth-scene > * { animation-play-state: paused; }
 html[data-motion='reduced'] .auth-stage .auth-scene > * { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html:not([data-motion='full']) .auth-stage .auth-scene > * { animation: none; }
@@ -253,7 +273,7 @@ html[data-motion='reduced'] .auth-stage .auth-mark__stroke path { animation: non
 }
 .auth-stage .btn .btn__label { overflow: visible; }
 /* The one solid amber control outside a bet decision: the way in. Nothing on these screens is a bet, so
-   it cannot be mistaken for Accept bet. Dark text on amber, 6.9:1. */
+   it cannot be mistaken for Accept bet. Dark text on amber, 6.31:1. */
 .auth-stage .btn--primary {
   background: var(--color-accent);
   border-color: transparent;
@@ -315,6 +335,12 @@ html[data-motion='reduced'] .auth-stage .auth-mark__stroke path { animation: non
   .auth-stage[data-hero] .auth-card__content > .auth-notice { margin-block-start: var(--space-6); }
   .auth-card__note { margin-block-start: var(--space-10); }
 }
+/* Short wide windows (960 x 540, a laptop with a big browser bar): less air above and below the form,
+   so the sign-in fits without a scroll. */
+@media (min-width: 960px) and (min-height: 501px) and (max-height: 600px) {
+  .auth-stage .auth-card { padding-block: max(var(--space-8), calc(var(--safe-top) + var(--space-6))) max(var(--space-8), calc(var(--safe-bottom) + var(--space-6))); }
+  .auth-card__note { margin-block-start: var(--space-8); }
+}
 /* Phones held sideways (under 500 tall): a smaller headline, no lede, tighter spacing. */
 @media (min-width: 600px) and (max-height: 500px) {
   .auth-stage { --auth-hero: clamp(1.75rem, 1rem + 2.4vw, 2.5rem); }
@@ -365,8 +391,11 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   .auth-scene__tick { background: Highlight; forced-color-adjust: none; }
   .auth-mark__stroke path { stroke: CanvasText; }
 }
-@media (forced-colors: active) and (min-width: 960px) {
-  .auth-brand { border-block-end: 0; border-inline-end: 1px solid CanvasText; }
+/* Side by side (the same query as the layout above): the edge goes between the two sides. */
+@media (forced-colors: active) {
+  @media (min-width: 960px) and (min-height: 501px), (min-width: 600px) and (max-height: 500px) {
+    .auth-brand { border-block-end: 0; border-inline-end: 1px solid CanvasText; }
+  }
 }
 
 /* ---------- The form ---------- */
