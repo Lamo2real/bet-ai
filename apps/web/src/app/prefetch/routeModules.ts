@@ -75,15 +75,70 @@ export function pageKeyFor(pathname: string): PageKey | null {
   }
 }
 
+/**
+ * Loads that a person asked for (a click, a hover, focus or touch of a link, the search palette). While
+ * one is on its way, the idle queue waits, so the page a person wants never shares the network with
+ * pages they may never open.
+ */
+let wanted = 0;
+let wantedDone: Promise<void> = Promise.resolve();
+let releaseWanted: () => void = () => undefined;
+
+/** Loads the page `key` as one a person asked for: the idle queue pauses until it has arrived. */
+export function loadPage(key: PageKey): Promise<PageModule> {
+  const p = pageLoaders[key]();
+  if (wanted === 0) wantedDone = new Promise<void>((r) => (releaseWanted = r));
+  wanted += 1;
+  const settle = () => {
+    wanted -= 1;
+    if (wanted === 0) releaseWanted();
+  };
+  p.then(settle, settle);
+  return p;
+}
+
+/** Resolves once no page a person asked for is still loading. */
+async function whenNothingWanted(): Promise<void> {
+  while (wanted > 0) await wantedDone;
+}
+
 /** Starts loading the code of the page at `pathname`. Never throws: the click retries a failure. */
 export function prefetchRoute(pathname: string): void {
   const key = pageKeyFor(pathname);
-  if (key) pageLoaders[key]().catch(() => undefined);
+  if (key) loadPage(key).catch(() => undefined);
 }
 
-/** Pages every signed-in person can open, fetched when the first page is idle. Admin pages are left out. */
-export const IDLE_PAGES: PageKey[] = ['overview', 'picks', 'live', 'bets', 'accounts', 'performance', 'settings', 'health', 'help', 'getApp', 'pick'];
+/**
+ * Pages every signed-in person can open, fetched one after another once the first page is idle, in
+ * the order people use them most. Admin pages are left out.
+ */
+export const IDLE_PAGES: PageKey[] = ['picks', 'overview', 'pick', 'bets', 'live', 'performance', 'accounts', 'settings', 'health', 'help', 'getApp'];
 
-export function prefetchAllRoutes(keys: PageKey[] = IDLE_PAGES): void {
-  for (const key of keys) pageLoaders[key]().catch(() => undefined);
+/** Short pause between two idle loads, so the main thread and the network get a breath in between. */
+export const IDLE_GAP_MS = 50;
+
+/**
+ * Loads the pages in `keys` one at a time (a page and the few shared files it needs), never all at
+ * once: a burst of 30 files would make the page a person clicks wait behind them. Before each page it
+ * waits until no page a person asked for is loading, so a hover, touch or click jumps the queue.
+ * Returns a function that stops the queue.
+ */
+export function prefetchAllRoutes(
+  keys: PageKey[] = IDLE_PAGES,
+  gapMs: number = IDLE_GAP_MS,
+  load: (key: PageKey) => Promise<unknown> = (key) => pageLoaders[key](),
+): () => void {
+  let stopped = false;
+  void (async () => {
+    for (const key of keys) {
+      await whenNothingWanted();
+      if (stopped) return;
+      await load(key).catch(() => undefined);
+      if (stopped) return;
+      await new Promise((r) => setTimeout(r, gapMs));
+    }
+  })();
+  return () => {
+    stopped = true;
+  };
 }

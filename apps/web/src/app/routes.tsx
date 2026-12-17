@@ -4,16 +4,16 @@ import { AppLoading } from './AppLoading';
 import { AppShell } from './AppShell';
 import { RouteError } from './RouteError';
 import type { RouteHandle } from './TopBar';
-import { pageLoaders, type PageKey } from './prefetch/routeModules';
+import { loadPage, type PageKey } from './prefetch/routeModules';
 
 /**
  * Page modules are lazy loaded, through the shared loaders in ./routeModules.ts (the navigation
- * prefetches them on hover and when idle). CONTRACT for page files in src/pages/<area>/: the file must
+ * prefetches them on hover and when idle; a page the router asks for pauses the idle queue). CONTRACT for page files in src/pages/<area>/: the file must
  * `export default` a component with no props. The page title shown in the top bar comes from `handle`
  * below, not from the page.
  */
 const page = (key: PageKey) => async () => {
-  const mod = await pageLoaders[key]();
+  const mod = await loadPage(key);
   return { Component: mod.default };
 };
 

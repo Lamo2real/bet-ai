@@ -10,6 +10,7 @@
  */
 import type { QueryClient } from '@tanstack/react-query';
 import { pageKeyFor, type PageKey } from '../app/prefetch/routeModules';
+import { filtersFromParams, toApiFilter } from '../components/features/recommendation/filterValues';
 import { queries } from './hooks';
 import { isServerWaking, subscribeServerWaking } from './waking';
 
@@ -29,13 +30,16 @@ type AnyOptions =
   | ReturnType<typeof queries.settings>
   | ReturnType<typeof queries.systemHealth>;
 
-/** The lists each page reads first (the same calls the page makes when it opens). */
-export function tabQueries(key: PageKey): AnyOptions[] {
+/**
+ * The lists each page reads first (the same calls the page makes when it opens). `search` is the
+ * address's search part: a Picks link with filters (`/picks?status=ACCEPTED`) asks for that list.
+ */
+export function tabQueries(key: PageKey, search: string = ''): AnyOptions[] {
   switch (key) {
     case 'overview':
       return [queries.overview(), queries.recommendations({ status: 'AWAITING_USER' })];
     case 'picks':
-      return [queries.recommendations({ status: 'AWAITING_USER' }), queries.recommendations()];
+      return [queries.recommendations(toApiFilter(filtersFromParams(new URLSearchParams(search)))), queries.recommendations()];
     case 'live':
       return [queries.fixtures()];
     case 'bets':
@@ -63,10 +67,15 @@ function prefetchAll(qc: QueryClient, options: AnyOptions[]): void {
   for (const opts of options) void prefetchOne(qc, opts);
 }
 
-/** Fetches what the page at `pathname` shows first, unless the cache already has a fresh answer. */
-export function prefetchTabData(qc: QueryClient, pathname: string): void {
-  const key = pageKeyFor(pathname);
-  if (key) prefetchAll(qc, tabQueries(key));
+/**
+ * Fetches what the page at `to` (a path with an optional search part) shows first, unless the cache
+ * already has a fresh answer.
+ */
+export function prefetchTabData(qc: QueryClient, to: string): void {
+  const key = pageKeyFor(to);
+  const q = to.indexOf('?');
+  const search = q === -1 ? '' : to.slice(q).split('#', 1)[0]!;
+  if (key) prefetchAll(qc, tabQueries(key, search));
 }
 
 /**
@@ -77,16 +86,16 @@ export function prefetchTabData(qc: QueryClient, pathname: string): void {
 export const IDLE_DATA_TABS: PageKey[] = ['overview', 'picks', 'bets', 'live', 'accounts', 'performance', 'health', 'settings'];
 
 /**
- * True when no request is on its way, the server is not waking up and no list is in error. A list in
- * error (the server did not wake up in time, or is down) means the prefetch would only add requests to
- * a server that is not answering: it waits until Try again or a refresh has worked.
+ * True when no request is on its way, the server is not waking up and none of the idle lists is in
+ * error. One of those lists in error (the server did not wake up in time, or is down) means the
+ * prefetch would only add requests to a server that is not answering: it waits until Try again or a
+ * refresh has worked. Errors elsewhere (a pick that no longer exists, a failed notifications call) do
+ * not stop it.
  */
-function isQuiet(qc: QueryClient): boolean {
-  return (
-    !isServerWaking() &&
-    qc.isFetching() === 0 &&
-    qc.getQueryCache().getAll().every((q) => q.state.status !== 'error')
-  );
+function isQuiet(qc: QueryClient, keys: readonly (readonly unknown[])[]): boolean {
+  if (isServerWaking() || qc.isFetching() !== 0) return false;
+  const cache = qc.getQueryCache();
+  return keys.every((queryKey) => cache.find({ queryKey, exact: true })?.state.status !== 'error');
 }
 
 /** How long the app must be quiet (no request on its way) before the idle prefetch starts. */
@@ -103,7 +112,8 @@ export function prefetchIdleData(qc: QueryClient, quietMs: number = IDLE_QUIET_M
   let stopped = false;
   let started = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const options = IDLE_DATA_TABS.flatMap(tabQueries);
+  const options = IDLE_DATA_TABS.flatMap((k) => tabQueries(k));
+  const keys = options.map((o) => o.queryKey);
   const run = async () => {
     started = true;
     stopWatching();
@@ -120,14 +130,14 @@ export function prefetchIdleData(qc: QueryClient, quietMs: number = IDLE_QUIET_M
   }
   const check = () => {
     if (started || stopped) return;
-    if (!isQuiet(qc)) {
+    if (!isQuiet(qc, keys)) {
       clearTimeout(timer);
       timer = undefined;
       return;
     }
     timer ??= setTimeout(() => {
       timer = undefined;
-      if (!started && !stopped && isQuiet(qc)) void run();
+      if (!started && !stopped && isQuiet(qc, keys)) void run();
     }, quietMs);
   };
   unsubscribers.push(subscribeServerWaking(check), qc.getQueryCache().subscribe(check));

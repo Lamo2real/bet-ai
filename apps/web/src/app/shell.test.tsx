@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, renderHook, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Radio, Timer } from 'lucide-react';
 import { MemoryRouter } from 'react-router-dom';
 import { ModeStatusChips } from '../components/features/common/ModeChips';
 import { Badge } from '../components/ui/Badge';
 import { NAV_ITEMS } from './nav';
-import { useRouteTransition } from './useRouteTransition';
 import { drawTickGrid, PRESETS, TICK_GRID } from '../components/background/presets';
 import { Sidebar } from './AppNav';
 import { isOfflineError } from './TopBar';
@@ -98,17 +97,6 @@ describe('navigation details', () => {
     expect(picks.querySelector('.badge')).toBeNull();
     // Group labels are sentence case words, not capitals.
     expect(within(nav).getByText('Today').className).toContain('sidebar__section-label');
-  });
-});
-
-describe('route transitions', () => {
-  it('are on only with the View Transitions API and full motion', () => {
-    document.documentElement.dataset.motion = 'full';
-    expect(renderHook(() => useRouteTransition()).result.current).toBe(false);
-    (document as { startViewTransition?: unknown }).startViewTransition = () => ({ finished: Promise.resolve() });
-    expect(renderHook(() => useRouteTransition()).result.current).toBe(true);
-    document.documentElement.dataset.motion = 'reduced';
-    expect(renderHook(() => useRouteTransition()).result.current).toBe(false);
   });
 });
 

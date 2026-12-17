@@ -7,7 +7,7 @@ import { createQueryClient, QUERY_GC_MS, QUERY_STALE_MS } from '../App';
 import { PREFETCH_FRESH_MS, IDLE_DATA_TABS, prefetchIdleData, prefetchTabData, tabQueries } from '../../api/prefetch';
 import { queryKeys } from '../../api/hooks';
 import { resetServerWaking } from '../../api/waking';
-import { IDLE_PAGES, pageKeyFor, pageLoaders } from './routeModules';
+import { IDLE_PAGES, loadPage, pageKeyFor, pageLoaders, prefetchAllRoutes, type PageKey } from './routeModules';
 import { TabLink } from './PrefetchLink';
 import { FIRST_PAINT_PICKS, useProgressiveCount } from '../../pages/picks/progressive';
 
@@ -159,15 +159,24 @@ describe('prefetching on idle', () => {
     expect(IDLE_DATA_TABS).toHaveLength(8);
   });
 
-  it('waits while a list is in error, and starts once it has loaded', async () => {
+  it('waits while one of its lists is in error, and starts once it has loaded', async () => {
     const calls = stubFetch();
     const qc = client();
-    await qc.fetchQuery({ queryKey: ['first-page'], queryFn: () => Promise.reject(new Error('down')) }).catch(() => undefined);
+    await qc.fetchQuery({ queryKey: queryKeys.overview, queryFn: () => Promise.reject(new Error('down')) }).catch(() => undefined);
     prefetchIdleData(qc, 5);
     await new Promise((res) => setTimeout(res, 30));
     expect(calls).toHaveLength(0);
     // Try again worked.
-    await qc.fetchQuery({ queryKey: ['first-page'], queryFn: () => Promise.resolve(1) });
+    await qc.fetchQuery({ queryKey: queryKeys.overview, queryFn: () => Promise.resolve({}) });
+    await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
+  });
+
+  it('is not stopped by an error outside its lists (a missing pick, failed notifications)', async () => {
+    const calls = stubFetch();
+    const qc = client();
+    await qc.fetchQuery({ queryKey: ['recommendation', 'gone'], queryFn: () => Promise.reject(new Error('404')) }).catch(() => undefined);
+    await qc.fetchQuery({ queryKey: ['notifications'], queryFn: () => Promise.reject(new Error('500')) }).catch(() => undefined);
+    prefetchIdleData(qc, 5);
     await vi.waitFor(() => expect(calls.length).toBeGreaterThan(0));
   });
 
@@ -181,6 +190,45 @@ describe('prefetching on idle', () => {
     release();
     await new Promise((res) => setTimeout(res, 10));
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('loading page code on idle', () => {
+  it('loads one page at a time, never a burst', async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const order: PageKey[] = [];
+    const load = async (key: PageKey) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      order.push(key);
+      await new Promise((res) => setTimeout(res, 2));
+      inFlight -= 1;
+    };
+    prefetchAllRoutes(['picks', 'bets', 'live'], 0, load);
+    await vi.waitFor(() => expect(order).toEqual(['picks', 'bets', 'live']));
+    expect(maxInFlight).toBe(1);
+  });
+
+  it('waits while a page a person asked for is loading (a hover, touch or click jumps the queue)', async () => {
+    const order: string[] = [];
+    const wanted = loadPage('adminAi').then(() => order.push('adminAi'));
+    prefetchAllRoutes(['bets'], 0, async (key) => {
+      order.push(key);
+    });
+    await wanted;
+    await vi.waitFor(() => expect(order).toEqual(['adminAi', 'bets']));
+  });
+
+  it('stops when the app leaves', async () => {
+    const order: PageKey[] = [];
+    const stop = prefetchAllRoutes(['picks', 'bets'], 30, async (key) => {
+      order.push(key);
+    });
+    await vi.waitFor(() => expect(order).toEqual(['picks']), { interval: 1 });
+    stop();
+    await new Promise((res) => setTimeout(res, 60));
+    expect(order).toEqual(['picks']);
   });
 });
 
@@ -203,6 +251,15 @@ describe('navigation links', () => {
     fireEvent.touchStart(link);
     await vi.waitFor(() => expect(qc.getQueryData(queryKeys.accounts)).toEqual([]));
     expect(calls).toEqual([{ method: 'GET', path: '/v1/accounts' }]);
+  });
+
+  it('a Picks link with filters in its address prefetches that filtered list', async () => {
+    const calls = stubFetch();
+    const qc = client();
+    render(<TabLink to="/picks?status=ACCEPTED">Accepted picks</TabLink>, { wrapper: wrap(qc) });
+    fireEvent.pointerEnter(screen.getByRole('link', { name: 'Accepted picks' }));
+    await vi.waitFor(() => expect(qc.isFetching()).toBe(0));
+    expect(calls.map((c) => c.path).sort()).toEqual(['/v1/recommendations', '/v1/recommendations?status=ACCEPTED']);
   });
 
   it('is a plain navigation link without a view transition', () => {

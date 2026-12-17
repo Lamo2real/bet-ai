@@ -363,6 +363,17 @@ def test_status_filter_loads_only_matching_rows(env_factory: Make) -> None:
     assert "recommendations.status" in listing[0] and "recommendations.expires_at" in listing[0]
 
 
+def test_status_filter_sends_now_as_utc_even_when_it_is_naive() -> None:
+    # effective_status reads a naive `now` as UTC; the SQL filter must do the same, or PostgreSQL
+    # would read it in the session time zone.
+    from betai.services.recommendations import _status_prefilter
+
+    naive = dt.datetime(2026, 12, 17, 12, 0)
+    cond = _status_prefilter("AWAITING_USER", naive)
+    sent = [v for v in cond.compile().params.values() if isinstance(v, dt.datetime)]
+    assert sent == [dt.datetime(2026, 12, 17, 12, 0, tzinfo=dt.UTC)]
+
+
 def test_fixtures_show_confirmed_expected_and_unknown_lineups_with_role_changes(env_factory: Make) -> None:
     env = env_factory(seeded=True)
     fixtures: list[dict[str, Any]] = env.client.get("/v1/fixtures").json()["fixtures"]

@@ -133,7 +133,9 @@ def _status_prefilter(status: RecommendationStatus | None, now: dt.datetime) -> 
     if status is None:
         return None
     if status == "AWAITING_USER":
-        return (col == "AWAITING_USER") & (m.Recommendation.expires_at > now)
+        # utc(now), as in effective_status: a naive `now` would otherwise be read by PostgreSQL in the
+        # session time zone.
+        return (col == "AWAITING_USER") & (m.Recommendation.expires_at > utc(now))
     if status == "EXPIRED":
         return col.in_(("EXPIRED", "AWAITING_USER"))
     return col == status

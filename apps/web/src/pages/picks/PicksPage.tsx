@@ -17,6 +17,7 @@ import {
   EMPTY_FILTERS,
   RecommendationFilters,
   toApiFilter,
+  filtersFromParams,
   type FilterOptions,
   type FilterValues,
 } from '../../components/features/recommendation/RecommendationFilters';
@@ -31,14 +32,7 @@ const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
 /** Filters live in the URL, so a filtered list can be bookmarked and Back works. */
 function useFilterParams(): [FilterValues, (v: FilterValues) => void] {
   const [params, setParams] = useSearchParams();
-  const value = useMemo(() => {
-    const v = { ...EMPTY_FILTERS };
-    for (const k of KEYS) {
-      const p = params.get(k);
-      if (p !== null) v[k] = p;
-    }
-    return v;
-  }, [params]);
+  const value = useMemo(() => filtersFromParams(params), [params]);
   const set = (next: FilterValues) => {
     const p = new URLSearchParams();
     for (const k of KEYS) if (next[k] !== EMPTY_FILTERS[k]) p.set(k, next[k]);

@@ -7,6 +7,7 @@ export interface PrefetchHandlers {
   onPointerEnter: () => void;
   onFocus: () => void;
   onTouchStart: () => void;
+  onClick: () => void;
 }
 
 /**
@@ -17,12 +18,15 @@ export interface PrefetchHandlers {
 export function usePrefetchHandlers(to: string): PrefetchHandlers {
   const qc = useQueryClient();
   return useMemo(() => {
+    // The path and its search part (a filtered Picks link prefetches that filtered list).
     const path = to.split('#', 1)[0]!;
     const run = () => {
       prefetchRoute(path);
       prefetchTabData(qc, path);
     };
-    return { onPointerEnter: run, onFocus: run, onTouchStart: run };
+    // The click too: a click with no hover before it (a script, assistive technology) still loads the
+    // page code and its lists side by side instead of one after the other.
+    return { onPointerEnter: run, onFocus: run, onTouchStart: run, onClick: run };
   }, [qc, to]);
 }
 
@@ -42,30 +46,56 @@ type IdleWindow = typeof globalThis & {
 export const IDLE_TIMEOUT_MS = 2_000;
 
 /**
- * Once the first page is on screen and the browser is idle: load the code of every page, then the
- * lists of every tab (api/prefetch.ts). After that, every tab opens from memory. Skipped when the browser
- * asks to save data.
+ * How long after the page's load event the idle prefetch waits before it starts. A person who taps a
+ * tab straight away gets the network to themselves; the queue then loads one page at a time.
+ */
+export const AFTER_LOAD_MS = 1_500;
+
+/** Calls `cb` once the document has loaded (the load event), at once if it already has. */
+function afterLoad(cb: () => void): () => void {
+  if (typeof document === 'undefined' || document.readyState === 'complete') {
+    cb();
+    return () => undefined;
+  }
+  const on = () => cb();
+  globalThis.addEventListener('load', on, { once: true });
+  return () => globalThis.removeEventListener('load', on);
+}
+
+/**
+ * Once the first page is on screen: wait for the load event, then {@link AFTER_LOAD_MS}, then an idle
+ * moment, and load the code of every page one at a time (routeModules.ts) and the lists of every tab
+ * one request at a time (api/prefetch.ts). After that, every tab opens from memory. A hover, touch or
+ * click on a link always goes first. Skipped when the browser asks to save data.
  */
 export function usePrefetchOnIdle(): void {
   const qc = useQueryClient();
   useEffect(() => {
     if (prefersSavingData()) return;
     const w = globalThis as IdleWindow;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let idleId: number | undefined;
+    let cancelRoutes: () => void = () => undefined;
     let cancelData: () => void = () => undefined;
     const run = () => {
-      prefetchAllRoutes();
+      if (cancelled) return;
+      cancelRoutes = prefetchAllRoutes();
       cancelData = prefetchIdleData(qc);
     };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
-      return () => {
-        w.cancelIdleCallback?.(id);
-        cancelData();
-      };
-    }
-    const t = setTimeout(run, 200);
+    const stopLoadWait = afterLoad(() => {
+      timer = setTimeout(() => {
+        if (cancelled) return;
+        if (w.requestIdleCallback) idleId = w.requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS });
+        else run();
+      }, AFTER_LOAD_MS);
+    });
     return () => {
-      clearTimeout(t);
+      cancelled = true;
+      stopLoadWait();
+      clearTimeout(timer);
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+      cancelRoutes();
       cancelData();
     };
   }, [qc]);

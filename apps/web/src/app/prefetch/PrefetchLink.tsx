@@ -3,7 +3,7 @@ import { Link, NavLink, type LinkProps, type NavLinkProps } from 'react-router-d
 import { usePrefetchHandlers } from './usePrefetch';
 
 function target(to: LinkProps['to']): string {
-  return typeof to === 'string' ? to : (to.pathname ?? '/');
+  return typeof to === 'string' ? to : `${to.pathname ?? '/'}${to.search ?? ''}`;
 }
 
 /**
@@ -20,6 +20,7 @@ export const TabLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function TabL
       onPointerEnter={(e) => { handlers.onPointerEnter(); props.onPointerEnter?.(e); }}
       onFocus={(e) => { handlers.onFocus(); props.onFocus?.(e); }}
       onTouchStart={(e) => { handlers.onTouchStart(); props.onTouchStart?.(e); }}
+      onClick={(e) => { handlers.onClick(); props.onClick?.(e); }}
     />
   );
 });
@@ -34,6 +35,7 @@ export const PrefetchLink = forwardRef<HTMLAnchorElement, LinkProps>(function Pr
       onPointerEnter={(e) => { handlers.onPointerEnter(); props.onPointerEnter?.(e); }}
       onFocus={(e) => { handlers.onFocus(); props.onFocus?.(e); }}
       onTouchStart={(e) => { handlers.onTouchStart(); props.onTouchStart?.(e); }}
+      onClick={(e) => { handlers.onClick(); props.onClick?.(e); }}
     />
   );
 });
