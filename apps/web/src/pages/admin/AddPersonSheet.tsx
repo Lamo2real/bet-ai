@@ -111,7 +111,7 @@ export function AddPersonSheet({ open, onClose }: { open: boolean; onClose: () =
             Cancel
           </Button>
           <Button type="submit" variant="primary" icon={<UserPlus aria-hidden="true" />} loading={invite.isPending} loadingLabel="Sending">
-            Send welcome email
+            Send email
           </Button>
         </div>
       </form>

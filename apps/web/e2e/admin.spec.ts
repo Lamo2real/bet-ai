@@ -44,7 +44,7 @@ for (const vp of VIEWPORTS) {
       await page.getByRole('button', { name: 'Add person' }).first().click();
       const form = page.getByRole('form', { name: 'Add a person' });
       await expect(form).toBeVisible();
-      await form.getByRole('button', { name: 'Send welcome email' }).click();
+      await form.getByRole('button', { name: 'Send email' }).click();
       await expect(form.getByText('Enter their name.')).toBeVisible();
       await expect(form.getByText('Enter their email address.')).toBeVisible();
       await form.getByLabel('Name', { exact: true }).fill(name);
@@ -54,7 +54,7 @@ for (const vp of VIEWPORTS) {
       await shot(page, `people-add-${vp.name}`);
       expect(await serious(page)).toEqual([]);
       await form.getByLabel('Email address').fill(email.toUpperCase());
-      await form.getByRole('button', { name: 'Send welcome email' }).click();
+      await form.getByRole('button', { name: 'Send email' }).click();
       const row = page.getByRole('list', { name: 'People' }).getByRole('listitem').filter({ hasText: email });
       await expect(row).toBeVisible();
       await expect(row).toContainText(name);
@@ -64,7 +64,7 @@ for (const vp of VIEWPORTS) {
       await page.getByRole('button', { name: 'Add person' }).first().click();
       await form.getByLabel('Name', { exact: true }).fill('Someone Else');
       await form.getByLabel('Email address').fill(email);
-      await form.getByRole('button', { name: 'Send welcome email' }).click();
+      await form.getByRole('button', { name: 'Send email' }).click();
       await expect(form.getByText('Someone with this email already has a sign-in.')).toBeVisible();
       await form.getByRole('button', { name: 'Cancel' }).click();
       await expect(form).toHaveCount(0);

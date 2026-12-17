@@ -33,6 +33,7 @@ function store(initial: Record<string, string> = {}) {
 }
 
 afterEach(() => {
+  window.sessionStorage.clear();
   setAuthTokenProvider(null);
   setUnauthorizedHandler(null);
 });

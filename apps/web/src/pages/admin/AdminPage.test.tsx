@@ -134,7 +134,7 @@ describe('AdminPage (People)', () => {
     const u = userEvent.setup();
     await u.click(await screen.findByRole('button', { name: 'Add person' }));
     const form = await screen.findByRole('form', { name: 'Add a person' });
-    await u.click(within(form).getByRole('button', { name: 'Send welcome email' }));
+    await u.click(within(form).getByRole('button', { name: 'Send email' }));
     expect(await within(form).findByText('Enter their name.')).toBeInTheDocument();
     expect(within(form).getByText('Enter their email address.')).toBeInTheDocument();
     await u.type(within(form).getByLabelText('Name'), 'Kim Example');
@@ -164,7 +164,7 @@ describe('AdminPage (People)', () => {
     const form = await screen.findByRole('form', { name: 'Add a person' });
     await u.type(within(form).getByLabelText('Name'), '  Kim   Example ');
     await u.type(within(form).getByLabelText('Email address'), 'Kim@Example.test');
-    await u.click(within(form).getByRole('button', { name: 'Send welcome email' }));
+    await u.click(within(form).getByRole('button', { name: 'Send email' }));
     await waitFor(() => expect(posted).toEqual({ name: 'Kim Example', email: 'kim@example.test' }));
     expect(await screen.findByText('Welcome email sent to Kim Example')).toBeInTheDocument();
     expect(seen.calls).toContain('GET /v1/admin/identity/users');
@@ -188,7 +188,7 @@ describe('AdminPage (People)', () => {
     const form = await screen.findByRole('form', { name: 'Add a person' });
     await u.type(within(form).getByLabelText('Name'), 'Nina Again');
     await u.type(within(form).getByLabelText('Email address'), 'nina@example.test');
-    await u.click(within(form).getByRole('button', { name: 'Send welcome email' }));
+    await u.click(within(form).getByRole('button', { name: 'Send email' }));
     expect(await within(form).findByText('Someone with this email already has a sign-in.')).toBeInTheDocument();
   });
 });

@@ -70,6 +70,9 @@ describe('needsSync', () => {
     expect(needsSync([nina], [row()])).toBe(false);
     expect(needsSync([nina], [row({ status: 'REMOVED', displayName: 'Removed user', email: null })])).toBe(false);
   });
+  it('is false when the server stored the same name with spaces folded', () => {
+    expect(needsSync([{ ...nina, name: 'Nina   Example ' }], [row()])).toBe(false);
+  });
   it('is true for a missing row, a different name or an email not copied yet', () => {
     expect(needsSync([nina], [])).toBe(true);
     expect(needsSync([{ ...nina, name: 'Nina Two' }], [row()])).toBe(true);

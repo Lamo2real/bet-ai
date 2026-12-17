@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { inviteEmailFromSearch, stripInviteEmail } from './inviteLink';
+import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
 
 describe('inviteEmailFromSearch', () => {
   it('reads and lower-cases the email', () => {
@@ -15,6 +15,9 @@ describe('inviteEmailFromSearch', () => {
     expect(inviteEmailFromSearch('?email=')).toBeNull();
     expect(inviteEmailFromSearch('')).toBeNull();
     expect(inviteEmailFromSearch('?email=a%22b@example.test')).toBeNull();
+    for (const bad of ['{####}@x.test', 'a%23b@x.test', 'a%3Fx=1@x.test', 'a%3Bb@x.test', 'a{username}@x.test', 'x@y.test/../z.test', "o'brien@x.test"]) {
+      expect(inviteEmailFromSearch(`?email=${bad}`)).toBeNull();
+    }
   });
   it('never reads a password from the link', () => {
     expect(inviteEmailFromSearch('?email=nina@example.test&password=Secret')).toBe('nina@example.test');
@@ -30,5 +33,18 @@ describe('stripInviteEmail', () => {
     expect(window.location.search).toBe('?x=1');
     expect(window.location.hash).toBe('#top');
     expect(window.history.length).toBe(before);
+  });
+});
+
+describe('remembering the invited email in this tab', () => {
+  afterEach(() => window.sessionStorage.clear());
+  it('keeps it across a reload until sign-in, and only a valid address', () => {
+    expect(recallInviteEmail()).toBeNull();
+    rememberInviteEmail('nina@example.test');
+    expect(recallInviteEmail()).toBe('nina@example.test');
+    forgetInviteEmail();
+    expect(recallInviteEmail()).toBeNull();
+    window.sessionStorage.setItem('betai.invitedEmail', '<b>@x.test');
+    expect(recallInviteEmail()).toBeNull();
   });
 });

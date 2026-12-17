@@ -18,9 +18,10 @@ from typing import Any, Literal
 
 from pydantic import Field
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from betai.admin_identity.validate import SUB, InvalidInput, clean_email, clean_name
+from betai.admin_identity.validate import SUB, InvalidInput, clean_email, safe_name
 from betai.api.errors import ApiHttpError, bad_request, not_found
 from betai.core.schemas import CamelModel, IsoUtc, Settings
 from betai.db import models as m
@@ -104,24 +105,33 @@ def sync_sign_ins(
     run. A removed person is never brought back, and roles and statuses are never touched here.
     """
     for item in items:
+        # One odd sign-in (an address or name the owner never typed, such as one made in the console)
+        # must not stop everyone else, so it is skipped or made safe here instead of failing the call.
         if not SUB.match(item.sign_in_id):
-            raise bad_request("That is not a valid user id.")
+            continue
         try:
             email = clean_email(item.email) if item.email else None
-            name = clean_name(item.name) if item.name else None
-        except InvalidInput as e:
-            raise bad_request(str(e)) from None
+        except InvalidInput:
+            email = None
+        name = safe_name(item.name) if item.name else None
         row = session.scalars(select(m.User).where(m.User.auth_subject == item.sign_in_id)).first()
         if row is None:
-            row = m.User(
-                id=new_id(),
-                auth_subject=item.sign_in_id,
-                display_name=name or email or "New person",
-                email=email,
+            # Conflict safe: the person's first sign-in may be creating the same row right now.
+            inserted = session.execute(
+                pg_insert(m.User)
+                .values(
+                    id=new_id(),
+                    auth_subject=item.sign_in_id,
+                    display_name=name or email or "New person",
+                    email=email,
+                )
+                .on_conflict_do_nothing(index_elements=[m.User.auth_subject])
+                .returning(m.User.id)
             )
-            session.add(row)
-            session.flush()
-            _note(session, admin_id, row.id, "ADMIN_USER_ADDED", "The administrator added this person.", now)
+            row = session.scalars(select(m.User).where(m.User.auth_subject == item.sign_in_id)).one()
+            if inserted.first() is not None:
+                note = "The administrator added this person."
+                _note(session, admin_id, row.id, "ADMIN_USER_ADDED", note, now)
             continue
         if row.status == "REMOVED":
             continue

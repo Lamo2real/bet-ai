@@ -58,6 +58,11 @@ export function joinPeople(signIns: readonly SignIn[], users: readonly AdminUser
     .sort((a, b) => (b.signIn.createdAtUtc ?? '').localeCompare(a.signIn.createdAtUtc ?? ''));
 }
 
+/** The name as the server stores it: spaces folded, markup characters dropped, at most 80 characters. */
+export function storedName(raw: string): string {
+  return raw.replace(/[<>]/g, '').split(/\s+/).filter(Boolean).join(' ').slice(0, 80).trim();
+}
+
 /** True when the app's rows differ from the sign-ins (a missing row, or a name or email not copied yet). */
 export function needsSync(signIns: readonly SignIn[], users: readonly AdminUser[]): boolean {
   const bySub = new Map(users.map((u) => [u.signInId, u]));
@@ -65,7 +70,7 @@ export function needsSync(signIns: readonly SignIn[], users: readonly AdminUser[
     const u = bySub.get(s.sub);
     if (!u) return true;
     if (u.status === 'REMOVED') return false;
-    return (s.name && u.displayName !== s.name) || (s.email && !u.email) || false;
+    return (s.name && storedName(s.name) && u.displayName !== storedName(s.name)) || (s.email && !u.email) || false;
   });
 }
 

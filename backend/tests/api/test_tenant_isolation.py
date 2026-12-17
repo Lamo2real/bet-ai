@@ -187,7 +187,9 @@ def test_nothing_bob_does_changes_what_alice_sees(env_factory: Make) -> None:
     status, _ = _call(w.env, BOB, "POST", f"/v1/recommendations/{picks[0].id}/accept", accept_body(picks[0]))
     assert status == 200
     assert _call(w.env, BOB, "POST", f"/v1/recommendations/{picks[1].id}/reject", {})[0] == 200
-    assert _call(w.env, BOB, "POST", "/v1/stop", {"on": True})[0] in (200, 400, 422)
+    bob_before = w.get(BOB, "/v1/settings")
+    assert _call(w.env, BOB, "POST", "/v1/stop", {"stopped": True})[0] == 200
+    assert w.get(BOB, "/v1/settings") != bob_before  # the stop took effect for Bob only
     assert _call(w.env, BOB, "PATCH", "/v1/settings", {"appearance": {"textScale": 130}})[0] == 200
     with w.env.session() as s:
         assert (

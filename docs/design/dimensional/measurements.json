@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-17T16:15:06.340Z",
+ "measuredAt": "2026-12-17T18:59:57.913Z",
  "base": "http://localhost:5438",
  "screens": {
   "overview": {
@@ -7059,7 +7059,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 32,
        "y": 1327,
        "w": 326,
@@ -7086,7 +7086,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 32,
        "y": 1327,
        "w": 326,
@@ -12788,7 +12788,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 160,
        "y": 1259,
        "w": 626,
@@ -12815,7 +12815,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 160,
        "y": 1259,
        "w": 626,
@@ -18858,7 +18858,7 @@
       {
        "depth": 1,
        "name": "ul.rec-card__meta",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 876,
        "y": 874,
        "w": 508,
@@ -18885,7 +18885,7 @@
       {
        "depth": 2,
        "name": "li",
-       "text": "Odds checked 3 min ago \u00b7 lineup 13 min a",
+       "text": "Odds checked 3 min ago · lineup 13 min a",
        "x": 876,
        "y": 874,
        "w": 508,
@@ -39725,7 +39725,7 @@
      {
       "depth": 2,
       "name": "div.acct-money-list",
-      "text": "Paper walletPaper wallet \u00b7 EURDemoBalanc",
+      "text": "Paper walletPaper wallet · EURDemoBalanc",
       "x": 16,
       "y": 400,
       "w": 358,
@@ -39779,7 +39779,7 @@
      {
       "depth": 4,
       "name": "header.acct-money__head",
-      "text": "Paper walletPaper wallet \u00b7 EURDemo",
+      "text": "Paper walletPaper wallet · EURDemo",
       "x": 16,
       "y": 400,
       "w": 358,
@@ -39995,7 +39995,7 @@
      {
       "depth": 2,
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 16,
       "y": 903,
       "w": 358,
@@ -40022,7 +40022,7 @@
      {
       "depth": 3,
       "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 32,
       "y": 907,
       "w": 326,
@@ -40049,7 +40049,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 32,
       "y": 907,
       "w": 326,
@@ -40076,7 +40076,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook BetaDemoBook Beta \u00b7 EURDemoWhat",
+      "text": "DemoBook BetaDemoBook Beta · EURDemoWhat",
       "x": 32,
       "y": 1036,
       "w": 326,
@@ -40103,7 +40103,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook DeltaDemoBook Delta \u00b7 EURDemoWh",
+      "text": "DemoBook DeltaDemoBook Delta · EURDemoWh",
       "x": 32,
       "y": 1165,
       "w": 326,
@@ -40130,7 +40130,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook GammaDemoBook Gamma \u00b7 EURDemoWh",
+      "text": "DemoBook GammaDemoBook Gamma · EURDemoWh",
       "x": 32,
       "y": 1293,
       "w": 326,
@@ -40210,7 +40210,7 @@
      },
      {
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 16,
       "y": 903,
       "w": 358,
@@ -41657,7 +41657,7 @@
      {
       "depth": 2,
       "name": "div.acct-money-list",
-      "text": "Paper walletPaper wallet \u00b7 EURDemoBalanc",
+      "text": "Paper walletPaper wallet · EURDemoBalanc",
       "x": 136,
       "y": 318,
       "w": 674,
@@ -41711,7 +41711,7 @@
      {
       "depth": 4,
       "name": "header.acct-money__head",
-      "text": "Paper walletPaper wallet \u00b7 EURDemo",
+      "text": "Paper walletPaper wallet · EURDemo",
       "x": 136,
       "y": 318,
       "w": 674,
@@ -41927,7 +41927,7 @@
      {
       "depth": 2,
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 136,
       "y": 665,
       "w": 674,
@@ -41954,7 +41954,7 @@
      {
       "depth": 3,
       "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 160,
       "y": 669,
       "w": 626,
@@ -41981,7 +41981,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 160,
       "y": 669,
       "w": 626,
@@ -42008,7 +42008,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook BetaDemoBook Beta \u00b7 EURDemoWhat",
+      "text": "DemoBook BetaDemoBook Beta · EURDemoWhat",
       "x": 160,
       "y": 798,
       "w": 626,
@@ -42035,7 +42035,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook DeltaDemoBook Delta \u00b7 EURDemoWh",
+      "text": "DemoBook DeltaDemoBook Delta · EURDemoWh",
       "x": 160,
       "y": 926,
       "w": 626,
@@ -42062,7 +42062,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook GammaDemoBook Gamma \u00b7 EURDemoWh",
+      "text": "DemoBook GammaDemoBook Gamma · EURDemoWh",
       "x": 160,
       "y": 1055,
       "w": 626,
@@ -42142,7 +42142,7 @@
      },
      {
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 136,
       "y": 665,
       "w": 674,
@@ -43589,7 +43589,7 @@
      {
       "depth": 2,
       "name": "div.acct-money-list",
-      "text": "Paper walletPaper wallet \u00b7 EURDemoBalanc",
+      "text": "Paper walletPaper wallet · EURDemoBalanc",
       "x": 312,
       "y": 323,
       "w": 1096,
@@ -43643,7 +43643,7 @@
      {
       "depth": 4,
       "name": "header.acct-money__head",
-      "text": "Paper walletPaper wallet \u00b7 EURDemo",
+      "text": "Paper walletPaper wallet · EURDemo",
       "x": 312,
       "y": 323,
       "w": 1096,
@@ -43859,7 +43859,7 @@
      {
       "depth": 2,
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 312,
       "y": 676,
       "w": 1096,
@@ -43886,7 +43886,7 @@
      {
       "depth": 3,
       "name": "ul.acct-grid.acct-rows",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 336,
       "y": 680,
       "w": 1048,
@@ -43913,7 +43913,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 336,
       "y": 680,
       "w": 1048,
@@ -43940,7 +43940,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook BetaDemoBook Beta \u00b7 EURDemoWhat",
+      "text": "DemoBook BetaDemoBook Beta · EURDemoWhat",
       "x": 336,
       "y": 809,
       "w": 1048,
@@ -43967,7 +43967,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook DeltaDemoBook Delta \u00b7 EURDemoWh",
+      "text": "DemoBook DeltaDemoBook Delta · EURDemoWh",
       "x": 336,
       "y": 938,
       "w": 1048,
@@ -43994,7 +43994,7 @@
      {
       "depth": 4,
       "name": "li.acct-row",
-      "text": "DemoBook GammaDemoBook Gamma \u00b7 EURDemoWh",
+      "text": "DemoBook GammaDemoBook Gamma · EURDemoWh",
       "x": 336,
       "y": 1067,
       "w": 1048,
@@ -44074,7 +44074,7 @@
      },
      {
       "name": "div.lg.lg--card",
-      "text": "DemoBook AlphaDemoBook Alpha \u00b7 EURDemoWh",
+      "text": "DemoBook AlphaDemoBook Alpha · EURDemoWh",
       "x": 312,
       "y": 676,
       "w": 1096,
@@ -100719,7 +100719,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cBetting mode\u201d to safe values",
+      "text": "Reset “Betting mode” to safe values",
       "x": 494,
       "y": 886,
       "w": 292,
@@ -100745,7 +100745,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cCurrency\u201d to safe values",
+      "text": "Reset “Currency” to safe values",
       "x": 523,
       "y": 1197,
       "w": 263,
@@ -100853,7 +100853,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cBetting mode\u201d to safe values",
+      "text": "Reset “Betting mode” to safe values",
       "x": 494,
       "y": 886,
       "w": 292,
@@ -100879,7 +100879,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cCurrency\u201d to safe values",
+      "text": "Reset “Currency” to safe values",
       "x": 523,
       "y": 1197,
       "w": 263,
@@ -102601,7 +102601,7 @@
     "buttons": [
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cBetting mode\u201d to safe values",
+      "text": "Reset “Betting mode” to safe values",
       "x": 1092,
       "y": 708,
       "w": 292,
@@ -102627,7 +102627,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cCurrency\u201d to safe values",
+      "text": "Reset “Currency” to safe values",
       "x": 1121,
       "y": 999,
       "w": 263,
@@ -102709,7 +102709,7 @@
     "under44": [
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cBetting mode\u201d to safe values",
+      "text": "Reset “Betting mode” to safe values",
       "x": 1092,
       "y": 708,
       "w": 292,
@@ -102735,7 +102735,7 @@
      },
      {
       "name": "button.btn.btn--ghost",
-      "text": "Reset \u201cCurrency\u201d to safe values",
+      "text": "Reset “Currency” to safe values",
       "x": 1121,
       "y": 999,
       "w": 263,
@@ -114882,7 +114882,7 @@
       {
        "depth": 1,
        "name": "p.palette__foot",
-       "text": "\u2191 \u2193 to moveEnter to openEsc to close\u2318K o",
+       "text": "↑ ↓ to moveEnter to openEsc to close⌘K o",
        "x": 97,
        "y": 532,
        "w": 640,
@@ -114909,7 +114909,7 @@
       {
        "depth": 2,
        "name": "span",
-       "text": "\u2191 \u2193 to move",
+       "text": "↑ ↓ to move",
        "x": 117,
        "y": 544,
        "w": 90,
@@ -114990,7 +114990,7 @@
       {
        "depth": 2,
        "name": "span.palette__foot-end",
-       "text": "\u2318K opens this anywhere",
+       "text": "⌘K opens this anywhere",
        "x": 573,
        "y": 544,
        "w": 144,
@@ -115935,7 +115935,7 @@
       {
        "depth": 1,
        "name": "p.palette__foot",
-       "text": "\u2191 \u2193 to moveEnter to openEsc to close\u2318K o",
+       "text": "↑ ↓ to moveEnter to openEsc to close⌘K o",
        "x": 400,
        "y": 532,
        "w": 640,
@@ -115962,7 +115962,7 @@
       {
        "depth": 2,
        "name": "span",
-       "text": "\u2191 \u2193 to move",
+       "text": "↑ ↓ to move",
        "x": 420,
        "y": 544,
        "w": 90,
@@ -116043,7 +116043,7 @@
       {
        "depth": 2,
        "name": "span.palette__foot-end",
-       "text": "\u2318K opens this anywhere",
+       "text": "⌘K opens this anywhere",
        "x": 876,
        "y": 544,
        "w": 144,
@@ -120792,7 +120792,7 @@
      "name": "div.lg.lg--card",
      "text": "NENina Examplenina@example.testInvited 1",
      "x": 16,
-     "y": 454,
+     "y": 470,
      "w": 358,
      "h": 587,
      "pad": [
@@ -120819,7 +120819,7 @@
        "name": "ul.adm-people",
        "text": "People",
        "x": 24,
-       "y": 462,
+       "y": 478,
        "w": 342,
        "h": 571,
        "pad": [
@@ -120846,7 +120846,7 @@
        "name": "li",
        "text": "NENina Examplenina@example.testInvited 1",
        "x": 24,
-       "y": 462,
+       "y": 478,
        "w": 342,
        "h": 126,
        "pad": [
@@ -120873,7 +120873,7 @@
        "name": "li",
        "text": "AEAlex Examplealex@example.testLast here",
        "x": 24,
-       "y": 587,
+       "y": 604,
        "w": 342,
        "h": 148,
        "pad": [
@@ -120900,7 +120900,7 @@
        "name": "li",
        "text": "OEOlga Exampleolga@example.testLast here",
        "x": 24,
-       "y": 736,
+       "y": 752,
        "w": 342,
        "h": 148,
        "pad": [
@@ -120927,7 +120927,7 @@
        "name": "li",
        "text": "OOOlive Ownerowner@example.testLast here",
        "x": 24,
-       "y": 884,
+       "y": 901,
        "w": 342,
        "h": 148,
        "pad": [
@@ -120958,7 +120958,7 @@
     ],
     "doc": [
      390,
-     1682
+     1510
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -121203,7 +121203,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 1682,
+     "h": 1510,
      "pad": [
       16,
       16,
@@ -121225,11 +121225,11 @@
     },
     "main": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 1436,
+     "h": 1264,
      "pad": [
       0,
       0,
@@ -121251,11 +121251,11 @@
     },
     "scope": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 1436,
+     "h": 1264,
      "pad": [
       0,
       0,
@@ -121279,11 +121279,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 1388,
+      "h": 1216,
       "pad": [
        0,
        0,
@@ -121306,11 +121306,11 @@
      {
       "depth": 1,
       "name": "section.f-section",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 917,
+      "h": 937,
       "pad": [
        0,
        0,
@@ -121333,15 +121333,15 @@
      {
       "depth": 2,
       "name": "div.f-section__head.plate-band",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 116,
+      "h": 128,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -121355,16 +121355,16 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "154.359px 155.641px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 32,
-      "y": 158,
-      "w": 154,
-      "h": 116,
+      "y": 162,
+      "w": 326,
+      "h": 72,
       "pad": [
        0,
        0,
@@ -121387,10 +121387,10 @@
      {
       "depth": 4,
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 32,
-      "y": 158,
-      "w": 154,
+      "y": 162,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -121414,11 +121414,11 @@
      {
       "depth": 4,
       "name": "p.f-section__desc",
-      "text": "Everyone who can sign in. Only you can a",
+      "text": "Only you can add people, and nobody can ",
       "x": 32,
-      "y": 187,
-      "w": 154,
-      "h": 87,
+      "y": 191,
+      "w": 326,
+      "h": 43,
       "pad": [
        0,
        0,
@@ -121442,8 +121442,8 @@
       "depth": 3,
       "name": "div.f-section__action",
       "text": "Add person",
-      "x": 202,
-      "y": 194,
+      "x": 32,
+      "y": 238,
       "w": 156,
       "h": 44,
       "pad": [
@@ -121469,8 +121469,8 @@
       "depth": 4,
       "name": "button.btn.btn--primary",
       "text": "Add person",
-      "x": 202,
-      "y": 194,
+      "x": 32,
+      "y": 238,
       "w": 156,
       "h": 44,
       "pad": [
@@ -121494,10 +121494,37 @@
      },
      {
       "depth": 2,
+      "name": "div.adm-people-wrap",
+      "text": "ShowEveryoneActiveInvitedTurned offNENin",
+      "x": 16,
+      "y": 298,
+      "w": 358,
+      "h": 797,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "358px"
+     },
+     {
+      "depth": 3,
       "name": "div.adm-tools",
       "text": "ShowEveryoneActiveInvitedTurned off",
       "x": 16,
-      "y": 286,
+      "y": 298,
       "w": 358,
       "h": 156,
       "pad": [
@@ -121520,11 +121547,11 @@
       "gtc": "358px"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "div.search.adm-tools__search",
       "text": "",
       "x": 16,
-      "y": 286,
+      "y": 298,
       "w": 358,
       "h": 50,
       "pad": [
@@ -121548,12 +121575,12 @@
      },
      {
       "depth": 4,
-      "name": "svg.lucide.lucide-search",
-      "text": "",
-      "x": 33,
-      "y": 301,
-      "w": 20,
-      "h": 20,
+      "name": "fieldset.segmented.adm-tools__filter",
+      "text": "ShowEveryoneActiveInvitedTurned off",
+      "x": 16,
+      "y": 360,
+      "w": 358,
+      "h": 94,
       "pad": [
        0,
        0,
@@ -121570,123 +121597,15 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input",
-      "text": "Search people",
-      "x": 53,
-      "y": 287,
-      "w": 320,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       8
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 48,
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "fieldset.segmented.adm-tools__filter",
-      "text": "ShowEveryoneActiveInvitedTurned off",
-      "x": 16,
-      "y": 348,
-      "w": 358,
-      "h": 94,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "legend.visually-hidden",
-      "text": "Show",
-      "x": 15,
-      "y": 347,
-      "w": 1,
-      "h": 1,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.segmented__track",
-      "text": "EveryoneActiveInvitedTurned off",
-      "x": 16,
-      "y": 348,
-      "w": 358,
-      "h": 94,
-      "pad": [
-       4,
-       4,
-       4,
-       4
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 16,
-      "y": 454,
+      "y": 470,
       "w": 358,
       "h": 587,
       "pad": [
@@ -121709,11 +121628,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "ul.adm-people",
       "text": "People",
       "x": 24,
-      "y": 462,
+      "y": 478,
       "w": 342,
       "h": 571,
       "pad": [
@@ -121736,119 +121655,11 @@
       "gtc": "342px"
      },
      {
-      "depth": 4,
-      "name": "li",
-      "text": "NENina Examplenina@example.testInvited 1",
-      "x": 24,
-      "y": 462,
-      "w": 342,
-      "h": 126,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "AEAlex Examplealex@example.testLast here",
-      "x": 24,
-      "y": 587,
-      "w": 342,
-      "h": 148,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OEOlga Exampleolga@example.testLast here",
-      "x": 24,
-      "y": 736,
-      "w": 342,
-      "h": 148,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OOOlive Ownerowner@example.testLast here",
-      "x": 24,
-      "y": 884,
-      "w": 342,
-      "h": 148,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
+      "depth": 3,
       "name": "p.adm-count",
       "text": "4 people",
       "x": 16,
-      "y": 1053,
+      "y": 1073,
       "w": 358,
       "h": 22,
       "pad": [
@@ -121875,9 +121686,9 @@
       "name": "section.f-section",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 16,
-      "y": 1106,
+      "y": 1127,
       "w": 358,
-      "h": 321,
+      "h": 128,
       "pad": [
        0,
        0,
@@ -121902,13 +121713,13 @@
       "name": "div.f-section__head.plate-band",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 16,
-      "y": 1106,
+      "y": 1127,
       "w": 358,
-      "h": 321,
+      "h": 128,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -121922,16 +121733,16 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "63.4375px 246.562px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 32,
-      "y": 1106,
-      "w": 63,
-      "h": 321,
+      "y": 1131,
+      "w": 326,
+      "h": 72,
       "pad": [
        0,
        0,
@@ -121956,9 +121767,9 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 32,
-      "y": 1106,
-      "w": 63,
-      "h": 100,
+      "y": 1131,
+      "w": 326,
+      "h": 25,
       "pad": [
        0,
        0,
@@ -121983,9 +121794,9 @@
       "name": "p.f-section__desc",
       "text": "The AI provider keys for the AI analyst,",
       "x": 32,
-      "y": 1210,
-      "w": 63,
-      "h": 217,
+      "y": 1160,
+      "w": 326,
+      "h": 43,
       "pad": [
        0,
        0,
@@ -122009,8 +121820,8 @@
       "depth": 3,
       "name": "div.f-section__action",
       "text": "Open AI keys and limits",
-      "x": 111,
-      "y": 1245,
+      "x": 32,
+      "y": 1207,
       "w": 247,
       "h": 44,
       "pad": [
@@ -122036,8 +121847,8 @@
       "depth": 4,
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
-      "x": 111,
-      "y": 1245,
+      "x": 32,
+      "y": 1207,
       "w": 247,
       "h": 44,
       "pad": [
@@ -122064,7 +121875,7 @@
       "name": "p.adm-note",
       "text": "You can look at everyone's picks, bets a",
       "x": 16,
-      "y": 1459,
+      "y": 1287,
       "w": 358,
       "h": 87,
       "pad": [
@@ -122091,7 +121902,7 @@
       "name": "svg.lucide.lucide-info",
       "text": "",
       "x": 16,
-      "y": 1461,
+      "y": 1289,
       "w": 15,
       "h": 15,
       "pad": [
@@ -122118,7 +121929,7 @@
       "name": "circle",
       "text": "",
       "x": 17,
-      "y": 1463,
+      "y": 1291,
       "w": 13,
       "h": 13,
       "pad": [
@@ -122146,7 +121957,7 @@
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 16,
-      "y": 454,
+      "y": 470,
       "w": 358,
       "h": 587,
       "pad": [
@@ -122172,10 +121983,10 @@
     "headings": [
      {
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 32,
-      "y": 158,
-      "w": 154,
+      "y": 162,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -122200,9 +122011,9 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 32,
-      "y": 1106,
-      "w": 63,
-      "h": 100,
+      "y": 1131,
+      "w": 326,
+      "h": 25,
       "pad": [
        0,
        0,
@@ -122227,8 +122038,8 @@
      {
       "name": "button.btn.btn--primary",
       "text": "Add person",
-      "x": 202,
-      "y": 194,
+      "x": 32,
+      "y": 238,
       "w": 156,
       "h": 44,
       "pad": [
@@ -122253,8 +122064,8 @@
      {
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
-      "x": 111,
-      "y": 1245,
+      "x": 32,
+      "y": 1207,
       "w": 247,
       "h": 44,
       "pad": [
@@ -122282,7 +122093,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 84,
-      "y": 372,
+      "y": 385,
       "w": 1,
       "h": 1,
       "pad": [
@@ -122308,7 +122119,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 204,
-      "y": 372,
+      "y": 385,
       "w": 1,
       "h": 1,
       "pad": [
@@ -122334,7 +122145,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 314,
-      "y": 372,
+      "y": 385,
       "w": 1,
       "h": 1,
       "pad": [
@@ -122360,7 +122171,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 195,
-      "y": 416,
+      "y": 429,
       "w": 1,
       "h": 1,
       "pad": [
@@ -122390,7 +122201,7 @@
      "name": "div.lg.lg--card",
      "text": "NENina Examplenina@example.testInvited 1",
      "x": 136,
-     "y": 287,
+     "y": 269,
      "w": 674,
      "h": 388,
      "pad": [
@@ -122417,7 +122228,7 @@
        "name": "ul.adm-people",
        "text": "People",
        "x": 144,
-       "y": 295,
+       "y": 277,
        "w": 658,
        "h": 372,
        "pad": [
@@ -122444,7 +122255,7 @@
        "name": "li",
        "text": "NENina Examplenina@example.testInvited 1",
        "x": 144,
-       "y": 295,
+       "y": 277,
        "w": 658,
        "h": 92,
        "pad": [
@@ -122471,7 +122282,7 @@
        "name": "li",
        "text": "AEAlex Examplealex@example.testLast here",
        "x": 144,
-       "y": 387,
+       "y": 369,
        "w": 658,
        "h": 93,
        "pad": [
@@ -122498,7 +122309,7 @@
        "name": "li",
        "text": "OEOlga Exampleolga@example.testLast here",
        "x": 144,
-       "y": 480,
+       "y": 463,
        "w": 658,
        "h": 93,
        "pad": [
@@ -122525,7 +122336,7 @@
        "name": "li",
        "text": "OOOlive Ownerowner@example.testLast here",
        "x": 144,
-       "y": 573,
+       "y": 556,
        "w": 658,
        "h": 93,
        "pad": [
@@ -123034,7 +122845,7 @@
      "x": 0,
      "y": 0,
      "w": 834,
-     "h": 961,
+     "h": 947,
      "pad": [
       16,
       24,
@@ -123056,11 +122867,11 @@
     },
     "main": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 824,
+     "h": 810,
      "pad": [
       0,
       0,
@@ -123082,11 +122893,11 @@
     },
     "scope": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 136,
      "y": 137,
      "w": 674,
-     "h": 824,
+     "h": 810,
      "pad": [
       0,
       0,
@@ -123110,11 +122921,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 776,
+      "h": 762,
       "pad": [
        0,
        0,
@@ -123137,11 +122948,11 @@
      {
       "depth": 1,
       "name": "section.f-section",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 571,
+      "h": 557,
       "pad": [
        0,
        0,
@@ -123164,11 +122975,11 @@
      {
       "depth": 2,
       "name": "div.f-section__head.plate-band",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 136,
       "y": 137,
       "w": 674,
-      "h": 76,
+      "h": 54,
       "pad": [
        0,
        24,
@@ -123191,11 +123002,11 @@
      {
       "depth": 3,
       "name": "div.f-section__titles",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 160,
       "y": 137,
       "w": 454,
-      "h": 76,
+      "h": 54,
       "pad": [
        0,
        0,
@@ -123218,7 +123029,7 @@
      {
       "depth": 4,
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 160,
       "y": 137,
       "w": 454,
@@ -123245,11 +123056,11 @@
      {
       "depth": 4,
       "name": "p.f-section__desc",
-      "text": "Everyone who can sign in. Only you can a",
+      "text": "Only you can add people, and nobody can ",
       "x": 160,
       "y": 170,
       "w": 454,
-      "h": 43,
+      "h": 22,
       "pad": [
        0,
        0,
@@ -123274,7 +123085,7 @@
       "name": "div.f-section__action",
       "text": "Add person",
       "x": 630,
-      "y": 153,
+      "y": 142,
       "w": 156,
       "h": 44,
       "pad": [
@@ -123301,7 +123112,7 @@
       "name": "button.btn.btn--primary",
       "text": "Add person",
       "x": 630,
-      "y": 153,
+      "y": 142,
       "w": 156,
       "h": 44,
       "pad": [
@@ -123325,10 +123136,37 @@
      },
      {
       "depth": 2,
+      "name": "div.adm-people-wrap",
+      "text": "ShowEveryoneActiveInvitedTurned offNENin",
+      "x": 136,
+      "y": 203,
+      "w": 674,
+      "h": 491,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "674px"
+     },
+     {
+      "depth": 3,
       "name": "div.adm-tools",
       "text": "ShowEveryoneActiveInvitedTurned off",
       "x": 136,
-      "y": 225,
+      "y": 203,
       "w": 674,
       "h": 50,
       "pad": [
@@ -123351,11 +123189,11 @@
       "gtc": "266.266px 395.734px"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "div.search.adm-tools__search",
       "text": "",
       "x": 136,
-      "y": 225,
+      "y": 203,
       "w": 266,
       "h": 50,
       "pad": [
@@ -123379,12 +123217,12 @@
      },
      {
       "depth": 4,
-      "name": "svg.lucide.lucide-search",
-      "text": "",
-      "x": 153,
-      "y": 240,
-      "w": 20,
-      "h": 20,
+      "name": "fieldset.segmented.adm-tools__filter",
+      "text": "ShowEveryoneActiveInvitedTurned off",
+      "x": 414,
+      "y": 203,
+      "w": 396,
+      "h": 50,
       "pad": [
        0,
        0,
@@ -123401,123 +123239,15 @@
       "weight": "420",
       "lh": 24.8,
       "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input",
-      "text": "Search people",
-      "x": 173,
-      "y": 226,
-      "w": 228,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       8
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 48,
       "display": "block",
       "gtc": "none"
      },
      {
       "depth": 3,
-      "name": "fieldset.segmented.adm-tools__filter",
-      "text": "ShowEveryoneActiveInvitedTurned off",
-      "x": 414,
-      "y": 225,
-      "w": 396,
-      "h": 50,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "legend.visually-hidden",
-      "text": "Show",
-      "x": 413,
-      "y": 224,
-      "w": 1,
-      "h": 1,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.segmented__track",
-      "text": "EveryoneActiveInvitedTurned off",
-      "x": 414,
-      "y": 225,
-      "w": 396,
-      "h": 50,
-      "pad": [
-       4,
-       4,
-       4,
-       4
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 136,
-      "y": 287,
+      "y": 269,
       "w": 674,
       "h": 388,
       "pad": [
@@ -123540,11 +123270,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "ul.adm-people",
       "text": "People",
       "x": 144,
-      "y": 295,
+      "y": 277,
       "w": 658,
       "h": 372,
       "pad": [
@@ -123567,119 +123297,11 @@
       "gtc": "658px"
      },
      {
-      "depth": 4,
-      "name": "li",
-      "text": "NENina Examplenina@example.testInvited 1",
-      "x": 144,
-      "y": 295,
-      "w": 658,
-      "h": 92,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "AEAlex Examplealex@example.testLast here",
-      "x": 144,
-      "y": 387,
-      "w": 658,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OEOlga Exampleolga@example.testLast here",
-      "x": 144,
-      "y": 480,
-      "w": 658,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OOOlive Ownerowner@example.testLast here",
-      "x": 144,
-      "y": 573,
-      "w": 658,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
+      "depth": 3,
       "name": "p.adm-count",
       "text": "4 people",
       "x": 136,
-      "y": 687,
+      "y": 673,
       "w": 674,
       "h": 22,
       "pad": [
@@ -123706,7 +123328,7 @@
       "name": "section.f-section",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 136,
-      "y": 740,
+      "y": 727,
       "w": 674,
       "h": 76,
       "pad": [
@@ -123733,7 +123355,7 @@
       "name": "div.f-section__head.plate-band",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 136,
-      "y": 740,
+      "y": 727,
       "w": 674,
       "h": 76,
       "pad": [
@@ -123760,7 +123382,7 @@
       "name": "div.f-section__titles",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 160,
-      "y": 740,
+      "y": 727,
       "w": 363,
       "h": 76,
       "pad": [
@@ -123787,7 +123409,7 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 160,
-      "y": 740,
+      "y": 727,
       "w": 363,
       "h": 28,
       "pad": [
@@ -123814,7 +123436,7 @@
       "name": "p.f-section__desc",
       "text": "The AI provider keys for the AI analyst,",
       "x": 160,
-      "y": 773,
+      "y": 759,
       "w": 363,
       "h": 43,
       "pad": [
@@ -123841,7 +123463,7 @@
       "name": "div.f-section__action",
       "text": "Open AI keys and limits",
       "x": 539,
-      "y": 756,
+      "y": 742,
       "w": 247,
       "h": 44,
       "pad": [
@@ -123868,7 +123490,7 @@
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
       "x": 539,
-      "y": 756,
+      "y": 742,
       "w": 247,
       "h": 44,
       "pad": [
@@ -123895,7 +123517,7 @@
       "name": "p.adm-note",
       "text": "You can look at everyone's picks, bets a",
       "x": 136,
-      "y": 848,
+      "y": 834,
       "w": 605,
       "h": 65,
       "pad": [
@@ -123922,7 +123544,7 @@
       "name": "svg.lucide.lucide-info",
       "text": "",
       "x": 136,
-      "y": 850,
+      "y": 836,
       "w": 15,
       "h": 15,
       "pad": [
@@ -123949,7 +123571,7 @@
       "name": "circle",
       "text": "",
       "x": 137,
-      "y": 851,
+      "y": 838,
       "w": 13,
       "h": 13,
       "pad": [
@@ -123977,7 +123599,7 @@
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 136,
-      "y": 287,
+      "y": 269,
       "w": 674,
       "h": 388,
       "pad": [
@@ -124003,7 +123625,7 @@
     "headings": [
      {
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 160,
       "y": 137,
       "w": 454,
@@ -124031,7 +123653,7 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 160,
-      "y": 740,
+      "y": 727,
       "w": 363,
       "h": 28,
       "pad": [
@@ -124059,7 +123681,7 @@
       "name": "button.btn.btn--primary",
       "text": "Add person",
       "x": 630,
-      "y": 153,
+      "y": 142,
       "w": 156,
       "h": 44,
       "pad": [
@@ -124085,7 +123707,7 @@
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
       "x": 539,
-      "y": 756,
+      "y": 742,
       "w": 247,
       "h": 44,
       "pad": [
@@ -124113,7 +123735,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 470,
-      "y": 249,
+      "y": 228,
       "w": 1,
       "h": 1,
       "pad": [
@@ -124139,7 +123761,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 565,
-      "y": 249,
+      "y": 228,
       "w": 1,
       "h": 1,
       "pad": [
@@ -124165,7 +123787,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 650,
-      "y": 249,
+      "y": 228,
       "w": 1,
       "h": 1,
       "pad": [
@@ -124191,7 +123813,7 @@
       "name": "input.visually-hidden",
       "text": "",
       "x": 750,
-      "y": 249,
+      "y": 228,
       "w": 1,
       "h": 1,
       "pad": [
@@ -124221,7 +123843,7 @@
      "name": "div.lg.lg--card",
      "text": "NENina Examplenina@example.testInvited 1",
      "x": 312,
-     "y": 271,
+     "y": 275,
      "w": 1096,
      "h": 388,
      "pad": [
@@ -124248,7 +123870,7 @@
        "name": "ul.adm-people",
        "text": "People",
        "x": 320,
-       "y": 279,
+       "y": 283,
        "w": 1080,
        "h": 372,
        "pad": [
@@ -124275,7 +123897,7 @@
        "name": "li",
        "text": "NENina Examplenina@example.testInvited 1",
        "x": 320,
-       "y": 279,
+       "y": 283,
        "w": 1080,
        "h": 92,
        "pad": [
@@ -124302,7 +123924,7 @@
        "name": "li",
        "text": "AEAlex Examplealex@example.testLast here",
        "x": 320,
-       "y": 371,
+       "y": 375,
        "w": 1080,
        "h": 93,
        "pad": [
@@ -124329,7 +123951,7 @@
        "name": "li",
        "text": "OEOlga Exampleolga@example.testLast here",
        "x": 320,
-       "y": 464,
+       "y": 468,
        "w": 1080,
        "h": 93,
        "pad": [
@@ -124356,7 +123978,7 @@
        "name": "li",
        "text": "OOOlive Ownerowner@example.testLast here",
        "x": 320,
-       "y": 558,
+       "y": 562,
        "w": 1080,
        "h": 93,
        "pad": [
@@ -124387,7 +124009,7 @@
     ],
     "doc": [
      1440,
-     925
+     933
     ],
     "nav": {
      "name": "nav.lg.lg--panel",
@@ -124865,7 +124487,7 @@
      "x": 0,
      "y": 0,
      "w": 1440,
-     "h": 925,
+     "h": 933,
      "pad": [
       16,
       32,
@@ -124887,11 +124509,11 @@
     },
     "main": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 312,
      "y": 141,
      "w": 1096,
-     "h": 784,
+     "h": 792,
      "pad": [
       0,
       0,
@@ -124913,11 +124535,11 @@
     },
     "scope": {
      "name": "main.shell__main.vt-page",
-     "text": "PeopleEveryone who can sign in. Only you",
+     "text": "Everyone who can sign inOnly you can add",
      "x": 312,
      "y": 141,
      "w": 1096,
-     "h": 784,
+     "h": 792,
      "pad": [
       0,
       0,
@@ -124941,11 +124563,11 @@
      {
       "depth": 0,
       "name": "div.f-page",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 312,
       "y": 141,
       "w": 1096,
-      "h": 736,
+      "h": 744,
       "pad": [
        0,
        0,
@@ -124968,11 +124590,11 @@
      {
       "depth": 1,
       "name": "section.f-section",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 312,
       "y": 141,
       "w": 1096,
-      "h": 551,
+      "h": 559,
       "pad": [
        0,
        0,
@@ -124995,7 +124617,7 @@
      {
       "depth": 2,
       "name": "div.f-section__head.plate-band",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 312,
       "y": 141,
       "w": 1096,
@@ -125022,7 +124644,7 @@
      {
       "depth": 3,
       "name": "div.f-section__titles",
-      "text": "PeopleEveryone who can sign in. Only you",
+      "text": "Everyone who can sign inOnly you can add",
       "x": 336,
       "y": 141,
       "w": 876,
@@ -125049,7 +124671,7 @@
      {
       "depth": 4,
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 336,
       "y": 141,
       "w": 876,
@@ -125076,7 +124698,7 @@
      {
       "depth": 4,
       "name": "p.f-section__desc",
-      "text": "Everyone who can sign in. Only you can a",
+      "text": "Only you can add people, and nobody can ",
       "x": 336,
       "y": 175,
       "w": 605,
@@ -125156,6 +124778,33 @@
      },
      {
       "depth": 2,
+      "name": "div.adm-people-wrap",
+      "text": "ShowEveryoneActiveInvitedTurned offNENin",
+      "x": 312,
+      "y": 209,
+      "w": 1096,
+      "h": 491,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       16,
+       16
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "grid",
+      "gtc": "1096px"
+     },
+     {
+      "depth": 3,
       "name": "div.adm-tools",
       "text": "ShowEveryoneActiveInvitedTurned off",
       "x": 312,
@@ -125182,7 +124831,7 @@
       "gtc": "688.266px 395.734px"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "div.search.adm-tools__search",
       "text": "",
       "x": 312,
@@ -125210,60 +124859,6 @@
      },
      {
       "depth": 4,
-      "name": "svg.lucide.lucide-search",
-      "text": "",
-      "x": 329,
-      "y": 224,
-      "w": 20,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input",
-      "text": "Search people",
-      "x": 349,
-      "y": 210,
-      "w": 650,
-      "h": 48,
-      "pad": [
-       0,
-       16,
-       0,
-       8
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 48,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
       "name": "fieldset.segmented.adm-tools__filter",
       "text": "ShowEveryoneActiveInvitedTurned off",
       "x": 1012,
@@ -125290,65 +124885,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
-      "name": "legend.visually-hidden",
-      "text": "Show",
-      "x": 1011,
-      "y": 208,
-      "w": 1,
-      "h": 1,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.segmented__track",
-      "text": "EveryoneActiveInvitedTurned off",
-      "x": 1012,
-      "y": 209,
-      "w": 396,
-      "h": 50,
-      "pad": [
-       4,
-       4,
-       4,
-       4
-      ],
-      "gap": [
-       4,
-       4
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
+      "depth": 3,
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 312,
-      "y": 271,
+      "y": 275,
       "w": 1096,
       "h": 388,
       "pad": [
@@ -125371,11 +124912,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 4,
       "name": "ul.adm-people",
       "text": "People",
       "x": 320,
-      "y": 279,
+      "y": 283,
       "w": 1080,
       "h": 372,
       "pad": [
@@ -125398,119 +124939,11 @@
       "gtc": "1080px"
      },
      {
-      "depth": 4,
-      "name": "li",
-      "text": "NENina Examplenina@example.testInvited 1",
-      "x": 320,
-      "y": 279,
-      "w": 1080,
-      "h": 92,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "AEAlex Examplealex@example.testLast here",
-      "x": 320,
-      "y": 371,
-      "w": 1080,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OEOlga Exampleolga@example.testLast here",
-      "x": 320,
-      "y": 464,
-      "w": 1080,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "li",
-      "text": "OOOlive Ownerowner@example.testLast here",
-      "x": 320,
-      "y": 558,
-      "w": 1080,
-      "h": 93,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "list-item",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
+      "depth": 3,
       "name": "p.adm-count",
       "text": "4 people",
       "x": 312,
-      "y": 671,
+      "y": 679,
       "w": 1096,
       "h": 22,
       "pad": [
@@ -125537,7 +124970,7 @@
       "name": "section.f-section",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 312,
-      "y": 724,
+      "y": 732,
       "w": 1096,
       "h": 56,
       "pad": [
@@ -125564,7 +124997,7 @@
       "name": "div.f-section__head.plate-band",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 312,
-      "y": 724,
+      "y": 732,
       "w": 1096,
       "h": 56,
       "pad": [
@@ -125591,7 +125024,7 @@
       "name": "div.f-section__titles",
       "text": "AI keys and limitsThe AI provider keys f",
       "x": 336,
-      "y": 724,
+      "y": 732,
       "w": 785,
       "h": 56,
       "pad": [
@@ -125618,7 +125051,7 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 336,
-      "y": 724,
+      "y": 732,
       "w": 785,
       "h": 30,
       "pad": [
@@ -125645,7 +125078,7 @@
       "name": "p.f-section__desc",
       "text": "The AI provider keys for the AI analyst,",
       "x": 336,
-      "y": 758,
+      "y": 766,
       "w": 605,
       "h": 22,
       "pad": [
@@ -125672,7 +125105,7 @@
       "name": "div.f-section__action",
       "text": "Open AI keys and limits",
       "x": 1137,
-      "y": 730,
+      "y": 738,
       "w": 247,
       "h": 44,
       "pad": [
@@ -125699,7 +125132,7 @@
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
       "x": 1137,
-      "y": 730,
+      "y": 738,
       "w": 247,
       "h": 44,
       "pad": [
@@ -125726,7 +125159,7 @@
       "name": "p.adm-note",
       "text": "You can look at everyone's picks, bets a",
       "x": 312,
-      "y": 812,
+      "y": 820,
       "w": 605,
       "h": 65,
       "pad": [
@@ -125753,7 +125186,7 @@
       "name": "svg.lucide.lucide-info",
       "text": "",
       "x": 312,
-      "y": 814,
+      "y": 822,
       "w": 15,
       "h": 15,
       "pad": [
@@ -125780,7 +125213,7 @@
       "name": "circle",
       "text": "",
       "x": 313,
-      "y": 815,
+      "y": 823,
       "w": 13,
       "h": 13,
       "pad": [
@@ -125808,7 +125241,7 @@
       "name": "div.lg.lg--card",
       "text": "NENina Examplenina@example.testInvited 1",
       "x": 312,
-      "y": 271,
+      "y": 275,
       "w": 1096,
       "h": 388,
       "pad": [
@@ -125834,7 +125267,7 @@
     "headings": [
      {
       "name": "h2.f-section__title",
-      "text": "People",
+      "text": "Everyone who can sign in",
       "x": 336,
       "y": 141,
       "w": 876,
@@ -125862,7 +125295,7 @@
       "name": "h2.f-section__title",
       "text": "AI keys and limits",
       "x": 336,
-      "y": 724,
+      "y": 732,
       "w": 785,
       "h": 30,
       "pad": [
@@ -125916,7 +125349,7 @@
       "name": "a.btn.btn--secondary",
       "text": "Open AI keys and limits",
       "x": 1137,
-      "y": 730,
+      "y": 738,
       "w": 247,
       "h": 44,
       "pad": [
@@ -126436,7 +125869,7 @@
     ],
     "doc": [
      390,
-     2462
+     2494
     ],
     "nav": {
      "name": "nav.lg.lg--navbar",
@@ -126681,7 +126114,7 @@
      "x": 0,
      "y": 0,
      "w": 390,
-     "h": 2462,
+     "h": 2494,
      "pad": [
       16,
       16,
@@ -126707,7 +126140,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 2216,
+     "h": 2248,
      "pad": [
       0,
       0,
@@ -126733,7 +126166,7 @@
      "x": 16,
      "y": 158,
      "w": 358,
-     "h": 2216,
+     "h": 2248,
      "pad": [
       0,
       0,
@@ -126761,7 +126194,7 @@
       "x": 16,
       "y": 158,
       "w": 358,
-      "h": 2168,
+      "h": 2200,
       "pad": [
        0,
        0,
@@ -127949,7 +127382,7 @@
       "x": 16,
       "y": 1244,
       "w": 358,
-      "h": 236,
+      "h": 244,
       "pad": [
        0,
        0,
@@ -127976,11 +127409,11 @@
       "x": 16,
       "y": 1244,
       "w": 358,
-      "h": 51,
+      "h": 59,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -127994,15 +127427,15 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "310px 0px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
       "text": "PicksBets the AI suggested to them.",
       "x": 32,
-      "y": 1244,
-      "w": 310,
+      "y": 1248,
+      "w": 326,
       "h": 51,
       "pad": [
        0,
@@ -128028,8 +127461,8 @@
       "name": "h2.f-section__title",
       "text": "Picks",
       "x": 32,
-      "y": 1244,
-      "w": 310,
+      "y": 1248,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -128055,8 +127488,8 @@
       "name": "p.f-section__desc",
       "text": "Bets the AI suggested to them.",
       "x": 32,
-      "y": 1273,
-      "w": 310,
+      "y": 1277,
+      "w": 326,
       "h": 22,
       "pad": [
        0,
@@ -128082,7 +127515,7 @@
       "name": "div.state",
       "text": "No picks",
       "x": 16,
-      "y": 1306,
+      "y": 1314,
       "w": 358,
       "h": 173,
       "pad": [
@@ -128109,7 +127542,7 @@
       "name": "span.state__icon",
       "text": "",
       "x": 167,
-      "y": 1346,
+      "y": 1354,
       "w": 56,
       "h": 56,
       "pad": [
@@ -128136,7 +127569,7 @@
       "name": "svg.lucide.lucide-inbox",
       "text": "",
       "x": 183,
-      "y": 1362,
+      "y": 1370,
       "w": 24,
       "h": 24,
       "pad": [
@@ -128163,7 +127596,7 @@
       "name": "h2.state__title",
       "text": "No picks",
       "x": 155,
-      "y": 1414,
+      "y": 1422,
       "w": 80,
       "h": 25,
       "pad": [
@@ -128190,9 +127623,9 @@
       "name": "section.f-section",
       "text": "BetsRecords of every bet. They can be re",
       "x": 16,
-      "y": 1511,
+      "y": 1519,
       "w": 358,
-      "h": 257,
+      "h": 265,
       "pad": [
        0,
        0,
@@ -128217,13 +127650,13 @@
       "name": "div.f-section__head.plate-band",
       "text": "BetsRecords of every bet. They can be re",
       "x": 16,
-      "y": 1511,
+      "y": 1519,
       "w": 358,
-      "h": 72,
+      "h": 80,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -128237,15 +127670,15 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "310px 0px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
       "text": "BetsRecords of every bet. They can be re",
       "x": 32,
-      "y": 1511,
-      "w": 310,
+      "y": 1523,
+      "w": 326,
       "h": 72,
       "pad": [
        0,
@@ -128271,8 +127704,8 @@
       "name": "h2.f-section__title",
       "text": "Bets",
       "x": 32,
-      "y": 1511,
-      "w": 310,
+      "y": 1523,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -128298,8 +127731,8 @@
       "name": "p.f-section__desc",
       "text": "Records of every bet. They can be read b",
       "x": 32,
-      "y": 1540,
-      "w": 310,
+      "y": 1552,
+      "w": 326,
       "h": 43,
       "pad": [
        0,
@@ -128325,7 +127758,7 @@
       "name": "div.state",
       "text": "No bets",
       "x": 16,
-      "y": 1596,
+      "y": 1612,
       "w": 358,
       "h": 173,
       "pad": [
@@ -128352,7 +127785,7 @@
       "name": "span.state__icon",
       "text": "",
       "x": 167,
-      "y": 1636,
+      "y": 1652,
       "w": 56,
       "h": 56,
       "pad": [
@@ -128379,7 +127812,7 @@
       "name": "svg.lucide.lucide-inbox",
       "text": "",
       "x": 183,
-      "y": 1652,
+      "y": 1668,
       "w": 24,
       "h": 24,
       "pad": [
@@ -128406,7 +127839,7 @@
       "name": "h2.state__title",
       "text": "No bets",
       "x": 159,
-      "y": 1704,
+      "y": 1720,
       "w": 72,
       "h": 25,
       "pad": [
@@ -128433,9 +127866,9 @@
       "name": "section.f-section",
       "text": "AccountsBookmaker accounts. Balances are",
       "x": 16,
-      "y": 1801,
+      "y": 1817,
       "w": 358,
-      "h": 257,
+      "h": 265,
       "pad": [
        0,
        0,
@@ -128460,13 +127893,13 @@
       "name": "div.f-section__head.plate-band",
       "text": "AccountsBookmaker accounts. Balances are",
       "x": 16,
-      "y": 1801,
+      "y": 1817,
       "w": 358,
-      "h": 72,
+      "h": 80,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -128480,15 +127913,15 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "310px 0px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
       "text": "AccountsBookmaker accounts. Balances are",
       "x": 32,
-      "y": 1801,
-      "w": 310,
+      "y": 1821,
+      "w": 326,
       "h": 72,
       "pad": [
        0,
@@ -128514,8 +127947,8 @@
       "name": "h2.f-section__title",
       "text": "Accounts",
       "x": 32,
-      "y": 1801,
-      "w": 310,
+      "y": 1821,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -128541,8 +127974,8 @@
       "name": "p.f-section__desc",
       "text": "Bookmaker accounts. Balances are the las",
       "x": 32,
-      "y": 1830,
-      "w": 310,
+      "y": 1850,
+      "w": 326,
       "h": 43,
       "pad": [
        0,
@@ -128568,7 +128001,7 @@
       "name": "div.state",
       "text": "No accounts",
       "x": 16,
-      "y": 1885,
+      "y": 1909,
       "w": 358,
       "h": 173,
       "pad": [
@@ -128595,7 +128028,7 @@
       "name": "span.state__icon",
       "text": "",
       "x": 167,
-      "y": 1925,
+      "y": 1949,
       "w": 56,
       "h": 56,
       "pad": [
@@ -128622,7 +128055,7 @@
       "name": "svg.lucide.lucide-inbox",
       "text": "",
       "x": 183,
-      "y": 1941,
+      "y": 1965,
       "w": 24,
       "h": 24,
       "pad": [
@@ -128649,7 +128082,7 @@
       "name": "h2.state__title",
       "text": "No accounts",
       "x": 137,
-      "y": 1993,
+      "y": 2017,
       "w": 117,
       "h": 25,
       "pad": [
@@ -128676,9 +128109,9 @@
       "name": "section.f-section",
       "text": "NotificationsYou can delete a notificati",
       "x": 16,
-      "y": 2090,
+      "y": 2114,
       "w": 358,
-      "h": 236,
+      "h": 244,
       "pad": [
        0,
        0,
@@ -128703,13 +128136,13 @@
       "name": "div.f-section__head.plate-band",
       "text": "NotificationsYou can delete a notificati",
       "x": 16,
-      "y": 2090,
+      "y": 2114,
       "w": 358,
-      "h": 51,
+      "h": 59,
       "pad": [
-       0,
+       4,
        16,
-       0,
+       4,
        16
       ],
       "gap": [
@@ -128723,15 +128156,15 @@
       "lh": 24.8,
       "minH": 44,
       "display": "grid",
-      "gtc": "310px 0px"
+      "gtc": "326px"
      },
      {
       "depth": 3,
       "name": "div.f-section__titles",
       "text": "NotificationsYou can delete a notificati",
       "x": 32,
-      "y": 2090,
-      "w": 310,
+      "y": 2118,
+      "w": 326,
       "h": 51,
       "pad": [
        0,
@@ -128757,8 +128190,8 @@
       "name": "h2.f-section__title",
       "text": "Notifications",
       "x": 32,
-      "y": 2090,
-      "w": 310,
+      "y": 2118,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -128784,8 +128217,8 @@
       "name": "p.f-section__desc",
       "text": "You can delete a notification.",
       "x": 32,
-      "y": 2119,
-      "w": 310,
+      "y": 2147,
+      "w": 326,
       "h": 22,
       "pad": [
        0,
@@ -128811,7 +128244,7 @@
       "name": "div.state",
       "text": "No notifications",
       "x": 16,
-      "y": 2153,
+      "y": 2185,
       "w": 358,
       "h": 173,
       "pad": [
@@ -128838,7 +128271,7 @@
       "name": "span.state__icon",
       "text": "",
       "x": 167,
-      "y": 2193,
+      "y": 2225,
       "w": 56,
       "h": 56,
       "pad": [
@@ -128865,7 +128298,7 @@
       "name": "svg.lucide.lucide-inbox",
       "text": "",
       "x": 183,
-      "y": 2209,
+      "y": 2241,
       "w": 24,
       "h": 24,
       "pad": [
@@ -128892,7 +128325,7 @@
       "name": "h2.state__title",
       "text": "No notifications",
       "x": 122,
-      "y": 2261,
+      "y": 2293,
       "w": 146,
       "h": 25,
       "pad": [
@@ -129026,8 +128459,8 @@
       "name": "h2.f-section__title",
       "text": "Picks",
       "x": 32,
-      "y": 1244,
-      "w": 310,
+      "y": 1248,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -129052,7 +128485,7 @@
       "name": "h2.state__title",
       "text": "No picks",
       "x": 155,
-      "y": 1414,
+      "y": 1422,
       "w": 80,
       "h": 25,
       "pad": [
@@ -129078,8 +128511,8 @@
       "name": "h2.f-section__title",
       "text": "Bets",
       "x": 32,
-      "y": 1511,
-      "w": 310,
+      "y": 1523,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -129104,7 +128537,7 @@
       "name": "h2.state__title",
       "text": "No bets",
       "x": 159,
-      "y": 1704,
+      "y": 1720,
       "w": 72,
       "h": 25,
       "pad": [
@@ -129130,8 +128563,8 @@
       "name": "h2.f-section__title",
       "text": "Accounts",
       "x": 32,
-      "y": 1801,
-      "w": 310,
+      "y": 1821,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -129156,7 +128589,7 @@
       "name": "h2.state__title",
       "text": "No accounts",
       "x": 137,
-      "y": 1993,
+      "y": 2017,
       "w": 117,
       "h": 25,
       "pad": [
@@ -129182,8 +128615,8 @@
       "name": "h2.f-section__title",
       "text": "Notifications",
       "x": 32,
-      "y": 2090,
-      "w": 310,
+      "y": 2118,
+      "w": 326,
       "h": 25,
       "pad": [
        0,
@@ -129208,7 +128641,7 @@
       "name": "h2.state__title",
       "text": "No notifications",
       "x": 122,
-      "y": 2261,
+      "y": 2293,
       "w": 146,
       "h": 25,
       "pad": [

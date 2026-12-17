@@ -138,7 +138,7 @@ Other facts: the owner can turn a person off before they ever sign in (the sign-
 
 ### Tenant isolation checks
 
-`backend/tests/api/test_tenant_isolation.py` seeds two people with full DEMO worlds and asserts: every list route returns only the caller's rows; another person's id is 404 on bets, picks (read, accept, reject), notifications (mark read), AI analyses; and a series of actions by one person (accept, skip, STOP BETTING, settings) leaves the other person's overview, performance, bets, notifications, accounts, settings, picks and AI usage unchanged. No leak was found.
+`backend/tests/api/test_tenant_isolation.py` seeds two people with full DEMO worlds and asserts: every list route returns only the caller's rows; another person's id is 404 on bets, picks (read, accept, reject), notifications (mark read), AI analyses; and a series of actions by one person (accept, skip, STOP BETTING with `{"stopped": true}` which must answer 200 and change that person's settings, settings) leaves the other person's overview, performance, bets, notifications, accounts, settings, picks and AI usage unchanged. No leak was found.
 
 ## 5. Bet execution safeguards
 
@@ -275,3 +275,10 @@ Severity: SEV1 = money at risk or credentials exposed (act immediately). SEV2 = 
 | R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Turn on Dependabot security alerts (not version updates, which open branches) and secret scanning in the GitHub UI | Yes (user action) |
 | R9 | Desktop apps are unsigned (no Apple Developer ID or Windows certificate), so a person cannot tell a real download from a tampered one by the signature | Downloads come only from the repository's own GitHub Release over HTTPS, with `SHA256SUMS`; the Get the app page names the warnings people will see. Signing turns on when the secrets in `apps/desktop/README.md` exist | Yes (buy the certificates) |
 | R8 | Long-lived provider keys (Cloudbet uses a long-lived JWT) cannot be short-lived | Strict secret policy, rotation runbook, alarm on unusual use | No |
+
+### People accounts, review round 5 (2026-12-17)
+
+- The app client lists `write_attributes = ["picture"]`, so a signed-in person cannot change their own `name` or `email` through the Cognito API. Only the owner renames people, through the identity function (`cognito-idp:AdminUpdateUserAttributes`, route `PATCH /v1/admin/identity/{sub}`).
+- An email is accepted only when the local part uses letters, digits and `. _ + -` and the domain uses letters, digits, `-` and dots. This keeps `#`, `?`, braces, quotes and slashes out of the link, the Cognito username and the email template. The web check in `inviteLink.ts` uses the same rule. An address with an apostrophe is refused on purpose.
+- Sync copies what Cognito holds and never fails the whole batch: a bad email is left out, a name is made safe (markup characters dropped, 80 characters), a malformed id is skipped. New rows are inserted with `ON CONFLICT DO NOTHING`, so a person's first sign-in racing a sync cannot fail.
+- The invited email (not the password) is kept in `sessionStorage` until sign-in succeeds. Note: the CloudFront WAF log can hold `?email=` for a blocked or counted request: it is the invitee's own address.

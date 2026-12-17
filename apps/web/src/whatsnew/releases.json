@@ -16,7 +16,7 @@
         "id": "welcome-email",
         "kind": "new",
         "title": "A friendly welcome email with one button",
-        "plain": "A person you add gets a simple email: a big Open bet-ai button, their email, the temporary password in large type and three small steps. The button opens bet-ai with their email already filled in, so they only paste the password and choose their own. The password is never put in the link."
+        "plain": "A person you add gets a simple email: their email, the temporary password in large type, three small steps in the order you do them (copy the password, open bet-ai, paste it and sign in) and a big Open bet-ai button. The button opens bet-ai with their email already filled in, and it stays filled in if they go to their mail app and come back. The password is never put in the link."
       },
       {
         "id": "first-sign-in-welcome",
@@ -29,6 +29,12 @@
         "kind": "fixed",
         "title": "Everyone's data stays their own",
         "plain": "We added checks proving that one person can never see or change another person's bets, picks, notifications, accounts or settings. Nothing needed fixing, and these checks now run every time we change the app."
+      },
+      {
+        "id": "people-fixes",
+        "kind": "fixed",
+        "title": "People works on a phone, and renaming works everywhere",
+        "plain": "On a phone the People page now puts the Add person button under the text instead of squeezing the words. The Add person sheet has full-width buttons. Renaming a person now also works once bet-ai is online, not only on a test computer. One odd sign-in no longer stops new people from showing up in the list."
       }
     ]
   },

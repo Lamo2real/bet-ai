@@ -113,6 +113,11 @@ a.adm-person:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 .adm-add__note { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
 .adm-add__note svg { flex: none; inline-size: 1.1em; block-size: 1.1em; margin-block-start: 0.15em; }
 .adm-add__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+/* On a phone: full-width buttons in a column, the main one on top. */
+@media (max-width: 599px) {
+  .adm-add__actions { flex-direction: column-reverse; }
+  .adm-add__actions > * { inline-size: 100%; }
+}
 
 /* ---- One person: header, rename, actions ---- */
 .adm-summary__head { display: flex; align-items: flex-start; gap: var(--space-4); }
@@ -140,3 +145,10 @@ a.adm-person:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 }
 
 .adm-people-wrap { display: grid; gap: var(--space-4); }
+
+/* On a phone the action of an administrator Section goes under the text, so a long title and
+   description keep the full width (other pages keep the shared one-row head). */
+@media (max-width: 599px) {
+  .adm-section .f-section__head { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-1); }
+  .adm-section .f-section__action { grid-column: 1; grid-row: 2; justify-self: start; }
+}

@@ -8,7 +8,7 @@ import { Field } from '../components/ui/Field';
 import { useOptionalToast } from '../components/ui/Toast';
 import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
-import { inviteEmailFromSearch, stripInviteEmail } from './inviteLink';
+import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
 import { flowReducer, initialFlow, type FlowAction, type FlowState } from './authFlow';
 import { AUTH_ERRORS, mapError, type AuthStepName, type MappedError } from './cognito/errors';
 import { CognitoError } from './cognito/idp';
@@ -471,9 +471,12 @@ export function SignInFlow() {
   const client = auth.client as CognitoClient;
   const toasts = useOptionalToast();
   // The button in the welcome email carries the email only (never the password).
-  const [invited] = useState(() => inviteEmailFromSearch(window.location.search));
+  const [invited] = useState(() => inviteEmailFromSearch(window.location.search) ?? recallInviteEmail());
   useEffect(() => {
-    if (invited) stripInviteEmail();
+    if (invited) {
+      rememberInviteEmail(invited);
+      stripInviteEmail();
+    }
   }, [invited]);
   const [state, dispatch] = useFlow(initialFlow(auth.notice, invited ?? ''));
 
@@ -481,6 +484,7 @@ export function SignInFlow() {
   const handleStep = useCallback(
     (step: AuthStep, toast?: string) => {
       if (step.kind === 'tokens') {
+        forgetInviteEmail();
         if (toast) toasts?.toast({ title: toast, tone: 'positive' });
         auth.adoptTokens(step.tokens);
         return;

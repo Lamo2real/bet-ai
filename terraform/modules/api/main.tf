@@ -311,7 +311,7 @@ resource "aws_iam_role_policy" "identity" {
       {
         Sid      = "ManageSignIns"
         Effect   = "Allow"
-        Action   = ["cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser"]
+        Action   = ["cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser"]
         Resource = var.user_pool_arn
       },
       {
@@ -362,7 +362,7 @@ resource "aws_apigatewayv2_integration" "identity" {
 
 # More specific than /v1/{proxy+}, so API Gateway sends these to the identity function.
 resource "aws_apigatewayv2_route" "identity" {
-  for_each = toset(["GET", "POST", "DELETE"])
+  for_each = toset(["GET", "POST", "PATCH", "DELETE"])
 
   api_id             = aws_apigatewayv2_api.this.id
   route_key          = "${each.key} /v1/admin/identity/{proxy+}"

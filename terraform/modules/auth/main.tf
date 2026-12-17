@@ -104,6 +104,12 @@ resource "aws_cognito_user_pool" "this" {
   lifecycle {
     # The schema cannot be changed in place after creation.
     ignore_changes = [schema]
+
+    # Fail at plan, not at apply, when a sender is given without the SES identity it belongs to.
+    precondition {
+      condition     = var.ses_from_email == "" || var.ses_identity_arn != ""
+      error_message = "ses_from_email needs ses_identity_arn (the ARN of the verified SES identity). Set both, or neither."
+    }
   }
 }
 
@@ -121,6 +127,11 @@ resource "aws_cognito_user_pool_client" "web" {
   generate_secret = false
 
   explicit_auth_flows = ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
+
+  # A signed-in person cannot change their own name or email through the user pool API: only the
+  # owner renames people (through the identity function, which has its own permission). Cognito treats
+  # an empty list as "everything is writable", so one harmless attribute is listed instead.
+  write_attributes = ["picture"]
 
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]

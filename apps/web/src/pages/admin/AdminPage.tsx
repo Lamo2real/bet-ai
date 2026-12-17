@@ -199,9 +199,10 @@ export default function AdminPage() {
     <AdminGate>
       <PageStack>
         <Section
-          title="People"
-          description="Everyone who can sign in. Only you can add people, and nobody can sign themselves up."
+          title="Everyone who can sign in"
+          description="Only you can add people, and nobody can sign themselves up."
           id="people"
+          className="adm-section"
           action={
             <Button variant="primary" icon={<UserPlus aria-hidden="true" />} onClick={() => setAdding(true)}>
               Add person
@@ -216,6 +217,7 @@ export default function AdminPage() {
           title="AI keys and limits"
           description="The AI provider keys for the AI analyst, and how many questions people may ask."
           id="ai"
+          className="adm-section"
           action={
             <LinkButton to="/admin/ai" icon={<Bot aria-hidden="true" />}>
               Open AI keys and limits

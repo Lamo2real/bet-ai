@@ -243,6 +243,25 @@ def test_sync_adds_a_person_who_has_not_signed_in_and_names_them(env_factory: Ma
     assert actions == ["ADMIN_USER_ADDED"]
 
 
+def test_one_odd_sign_in_does_not_stop_the_others(env_factory: Make) -> None:
+    env = env_factory()
+    _ids(env)
+    good = "dddddddd-1111-2222-3333-444444444444"
+    odd = "eeeeeeee-1111-2222-3333-444444444444"
+    status, body = _sync(
+        env,
+        {"signInId": odd, "email": "o'brien@example.test", "name": "<b>Odd</b>  Name"},
+        {"signInId": good, "email": "good@example.test", "name": "Good Person"},
+    )
+    assert status == 200
+    by_sub = {u["signInId"]: u for u in body["users"]}
+    assert by_sub[good]["displayName"] == "Good Person"
+    assert by_sub[odd]["displayName"] == "bOdd/b Name" and by_sub[odd]["email"] is None
+    # Repeating is quiet: no second added event.
+    again = {"signInId": odd, "email": "o'brien@example.test", "name": "<b>Odd</b>  Name"}
+    assert _sync(env, again)[0] == 200
+
+
 def test_sync_renames_and_fills_a_row_made_on_first_sign_in(env_factory: Make) -> None:
     env = env_factory()
     ids = _ids(env)
@@ -280,17 +299,12 @@ def test_sync_never_brings_back_a_removed_person_and_only_the_admin_may_call_it(
         assert s.scalars(select(m.User).where(m.User.auth_subject == "mallory-sub")).first() is None
 
 
-def test_sync_refuses_bad_input_and_changes_nothing(env_factory: Make) -> None:
+def test_sync_refuses_a_malformed_request_and_creates_nothing(env_factory: Make) -> None:
     env = env_factory()
     _ids(env)
-    for item in (
-        {"signInId": "x", "name": "Short id"},
-        {"signInId": "dddddddd-1111-2222-3333-444444444444", "email": "no"},
-        {"signInId": "dddddddd-1111-2222-3333-444444444444", "name": "<b>x</b>"},
-    ):
-        assert _sync(env, item)[0] in (400, 422), item
+    assert _sync(env, {"signInId": "x", "name": "Short id"})[0] in (400, 422)
     with env.session() as s:
-        assert s.scalars(select(m.User).where(m.User.auth_subject.like("dddddddd%"))).first() is None
+        assert s.scalars(select(m.User).where(m.User.auth_subject == "x")).first() is None
 
 
 def test_removing_twice_is_safe_so_a_half_finished_removal_can_be_retried(env_factory: Make) -> None:

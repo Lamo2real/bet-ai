@@ -161,6 +161,16 @@ def test_adding_a_person_needs_an_email_and_a_name_and_refuses_a_duplicate() -> 
         assert _add(fake, email, name)[0] == 400, (email, name)
     assert _add(fake, 'a"b@example.test')[0] == 400  # would break the link in the welcome email
     assert _add(fake, "a@b.test", "<script>")[0] == 400
+    for bad in (
+        "{####}@x.test",
+        "a#b@x.test",
+        "a?x=1@x.test",
+        "a;b@x.test",
+        "a{username}@x.test",
+        "x@y.test/../z.test",
+        "o'brien@x.test",
+    ):
+        assert _add(fake, bad)[0] == 400, bad
     assert _run(fake, _event("POST", PREFIX, "[admin]", {}))[0] == 400
 
 

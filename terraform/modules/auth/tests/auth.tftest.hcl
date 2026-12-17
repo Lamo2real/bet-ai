@@ -266,3 +266,31 @@ run "a_bad_ses_arn_is_refused" {
   }
   expect_failures = [var.ses_identity_arn]
 }
+
+run "a_sender_without_its_ses_identity_is_refused_at_plan" {
+  command = plan
+  variables {
+    ses_from_email = "bet-ai <hello@example.test>"
+  }
+  expect_failures = [aws_cognito_user_pool.this]
+}
+
+run "a_sender_with_its_ses_identity_is_accepted" {
+  command = plan
+  variables {
+    ses_from_email   = "bet-ai <hello@example.test>"
+    ses_identity_arn = "arn:aws:ses:eu-west-1:123456789012:identity/hello@example.test"
+  }
+  assert {
+    condition     = aws_cognito_user_pool.this.email_configuration[0].email_sending_account == "DEVELOPER"
+    error_message = "With a sender and its identity, Cognito sends through SES."
+  }
+}
+
+run "people_cannot_change_their_own_name_or_email" {
+  command = plan
+  assert {
+    condition     = !contains(aws_cognito_user_pool_client.web.write_attributes, "name") && !contains(aws_cognito_user_pool_client.web.write_attributes, "email")
+    error_message = "The app client must not let a signed-in person write name or email."
+  }
+}
