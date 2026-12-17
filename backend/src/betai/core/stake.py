@@ -39,7 +39,6 @@ __all__ = [
     "bankroll_cap",
     "compute_stake",
     "kelly_fraction",
-    "kelly_name",
     "round_down_to_step",
 ]
 
@@ -70,7 +69,9 @@ class StakeResult(CamelModel):
     capped_by: StakeCap | None
     #: Plain-language explanation for the UI (several sentences).
     explanation: str
-    #: One short line for the pick card, e.g. "Quarter Kelly: 3.5% of bankroll, cut to the 1% cap".
+    #: One short line for the pick card in plain words, e.g. "Sized to 0.5% of your money" or, when a
+    #: limit cut the stake, just that limit ("Capped at your 1% limit"). The method name (Kelly) and
+    #: the size before the cut stay in ``explanation`` for the model details.
     summary: str = ""
 
 
@@ -80,22 +81,6 @@ def kelly_fraction(probability: DecimalInput, odds: DecimalInput) -> str:
     p = prob_dec(probability)
     o = odds_dec(odds)
     return format(to_places((p * o - 1) / (o - 1), 6), "f")
-
-
-@core_context
-def kelly_name(fraction: DecimalInput) -> str:
-    """Plain name of a Kelly fraction: "Quarter Kelly", "Half Kelly", "35% Kelly"."""
-    f = dec(fraction, "Kelly fraction")
-    names = {
-        Decimal("0.1"): "Tenth Kelly",
-        Decimal("0.25"): "Quarter Kelly",
-        Decimal("0.5"): "Half Kelly",
-        Decimal("1"): "Full Kelly",
-    }
-    for value, name in names.items():
-        if f == value:
-            return name
-    return f"{_pct(f * 100)}% Kelly"
 
 
 @core_context
@@ -167,16 +152,15 @@ def compute_stake(input: StakeInput) -> StakeResult:
         pct = dec(settings.money.stake.percent_of_bankroll, "percent of bankroll")
         raw = bankroll * pct / 100
         why = f"You chose {dec_to_string(pct)}% of your bankroll ({currency} {fmt_stake(bankroll)})."
-        summary = f"{_pct(pct)}% of bankroll"
+        summary = f"Sized to {_pct(pct)}% of your money"
     else:
         assert bankroll is not None
         f = Decimal(kelly_fraction(input.probability, input.odds))
         fraction = dec(settings.money.stake.kelly_fraction, "Kelly fraction")
-        name = kelly_name(fraction)
         if f <= 0:
             raw = Decimal(0)
             why = "The Kelly formula says there is no edge here, so the stake is 0."
-            summary = f"{name}: no edge, so no stake"
+            summary = "No edge, so no stake"
         else:
             raw = bankroll * f * fraction
             why = (
@@ -184,7 +168,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f"{dec_to_string(to_places(f * 100, 2))}% of your bankroll. "
                 f"You use {dec_to_string(to_places(fraction * 100, 0))}% of that to be careful."
             )
-            summary = f"{name}: {_pct(f * fraction * 100)}% of bankroll"
+            summary = f"Sized to {_pct(f * fraction * 100)}% of your money"
     if raw < 0:
         raw = Decimal(0)
 
@@ -225,14 +209,14 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" That is more than your biggest-bet limit, so it is cut to {currency} "
                 f"{fmt_stake(max_stake)}."
             )
-            summary += f", cut to your {money(max_stake)} biggest-bet limit"
+            summary = f"Capped at your {money(max_stake)} biggest-bet limit"
         else:
             pct_cap = dec(settings.money.limits.max_stake_percent_of_bankroll)
             why += (
                 f" That is more than your per-bet cap of {_pct(pct_cap)}% of your bankroll "
                 f"({money(cap)}), so it is cut to {money(amount)}."
             )
-            summary += f", cut to the {_pct(pct_cap)}% cap"
+            summary = f"Capped at your {_pct(pct_cap)}% limit"
     if input.available is not None:
         avail = min_dec(dec(input.available.amount, "available balance"), cap)
         avail_non_neg = Decimal(0) if avail < 0 else avail
@@ -244,7 +228,7 @@ def compute_stake(input: StakeInput) -> StakeResult:
                 f" You only have {currency} {fmt_stake(avail_non_neg)} available, "
                 "so the stake is cut to that."
             )
-            summary += f", cut to the {money(avail_non_neg)} available"
+            summary = f"Capped at the {money(avail_non_neg)} you have available"
     if step is not None and below_step:
         why += f" That is less than one rounding step of {money(step)}, so there is no stake."
         summary += ", below one step, so no stake"

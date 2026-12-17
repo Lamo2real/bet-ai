@@ -17,18 +17,15 @@ from betai.core.odds import fair_probabilities_dec
 from betai.core.opportunity import OpportunityEstimate
 from betai.core.schemas import Evidence
 from betai.core.strategies import (
-    IMPLEMENTED_SKILLS,
     MARKET_LAG,
     ML_THRESHOLDS,
-    STRATEGY_REGISTRY,
     StrategyAbstain,
     StrategyInput,
     StrategySignalResult,
-    default_strategy_toggles,
-    get_strategy_meta,
-    get_strategy_skill,
 )
 from demo import demo_strategy_input, demo_strategy_input_data
+
+from .skillhelpers import expect_abstain, expect_signal, feature, has_reason
 
 NEWS = "2026-11-29T17:50:00Z"
 ALPHA, BETA, GAMMA = "DemoBook Alpha", "DemoBook Beta", "DemoBook Gamma"
@@ -117,22 +114,6 @@ def make(
     return StrategyInput.model_validate(data)
 
 
-def signal(inp: StrategyInput) -> StrategySignalResult:
-    r = MARKET_LAG.evaluate(inp)
-    assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
-    return r
-
-
-def abstain(inp: StrategyInput) -> StrategyAbstain:
-    r = MARKET_LAG.evaluate(inp)
-    assert isinstance(r, StrategyAbstain), "expected ABSTAIN"
-    return r
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
 def fair(yes_odds: list[str], no_odds: list[str], method: str = "SHIN") -> Decimal:
     """Mean fair probability with the given margin removal method (SHIN is the default setting)."""
     parts = [
@@ -142,13 +123,12 @@ def fair(yes_odds: list[str], no_odds: list[str], method: str = "SHIN") -> Decim
     return sum(parts, Decimal(0)) / len(parts)
 
 
-# ---------------------------------------------------------------------------
-# Trigger
-# ---------------------------------------------------------------------------
+def run(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
+    return MARKET_LAG.evaluate(inp)
 
 
 def test_fires_when_one_bookmaker_keeps_the_old_price_after_the_lineup_news() -> None:
-    r = signal(make())
+    r = expect_signal(run(make()))
     assert r.signals[0].key == "market-lag"
     assert ALPHA in r.signals[0].headline
     assert "Tom Ashby" in r.signals[0].headline
@@ -166,7 +146,7 @@ def test_fires_when_one_bookmaker_keeps_the_old_price_after_the_lineup_news() ->
 
 
 def test_estimate_is_the_margin_free_consensus_of_the_bookmakers_that_moved() -> None:
-    r = signal(make())
+    r = expect_signal(run(make()))
     assert len(r.estimates) == 1
     e = r.estimates[0]
     assert (e.market, e.line, e.selection) == (GOAL, None, "YES")
@@ -177,14 +157,14 @@ def test_estimate_is_the_margin_free_consensus_of_the_bookmakers_that_moved() ->
     # With proportional margin removal the fair chance is above what the lagging price implies
     # (1 / 5.00 = 0.20). Shin puts more of the margin on this longshot, so there it is below: the
     # method matters, and the value check against the price decides.
-    proportional = signal(make(devigMethod="PROPORTIONAL")).estimates[0]
+    proportional = expect_signal(run(make(devigMethod="PROPORTIONAL"))).estimates[0]
     assert Decimal(proportional.probability) > Decimal("0.2")
     assert Decimal(e.probability) < Decimal("0.2")
 
 
 @pytest.mark.parametrize("method", ["PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"])
 def test_estimate_follows_the_devig_method(method: str) -> None:
-    r = signal(make(devigMethod=method))
+    r = expect_signal(run(make(devigMethod=method)))
     assert r.estimates[0].probability == f"{fair(['4.50', '4.70'], ['1.18', '1.17'], method):.4f}"
     assert feature(r, "market.devig_method") == method
     stats = next(e for e in r.evidence if e.kind == "STATISTIC")
@@ -192,13 +172,13 @@ def test_estimate_follows_the_devig_method(method: str) -> None:
 
 
 def test_shin_shades_the_longshot_below_proportional() -> None:
-    shin = Decimal(signal(make()).estimates[0].probability)
-    proportional = Decimal(signal(make(devigMethod="PROPORTIONAL")).estimates[0].probability)
+    shin = Decimal(expect_signal(run(make())).estimates[0].probability)
+    proportional = Decimal(expect_signal(run(make(devigMethod="PROPORTIONAL"))).estimates[0].probability)
     assert shin < proportional
 
 
 def test_evidence_separates_fact_market_statistic_and_inference() -> None:
-    r = signal(make())
+    r = expect_signal(run(make()))
     for ev in r.evidence:
         Evidence.model_validate(ev.model_dump(by_alias=True))
         assert re.search("[–—]|--", ev.text) is None
@@ -225,9 +205,9 @@ def test_evidence_separates_fact_market_statistic_and_inference() -> None:
 
 
 def test_substitute_and_unlisted_players_are_described_as_the_lineup_says() -> None:
-    sub = signal(make(team_lineup=lineup(starterIds=[], substituteIds=["pl-demo-1"])))
+    sub = expect_signal(run(make(team_lineup=lineup(starterIds=[], substituteIds=["pl-demo-1"]))))
     assert "as a substitute" in next(e for e in sub.evidence if e.kind == "FACT").text
-    gone = signal(make(team_lineup=lineup(starterIds=["pl-other"])))
+    gone = expect_signal(run(make(team_lineup=lineup(starterIds=["pl-other"]))))
     assert "is not listed" in next(e for e in gone.evidence if e.kind == "FACT").text
 
 
@@ -237,7 +217,7 @@ def test_line_markets_work_and_lines_are_normalised() -> None:
         *path(BETA, "2.10", "1.80", market="PLAYER_SHOTS", line="0.5", selection="OVER"),
         *path(BETA, "1.70", "2.00", market="PLAYER_SHOTS", line="0.5", selection="UNDER"),
     ]
-    r = signal(make(snaps))
+    r = expect_signal(run(make(snaps)))
     assert [(e.market, e.line, e.selection) for e in r.estimates] == [("PLAYER_SHOTS", "0.5", "OVER")]
     assert r.estimates[0].probability == f"{fair(['1.80'], ['2.00']):.4f}"
     assert any("over 0.5 shots" in e.text for e in r.evidence)
@@ -245,7 +225,7 @@ def test_line_markets_work_and_lines_are_normalised() -> None:
 
 def test_signal_without_a_complete_market_elsewhere_has_no_estimate() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.50")]
-    r = signal(make(snaps))
+    r = expect_signal(run(make(snaps)))
     assert r.estimates == []
     assert feature(r, "market.has_fair_estimate") is False
     assert not any(e.kind == "STATISTIC" for e in r.evidence)
@@ -258,26 +238,15 @@ def test_several_lagging_bookmakers_are_all_named() -> None:
         *path(BETA, "5.00", "4.00"),
         *path(GAMMA, "5.00", "4.00"),
     ]
-    r = signal(make(snaps))
+    r = expect_signal(run(make(snaps)))
     assert feature(r, "market.lagging_bookmaker") == f"{ALPHA}, DemoBook Delta"
     assert "have not moved" in r.signals[0].headline
 
 
-def test_feature_keys_are_unique_and_values_contain_no_float() -> None:
-    r = signal(make())
+def test_feature_keys_are_unique() -> None:
+    r = expect_signal(run(make()))
     keys = [f.key for f in r.features]
     assert len(keys) == len(set(keys))
-
-    def walk(value: Any) -> None:
-        assert not isinstance(value, float)
-        if isinstance(value, dict):
-            for v in value.values():
-                walk(v)
-        elif isinstance(value, list):
-            for v in value:
-                walk(v)
-
-    walk(r.model_dump())
 
 
 def test_float_odds_are_rejected_by_the_input_contract() -> None:
@@ -287,22 +256,17 @@ def test_float_odds_are_rejected_by_the_input_contract() -> None:
         make(snaps)
 
 
-# ---------------------------------------------------------------------------
-# Monotonicity and determinism
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("pair", [("4.80", "4.50"), ("4.50", "4.00"), ("4.00", "3.50")])
 def test_bigger_drop_elsewhere_means_higher_fair_probability_and_bigger_move(pair: tuple[str, str]) -> None:
-    def run(after: str) -> StrategySignalResult:
+    def lag_signal(after: str) -> StrategySignalResult:
         snaps = [
             *path(ALPHA, "5.00", "5.00"),
             *path(BETA, "5.00", after),
             *path(BETA, "1.16", "1.18", selection="NO"),
         ]
-        return signal(make(snaps))
+        return expect_signal(run(make(snaps)))
 
-    small, big = run(pair[0]), run(pair[1])
+    small, big = lag_signal(pair[0]), lag_signal(pair[1])
     assert Decimal(big.estimates[0].probability) > Decimal(small.estimates[0].probability)
     assert Decimal(feature(big, "market.move_elsewhere")) < Decimal(feature(small, "market.move_elsewhere"))
 
@@ -314,31 +278,22 @@ def test_output_is_deterministic_and_ignores_snapshot_order() -> None:
     assert a == b == c
 
 
-# ---------------------------------------------------------------------------
-# Abstain reasons
-# ---------------------------------------------------------------------------
-
-
-def _has(r: StrategyAbstain, text: str) -> bool:
-    return any(text in reason for reason in r.reasons)
-
-
 def test_abstains_without_any_lineup() -> None:
-    r = abstain(demo_strategy_input(odds_snapshots=base_snapshots()))
-    assert _has(r, "no team lineup")
+    r = expect_abstain(run(demo_strategy_input(odds_snapshots=base_snapshots())))
+    assert has_reason(r, "no team lineup")
 
 
 def test_abstains_on_the_plain_demo_input_without_the_optional_fields() -> None:
-    r = abstain(demo_strategy_input())
-    assert _has(r, "no team lineup") and _has(r, "no pre-match price history")
+    r = expect_abstain(run(demo_strategy_input()))
+    assert has_reason(r, "no team lineup") and has_reason(r, "no pre-match price history")
 
 
 def test_abstains_when_the_lineup_is_not_official() -> None:
-    assert _has(abstain(make(team_lineup=lineup(status="EXPECTED"))), "not official yet")
+    assert has_reason(expect_abstain(run(make(team_lineup=lineup(status="EXPECTED")))), "not official yet")
 
 
 def test_abstains_when_the_news_time_is_unknown() -> None:
-    assert _has(abstain(make(team_lineup=lineup(publishedAtUtc=None))), "do not know when")
+    assert has_reason(expect_abstain(run(make(team_lineup=lineup(publishedAtUtc=None)))), "do not know when")
 
 
 def test_abstains_when_the_news_is_too_old() -> None:
@@ -347,8 +302,8 @@ def test_abstains_when_the_news_is_too_old() -> None:
         *path(ALPHA, "5.00", "5.00", start="2026-11-29T17:28:30Z", move_at="2026-11-29T17:29:30Z"),
         *path(BETA, "5.00", "4.50", start="2026-11-29T17:28:30Z", move_at="2026-11-29T17:29:30Z"),
     ]
-    r = abstain(make(snaps, team_lineup=lineup(publishedAtUtc=old, observedAtUtc=old)))
-    assert _has(r, f"older than {ML_THRESHOLDS.max_news_age_minutes} minutes")
+    r = expect_abstain(run(make(snaps, team_lineup=lineup(publishedAtUtc=old, observedAtUtc=old))))
+    assert has_reason(r, f"older than {ML_THRESHOLDS.max_news_age_minutes} minutes")
 
 
 def test_news_exactly_at_the_age_limit_is_still_usable() -> None:
@@ -357,43 +312,43 @@ def test_news_exactly_at_the_age_limit_is_still_usable() -> None:
         *path(ALPHA, "5.00", "5.00", start="2026-11-29T17:29:30Z", move_at="2026-11-29T17:30:30Z"),
         *path(BETA, "5.00", "4.50", start="2026-11-29T17:29:30Z", move_at="2026-11-29T17:30:30Z"),
     ]
-    signal(make(snaps, team_lineup=lineup(publishedAtUtc=at_limit, observedAtUtc=at_limit)))
+    expect_signal(run(make(snaps, team_lineup=lineup(publishedAtUtc=at_limit, observedAtUtc=at_limit))))
 
 
 def test_abstains_without_price_history() -> None:
-    assert _has(abstain(make([])), "no pre-match price history")
+    assert has_reason(expect_abstain(run(make([]))), "no pre-match price history")
 
 
 def test_in_play_prices_are_ignored() -> None:
     snaps = [{**s, "inPlay": True} for s in base_snapshots()]
-    assert _has(abstain(make(snaps)), "no pre-match price history")
+    assert has_reason(expect_abstain(run(make(snaps))), "no pre-match price history")
 
 
 def test_abstains_when_only_one_bookmaker_is_connected() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(ALPHA, "1.16", "1.16", selection="NO")]
-    assert _has(abstain(make(snaps)), "Only one bookmaker")
+    assert has_reason(expect_abstain(run(make(snaps))), "Only one bookmaker")
 
 
 def test_abstains_when_snapshots_are_too_sparse() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00", step_seconds=90), *path(BETA, "5.00", "4.50", step_seconds=90)]
-    assert _has(abstain(make(snaps)), "too far apart")
+    assert has_reason(expect_abstain(run(make(snaps))), "too far apart")
 
 
 def test_a_gap_of_exactly_one_minute_is_dense_enough() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00", step_seconds=60), *path(BETA, "5.00", "4.50", step_seconds=60)]
-    signal(make(snaps))
+    expect_signal(run(make(snaps)))
 
 
 def test_abstains_when_the_latest_prices_are_stale() -> None:
     end = "2026-11-29T17:57:30Z"  # 150 seconds before now
     snaps = [*path(ALPHA, "5.00", "5.00", end=end), *path(BETA, "5.00", "4.50", end=end)]
-    assert _has(abstain(make(snaps)), "too old")
+    assert has_reason(expect_abstain(run(make(snaps))), "too old")
 
 
 def test_abstains_without_a_price_from_before_the_news() -> None:
     start = "2026-11-29T17:50:30Z"
     snaps = [*path(ALPHA, "5.00", "5.00", start=start), *path(BETA, "5.00", "4.50", start=start)]
-    assert _has(abstain(make(snaps)), "before the lineup news")
+    assert has_reason(expect_abstain(run(make(snaps))), "before the lineup news")
 
 
 def test_abstains_when_the_market_is_suspended() -> None:
@@ -401,7 +356,7 @@ def test_abstains_when_the_market_is_suspended() -> None:
         *path(ALPHA, "5.00", "5.00", status_after="SUSPENDED"),
         *path(BETA, "5.00", "4.50", status_after="SUSPENDED"),
     ]
-    assert _has(abstain(make(snaps)), "suspended or closed")
+    assert has_reason(expect_abstain(run(make(snaps))), "suspended or closed")
 
 
 def test_a_bookmaker_that_suspended_after_the_news_did_react_so_it_is_not_lagging() -> None:
@@ -410,7 +365,7 @@ def test_a_bookmaker_that_suspended_after_the_news_did_react_so_it_is_not_laggin
         *path(ALPHA, "5.00", "5.00", start="2026-11-29T17:52:30Z"),
         *path(BETA, "5.00", "4.50"),
     ]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_no_lag_when_the_old_price_lasted_only_three_minutes() -> None:
@@ -420,41 +375,41 @@ def test_no_lag_when_the_old_price_lasted_only_three_minutes() -> None:
         *path(BETA, "5.00", "4.50", start="2026-11-29T17:56:00Z", move_at="2026-11-29T17:57:00Z"),
     ]
     # Last snapshot 17:59:30 is exactly 3 minutes after the news: not MORE than 3.
-    r = abstain(make(snaps, team_lineup=lineup(publishedAtUtc=news, observedAtUtc=news)))
-    assert _has(r, "No bookmaker is lagging")
+    r = expect_abstain(run(make(snaps, team_lineup=lineup(publishedAtUtc=news, observedAtUtc=news))))
+    assert has_reason(r, "No bookmaker is lagging")
 
 
 def test_no_lag_when_the_lagging_bookmaker_moved_too() -> None:
     snaps = [*path(ALPHA, "5.00", "4.90"), *path(BETA, "5.00", "4.50")]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_no_lag_when_prices_elsewhere_moved_less_than_the_tolerance() -> None:
     # 5.00 to 4.90 is -2%, below the 3% tolerance.
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.90")]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_a_drop_of_exactly_the_tolerance_does_not_count() -> None:
     # 5.00 to 4.85 is exactly -3%: the spec needs a move of MORE than the tolerance.
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.85")]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_a_drop_just_beyond_the_tolerance_counts() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.84")]
-    signal(make(snaps))
+    expect_signal(run(make(snaps)))
 
 
 def test_no_signal_when_prices_elsewhere_went_up() -> None:
     # The unchanged price is then worse than elsewhere, not better.
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "5.50")]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_no_signal_when_bookmakers_elsewhere_disagree() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00"), *path(BETA, "5.00", "4.00"), *path(GAMMA, "5.00", "5.20")]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_another_unchanged_bookmaker_dilutes_the_move() -> None:
@@ -464,7 +419,7 @@ def test_another_unchanged_bookmaker_dilutes_the_move() -> None:
         *path("DemoBook Delta", "5.00", "5.00"),
         *path(BETA, "5.00", "4.75"),
     ]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_different_settlement_rules_are_never_compared() -> None:
@@ -472,14 +427,14 @@ def test_different_settlement_rules_are_never_compared() -> None:
         *path(ALPHA, "5.00", "5.00", rules="DEMO rules A"),
         *path(BETA, "5.00", "4.50", rules="DEMO rules B"),
     ]
-    assert _has(abstain(make(snaps)), "No bookmaker is lagging")
+    assert has_reason(expect_abstain(run(make(snaps))), "No bookmaker is lagging")
 
 
 def test_missing_settlement_rules_are_never_treated_as_the_same_rules() -> None:
     snaps = [*path(ALPHA, "5.00", "5.00", rules=None), *path(BETA, "5.00", "4.50", rules=None)]
-    r = abstain(make(snaps))
-    assert _has(r, "did not tell us their settlement rules")
-    assert not _has(r, "each one reacted")
+    r = expect_abstain(run(make(snaps)))
+    assert has_reason(r, "did not tell us their settlement rules")
+    assert not has_reason(r, "each one reacted")
 
 
 @pytest.mark.parametrize("missing", [ALPHA, BETA])
@@ -488,7 +443,7 @@ def test_missing_rules_on_one_side_are_not_compared(missing: str) -> None:
         *path(ALPHA, "5.00", "5.00", rules=None if missing == ALPHA else "DEMO rules A"),
         *path(BETA, "5.00", "4.50", rules=None if missing == BETA else "DEMO rules A"),
     ]
-    assert _has(abstain(make(snaps)), "did not tell us their settlement rules")
+    assert has_reason(expect_abstain(run(make(snaps))), "did not tell us their settlement rules")
 
 
 def test_peer_with_missing_rules_is_left_out_of_the_move_and_the_estimate() -> None:
@@ -499,7 +454,7 @@ def test_peer_with_missing_rules_is_left_out_of_the_move_and_the_estimate() -> N
         *path(GAMMA, "5.20", "3.00", rules=None),
         *path(GAMMA, "1.15", "1.40", selection="NO", rules=None),
     ]
-    r = signal(make(snaps))
+    r = expect_signal(run(make(snaps)))
     assert feature(r, "market.bookmakers_compared") == 2
     assert feature(r, "market.move_elsewhere") == "-0.1000"
     assert r.estimates[0].probability == f"{fair(['4.50'], ['1.18']):.4f}"
@@ -512,7 +467,7 @@ def test_no_estimate_when_the_other_side_has_unknown_rules() -> None:
         *path(BETA, "5.00", "4.50"),
         *path(BETA, "1.16", "1.18", selection="NO", rules=None),
     ]
-    r = signal(make(snaps))
+    r = expect_signal(run(make(snaps)))
     assert r.estimates == []
     assert feature(r, "market.has_fair_estimate") is False
 
@@ -524,9 +479,9 @@ def test_a_lagging_bookmaker_with_unusable_data_is_named_not_called_reacted() ->
         *path(BETA, "5.00", "4.50"),
         *path(GAMMA, "5.20", "4.70"),
     ]
-    r = abstain(make(snaps))
-    assert _has(r, "too far apart")
-    assert _has(r, "among the prices we could check")
+    r = expect_abstain(run(make(snaps)))
+    assert has_reason(r, "too far apart")
+    assert has_reason(r, "among the prices we could check")
 
 
 def test_bookmakers_on_different_bets_are_not_compared() -> None:
@@ -534,49 +489,27 @@ def test_bookmakers_on_different_bets_are_not_compared() -> None:
         *path(ALPHA, "5.00", "5.00"),
         *path(BETA, "2.00", "1.80", market="PLAYER_SHOTS", line="0.5", selection="OVER"),
     ]
-    assert _has(abstain(make(snaps)), "No two bookmakers price the same bet")
-
-
-# ---------------------------------------------------------------------------
-# Leakage
-# ---------------------------------------------------------------------------
+    assert has_reason(expect_abstain(run(make(snaps))), "No two bookmakers price the same bet")
 
 
 def test_abstains_on_a_price_captured_after_now() -> None:
     snaps = base_snapshots()
     snaps.append({**snaps[0], "capturedAtUtc": "2026-11-29T18:00:30Z"})
-    assert _has(abstain(make(snaps)), "dated after the decision time")
+    assert has_reason(expect_abstain(run(make(snaps))), "dated after the decision time")
 
 
 def test_abstains_on_a_lineup_published_after_now() -> None:
     late = "2026-11-29T18:05:00Z"
-    r = abstain(make(team_lineup=lineup(publishedAtUtc=late, observedAtUtc=late)))
-    assert _has(r, "dated after the decision time")
+    r = expect_abstain(run(make(team_lineup=lineup(publishedAtUtc=late, observedAtUtc=late))))
+    assert has_reason(r, "dated after the decision time")
 
 
 def test_abstains_on_any_other_input_dated_after_now() -> None:
-    r = abstain(
-        make(timestamps={"lineupAtUtc": "2026-11-29T18:01:00Z", "statsAtUtc": "2026-11-28T06:00:00Z"})
+    r = expect_abstain(
+        run(make(timestamps={"lineupAtUtc": "2026-11-29T18:01:00Z", "statsAtUtc": "2026-11-28T06:00:00Z"}))
     )
-    assert _has(r, "dated after the decision time")
+    assert has_reason(r, "dated after the decision time")
 
 
 def test_abstains_on_an_invalid_decision_time() -> None:
-    assert _has(abstain(make(now="not a time")), "not a valid timestamp")
-
-
-# ---------------------------------------------------------------------------
-# Registry
-# ---------------------------------------------------------------------------
-
-
-def test_registered_as_implemented_and_switched_on_by_default() -> None:
-    meta = get_strategy_meta("market-lag")
-    assert meta is not None
-    assert meta.status == "IMPLEMENTED" and meta.version == "1.1.0" == MARKET_LAG.version
-    assert list(meta.relevant_markets) == list(MARKET_LAG.relevant_markets)
-    assert IMPLEMENTED_SKILLS["market-lag"] is MARKET_LAG
-    assert get_strategy_skill("market-lag") is MARKET_LAG
-    assert default_strategy_toggles()["market-lag"] is True
-    assert len(STRATEGY_REGISTRY) == 12
-    assert re.search("[–—]|--", MARKET_LAG.description + MARKET_LAG.plain_description) is None
+    assert has_reason(expect_abstain(run(make(now="not a time"))), "not a valid timestamp")

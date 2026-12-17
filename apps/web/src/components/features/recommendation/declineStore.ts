@@ -91,6 +91,11 @@ export function undoDecline(id: string): boolean {
   return true;
 }
 
+/** True when the skip for `id` was sent (its undo window is over). False when nothing is pending. */
+export function isDeclineSent(id: string): boolean {
+  return pending.get(id)?.sent === true;
+}
+
 /** True while any skip is still in its undo window (not sent yet). */
 export function hasUnsentDeclines(): boolean {
   for (const item of pending.values()) if (!item.sent) return true;

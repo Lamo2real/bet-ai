@@ -5,6 +5,7 @@ import { LiquidGlass } from '../../glass/LiquidGlass';
 import { Skeleton } from '../../ui/Skeleton';
 import { ErrorState } from '../../ui/States';
 import { errorMessage } from '../../../api/client';
+import { SlowNote } from './QueryState';
 import './features.css';
 
 /** Vertical stack for a page. Pages do not render their own h1: the top bar does. */
@@ -59,9 +60,25 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
   );
 }
 
-export function LoadingCards({ count = 3, height = '9rem', label }: { count?: number; height?: string; label: string }) {
+/**
+ * Placeholder cards while a list loads. It is only on screen while something is pending, so it carries
+ * the page's loading live region: the label at first, then after about 4 s the "server is waking up"
+ * line (SlowNote). Pass `slowNote={false}` when the page already shows that line elsewhere.
+ */
+export function LoadingCards({
+  count = 3,
+  height = '9rem',
+  label,
+  slowNote = true,
+}: {
+  count?: number;
+  height?: string;
+  label: string;
+  slowNote?: boolean;
+}) {
   return (
-    <div className="f-loading" role="status" aria-label={label}>
+    <div className="f-loading" aria-busy="true">
+      {slowNote ? <SlowNote pending label={label} /> : <span className="visually-hidden" role="status">{label}</span>}
       {Array.from({ length: count }, (_, i) => (
         <LiquidGlass key={i} variant="card" className="f-loading__card" aria-hidden="true">
           <Skeleton width="40%" height="0.9rem" />

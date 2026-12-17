@@ -6,7 +6,7 @@ import { DESKTOP_MIN_WIDTH, PHONE_MAX_WIDTH } from '../src/app/breakpoints';
 
 /**
  * Rebuilds the DEMO world against the running API's database, so picks are fresh again.
- * DEMO picks expire after about 10 minutes (shorter than a full run), so specs that run late call this first.
+ * DEMO picks expire after about 30 minutes (shorter than a full run), so specs that run late call this first.
  */
 export function reseedDemo(): void {
   const res = spawnSync(findPython(), ['-m', 'betai.seed.cli', '--reset'], {

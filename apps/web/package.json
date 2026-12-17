@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "generate:api": "openapi-typescript ../../backend/openapi.json -o src/api/generated/schema.d.ts",
-    "check:api": "node scripts/check-api.mjs"
+    "check:api": "node scripts/check-api.mjs",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",

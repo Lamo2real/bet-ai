@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -88,7 +88,23 @@ describe('navigation by screen width', () => {
     const labels = within(sheet)
       .getAllByRole('link')
       .map((l) => l.querySelector('.more-list__label')?.textContent);
-    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help']);
+    expect(labels).toEqual(['Accounts', 'Results', 'Settings', 'System health', 'Help', 'Stop betting']);
+  });
+
+  it('More has Stop betting, which only opens the switch (focused), never toggles it', async () => {
+    renderAt(390);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    const stop = within(sheet).getByRole('link', { name: /Stop betting/ });
+    expect(stop).toHaveAttribute('href', '/settings/money/stop#leaf-money-globalStop');
+    // A link, not a switch or a button: one more deliberate tap on the page itself turns it on.
+    expect(within(sheet).queryByRole('switch')).toBeNull();
+  });
+
+  it('the tablet rail and the desktop System group show Stop betting', () => {
+    renderAt(1024);
+    const rail = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(rail).getByRole('link', { name: 'Stop' })).toHaveAttribute('href', '/settings/money/stop#leaf-money-globalStop');
   });
 
   it.each([768, 1024, 1179])('tablets (%i px) get the compact rail', (w) => {
@@ -106,7 +122,59 @@ describe('navigation by screen width', () => {
     expect(within(nav).getByText('Today')).toBeInTheDocument();
     expect(within(nav).getByText('Money')).toBeInTheDocument();
     expect(within(nav).getByText('System')).toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    // 9 pages, Stop betting at the end of System and the brand link home. This user is not the administrator, who also gets the People link (12).
+    expect(within(nav).getAllByRole('link')).toHaveLength(11);
+    expect(within(nav).getByRole('link', { name: 'bet-ai, Home' })).toHaveAttribute('href', '/');
+    const system = within(nav).getByRole('list', { name: 'System' });
+    expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'Stop betting']);
+  });
+
+  it('for the administrator, Stop betting stays the last item, after People', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: Request | string) => {
+        const url = new URL(typeof input === 'string' ? input : input.url);
+        if (url.pathname === '/v1/me') {
+          return new Response(JSON.stringify({ id: 'me', displayName: 'me', email: null, authMode: 'cognito', role: 'ADMIN' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        return new Promise<Response>(() => {});
+      }),
+    );
+    renderAt(1440);
+    const system = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('list', { name: 'System' });
+    await waitFor(() =>
+      expect(within(system).getAllByRole('link').map((l) => l.textContent)).toEqual(['Settings', 'System health', 'Help', 'People', 'Stop betting']),
+    );
+    cleanup();
+
+    renderAt(1024);
+    const rail = screen.getByRole('navigation', { name: 'Main' });
+    await waitFor(() => expect(within(rail).getAllByRole('link').map((l) => l.textContent).slice(-2)).toEqual(['People', 'Stop']));
+    cleanup();
+
+    // Phone More sheet: People, then Stop betting.
+    renderAt(390);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    const sheet = screen.getByRole('dialog', { name: 'More' });
+    await waitFor(() =>
+      expect(
+        within(sheet)
+          .getAllByRole('link')
+          .map((l) => l.querySelector('.more-list__label')?.textContent)
+          .slice(-2),
+      ).toEqual(['People', 'Stop betting']),
+    );
+  });
+
+  it('the rail mark links home too and never takes the current page mark', () => {
+    renderAt(1024);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const brand = within(nav).getByRole('link', { name: 'bet-ai, Home' });
+    expect(brand).toHaveAttribute('href', '/');
+    expect(brand).not.toHaveAttribute('aria-current');
   });
 
   it('marks the current page', () => {

@@ -1,7 +1,7 @@
 """ISO-8601 UTC timestamp helpers (pure, no clock access).
 
-Mirrors the way the TypeScript core uses ``Date.parse``: integer milliseconds,
-and ``None`` (instead of NaN) when a string is not a valid timestamp.
+Times are compared as integer milliseconds since the Unix epoch. A string that is not a valid
+timestamp parses to ``None``; callers decide what that means for them.
 """
 
 from __future__ import annotations
@@ -22,6 +22,16 @@ def parse_ms(value: str) -> int | None:
         parsed = parsed.replace(tzinfo=UTC)
     delta = parsed - _EPOCH
     return (delta.days * 86_400 + delta.seconds) * 1000 + delta.microseconds // 1000
+
+
+def epoch_ms(value: str) -> int:
+    """:func:`parse_ms`, with an invalid string counted as the epoch (0).
+
+    For sorting and comparing fields the input model has already validated as timestamps, where
+    the fallback never runs.
+    """
+    parsed = parse_ms(value)
+    return 0 if parsed is None else parsed
 
 
 def minutes_between(from_iso: str, to_iso: str) -> Decimal | None:

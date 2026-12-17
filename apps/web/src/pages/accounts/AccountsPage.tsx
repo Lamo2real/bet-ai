@@ -10,6 +10,7 @@ import { StatusChip } from '../../components/ui/StatusChip';
 import { CapabilityList } from '../../components/features/common/CapabilityList';
 import { DemoChip } from '../../components/features/common/ModeChips';
 import { LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { CONNECTION_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
@@ -141,7 +142,7 @@ export default function AccountsPage() {
       </PageStack>
     );
   }
-  if (accounts.isError) {
+  if (accounts.data === undefined) {
     return (
       <PageStack>
         <QueryError error={accounts.error} onRetry={() => void accounts.refetch()} retrying={accounts.isFetching} title="Accounts didn't load" />
@@ -157,6 +158,7 @@ export default function AccountsPage() {
 
   return (
     <PageStack>
+      <StaleNotice queries={[accounts]} />
       <Notice icon={<Lock />} title="Only practice accounts for now">
         bet-ai can never move money on its own. {PRACTICE}
       </Notice>

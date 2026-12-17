@@ -1,4 +1,4 @@
-"""Port of stateMachine.test.ts."""
+"""Bet intent state machine: allowed transitions, history, terminal and resubmission-blocking states."""
 
 from __future__ import annotations
 

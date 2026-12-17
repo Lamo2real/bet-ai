@@ -1,4 +1,4 @@
-"""Port of settings.test.ts."""
+"""Settings: safe defaults, deep merge with validation, section reset and risky change warnings."""
 
 from __future__ import annotations
 

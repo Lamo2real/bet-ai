@@ -10,6 +10,7 @@ import { StatusChip } from '../../components/ui/StatusChip';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { TickFigure } from '../../components/ui/TickFigure';
 import { LinkButton, MoreLink, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { SlowNote, StaleNotice } from '../../components/features/common/QueryState';
 import { PriceScale } from '../../components/features/common/PriceScale';
 import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
@@ -254,7 +255,7 @@ function PicksList({ transition }: { transition: boolean }) {
       </ul>
     );
   }
-  if (recent.isError) {
+  if (recent.data === undefined) {
     return <QueryError error={recent.error} onRetry={() => void recent.refetch()} retrying={recent.isFetching} title="Picks didn't load" />;
   }
   if (items.length === 0) {
@@ -355,6 +356,10 @@ export default function OverviewPage() {
   const timeZone = useTimeZone();
   const transition = useRouteTransition();
   const o = overview.data;
+  // Same query as the picks list below (one request): only for the shared loading and refresh lines.
+  const recent = useRecommendations({ status: 'AWAITING_USER' });
+  // The full error only when there is nothing to show. A failed refresh keeps the last answer.
+  const failed = overview.isError && o === undefined;
   const stopLink = settingForBlockCode('GLOBAL_STOP');
   const practice = o ? practiceLine(o) : null;
 
@@ -379,7 +384,10 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      {overview.isError ? (
+      <SlowNote pending={overview.isPending || recent.isPending} label="Loading your overview" />
+      <StaleNotice queries={[overview, recent]} />
+
+      {failed ? (
         <QueryError error={overview.error} onRetry={() => void overview.refetch()} retrying={overview.isFetching} title="Your overview didn't load" />
       ) : null}
 
@@ -405,7 +413,7 @@ export default function OverviewPage() {
       {o ? <FeedProblem feeds={o.feeds} /> : null}
 
       <div className="ov-desk">
-        {!overview.isError ? (
+        {!failed ? (
           <Section title="Your money" className="ov-money">
             <MoneyFacts o={o} loading={overview.isPending} />
           </Section>

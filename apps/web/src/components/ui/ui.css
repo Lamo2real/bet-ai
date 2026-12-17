@@ -999,3 +999,33 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   .btn, .chip, .status-chip, .switch { border: 1px solid CanvasText; }
   .switch.is-on { background: Highlight; }
 }
+
+/* ---------- Brand (ui/Brand.tsx) ----------
+ * "The reading": one amber tick on one line, on a 9 x 8 module grid. Flat fills, no tile, no gradient,
+ * no glow. --brand-mark-h is the height; the width follows the grid (9/8). The line takes currentColor. */
+.brand-mark {
+  display: block;
+  flex: none;
+  block-size: var(--brand-mark-h, 16px);
+  inline-size: calc(var(--brand-mark-h, 16px) * 9 / 8);
+  overflow: visible;
+}
+.brand-mark__line { fill: currentColor; }
+.brand-mark__tick { fill: var(--color-accent); }
+.brand-mark[data-mono] .brand-mark__tick { fill: currentColor; }
+/* Lockup: the line sits on the text baseline, the word starts 4 modules (half the mark height) after the mark. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--brand-mark-h, 16px) / 2);
+  color: var(--color-text);
+  line-height: 1;
+}
+.brand-lockup__word {
+  font-family: var(--font-sans);
+  font-size: calc(var(--brand-mark-h, 16px) * 1.375);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+}

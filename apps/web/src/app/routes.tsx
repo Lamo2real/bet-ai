@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { Navigate, useParams, type RouteObject } from 'react-router-dom';
 import { AuthCallbackPage, RequireAuth } from '../auth/AuthScreens';
+import { AppLoading } from './AppLoading';
 import { AppShell } from './AppShell';
 import { RouteError } from './RouteError';
 import type { RouteHandle } from './TopBar';
@@ -33,6 +34,9 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
     errorElement: <RouteError />,
+    // Shown until the first lazy page is ready, so the first paint is never empty (and React Router has
+    // a fallback for the initial load).
+    hydrateFallbackElement: <AppLoading />,
     children: [
       { index: true, handle: h('Home'), lazy: page(() => import('../pages/overview/OverviewPage')) },
       { path: 'picks', handle: h('Picks'), lazy: page(() => import('../pages/picks/PicksPage')) },

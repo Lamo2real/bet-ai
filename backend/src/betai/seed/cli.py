@@ -10,12 +10,20 @@ Refuses to run when ``STAGE=prod``.
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 
 from betai.db.migrate import migrate
 from betai.db.session import get_engine, get_session_factory
-from betai.seed.demo import ensure_demo_data, is_demo_seeded, reset_demo_data, seed_demo
+from betai.seed.demo import (
+    SeedRefused,
+    demo_users,
+    ensure_demo_data,
+    is_demo_seeded,
+    refuse_in_prod,
+    reset_demo_data,
+    seed_demo,
+)
+from betai.services.basics import LOCAL_USER
 from betai.util import system_clock
 
 
@@ -26,18 +34,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reset", action="store_true", help="remove the DEMO world and rebuild it")
     args = parser.parse_args(argv)
 
-    if os.environ.get("STAGE", "").lower() == "prod":
-        print("Refusing to seed DEMO data when STAGE=prod.", file=sys.stderr)
+    try:
+        return _run(reset=args.reset)
+    except SeedRefused as refused:
+        print(refused, file=sys.stderr)
         return 1
+
+
+def _run(*, reset: bool) -> int:
+    refuse_in_prod(None)  # before the migration, so a prod database is never touched
     engine = get_engine()
     migrate(engine)
     now = system_clock()
     with get_session_factory()() as session:
-        if args.reset and is_demo_seeded(session):
-            reset_demo_data(session, now)
-            print("Old DEMO data removed.")
-        if args.reset:
-            summary = seed_demo(session, now, log=print)
+        if reset:
+            # A rebuild keeps every user who had DEMO data (user rows are never deleted).
+            keep = [LOCAL_USER.id, *(u for u in demo_users(session) if u != LOCAL_USER.id)]
+            if is_demo_seeded(session):
+                reset_demo_data(session, now)
+                print("Old DEMO data removed.")
+            summary = seed_demo(session, now, user_ids=keep, log=print)
         else:
             summary = ensure_demo_data(session, now, log=print)
         if summary.skipped:

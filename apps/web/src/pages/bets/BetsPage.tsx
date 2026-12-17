@@ -8,6 +8,7 @@ import { SegmentedControl } from '../../components/ui/Inputs';
 import { Tabs } from '../../components/ui/Navigation';
 import { EmptyState } from '../../components/ui/States';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { BetCards, BetsTable } from '../../components/features/bets/BetsView';
 
 type TabKey = 'all' | 'open' | 'problems' | 'finished';
@@ -123,9 +124,10 @@ export default function BetsPage() {
           ]}
         />
       ) : null}
+      <StaleNotice queries={[bets]} />
       {bets.isPending ? (
         <LoadingCards count={3} height="4rem" label="Loading your bets" />
-      ) : bets.isError ? (
+      ) : bets.data === undefined ? (
         <QueryError error={bets.error} onRetry={() => void bets.refetch()} retrying={bets.isFetching} title="Your bets didn't load" />
       ) : (
         <Tabs<TabKey>

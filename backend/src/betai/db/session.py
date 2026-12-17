@@ -7,7 +7,9 @@ Two connection modes:
 2. Aurora IAM mode (AWS): ``DB_HOST DB_NAME DB_USER DB_REGION`` (and optional ``DB_PORT``,
    default 5432). A fresh IAM auth token is generated for every new connection, SSL is
    required and ``NullPool`` is used so no connection (and token) outlives a Lambda call.
-   boto3 is imported lazily and only in this mode. Tokens are never logged.
+   boto3 is imported lazily and only in this mode. Tokens are never logged. Connecting tolerates
+   a resuming Aurora (auto-pause): short per-attempt timeouts and bounded retry of the connection
+   only, see :mod:`betai.db.waking`.
 """
 
 from __future__ import annotations
@@ -22,6 +24,8 @@ from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
+
+from betai.db.waking import DEFAULT_POLICY, ConnectRetryPolicy, connect_with_retry, request_deadline
 
 _engine: Engine | None = None
 _session_factory: sessionmaker[Session] | None = None
@@ -63,17 +67,46 @@ def generate_iam_token(settings: IamSettings) -> str:
     return str(token)
 
 
-def iam_token_injector(settings: IamSettings) -> Callable[[Any, Any, Any, dict[str, Any]], None]:
-    """``do_connect`` hook that sets a fresh IAM token as the password of every new connection."""
-
-    def _inject(dialect: Any, conn_rec: Any, cargs: Any, cparams: dict[str, Any]) -> None:
-        cparams["password"] = generate_iam_token(settings)
-
-    return _inject
+ParamsHook = Callable[[dict[str, Any], int], None]
 
 
-def create_iam_engine(settings: IamSettings) -> Engine:
-    """Engine for Aurora with IAM auth: SSL required, NullPool, token per connection."""
+def install_connect_retry(
+    engine: Engine,
+    *,
+    prepare: ParamsHook | None = None,
+    policy: ConnectRetryPolicy = DEFAULT_POLICY,
+) -> None:
+    """Make every new connection of ``engine`` retry while the database is waking up.
+
+    ``prepare(params, connect_timeout)`` fills the connection parameters of one attempt (the IAM
+    token, the timeout). The request deadline is read at connect time, so a connection opened late
+    in a request gets less time. Only opening the connection is retried, never a statement.
+    """
+
+    def _connect(dialect: Any, conn_rec: Any, cargs: Any, cparams: dict[str, Any]) -> Any:
+        def attempt(timeout: int) -> Any:
+            params = dict(cparams)
+            if prepare is not None:
+                prepare(params, timeout)
+            return dialect.connect(*cargs, **params)
+
+        return connect_with_retry(attempt, policy=policy, deadline=request_deadline())
+
+    event.listen(engine, "do_connect", _connect)
+
+
+def iam_connect_params(settings: IamSettings) -> ParamsHook:
+    """Per attempt: a fresh IAM token and the libpq ``connect_timeout``."""
+
+    def _prepare(params: dict[str, Any], timeout: int) -> None:
+        params["password"] = generate_iam_token(settings)
+        params["connect_timeout"] = timeout
+
+    return _prepare
+
+
+def create_iam_engine(settings: IamSettings, *, policy: ConnectRetryPolicy = DEFAULT_POLICY) -> Engine:
+    """Engine for Aurora with IAM auth: SSL required, NullPool, token per connection attempt."""
     url = URL.create(
         "postgresql+psycopg",
         username=settings.user,
@@ -83,7 +116,7 @@ def create_iam_engine(settings: IamSettings) -> Engine:
         query={"sslmode": "require"},
     )
     engine = create_engine(url, poolclass=NullPool)
-    event.listen(engine, "do_connect", iam_token_injector(settings))
+    install_connect_retry(engine, prepare=iam_connect_params(settings), policy=policy)
     return engine
 
 
