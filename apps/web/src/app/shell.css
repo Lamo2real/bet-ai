@@ -435,6 +435,46 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
   margin-block: calc(-1 * var(--space-2));
 }
 
+/* Desktop app download (DownloadAppButton): a 44 tall pill like the search trigger, plate tint with
+   the accent hairline of a primary button, so it is easy to find but never louder than the chips.
+   From 1360 px it says "Download for Mac", from 1024 px "Download"; below that it is a 44 px round
+   icon, so the page title keeps its room. Centred on the chips and gives back 8 above and below, so it never sets the row height.
+   Gone once clicked in this browser. */
+.dl-app {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: var(--touch-min);
+  padding-inline: var(--space-3) var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent-line);
+  background: var(--plate-tint);
+  box-shadow: inset 0 1px 0 var(--surface-selected);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
+}
+.dl-app--compact { inline-size: var(--touch-min); padding: 0; justify-content: center; }
+/* The empty place a mouse click leaves until the pointer moves off it (no slide under the pointer). */
+.dl-app--gone { opacity: 0; padding: 0; transition: none; }
+.dl-app svg { flex: none; inline-size: 20px; block-size: 20px; stroke-width: 1.5; color: var(--color-accent); }
+.dl-app:hover { background: var(--surface-selected); border-color: var(--color-accent); }
+.dl-app:active { transform: translateY(1px) scale(var(--press-scale)); transition-duration: var(--dur-instant); }
+.topbar:not(.topbar--phone) .topbar__status > .dl-app,
+.topbar:not(.topbar--phone) .topbar__status > .dl-app-tip {
+  align-self: center;
+  margin-block: calc(-1 * var(--space-2));
+}
+@media (forced-colors: active) {
+  .dl-app { border-color: LinkText; }
+  .dl-app svg { color: LinkText; }
+}
+
 /* Phones: the chips and the bell on the first row, the title under them. Not sticky. */
 .topbar--phone {
   grid-template-columns: minmax(0, 1fr);

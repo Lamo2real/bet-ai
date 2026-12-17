@@ -101,6 +101,10 @@ The card also names the release (`release` in `version.json`, taken from `src/wh
 - **Caching.** `index.html` and `version.json` must be served with `Cache-Control: no-cache`; `deploy.yml` uploads them that way, after the hashed assets (see `docs/DEPLOYMENT.md`). Old hashed files under `assets/` are kept, so a tab still on the previous build can load its lazy routes.
 - **Toasts.** While the card is on screen it sets `--update-lift` on `<html>` and toasts stack above it, so neither covers the other's buttons.
 
+## Download button (desktop app)
+
+In a browser tab on a Mac, Windows or Linux computer, the top bar (tablet and desktop layouts) has a **Download for Mac** (or Windows, or Linux) button before Search. One click downloads the installer straight from the public GitHub Release `desktop-latest` under its fixed name (`bet-ai-mac-universal.dmg` for Apple silicon and Intel Macs, `bet-ai-windows-x64-setup.exe`, `bet-ai-linux-x86_64.AppImage`), with no API call, so it works under the current CSP. The click is remembered in this browser (`localStorage` key `betai.desktopDownload.clicked.v1`, bump the version to show it again), the button goes away at once, and a toast says how to open the file the first time, with **Install steps** to Get the app. A download from the Get the app page counts too. It never shows on phones or tablets (they keep Get the app in More), inside the desktop app (`window.__BETAI_DESKTOP__`, the Tauri globals or a Tauri user agent), in an installed web app, or when the system is unknown. It says "Download for Mac" from 1360 px wide and "Download" from 1024 px (the system name is still in its accessible name); below that it is a 44 px round icon with the same name and a tooltip, so page titles keep their room. When the release file list (`useDesktopRelease`, the same cached query as Get the app) can be read and the file is not in it, the button does not show; while it loads or when it cannot be read, the fixed link is trusted. While the button shows, the Home tip stays away on that computer (`useTopBarDownload` in `directDownload.ts` decides both). A middle click counts as a download; after a mouse click the button's place stays empty until the pointer leaves, so the chips do not slide under it. Get the app keeps every download, and uses the same fixed links when GitHub's file list cannot be read. Code: `src/pages/getapp/directDownload.ts` and `DownloadAppButton.tsx`; tests: `directDownload.test.ts`, `DownloadAppButton.test.tsx`, `e2e/download-button.spec.ts`.
+
 ## Install as a desktop app
 
 bet-ai is an installable web app (a PWA without offline mode). Once it is served over HTTPS (CloudFront), it can be installed and then opens in its own window with its own icon in the Dock, the taskbar or the Start menu:
@@ -132,6 +136,10 @@ src/
 ├─ styles/                     Design tokens and global CSS
 └─ test/                       Test setup
 ```
+
+## Tab speed
+
+Tab changes are an instant cut (no view transition), also from Home and the search palette; only the pick card to pick details morph keeps one. `src/app/prefetch` loads every page's code on hover, focus, touch or click of a navigation link, and, starting 1.5 s after the load event at an idle moment, one page at a time in the background (a page a person asks for pauses that queue); `src/api/prefetch.ts` does the same for the lists each tab reads, through the shared `queries` in `src/api/hooks.ts` (GET only, one at a time when idle). The query cache keeps answers fresh for 30 s and in memory for 30 minutes. Numbers and method: `docs/PERFORMANCE.md`; budget test: `e2e/tab-speed.spec.ts`.
 
 ## Rules
 

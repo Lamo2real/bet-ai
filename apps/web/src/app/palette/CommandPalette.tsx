@@ -20,7 +20,6 @@ import { Portal, focusableIn, useBackdropDismiss, useScrollLock } from '../../co
 import { useToast } from '../../components/ui/Toast';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
-import { useRouteTransition } from '../useRouteTransition';
 import { useViewport } from '../useViewport';
 import { buildPaletteGroups, flatItems, stepIndex, type PaletteItem, type PreferenceItem } from './paletteItems';
 import { shortcutLabel } from './shortcut';
@@ -98,7 +97,6 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, isMa
   const viewport = useViewport();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const transition = useRouteTransition();
   const settingsQ = useSettings();
   const update = useUpdateSettings();
   const { toast } = useToast();
@@ -193,7 +191,7 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, isMa
     }
     if (item.kind === 'setting' && onCloseToPage) onCloseToPage();
     else onClose();
-    navigate(item.to, { viewTransition: transition });
+    navigate(item.to);
   };
 
   const onInputKey = (e: ReactKeyboardEvent<HTMLInputElement>) => {
