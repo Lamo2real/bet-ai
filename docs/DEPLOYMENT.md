@@ -152,7 +152,7 @@ The Aurora database pauses after 300 idle seconds in dev and test (`min_capacity
 - Only opening a connection is retried, never a statement. The server never repeats a request, and ACCEPT BET keeps its idempotency key and its once-only semantics.
 - The web app tries GET requests again by itself for at most 45 s in all (a try still running at 45 s is stopped) and says "Waking up the server. This takes about 15 seconds." After that it shows the normal error with Try again. POST and PATCH (ACCEPT BET, DON'T BET, settings) are never repeated automatically.
 
-This is tested locally with fake engines and mocked 503s; it has not been seen on AWS yet. Check after the next deploy: wait more than 5 idle minutes, then call `GET <api_url>/v1/health` and expect either 200 or 503 with `"database": "WAKING"` within about 25 s, never a bare 500.
+This is tested locally with fake engines and mocked 503s; it has not been seen on AWS yet. It is merged on main (PR #52) but not deployed: every Deploy run since 2026-12-16 stops at the plan until the owner re-runs `terraform/bootstrap` (`docs/STATUS.md`). On 2026-12-17 the live dev API still answered the first `GET /v1/health` after a pause with a bare 500 after 29.4 s, then 200 after 13.7 s and 0.2 s. Check after the next successful deploy: wait more than 5 idle minutes, then call `GET <api_url>/v1/health` and expect either 200 or 503 with `"database": "WAKING"` within about 25 s, never a bare 500.
 
 **Turning auto-pause off in dev** (not done; it costs money). In `terraform/envs/dev/main.tf` change one line in `config.database`:
 
