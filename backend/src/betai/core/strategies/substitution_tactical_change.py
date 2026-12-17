@@ -37,9 +37,20 @@ from typing import Literal, NamedTuple
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position
 from ..timeutil import minutes_between, parse_ms
+from .gates import stats_reasons
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES, position_group_of, role_group_of
+from .rates import (
+    blend_rate,
+    blended_conversion,
+    context_multiplier,
+    empty_role_history,
+    history_weight,
+    per90,
+    sum_history,
+)
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     LiveEvent,
     LiveMatchState,
@@ -52,7 +63,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 SUBSTITUTION_TACTICAL_CHANGE_KEY = "substitution-tactical-change"
@@ -143,7 +154,6 @@ _NO_LIVE = (
     "There is no live match data. This skill only works during a match with a fast live feed, "
     "and none is connected."
 )
-_LEAKAGE = "Some data is dated after the decision time. We never use information from the future."
 
 TriggerKind = Literal["SUBSTITUTION", "POSITION_CHANGE"]
 
@@ -217,22 +227,6 @@ def find_trigger(inp: StrategyInput) -> _Trigger | None:
 def substitution_tactical_change_triggers(inp: StrategyInput) -> bool:
     """True when the live feed reports a role-changing substitution or position change for the player."""
     return find_trigger(inp) is not None
-
-
-def _empty_history() -> RoleHistory:
-    return RoleHistory(appearances=0, minutes=Decimal(0), shots=0, shots_on_target=0, goals=0, assists=0)
-
-
-def _sum_history(inp: StrategyInput) -> RoleHistory:
-    histories = list(inp.history.values())
-    return RoleHistory(
-        appearances=sum(h.appearances for h in histories),
-        minutes=sum((h.minutes for h in histories), Decimal(0)),
-        shots=sum(h.shots for h in histories),
-        shots_on_target=sum(h.shots_on_target for h in histories),
-        goals=sum(h.goals for h in histories),
-        assists=sum(h.assists for h in histories),
-    )
 
 
 def _remaining_minutes(live: LiveMatchState) -> Decimal:
@@ -361,12 +355,7 @@ def _abstain_reasons(
     remaining = _remaining_minutes(live)
     if remaining < t.min_remaining_minutes:
         reasons.append(f"Fewer than {t.min_remaining_minutes} minutes of normal time are left.")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    else:
-        stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
-        if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
+    reasons += stats_reasons(inp, t.max_stats_age_days)
     if total.minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total.minutes)} minutes, "
@@ -380,32 +369,15 @@ def _blended_rates(
 ) -> tuple[_Rates, Decimal]:
     t = STC_THRESHOLDS
     prior = OUTFIELD_ROLE_PRIORS[position]
-    hist = inp.history.get(role_group_of(position)) or _empty_history()
+    hist = inp.history.get(role_group_of(position)) or empty_role_history()
     m = hist.minutes
-    weight = m / (m + t.prior_strength_minutes)
-
-    def per90(count: int) -> Decimal:
-        return dec(count) / m * 90 if m > 0 else Decimal(0)
-
-    def blend(own: Decimal, prior_rate: Decimal) -> Decimal:
-        return weight * own + (1 - weight) * prior_rate * scale
-
-    shots = blend(per90(hist.shots), prior.shots)
-    shots_on_target = min_dec(blend(per90(hist.shots_on_target), prior.shots_on_target), shots)
-    s = dec(total.shots)
-    cw = s / (s + t.conversion_prior_strength_shots)
-    own_conversion = dec(total.goals) / s if s > 0 else Decimal(0)
-    conversion = cw * own_conversion + (1 - cw) * prior.conversion * scale
-    return _Rates(shots, shots_on_target, conversion), weight
-
-
-def _context_multiplier(inp: StrategyInput) -> Decimal:
-    t = STC_THRESHOLDS
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
+    weight = history_weight(m, t.prior_strength_minutes)
+    shots = blend_rate(per90(hist.shots, m), prior.shots * scale, weight)
+    shots_on_target = min_dec(
+        blend_rate(per90(hist.shots_on_target, m), prior.shots_on_target * scale, weight), shots
     )
-    return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
+    conversion = blended_conversion(total, prior.conversion * scale, t.conversion_prior_strength_shots)
+    return _Rates(shots, shots_on_target, conversion), weight
 
 
 def _change_sentence(inp: StrategyInput, trigger: _Trigger) -> str:
@@ -432,7 +404,7 @@ def _build_evidence(
     p = inp.player
     e = trigger.event
     stats_at = inp.timestamps.stats_at_utc or inp.now
-    group_hist = inp.history.get(role_group_of(trigger.new_position)) or _empty_history()
+    group_hist = inp.history.get(role_group_of(trigger.new_position)) or empty_role_history()
     skill_source = f"{SUBSTITUTION_TACTICAL_CHANGE_KEY} v{SUBSTITUTION_TACTICAL_CHANGE_VERSION}"
     new = POSITION_NAMES[trigger.new_position]
     previous = POSITION_NAMES[trigger.previous_position]
@@ -514,8 +486,8 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
     now_ms = parse_ms(inp.now)
     if now_ms is None:
         return StrategyAbstain(kind="ABSTAIN", reasons=["The decision time is not a valid timestamp."])
-    if any((parse_ms(s) or 0) > now_ms for s in input_observation_times(inp)):
-        return StrategyAbstain(kind="ABSTAIN", reasons=[_LEAKAGE])
+    if has_future_data(inp):
+        return StrategyAbstain(kind="ABSTAIN", reasons=[FUTURE_DATA_REASON])
     trigger = find_trigger(inp)
     if trigger is None:
         return StrategyAbstain(
@@ -525,7 +497,7 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
                 "into a different kind of role."
             ],
         )
-    total = _sum_history(inp)
+    total = sum_history(inp)
     reasons = _abstain_reasons(inp, live, trigger, total)
     prices = _in_play_prices(inp, _allowed_markets(trigger))
     if prices.reason is not None:
@@ -535,7 +507,7 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
 
     pos = trigger.new_position
     rates, weight = _blended_rates(inp, pos, total)
-    ctx = _context_multiplier(inp)
+    ctx = context_multiplier(inp, STC_THRESHOLDS.context_min, STC_THRESHOLDS.context_max)
     remaining = _remaining_minutes(live)
     exposure = remaining / 90 * ctx
     lambda_shots = rates.shots * exposure
@@ -564,7 +536,7 @@ def evaluate_substitution_tactical_change(inp: StrategyInput) -> StrategyAbstain
 
     e = trigger.event
     event_age = _seconds_between(e.occurred_at_utc, inp.now) or Decimal(0)
-    group_hist = inp.history.get(role_group_of(pos)) or _empty_history()
+    group_hist = inp.history.get(role_group_of(pos)) or empty_role_history()
     features = [
         StrategyFeature(key="live.role_change", value=True),
         StrategyFeature(key="live.event_kind", value=trigger.kind),

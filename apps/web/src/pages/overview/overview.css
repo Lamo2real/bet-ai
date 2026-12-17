@@ -8,7 +8,7 @@
 .ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: var(--numeric-figure); }
 .ov-lead__headline {
   font-size: var(--text-2xl);
-  font-weight: 560;
+  font-weight: var(--weight-heading);
   letter-spacing: var(--tracking-heading);
   line-height: var(--leading-snug);
   max-inline-size: 30ch;
@@ -31,7 +31,7 @@
   .ov-lead__cta { inline-size: 100%; }
 }
 
-/* ---------- Practice mode: one line on phones, two notes from 768 ---------- */
+/* Practice mode: one line on phones, two notes from 768 (PracticeNote renders only one of them). */
 .ov-practice { border-block-start: 0; }
 .ov-practice .disclosure__trigger {
   min-block-size: var(--touch-min);
@@ -49,32 +49,36 @@
 .ov-practice .disclosure__panel { padding: var(--space-3) var(--space-4) 0; font-size: var(--text-sm); }
 .ov-practice__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
 
-.ov-notices { display: none; }
-@media (min-width: 768px) {
-  .ov-practice { display: none; }
-  .ov-notices { display: grid; gap: var(--space-3); }
-}
+.ov-notices { display: grid; gap: var(--space-3); }
 @media (min-width: 1180px) {
   .ov-notices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
 }
 
 /* ---------- Desk: 8/4 on a 12 column grid with a 24 gutter ---------- */
 .ov-desk { display: grid; gap: var(--space-8); min-inline-size: 0; }
-/* Reading order (DOM, keyboard and screen readers) is the phone order on every width: money, the
-   picks, then the feeds. Money is the summary and must be in the first phone viewport; the picks are
-   the main task, so they come before the feeds. From 1024 the picks take the 8 columns on the left,
-   across both rows, and money and the feeds stack in the 4 on the right. Row 2 is 1fr so a tall
-   picks list never opens a gap between money and the feeds (DESIGN_SYSTEM 6.1). */
+/* Reading order (DOM, keyboard and screen readers) is the phone order on every width: money, then the
+   picks. Money is the summary and must be in the first phone viewport. From 1024 the picks take the 8
+   columns on the left and money the 4 on the right (DESIGN_SYSTEM 6.1). */
 @media (min-width: 1024px) {
   .ov-desk {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
     column-gap: var(--space-6);
     align-items: start;
   }
-  .ov-desk__main { grid-column: 1 / span 8; grid-row: 1 / span 2; }
+  .ov-desk__main { grid-column: 1 / span 8; grid-row: 1; }
   .ov-money { grid-column: 9 / span 4; grid-row: 1; }
-  .ov-feeds { grid-column: 9 / span 4; grid-row: 2; }
+}
+
+/* While every connected feed works, one quiet line under the desk (a problem is a Notice instead). */
+.ov-feeds-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-inline: var(--card-pad-inline);
+  color: var(--color-text);
+  font-size: var(--text-sm);
 }
 
 /* ---------- Picks waiting ---------- */

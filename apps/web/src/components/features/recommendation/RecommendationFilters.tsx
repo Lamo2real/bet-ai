@@ -1,5 +1,5 @@
 /**
- * Inbox filters. One row of compact selects on tablets and desktops (36 px tall with a fine pointer,
+ * Picks filters. One row of compact selects on tablets and desktops (36 px tall with a fine pointer,
  * 44 px on touch; it wraps to a second row only when the window is too narrow for every choice to show
  * whole). On phones a "Filters" button opens them in a bottom sheet that can be dragged down by its
  * handle.
@@ -20,7 +20,7 @@ export interface FilterOptions {
   strategies: string[];
 }
 
-/** The inbox shows picks waiting for you unless the user picks another status. */
+/** Picks shows the picks waiting for you unless the person chooses another status. */
 export const DEFAULT_STATUS: RecommendationStatus = 'AWAITING_USER';
 
 const ALL = '';

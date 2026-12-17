@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, Smartphone } from 'lucide-react';
+import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, RotateCcw, Smartphone } from 'lucide-react';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
@@ -95,6 +95,8 @@ export const COPY = {
   retry: 'Try again',
   brokenTitle: 'Sign in is not set up yet',
   brokenBody: 'The sign in settings for this app are missing. Ask the person who set it up to check them.',
+  unreachableTitle: "We couldn't reach the sign-in service",
+  unreachableBody: 'You are still signed in on this tab, but we could not check it just now. Check your internet connection, then try again.',
 } as const;
 
 const RESEND_WAIT_S = 30;
@@ -1086,6 +1088,24 @@ export function SignInErrorScreen({ message, onRetry }: { message: string | null
   );
 }
 
+/** A reload could not reach Cognito, but this tab still holds its refresh token: offer Try again. */
+export function SignInUnreachableScreen() {
+  const { retryRestore } = useAuth();
+  return (
+    <AuthCard title={COPY.unreachableTitle}>
+      <p className="auth-card__text auth-card__problem" role="alert">
+        <CircleAlert className="auth-card__alert" aria-hidden="true" />
+        <span>{COPY.unreachableBody}</span>
+      </p>
+      <div className="auth-form">
+        <Button variant="primary" size="lg" block icon={<RotateCcw aria-hidden="true" />} onClick={retryRestore}>
+          {COPY.retry}
+        </Button>
+      </div>
+    </AuthCard>
+  );
+}
+
 /**
  * Wraps the app. Local development ("dev" mode) renders the children straight away, with no sign-in.
  * In "cognito" mode the children only render once there is an access token.
@@ -1117,6 +1137,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (status === 'signedIn') return <>{children}</>;
   if (status === 'restoring' || status === 'exchanging') return <SigningInScreen />;
   if (status === 'error') return <SignInErrorScreen message={message} />;
+  if (status === 'unreachable') return <SignInUnreachableScreen />;
   return <SignInFlow />;
 }
 

@@ -1,7 +1,5 @@
 /* The intro under the mode switch sits on the bare backdrop: full text colour on the calm default (muted
    text can fall under 4.5:1 over a bright stripe), one full-width plate band on a busy backdrop. */
-.bets-intro { max-inline-size: 65ch; color: var(--color-text); }
-:root[data-backdrop='busy'] .bets-intro { max-inline-size: none; padding-inline: var(--space-4); }
 
 .bets-table-panel { padding: var(--space-2) var(--space-3); }
 /* Baseline, not middle: a note under one figure ("if it wins") never lifts that figure off the row's line. */

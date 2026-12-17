@@ -64,7 +64,7 @@ export function useAppearance(): AppearanceValue {
 }
 
 /**
- * Applies Look & Feel settings instantly: html data attributes (text scale,
+ * Applies Look and feel settings instantly: html data attributes (text scale,
  * motion, glass) and the full-screen background. Settings changes made through
  * useUpdateSettings are optimistic, so the change shows before the server answers.
  */

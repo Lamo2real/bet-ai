@@ -11,15 +11,6 @@ from typing import Any
 
 import httpx
 import pytest
-from cloudbet_helpers import (
-    HISTORY_DOCS_EXAMPLE,
-    history_item,
-    json_response,
-    make_client,
-    make_intent,
-    place_answer,
-    resolver,
-)
 
 from betai.adapters.cloudbet import (
     CloudbetAdapter,
@@ -30,6 +21,15 @@ from betai.adapters.cloudbet import (
     reference_id_for,
 )
 from betai.adapters.types import SubmitUnknown
+from support.cloudbet import (
+    HISTORY_DOCS_EXAMPLE,
+    history_item,
+    make_client,
+    make_intent,
+    place_answer,
+    resolver,
+)
+from support.http import json_response
 
 
 def reader(responder: Any, **kw: Any) -> tuple[CloudbetReadAdapter, Any]:
@@ -41,7 +41,7 @@ def reader(responder: Any, **kw: Any) -> tuple[CloudbetReadAdapter, Any]:
 
 
 def test_balance_is_parsed_as_decimal_from_the_documented_example() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {"amount": "0.12345678"}))  # DOCS_EXAMPLE
+    client, rec, _ = make_client(lambda r: json_response({"amount": "0.12345678"}))  # DOCS_EXAMPLE
     assert client.balance("PLAY_EUR") == Decimal("0.12345678")
     assert rec.requests[0].url.path == "/pub/v1/account/currencies/PLAY_EUR/balance"
     assert rec.requests[0].method == "GET"
@@ -54,20 +54,20 @@ def test_a_numeric_balance_stays_decimal() -> None:
 
 
 def test_a_bad_balance_shape_is_a_payload_error() -> None:
-    client, _, _ = make_client(lambda r: json_response(200, {"balance": "1"}))
+    client, _, _ = make_client(lambda r: json_response({"balance": "1"}))
     with pytest.raises(CloudbetPayloadError):
         client.balance("BTC")
 
 
 def test_a_currency_code_with_odd_characters_is_refused_before_any_request() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {"amount": "1"}))
+    client, rec, _ = make_client(lambda r: json_response({"amount": "1"}))
     with pytest.raises(ValueError, match="currency"):
         client.balance("BTC/../x")
     assert rec.requests == []
 
 
 def test_currencies_are_listed() -> None:
-    client, _, _ = make_client(lambda r: json_response(200, {"currencies": ["BTC", "PLAY_EUR"]}))
+    client, _, _ = make_client(lambda r: json_response({"currencies": ["BTC", "PLAY_EUR"]}))
     assert client.currencies() == ["BTC", "PLAY_EUR"]
 
 
@@ -75,7 +75,7 @@ def test_currencies_are_listed() -> None:
 
 
 def test_the_documented_history_example_parses() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, HISTORY_DOCS_EXAMPLE))
+    client, rec, _ = make_client(lambda r: json_response(HISTORY_DOCS_EXAMPLE))
     page = client.bets(is_settled=False, limit=50, from_time="2026-01-01T00:00:00Z")
     assert [i.bet_type for i in page.items] == ["STRAIGHT", "MULTIPLE", "CASHOUT"]
     assert page.has_next is False
@@ -92,7 +92,7 @@ def test_the_documented_history_example_parses() -> None:
 
 
 def test_history_query_limits_follow_the_docs() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {"items": [], "hasNext": False}))
+    client, rec, _ = make_client(lambda r: json_response({"items": [], "hasNext": False}))
     with pytest.raises(ValueError):
         client.bets(reference_ids=["a"], bet_ids=["b"])  # mutually exclusive
     with pytest.raises(ValueError):
@@ -106,7 +106,7 @@ def test_history_query_limits_follow_the_docs() -> None:
 
 def test_history_with_a_missing_required_field_is_a_payload_error() -> None:
     bad = {"items": [{"betType": "STRAIGHT", "betId": "x"}], "hasNext": False}
-    client, _, _ = make_client(lambda r: json_response(200, bad))
+    client, _, _ = make_client(lambda r: json_response(bad))
     with pytest.raises(CloudbetPayloadError):
         client.bets()
 
@@ -116,7 +116,7 @@ def test_history_with_a_missing_required_field_is_a_payload_error() -> None:
 
 def status_for(item: dict[str, Any] | None, **kw: Any) -> Any:
     items = [] if item is None else [item]
-    adapter, rec = reader(lambda r: json_response(200, {"items": items, "hasNext": False}), **kw)
+    adapter, rec = reader(lambda r: json_response({"items": items, "hasNext": False}), **kw)
     result = adapter.get_status("intent-key")
     assert rec.requests[0].url.params["referenceIds"] == reference_id_for("intent-key")
     return result
@@ -163,7 +163,7 @@ def test_not_found_is_only_returned_when_explicitly_switched_on() -> None:
 def test_two_matches_are_unknown() -> None:
     adapter, _ = reader(
         lambda r: json_response(
-            200, {"items": [history_item(state="ACCEPTED"), history_item(state="ACCEPTED")], "hasNext": False}
+            {"items": [history_item(state="ACCEPTED"), history_item(state="ACCEPTED")], "hasNext": False}
         )
     )
     assert adapter.get_status("k").status == "UNKNOWN"
@@ -174,8 +174,8 @@ def test_two_matches_are_unknown() -> None:
     [
         lambda r: httpx.Response(500, content="boom"),
         lambda r: httpx.Response(200, content="garbage"),
-        lambda r: json_response(401, {"error": "no", "status": "UNAUTHORIZED"}),
-        lambda r: json_response(200, {"items": "nope"}),
+        lambda r: json_response({"error": "no", "status": "UNAUTHORIZED"}, 401),
+        lambda r: json_response({"items": "nope"}),
     ],
 )
 def test_any_failure_in_a_status_query_is_unknown_and_never_raises(responder: Any) -> None:
@@ -201,8 +201,8 @@ def test_submission_unknown_never_triggers_a_second_submit() -> None:
         if request.method == "POST":
             raise httpx.ReadTimeout("slow", request=request)
         if answers["mode"] == "timeout":
-            return json_response(200, {"items": [], "hasNext": False})  # not visible yet
-        return json_response(200, {"items": [history_item(state="ACCEPTED")], "hasNext": False})
+            return json_response({"items": [], "hasNext": False})  # not visible yet
+        return json_response({"items": [history_item(state="ACCEPTED")], "hasNext": False})
 
     client, rec, _ = make_client(responder)
     adapter = CloudbetAdapter(client, resolver, submit_armed=True, allowed_currencies=frozenset({"EUR"}))
@@ -218,7 +218,7 @@ def test_submission_unknown_never_triggers_a_second_submit() -> None:
 
 def test_a_rejected_then_reused_reference_is_not_sent_twice_in_one_process() -> None:
     intent = make_intent()
-    client, rec, _ = make_client(lambda r: json_response(200, place_answer(intent)))
+    client, rec, _ = make_client(lambda r: json_response(place_answer(intent)))
     adapter = CloudbetAdapter(client, resolver, submit_armed=True, allowed_currencies=frozenset({"EUR"}))
     adapter.submit(intent)
     assert isinstance(adapter.submit(intent), SubmitUnknown)
@@ -229,7 +229,7 @@ def test_a_rejected_then_reused_reference_is_not_sent_twice_in_one_process() -> 
 
 
 def test_http_errors_map_to_typed_errors() -> None:
-    client, _, _ = make_client(lambda r: json_response(403, {"error": "geo", "status": "GEO_RESTRICTION"}))
+    client, _, _ = make_client(lambda r: json_response({"error": "geo", "status": "GEO_RESTRICTION"}, 403))
     with pytest.raises(CloudbetAuthError) as info:
         client.currencies()
     assert info.value.status == 403 and info.value.api_status == "GEO_RESTRICTION"
@@ -239,7 +239,7 @@ def test_http_errors_map_to_typed_errors() -> None:
 
 
 def test_the_client_waits_instead_of_exceeding_two_requests_per_second() -> None:
-    client, rec, fake = make_client(lambda r: json_response(200, {"currencies": []}))
+    client, rec, fake = make_client(lambda r: json_response({"currencies": []}))
     for _ in range(5):
         client.currencies()
     # 5 calls at 2 per second need at least 2 waits, and in simulated time they take at least 2 seconds.
@@ -305,7 +305,7 @@ def test_the_event_feed_parses_prices_as_decimal() -> None:
 
 
 def test_the_feed_refuses_more_than_seven_market_keys_and_bad_ids() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {}))
+    client, rec, _ = make_client(lambda r: json_response({}))
     with pytest.raises(ValueError):
         client.event("1", [f"soccer.m{i}" for i in range(8)])
     with pytest.raises(ValueError):
@@ -315,7 +315,7 @@ def test_the_feed_refuses_more_than_seven_market_keys_and_bad_ids() -> None:
 
 def test_a_line_lookup_posts_event_id_and_market_url() -> None:
     body = {"outcome": "home", "price": "1.892", "probability": "0.493", "status": "SELECTION_ENABLED"}
-    client, rec, _ = make_client(lambda r: json_response(200, body))
+    client, rec, _ = make_client(lambda r: json_response(body))
     line = client.line("6162894", "soccer.match_odds/home")
     assert line.price == Decimal("1.892")
     assert rec.requests[0].url.path == "/pub/v2/odds/lines" and rec.requests[0].method == "POST"
@@ -331,6 +331,6 @@ def test_fixtures_parse() -> None:
             }
         ]
     }
-    client, rec, _ = make_client(lambda r: json_response(200, body))
+    client, rec, _ = make_client(lambda r: json_response(body))
     assert client.fixtures("soccer", "2026-12-05").competitions[0].events[0].id == 1
     assert rec.requests[0].url.params["date"] == "2026-12-05"

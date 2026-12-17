@@ -14,7 +14,7 @@
         "id": "phone-tab-bar",
         "kind": "improved",
         "title": "Clear icons in the phone bar",
-        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Live and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Text scrolling under it no longer shows through. Sign out now sits at the bottom of More, so you never have to scroll to find it. Screen readers still read each name."
+        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Matches and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Text scrolling under it no longer shows through. Sign out now sits at the bottom of More, so you never have to scroll to find it. Screen readers still read each name."
       },
       {
         "id": "two-typefaces",
@@ -27,6 +27,231 @@
         "kind": "fixed",
         "title": "Very large text fits on small phones",
         "plain": "With the biggest text size on a small phone, pages no longer slide sideways and button words are no longer cut off with three dots. Long words wrap onto the next line instead."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-picks",
+    "date": "2026-12-16",
+    "title": "Calmer Picks and a clearer Accept bet box",
+    "changes": [
+      {
+        "id": "picks-by-match",
+        "kind": "improved",
+        "title": "Picks are grouped by match",
+        "plain": "The match name now shows once, above all the picks for that match, instead of on every card. The Slow label is gone."
+      },
+      {
+        "id": "picks-plain-words",
+        "kind": "improved",
+        "title": "Plainer words on every pick",
+        "plain": "A pick now says, for example, \"Our chance is 4 points higher\" and \"+6% expected return\". Chances read like \"28% (about 1 in 4)\". The longer explanations sit behind the ? buttons."
+      },
+      {
+        "id": "picks-intro",
+        "kind": "improved",
+        "title": "The top of Picks says when picks come",
+        "plain": "It now says picks usually appear about 1 hour before kick-off, when lineups come out. As before, nothing is placed until you press Accept bet and then confirm."
+      },
+      {
+        "id": "picks-tips",
+        "kind": "improved",
+        "title": "Shorter labels on a pick",
+        "plain": "Confidence is now just called Confidence. That it is not the chance of winning is explained behind its ? button. The model details no longer repeat the proposed stake, which the card already shows."
+      },
+      {
+        "id": "ran-out-of-time",
+        "kind": "improved",
+        "title": "\"Ran out of time\" instead of \"Closed\"",
+        "plain": "When the time to accept a pick is over, the card says it ran out of time. As before, it can no longer be accepted."
+      },
+      {
+        "id": "accept-box",
+        "kind": "improved",
+        "title": "A calmer Accept bet box",
+        "plain": "The box uses normal sentences instead of capital letters, for example \"Paper bet placed\". All its buttons sit together at the bottom. The amount you could get back is the same amount the server works out. Paper bets still use no real money."
+      },
+      {
+        "id": "blocked-setting-links",
+        "kind": "improved",
+        "title": "A blocked bet opens the exact setting",
+        "plain": "When a bet is blocked by a setting, the link now opens that setting and highlights it. It uses the same name as on Settings, for example \"Emergency stop\"."
+      },
+      {
+        "id": "quiet-chips",
+        "kind": "improved",
+        "title": "Quieter labels on other pages",
+        "plain": "\"Playing now\" on Matches, \"Administrator\" and \"Demo account\" no longer have a sparkle icon and amber colour. Amber is kept for our estimate and the main button."
+      },
+      {
+        "id": "activity-words",
+        "kind": "improved",
+        "title": "The activity log says who did what in words",
+        "plain": "On System health, Recent activity now says \"by bet-ai\" or \"by Paper wallet\" instead of internal names, and leaves out lines that only repeated the title."
+      },
+      {
+        "id": "history-wait-words",
+        "kind": "fixed",
+        "title": "Bet history no longer asks for a second OK",
+        "plain": "The step before you accept a bet is now called \"Waiting for your OK\", in My bets and in Recent activity. It used to say you needed to OK it again, which was not true."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-calmer",
+    "date": "2026-12-16",
+    "title": "Calmer pages and plainer names",
+    "changes": [
+      {
+        "id": "matches-page",
+        "kind": "improved",
+        "title": "Live is now called Matches",
+        "plain": "The page with coming and playing matches, lineups and role changes is now called Matches everywhere: in the menu, the bottom bar and the search."
+      },
+      {
+        "id": "bets-tabs",
+        "kind": "improved",
+        "title": "My bets is sorted into All, Open, Needs attention and Finished",
+        "plain": "Bets that need you, for example one where the bookmaker did not answer clearly, are under Needs attention. Groups with nothing in them are hidden."
+      },
+      {
+        "id": "settings-names",
+        "kind": "improved",
+        "title": "Clearer names for the settings areas",
+        "plain": "Settings is split into Money and safety, Picks and strategy, Accounts and alerts, and Look and feel. While Stop betting is on, the top bar says Betting stopped."
+      },
+      {
+        "id": "alert-channels",
+        "kind": "removed",
+        "title": "Email, push and Telegram alerts are marked Coming later",
+        "plain": "These alerts are not built yet. They now show as locked rows that say Coming later, so nobody turns on an alert that would not arrive. Alerts still show in the app."
+      },
+      {
+        "id": "home-feeds",
+        "kind": "improved",
+        "title": "Home says when prices were last checked in one line",
+        "plain": "The data feed list on Home is replaced by one line under the date. If a feed is slow or down, Home shows a notice. The full list is in System health."
+      },
+      {
+        "id": "quiet-buttons",
+        "kind": "improved",
+        "title": "Only Accept bet is solid orange",
+        "plain": "Other main buttons, like Update now and Review picks, have a dark fill with an orange edge, so the bet decision is always the loudest thing on the screen."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-names",
+    "date": "2026-12-16",
+    "title": "Shorter account names",
+    "changes": [
+      {
+        "id": "paper-wallet-name",
+        "kind": "improved",
+        "title": "Shorter names on the Accounts page",
+        "plain": "The practice account is now called Paper wallet everywhere, never Paper trading. The demo bookmakers are called DemoBook Alpha and so on, without \"(fictional)\" after the name: the DEMO label already says they are not real."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-pick-alerts",
+    "date": "2026-12-16",
+    "title": "Clearer pick alerts",
+    "changes": [
+      {
+        "id": "pick-alert-words",
+        "kind": "better",
+        "title": "Alerts use the same words as the app",
+        "plain": "Alerts about a new pick now say New pick and show the confidence as a number out of 100. Alerts about a settled bet say pick instead of tip, like the rest of the app."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-links",
+    "date": "2026-12-16",
+    "title": "Messages open the right page",
+    "changes": [
+      {
+        "id": "notification-links",
+        "kind": "fixed",
+        "title": "Tapping a message opens the right page",
+        "plain": "Messages about a new tip now open that tip on the Picks page, and messages about a bet open the Bets page. Before, some of them showed Page not found."
+      },
+      {
+        "id": "demo-practice",
+        "kind": "better",
+        "title": "Practice data on the test site for your own account",
+        "plain": "On the test site, your own account can now get made-up DEMO tips and a practice wallet. It is practice only, no real money."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-steadier",
+    "date": "2026-12-16",
+    "title": "Stop betting in the menu, and steadier pages",
+    "changes": [
+      {
+        "id": "stop-in-menu",
+        "kind": "new",
+        "title": "Stop betting is in the menu",
+        "plain": "Stop betting now has its own place in the menu on every screen: under More on a phone, and in the System group of the side menu on a tablet or computer. It opens the emergency stop switch. Nothing stops until you press the switch there.",
+        "path": "/settings/money/stop",
+        "anchor": "nav-stop"
+      },
+      {
+        "id": "stop-in-search",
+        "kind": "new",
+        "title": "Search for stop or emergency",
+        "plain": "Type stop or emergency in Search to get a result that opens the page with the emergency stop switch. Nothing changes until you use the switch there."
+      },
+      {
+        "id": "keep-on-refresh",
+        "kind": "improved",
+        "title": "Pages keep what they show when a refresh fails",
+        "plain": "If the app cannot get fresh figures, the page keeps what you were reading and says Couldn't refresh, with the time of the last good figures and a Try again button."
+      },
+      {
+        "id": "waking-up",
+        "kind": "improved",
+        "title": "A line when loading takes a while",
+        "plain": "If a page takes more than a few seconds, it tells you the server can take up to 20 seconds to wake up, instead of showing empty boxes with no word."
+      },
+      {
+        "id": "mode-unknown",
+        "kind": "improved",
+        "title": "Clearer Mode unknown wording",
+        "plain": "When the app cannot tell if it is in practice mode, it says Mode unknown. It only adds offline when your internet connection is really down."
+      },
+      {
+        "id": "sign-in-unreachable",
+        "kind": "improved",
+        "title": "You stay signed in when sign-in can't be reached",
+        "plain": "If the sign-in service cannot be reached when you open the app, you are no longer sent back to the sign-in page. The app says it couldn't reach the sign-in service and offers Try again."
+      },
+      {
+        "id": "pays-back",
+        "kind": "fixed",
+        "title": "Pays back matches the stored figure",
+        "plain": "The Pays back amount you see before you accept a pick is now rounded the same way as the amount saved with the bet, so the two never differ by a cent."
+      },
+      {
+        "id": "skip-undo",
+        "kind": "fixed",
+        "title": "The skip message closes when you undo",
+        "plain": "If you skip a pick and then press Undo on the pick itself, the Skipped message now closes too, so it never offers an Undo that does nothing."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-waking",
+    "date": "2026-12-16",
+    "title": "No error after a quiet spell",
+    "changes": [
+      {
+        "id": "waking-server",
+        "kind": "fixed",
+        "title": "The app waits while the server wakes up",
+        "plain": "After a quiet spell the app now says it is waking up the server and loads the page by itself, instead of showing an error. If the server still has not woken after about 45 seconds, you see the usual message with Try again. Accepting a bet, DON'T BET and settings changes are never sent twice."
       }
     ]
   },
@@ -69,6 +294,12 @@
         "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
       },
       {
+        "id": "plain-pick-words",
+        "kind": "fixed",
+        "title": "Clearer words on picks and a working link in alerts",
+        "plain": "Messages about a bet now say pick, Accept bet and Don't bet, like the buttons. The line under each stake says in plain words how it was sized, for example Sized to 0.5% of your money or Capped at your 1% limit. Tapping an alert about a bet now opens that pick instead of a page that was not found."
+      },
+      {
         "id": "help-big-text",
         "kind": "fixed",
         "title": "The Help page fits a phone with big text",
@@ -82,6 +313,12 @@
     "title": "See what changed after every update",
     "changes": [
       {
+        "id": "pick-wording",
+        "kind": "improved",
+        "title": "One word for a suggested bet: pick",
+        "plain": "A few messages still said tip, for example when a pick had expired or when you lower a safety setting. They now say pick, like the rest of the app."
+      },
+      {
         "id": "whatsnew",
         "kind": "new",
         "title": "A list of what changed, after every update",
@@ -93,7 +330,7 @@
         "id": "own-colours",
         "kind": "new",
         "title": "Your own colours behind the glass",
-        "plain": "In Settings, Look and feel, Background, you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
+        "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
       },

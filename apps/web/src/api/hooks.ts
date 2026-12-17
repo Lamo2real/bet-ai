@@ -14,7 +14,6 @@ import type {
   RecommendationFilter,
   RejectRecommendationRequest,
   Settings,
-  SettingsSection,
 } from './types';
 
 export const queryKeys = {
@@ -38,10 +37,6 @@ export interface BetsFilter {
   mode?: ExecutionMode;
   state?: BetIntentState;
 }
-
-// ---------------------------------------------------------------------------
-// Reads
-// ---------------------------------------------------------------------------
 
 /** Drops empty values so they never reach the query string. */
 function compact<T extends object>(filter: T | undefined): T | undefined {
@@ -170,10 +165,6 @@ export function useSystemHealth() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// Writes
-// ---------------------------------------------------------------------------
-
 function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {
   const lists = opts.lists ?? true;
   return Promise.all([
@@ -187,7 +178,7 @@ function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {
 
 /**
  * Refetches the pick lists. Accepting a pick leaves the lists alone (see below) so the card, and
- * the "PAPER BET PLACED" confirmation inside it, stay on screen; the card calls this when the
+ * the "Paper bet placed" confirmation inside it, stay on screen; the card calls this when the
  * confirmation is closed.
  */
 export function useRefreshRecommendations() {
@@ -293,18 +284,6 @@ export function useUpdateSettings() {
         qc.invalidateQueries({ queryKey: queryKeys.settings }),
         qc.invalidateQueries({ queryKey: queryKeys.overview }),
       ]),
-  });
-}
-
-export function useResetSettings() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (section: SettingsSection) =>
-      callWithBody(() => api.POST('/v1/settings/reset', { body: { section } })),
-    onSuccess: (data) => {
-      qc.setQueryData(queryKeys.settings, data);
-    },
-    onSettled: () => qc.invalidateQueries({ queryKey: queryKeys.settings }),
   });
 }
 

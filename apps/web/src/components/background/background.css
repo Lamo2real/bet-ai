@@ -71,4 +71,4 @@
   color: var(--color-text-muted);
 }
 .picture-notice__close:hover { background: var(--surface-selected); color: var(--color-text); }
-.picture-notice__close svg { inline-size: 18px; block-size: 18px; }
+.picture-notice__close svg { inline-size: var(--icon-lg); block-size: var(--icon-lg); }

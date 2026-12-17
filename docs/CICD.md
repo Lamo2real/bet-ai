@@ -323,7 +323,7 @@ Steps 1 to 6 were done for `dev` on 2026-12-15. Steps 7 and 8 (test, prod) are n
 - Outputs `api_url`, `site_bucket_name`, `distribution_id`.
 - Terraform 1.11 or newer (as in `versions.tf`). CI runs the exact version in `TERRAFORM_VERSION` (currently 1.14.9).
 
-The web workflows assume `openapi-typescript` generates `apps/web/src/api/generated/schema.d.ts`, that the FastAPI app is importable as `betai.api.app:app`, and that the web app reads `VITE_API_BASE_URL`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID` and `VITE_COGNITO_REGION`.
+The web workflows assume `openapi-typescript` generates `apps/web/src/api/generated/schema.d.ts`, that the FastAPI app is built by the factory `betai.api.app:create_app`, and that the web app reads `VITE_API_BASE_URL`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_CLIENT_ID` and `VITE_COGNITO_REGION`.
 
 Nothing in this pipeline is financial advice, and no step enables real money submission.
 

@@ -5,12 +5,11 @@ import {
   CircleX,
   Clock,
   Info,
-  Sparkles,
   TriangleExclamationPoint,
 } from 'lucide-react';
 
 /** expected: a neutral "waiting for it" state (clock icon), e.g. a result that is not in yet. */
-export type StatusTone = 'positive' | 'negative' | 'warning' | 'info' | 'neutral' | 'accent' | 'expected';
+export type StatusTone = 'positive' | 'negative' | 'warning' | 'info' | 'neutral' | 'expected';
 
 const TONE_ICON: Record<StatusTone, ReactNode> = {
   positive: <CircleCheck aria-hidden="true" />,
@@ -18,7 +17,6 @@ const TONE_ICON: Record<StatusTone, ReactNode> = {
   warning: <TriangleExclamationPoint aria-hidden="true" />,
   info: <Info aria-hidden="true" />,
   neutral: <CircleDashed aria-hidden="true" />,
-  accent: <Sparkles aria-hidden="true" />,
   expected: <Clock aria-hidden="true" />,
 };
 

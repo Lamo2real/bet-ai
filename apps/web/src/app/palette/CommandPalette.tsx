@@ -14,7 +14,7 @@ import { useSettings, useUpdateSettings } from '../../api/hooks';
 import { errorMessage } from '../../api/client';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { FruitIcon } from '../../components/settings/FruitIcon';
-import { findOrchard } from '../../components/settings/settingsTree';
+import { findOrchard } from '../../components/settings/tree';
 import { patchFor } from '../../components/settings/paths';
 import { Portal, focusableIn, useBackdropDismiss, useScrollLock } from '../../components/ui/overlay';
 import { useToast } from '../../components/ui/Toast';
@@ -36,7 +36,7 @@ export interface CommandPaletteProps {
   onCloseToPage?: () => void;
   /** Called once as the exit starts: the provider puts focus back here. */
   onExitStart?: () => void;
-  apple: boolean;
+  isMac: boolean;
 }
 
 /**
@@ -89,7 +89,7 @@ function OptionLead({ item }: { item: PaletteItem }) {
  * 8 px, a 16 px rise for the phone sheet) and the refraction fades on after. Reduced motion: a 120 ms
  * fade, nothing moves. Nothing here places, skips or changes a bet.
  */
-export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, apple }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, isMac }: CommandPaletteProps) {
   const presence = usePresence<HTMLDivElement>(open, {
     exitMs: DUR.exit,
     onExitStart,
@@ -167,7 +167,7 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, appl
               update.mutate(patchFor(item.path, prev), {
                 onError: (err) =>
                   toast({
-                    title: `Couldn't put back ${item.settingTitle.toLowerCase()}`,
+                    title: `Couldn't undo: ${item.settingTitle}`,
                     description: errorMessage(err),
                     tone: 'negative',
                   }),
@@ -176,7 +176,7 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, appl
         }),
       onError: (err) =>
         toast({
-          title: `Couldn't save ${item.settingTitle.toLowerCase()}`,
+          title: `Couldn't save: ${item.settingTitle}`,
           description: errorMessage(err),
           tone: 'negative',
         }),
@@ -359,7 +359,7 @@ export function CommandPalette({ open, onClose, onCloseToPage, onExitStart, appl
               <kbd>Esc</kbd> to close
             </span>
             <span className="palette__foot-end">
-              <kbd>{shortcutLabel(apple)}</kbd> opens this anywhere
+              <kbd>{shortcutLabel(isMac)}</kbd> opens this anywhere
             </span>
           </p>
         </LiquidGlass>

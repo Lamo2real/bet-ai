@@ -5,6 +5,7 @@ import { ApiClientError } from '../../api/client';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import { formatClock } from '../../components/features/recommendation/recFormat';
@@ -41,7 +42,7 @@ export default function RecommendationDetailPage() {
     );
   }
 
-  if (rec.isError) {
+  if (rec.data === undefined) {
     const notFound = rec.error instanceof ApiClientError && rec.error.status === 404;
     return (
       <PageStack className="detail-page">
@@ -67,16 +68,17 @@ export default function RecommendationDetailPage() {
     ...(r.freshness.lineupAtUtc ? [{ key: 'lineup', title: 'Lineup info last updated', at: r.freshness.lineupAtUtc }] : []),
     ...(r.freshness.statsAtUtc ? [{ key: 'stats', title: 'Player stats last updated', at: r.freshness.statsAtUtc }] : []),
     { key: 'odds', title: 'Odds last checked', at: r.freshness.oddsCheckedAtUtc },
-    { key: 'expires', title: 'Pick expires', at: r.expiresAtUtc },
+    { key: 'expires', title: 'Pick runs out of time', at: r.expiresAtUtc },
     { key: 'kickoff', title: 'Kick-off', at: r.fixture.kickoffUtc },
   ].sort((a, b) => a.at.localeCompare(b.at));
 
   return (
     <PageStack className="detail-page">
       {back}
+      <StaleNotice queries={[rec, bets]} />
       <RecommendationCard rec={r} expanded />
 
-      <Section title="History" description="Everything that happened with this pick, oldest first. Times are in your time zone.">
+      <Section title="History">
         <LiquidGlass variant="card" className="f-panel">
           <ol className="timeline">
             {moments.map((m) => {
@@ -100,13 +102,10 @@ export default function RecommendationDetailPage() {
         </LiquidGlass>
       </Section>
 
-      <Section
-        title="Bets from this pick"
-        description="If you accepted this pick, the bet and every step it went through are shown here."
-      >
+      <Section title="Bets from this pick">
         {bets.isPending ? (
           <LoadingCards count={1} height="4rem" label="Loading bets for this pick" />
-        ) : bets.isError ? (
+        ) : bets.data === undefined ? (
           <QueryError error={bets.error} onRetry={() => void bets.refetch()} retrying={bets.isFetching} title="Bets didn't load" />
         ) : related.length === 0 ? (
           <p className="muted">No bet was made from this pick.</p>

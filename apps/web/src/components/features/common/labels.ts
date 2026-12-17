@@ -4,9 +4,18 @@
  */
 import type {
   BetIntentState,
+  BetResult,
   Capability,
+  CapabilityStatus,
   Certainty,
   ConfidenceFactorKey,
+  ConnectionStatus,
+  DevigMethod,
+  EvidenceKind,
+  FeedStatus,
+  FixtureStatus,
+  HealthStatus,
+  LineupStatus,
   MarketType,
   Position,
   PositionGroup,
@@ -90,15 +99,15 @@ export const CERTAINTY_INFO: Record<Certainty, StatusInfo> = {
   UNCERTAIN: { label: 'Not sure', tone: 'negative', explain: 'The clues point both ways. Treat this with care.' },
 };
 
-export const FIXTURE_STATUS_INFO: Record<string, StatusInfo> = {
+export const FIXTURE_STATUS_INFO: Record<FixtureStatus, StatusInfo> = {
   SCHEDULED: { label: 'Not started', tone: 'neutral', explain: 'The match has not kicked off yet.' },
-  LIVE: { label: 'Playing now', tone: 'accent', explain: 'The match is being played right now.' },
+  LIVE: { label: 'Playing now', tone: 'info', explain: 'The match is being played right now.' },
   FINISHED: { label: 'Finished', tone: 'info', explain: 'The match is over.' },
   POSTPONED: { label: 'Postponed', tone: 'warning', explain: 'The match was moved to another day.' },
   CANCELLED: { label: 'Cancelled', tone: 'negative', explain: 'The match will not be played.' },
 };
 
-export const LINEUP_STATUS_INFO: Record<string, StatusInfo> = {
+export const LINEUP_STATUS_INFO: Record<LineupStatus, StatusInfo> = {
   CONFIRMED: { label: 'Lineup confirmed', tone: 'positive', explain: 'The clubs have published who plays.' },
   EXPECTED: { label: 'Lineup expected', tone: 'warning', explain: 'Our best guess of who plays. Not official yet.' },
   UNKNOWN: { label: 'No lineup yet', tone: 'neutral', explain: 'Nobody knows who plays yet. Lineups usually come out about 1 hour before kick-off.' },
@@ -118,21 +127,38 @@ export const MARKET_NAME: Record<MarketType, string> = {
 };
 
 /** How the bookmaker's margin was removed (core DevigMethod), plain words first. */
-export const DEVIG_METHOD_NAME: Record<string, string> = {
+export const DEVIG_METHOD_NAME: Record<DevigMethod, string> = {
   SHIN: 'Shin method',
   PROPORTIONAL: 'proportional method',
   POWER: 'power method',
   ODDS_RATIO: 'odds ratio method',
 };
 
-/** "defender-to-attacker" -> "Defender to attacker". */
+/**
+ * Display names of the strategy skills, exactly as the backend registry spells them (GET /v1/meta
+ * sends the same names; a test keeps the two in step). Used by the Picks filter and the card.
+ */
+export const STRATEGY_NAME: Readonly<Record<string, string>> = {
+  'advanced-full-back': 'Advanced full-back',
+  'defender-to-attacker': 'Defender to attacker',
+  'expected-minutes-mismatch': 'Expected-minutes mismatch',
+  'formation-change': 'Formation change',
+  'goalkeeper-change': 'Goalkeeper change',
+  'market-lag': 'Market lag',
+  'odds-comparison': 'Odds comparison',
+  'opponent-weakness': 'Opponent weakness',
+  'penalty-responsibility': 'Penalty responsibility',
+  'position-mismatch': 'Position mismatch',
+  'set-piece-responsibility': 'Set-piece responsibility',
+  'substitution-tactical-change': 'Substitution or tactical change',
+};
+
+/** The display name of a strategy key. A key this table does not know yet is shown as it is. */
 export function strategyName(key: string): string {
-  const words = key.replace(/[-_]+/g, ' ').trim();
-  if (!words) return key;
-  return words.charAt(0).toUpperCase() + words.slice(1).toLowerCase();
+  return STRATEGY_NAME[key] ?? key;
 }
 
-export const EVIDENCE_KIND: Record<string, { label: string; explain: string }> = {
+export const EVIDENCE_KIND: Record<EvidenceKind, { label: string; explain: string }> = {
   FACT: { label: 'Fact', explain: 'Something a source reported.' },
   INFERENCE: { label: 'Our guess', explain: 'Something we worked out. It could be wrong.' },
   STATISTIC: { label: 'Number', explain: 'A number from past matches.' },
@@ -153,10 +179,10 @@ export const CONFIDENCE_FACTOR_NAME: Record<ConfidenceFactorKey, string> = {
 };
 
 export const RECOMMENDATION_STATUS_INFO: Record<RecommendationStatus, StatusInfo> = {
-  AWAITING_USER: { label: 'Waiting for you', tone: 'accent', explain: 'Say yes or no before it expires.' },
-  ACCEPTED: { label: 'You said yes', tone: 'positive', explain: 'You accepted this pick.' },
-  REJECTED: { label: 'You skipped it', tone: 'neutral', explain: 'You chose not to bet on this pick.' },
-  EXPIRED: { label: 'Expired', tone: 'neutral', explain: 'Time ran out before a decision.' },
+  AWAITING_USER: { label: 'Waiting for you', tone: 'neutral', explain: 'Accept it or skip it before it runs out of time.' },
+  ACCEPTED: { label: 'Accepted', tone: 'positive', explain: 'You accepted this pick.' },
+  REJECTED: { label: 'Skipped', tone: 'neutral', explain: 'You chose not to bet on this pick.' },
+  EXPIRED: { label: 'Ran out of time', tone: 'neutral', explain: 'Time ran out before a decision.' },
   INVALIDATED: { label: 'No longer valid', tone: 'warning', explain: 'Something changed (for example the lineup), so this pick was withdrawn.' },
 };
 
@@ -169,29 +195,38 @@ export const REJECT_REASONS = [
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number]['value'];
 
+/** When new picks usually show up. Said once per screen that needs it. */
+export const PICKS_TIMING = 'Picks usually appear about 1 hour before kick-off, when lineups come out.';
+
 // ---------------------------------------------------------------------------
 // Bets
 // ---------------------------------------------------------------------------
 
+/**
+ * The one way the app words SUBMISSION_UNKNOWN (the bookmaker's answer was unclear). WHY one constant:
+ * this is the state that blocks a second bet, so the card, the accept sheet, My bets and the activity
+ * log must all say the same thing, and never suggest the bet can simply be tried again.
+ */
+export const UNSURE_TEXT = {
+  label: 'Not sure yet',
+  explain: "We don't know yet if the bet went through. You can't place it again until we know.",
+} as const;
+
 export const BET_STATE_INFO: Record<BetIntentState, StatusInfo> = {
   CREATED: { label: 'Created', tone: 'neutral', explain: 'The bet was just made in the app.' },
-  AWAITING_USER: { label: 'Needs your OK', tone: 'warning', explain: 'Something changed. We need you to say yes again.' },
+  AWAITING_USER: { label: 'Waiting for your OK', tone: 'neutral', explain: 'The bet is waiting for you to accept it.' },
   ACCEPTED_BY_USER: { label: 'You said yes', tone: 'info', explain: 'You accepted. We are about to check the price.' },
   REVALIDATING: { label: 'Checking price', tone: 'info', explain: 'We are checking the price and your limits again.' },
   SUBMISSION_PENDING: { label: 'Sending', tone: 'info', explain: 'The bet is being sent. Waiting for an answer.' },
   BOOKMAKER_ACCEPTED: { label: 'Placed', tone: 'positive', explain: 'The bet is placed. Waiting for the match to finish.' },
   BOOKMAKER_REJECTED: { label: 'Refused', tone: 'negative', explain: 'The bookmaker said no. No money was used.' },
-  SUBMISSION_UNKNOWN: {
-    label: 'Not sure yet',
-    tone: 'warning',
-    explain: "We don't know yet if the bet went through. We are checking. You can't place it again until we know.",
-  },
+  SUBMISSION_UNKNOWN: { label: UNSURE_TEXT.label, tone: 'warning', explain: UNSURE_TEXT.explain },
   FAILED: { label: 'Not placed', tone: 'negative', explain: 'The bet was stopped before it was placed. No money was used.' },
   SETTLED: { label: 'Finished', tone: 'info', explain: 'The match is over and the bet has a result.' },
   VOIDED: { label: 'Cancelled', tone: 'neutral', explain: 'The bet was cancelled and the stake given back.' },
 };
 
-export const BET_RESULT_INFO: Record<string, StatusInfo> = {
+export const BET_RESULT_INFO: Record<BetResult, StatusInfo> = {
   WON: { label: 'Won', tone: 'positive', explain: 'The bet won.' },
   LOST: { label: 'Lost', tone: 'negative', explain: 'The bet lost. The stake is gone.' },
   VOID: { label: 'Void', tone: 'neutral', explain: 'The bet did not count. The stake was given back.' },
@@ -212,75 +247,33 @@ export const CAPABILITY_NAME: Record<Capability, { label: string; explain: strin
   STATUS_RECONCILIATION: { label: 'Check bet status', explain: 'Can we ask if a bet went through?' },
 };
 
-export const CAPABILITY_STATUS_INFO: Record<string, StatusInfo> = {
+// Indexed by a plain string where capability rows are built by hand (CapabilityList), so the type stays
+// open; `satisfies` still makes the compiler check that every CapabilityStatus has its words.
+export const CAPABILITY_STATUS_INFO: Readonly<Record<string, StatusInfo>> = {
   SUPPORTED: { label: 'Supported', tone: 'positive', explain: 'This works.' },
   NOT_SUPPORTED: { label: 'Not supported', tone: 'negative', explain: 'This bookmaker does not offer it.' },
   PARTNER_ONLY: { label: 'Partner only', tone: 'warning', explain: 'Only for approved business partners.' },
   UNVERIFIED: { label: 'Unverified', tone: 'neutral', explain: 'Not tested yet. We will not rely on it until it is.' },
   PENDING_CREDENTIALS: { label: 'Not set up yet', tone: 'info', explain: 'Not linked, so this is not available. Paper mode does not use it.' },
-};
+} satisfies Record<CapabilityStatus, StatusInfo>;
 
-export const CONNECTION_INFO: Record<string, StatusInfo> = {
+export const CONNECTION_INFO: Record<ConnectionStatus, StatusInfo> = {
   CONNECTED: { label: 'Connected', tone: 'positive', explain: 'The account is linked and working.' },
   DISCONNECTED: { label: 'Not connected', tone: 'neutral', explain: 'The account is not linked.' },
   ERROR: { label: 'Problem', tone: 'negative', explain: 'The link is broken. Check the account details.' },
   PENDING_CREDENTIALS: { label: 'Not set up yet', tone: 'info', explain: 'Not linked. Paper mode does not use it.' },
-  DEMO: { label: 'Demo account', tone: 'accent', explain: 'Demo account. Nothing to connect.' },
+  DEMO: { label: 'Demo account', tone: 'neutral', explain: 'Demo account. Nothing to connect.' },
 };
 
-export const FEED_STATUS_INFO: Record<string, StatusInfo> = {
+export const FEED_STATUS_INFO: Record<FeedStatus, StatusInfo> = {
   OK: { label: 'Working', tone: 'positive', explain: 'Data is arriving as it should.' },
   DEGRADED: { label: 'Slow', tone: 'warning', explain: 'Data is late or partly missing.' },
   DOWN: { label: 'Down', tone: 'negative', explain: 'No data is arriving.' },
   NOT_CONFIGURED: { label: 'Not set up', tone: 'neutral', explain: 'This data source is not connected yet.' },
 };
 
-export const HEALTH_STATUS_INFO: Record<string, StatusInfo> = {
+export const HEALTH_STATUS_INFO: Record<HealthStatus, StatusInfo> = {
   OK: { label: 'All good', tone: 'positive', explain: 'Everything is working.' },
   DEGRADED: { label: 'Some problems', tone: 'warning', explain: 'Most things work, but some parts are slow or missing.' },
   DOWN: { label: 'Not working', tone: 'negative', explain: 'An important part is not working.' },
 };
-
-// ---------------------------------------------------------------------------
-// Blocked bets: which setting caused it
-// ---------------------------------------------------------------------------
-
-export interface SettingLink {
-  /** Path shown to the user: "Settings > Money & Safety > Limits". */
-  label: string;
-  to: string;
-}
-
-/**
- * Maps a BLOCKED code (core risk + revalidation codes) to the setting that
- * caused it. Market codes (suspended, closed) are not settings, so they get null.
- * LOW_VALUE_FOR_STRATEGY also gets null: the bar is the strategy's own built-in
- * minimum, which no setting changes (the block message explains it).
- */
-export function settingForBlockCode(code: string): SettingLink | null {
-  switch (code) {
-    case 'GLOBAL_STOP':
-      return { label: 'Settings > Money & Safety > Stop betting', to: '/settings/money/stop' };
-    case 'MAX_STAKE':
-    case 'MAX_EXPOSURE':
-    case 'DAILY_LOSS':
-    case 'MAX_BETS_PER_DAY':
-    case 'INVALID_STAKE':
-      return { label: 'Settings > Money & Safety > Limits', to: '/settings/money/limits' };
-    case 'CURRENCY_MISMATCH':
-      return { label: 'Settings > Money & Safety > Currency', to: '/settings/money' };
-    case 'LOW_CONFIDENCE':
-    case 'LOW_VALUE':
-    case 'LOW_VALUE_FOR_ODDS':
-    case 'ODDS_TOO_LONG':
-    case 'SMALL_EDGE_OVER_FAIR':
-    case 'TOO_OLD':
-      return { label: 'Settings > Picks & Strategy > Filters', to: '/settings/picks' };
-    case 'BOOKMAKER_NOT_ALLOWED':
-    case 'COMPETITION_NOT_ALLOWED':
-    case 'MARKET_NOT_ALLOWED':
-      return { label: 'Settings > Picks & Strategy > What to look at', to: '/settings/picks' };
-    default:
-      return null;
-  }
-}

@@ -197,11 +197,6 @@ def _plain(d: Decimal) -> str:
     return format(d, "f")
 
 
-# ---------------------------------------------------------------------------
-# Building the skill input from point-in-time data
-# ---------------------------------------------------------------------------
-
-
 def build_history(rows: list[StatRecord]) -> dict[RoleGroup, RoleHistory]:
     acc: dict[RoleGroup, list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     extra: dict[RoleGroup, list[list[int | None]]] = defaultdict(lambda: [[], [], [], []])
@@ -438,11 +433,6 @@ def odds_movement(
         return Decimal(0)
     lo, hi = min(series), max(series)
     return CTX.divide(hi - lo, lo)
-
-
-# ---------------------------------------------------------------------------
-# The engine
-# ---------------------------------------------------------------------------
 
 
 @dataclass

@@ -20,12 +20,12 @@ export function PaletteTrigger({ viewport }: { viewport: ViewportClass }) {
       className={['palette-trigger', `palette-trigger--${viewport}`].join(' ')}
       aria-haspopup="dialog"
       aria-expanded={palette.isOpen}
-      aria-keyshortcuts={shortcutAria(palette.apple)}
+      aria-keyshortcuts={shortcutAria(palette.isMac)}
       onClick={() => palette.open({ returnFocus: ref.current })}
     >
       <Search aria-hidden="true" />
       <span className={wide ? 'palette-trigger__label' : 'visually-hidden'}>Search</span>
-      <kbd aria-hidden="true">{shortcutLabel(palette.apple)}</kbd>
+      <kbd aria-hidden="true">{shortcutLabel(palette.isMac)}</kbd>
     </button>
   );
 }

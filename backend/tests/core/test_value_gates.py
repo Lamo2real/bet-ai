@@ -113,10 +113,7 @@ def risk_code(r: RiskOk | RiskFail) -> str:
     return "OK" if isinstance(r, RiskOk) else r.code
 
 
-# --- settings ---------------------------------------------------------------------------------
-
-
-def test_defaults() -> None:
+def test_default_gates_ask_for_2_points_over_fair_and_widen_with_the_odds() -> None:
     p = default_settings().picks
     assert p.min_edge_over_fair == "0.02"
     assert p.max_odds is None
@@ -157,9 +154,6 @@ def test_warns_about_a_tiny_edge_over_fair() -> None:
     assert [w["path"] for w in warnings] == ["picks.minEdgeOverFair"]
 
 
-# --- skill floors -----------------------------------------------------------------------------
-
-
 def test_model_derived_skills_have_the_floor_and_market_skills_none() -> None:
     for key, skill in IMPLEMENTED_SKILLS.items():
         expected = MODEL_DERIVED_EV_FLOOR if key in MODEL_DERIVED else "0"
@@ -174,9 +168,6 @@ def test_model_derived_skills_have_the_floor_and_market_skills_none() -> None:
 def test_unknown_or_missing_skill_has_no_floor() -> None:
     assert strategy_ev_floor(None) == 0
     assert strategy_ev_floor("not-a-skill") == 0
-
-
-# --- required value -----------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -195,7 +186,7 @@ def test_bands_are_inclusive_at_the_top(odds: str, band: str, required: str) -> 
     assert required_value(picks, odds, None).required == Decimal(required)
 
 
-def test_floor_then_band() -> None:
+def test_skill_floor_applies_first_then_the_odds_band_scales_it() -> None:
     picks = settings(minExpectedValue="0.02").picks
     req = required_value(picks, "8.00", "formation-change")
     assert (req.setting, req.floor, req.base, req.required) == (
@@ -215,9 +206,6 @@ def test_negative_minimum_is_not_scaled_down() -> None:
     assert required_value(picks, "10.00", None).required == Decimal("-0.05")
     # A model skill still needs its floor.
     assert required_value(picks, "10.00", "defender-to-attacker").required == Decimal("0.10")
-
-
-# --- the pick and ACCEPT BET agree --------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -257,7 +245,7 @@ def test_negative_minimum_is_not_scaled_down() -> None:
         ),
     ],
 )
-def test_pick_and_accept_agree(
+def test_the_pick_and_accept_bet_reach_the_same_decision(
     probability: str, odds: str, strategy_key: str | None, picks: dict[str, Any], kind: str, code: str
 ) -> None:
     s = settings(**picks)
@@ -265,7 +253,7 @@ def test_pick_and_accept_agree(
     assert risk_code(risk(probability, odds, s, strategy_key=strategy_key)) == code
 
 
-def test_edge_over_fair_in_both() -> None:
+def test_a_small_edge_over_fair_stops_the_pick_and_accept_bet() -> None:
     # Fair probability of "3.00" against "1.50" with proportional removal: 1/3.
     s = settings(devigMethod="PROPORTIONAL")
     complete = ["3.00", "1.50"]
@@ -314,7 +302,7 @@ def test_value_just_under_the_bar_never_prints_as_equal() -> None:
     assert "We expect 9.9%" in r.reasons[0]
 
 
-def test_odds_cap_reason() -> None:
+def test_odds_above_the_limit_give_a_plain_reason() -> None:
     r = opp("0.3000", "5.00", settings(maxOdds="4.50"))
     assert isinstance(r, OpportunityNoBet)
     assert r.reasons[0].startswith("The odds of 5.00 are longer than your limit of 4.50.")

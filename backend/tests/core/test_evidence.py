@@ -114,10 +114,6 @@ def test_bootstrap_lives_in_core_and_is_seeded() -> None:
     assert mean_interval([D(1)]) is None
     y = yield_interval([D(10)] * 4, [D(10), D(-10), D(10), D(-10)], seed=1, resamples=200)
     assert y is not None and y.lower <= 0 <= y.upper
-    # the evaluation package re-exports the same objects
-    from betai.evaluation import stats
-
-    assert stats.mean_interval is mean_interval and stats.Interval is Interval
 
 
 def _bets(n: int, *, clv: str | None, fair: str | None, spread: int = 0) -> list[EvidenceBet]:

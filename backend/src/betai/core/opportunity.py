@@ -92,12 +92,6 @@ class OpportunityInsufficientData(CamelModel):
     reasons: list[str]
 
 
-OpportunityResult = Annotated[
-    OpportunityRecommend | OpportunityNoBet | OpportunityInsufficientData,
-    Field(discriminator="kind"),
-]
-
-
 def _pct(x: str) -> str:
     return f"{dec_to_string(to_places(dec(x) * 100, 1))}%"
 

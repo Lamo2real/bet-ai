@@ -22,9 +22,6 @@ from .walkforward import WalkForwardConfig, walk_forward
 
 
 def _backtest(args: argparse.Namespace) -> int:
-    if args.dataset != "synthetic":
-        print("Only the synthetic (DEMO) dataset exists until licensed data is approved.", file=sys.stderr)
-        return 2
     store = generate(SyntheticConfig(seed=args.seed, n_teams=args.teams, n_seasons=args.seasons))
     cfg = BacktestConfig(bankroll=args.bankroll, consensus_min_books=args.consensus_min_books)
     result = run_backtest(store, cfg)
@@ -53,8 +50,8 @@ def _backtest(args: argparse.Namespace) -> int:
     name = args.name or f"BACKTEST_synthetic_seed{args.seed}"
     md, js = write_report(report, Path(args.out), name)
     print(f"Wrote {md} and {js}")
-    print(report.data["banner"] or "")
-    print(report.data["headline"]["verdict"])
+    print(report.banner or "")
+    print(report.headline.verdict)
     return 0
 
 
@@ -76,7 +73,7 @@ def _report(args: argparse.Namespace) -> int:
         report = paper_report(session, seed=args.seed, thresholds=Thresholds(resamples=args.resamples))
     md, js = write_report(report, Path(args.out), args.name or "PAPER_TRADING")
     print(f"Wrote {md} and {js}")
-    print(report.data["headline"]["verdict"])
+    print(report.headline.verdict)
     return 0
 
 
@@ -90,7 +87,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         p.add_argument("--name", default=None, help="file name without extension")
         p.add_argument("--resamples", type=int, default=1000, help="bootstrap resamples")
         if name == "backtest":
-            p.add_argument("--dataset", default="synthetic")
+            p.add_argument(
+                "--dataset",
+                choices=["synthetic"],
+                default="synthetic",
+                help="only the synthetic (DEMO) dataset exists until licensed data is approved",
+            )
             p.add_argument("--teams", type=int, default=12)
             p.add_argument("--seasons", type=int, default=2)
             p.add_argument("--bankroll", default="1000.00")

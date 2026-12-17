@@ -15,7 +15,7 @@ const VIEWPORTS = [
 
 const ROUTES = [
   ...PAGES.map((p) => ({ key: p.key, path: p.path, h1: p.h1 as string })),
-  { key: 'live', path: '/live', h1: 'Live matches' },
+  { key: 'live', path: '/live', h1: 'Matches' },
   { key: 'settings leaf', path: '/settings/money/limits', h1: 'Settings' },
   { key: 'not found', path: '/no-such-page', h1: 'Page not found' },
 ];
@@ -82,7 +82,12 @@ test.describe('axe WCAG 2.2 AA', () => {
         await awaitingCards(page).first().getByRole('button', { name: /don.?t bet/i }).click();
         const row = page.locator('.rec-skipped').first();
         await expect(row.getByRole('button', { name: 'Undo' })).toBeVisible();
-        expect(await scan(page)).toEqual([]);
+        // Only what this state adds (the row and, on wider screens, the skip toast): the Picks page
+        // itself is scanned above, and a full scan of every card can outlast the 10 s undo window.
+        const toast = page.locator('.toast').filter({ hasText: 'Skipped. No bet placed.' });
+        const only = ['.rec-skipped', ...((await toast.count()) > 0 ? ['.toast'] : [])];
+        expect(await scan(page, only)).toEqual([]);
+        // Still in its window: the scan saw the open state, and Undo puts the pick back.
         await row.getByRole('button', { name: 'Undo' }).click();
         await expect(row).toBeHidden();
       });

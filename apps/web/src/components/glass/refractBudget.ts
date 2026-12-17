@@ -54,7 +54,6 @@ export function activeRefractCount(): number {
   return granted.size;
 }
 
-/** Test helper. */
 export function resetRefractBudget(): void {
   entries = [];
   granted = new Set();

@@ -16,11 +16,11 @@ const box = (page: Page) => dialog(page).getByRole('combobox', { name: 'Search p
  * on a Mac host), so the test asks the page instead of using ControlOrMeta.
  */
 async function pressModK(page: Page): Promise<void> {
-  const apple = await page.evaluate(() => {
+  const isMac = await page.evaluate(() => {
     const data = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData;
     return /mac|iphone|ipad|ipod/i.test(data?.platform || navigator.platform || navigator.userAgent || '');
   });
-  await page.keyboard.press(apple ? 'Meta+k' : 'Control+k');
+  await page.keyboard.press(isMac ? 'Meta+k' : 'Control+k');
 }
 
 test.afterAll(async () => {
@@ -120,7 +120,8 @@ test.describe('command palette', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, '/', 'Home');
     await expect(page.getByRole('banner').getByRole('button', { name: 'Search' })).toBeVisible();
-    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(102);
+    // 101 since the page title is set in Instrument Serif (its line box is 1 px shorter than Geist's).
+    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(101);
   });
 
   test('says when nothing matches, and passes axe while open', async ({ page }) => {

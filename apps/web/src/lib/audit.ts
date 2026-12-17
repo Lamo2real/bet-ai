@@ -3,6 +3,7 @@
  * The API sends machine codes such as BET_SETTLED. A person should never see those.
  * Every code the backend can write is listed here (a test scans backend/src to keep it so).
  */
+import { UNSURE_TEXT } from '../components/features/common/labels';
 
 export const AUDIT_ACTION_TEXT: Record<string, string> = {
   ACCEPT_BLOCKED: 'Bet blocked',
@@ -10,12 +11,12 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   BET_INTENT_CREATED: 'Bet started',
   BET_CREATED: 'Bet prepared',
   BET_AWAITING_USER: 'Waiting for your OK',
-  BET_ACCEPTED_BY_USER: 'You said yes to the bet',
+  BET_ACCEPTED_BY_USER: 'You accepted the bet',
   BET_REVALIDATING: 'Checking the price again',
   BET_SUBMISSION_PENDING: 'Sending the bet',
   BET_BOOKMAKER_ACCEPTED: 'Bet placed',
   BET_BOOKMAKER_REJECTED: 'Bookmaker said no',
-  BET_SUBMISSION_UNKNOWN: 'Not sure if the bet went through',
+  BET_SUBMISSION_UNKNOWN: UNSURE_TEXT.label,
   BET_LATE_ANSWER: 'Late answer from the bookmaker (kept for review)',
   BET_LATE_ACCEPT_CONFLICT: 'Bookmaker said yes too late: please check this bet',
   BET_QUEUE_MESSAGE_IGNORED: 'Repeated send ignored (the bet is never placed twice)',
@@ -29,6 +30,18 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   GLOBAL_STOP_OFF: 'Stop betting turned off',
   DEMO_DATA_RESET: 'Demo data cleared',
   DEMO_SEED_COMPLETED: 'Demo data created',
+};
+
+/**
+ * Who did it. The API sends "You" for the signed-in person and internal ids for the rest
+ * ("execution", "paper-settlement", "admin:<id>"); these are the words people see.
+ */
+const ACTOR_TEXT: Record<string, string> = {
+  system: 'bet-ai',
+  execution: 'bet-ai',
+  reconciliation: 'bet-ai',
+  paper: 'Paper wallet',
+  'paper-settlement': 'Result check',
 };
 
 /** "SOME_CODE" becomes "Some code". Used only for codes we do not know yet, so the raw code never shows. */
@@ -46,6 +59,13 @@ export function auditActionText(code: string): string {
   return AUDIT_ACTION_TEXT[code] ?? humaniseCode(code);
 }
 
+export function auditActorText(actor: string): string {
+  const key = actor.trim();
+  if (key === 'You') return 'You';
+  if (key.startsWith('admin:')) return 'The administrator';
+  return ACTOR_TEXT[key.toLowerCase()] ?? humaniseCode(key);
+}
+
 const REASON_TEXT: Record<string, string> = {
   PRICE_TOO_LOW: 'price too low',
   DO_NOT_TRUST_LINEUP: "don't trust the lineup",
@@ -54,26 +74,27 @@ const REASON_TEXT: Record<string, string> = {
   OTHER: 'other reason',
 };
 
-const STATE_DETAIL: Record<string, string> = {
-  CREATED: 'The bet was prepared.',
-  AWAITING_USER: 'Something changed, so we asked for your OK again.',
-  ACCEPTED_BY_USER: 'You said yes.',
-  REVALIDATING: 'We checked the price and your limits again.',
-  SUBMISSION_PENDING: 'The bet was sent. Waiting for an answer.',
-  BOOKMAKER_ACCEPTED: 'The bet was placed.',
-  BOOKMAKER_REJECTED: 'The bookmaker said no. No money was used.',
-  SUBMISSION_UNKNOWN: "We don't know yet if the bet went through.",
-  FAILED: 'The bet was stopped before it was placed. No money was used.',
-  SETTLED: 'The match is over and the bet has a result.',
-  VOIDED: 'The bet was cancelled and the stake given back.',
-};
+/** Bet states, as the backend writes them in place of a reason. */
+const STATE_CODE = /^[A-Z][A-Z_]+$/;
 
-/** The sentence under the title. Replaces bare state codes and reason codes in brackets with words. */
+/** The button names, written as the buttons show them. The backend writes them in capitals. */
+const BUTTON_TEXT: [RegExp, string][] = [
+  [/\bACCEPT BET\b/g, 'Accept bet'],
+  [/\bDON'T BET\b/g, "Don't bet"],
+];
+
+/**
+ * The sentence under the title, or '' when there is nothing to add. A bare state code is what the
+ * backend writes when a step had no reason, and the title already names that step, so it adds nothing.
+ * Reason codes in brackets become words, and button names read as they do on the buttons.
+ */
 export function auditDetailText(detail: string): string {
   const trimmed = detail.trim();
-  const whole = STATE_DETAIL[trimmed];
-  if (whole) return whole;
-  return trimmed.replace(/\(([A-Z][A-Z_]+)\)/g, (_m, code: string) => `(${REASON_TEXT[code] ?? humaniseCode(code).toLowerCase()})`);
+  if (trimmed === 'SUBMISSION_UNKNOWN') return UNSURE_TEXT.explain;
+  if (STATE_CODE.test(trimmed)) return '';
+  let text = trimmed.replace(/\(([A-Z][A-Z_]+)\)/g, (_m, code: string) => `(${REASON_TEXT[code] ?? humaniseCode(code).toLowerCase()})`);
+  for (const [pattern, words] of BUTTON_TEXT) text = text.replace(pattern, words);
+  return text;
 }
 
 /** Later steps of a bet come later in time. Used only to order events that share the same second. */

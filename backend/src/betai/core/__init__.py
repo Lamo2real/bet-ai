@@ -1,1 +1,1 @@
-"""betai.core: pure domain logic (no I/O). Ported from the original TypeScript draft (removed, ADR 0013)."""
+"""betai.core: pure domain logic and the shared contract (no I/O, ``now`` is always a parameter)."""

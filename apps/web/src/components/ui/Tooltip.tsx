@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { usePresence } from '../../lib/motion/usePresence';
 import { DUR } from '../../lib/motion/tokens';
+import { useDismiss, useKeepInViewport } from './overlay';
 
 export interface TooltipProps {
   content: ReactNode;
@@ -21,21 +22,8 @@ export function Tooltip({ content, children, side = 'bottom', className }: Toolt
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const presence = usePresence<HTMLSpanElement>(open, { exitMs: DUR.exit });
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const onDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onDown);
-    };
-  }, [open]);
+  useDismiss(wrapRef, open, () => setOpen(false));
+  useKeepInViewport(presence.ref, presence.mounted);
 
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 

@@ -22,7 +22,8 @@ import { CognitoError } from './cognito/idp';
 import type { CognitoClient, Tokens } from './cognito/types';
 import { challengeFor, createVerifier, randomString } from './pkce';
 
-export const SIGN_IN_ERROR = 'We could not sign you in. Please try again.';
+export const SIGN_IN_ERROR = 'We could not sign you in. Try again.';
+export const SIGN_IN_UNREACHABLE = "We couldn't reach the sign-in service. Check your connection, then try again.";
 
 const KEY_REFRESH = 'betai.auth.refresh';
 const KEY_VERIFIER = 'betai.auth.verifier';
@@ -36,7 +37,21 @@ const REFRESH_MARGIN_MS = 60_000;
 /** A token with less time left than this counts as expired. */
 const MIN_LIFETIME_MS = 15_000;
 
-export type AuthStatus = 'restoring' | 'signedOut' | 'exchanging' | 'signedIn' | 'error';
+/**
+ * "unreachable": a reload found a stored refresh token, but the Cognito token endpoint could not be
+ * reached. The token is kept, and the screen offers Try again instead of a plain sign-in.
+ */
+export type AuthStatus = 'restoring' | 'signedOut' | 'exchanging' | 'signedIn' | 'error' | 'unreachable';
+
+/**
+ * The answer of a refresh. `reason` says why there is no token: "rejected" means Cognito said no (400
+ * or 401) or there is no refresh token at all, so signing in again is the only way. "network" means the
+ * token endpoint could not be reached (or answered with a server error): the stored token is kept.
+ */
+export interface RefreshResult {
+  token: string | null;
+  reason: 'ok' | 'network' | 'rejected';
+}
 
 /** Why the sign-in screen is showing: after Sign out, or because the session ran out. */
 export type SignedOutNotice = 'signedOut' | 'expired' | null;
@@ -82,7 +97,7 @@ export class AuthSession {
   private accessToken: string | null = null;
   private expiresAt = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private refreshing: Promise<string | null> | null = null;
+  private refreshing: Promise<RefreshResult> | null = null;
   private exchanges = new Map<string, Promise<string>>();
 
   constructor(config: CognitoConfig, deps: Partial<SessionDeps> = {}) {
@@ -267,15 +282,18 @@ export class AuthSession {
       return;
     }
     this.setState('restoring');
-    const token = await this.refresh(null);
-    if (!token && this.state.status === 'restoring') this.setState('signedOut');
+    const { token, reason } = await this.refresh(null);
+    if (token || this.state.status !== 'restoring') return;
+    // Cognito could not be reached: keep the refresh token and say so, with Try again (restore again).
+    if (reason === 'network') this.setState('unreachable', SIGN_IN_UNREACHABLE);
+    else this.setState('signedOut');
   }
 
   /** The access token for an API call, refreshing first when it is about to run out. */
   async getAccessToken(): Promise<string | null> {
     if (this.accessToken && this.expiresAt - this.deps.now() > MIN_LIFETIME_MS) return this.accessToken;
     if (this.state.status === 'exchanging') return null;
-    if (this.currentRefreshToken()) return this.refresh(null);
+    if (this.currentRefreshToken()) return (await this.refresh(null)).token;
     return null;
   }
 
@@ -283,13 +301,13 @@ export class AuthSession {
    * Get a new access token with the refresh token. Many callers at once share one request.
    * `rejected` is the token the API just refused: if a newer one is already here, use that.
    */
-  refresh(rejected: string | null): Promise<string | null> {
+  refresh(rejected: string | null): Promise<RefreshResult> {
     if (rejected && this.accessToken && this.accessToken !== rejected && this.expiresAt - this.deps.now() > MIN_LIFETIME_MS) {
-      return Promise.resolve(this.accessToken);
+      return Promise.resolve({ token: this.accessToken, reason: 'ok' });
     }
     if (this.refreshing) return this.refreshing;
     const refreshToken = this.currentRefreshToken();
-    if (!refreshToken) return Promise.resolve(null);
+    if (!refreshToken) return Promise.resolve({ token: null, reason: 'rejected' });
     const client = this.deps.client;
     const run = (async () => {
       try {
@@ -304,15 +322,18 @@ export class AuthSession {
           });
           this.acceptTokens(reply, refreshToken);
         }
-        return this.accessToken;
+        return { token: this.accessToken, reason: 'ok' } satisfies RefreshResult;
       } catch (err) {
         // Cognito said no (expired or revoked): start over. A network failure keeps what we have, and so
         // does throttling: Cognito answers every error with HTTP 400, so only NotAuthorized means "refused".
         const refused =
           (err instanceof TokenError && (err.status === 400 || err.status === 401)) ||
           (err instanceof CognitoError && err.code === 'NotAuthorizedException');
-        if (refused) this.forget('signedOut', this.state.status === 'signedIn' ? 'expired' : null);
-        return null;
+        if (refused) {
+          this.forget('signedOut', this.state.status === 'signedIn' ? 'expired' : null);
+          return { token: null, reason: 'rejected' } satisfies RefreshResult;
+        }
+        return { token: null, reason: 'network' } satisfies RefreshResult;
       } finally {
         this.refreshing = null;
       }

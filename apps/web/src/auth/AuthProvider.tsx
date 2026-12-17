@@ -21,6 +21,8 @@ export interface AuthContextValue {
   completeSignIn: (search: string) => Promise<string>;
   /** Clears an error and shows the sign-in screen again. */
   reset: () => void;
+  /** "unreachable" screen: try the stored refresh token again. */
+  retryRestore: () => void;
 }
 
 const noop = () => {};
@@ -36,6 +38,7 @@ const DEV_VALUE: AuthContextValue = {
   signOut: noop,
   completeSignIn: () => Promise.resolve('/'),
   reset: noop,
+  retryRestore: noop,
 };
 
 const AuthContext = createContext<AuthContextValue>(DEV_VALUE);
@@ -97,6 +100,7 @@ export function AuthProvider({
   const completeSignIn = useCallback((search: string) => (session ? session.completeSignIn(search) : Promise.resolve('/')), [session]);
   const reset = useCallback(() => session?.reset(), [session]);
   const adoptTokens = useCallback((t: Tokens) => session?.adoptTokens(t), [session]);
+  const retryRestore = useCallback(() => void session?.restore(), [session]);
 
   const value = useMemo<AuthContextValue>(() => {
     if (!session) {
@@ -112,8 +116,9 @@ export function AuthProvider({
       signOut,
       completeSignIn,
       reset,
+      retryRestore,
     };
-  }, [session, client, config.mode, state.status, state.message, state.notice, adoptTokens, signOut, completeSignIn, reset]);
+  }, [session, client, config.mode, state.status, state.message, state.notice, adoptTokens, signOut, completeSignIn, reset, retryRestore]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

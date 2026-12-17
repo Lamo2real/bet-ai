@@ -3,20 +3,31 @@ import { expect, test, type Page } from '@playwright/test';
 import { openPage } from './helpers';
 
 /**
- * "What's new": after an update (a person whose last seen release is older than the newest one) a
- * box lists what changed, "Show me" opens the page and lights up the new thing, and the new thing
- * keeps a "New" mark until it is used.
- */
-/**
- * The real release list with one older release added at the end, which the person "already saw", so
- * every real release counts as new (the walk-through needs the releases that point at things on screen).
+ * A fixed release list (one release the person "already saw" and one new release with a single thing
+ * to show), so the walk-through does not change every time a release is added to releases.json.
  */
 async function seenOnlyAnOlderRelease(page: Page): Promise<void> {
-  const older = { id: 'e2e-older', date: '2025-01-01', title: 'Older', changes: [{ id: 'x', kind: 'new', title: 'Old', plain: 'Old.' }] };
-  await page.route('**/src/whatsnew/releases.json*', async (route) => {
-    const real = (await (await route.fetch()).text()).replace(/^export default /, '').replace(/;\s*$/, '');
-    await route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify([...JSON.parse(real), older])};` });
-  });
+  const releases = [
+    {
+      id: 'e2e-new',
+      date: '2026-01-02',
+      title: 'Your own colours behind the glass',
+      changes: [
+        {
+          id: 'own-colours',
+          kind: 'new',
+          title: 'Your own colours behind the glass',
+          plain: 'Pick your own colours.',
+          path: '/settings/appearance/background',
+          anchor: 'bg-colours',
+        },
+      ],
+    },
+    { id: 'e2e-older', date: '2025-01-01', title: 'Older', changes: [{ id: 'x', kind: 'new', title: 'Old', plain: 'Old.' }] },
+  ];
+  await page.route('**/src/whatsnew/releases.json*', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: `export default ${JSON.stringify(releases)};` }),
+  );
   await page.addInitScript(() => window.localStorage.setItem('bet-ai:whatsnew-seen', 'e2e-older'));
 }
 
@@ -26,32 +37,26 @@ async function cameFromOlderVersion(page: Page): Promise<void> {
   });
 }
 
+/**
+ * "What's new": after an update (a person whose last seen release is older than the newest one) a
+ * box lists what changed, the "Go to ..." button opens the page and lights up the new thing, and the new thing
+ * keeps a "New" mark until it is used.
+ */
 test.describe("what's new", () => {
-  test('desktop: opens after an update, Show me lights up the new thing, Done leaves a New mark', async ({ page }) => {
+  test('desktop: opens after an update, the named button lights up the new thing, which keeps a New mark', async ({ page }) => {
     await seenOnlyAnOlderRelease(page);
     await openPage(page, '/');
     const box = page.getByRole('dialog', { name: "What's new" });
     await expect(box).toBeVisible();
-    await expect(box).toContainText('Every person has their own private account');
+    await expect(box).toContainText('Your own colours behind the glass');
 
     const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
     expect(results.violations).toEqual([]);
 
-    await box.getByRole('button', { name: 'Show me' }).click();
+    await box.getByRole('button', { name: 'Go to Settings' }).click();
     await expect(box).toHaveCount(0);
     const bar = page.getByRole('region', { name: "What's new, walk through" });
-    await expect(bar).toContainText('1 of 3');
-    await expect(page).toHaveURL(/\/help$/);
-    // The desktop app answer in the Help questions.
-    await expect(page.locator('[data-whatsnew="desktop-app"]')).toHaveAttribute('data-whatsnew-focus', '');
-    await expect(page.locator('[data-whatsnew="desktop-app"]')).toContainText('Can I use bet-ai as an app on my computer?');
-
-    await bar.getByRole('button', { name: 'Next' }).click();
-    await expect(bar).toContainText('2 of 3');
-    await expect(page).toHaveURL(/\/help$/);
-    await expect(page.locator('[data-whatsnew="whatsnew"]')).toHaveAttribute('data-whatsnew-focus', '');
-
-    await bar.getByRole('button', { name: 'Next' }).click();
+    await expect(bar).toContainText('1 of 1');
     await expect(page).toHaveURL(/\/settings\/appearance\/background$/);
     await expect(page.locator('[data-whatsnew="bg-colours"]')).toHaveAttribute('data-whatsnew-focus', '');
     await bar.getByRole('button', { name: 'Done' }).click();
@@ -60,7 +65,7 @@ test.describe("what's new", () => {
     await expect(page.locator('[data-whatsnew="bg-colours"]')).toHaveAttribute('data-whatsnew-new', '');
   });
 
-  test('phone 390x844: fits the window and Got it closes it for good', async ({ page }) => {
+  test('phone 390x844: fits the window and Close closes it for good', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await cameFromOlderVersion(page);
     await openPage(page, '/');
@@ -70,7 +75,7 @@ test.describe("what's new", () => {
     expect(rect!.x).toBeGreaterThanOrEqual(0);
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(390);
     expect(rect!.y + rect!.height).toBeLessThanOrEqual(844);
-    await box.getByRole('button', { name: 'Got it, thanks' }).click();
+    await box.getByRole('button', { name: 'Close' }).click();
     await expect(box).toHaveCount(0);
     await page.reload();
     await expect(page.getByRole('dialog', { name: "What's new" })).toHaveCount(0);

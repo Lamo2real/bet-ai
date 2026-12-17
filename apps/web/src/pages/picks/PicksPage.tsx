@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowUp, Clock, Inbox, RefreshCw, SlidersHorizontal } from 'lucide-react';
+import { ArrowUp, Inbox, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useRecommendations } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { EmptyState } from '../../components/ui/States';
 import { Button } from '../../components/ui/Button';
-import { StatusChip } from '../../components/ui/StatusChip';
 import { LinkButton, LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
-import { useNowEvery } from '../../components/features/common/hooks';
+import { useNowEvery, useTimeZone } from '../../components/features/common/hooks';
+import { PICKS_TIMING } from '../../components/features/common/labels';
+import { SLOW_TEXT, StaleNotice, useSlow } from '../../components/features/common/QueryState';
+import { MatchHeader } from '../../components/features/recommendation/cardParts';
+import { useOpenSheets } from '../../components/features/recommendation/openSheets';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
 import {
   EMPTY_FILTERS,
@@ -18,16 +21,13 @@ import {
   type FilterValues,
 } from '../../components/features/recommendation/RecommendationFilters';
 import { morphPicks } from '../../components/features/recommendation/listMorph';
-import { arrivalIndex, commitHeld, hasRunOut, heldPillLabel, reconcileHeld, type HeldList } from './heldList';
+import { arrivalIndex, commitHeld, groupByMatch, hasRunOut, heldPillLabel, reconcileHeld, type HeldList } from './heldList';
 import '../../components/features/recommendation/recommendation.css';
 import './picks.css';
 
 const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
 
-/** After this long without an answer the intro says the server is slow (the skeleton stays). */
-export const SLOW_AFTER_MS = 4_000;
-
-/** Filters live in the URL, so a filtered inbox can be bookmarked and Back works. */
+/** Filters live in the URL, so a filtered list can be bookmarked and Back works. */
 function useFilterParams(): [FilterValues, (v: FilterValues) => void] {
   const [params, setParams] = useSearchParams();
   const value = useMemo(() => {
@@ -50,22 +50,9 @@ function uniqueSorted(list: string[]): string[] {
   return Array.from(new Set(list.filter(Boolean))).sort((a, b) => a.localeCompare(b));
 }
 
-/** True once `pending` has lasted `ms`. */
-function useSlow(pending: boolean, ms: number): boolean {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (!pending) {
-      setSlow(false);
-      return;
-    }
-    const t = setTimeout(() => setSlow(true), ms);
-    return () => clearTimeout(t);
-  }, [pending, ms]);
-  return slow;
-}
-
 export default function PicksPage() {
   const viewport = useViewport();
+  const timeZone = useTimeZone();
   const now = useNowEvery(15_000);
   const [filters, setFilters] = useFilterParams();
   const apiFilter = toApiFilter(filters);
@@ -73,7 +60,9 @@ export default function PicksPage() {
   const list = useRecommendations(apiFilter);
   // Unfiltered list, only to fill the filter menus with what exists.
   const all = useRecommendations();
-  const slow = useSlow(list.isPending, SLOW_AFTER_MS);
+  const slow = useSlow(list.isPending);
+  // Cards whose ACCEPT BET sheet is open never leave the list under it (heldList.ts).
+  const openSheets = useOpenSheets();
 
   // What is on screen. Background refetches never insert above the card in view (heldList.ts).
   const [held, setHeld] = useState<HeldList | null>(null);
@@ -81,8 +70,8 @@ export default function PicksPage() {
   const listRef = useRef<HTMLUListElement>(null);
   useEffect(() => {
     if (!list.data) return;
-    setHeld((prev) => reconcileHeld(prev, filterKey, list.data, Date.now()));
-  }, [list.data, filterKey]);
+    setHeld((prev) => reconcileHeld(prev, filterKey, list.data, Date.now(), openSheets));
+  }, [list.data, filterKey, openSheets]);
 
   const options: FilterOptions = useMemo(() => {
     const src = all.data ?? list.data ?? [];
@@ -114,26 +103,23 @@ export default function PicksPage() {
   };
 
   let summary: string;
-  if (list.isPending) summary = slow ? 'Still loading. The server is slow to answer.' : 'Loading your picks...';
-  else if (list.isError) summary = 'Your picks could not be loaded.';
+  if (list.isPending) summary = slow ? SLOW_TEXT : 'Loading your picks...';
+  else if (list.data === undefined) summary = 'Your picks could not be loaded.';
   else if (filters.status === 'AWAITING_USER') {
-    summary =
-      waiting === 0
-        ? 'Nothing is waiting for you right now.'
-        : `${waiting} ${waiting === 1 ? 'pick is' : 'picks are'} waiting for you. For each one, say Accept bet or Don't bet.`;
+    summary = waiting === 0 ? 'Nothing is waiting for you right now.' : `${waiting} ${waiting === 1 ? 'pick' : 'picks'} waiting.`;
   } else summary = `${recs.length} ${recs.length === 1 ? 'pick' : 'picks'} match your filters.`;
 
   return (
     <PageStack className="picks-page">
       <div className="picks-head">
         <div className="picks-head__text plate-band">
-          <p className="picks-head__summary" aria-live="polite">
-            {list.isPending && slow ? <StatusChip tone="expected" label="Slow" icon={<Clock aria-hidden="true" />} size="sm" /> : null}
-            <span>{summary}</span>
+          <p className="picks-head__summary" role="status">
+            {summary}
           </p>
           <p className="picks-head__hint">
             The AI only suggests. Nothing is ever placed until you press Accept bet and confirm.
           </p>
+          <p className="picks-head__hint">{PICKS_TIMING}</p>
         </div>
         <RecommendationFilters
           value={filters}
@@ -144,9 +130,11 @@ export default function PicksPage() {
         />
       </div>
 
+      <StaleNotice queries={[list]} />
+
       {list.isPending ? (
-        <LoadingCards count={2} height="12rem" label="Loading picks" />
-      ) : list.isError ? (
+        <LoadingCards count={2} height="12rem" label="Loading picks" slowNote={false} />
+      ) : list.data === undefined ? (
         <QueryError error={list.error} onRetry={() => void list.refetch()} retrying={list.isFetching} title="Your picks didn't load" />
       ) : recs.length === 0 ? (
         filtered ? (
@@ -164,7 +152,7 @@ export default function PicksPage() {
           <EmptyState
             icon={<Inbox />}
             title="No picks waiting right now"
-            description="When the AI finds a bet that looks like good value, it shows up here. Picks usually appear about 1 hour before kick-off, when the lineups come out."
+            description="When the AI finds a bet that looks like good value, it shows up here."
             action={
               <LinkButton to="/live" variant="secondary">
                 See the matches we watch
@@ -190,15 +178,20 @@ export default function PicksPage() {
             {(current?.held.length ?? 0) > 0 ? `${pill}.` : ''}
           </p>
           <ul className="picks-list" aria-label="Picks" ref={listRef}>
-            {recs.map((r, i) => {
+            {groupByMatch(recs).map(({ rec: r, firstOfMatch }, i) => {
               const enter = arrivalIndex(arrived, r.id);
+              // One item per pick (the held list, the morphs and the arrival stagger count picks); the match
+              // line sits in the item of the match's first pick.
               return (
                 <li
                   key={r.id}
-                  className={enter !== null ? 'picks-list__arrived' : undefined}
+                  className={['picks-list__item', firstOfMatch ? 'picks-list__item--match' : '', enter !== null ? 'picks-list__arrived' : '']
+                    .filter(Boolean)
+                    .join(' ')}
                   style={enter !== null ? ({ '--i': enter } as CSSProperties) : undefined}
                 >
-                  <RecommendationCard rec={r} listIndex={i} />
+                  {firstOfMatch ? <MatchHeader fixture={r.fixture} timeZone={timeZone} className="picks-match plate-band" headingLevel={3} /> : null}
+                  <RecommendationCard rec={r} listIndex={i} showMatch={false} />
                 </li>
               );
             })}

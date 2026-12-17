@@ -66,6 +66,18 @@ class InvalidPayload(_Model):
     raw: Any
     external_id: str | None = None
 
+    @classmethod
+    def from_raw(cls, provider_key: str, entity: str, raw: Any, reason: str) -> InvalidPayload:
+        """Dead letter for ``raw``, keeping the provider's id when the item has one."""
+        ext = raw.get("id") if isinstance(raw, dict) else None
+        return cls(
+            provider_key=provider_key,
+            entity=entity,
+            reason=reason[:500],
+            raw=raw,
+            external_id=None if ext is None else str(ext),
+        )
+
 
 class FetchResult[T](_Model):
     """Valid items plus the items that failed validation, from one logical fetch."""

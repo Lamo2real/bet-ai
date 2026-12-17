@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { FruitIcon } from './FruitIcon';
-import { getSettingsField, type OrchardId } from './settingsTree';
+import { getSettingsField, type OrchardId } from './tree';
 
 interface Item {
   key: string;

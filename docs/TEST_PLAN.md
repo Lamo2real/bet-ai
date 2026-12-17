@@ -80,7 +80,7 @@ Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-use
 | --- | --- |
 | Recommendation card | collapsed shows all "C" fields from PRD section 6.4; expand and collapse with keyboard; probability vs confidence labels distinct; risks always visible; DEMO chip present |
 | Decision buttons | ACCEPT BET and DON'T BET have accessible names, icons, size class; disabled with visible reason when STOP is on; double click sends one request |
-| Accept outcomes | `SUBMITTED` shows "PAPER BET PLACED" only for `BOOKMAKER_ACCEPTED`; `NEEDS_REAPPROVAL` dialog shows old and new price; `BLOCKED` shows reason; result announced in a live region |
+| Accept outcomes | `SUBMITTED` shows "Paper bet placed" only for `BOOKMAKER_ACCEPTED`; `NEEDS_REAPPROVAL` dialog shows old and new price; `BLOCKED` shows reason; result announced in a live region |
 | Reject flow | optional reason chips, undo toast |
 | Settings orchard | breadcrumb, search finds leaf by synonym, Fruit updates live, reset branch confirmation, undo toast, dangerous change confirmation |
 | Background | rejects files over 10 MB and wrong types; stores in IndexedDB mock; never calls fetch |
@@ -93,7 +93,7 @@ Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-use
 ### 5.1 Flows
 
 1. First run onboarding "How it works in 4 steps", skip and finish.
-2. Inbox: open card, expand evidence, ACCEPT BET (paper) to PAPER BET PLACED, see it in Bets and Overview.
+2. Inbox: open card, expand evidence, ACCEPT BET (paper) to "Paper bet placed", see it in Bets and Overview.
 3. ACCEPT BET with odds moved (seeded scenario) to re-approval dialog.
 4. DON'T BET with and without reason, undo.
 5. STOP BETTING from the navbar or More menu, buttons disabled, banner on all pages, turn off with confirmation.

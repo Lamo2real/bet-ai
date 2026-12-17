@@ -229,32 +229,6 @@ html[data-motion='reduced'] .skeleton::after {
   margin-block-end: var(--space-6);
 }
 
-/* Section head: title, optional description and a right-aligned action on one row. The title starts on
-   the card's inner padding edge, so it lines up with the text inside the card below. */
-.section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: last baseline;
-  gap: var(--space-1) var(--space-4);
-  margin-block-end: var(--space-3);
-  padding-inline: var(--card-pad-inline);
-}
-.section-head__title {
-  font-size: var(--text-xl);
-  font-weight: 560;
-  letter-spacing: var(--tracking-heading);
-}
-.section-head__desc {
-  grid-column: 1;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  max-inline-size: 65ch;
-}
-.section-head__action {
-  grid-column: 2;
-  grid-row: 1;
-}
-
 /* Plate band: a full-width dark band under text that sits on the bare backdrop. Active only while the
    backdrop is busy: AppearanceProvider sets html[data-backdrop] to "busy" for every preset except the
    calm default (STRIPES), for a chosen colour and for every custom picture. On the calm default the

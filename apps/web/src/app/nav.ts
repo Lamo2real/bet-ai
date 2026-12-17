@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -9,7 +9,7 @@ export interface NavItem {
   /** Short label for the phone bar and tablet rail (max ~8 characters). */
   short: string;
   icon: LucideIcon;
-  /** One line explaining the page, used in the More sheet and as the page eyebrow helper. */
+  /** One line explaining the page, used in the More sheet and the command palette. */
   description: string;
   section: 'today' | 'money' | 'system';
 }
@@ -17,7 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Home', short: 'Home', icon: House, description: 'Your money and what needs you today.', section: 'today' },
   { key: 'picks', to: '/picks', label: 'Picks', short: 'Picks', icon: Inbox, description: 'Bets the AI suggests. You decide yes or no.', section: 'today' },
-  { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Timer, description: 'Matches we are watching, with lineups.', section: 'today' },
+  { key: 'live', to: '/live', label: 'Matches', short: 'Matches', icon: Timer, description: 'Coming matches, with lineups and role changes.', section: 'today' },
   { key: 'bets', to: '/bets', label: 'My bets', short: 'Bets', icon: Ticket, description: 'Every bet you accepted and how it went.', section: 'money' },
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
   { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },
@@ -34,6 +34,24 @@ export const ADMIN_ITEM: NavItem = {
   short: 'People',
   icon: ShieldUser,
   description: 'Add and remove people and see their data.',
+  section: 'system',
+};
+
+/**
+ * STOP BETTING, in the phone More sheet and in the System group of the tablet rail and desktop sidebar
+ * (PRD FR-4: reachable from every page in at most 2 taps). It only opens the Emergency stop leaf with
+ * the switch focused; turning it on is still one deliberate tap there, never from the navigation. It is
+ * a plain link, never the current page (Settings stays the active item there), and it is kept out of
+ * NAV_ITEMS so the search palette does not offer a shortcut that focuses the switch.
+ */
+export const STOP_LEAF_PATH = '/settings/money/stop';
+export const STOP_ITEM: NavItem = {
+  key: 'stop',
+  to: `${STOP_LEAF_PATH}#leaf-money-globalStop`,
+  label: 'Stop betting',
+  short: 'Stop',
+  icon: OctagonX,
+  description: 'Emergency stop. Opens the switch that blocks every new bet.',
   section: 'system',
 };
 

@@ -29,7 +29,7 @@ test('demo accounts never ask for login details', async ({ page }) => {
   await openPage(page, '/accounts', 'Accounts');
   const text = await page.locator('main').innerText();
   expect(text).not.toMatch(/Needs login details|Waiting for your account details|account details/i);
-  expect(text).toContain('Demo account. Nothing to connect.');
+  expect(text).toContain('Made-up demo accounts: nothing to connect and no money held.');
 });
 
 test('Settings summaries use plain words, not "edge"', async ({ page }) => {

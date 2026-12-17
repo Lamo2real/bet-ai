@@ -1,12 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { renderHook } from '@testing-library/react';
-import { LINEUP_FRESH_DEFAULT_MS, LINEUP_FRESH_NEAR_KICKOFF_MS, lineupFreshness, resetSeenRows, useNewRows } from './freshness';
+import { describe, expect, it } from 'vitest';
+import { LINEUP_FRESH_DEFAULT_MS, LINEUP_FRESH_NEAR_KICKOFF_MS, lineupFreshness } from './freshness';
 
 const MIN = 60_000;
 const kickoff = '2026-12-14T12:00:00Z';
 const at = (iso: string) => Date.parse(iso);
-
-afterEach(() => resetSeenRows());
 
 describe('lineupFreshness', () => {
   it('uses the 6 hour window before the last hour and steps in whole minutes', () => {
@@ -40,17 +37,5 @@ describe('lineupFreshness', () => {
 
   it('never goes below zero for a clock that is slightly behind', () => {
     expect(lineupFreshness('2026-12-14T08:01:00Z', kickoff, at('2026-12-14T08:00:00Z')).used).toBe(0);
-  });
-});
-
-describe('useNewRows', () => {
-  it('marks every row new on first arrival, only added rows on refetch, none on a revisit', () => {
-    const first = renderHook(({ keys }) => useNewRows(keys), { initialProps: { keys: ['a', 'b'] } });
-    expect([...first.result.current]).toEqual(['a', 'b']);
-    first.rerender({ keys: ['a', 'b', 'c'] });
-    expect([...first.result.current]).toEqual(['c']);
-    first.unmount();
-    const revisit = renderHook(() => useNewRows(['a', 'b', 'c']));
-    expect(revisit.result.current.size).toBe(0);
   });
 });

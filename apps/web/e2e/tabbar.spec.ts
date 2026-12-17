@@ -47,7 +47,7 @@ async function checkBar(page: Page, width: number, height: number) {
     expect(visibleText).toEqual([]);
     expect(await tab.getAttribute('title')).toBeNull();
   }
-  for (const name of ['Home', 'Bets', 'Live', 'More']) await expect(bar.getByRole(name === 'More' ? 'button' : 'link', { name, exact: true })).toBeVisible();
+  for (const name of ['Home', 'Bets', 'Matches', 'More']) await expect(bar.getByRole(name === 'More' ? 'button' : 'link', { name, exact: true })).toBeVisible();
   await expect(bar.getByRole('link', { name: /^Picks/ })).toBeVisible();
 }
 

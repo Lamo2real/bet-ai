@@ -32,7 +32,7 @@ export interface TickScaleProps {
   ticks?: number[];
   /** Linear only: a major tick every this many percent (default 10). */
   majorEvery?: number;
-  /** The gap in plain words, shown under the scale: "2 points above the price". */
+  /** The gap in plain words, shown under the scale: "Our chance is 2 points higher". */
   gapLabel?: string;
   /** Stable id so the draw-in plays once per element per session. */
   drawId?: string;

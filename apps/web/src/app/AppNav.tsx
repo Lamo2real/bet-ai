@@ -8,7 +8,7 @@ import { BrandLockup } from '../components/ui/Brand';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
-import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, isActive, type NavItem } from './nav';
+import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
@@ -19,16 +19,19 @@ function usePicksWaiting(): number {
   return data?.awaitingRecommendations ?? 0;
 }
 
+const StopIcon = STOP_ITEM.icon;
+
 /** The active item carries aria-current="page" (NavLink sets it). It is the only source of truth for the pill. */
 const ACTIVE = '[aria-current="page"]';
 
 /**
- * Corner badge on the bar and the rail: neutral glass, tabular number, "9+" above nine. The spoken label
- * always has the full count ("19 picks waiting for you").
+ * Corner badge on the tablet rail: neutral glass, tabular number, "99+" above 99 (the same count the
+ * sidebar shows). The phone bar caps at "9+" so the badge stays inside the icon. The spoken label always
+ * has the full count ("19 picks waiting for you").
  */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks') return null;
-  return <Badge count={waiting} max={9} label="picks waiting for you" className="nav-badge" />;
+  return <Badge count={waiting} label="picks waiting for you" className="nav-badge" />;
 }
 
 /** Sidebar count: quiet tabular figure after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
@@ -123,7 +126,6 @@ export function BottomNav() {
         open={moreOpen}
         onClose={() => setMoreOpen(false)}
         title="More"
-        description="Everything else in bet-ai."
         stickyFooter={
           auth.mode === 'cognito' ? (
             // Pinned under the list, so Sign out never needs a scroll to reach.
@@ -180,6 +182,19 @@ export function BottomNav() {
               </li>
             );
           })}
+          <li>
+            {/* Opens the Emergency stop switch, focused. Turning it on is one more deliberate tap there. */}
+            <Link to={STOP_ITEM.to} className="more-list__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition} onClick={() => setMoreOpen(false)}>
+              <span className="more-list__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">{STOP_ITEM.label}</span>
+                <span className="more-list__desc">{STOP_ITEM.description}</span>
+              </span>
+              <ChevronRight className="more-list__chevron" aria-hidden="true" />
+            </Link>
+          </li>
         </ul>
       </BottomSheet>
     </>
@@ -217,6 +232,14 @@ export function NavRail() {
               </li>
             );
           })}
+          <li>
+            <Link to={STOP_ITEM.to} className="nav-rail__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+              <span className="nav-rail__icon">
+                <StopIcon aria-hidden="true" />
+              </span>
+              <span className="nav-rail__label">{STOP_ITEM.short}</span>
+            </Link>
+          </li>
         </ul>
       </div>
       {auth.mode === 'cognito' ? (
@@ -273,6 +296,14 @@ export function Sidebar() {
                   </li>
                 );
               })}
+              {section.key === 'system' ? (
+                <li>
+                  <Link to={STOP_ITEM.to} className="sidebar__item nav-stop" data-whatsnew="nav-stop" viewTransition={transition}>
+                    <StopIcon className="sidebar__icon" aria-hidden="true" />
+                    <span className="sidebar__label">{STOP_ITEM.label}</span>
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         ))}

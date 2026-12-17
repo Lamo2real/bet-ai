@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Recommendation } from '../../api/types';
 import { demoRecommendation } from '../../components/features/testing/fixtures';
-import { ARRIVAL_CAP, arrivalIndex, commitHeld, hasRunOut, heldPillLabel, reconcileHeld } from './heldList';
+import { ARRIVAL_CAP, arrivalIndex, commitHeld, groupByMatch, hasRunOut, heldPillLabel, reconcileHeld } from './heldList';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 const at = (min: number) => new Date(NOW + min * 60_000).toISOString();
@@ -22,6 +22,16 @@ describe('heldList', () => {
     const s1 = reconcileHeld(s0, 'k', [rec('new'), rec('a'), rec('b')], NOW);
     expect(ids(s1.shown)).toEqual(['a', 'b']);
     expect(ids(s1.held)).toEqual(['new']);
+  });
+
+  it('keeps a pick whose accept sheet is open, even when the server dropped it, until the sheet closes', () => {
+    const s0 = reconcileHeld(null, 'k', [rec('a'), rec('b')], NOW);
+    // The bet was placed: the poll no longer lists "a" (it is not waiting any more).
+    const s1 = reconcileHeld(s0, 'k', [rec('b')], NOW, new Set(['a']));
+    expect(ids(s1.shown)).toEqual(['a', 'b']);
+    // The sheet closed: the next fold lets it go.
+    const s2 = reconcileHeld(s1, 'k', [rec('b')], NOW, new Set());
+    expect(ids(s2.shown)).toEqual(['b']);
   });
 
   it('keeps a pick that ran out of time in place, even when the server dropped it', () => {
@@ -72,5 +82,15 @@ describe('heldList', () => {
   it('hasRunOut compares instants, at the boundary too', () => {
     expect(hasRunOut({ expiresAtUtc: at(0) }, NOW)).toBe(true);
     expect(hasRunOut({ expiresAtUtc: at(1) }, NOW)).toBe(false);
+  });
+
+  it('groups picks by match, in the order each match first appears, and keeps list order inside a match', () => {
+    const inMatch = (id: string, fixtureId: string) => {
+      const r = rec(id);
+      return { ...r, fixture: { ...r.fixture, id: fixtureId } };
+    };
+    const grouped = groupByMatch([inMatch('a', 'm1'), inMatch('b', 'm2'), inMatch('c', 'm1'), inMatch('d', 'm2'), inMatch('e', 'm3')]);
+    expect(grouped.map((g) => g.rec.id)).toEqual(['a', 'c', 'b', 'd', 'e']);
+    expect(grouped.map((g) => g.firstOfMatch)).toEqual([true, false, true, false, true]);
   });
 });

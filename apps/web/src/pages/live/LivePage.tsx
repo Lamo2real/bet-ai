@@ -5,8 +5,8 @@ import { useFixtures } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
 import { StatusChip } from '../../components/ui/StatusChip';
-import { LoadingCards, PageStack, QueryError } from '../../components/features/common/Page';
-import { BandSection } from '../../components/features/common/BandSection';
+import { LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { StaleNotice } from '../../components/features/common/QueryState';
 import { DemoChip } from '../../components/features/common/ModeChips';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import {
@@ -19,7 +19,8 @@ import {
 } from '../../components/features/common/labels';
 import { formatKickoff, timeAgo } from '../../lib/format';
 import { STAGGER_CAP, STAGGER_STEP } from '../../lib/motion/tokens';
-import { lineupFreshness, useNewRows } from './freshness';
+import { lineupFreshness } from './freshness';
+import { useNewKeys } from '../../lib/motion/sessionSeen';
 import './live.css';
 
 /** Role certainty on Live: confirmed is positive, our guess is a neutral wait, not sure is a warning. */
@@ -58,7 +59,7 @@ function LineupFreshness({
   const f = lineupFreshness(updatedIso, kickoffIso, now.getTime(), status);
   const ago = timeAgo(updatedIso, now);
   // Once a match has kicked off (or is over or moved) the lineup cannot go stale: just say when it came in.
-  if (!f.tracked) return <span className="live-card__updated">Updated {ago}</span>;
+  if (!f.tracked) return <span className="live-card__updated">Lineup updated {ago}</span>;
   return (
     <span className={['live-fresh', f.expired ? 'is-expired' : ''].join(' ')}>
       <span className="live-fresh__words">
@@ -66,11 +67,11 @@ function LineupFreshness({
           <>
             <ClockAlert aria-hidden="true" />
             <span>
-              <strong>Expired.</strong> Updated {ago}, waiting for newer news.
+              <strong>Lineup out of date.</strong> Updated {ago}, waiting for newer news.
             </span>
           </>
         ) : (
-          <span>Updated {ago}</span>
+          <span>Lineup updated {ago}</span>
         )}
       </span>
       <span className="live-fresh__line" aria-hidden="true" style={{ '--p': f.used } as CSSProperties}>
@@ -92,7 +93,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
       Number(isBigRoleChange(b.player.usualPosition, b.matchRole.position)) -
       Number(isBigRoleChange(a.player.usualPosition, a.matchRole.position)),
   );
-  const fresh = useNewRows(changes.map((c) => `${f.id}:${c.player.id}`));
+  const fresh = useNewKeys(changes.map((c) => `live-row:${f.id}:${c.player.id}`));
   let enterIndex = 0;
 
   return (
@@ -138,14 +139,14 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
       <div className="live-card__changes">
         <h4 className="live-card__subtitle">Players in a new role</h4>
         {changes.length === 0 ? (
-          <p className="muted">No role changes spotted yet. This is where we look for picks.</p>
+          <p className="muted">No role changes yet.</p>
         ) : (
           <ul className="live-roles">
             {changes.map(({ player, matchRole }) => {
               const big = isBigRoleChange(player.usualPosition, matchRole.position);
               const text = roleChangeText(player.usualPosition, matchRole.position) ?? 'Same role as usual';
               const certainty = CERTAINTY_INFO[matchRole.certainty];
-              const isNew = fresh.has(`${f.id}:${player.id}`);
+              const isNew = fresh.has(`live-row:${f.id}:${player.id}`);
               const delay = isNew ? Math.min(enterIndex++ * STAGGER_STEP, STAGGER_CAP) : 0;
               return (
                 <li
@@ -189,7 +190,7 @@ export default function LivePage() {
   const fixtures = useFixtures();
 
   if (fixtures.isPending) return <LoadingCards count={2} height="8rem" label="Loading matches" />;
-  if (fixtures.isError)
+  if (fixtures.data === undefined)
     return (
       <QueryError
         error={fixtures.error}
@@ -202,11 +203,14 @@ export default function LivePage() {
   const list = [...fixtures.data.fixtures].sort((a, b) => a.fixture.kickoffUtc.localeCompare(b.fixture.kickoffUtc));
   if (list.length === 0) {
     return (
-      <EmptyState
-        icon={<Radar />}
-        title="No matches being watched"
-        description="When a match is coming up in a competition you follow, it shows up here with its lineups and any players in a new role."
-      />
+      <PageStack>
+        <StaleNotice queries={[fixtures]} />
+        <EmptyState
+          icon={<Radar />}
+          title="No matches being watched"
+          description="When a match is coming up in a competition you follow, it shows up here with its lineups and any players in a new role."
+        />
+      </PageStack>
     );
   }
 
@@ -216,17 +220,18 @@ export default function LivePage() {
 
   const group = (id: string, title: string, desc: string, items: MonitoredFixture[]) =>
     items.length > 0 ? (
-      <BandSection id={id} title={title} description={desc}>
+      <Section id={id} title={title} description={desc}>
         <div className="live-grid">
           {items.map((m) => (
             <FixtureCard key={m.fixture.id} m={m} />
           ))}
         </div>
-      </BandSection>
+      </Section>
     ) : null;
 
   return (
     <PageStack>
+      <StaleNotice queries={[fixtures]} />
       <p className="live-intro plate-band">
         These are the matches we watch. We look for players who play in an unusual role, for example a defender playing as a striker.
       </p>

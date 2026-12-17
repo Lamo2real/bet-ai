@@ -427,7 +427,7 @@ def test_every_fixture_function_has_an_adapter() -> None:
 
 
 def test_parity_case_counts_per_module() -> None:
-    """Each module has at least 15 cases (the task's coverage floor)."""
+    """Every core module keeps at least 15 frozen parity cases."""
     counts: dict[str, int] = {}
     for module, _case in (p.values for p in CASES):
         counts[module] = counts.get(module, 0) + 1

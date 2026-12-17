@@ -9,6 +9,8 @@ import { NAV_ITEMS } from './nav';
 import { useRouteTransition } from './useRouteTransition';
 import { drawTickGrid, PRESETS, TICK_GRID } from '../components/background/presets';
 import { Sidebar } from './AppNav';
+import { isOfflineError } from './TopBar';
+import { ApiClientError } from '../api/client';
 
 afterEach(() => {
   delete document.documentElement.dataset.motion;
@@ -33,7 +35,7 @@ describe('mode chips in the top bar', () => {
     const demo = screen.getByRole('button', { name: /Demo data/ });
     expect(paper.querySelector('.mode-chips__slot--mode')).not.toBeNull();
     expect(demo.querySelector('.mode-chips__slot--data')).not.toBeNull();
-    // Amber is not used for the chips: it means our estimate and the primary action only.
+    // Amber is not used for the chips: it means our estimate and Accept bet only.
     expect(paper.querySelector('.chip--accent')).toBeNull();
   });
 
@@ -41,6 +43,24 @@ describe('mode chips in the top bar', () => {
     render(<ModeStatusChips modeUnknown />);
     expect(screen.getByText('Mode unknown (offline)')).toBeInTheDocument();
     expect(screen.queryByText('Paper mode')).toBeNull();
+  });
+
+  it('say only "Mode unknown" (not offline) when the server answered with an error', () => {
+    render(<ModeStatusChips modeUnknown offline={false} />);
+    expect(screen.getByText('Mode unknown')).toBeInTheDocument();
+    expect(screen.queryByText(/offline/)).toBeNull();
+  });
+
+  it('call it offline only for a real network error', () => {
+    expect(isOfflineError(new ApiClientError('x', { status: 0, code: 'NETWORK' }))).toBe(true);
+    expect(isOfflineError(new ApiClientError('x', { status: 503, code: 'NETWORK' }))).toBe(false);
+    expect(isOfflineError(new ApiClientError('x', { status: 500, code: 'HTTP_500' }))).toBe(false);
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      expect(isOfflineError(new ApiClientError('x', { status: 500, code: 'HTTP_500' }))).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

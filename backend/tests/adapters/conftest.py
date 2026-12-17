@@ -1,6 +1,6 @@
 """Adapter tests read log records through ``caplog``, which listens on the root logger.
 
-``betai.api.logs.configure_logging`` (called by ``create_app`` outside Lambda) sets
+``betai.logs.configure_logging`` (called by ``create_app`` outside Lambda) sets
 ``propagate = False`` and a fixed level on the ``betai`` logger, so after any API test the records
 would never reach ``caplog``. Restore propagation and an unset level for the duration of each
 adapter test and put the old values back.

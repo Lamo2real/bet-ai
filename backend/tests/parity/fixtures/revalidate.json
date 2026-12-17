@@ -1684,7 +1684,7 @@
     "expected": {
       "status": "BLOCKED",
       "code": "EXPIRED",
-      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+      "reason": "This pick has expired. Things may have changed, so we do not bet on it."
     }
   },
   {
@@ -2057,7 +2057,7 @@
     "expected": {
       "status": "BLOCKED",
       "code": "EXPIRED",
-      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+      "reason": "This pick has expired. Things may have changed, so we do not bet on it."
     }
   },
   {
@@ -2430,7 +2430,7 @@
     "expected": {
       "status": "BLOCKED",
       "code": "EXPIRED",
-      "reason": "This tip has expired. Things may have changed, so we do not bet on it."
+      "reason": "This pick has expired. Things may have changed, so we do not bet on it."
     }
   },
   {
