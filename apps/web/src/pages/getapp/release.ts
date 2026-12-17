@@ -148,10 +148,12 @@ export async function fetchDesktopRelease(fetchFn: typeof fetch = fetch, now = D
   }
 }
 
-export function useDesktopRelease() {
+/** The release file list, shared by every caller. `enabled: false` asks nothing (and returns no data). */
+export function useDesktopRelease(enabled = true) {
   return useQuery({
     queryKey: ['desktop-release'],
     queryFn: () => fetchDesktopRelease(),
+    enabled,
     staleTime: CACHE_MS,
     retry: false,
     refetchOnWindowFocus: false,

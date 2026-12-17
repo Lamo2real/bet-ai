@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom';
 import { MonitorDown, RefreshCw, Smartphone, X } from 'lucide-react';
 import { detectPlatform, isMobile, runningAs } from './platform';
 import { isNewerVersion, useDesktopRelease } from './release';
-import { useDownloaded } from './directDownload';
+import { useDownloaded, useTopBarDownload } from './directDownload';
+import { useMediaQuery } from '../../app/useMediaQuery';
+import { PHONE_QUERY } from '../../app/breakpoints';
 import './getapp.css';
 
 const DISMISS_KEY = 'betai.getAppPrompt.dismissed';
@@ -63,18 +65,23 @@ function AppUpdatePrompt() {
 /**
  * One quiet line on Home that points to Get the app. In a browser tab it suggests the app; in the
  * desktop app it says when a newer version is out; in an installed web app it shows nothing. Gone
- * for good once closed on this device, or once the desktop app was downloaded from this browser.
+ * for good once closed on this device, or once the desktop app was downloaded from this browser. On a
+ * computer it also stays away while the top bar offers the download, so there is one prompt, not two.
  */
 export function GetAppPrompt() {
   const [mode] = useState(() => runningAs());
   const [hidden, setHidden] = useState(() => read(DISMISS_KEY) === '1');
   const [downloaded] = useDownloaded();
+  const { download: inTopBar } = useTopBarDownload();
+  // The top bar has no download in the phone layout (a narrow window), so the tip stays there.
+  const phoneLayout = useMediaQuery(PHONE_QUERY);
   if (mode === 'desktop-app') return <AppUpdatePrompt />;
   if (hidden || mode !== 'browser') return null;
   const platform = detectPlatform(navigator);
   const mobile = isMobile(platform);
   // The desktop app was already downloaded from this browser: nothing left to suggest on a computer.
   if (downloaded && !mobile) return null;
+  if (inTopBar && !mobile && !phoneLayout) return null;
   const text =
     platform === 'mac'
       ? 'Use bet-ai in its own window on your Mac.'

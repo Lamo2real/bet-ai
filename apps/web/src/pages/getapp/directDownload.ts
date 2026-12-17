@@ -1,5 +1,5 @@
-import { useCallback, useSyncExternalStore } from 'react';
-import { FILE_NAMES, RELEASE_REPO, RELEASE_TAG } from './release';
+import { useCallback, useState, useSyncExternalStore } from 'react';
+import { FILE_NAMES, RELEASE_REPO, RELEASE_TAG, useDesktopRelease, type DesktopRelease, type FileKey } from './release';
 import { detectPlatform, isMobile, runningAs, type NavigatorLike, type Platform } from './platform';
 
 /**
@@ -17,20 +17,36 @@ export interface DirectDownload {
   system: DesktopSystem;
   /** Plain name for labels: "Mac", "Windows", "Linux". */
   name: string;
+  /** The file in the release, to check it is published when the release can be read. */
+  key: FileKey;
   fileName: string;
   url: string;
 }
 
-function entry(system: DesktopSystem, name: string, fileName: string): DirectDownload {
-  return { system, name, fileName, url: BASE + fileName };
+function entry(system: DesktopSystem, name: string, key: FileKey): DirectDownload {
+  return { system, name, key, fileName: FILE_NAMES[key], url: BASE + FILE_NAMES[key] };
 }
 
-/** Apple silicon and Intel Macs both get the universal DMG. */
+/**
+ * Apple silicon and Intel Macs both get the universal DMG. Windows on Arm gets the x64 installer,
+ * which runs there through the emulation built into Windows 11.
+ */
 export const DIRECT_DOWNLOADS: Record<DesktopSystem, DirectDownload> = {
-  mac: entry('mac', 'Mac', FILE_NAMES['mac-dmg']),
-  windows: entry('windows', 'Windows', FILE_NAMES['windows-exe']),
-  linux: entry('linux', 'Linux', FILE_NAMES['linux-appimage']),
+  mac: entry('mac', 'Mac', 'mac-dmg'),
+  windows: entry('windows', 'Windows', 'windows-exe'),
+  linux: entry('linux', 'Linux', 'linux-appimage'),
 };
+
+/**
+ * False only when the release was read and this file is not in it (not published yet, or renamed by a
+ * later build): the button must not send anyone to a missing file. While the list is loading, or when
+ * it cannot be read (the app's Content Security Policy blocks the GitHub API today), the fixed link is
+ * trusted, because desktop.yml always publishes these three names.
+ */
+export function isPublished(download: DirectDownload, release: DesktopRelease | undefined): boolean {
+  if (!release || !release.reachable) return true;
+  return release.files[download.key] !== undefined;
+}
 
 /** The download for this computer, or null for phones, tablets, Chromebooks and unknown systems. */
 export function directDownloadFor(platform: Platform): DirectDownload | null {
@@ -118,4 +134,16 @@ export function shouldShowDownload({ platform, mode, desktopShell, downloaded }:
 export function detectDownloadContext(nav: NavigatorLike = navigator, win: Window = window) {
   const platform = detectPlatform(nav);
   return { platform, mode: runningAs(win), desktopShell: isDesktopShell(win), download: directDownloadFor(platform) };
+}
+
+/**
+ * The download the top bar offers right now, or null. Shared by the top bar button and the Home tip, so
+ * a computer never gets both. Asks GitHub for the file list only when the button could show at all.
+ */
+export function useTopBarDownload(): { download: DirectDownload | null; markDownloaded: () => void } {
+  const [ctx] = useState(() => detectDownloadContext());
+  const [downloaded, mark] = useDownloaded();
+  const candidate = ctx.download && shouldShowDownload({ ...ctx, downloaded }) ? ctx.download : null;
+  const { data: release } = useDesktopRelease(candidate !== null);
+  return { download: candidate && isPublished(candidate, release) ? candidate : null, markDownloaded: mark };
 }

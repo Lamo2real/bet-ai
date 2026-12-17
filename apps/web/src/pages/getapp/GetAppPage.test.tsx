@@ -172,7 +172,8 @@ describe('Get the app', () => {
 
 describe('the quiet prompt on Home', () => {
   it('links to Get the app and stays hidden once closed', async () => {
-    setUserAgent(MAC);
+    // A Chromebook has no top bar download, so the tip is the one prompt there.
+    setUserAgent('Mozilla/5.0 (X11; CrOS x86_64 16181.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36');
     const { unmount } = renderPage(<GetAppPrompt />);
     expect(screen.getByRole('link', { name: 'Get the app' })).toHaveAttribute('href', '/get-app');
     await userEvent.click(screen.getByRole('button', { name: 'Hide this tip' }));
@@ -180,6 +181,19 @@ describe('the quiet prompt on Home', () => {
     unmount();
     renderPage(<GetAppPrompt />);
     expect(screen.queryByRole('link', { name: 'Get the app' })).toBeNull();
+  });
+
+  it('on a Mac it stays away while the top bar offers the download, and comes back if the file is missing', async () => {
+    setUserAgent(MAC);
+    stubRelease([FILE_NAMES['mac-dmg']]);
+    const first = renderPage(<GetAppPrompt />);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole('complementary', { name: 'Get the app' })).toBeNull();
+    first.unmount();
+    sessionStorage.clear();
+    stubRelease([FILE_NAMES['windows-exe']]);
+    renderPage(<GetAppPrompt />);
+    expect(await screen.findByRole('complementary', { name: 'Get the app' })).toBeInTheDocument();
   });
 
   it('is not shown inside an up to date desktop app', async () => {

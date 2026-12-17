@@ -54,7 +54,7 @@ const DOWNLOADS: Record<'mac' | 'windows' | 'linux', DownloadDef[]> = {
     },
   ],
   windows: [
-    { key: 'windows-exe', label: 'Download for Windows', name: 'Windows installer', hint: 'Installer for Windows 10 and 11.' },
+    { key: 'windows-exe', label: 'Download for Windows', name: 'Windows installer', hint: 'Installer for Windows 10 and 11. On a Windows on Arm PC it runs through the emulation built into Windows 11.' },
     {
       key: 'windows-msi',
       label: 'Windows installer for workplaces (MSI)',
@@ -393,7 +393,11 @@ export default function GetAppPage() {
                 </p>
                 <SystemBlock system={desktopSystem} release={release} primary />
                 {release && !release.reachable ? (
-                  <p className="getapp-dl__hint">We could not check GitHub just now, so the size and date are missing. The download still works.</p>
+                  <p className="getapp-dl__hint">
+                    {desktopSystem === 'mac'
+                      ? 'We could not check GitHub just now, so the size and date are missing. The download still works.'
+                      : 'We could not check GitHub just now, so the sizes and date are missing. The first download still works; the other one opens the release page on GitHub.'}
+                  </p>
                 ) : null}
                 <Updated release={release} />
                 {desktopSystem !== 'linux' ? <FirstOpenSteps system={desktopSystem} /> : null}

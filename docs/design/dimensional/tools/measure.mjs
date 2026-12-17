@@ -130,6 +130,9 @@ for (const s of SCREENS) {
     // A fixed Mac browser, so the top bar Download button (shown in a browser tab on a computer) is
     // measured the same on every machine.
     const page = await browser.newPage({ viewport: { width: w, height: h }, userAgent: MAC_UA });
+    // GitHub is never asked: the release list is "not reachable", so the Download button shows with its
+    // fixed link, the same on every run.
+    await page.route('https://api.github.com/**', (route) => route.abort('internetdisconnected'));
     if (s.action === 'auth') {
       await page.route('**/config.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(FAKE_AUTH_CONFIG) }));
       await page.route('https://fake-cognito.test/**', (route) => route.abort());

@@ -437,8 +437,8 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
 
 /* Desktop app download (DownloadAppButton): a 44 tall pill like the search trigger, plate tint with
    the accent hairline of a primary button, so it is easy to find but never louder than the chips.
-   From 1360 px it carries its label; below that it is a 44 px round icon, so the page title keeps
-   its room. Centred on the chips and gives back 8 above and below, so it never sets the row height.
+   From 1360 px it says "Download for Mac", from 1024 px "Download"; below that it is a 44 px round
+   icon, so the page title keeps its room. Centred on the chips and gives back 8 above and below, so it never sets the row height.
    Gone once clicked in this browser. */
 .dl-app {
   display: inline-flex;
@@ -460,6 +460,8 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + v
   transition: background-color var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .dl-app--compact { inline-size: var(--touch-min); padding: 0; justify-content: center; }
+/* The empty place a mouse click leaves until the pointer moves off it (no slide under the pointer). */
+.dl-app--gone { opacity: 0; padding: 0; transition: none; }
 .dl-app svg { flex: none; inline-size: 20px; block-size: 20px; stroke-width: 1.5; color: var(--color-accent); }
 .dl-app:hover { background: var(--surface-selected); border-color: var(--color-accent); }
 .dl-app:active { transform: translateY(1px) scale(var(--press-scale)); transition-duration: var(--dur-instant); }

@@ -8,7 +8,7 @@
         "id": "download-button",
         "kind": "new",
         "title": "A Download button at the top",
-        "plain": "In a browser on a Mac, Windows or Linux computer, the top bar now has a Download button for your computer, for example Download for Mac. One click downloads the app straight away. After that the button is gone in this browser, and a short message says how to open it the first time. You can always download it again from Get the app. Phones and tablets do not show it, and it never shows inside the app itself.",
+        "plain": "In a browser on a Mac, Windows or Linux computer, the top bar now has a Download button for your computer, for example Download for Mac. One click downloads the app straight away. On a smaller window the button just says Download. After that the button is gone in this browser, and a short message says how to open it the first time. While it is there, Home does not show a second tip about the app. You can always download it again from Get the app. Phones and tablets do not show it, and it never shows inside the app itself.",
         "path": "/get-app",
         "anchor": "get-app"
       },

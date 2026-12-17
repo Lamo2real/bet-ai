@@ -56,7 +56,10 @@ for (const s of SYSTEMS) {
       expect((await download).suggestedFilename()).toBe(s.file);
 
       await expect(topBar(page).getByRole('link', { name: /^Download/ })).toHaveCount(0);
-      await expect(page.getByText(`Downloading bet-ai for ${s.system}. Open the file to install.`)).toBeVisible();
+      await expect(page.getByText('Open the file to install bet-ai.')).toBeVisible();
+      // The chips do not slide under the pointer, so no tooltip opens by itself.
+      await page.waitForTimeout(500);
+      await expect(topBar(page).getByRole('tooltip')).toHaveCount(0);
       if (s.name === 'mac' && SHOTS) await page.screenshot({ path: `${SHOTS}/desktop-1440x900-mac-after-click.png` });
 
       await page.reload();
@@ -71,19 +74,30 @@ for (const s of SYSTEMS) {
 }
 
 for (const v of [
-  { width: 768, height: 1024, name: 'tablet-768x1024' },
-  { width: 1180, height: 820, name: 'desktop-1180x820' },
-]) {
+  { width: 768, height: 1024, name: 'tablet-768x1024', size: 'compact' },
+  { width: 1024, height: 768, name: 'tablet-1024x768', size: 'medium' },
+  { width: 1180, height: 820, name: 'desktop-1180x820', size: 'medium' },
+  { width: 1280, height: 800, name: 'desktop-1280x800', size: 'medium' },
+] as const) {
   test.describe(`Top bar download at ${v.width} px`, () => {
     test.use({ userAgent: UA.windows, viewport: { width: v.width, height: v.height } });
-    test('a round icon with the full name, and the page title keeps its room', async ({ page }) => {
+    test(v.size === 'compact' ? 'a round icon with the full name, and the page title keeps its room' : '"Download" on the button, and the page title keeps its room', async ({ page }) => {
       await fakeGitHub(page);
-      for (const [path, h1] of [['/', 'Home'], ['/health', 'System health'], ['/performance', 'Results']] as const) {
+      for (const [path, h1] of [['/', 'Home'], ['/health', 'System health'], ['/performance', 'Results'], ['/settings', 'Settings']] as const) {
         await openPage(page, path, h1);
         const button = topBar(page).getByRole('link', { name: 'Download for Windows' });
         await expect(button).toBeVisible();
         const box = await button.boundingBox();
-        expect(box?.width).toBe(44);
+        if (v.size === 'compact') {
+          expect(box?.width).toBe(44);
+        } else {
+          await expect(button.locator('.dl-app__label')).toHaveText('Download for Windows');
+          // "Download" is shown; "for Windows" is read out only.
+          await expect(button.locator('.dl-app__label > .visually-hidden')).toHaveText('for Windows');
+          expect(box?.height).toBe(44);
+          expect(box?.width).toBeGreaterThan(44);
+          expect(box?.width).toBeLessThan(140);
+        }
         // No title is broken inside a word: every word fits on its line.
         const brokenWord = await page.locator('h1.topbar__title').evaluate((el) => {
           const words = (el.textContent ?? '').split(' ');
@@ -105,6 +119,30 @@ for (const v of [
     });
   });
 }
+
+test.describe('No top bar download when the file is not published', () => {
+  test.use({ userAgent: UA.mac, viewport: { width: 1440, height: 900 } });
+  test('GitHub lists the release without the Mac file: no button, the Home tip instead', async ({ page }) => {
+    await page.route('https://api.github.com/**', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({ name: 'bet-ai desktop apps 0.2.0', assets: [{ name: 'bet-ai-windows-x64-setup.exe', size: 1, state: 'uploaded' }] }),
+      }),
+    );
+    await openPage(page, '/', 'Home');
+    await expect(page.getByRole('complementary', { name: 'Get the app' })).toBeVisible();
+    await expect(page.locator('.dl-app')).toHaveCount(0);
+    await expect(page.locator(`a[href^="${DOWNLOAD}"]`)).toHaveCount(0);
+  });
+  test('while the button shows, Home has no second prompt', async ({ page }) => {
+    await fakeGitHub(page);
+    await openPage(page, '/', 'Home');
+    await expect(topBar(page).getByRole('link', { name: 'Download for Mac' })).toBeVisible();
+    await expect(page.getByRole('complementary', { name: 'Get the app' })).toHaveCount(0);
+  });
+});
 
 test.describe('No top bar download on an iPhone', () => {
   test.use({ userAgent: UA.iphone, viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true });

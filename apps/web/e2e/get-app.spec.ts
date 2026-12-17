@@ -101,8 +101,9 @@ test.describe('Get the app when nothing is published', () => {
     await openPage(page, '/get-app', 'Get the app');
     const primary = page.locator('section#this-device');
     await expect(primary.getByText('Coming soon')).toBeVisible();
-    // The top bar download uses fixed links on purpose; the page itself offers none.
-    await expect(page.locator('main a[href*="/releases/download/"]')).toHaveCount(0);
+    // Nothing anywhere links to a file that is not there, the top bar included.
+    await expect(page.locator('a[href*="/releases/download/"]')).toHaveCount(0);
+    await expect(page.locator('header.topbar .dl-app')).toHaveCount(0);
     await shot(page, 'desktop-1440x900-mac-nothing-published');
   });
 
@@ -113,9 +114,15 @@ test.describe('Get the app when nothing is published', () => {
     await expect(link).toHaveAttribute('href', `${DOWNLOAD}bet-ai-mac-universal.dmg`);
     await shot(page, 'desktop-1440x900-mac-github-unreachable');
   });
+});
+
+test.describe('The Home tip on a computer without a top bar download', () => {
+  // While the top bar offers the download the tip stays away (download-button.spec.ts). With nothing
+  // published there is no top bar button, so the tip is the one prompt.
+  test.use({ userAgent: UA.mac, viewport: { width: 1440, height: 900 } });
 
   test('the navigation and the Home tip lead to the page', async ({ page }) => {
-    await mockRelease(page);
+    await mockRelease(page, 'none');
     await openPage(page, '/', 'Home');
     const tip = page.getByRole('complementary', { name: 'Get the app' });
     await expect(tip).toBeVisible();
