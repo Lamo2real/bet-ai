@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-17-sign-in-own-style",
+    "date": "2026-12-17",
+    "title": "A sign-in of its own",
+    "changes": [
+      {
+        "id": "sign-in-own-style",
+        "kind": "better",
+        "title": "Signing in looks different from the app",
+        "plain": "The sign-in now has its own look. On a computer the left side shows the bet-ai mark large, an amber bar standing on a white line, with the headline, and you sign in on the calm right side. On a phone the mark sits in a band at the top and the form sits under it. When you tap a field on a phone the band gets smaller, so the field and the Sign in button stay above the keyboard. Every step looks the same way: wrong password, choosing a new password, codes, resetting your password and checking your email. Nothing changed in how sign-in works."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-ai-analyst",
     "date": "2026-12-16",
     "title": "Choose your own AI model",

@@ -40,6 +40,10 @@ Copy `.env.example` to `.env.local` to change anything. Names only here. Everyth
 
 Local development has **no sign-in**: with `VITE_AUTH_MODE=dev` (or no config at all) `npm run dev` opens the app straight away. In AWS the API refuses every `/v1` call without a Cognito access token (except `GET /v1/health`), so the app signs the person in first. Code is in `src/auth/`.
 
+**How it looks**
+
+The sign-in has its own style, apart from the inside of the app (`src/auth/auth.css`, sheet `docs/design/dimensional/sheets/014-auth.html`). From 960 px wide, and on phones held sideways, a near-black brand side (the mark rebuilt large: an amber bar on a white baseline, ruler ticks and a faint dot grid, plus the serif headline) sits next to a solid form side with no card frame. Under 960 px the brand side is a top band and the form follows. On a touch phone a focused field folds the band so the form stays above the keyboard. The picture builds once per page load (under 1 s) and stays still under reduced motion. The Sign in button is the one solid amber control outside a bet decision. `e2e/auth.spec.ts` saves a picture of every step at 1440, 402 and 375 wide in `e2e/.artifacts/auth-screens`.
+
 **How it works**
 
 1. At startup the app loads `/config.json` from its own address. If that returns 404 (or a web page instead of JSON), it uses `VITE_AUTH_MODE` and `VITE_COGNITO_*` from `.env.example`.

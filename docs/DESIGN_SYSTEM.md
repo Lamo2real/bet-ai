@@ -51,7 +51,7 @@ The app uses exactly **two typefaces**, both self-hosted through Vite (no font C
 - **Geist Variable** (`--font-sans`, via `@fontsource-variable/geist`) is everything else: body, labels, buttons, chips, tabs, badges, and every figure.
 - **Figures and codes** use `--font-figure` (an alias of `--font-sans`) with `font-variant-numeric: var(--numeric-figure)` (`tabular-nums`). Geist Mono was removed on 2026-12-16. Geist has tabular figures but no slashed zero, so `slashed-zero` and the old body `ss01` / `cv11` settings were dropped (they did nothing).
 - **Page title:** Instrument Serif 400 at `--text-3xl` (see above). `.display` (`--text-4xl`) is Geist 600.
-- **Sign-in headline:** Instrument Serif 400 at `--text-hero` (`clamp(2.25rem, 1.4rem + 2.4vw, 3.25rem)`, 36 px at 375 wide, 52 px from about 1100 wide), leading 1.04, tracking -0.01em, in a card 32rem wide at most with a 26rem text column. Other sign-in titles use `--text-2xl`.
+- **Sign-in headline:** Instrument Serif 400 at `clamp(2.375rem, 1.2rem + 3.6vw, 4.5rem)` (38 px on phones, 72 px at 1440 wide), leading 1.04, tracking -0.01em, at most 13 em wide, on the brand side of the sign-in (since 2026-12-17, see "Sign-in style" below). Other sign-in titles use `--text-3xl` on the form side.
 - **h2 and section titles:** `--text-xl`, 560, -0.015em (`.f-section__title`, `--weight-heading`). **Card titles:** `--text-lg`, 540. **Body:** 420 at line height 1.55, measure about 65ch. `em` in body text stays upright Geist at 540.
 - **Figures** (odds, stakes, EUR, percentages, counts) use `.figure`: Geist with tabular figures, weight 500, right-aligned in columns. Size carries the hierarchy, not weight. The one exception is the headline odds on a pick (600). `.tabular` gives tabular figures inside sans text.
 - A guard test (`src/styles/fonts.test.ts`) fails on any mono face or `--font-mono`, on any `font-family` other than the three font tokens, on a `font:` shorthand other than `inherit` and on an inline `fontFamily`. After `vite build`, `scripts/check-font-families.mjs` (part of `npm run build`, and a step in `web-ci.yml`) fails unless the built CSS declares exactly the two families plus the local fallback, fails when any `font-family` rule or `--font-*` token does not use a token or start with one of the two families, and fails when there is no build.
@@ -63,11 +63,13 @@ The app uses exactly **two typefaces**, both self-hosted through Vite (no font C
 | Instrument Serif | `@fontsource/instrument-serif` | 5.3.1 | SIL Open Font License 1.1 | Copyright 2022 The Instrument Serif Project Authors |
 | Geist | `@fontsource-variable/geist` | 5.3.0 | SIL Open Font License 1.1 | Copyright 2024 The Geist Project Authors (Vercel) |
 
-**The hand-drawn stroke.** One accent-colour swash under the word "decide" in the sign-in headline. It is the only underline drawn this way in the app and appears on that screen only. Decorative (`aria-hidden`), the word itself stays plain `--color-text`. It draws in once per mount over `--dur-draw` (560 ms) after `--dur-base`, never on hover or focus, and is still (fully drawn) under reduced motion. Thicker and without its taper under `prefers-contrast: more`, `CanvasText` in forced colours.
+**The hand-drawn stroke.** One accent-colour swash under the word "decide" in the sign-in headline. It is the only underline drawn this way in the app and appears on that screen only. Decorative (`aria-hidden`), the word itself stays plain `--color-text`. It draws in once per page load (later steps show it still) over `--dur-draw` (560 ms) after `--dur-base`, never on hover or focus, and is still (fully drawn) under reduced motion. Thicker and without its taper under `prefers-contrast: more`, `CanvasText` in forced colours.
 
-**Accent glow.** `.btn--glow` (`--glow-accent`, `-hover`, `-pressed`) is used only on the Sign in and Try again buttons. Off while loading, under `prefers-contrast: more` and in forced colours. The focus ring is the usual 2 px `--color-focus` outline.
+**Accent glow.** `.btn--glow` (`--glow-accent`, `-hover`, `-pressed`) is not used on the sign-in any more (2026-12-17). The sign-in buttons are solid amber with dark text instead (see "Sign-in style").
 
-**Recessed pill field (recorded, not built).** Sign-in uses the Cognito hosted page, so the app has no email or password fields. If a field is ever built (for example a later Cognito branding task, offline Terraform only): 52 px high, `--radius-pill`, `rgb(0 0 0 / 0.32)` fill, `inset 0 1px 2px rgb(0 0 0 / 0.5)` shadow, 1 px `--glass-rim-soft` rim, label above in Geist `--text-sm` 540, a 44 x 44 Show button with an eye icon and the word, the `--color-focus` ring, and errors as a `--color-danger` border plus linked text.
+**Sign-in style (2026-12-17).** The sign-in is its own place, not the inside of the app: no glass and no card frame. From 960 px wide (and on phones held sideways) a near-black brand side (`--color-base`) holds the lockup, the serif headline and the mark rebuilt large: a white baseline across the side, the amber reading standing on it at 5/9 (as in the mark), ruler ticks every 24 and 120 px and a faint 24 px dot grid. The form side is solid `--color-base-raised`, content at most 26rem. Under 960 px the brand side is a full-bleed top band and the form follows. The picture builds once per page load (line, then the reading rising, all done by 0.8 s), never again on later steps, and is still under reduced motion. On a touch phone a focused field folds the band so the form stays above the keyboard (buttons never fold it, so a tap never lands on a moving target). The Sign in, Save and Try again buttons are solid `--color-accent` with `--color-text-on-accent` (6.9:1): the one solid amber control outside a bet decision, allowed because nothing on these screens is a bet.
+
+**Pill field (sign-in).** 52 px high, `--radius-pill`, `--color-base` fill on the solid form side, a 1 px edge `#686c74` (3:1 against the form side, WCAG 1.4.11), label above in Geist `--text-sm` 540, a 44 px Show button with the word, the `--color-focus` ring, and errors as a `--color-negative` border plus linked text.
 
 - **Eyebrow** (`.eyebrow`): sentence case, `--text-xs`, 540, faint, normal tracking, no dot. Never repeats the page title.
 - **Uppercase** only on the PAPER and DEMO chips (`Chip caps`, Geist text-xs at 0.02em). Everything else is sentence case.
@@ -388,7 +390,7 @@ No spring and no overshoot anywhere: bounce reads as playful or casino-like. `li
 |---|---|---|
 | Sidebar | 16 lockup | `AppNav.tsx`, 44 px home link, mark on the item icon line |
 | Rail | 24 mark only | `AppNav.tsx`, 44 × 44 home link |
-| Sign in | 24 lockup (36 px serif wordmark) | `AuthScreens.tsx`, heads the card; the card ends with the mark rebuilt as a hairline with the tick at two thirds |
+| Sign in | 24 lockup (36 px serif wordmark) | `AuthScreens.tsx`, top of the brand side; the brand side also shows the mark rebuilt large (baseline and amber reading) |
 | Favicon | 16 grid on a 3.5 radius tile | `public/favicon.svg`, `favicon-32.png`, `favicon.ico` (16, 32, 48) |
 | Desktop app | 1024 grid: body 824 at inset 100, radius 185, mark on a 48 module (432 × 384, about 52 percent of the body) | `public/icons/icon-192.png`, `icon-512.png` |
 | Maskable, Apple | full bleed, mark on a 60 module (540 × 480), farthest corner 382 from the centre, inside the 410 safe circle | `icons/icon-maskable-*.png`, `apple-touch-icon.png` (180) |
@@ -398,7 +400,7 @@ The PNGs and the ICO are built from the masters with `npm run icons -w @bet-ai/w
 
 **Wordmark.** "bet-ai" in lowercase, Instrument Serif 400, "bet-" upright and "ai" in the true italic, tracking 0, at 1.5 × the mark height (24 next to a 16 mark, 36 next to a 24 mark). The line sits on the text baseline and the word starts 4 modules (half the mark height, 8 at 16) after the mark. Never set it in caps, never split "bet" and "ai" by colour or weight (the italic is the only difference).
 
-**Clear space.** At least 4 modules (half the mark height) on every side of the lockup: 8 at 16, 12 at 24. The sidebar link leaves 14 above and below the 16 mark, the sign in card 40 above and 24 below the 24 lockup.
+**Clear space.** At least 4 modules (half the mark height) on every side of the lockup: 8 at 16, 12 at 24. The sidebar link leaves 14 above and below the 16 mark, the sign-in brand side 48 around the 24 lockup (the gutter on phones).
 
 **Do.** Keep the tick amber and the line neutral in colour. Keep the tick off centre and on the line. Size by height on whole-pixel modules. Let the link or the word name it.
 
