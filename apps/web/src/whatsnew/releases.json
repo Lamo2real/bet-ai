@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-17-download-button",
+    "date": "2026-12-17",
+    "title": "Download the app in one click",
+    "changes": [
+      {
+        "id": "download-button",
+        "kind": "new",
+        "title": "A Download button at the top",
+        "plain": "In a browser on a Mac, Windows or Linux computer, the top bar now has a Download button for your computer, for example Download for Mac. One click downloads the app straight away. After that the button is gone in this browser, and a short message says how to open it the first time. You can always download it again from Get the app. Phones and tablets do not show it, and it never shows inside the app itself.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      },
+      {
+        "id": "get-app-fallback",
+        "kind": "improved",
+        "title": "Get the app works when GitHub is slow",
+        "plain": "If the Get the app page cannot check GitHub, the Mac, Windows and Linux buttons still download the app directly, instead of sending you to a GitHub page."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-ai-analyst",
     "date": "2026-12-16",
     "title": "Choose your own AI model",
@@ -216,7 +237,7 @@
     "changes": [
       {
         "id": "pick-alert-words",
-        "kind": "better",
+        "kind": "improved",
         "title": "Alerts use the same words as the app",
         "plain": "Alerts about a new pick now say New pick and show the confidence as a number out of 100. Alerts about a settled bet say pick instead of tip, like the rest of the app."
       }
@@ -235,7 +256,7 @@
       },
       {
         "id": "demo-practice",
-        "kind": "better",
+        "kind": "improved",
         "title": "Practice data on the test site for your own account",
         "plain": "On the test site, your own account can now get made-up DEMO tips and a practice wallet. It is practice only, no real money."
       }

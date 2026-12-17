@@ -101,15 +101,16 @@ test.describe('Get the app when nothing is published', () => {
     await openPage(page, '/get-app', 'Get the app');
     const primary = page.locator('section#this-device');
     await expect(primary.getByText('Coming soon')).toBeVisible();
-    await expect(page.locator('a[href*="/releases/download/"]')).toHaveCount(0);
+    // The top bar download uses fixed links on purpose; the page itself offers none.
+    await expect(page.locator('main a[href*="/releases/download/"]')).toHaveCount(0);
     await shot(page, 'desktop-1440x900-mac-nothing-published');
   });
 
-  test('GitHub unreachable: the button opens the release page', async ({ page }) => {
+  test('GitHub unreachable: the button still links straight to the fixed file', async ({ page }) => {
     await mockRelease(page, 'down');
     await openPage(page, '/get-app', 'Get the app');
-    const link = page.locator('section#this-device').getByRole('link', { name: /^Download for Mac on GitHub/ });
-    await expect(link).toHaveAttribute('href', 'https://github.com/Lamo2real/bet-ai/releases/tag/desktop-latest');
+    const link = page.locator('section#this-device').getByRole('link', { name: 'Download for Mac' });
+    await expect(link).toHaveAttribute('href', `${DOWNLOAD}bet-ai-mac-universal.dmg`);
     await shot(page, 'desktop-1440x900-mac-github-unreachable');
   });
 

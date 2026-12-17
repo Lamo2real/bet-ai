@@ -97,13 +97,26 @@ describe('Get the app', () => {
     }
   });
 
-  it('when GitHub cannot be reached, the buttons open the release page instead', async () => {
+  it('when GitHub cannot be reached, the main installers still link straight to the fixed files', async () => {
     setUserAgent(MAC);
     stubRelease('unreachable');
     renderPage();
-    const link = await screen.findByRole('link', { name: /^Download for Mac on GitHub/ });
-    expect(link).toHaveAttribute('href', RELEASE_PAGE);
-    expect(screen.getByText(/could not check which downloads are ready/)).toBeInTheDocument();
+    const primary = screen.getByRole('heading', { name: 'bet-ai for Mac' }).closest('section')!;
+    const link = await within(primary).findByRole('link', { name: 'Download for Mac' });
+    expect(link).toHaveAttribute('href', `https://github.com/Lamo2real/bet-ai/releases/download/desktop-latest/${FILE_NAMES['mac-dmg']}`);
+    expect(screen.getByText(/could not check GitHub just now/)).toBeInTheDocument();
+  });
+
+  it('when GitHub cannot be reached, files without a fixed link open the release page', async () => {
+    setUserAgent(WINDOWS);
+    stubRelease('unreachable');
+    renderPage();
+    const primary = screen.getByRole('heading', { name: 'bet-ai for Windows' }).closest('section')!;
+    expect(await within(primary).findByRole('link', { name: 'Download for Windows' })).toHaveAttribute(
+      'href',
+      `https://github.com/Lamo2real/bet-ai/releases/download/desktop-latest/${FILE_NAMES['windows-exe']}`,
+    );
+    expect(within(primary).getByRole('link', { name: /^Windows installer for workplaces \(MSI\) on GitHub/ })).toHaveAttribute('href', RELEASE_PAGE);
   });
 
   it('on an iPhone: Add to Home Screen steps, no download button', async () => {

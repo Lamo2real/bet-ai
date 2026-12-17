@@ -16,6 +16,7 @@ import {
   type DesktopRelease,
   type FileKey,
 } from './release';
+import { DIRECT_DOWNLOADS, markDownloaded, type DirectDownload } from './directDownload';
 import './getapp.css';
 
 /**
@@ -72,6 +73,13 @@ const DOWNLOADS: Record<'mac' | 'windows' | 'linux', DownloadDef[]> = {
   ],
 };
 
+/** The files with a fixed public link, used when the release's file list cannot be read. */
+const DIRECT_BY_KEY: Partial<Record<FileKey, DirectDownload>> = {
+  'mac-dmg': DIRECT_DOWNLOADS.mac,
+  'windows-exe': DIRECT_DOWNLOADS.windows,
+  'linux-appimage': DIRECT_DOWNLOADS.linux,
+};
+
 /** For links that open a new tab: said to screen readers, not shown. */
 function NewTab() {
   return <span className="visually-hidden"> (opens in a new tab)</span>;
@@ -88,6 +96,8 @@ function DownloadButton({
   primary: boolean;
 }) {
   const file = release?.files[def.key];
+  // A download from this page counts too: the top bar button goes away. This page keeps its links.
+  const onDownload = () => markDownloaded();
   const size = file ? formatSize(file.sizeBytes) : null;
   if (!release) {
     return (
@@ -99,6 +109,28 @@ function DownloadButton({
     );
   }
   if (!release.reachable) {
+    // GitHub's file list could not be read (blocked, offline, rate limit). The three main installers
+    // have fixed names on a public release, so link to them directly; the others open the release page.
+    const direct = DIRECT_BY_KEY[def.key];
+    if (direct) {
+      return (
+        <div className="getapp-dl">
+          <a
+            className={['btn', primary ? 'btn--primary' : 'btn--secondary', primary ? 'btn--lg' : 'btn--md'].join(' ')}
+            href={direct.url}
+            download={direct.fileName}
+            data-file={direct.fileName}
+            onClick={onDownload}
+          >
+            <span className="btn__icon">
+              <Download aria-hidden="true" />
+            </span>
+            <span className="btn__label">{def.label}</span>
+          </a>
+          <p className="getapp-dl__hint">{def.hint}</p>
+        </div>
+      );
+    }
     return (
       <div className="getapp-dl">
         <a className={['btn', primary ? 'btn--primary' : 'btn--secondary', 'btn--md'].join(' ')} href={RELEASE_PAGE} target="_blank" rel="noopener noreferrer">
@@ -132,6 +164,7 @@ function DownloadButton({
         href={file.url}
         download={file.name}
         data-file={FILE_NAMES[def.key]}
+        onClick={onDownload}
       >
         <span className="btn__icon">
           <Download aria-hidden="true" />
@@ -360,7 +393,7 @@ export default function GetAppPage() {
                 </p>
                 <SystemBlock system={desktopSystem} release={release} primary />
                 {release && !release.reachable ? (
-                  <p className="getapp-dl__hint">We could not check which downloads are ready, so these links open the download page on GitHub.</p>
+                  <p className="getapp-dl__hint">We could not check GitHub just now, so the size and date are missing. The download still works.</p>
                 ) : null}
                 <Updated release={release} />
                 {desktopSystem !== 'linux' ? <FirstOpenSteps system={desktopSystem} /> : null}

@@ -14,6 +14,10 @@ const firstGap = (d) => {
   return p ? px(p[1].y - (p[0].y + p[0].h)) : '[TBD]';
 };
 
+/** The top bar Download button, tablet and desktop (it never shows on phones). */
+const dlSize = ({ tablet: T, desktop: D }) =>
+  [T, D].map((v) => (v.download ? `${v.download.w} × ${v.download.h}` : 'none')).join(' / ');
+
 function shellTable(data) {
   const { phone: P, tablet: T, desktop: D } = data;
   return ['SHELL', [
@@ -125,6 +129,7 @@ export const SHEETS = [
       [6, 'Every tab and item is at least T1 = 44 × 44.'],
       [7, 'Brand (2026-12-16): the mark "the reading" on a 9 × 8 module grid, no tile. Sidebar: BM = 16 tall (2 px modules, 18 × 16) with the wordmark BW = 22 (Geist 560, −0.025em) 8 after it, the line on the text baseline, on a 44 tall home link named "bet-ai, Home" whose padding S3 = 12 puts the mark on the icon line; the tag line under it is 16, so the brand block is 60. Rail: the mark alone at BR = 24 (3 px modules) centred on a 44 × 44 home link, 12 above the first tab. The bar has no mark.'],
       [8, 'Stop betting (2026-12-16, PRD FR-4): the last item of the System group in the rail (Stop) and the sidebar, and the last link of the phone More sheet, also after People for the administrator. Same item box (NT, SI) as every other item; only the icon takes the danger colour, with the word beside it. A link to the Emergency stop leaf with the switch focused, never the current item and never a toggle. Measured as the administrator (People shown, with the brand home link above): the rail items end at 754 of 1080, the sidebar items at 756 of 868: no scrolling.'],
+      [9, 'Download (2026-12-17): before Search in a browser tab on a computer, until clicked once. DL = T1 tall, accent hairline pill, label from 1360, a round icon below. Centred like the bell, so H1 does not change.'],
       [0, 'Phone content clears the bar: bottom pad = NB + BO + 16 (88, or 102 on Face ID phones). Top bar: one row, title left, chips and bell in a fixed right column on the last baseline, 24 to the content, the same height on every page (an empty eyebrow line keeps it); sticky from 768.'],
     ],
     marks: [[1, 'phone', 'nav'], [2, 'tablet', 'nav'], [5, 'tablet', 'main'], [6, 'desktop', 'nav'], [7, 'desktop', 'nav']],
@@ -152,6 +157,7 @@ export const SHEETS = [
         ['BW', 'wordmark size = BM × 1.375', '22'],
         ['BG', 'mark to word = BM ÷ 2', '8'],
         ['BR', 'brand mark h, rail', '24 (module 3)'],
+        ['DL', 'download t/d', dlSize(data)],
       ]],
       radiusTable([
         ['RB', 'bar-radius = BT ÷ 2 + BP', '30'],
