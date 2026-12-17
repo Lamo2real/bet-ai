@@ -49,6 +49,8 @@ export type ControlSpec =
   | { type: 'image' }
   /** The big STOP BETTING switch (POST /v1/stop). */
   | { type: 'stop' }
+  /** AI analyst model: Off plus radio cards grouped by provider, from GET /v1/meta aiModels. */
+  | { type: 'ai-model' }
   | { type: 'text'; inputMode: 'email' | 'text'; placeholder: string };
 
 export interface DangerPrompt {
@@ -112,6 +114,8 @@ export interface Branch {
   widget?: 'connected-accounts' | 'glass-sample';
   /** False hides "Reset this branch to safe values". */
   resettable?: boolean;
+  /** Words on the reset button, when "Reset ... to safe values" reads oddly for this branch. */
+  resetLabel?: string;
 }
 
 export interface Tree {

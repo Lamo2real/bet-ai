@@ -13,11 +13,13 @@ from sqlalchemy.orm import Session, sessionmaker
 from betai.adapters import AdapterRegistry
 from betai.api.config import AppConfig
 from betai.api.middleware import RequestLimiter
-from betai.services.execution import ExecutionDeps, IntentHandoff
 from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
+    from betai.ai.keys import MemoryKeys
+    from betai.ai.runner import AnalystRunner
     from betai.api.auth import UserResolver
+    from betai.services.execution import ExecutionDeps, IntentHandoff
 
 #: The ``{id}`` path parameter of every route: a non-empty id of at most 128 characters.
 IdPath = Annotated[str, Path(min_length=1, max_length=128)]
@@ -37,6 +39,8 @@ class RateLimits:
     accept_per_minute: int = 10
     accept_per_user_per_minute: int = 5
     reject_per_user_per_minute: int = 30
+    #: AI analyst requests per signed-in user per minute (the daily and monthly caps are in the database).
+    ai_per_user_per_minute: int = 6
 
 
 @dataclass
@@ -51,6 +55,10 @@ class AppContext:
     rate_limits: RateLimits = field(default_factory=RateLimits)
     #: ``None``: paper bets are placed in this process. Otherwise the queue sender (AWS).
     handoff: IntentHandoff | None = None
+    #: ``None``: the AI analyst is off. Otherwise how jobs are run (queue on AWS, in process locally).
+    ai_runner: AnalystRunner | None = None
+    #: Local only: what the "AI keys" stand-in was given (never used on AWS).
+    ai_local_keys: MemoryKeys | None = None
 
 
 def get_ctx(request: Request) -> AppContext:
@@ -69,6 +77,10 @@ def get_session(ctx: AppContext = Depends(get_ctx)) -> Iterator[Session]:
 
 def execution_deps(ctx: AppContext, session: Session) -> ExecutionDeps:
     """What ACCEPT BET and DON'T BET hand to the execution service for one request."""
+    # Imported here so modules that only need the request context (the AI keys function reuses the
+    # claims check in betai.api.auth) never load the execution service.
+    from betai.services.execution import ExecutionDeps
+
     return ExecutionDeps(
         session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now, handoff=ctx.handoff
     )

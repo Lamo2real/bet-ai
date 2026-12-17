@@ -1,5 +1,61 @@
 [
   {
+    "id": "2026-12-16-ai-analyst",
+    "date": "2026-12-16",
+    "title": "Choose your own AI model",
+    "changes": [
+      {
+        "id": "ai-model-setting",
+        "kind": "new",
+        "title": "Choose your AI model in Settings",
+        "plain": "In Settings, Picks & Strategy, AI analyst, you can pick the AI model you want, for example Claude Fable 5.2, Claude Fable 5.1, Claude Opus 5.5 or GPT-6.3 Astra. Click one and it is saved. Each provider says Ready, or Waiting for a key from your administrator. Off means no AI model is asked.",
+        "path": "/settings/picks/ai",
+        "anchor": "ai-model"
+      },
+      {
+        "id": "ai-analyst-pick",
+        "kind": "new",
+        "title": "Ask the AI about a pick",
+        "plain": "On a pick's page, Ask the AI writes a short read of the pick in plain words, or answers your question. A link at the top of the pick jumps straight there. Facts show the pick's own numbers, apart from the AI's guesses. The AI only sees the pick, never your money or your account, and it cannot place a bet. It is AI written, can be wrong and is not financial advice. There is a small daily limit."
+      },
+      {
+        "id": "ai-keys-admin",
+        "kind": "new",
+        "title": "AI keys for the administrator",
+        "plain": "The administrator adds the key for each AI provider on a new AI keys and limits page, and sets how many questions are allowed. A saved key is never shown again: the page only says whether it is set and its last 4 characters.",
+        "path": "/admin/ai",
+        "anchor": "ai-keys"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-get-the-app",
+    "date": "2026-12-16",
+    "title": "bet-ai on your computer",
+    "changes": [
+      {
+        "id": "get-the-app",
+        "kind": "new",
+        "title": "Get the app for Mac, Windows and Linux",
+        "plain": "A new Get the app page knows which computer you use and shows one download button for it: a DMG for a Mac, an installer for Windows, and an AppImage or .deb for Linux. The app opens bet-ai in its own window with its own icon. It is not signed yet, so the page shows the extra steps your computer asks for the first time. A download that is not ready yet says Coming soon. When you use the app and a newer version is out, it tells you.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      },
+      {
+        "id": "get-the-app-phones",
+        "kind": "new",
+        "title": "Add bet-ai to your Home Screen",
+        "plain": "On an iPhone, iPad or Android phone, the same page shows the steps to add bet-ai to your Home Screen. There is no store app. In Chrome and Edge on a computer, you can also install it straight from the browser."
+      },
+      {
+        "id": "get-the-app-menu",
+        "kind": "new",
+        "title": "Get the app in the menu",
+        "plain": "Get the app is next to Sign out in the side menu, and in More on a phone. Home shows a small tip about it until you close it."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-own-sign-in",
     "date": "2026-12-16",
     "title": "Sign in right here, and a cleaner bar on phones",

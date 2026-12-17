@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, MonitorDown, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -54,6 +54,24 @@ export const STOP_ITEM: NavItem = {
   description: 'Emergency stop. Opens the switch that blocks every new bet.',
   section: 'system',
 };
+
+/**
+ * Get the app: downloads for Mac, Windows and Linux, and Home Screen steps for phones. It sits with the
+ * account actions (next to Sign out in the sidebar and rail, before Sign out in the phone More sheet)
+ * rather than in the page list, and the search palette offers it as a page.
+ */
+export const GET_APP_ITEM: NavItem = {
+  key: 'get-app',
+  to: '/get-app',
+  label: 'Get the app',
+  short: 'Get app',
+  icon: MonitorDown,
+  description: 'bet-ai in its own window on your computer or phone.',
+  section: 'system',
+};
+
+/** Every page the search palette offers, in navigation order. */
+export const PALETTE_PAGES: NavItem[] = [...NAV_ITEMS, GET_APP_ITEM];
 
 export const SECTION_LABELS: Record<NavItem['section'], string> = {
   today: 'Today',

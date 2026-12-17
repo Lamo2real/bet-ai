@@ -336,3 +336,23 @@ describe('Settings on a desktop', () => {
     expect(within(leaf).getByRole('textbox')).toBeDisabled();
   });
 });
+
+describe('Settings: AI analyst model', () => {
+  it('lists every model from meta grouped by provider, and one click saves picks.aiModel', async () => {
+    const api = fakeApi();
+    renderSettings('/settings/picks/ai');
+    const off = await screen.findByRole('radio', { name: /^Off/ });
+    expect(off).toBeChecked();
+    expect(screen.getByRole('group', { name: 'Anthropic (Claude)' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'OpenAI (GPT)' })).toBeInTheDocument();
+    for (const m of META_FIXTURE.aiModels) {
+      expect(screen.getByRole('radio', { name: new RegExp(m.displayName.replace(/[.()]/g, '\\$&')) })).toBeInTheDocument();
+    }
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: /GPT-6\.3 Astra/ }));
+    await waitFor(() => expect(api.settings.picks.aiModel).toBe('gpt-6.3-astra'));
+    expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ picks: { aiModel: 'gpt-6.3-astra' } });
+    await user.click(screen.getByRole('radio', { name: /Claude Fable 5\.2/ }));
+    await waitFor(() => expect(api.settings.picks.aiModel).toBe('claude-fable-5-2'));
+  });
+});

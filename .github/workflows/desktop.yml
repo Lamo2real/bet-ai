@@ -1,0 +1,366 @@
+# Desktop apps (apps/desktop, Tauri v2): builds bet-ai for macOS (universal DMG), Windows (setup exe and
+# MSI) and Linux (AppImage and deb). On main, or when started by hand on main, it publishes the files to
+# the GitHub Release "desktop-latest", replaced each time, so the download links never change:
+#   https://github.com/<owner>/<repo>/releases/download/desktop-latest/<file>
+# Pull requests only build (no publish), so a broken build shows before it reaches main. Pull requests
+# ALWAYS build unsigned and never see a signing secret: their build runs code from the pull request
+# branch (build.rs, npm packages), which must never be able to read a certificate.
+#
+# Signing is optional. Nothing here creates or reads a secret value in a script. When the secrets below
+# exist, the build signs (and on macOS notarizes); when they do not, it builds unsigned and the release
+# notes and latest.json say so. Secret names (see apps/desktop/README.md):
+#   macOS:   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, and for notarization
+#            either APPLE_API_ISSUER + APPLE_API_KEY + APPLE_API_KEY_P8, or APPLE_ID + APPLE_PASSWORD + APPLE_TEAM_ID
+#   Windows: WINDOWS_CERTIFICATE (base64 .pfx), WINDOWS_CERTIFICATE_PASSWORD
+# Put them in a GitHub environment with required reviewers that only main may use (apps/desktop/README.md).
+#
+# Rust packages: when apps/desktop/src-tauri/Cargo.lock is committed, every build uses exactly those
+# versions (--locked). Until then the Linux job uploads the Cargo.lock it resolved as the artifact
+# "cargo-lock", ready to review and commit.
+# Optional repository variables BETAI_APP_URL and BETAI_AUTH_ORIGINS override apps/desktop/desktop.config.json.
+name: Desktop apps
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/brand/**"
+      - "apps/web/public/icons/**"
+      - ".github/workflows/desktop.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/brand/**"
+      - "apps/web/public/icons/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# Runs on main are never cancelled (a half published release would be worse than a late one).
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            platform: mac
+            os: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            bundle_dir: universal-apple-darwin/release/bundle
+            args: --target universal-apple-darwin --bundles dmg
+          - name: Windows
+            platform: windows
+            os: windows-latest
+            rust_targets: ""
+            bundle_dir: release/bundle
+            args: --bundles nsis,msi
+          # 22.04, not latest: an AppImage only runs on systems with at least the glibc it was built with.
+          - name: Linux
+            platform: linux
+            os: ubuntu-22.04
+            rust_targets: ""
+            bundle_dir: release/bundle
+            args: --bundles appimage,deb
+    defaults:
+      run:
+        shell: bash
+    env:
+      BETAI_APP_URL: ${{ vars.BETAI_APP_URL }}
+      BETAI_AUTH_ORIGINS: ${{ vars.BETAI_AUTH_ORIGINS }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
+        with:
+          toolchain: stable
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+          key: ${{ matrix.platform }}
+
+      - name: Linux build packages
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+
+      - name: Install the Tauri command line tool
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: Locked Rust packages when Cargo.lock is committed
+        id: lock
+        run: |
+          if [ -f apps/desktop/src-tauri/Cargo.lock ]; then echo "flag=--locked" >> "$GITHUB_OUTPUT"; else echo "flag=" >> "$GITHUB_OUTPUT"; echo "::warning::apps/desktop/src-tauri/Cargo.lock is not committed yet: Rust packages are resolved fresh. Commit the cargo-lock artifact."; fi
+
+      - name: Unit tests (navigation allowlist)
+        if: matrix.platform == 'linux'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test ${{ steps.lock.outputs.flag }}
+
+      - name: Keep the resolved Cargo.lock
+        if: matrix.platform == 'linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-lock
+          path: apps/desktop/src-tauri/Cargo.lock
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Only says whether a secret exists. The values go straight to the tools that need them.
+      # Pull requests never sign (see the top of this file).
+      - name: Check for signing secrets
+        id: signing
+        env:
+          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+          HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' && secrets.APPLE_SIGNING_IDENTITY != '' }}
+          HAS_APPLE_API: ${{ secrets.APPLE_API_ISSUER != '' && secrets.APPLE_API_KEY != '' && secrets.APPLE_API_KEY_P8 != '' }}
+          HAS_APPLE_ID: ${{ secrets.APPLE_ID != '' && secrets.APPLE_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
+          HAS_WINDOWS_CERT: ${{ secrets.WINDOWS_CERTIFICATE != '' && secrets.WINDOWS_CERTIFICATE_PASSWORD != '' }}
+        run: |
+          signed=false
+          if [ "$IS_PULL_REQUEST" = "true" ]; then
+            HAS_APPLE_CERT=false; HAS_APPLE_API=false; HAS_APPLE_ID=false; HAS_WINDOWS_CERT=false
+          fi
+          case "${{ matrix.platform }}" in
+            mac)
+              if [ "$HAS_APPLE_CERT" = "true" ] && { [ "$HAS_APPLE_API" = "true" ] || [ "$HAS_APPLE_ID" = "true" ]; }; then signed=true; fi
+              ;;
+            windows)
+              if [ "$HAS_WINDOWS_CERT" = "true" ]; then signed=true; fi
+              ;;
+          esac
+          echo "signed=$signed" >> "$GITHUB_OUTPUT"
+          echo "apple_api=$HAS_APPLE_API" >> "$GITHUB_OUTPUT"
+          echo "Signing for ${{ matrix.name }}: $signed"
+
+      - name: Import the Windows signing certificate
+        id: wincert
+        if: matrix.platform == 'windows' && steps.signing.outputs.signed == 'true'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString -String $env:WINDOWS_CERTIFICATE_PASSWORD -Force -AsPlainText
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          Remove-Item $pfx
+          $config = @{ bundle = @{ windows = @{ certificateThumbprint = $cert.Thumbprint; digestAlgorithm = "sha256"; timestampUrl = "http://timestamp.digicert.com" } } } | ConvertTo-Json -Depth 5
+          $path = Join-Path $env:RUNNER_TEMP "signing.json"
+          Set-Content -Path $path -Value $config
+          "config=$path" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        working-directory: apps/desktop
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+          APPLE_API_MODE: ${{ steps.signing.outputs.apple_api }}
+          WIN_SIGNING_CONFIG: ${{ steps.wincert.outputs.config }}
+          LOCK_FLAG: ${{ steps.lock.outputs.flag }}
+          APPLE_CERTIFICATE: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          APPLE_SIGNING_IDENTITY: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_SIGNING_IDENTITY || '' }}
+          APPLE_API_ISSUER: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_ISSUER || '' }}
+          APPLE_API_KEY: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY || '' }}
+          APPLE_API_KEY_P8: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_API_KEY_P8 || '' }}
+          APPLE_ID: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ matrix.platform == 'mac' && github.event_name != 'pull_request' && secrets.APPLE_TEAM_ID || '' }}
+        run: |
+          extra=()
+          if [ "${{ matrix.platform }}" = "mac" ]; then
+            if [ "$SIGNED" = "true" ]; then
+              if [ "$APPLE_API_MODE" = "true" ]; then
+                key_path="$RUNNER_TEMP/AuthKey.p8"
+                printf '%s' "$APPLE_API_KEY_P8" > "$key_path"
+                export APPLE_API_KEY_PATH="$key_path"
+                unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+              else
+                unset APPLE_API_ISSUER APPLE_API_KEY
+              fi
+            else
+              # Unsigned: the config's ad-hoc identity ("-") is used. Empty variables would confuse the bundler.
+              unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+            fi
+            unset APPLE_API_KEY_P8
+          else
+            unset APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_API_ISSUER APPLE_API_KEY APPLE_API_KEY_P8 APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+          fi
+          if [ -n "$WIN_SIGNING_CONFIG" ]; then extra+=(--config "$WIN_SIGNING_CONFIG"); fi
+          # Arguments after -- go to cargo: --locked once Cargo.lock is committed.
+          if [ -n "$LOCK_FLAG" ]; then extra+=(-- "$LOCK_FLAG"); fi
+          npx tauri build ${{ matrix.args }} "${extra[@]}"
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Collect the files under stable names
+        env:
+          BUNDLE: apps/desktop/src-tauri/target/${{ matrix.bundle_dir }}
+          PLATFORM: ${{ matrix.platform }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          # No -u: macOS runners may use bash 3.2, where empty arrays count as unset.
+          set -eo pipefail
+          mkdir -p out
+          one() {
+            # Exactly one file must match, or the build output is not what we expect.
+            local matches=()
+            local f
+            while IFS= read -r f; do matches+=("$f"); done < <(compgen -G "$1" || true)
+            if [ "${#matches[@]}" -ne 1 ]; then echo "::error::Expected one file for $1, found ${#matches[@]}: ${matches[*]:-none}"; exit 1; fi
+            cp "${matches[0]}" "out/$2"
+          }
+          case "$PLATFORM" in
+            mac)
+              one "$BUNDLE/dmg/*.dmg" bet-ai-mac-universal.dmg
+              ;;
+            windows)
+              one "$BUNDLE/nsis/*-setup.exe" bet-ai-windows-x64-setup.exe
+              one "$BUNDLE/msi/*.msi" bet-ai-windows-x64.msi
+              ;;
+            linux)
+              one "$BUNDLE/appimage/*.AppImage" bet-ai-linux-x86_64.AppImage
+              one "$BUNDLE/deb/*.deb" bet-ai-linux-amd64.deb
+              ;;
+          esac
+          printf '{"platform":"%s","signed":%s}\n' "$PLATFORM" "$SIGNED" > "out/meta-$PLATFORM.json"
+          ls -l out
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish to the desktop-latest release
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: desktop-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: desktop-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: apps/desktop/src-tauri/tauri.conf.json
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: desktop-*
+          path: dist
+          merge-multiple: true
+
+      - name: Write SHA256SUMS, latest.json and the release notes
+        run: |
+          set -euo pipefail
+          mkdir -p meta
+          mv dist/meta-*.json meta/
+          (cd dist && sha256sum -- * > ../SHA256SUMS) && mv SHA256SUMS dist/
+          python3 - <<'PY'
+          import json, hashlib, os, datetime
+          version = json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"]
+          signed = {}
+          for name in os.listdir("meta"):
+              m = json.load(open(os.path.join("meta", name)))
+              signed[m["platform"]] = m["signed"]
+          kinds = {
+              "bet-ai-mac-universal.dmg": ("mac", "dmg"),
+              "bet-ai-windows-x64-setup.exe": ("windows", "exe"),
+              "bet-ai-windows-x64.msi": ("windows", "msi"),
+              "bet-ai-linux-x86_64.AppImage": ("linux", "appimage"),
+              "bet-ai-linux-amd64.deb": ("linux", "deb"),
+          }
+          files = []
+          for name in sorted(os.listdir("dist")):
+              if name not in kinds:
+                  continue
+              path = os.path.join("dist", name)
+              platform, kind = kinds[name]
+              files.append({
+                  "name": name,
+                  "platform": platform,
+                  "kind": kind,
+                  "size": os.path.getsize(path),
+                  "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
+                  "signed": bool(signed.get(platform, False)),
+              })
+          latest = {
+              "tag": os.environ["TAG"],
+              "version": version,
+              "commit": os.environ["GITHUB_SHA"],
+              "builtAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "files": files,
+          }
+          json.dump(latest, open("latest.json", "w"), indent=2)
+          lines = [
+              f"bet-ai desktop apps, version {version}, built from {os.environ['GITHUB_SHA'][:7]}.",
+              "",
+              "The app opens the bet-ai web app in its own window. It needs an internet connection. Practice (paper) mode only, not financial advice.",
+              "",
+          ]
+          for platform, label in (("mac", "macOS"), ("windows", "Windows")):
+              if not signed.get(platform, False):
+                  lines.append(f"- {label}: not signed yet. Your computer will warn you the first time. See the Get the app page in bet-ai for the steps.")
+          lines += ["", "Check a download with SHA256SUMS. These files are replaced on every build from main."]
+          open("notes.md", "w").write("\n".join(lines) + "\n")
+          PY
+          cat latest.json
+
+      # The title carries the version: the Get the app page reads it to tell people using an older
+      # installed app that a new version is out.
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 -c 'import json; print(json.load(open("apps/desktop/src-tauri/tauri.conf.json"))["version"])')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Point the stable tag at this commit, then refresh the notes.
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release edit "$TAG" --title "bet-ai desktop apps $VERSION" --notes-file notes.md --latest=false
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "bet-ai desktop apps $VERSION" --notes-file notes.md --latest=false
+          fi
+          gh release upload "$TAG" dist/* --clobber
+          # latest.json last, so it never lists a file that is not there yet.
+          gh release upload "$TAG" latest.json --clobber
+          keep=" latest.json "
+          for f in dist/*; do keep+="$(basename "$f") "; done
+          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r name; do
+            case "$keep" in
+              *" $name "*) ;;
+              *) echo "Removing old file $name"; gh release delete-asset "$TAG" "$name" -y ;;
+            esac
+          done

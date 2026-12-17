@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { ArrowLeft, SearchX } from 'lucide-react';
+import { ArrowLeft, Bot, SearchX } from 'lucide-react';
 import { useBets, useRecommendation } from '../../api/hooks';
 import { ApiClientError } from '../../api/client';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
@@ -8,6 +8,7 @@ import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../
 import { StaleNotice } from '../../components/features/common/QueryState';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
 import { RecommendationCard } from '../../components/features/recommendation/RecommendationCard';
+import { AiAnalystPanel } from '../../components/features/ai/AiAnalystPanel';
 import { formatClock } from '../../components/features/recommendation/recFormat';
 import { BetHistory, BetStateChip } from '../../components/features/bets/BetsView';
 import { ModeChip } from '../../components/features/common/ModeChips';
@@ -74,9 +75,33 @@ export default function RecommendationDetailPage() {
 
   return (
     <PageStack className="detail-page">
-      {back}
+      <div className="detail-top">
+        {back}
+        <a
+          href="#ai-analyst"
+          className="btn btn--ghost btn--sm detail-ai-jump"
+          onClick={(e) => {
+            const target = document.getElementById('ai-analyst');
+            if (!target) return;
+            e.preventDefault();
+            const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+            // Move keyboard and screen reader focus to the section heading too.
+            const heading = document.getElementById('ai-analyst-title');
+            heading?.setAttribute('tabindex', '-1');
+            heading?.focus({ preventScroll: true });
+          }}
+        >
+          <span className="btn__icon">
+            <Bot aria-hidden="true" />
+          </span>
+          <span className="btn__label">Ask the AI about this pick</span>
+        </a>
+      </div>
       <StaleNotice queries={[rec, bets]} />
       <RecommendationCard rec={r} expanded />
+
+      <AiAnalystPanel recId={r.id} />
 
       <Section title="History">
         <LiquidGlass variant="card" className="f-panel">

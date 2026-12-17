@@ -25,9 +25,10 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 | Public IPv4 address | NAT Elastic IP | 0.00 | 3.65 | 0.005 per hour. |
 | KMS | 3 customer keys (data, queues, bookmaker) | 3.00 | 3.00 | 1.00 per key per month. |
 | Secrets Manager | RDS-managed admin secret (dev), plus bookmaker secrets later (prod) | 0.40 | 1.20 | 0.40 per secret per month. |
-| Lambda | API, execution, reconciliation and worker, arm64 | 0.10 | 0.50 | Mostly inside the always-free tier. |
+| Secrets Manager (AI keys) | 2 AI provider key secrets (ADR 0020) | 0.80 | 0.80 | 0.40 per secret per month, created even before a key is added. |
+| Lambda | API, execution, reconciliation, worker, AI analyst and AI keys, arm64 | 0.10 | 0.50 | Mostly inside the always-free tier. |
 | API Gateway HTTP API | under 1 million requests | 0.10 | 0.50 | About 1.00 to 1.30 per million. |
-| SQS, EventBridge Scheduler | 3 queues, disabled schedules (ingestion and reconciliation) | 0.00 | 0.10 | Free at this volume. Enabling the 5-minute reconciliation schedule is about 8,600 invocations a month (free tier), but in dev and test it keeps Aurora from pausing (see the table below). |
+| SQS, EventBridge Scheduler | 5 queues (including the AI queue and its DLQ), disabled schedules (ingestion and reconciliation) | 0.00 | 0.10 | Free at this volume. Enabling the 5-minute reconciliation schedule is about 8,600 invocations a month (free tier), but in dev and test it keeps Aurora from pausing (see the table below). |
 | CloudFront | under 10 GiB out | 0.50 | 1.00 | Always-free tier covers 1 TB out. |
 | S3 | site, data buckets | 0.20 | 1.00 | Grows with raw data. |
 | Cognito | 1 active user | 0.00 | 0.02 | Essentials is free to 10,000 users. Prod Plus tier about 0.02 per active user. |
@@ -39,6 +40,10 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 | **Total (approximate)** | | **about 25** | **about 137** | |
 
 Test costs about the same as dev, only while it exists.
+
+**AI provider bills (not AWS).** Each ask is one model call with at most 6000 output tokens (thinking included on Claude) and a fact sheet of about 1500 to 3000 input tokens. The dearest models (Claude Fable 5.2 at about USD 8 in and 40 out per million tokens, GPT-6.3 Astra in the same range) cost at most about USD 0.27 per ask; Claude Haiku 5.5 well under a cent. With the default monthly cap of 300 asks the worst case is about USD 80 a month (most asks use far fewer output tokens); a provider timeout is counted against the cap, and a job that waited past its deadline is skipped, not run; reused reads (6 hours) cost nothing. The alternative of a NAT gateway so the API Lambda could call the provider itself (about USD 34 a month plus data) was rejected in favour of the analyst Lambda outside the VPC (ADR 0020). The results bucket and AI queue cost cents.
+
+The desktop apps (ADR 0021) add nothing to AWS: they are built by GitHub Actions and hosted on a GitHub Release, both free for a public repository (a private repository would use about 60 to 120 of its included Actions minutes per desktop build, macOS minutes counting ten times). The Get the app page calls the public GitHub API from the visitor's browser, not from AWS. Signing would cost money outside AWS: an Apple Developer Program membership (99 USD a year) and a Windows code signing certificate (from about 200 to 400 USD a year, depending on the issuer).
 
 ## Aurora Serverless v2 versus the earlier RDS draft
 

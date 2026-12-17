@@ -20,6 +20,8 @@ from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session, sessionmaker
 
 from betai.adapters import AdapterRegistry, default_adapters
+from betai.ai.keys import MemoryKeys
+from betai.ai.runner import AnalystRunner
 from betai.api.auth import CognitoVerifier, TokenVerifier, UserResolver
 from betai.api.config import AppConfig, load_config
 from betai.api.deps import AppContext, RateLimits
@@ -31,6 +33,8 @@ from betai.api.middleware import (
     SecurityHeadersMiddleware,
 )
 from betai.api.routes import admin as admin_routes
+from betai.api.routes import ai as ai_routes
+from betai.api.routes import local_ai_keys as local_ai_keys_routes
 from betai.api.routes import local_identity as local_identity_routes
 from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
@@ -60,6 +64,21 @@ def _default_handoff(cfg: AppConfig) -> IntentHandoff | None:
     return SqsIntentHandoff(cfg.execution_queue_url)
 
 
+def _default_ai(cfg: AppConfig) -> tuple[AnalystRunner | None, MemoryKeys | None]:
+    """The AI analyst runner for ``AI_MODE`` (None when off) and, locally, the stand-in key store."""
+    if cfg.ai_mode == "queue" and cfg.ai_queue_url and cfg.ai_results_bucket:
+        from betai.ai.runner import QueueRunner
+
+        return QueueRunner(cfg.ai_queue_url, cfg.ai_results_bucket), None
+    if cfg.ai_mode == "inline":
+        from betai.ai.keys import ChainKeys, EnvKeys, MemoryKeys
+        from betai.ai.runner import InlineRunner
+
+        local = MemoryKeys()
+        return InlineRunner(ChainKeys(local, EnvKeys())), local
+    return None, None
+
+
 def _default_session_factory() -> sessionmaker[Session]:
     from betai.db.session import get_session_factory
 
@@ -80,6 +99,8 @@ def create_app(
     token_verifier: TokenVerifier | None = None,
     rate_limits: RateLimits | None = None,
     handoff: IntentHandoff | None = None,
+    ai_runner: AnalystRunner | None = None,
+    ai_local_keys: MemoryKeys | None = None,
 ) -> FastAPI:
     cfg = config or load_config()
     configure_logging(cfg.log_level_number)
@@ -88,6 +109,7 @@ def create_app(
     if verifier is None and cfg.auth_mode == "cognito" and cfg.cognito is not None:
         verifier = CognitoVerifier(cfg.cognito)
 
+    default_runner, default_local_keys = (None, None) if ai_runner is not None else _default_ai(cfg)
     ctx = AppContext(
         config=cfg,
         session_factory=session_factory or _default_session_factory,
@@ -98,6 +120,8 @@ def create_app(
         limiter=RequestLimiter(),
         rate_limits=rate_limits or RateLimits(),
         handoff=handoff if handoff is not None else _default_handoff(cfg),
+        ai_runner=ai_runner if ai_runner is not None else default_runner,
+        ai_local_keys=ai_local_keys if ai_local_keys is not None else default_local_keys,
     )
 
     @asynccontextmanager
@@ -143,10 +167,13 @@ def create_app(
         recommendation_routes.router,
         settings_routes.router,
         admin_routes.router,
+        ai_routes.router,
+        ai_routes.admin_router,
     ):
         app.include_router(router, responses=ERROR_RESPONSES)
     if cfg.is_local:
         app.include_router(local_identity_routes.router)
+        app.include_router(local_ai_keys_routes.router)
 
     # Outermost first: security headers, CORS (so even 413 and 429 carry CORS headers), rate
     # limit, body size limit. Starlette wraps in reverse order of registration.

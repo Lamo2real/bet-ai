@@ -30,6 +30,7 @@ export const AUDIT_ACTION_TEXT: Record<string, string> = {
   GLOBAL_STOP_OFF: 'Stop betting turned off',
   DEMO_DATA_RESET: 'Demo data cleared',
   DEMO_SEED_COMPLETED: 'Demo data created',
+  AI_LIMITS_CHANGED: 'AI question limits changed',
 };
 
 /**

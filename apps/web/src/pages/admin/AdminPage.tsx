@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Info, UserPlus, Users } from 'lucide-react';
+import { Bot, Info, UserPlus, Users } from 'lucide-react';
 import { errorMessage } from '../../api/client';
 import { personState, usePeople, useInvite, useRemovePerson, useResendInvite, useSetAccess, type Person, type PersonState } from '../../api/admin';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
@@ -10,7 +10,7 @@ import { Field } from '../../components/ui/Field';
 import { EmptyState } from '../../components/ui/States';
 import { StatusChip, type StatusTone } from '../../components/ui/StatusChip';
 import { useToast } from '../../components/ui/Toast';
-import { LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { timeAgo } from '../../lib/format';
 import { AdminGate } from './AdminGate';
 import './admin.css';
@@ -246,6 +246,18 @@ export default function AdminPage() {
           id="invite"
         >
           <AddPerson />
+        </Section>
+        <Section
+          title="AI keys and limits"
+          description="The AI provider keys for the AI analyst, and how many questions people may ask."
+          id="ai"
+          action={
+            <LinkButton to="/admin/ai" icon={<Bot aria-hidden="true" />}>
+              Open AI keys and limits
+            </LinkButton>
+          }
+        >
+          {null}
         </Section>
         <p className="adm-note">
           <Info aria-hidden="true" /> You can look at everyone&apos;s picks, bets and accounts, and switch STOP BETTING on for them. You can

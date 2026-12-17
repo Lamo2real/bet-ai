@@ -19,6 +19,7 @@ import { useNewKeys } from '../../lib/motion/sessionSeen';
 import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, parseDecimal, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
 import { useRouteTransition } from '../../app/useRouteTransition';
+import { GetAppPrompt } from '../getapp/GetAppPrompt';
 import { useViewport } from '../../app/useViewport';
 import './overview.css';
 
@@ -383,6 +384,8 @@ export default function OverviewPage() {
           </LinkButton>
         </div>
       </section>
+
+      <GetAppPrompt />
 
       <SlowNote pending={overview.isPending || recent.isPending} label="Loading your overview" />
       <StaleNotice queries={[overview, recent]} />

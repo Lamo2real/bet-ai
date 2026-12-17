@@ -153,6 +153,8 @@ def remove_user(session: Session, admin_id: str, user_id: str, now: dt.datetime)
     row = _target(session, user_id)
     _refuse_admin(row)
     session.execute(delete(m.Notification).where(m.Notification.user_id == user_id))
+    # AI analyst answers may repeat what the person asked, so they go too (usage counts stay: numbers only).
+    session.execute(delete(m.AiAnalysis).where(m.AiAnalysis.user_id == user_id))
     # The settings row stays: a queued bet must still find STOP BETTING on (a missing row would
     # silently come back as the defaults). Only the personal contact details are cleared.
     current = get_settings_for_update(session, user_id)

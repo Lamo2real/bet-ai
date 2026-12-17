@@ -50,8 +50,10 @@ export const routes: RouteObject[] = [
       // One route for the Settings field and every orchard and tree under it.
       { path: 'settings/*', handle: h('Settings'), lazy: page(() => import('../pages/settings/SettingsPage')) },
       { path: 'admin', handle: h('People'), lazy: page(() => import('../pages/admin/AdminPage')) },
+      { path: 'admin/ai', handle: h('AI keys and limits'), lazy: page(() => import('../pages/admin/AdminAiPage')) },
       { path: 'admin/:id', handle: h('Person'), lazy: page(() => import('../pages/admin/AdminPersonPage')) },
       { path: 'health', handle: h('System health'), lazy: page(() => import('../pages/health/HealthPage')) },
+      { path: 'get-app', handle: h('Get the app'), lazy: page(() => import('../pages/getapp/GetAppPage')) },
       { path: 'help', handle: h('Help'), lazy: page(() => import('../pages/help/HelpPage')) },
       { path: '*', handle: h('Page not found'), lazy: page(() => import('./NotFoundPage')) },
     ],

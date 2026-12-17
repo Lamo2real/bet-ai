@@ -91,6 +91,7 @@ bet-ai/
 │  ├─ tests/                pytest, including parity tests against committed JSON fixtures
 │  └─ openapi.json          generated API contract, committed
 ├─ apps/web/           React 19 + Vite single-page app (liquid-glass design)
+├─ apps/desktop/       Tauri v2 desktop window for macOS, Windows and Linux (opens the web app, ADR 0021)
 ├─ terraform/          Terraform: modules/, envs/{dev,test,prod}, bootstrap/
 ├─ docs/               Product, architecture, security, tests, runbooks, ADRs (see docs/INDEX.md)
 ├─ scripts/            setup.mjs, dev-api.mjs, py.mjs, terraform-check.mjs

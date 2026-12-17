@@ -5,6 +5,10 @@ import './components/ui/ui.css';
 import { App } from './app/App';
 import { setApiBaseUrl } from './api/client';
 import { loadRuntimeConfig } from './auth/config';
+import { captureInstallPrompt } from './lib/installPrompt';
+
+// Before anything else: Chrome and Edge offer "install this app" once, early (Get the app page).
+captureInstallPrompt();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Missing #root element in index.html');

@@ -19,6 +19,7 @@ EXPECTED_TABLES = {
     "model_predictions", "recommendations", "recommendation_evidence", "recommendation_decisions",
     "bet_intents", "bets", "bet_status_events", "settlements", "bet_closing_lines", "notifications",
     "audit_events", "referees", "ingestion_provenance", "ingestion_feed_health", "ingestion_dead_letters",
+    "ai_limits", "ai_usage_daily", "ai_analyses",
 }  # fmt: skip
 
 EXPECTED_INDEXES = {
@@ -33,6 +34,7 @@ EXPECTED_INDEXES = {
     "fixtures_referee_idx",
     "odds_snapshots_selection_time_idx",
     "audit_events_entity_idx",
+    "ai_analyses_user_rec_idx",
 }
 
 

@@ -1,0 +1,9 @@
+/* The page shown for a moment while the desktop app checks the connection. Geist when installed, else the system font. */
+:root { color-scheme: dark; }
+html, body { margin: 0; block-size: 100%; background: #07080b; color: #f4f5f7; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+main { min-block-size: 100%; display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 2rem; text-align: center; }
+img { border-radius: 16px; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+p { margin: 0; max-inline-size: 32rem; color: #b6bac4; line-height: 1.5; }
+button { margin-block-start: 0.5rem; min-block-size: 44px; padding: 0 1.25rem; border-radius: 999px; border: 0; background: #ff5a1f; color: #170700; font: inherit; font-weight: 600; cursor: pointer; }
+button:focus-visible { outline: 2px solid #ffb38f; outline-offset: 3px; }

@@ -21,6 +21,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/ai/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI analyst caps and this month's usage (counts only) */
+        get: operations["limits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the AI analyst caps (per person per day, and the monthly total for everyone) */
+        patch: operations["change_limits"];
+        trace?: never;
+    };
     "/v1/admin/users": {
         parameters: {
             query?: never;
@@ -187,6 +205,23 @@ export interface paths {
         put?: never;
         /** Switch STOP BETTING on for a person */
         post: operations["stop_user_betting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI analyst: is it on, which model you chose, and how many reads you used today */
+        get: operations["usage"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -420,6 +455,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/recommendations/{id}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI reads of this pick you asked for before (newest first, at most 5) */
+        get: operations["analyses"];
+        put?: never;
+        /**
+         * Ask the AI analyst for a read of this pick, or a follow-up answer
+         * @description Writes words only: it never creates a bet intent, never places a bet and never changes a stake or a setting. Uses the model chosen in Settings (picks.aiModel). The answer comes back later: read GET /v1/recommendations/{id}/analysis/{analysisId} until the status is no longer PENDING. A recent read of the same pick by the same model is reused (reused = true). AI written, can be wrong, not financial advice.
+         */
+        post: operations["ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recommendations/{id}/analysis/{analysis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One AI read of this pick (picks up the answer when it is ready) */
+        get: operations["analysis"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/recommendations/{id}/reject": {
         parameters: {
             query?: never;
@@ -562,6 +635,94 @@ export interface components {
             /** Users */
             users: components["schemas"]["AdminUser"][];
         };
+        /** AiKeyReady */
+        AiKeyReady: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ANTHROPIC" | "OPENAI";
+            /** Ready */
+            ready: boolean | null;
+        };
+        /** AiLimitsPatch */
+        AiLimitsPatch: {
+            /** Dailyperperson */
+            dailyPerPerson?: number | null;
+            /** Monthlytotal */
+            monthlyTotal?: number | null;
+        };
+        /** AiLimitsView */
+        AiLimitsView: {
+            /** Bymodelthismonth */
+            byModelThisMonth: components["schemas"]["AiModelUsage"][];
+            /** Dailyperperson */
+            dailyPerPerson: number;
+            /** Monthlytotal */
+            monthlyTotal: number;
+            /** Updatedatutc */
+            updatedAtUtc: string;
+            /** Usedthismonth */
+            usedThisMonth: number;
+            /** Usedtoday */
+            usedToday: number;
+        };
+        /** AiModelInfo */
+        AiModelInfo: {
+            /** Description */
+            description: string;
+            /** Displayname */
+            displayName: string;
+            /** Id */
+            id: string;
+            /**
+             * Legacy
+             * @default false
+             */
+            legacy: boolean;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ANTHROPIC" | "OPENAI";
+        };
+        /** AiModelUsage */
+        AiModelUsage: {
+            /** Inputtokens */
+            inputTokens: number;
+            /** Modelid */
+            modelId: string;
+            /** Outputtokens */
+            outputTokens: number;
+            /** Requests */
+            requests: number;
+        };
+        /** AiProviderInfo */
+        AiProviderInfo: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "ANTHROPIC" | "OPENAI";
+            /** Name */
+            name: string;
+        };
+        /** AiUsageToday */
+        AiUsageToday: {
+            /** Dailylimit */
+            dailyLimit: number;
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Keys
+             * @default []
+             */
+            keys: components["schemas"]["AiKeyReady"][];
+            /** Modelid */
+            modelId: string | null;
+            /** Usedtoday */
+            usedToday: number;
+        };
         /** AlertChannels */
         AlertChannels: {
             email: components["schemas"]["EmailChannel"];
@@ -599,6 +760,81 @@ export interface components {
             oddsMoved: boolean;
             /** Risklimit */
             riskLimit: boolean;
+        };
+        /** Analysis */
+        Analysis: {
+            /** Answer */
+            answer: string | null;
+            /** Createdatutc */
+            createdAtUtc: string;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Facts */
+            facts: components["schemas"]["AnalysisFact"][];
+            /** Finishedatutc */
+            finishedAtUtc: string | null;
+            /** Hidden */
+            hidden: number;
+            /** Id */
+            id: string;
+            /** Inferences */
+            inferences: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "READ" | "QUESTION";
+            /** Message */
+            message: string | null;
+            /** Modelid */
+            modelId: string;
+            /** Modelname */
+            modelName: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "ANTHROPIC" | "OPENAI";
+            /** Recommendationid */
+            recommendationId: string;
+            /** Reused */
+            reused: boolean;
+            /** Servedby */
+            servedBy: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "PENDING" | "DONE" | "NO_KEY" | "REFUSED" | "FAILED";
+        };
+        /** AnalysisFact */
+        AnalysisFact: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+            /**
+             * Value
+             * @default
+             */
+            value: string;
+        };
+        /** AnalysisListResponse */
+        AnalysisListResponse: {
+            /** Analyses */
+            analyses: components["schemas"]["Analysis"][];
+        };
+        /** AnalysisRequest */
+        AnalysisRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "READ" | "QUESTION";
+            /** Question */
+            question?: string | null;
         };
         /**
          * ApiError
@@ -1089,6 +1325,10 @@ export interface components {
         };
         /** MetaResponse */
         MetaResponse: {
+            /** Aimodels */
+            aiModels: components["schemas"]["AiModelInfo"][];
+            /** Aiproviders */
+            aiProviders: components["schemas"]["AiProviderInfo"][];
             defaultSettings: components["schemas"]["Settings"];
             /** Markets */
             markets: ("ANYTIME_GOALSCORER" | "PLAYER_SHOTS" | "PLAYER_SHOTS_ON_TARGET" | "PLAYER_ASSIST" | "PLAYER_PASSES" | "PLAYER_TACKLES")[];
@@ -1292,6 +1532,8 @@ export interface components {
          * @description Orchard 2: Picks and Strategy.
          */
         PicksSettings: {
+            /** Aimodel */
+            aiModel?: string | null;
             /** Bookmakers */
             bookmakers: string[];
             /** Competitions */
@@ -1690,6 +1932,176 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountListResponse"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The action conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    limits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLimitsView"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The action conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    change_limits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiLimitsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiLimitsView"];
                 };
             };
             /** @description The request is not valid. Nothing was changed. */
@@ -2782,6 +3194,89 @@ export interface operations {
             };
         };
     };
+    usage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiUsageToday"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The action conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     bets: {
         parameters: {
             query?: {
@@ -3796,6 +4291,277 @@ export interface operations {
                 headers: {
                     /** @description Seconds to wait before trying again. */
                     "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    analyses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisListResponse"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The action conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisRequest"];
+            };
+        };
+        responses: {
+            /** @description Already finished (reused or answered at once). */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis"];
+                };
+            };
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description No AI model chosen in Settings. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. Nothing was changed. Wait the number of seconds in Retry-After. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait before trying again. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Something went wrong on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The AI analyst is switched off or unreachable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    analysis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                analysis_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis"];
+                };
+            };
+            /** @description The request is not valid. Nothing was changed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not signed in. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The action conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Too many requests. */
+            429: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

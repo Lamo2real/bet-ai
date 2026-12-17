@@ -9,7 +9,7 @@ import type { Settings } from '../../api/types';
 import { META_FIXTURE } from '../../test/metaFixture';
 import { ToastProvider } from '../../components/ui/Toast';
 import { BottomNav } from '../AppNav';
-import { NAV_ITEMS } from '../nav';
+import { PALETTE_PAGES } from '../nav';
 import { PaletteProvider } from './PaletteProvider';
 import { PaletteTrigger } from './PaletteTrigger';
 import { PREFERENCE_PATHS, buildPaletteGroups, flatItems, stepIndex } from './paletteItems';
@@ -108,7 +108,7 @@ describe('palette contents', () => {
   it('lists every page with an empty search, in navigation order, and marks the current one', () => {
     const groups = buildPaletteGroups('', { pathname: '/bets', settings: SETTINGS });
     const pages = groups.find((g) => g.id === 'pages')!;
-    expect(pages.items.map((i) => i.label)).toEqual(NAV_ITEMS.map((n) => n.label));
+    expect(pages.items.map((i) => i.label)).toEqual(PALETTE_PAGES.map((n) => n.label));
     expect(pages.items.map((i) => i.label)).toEqual([
       'Home',
       'Picks',
@@ -119,6 +119,7 @@ describe('palette contents', () => {
       'Settings',
       'System health',
       'Help',
+      'Get the app',
     ]);
     const current = pages.items.filter((i) => i.kind === 'page' && i.current).map((i) => i.label);
     expect(current).toEqual(['My bets']);
@@ -128,6 +129,8 @@ describe('palette contents', () => {
     const first = (q: string) => flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS }))[0]?.label;
     expect(first('bets')).toBe('My bets');
     expect(first('glossary')).toBe('Help');
+    expect(first('download')).toBe('Get the app');
+    expect(first('dmg')).toBe('Get the app');
     expect(first('bookmaker')).toBe('Accounts');
     expect(first('health')).toBe('System health');
   });

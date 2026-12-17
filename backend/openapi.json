@@ -141,6 +141,238 @@
         "title": "AdminUserListResponse",
         "type": "object"
       },
+      "AiKeyReady": {
+        "properties": {
+          "provider": {
+            "enum": [
+              "ANTHROPIC",
+              "OPENAI"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ready"
+          }
+        },
+        "required": [
+          "provider",
+          "ready"
+        ],
+        "title": "AiKeyReady",
+        "type": "object"
+      },
+      "AiLimitsPatch": {
+        "properties": {
+          "dailyPerPerson": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dailyperperson"
+          },
+          "monthlyTotal": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthlytotal"
+          }
+        },
+        "title": "AiLimitsPatch",
+        "type": "object"
+      },
+      "AiLimitsView": {
+        "properties": {
+          "byModelThisMonth": {
+            "items": {
+              "$ref": "#/components/schemas/AiModelUsage"
+            },
+            "title": "Bymodelthismonth",
+            "type": "array"
+          },
+          "dailyPerPerson": {
+            "title": "Dailyperperson",
+            "type": "integer"
+          },
+          "monthlyTotal": {
+            "title": "Monthlytotal",
+            "type": "integer"
+          },
+          "updatedAtUtc": {
+            "title": "Updatedatutc",
+            "type": "string"
+          },
+          "usedThisMonth": {
+            "title": "Usedthismonth",
+            "type": "integer"
+          },
+          "usedToday": {
+            "title": "Usedtoday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dailyPerPerson",
+          "monthlyTotal",
+          "usedThisMonth",
+          "usedToday",
+          "byModelThisMonth",
+          "updatedAtUtc"
+        ],
+        "title": "AiLimitsView",
+        "type": "object"
+      },
+      "AiModelInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "displayName": {
+            "title": "Displayname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "legacy": {
+            "default": false,
+            "title": "Legacy",
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "ANTHROPIC",
+              "OPENAI"
+            ],
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "id",
+          "displayName",
+          "description"
+        ],
+        "title": "AiModelInfo",
+        "type": "object"
+      },
+      "AiModelUsage": {
+        "properties": {
+          "inputTokens": {
+            "title": "Inputtokens",
+            "type": "integer"
+          },
+          "modelId": {
+            "title": "Modelid",
+            "type": "string"
+          },
+          "outputTokens": {
+            "title": "Outputtokens",
+            "type": "integer"
+          },
+          "requests": {
+            "title": "Requests",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "modelId",
+          "requests",
+          "inputTokens",
+          "outputTokens"
+        ],
+        "title": "AiModelUsage",
+        "type": "object"
+      },
+      "AiProviderInfo": {
+        "properties": {
+          "key": {
+            "enum": [
+              "ANTHROPIC",
+              "OPENAI"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "AiProviderInfo",
+        "type": "object"
+      },
+      "AiUsageToday": {
+        "properties": {
+          "dailyLimit": {
+            "title": "Dailylimit",
+            "type": "integer"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "keys": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AiKeyReady"
+            },
+            "title": "Keys",
+            "type": "array"
+          },
+          "modelId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelid"
+          },
+          "usedToday": {
+            "title": "Usedtoday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "modelId",
+          "usedToday",
+          "dailyLimit"
+        ],
+        "title": "AiUsageToday",
+        "type": "object"
+      },
       "AlertChannels": {
         "additionalProperties": false,
         "properties": {
@@ -235,6 +467,221 @@
           "riskLimit"
         ],
         "title": "AlertTriggers",
+        "type": "object"
+      },
+      "Analysis": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "createdAtUtc": {
+            "title": "Createdatutc",
+            "type": "string"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisFact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "finishedAtUtc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedatutc"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inferences": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Inferences",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "READ",
+              "QUESTION"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "modelId": {
+            "title": "Modelid",
+            "type": "string"
+          },
+          "modelName": {
+            "title": "Modelname",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "ANTHROPIC",
+              "OPENAI"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "recommendationId": {
+            "title": "Recommendationid",
+            "type": "string"
+          },
+          "reused": {
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "servedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servedby"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "DONE",
+              "NO_KEY",
+              "REFUSED",
+              "FAILED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recommendationId",
+          "kind",
+          "status",
+          "provider",
+          "modelId",
+          "modelName",
+          "servedBy",
+          "facts",
+          "inferences",
+          "answer",
+          "hidden",
+          "message",
+          "reused",
+          "createdAtUtc",
+          "finishedAtUtc",
+          "disclaimer"
+        ],
+        "title": "Analysis",
+        "type": "object"
+      },
+      "AnalysisFact": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "default": "",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "text"
+        ],
+        "title": "AnalysisFact",
+        "type": "object"
+      },
+      "AnalysisListResponse": {
+        "properties": {
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/Analysis"
+            },
+            "title": "Analyses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "analyses"
+        ],
+        "title": "AnalysisListResponse",
+        "type": "object"
+      },
+      "AnalysisRequest": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "READ",
+              "QUESTION"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "AnalysisRequest",
         "type": "object"
       },
       "ApiError": {
@@ -1768,6 +2215,20 @@
       },
       "MetaResponse": {
         "properties": {
+          "aiModels": {
+            "items": {
+              "$ref": "#/components/schemas/AiModelInfo"
+            },
+            "title": "Aimodels",
+            "type": "array"
+          },
+          "aiProviders": {
+            "items": {
+              "$ref": "#/components/schemas/AiProviderInfo"
+            },
+            "title": "Aiproviders",
+            "type": "array"
+          },
           "defaultSettings": {
             "$ref": "#/components/schemas/Settings"
           },
@@ -1827,7 +2288,9 @@
           "markets",
           "positions",
           "strategies",
-          "safeLimitRules"
+          "safeLimitRules",
+          "aiModels",
+          "aiProviders"
         ],
         "title": "MetaResponse",
         "type": "object"
@@ -2286,6 +2749,17 @@
         "additionalProperties": false,
         "description": "Orchard 2: Picks and Strategy.",
         "properties": {
+          "aiModel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aimodel"
+          },
           "bookmakers": {
             "items": {
               "type": "string"
@@ -3569,6 +4043,190 @@
         "summary": "Bookmaker accounts and what each can do"
       }
     },
+    "/v1/admin/ai/limits": {
+      "get": {
+        "operationId": "limits",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiLimitsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "AI analyst caps and this month's usage (counts only)"
+      },
+      "patch": {
+        "operationId": "change_limits",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiLimitsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiLimitsView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "Change the AI analyst caps (per person per day, and the monthly total for everyone)"
+      }
+    },
     "/v1/admin/users": {
       "get": {
         "operationId": "users",
@@ -4786,6 +5444,94 @@
           }
         },
         "summary": "Switch STOP BETTING on for a person"
+      }
+    },
+    "/v1/ai/usage": {
+      "get": {
+        "operationId": "usage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageToday"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "AI analyst: is it on, which model you chose, and how many reads you used today"
       }
     },
     "/v1/bets": {
@@ -6118,6 +6864,348 @@
           }
         },
         "summary": "ACCEPT BET (paper mode)"
+      }
+    },
+    "/v1/recommendations/{id}/analysis": {
+      "get": {
+        "operationId": "analyses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "AI reads of this pick you asked for before (newest first, at most 5)"
+      },
+      "post": {
+        "description": "Writes words only: it never creates a bet intent, never places a bet and never changes a stake or a setting. Uses the model chosen in Settings (picks.aiModel). The answer comes back later: read GET /v1/recommendations/{id}/analysis/{analysisId} until the status is no longer PENDING. A recent read of the same pick by the same model is reused (reused = true). AI written, can be wrong, not financial advice.",
+        "operationId": "ask",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            },
+            "description": "Already finished (reused or answered at once)."
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "No AI model chosen in Settings."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests. Nothing was changed. Wait the number of seconds in Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The AI analyst is switched off or unreachable."
+          }
+        },
+        "summary": "Ask the AI analyst for a read of this pick, or a follow-up answer"
+      }
+    },
+    "/v1/recommendations/{id}/analysis/{analysis_id}": {
+      "get": {
+        "operationId": "analysis",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Analysis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "One AI read of this pick (picks up the answer when it is ready)"
       }
     },
     "/v1/recommendations/{id}/reject": {
