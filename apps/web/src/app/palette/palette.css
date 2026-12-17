@@ -144,7 +144,8 @@
   block-size: 20px;
   padding-inline: var(--space-1);
   border-radius: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-xs);
   line-height: 1;
   color: var(--color-text-muted);

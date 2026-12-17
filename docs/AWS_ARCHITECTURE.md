@@ -11,7 +11,7 @@ flowchart LR
   user([Owner's browser]) -->|HTTPS| cf[CloudFront + security headers]
   waf[AWS WAF web ACL<br/>optional, us-east-1] -.->|inspects| cf
   cf -->|Origin Access Control| s3web[(S3 site bucket, private)]
-  user -->|sign in, PKCE| cog[Cognito user pool]
+  user -->|sign in, SRP| cog[Cognito user pool]
   user -->|Bearer JWT| apigw[API Gateway HTTP API]
   apigw -->|JWT authorizer, all /v1 except GET /v1/health| apifn[API Lambda<br/>python3.13 arm64]
   subgraph vpc [VPC, 2 AZs, private isolated subnets]
@@ -42,7 +42,7 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 |---|---|---|
 | `network` | VPC over 2 AZs, isolated subnets, S3 gateway endpoint, interface endpoints for SQS and Secrets Manager only, Lambda and endpoint security groups, optional NAT and flow logs. | The database and Lambdas never sit in a public subnet. Aurora IAM tokens are signed locally, so no RDS or STS endpoint is needed. |
 | `database` | Aurora Serverless v2 PostgreSQL 16, IAM database auth, customer KMS key, TLS forced, backups, security group open only to the Lambda groups, plus the S3 data bucket. | Relational constraints matter for bets (see trade-offs). |
-| `auth` | Cognito user pool (admin-created users only, 14 character passwords, TOTP MFA) and a public PKCE app client. | One private owner. |
+| `auth` | Cognito user pool (admin-created users only, 14 character passwords, TOTP MFA) and a public app client with no secret (SRP and refresh tokens for the in-app sign-in, the PKCE code flow kept for the old hosted callback). The browser calls `cognito-idp.<region>.amazonaws.com` directly, which the CloudFront CSP allows in `connect-src`. No infrastructure change was needed for the in-app sign-in. | One private owner. |
 | `web` | Private S3 site bucket, CloudFront with Origin Access Control, SPA fallback, strict security headers and CSP. | Static hosting with no public bucket. |
 | `execution` | The bet execution Lambda with its own role, the execution queue and DLQ, the queue KMS key and the bookmaker KMS key. | Only this service may submit bets or read bookmaker secrets. |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, and the SPA `config.json`. | The dashboard backend. |

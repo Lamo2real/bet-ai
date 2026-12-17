@@ -44,9 +44,9 @@ function PresetCanvas({ preset }: { preset: PresetKey }) {
     const draw = async () => {
       if (preset === 'CODE' && typeof document !== 'undefined' && document.fonts?.load) {
         try {
-          await document.fonts.load("500 16px 'Geist Mono Variable'");
+          await document.fonts.load("500 16px 'Geist Variable'");
         } catch {
-          /* draw with the fallback mono font */
+          /* draw with the fallback sans font */
         }
       }
       if (cancelled) return;

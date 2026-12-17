@@ -20,6 +20,8 @@ resource "aws_cognito_user_pool" "this" {
     allow_admin_create_user_only = true
   }
 
+  # The sign-in screens show these rules: keep apps/web/src/auth/cognito/policy.ts in step
+  # (policy.test.ts reads this block and fails when they differ).
   password_policy {
     minimum_length                   = 14
     require_lowercase                = true
@@ -72,7 +74,8 @@ resource "aws_cognito_user_pool_domain" "this" {
   user_pool_id = aws_cognito_user_pool.this.id
 }
 
-# Public SPA client: no secret. Browser uses the authorization code flow with PKCE.
+# Public SPA client: no secret. bet-ai's own sign-in screens use SRP (USER_SRP_AUTH) and refresh
+# tokens through the user pool API. The code flow with PKCE stays for the old Hosted UI callback.
 resource "aws_cognito_user_pool_client" "web" {
   name         = "bet-ai-${var.stage}-web"
   user_pool_id = aws_cognito_user_pool.this.id

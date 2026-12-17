@@ -5,7 +5,7 @@
 .ov-lead { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 /* On its band (busy backdrop only) the lead text starts on the card's inner padding edge, like the section titles. */
 :root[data-backdrop='busy'] .ov-lead.plate-band { padding-inline: var(--card-pad-inline); }
-.ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.ov-lead__context { font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: var(--numeric-figure); }
 .ov-lead__headline {
   font-size: var(--text-2xl);
   font-weight: var(--weight-heading);
@@ -112,10 +112,10 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   min-inline-size: 0;
 }
 .ov-pick__odds {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-xl);
-  font-weight: 600; /* the headline odds figure of a pick: the one 600 mono exception */
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 600; /* the headline odds figure of a pick: the one 600 figure exception */
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1;
   min-inline-size: 4ch;
   text-align: end;
@@ -158,16 +158,19 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   padding-block: var(--space-3);
   box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--color-line);
   min-inline-size: 0;
+  /* The figure never wraps, so at very large text on a 320 px phone it shrinks to the row instead. */
+  container-type: inline-size;
 }
+.ov-fact > * { min-inline-size: 0; overflow-wrap: anywhere; }
 .ov-fact:first-child { padding-block-start: 0; }
 .ov-fact:last-child { padding-block-end: 0; box-shadow: none; }
-.ov-fact__label { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
+.ov-fact__label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
 .ov-fact__value { margin: 0; min-block-size: 2.25rem; display: flex; align-items: center; min-inline-size: 0; }
 .ov-fact__figure {
-  font-family: var(--font-mono);
-  font-size: var(--text-2xl);
+  font-family: var(--font-figure);
+  font-size: min(var(--text-2xl), 12cqi);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -188,7 +191,7 @@ a.ov-pick:hover .ov-pick__arrow { transform: translateX(var(--rise-sm)); }
   gap: var(--space-1);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--numeric-figure);
 }
 .ov-pick__time svg { inline-size: 12px; block-size: 12px; flex: none; stroke-width: 1.5; }
 /* Expiry is a state, not an exit: the row stays in place at 60% with a clock and the words. */

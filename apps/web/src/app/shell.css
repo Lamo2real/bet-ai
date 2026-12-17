@@ -22,11 +22,11 @@
 
 /* Phones: content clears the floating bottom bar. */
 .shell--phone .shell__column {
-  padding-block-end: calc(var(--bottom-nav-h) + max(var(--nav-inset), var(--safe-bottom)) + var(--space-4));
+  padding-block-end: calc(var(--bottom-nav-h) + var(--bottom-nav-offset) + var(--space-4));
 }
 .shell--phone { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
 /* Keyboard focus and scrolling never leave a control under the floating bottom bar (WCAG 2.4.11). */
-html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + max(var(--nav-inset), var(--safe-bottom)) + var(--space-6)); }
+html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + var(--bottom-nav-offset) + var(--space-6)); }
 
 /* Tablets: rail on the left. */
 .shell--tablet .shell__column {
@@ -41,6 +41,23 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   padding-inline-end: var(--space-8);
 }
 
+/* Home screen app (status bar is translucent): a quiet scrim under the clock and the Dynamic Island,
+   so scrolled content never sits behind the status bar text. */
+@media (display-mode: standalone) {
+  .shell::before {
+    content: '';
+    position: fixed;
+    z-index: var(--z-nav);
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: var(--safe-top);
+    background: color-mix(in srgb, var(--color-base) 80%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+  }
+}
+
 /* ---------- Skip link ---------- */
 .skip-link {
   position: fixed;
@@ -53,7 +70,9 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   color: var(--color-text-on-accent);
   font-weight: var(--weight-semibold);
   text-decoration: none;
-  transform: translateY(-200%);
+  /* Fully above the screen edge, also below a Dynamic Island (its top is the safe area, not 8). */
+  max-inline-size: calc(100vw - 16px);
+  transform: translateY(calc(-100% - max(8px, var(--safe-top)) - 8px));
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .skip-link:focus,
@@ -71,7 +90,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   background: var(--surface-selected);
   box-shadow: inset 0 var(--hairline) 0 var(--color-line-strong);
 }
-.bottom-nav .nav-pill { border-radius: calc(var(--radius-navbar) - var(--space-2)); }
+.bottom-nav .nav-pill { border-radius: calc(var(--bar-radius) - var(--bar-pad)); }
 .nav-rail .nav-pill { border-radius: calc(var(--radius-navbar) - var(--space-2)); }
 .sidebar .nav-pill { border-radius: calc(var(--radius-xl) - var(--space-3)); }
 :is(.bottom-nav__item, .nav-rail__item, .sidebar__item) { z-index: 1; }
@@ -80,13 +99,21 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
   box-shadow: none;
 }
 
-/* ---------- Bottom navbar (phones) ---------- */
+/* ---------- Bottom tab bar (phones) ----------
+ * Icons only, like iOS: a floating glass pill above the home indicator. Each tab keeps a hidden word
+ * for screen readers and Voice Control ("tap Picks"). The current tab shows three ways at once, not by
+ * colour alone: the filled pill behind it, a heavier stroke and the accent colour. Sizes are in px, so
+ * the bar never overflows at large text sizes. */
 .bottom-nav {
   position: fixed;
   z-index: var(--z-nav);
-  inset-inline: max(var(--nav-inset), var(--safe-left)) max(var(--nav-inset), var(--safe-right));
-  inset-block-end: max(var(--nav-inset), var(--safe-bottom));
-  padding: var(--space-2);
+  inset-inline: max(var(--space-4), var(--safe-left)) max(var(--space-4), var(--safe-right));
+  inset-block-end: var(--bottom-nav-offset);
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: var(--bar-pad);
+  --lg-radius: var(--bar-radius);
+  border-radius: var(--bar-radius);
 }
 .bottom-nav__list {
   display: grid;
@@ -99,32 +126,49 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .bottom-nav__item {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
   inline-size: 100%;
-  min-block-size: var(--nav-tab-h);
-  padding: var(--space-2) 2px;
+  block-size: var(--bar-tab-h);
+  min-inline-size: var(--touch-min);
+  padding: 0;
   border: 0;
-  /* Nested in the bar's 8 px padding: 26 - 8 = 18. */
-  border-radius: calc(var(--radius-navbar) - var(--space-2));
+  border-radius: calc(var(--bar-radius) - var(--bar-pad));
   background: none;
   color: var(--color-text-muted);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
+.bottom-nav__item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .bottom-nav__item:is(.active, [aria-current='page']) {
   color: var(--color-text);
   background: var(--surface-selected);
   box-shadow: inset 0 var(--hairline) 0 var(--color-line-strong);
 }
-.bottom-nav__item:is(.active, [aria-current='page']) .bottom-nav__icon svg { color: var(--color-accent); }
-.bottom-nav__icon { position: relative; display: inline-flex; }
-.bottom-nav__icon svg { inline-size: var(--nav-tab-icon); block-size: var(--nav-tab-icon); transition: color var(--dur-fast) var(--ease-out); }
-.bottom-nav__label { font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 1; }
+.bottom-nav__icon { position: relative; display: inline-flex; transition: transform var(--dur-instant) var(--ease-out); }
+.bottom-nav__item:active .bottom-nav__icon { transform: scale(0.94); }
+.bottom-nav .bottom-nav__icon svg {
+  inline-size: var(--bar-icon);
+  block-size: var(--bar-icon);
+  stroke-width: 1.75;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.bottom-nav .bottom-nav__item:is(.active, [aria-current='page']) .bottom-nav__icon svg { color: var(--color-accent); stroke-width: 2.25; }
 
-/* Corner badge: inside the icon's top end corner, on the 4 px grid (8 up, 12 out from a 20 px icon). */
+/* Corner badge: starts 4 px inside the icon's end edge and rises 8 px above it, so it clips only the
+   empty corner of the 24 px icon box (lucide glyphs keep 2 px of air), ringed in the bar's tint. Fixed px,
+   like the rest of the bar, so it never overflows at large text sizes. */
+.bottom-nav .nav-badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--bar-badge-rise));
+  inset-inline-start: calc(100% - var(--bar-badge-overlap));
+  min-inline-size: var(--bar-badge);
+  block-size: var(--bar-badge);
+  font-size: var(--bar-badge-text);
+  box-shadow: 0 0 0 2px var(--color-base-raised, var(--color-base));
+}
+/* Corner badge on the rail: inside the icon's top end corner, on the 4 px grid (8 up, 12 out from a 20 px icon). */
 .nav-badge { position: absolute; inset-block-start: -8px; inset-inline-start: 12px; }
 
 .more-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
@@ -154,7 +198,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .more-list__icon svg { inline-size: 20px; block-size: 20px; stroke-width: 1.5; }
 .more-list__text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; }
 .more-list__label { font-weight: var(--weight-medium); }
-.more-list__desc { font-size: var(--text-sm); color: var(--color-text-muted); }
+.more-list__desc { font-size: var(--text-sm); color: var(--color-text-muted); text-wrap: pretty; }
 /* STOP BETTING entry: the icon in the danger colour, words beside it (never colour alone). */
 .nav-stop :is(.more-list__icon, .nav-rail__icon, .sidebar__icon) { color: var(--color-negative); }
 .more-list__chevron { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); flex: none; }
@@ -276,16 +320,19 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .sidebar__item:is(.active, [aria-current='page']) .sidebar__icon { color: var(--color-accent); }
 .sidebar__icon { inline-size: 20px; block-size: 20px; flex: none; transition: color var(--dur-fast) var(--ease-out); }
 .sidebar__label { flex: 1; }
-/* Quiet count after the label: mono, tabular, muted. Not a pill. */
+/* Quiet count after the label: tabular figures, muted. Not a pill. */
 .sidebar__count {
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-sm);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   color: var(--color-text-muted);
 }
 
 /* Sign out (only when signed in with Cognito) */
+.more-list__signout :is(.more-list__icon, .more-list__label) { color: var(--color-negative); }
+/* Pinned in the sheet's footer, so it never needs a scroll to reach. */
+.sheet__footer .more-list__signout { min-block-size: 52px; }
 .more-list__item--button { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; }
 .nav-rail__signout { margin-block-start: auto; inline-size: 100%; border: 0; background: none; font: inherit; }
 .sidebar__user { margin-block-start: auto; padding-block-start: var(--space-3); box-shadow: inset 0 var(--hairline) 0 var(--color-line); }
@@ -314,9 +361,11 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 .topbar__titles { grid-area: title; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
 .topbar__eyebrow { display: block; min-block-size: calc(var(--text-xs) * 1.5); line-height: 1.5; }
 .topbar__title {
+  /* The brand's serif carries every page title, as on the sign-in screen. Body, figures and buttons stay in Geist. */
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display-serif);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
 }
@@ -411,7 +460,7 @@ html:has(.shell--phone) { scroll-padding-block-end: calc(var(--bottom-nav-h) + m
 /* ---------- Notifications ---------- */
 .notif { position: relative; }
 .notif__button { position: relative; }
-.notif__badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
+.notif__badge { position: absolute; inset-block-start: 0; inset-inline-end: -4px; } /* past the 20 px bell's corner, not on it */
 .notif__panel {
   position: absolute;
   z-index: var(--z-popover);

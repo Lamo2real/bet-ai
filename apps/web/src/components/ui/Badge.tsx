@@ -11,14 +11,16 @@ export interface BadgeProps {
   /** An unread state: a 6 px amber dot instead of a number pill. */
   dot?: boolean;
   className?: string;
+  /** The owner already says the count in its own words (the phone bar): no hidden text here. */
+  silent?: boolean;
 }
 
 /**
- * Small count bubble: neutral glass with a mono number, hidden at zero. The number is always paired
+ * Small count bubble: neutral glass with a tabular number, hidden at zero. The number is always paired
  * with a spoken label. On a change the number pops once (scale 0.85 to 1 and a fade, --dur-fast).
  * It never loops or pulses.
  */
-export function Badge({ count, label, max = 99, dot = false, className }: BadgeProps) {
+export function Badge({ count, label, max = 99, dot = false, className, silent = false }: BadgeProps) {
   const numRef = useRef<HTMLSpanElement>(null);
   const prev = useRef(count);
   const motion = useMotionPreference();
@@ -51,7 +53,7 @@ export function Badge({ count, label, max = 99, dot = false, className }: BadgeP
       <span ref={numRef} className="badge__num" aria-hidden="true">
         {shown}
       </span>
-      <span className="visually-hidden">{`${count} ${label}`}</span>
+      {silent ? null : <span className="visually-hidden">{`${count} ${label}`}</span>}
     </span>
   );
 }

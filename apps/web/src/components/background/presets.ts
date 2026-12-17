@@ -356,7 +356,8 @@ const drawCode: Draw = (ctx, w, h) => {
   ctx.fillRect(0, 0, w, h);
   const size = Math.max(13, Math.min(20, w / 64));
   const lineH = size * 1.75;
-  ctx.font = `500 ${size}px 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace`;
+  // Geist, the app's one UI face. Each token advances by its measured width, so proportional letters stay even.
+  ctx.font = `500 ${size}px 'Geist Variable', 'Geist', ui-sans-serif, sans-serif`;
   ctx.textBaseline = 'middle';
   const gutter = size * 3.2;
   const total = Math.ceil(h / lineH) + 1;
