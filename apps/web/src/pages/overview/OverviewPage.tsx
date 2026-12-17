@@ -18,7 +18,6 @@ import { settingForBlockCode } from '../../components/settings/blockCodeSetting'
 import { useNewKeys } from '../../lib/motion/sessionSeen';
 import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, parseDecimal, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
-import { useRouteTransition } from '../../app/useRouteTransition';
 import { GetAppPrompt } from '../getapp/GetAppPrompt';
 import { useViewport } from '../../app/useViewport';
 import './overview.css';
@@ -97,7 +96,7 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   neutral: <MinusCircle aria-hidden="true" />,
 };
 
-function RecentPick({ rec, index, transition, enter }: { rec: Recommendation; index: number; transition: boolean; enter: boolean }) {
+function RecentPick({ rec, index, enter }: { rec: Recommendation; index: number; enter: boolean }) {
   const now = useNow();
   const timeZone = useTimeZone();
   const kickoff = formatKickoff(rec.fixture.kickoffUtc, timeZone, now);
@@ -107,7 +106,6 @@ function RecentPick({ rec, index, transition, enter }: { rec: Recommendation; in
       <Link
         to={`/picks/${encodeURIComponent(rec.id)}`}
         className={['ov-pick', left.expired ? 'ov-pick--expired' : ''].join(' ')}
-        viewTransition={transition}
       >
         <span className="ov-pick__main">
           <span className="ov-pick__title">
@@ -231,7 +229,7 @@ export function MoneyFacts({ o, loading }: { o: Overview | undefined; loading: b
   );
 }
 
-function PicksList({ transition }: { transition: boolean }) {
+function PicksList() {
   const recent = useRecommendations({ status: 'AWAITING_USER' });
   // Each pick rises in the first time it is shown in this tab: the first data arrival staggers the list,
   // a revisit or a refetch replays nothing, and only a pick that is new to the tab rises.
@@ -265,7 +263,7 @@ function PicksList({ transition }: { transition: boolean }) {
   return (
     <ul className={['ov-picks', fresh.size > 0 ? 'enter-stagger' : ''].join(' ')}>
       {items.map((r, i) => (
-        <RecentPick key={r.id} rec={r} index={i} transition={transition} enter={fresh.has(`home-pick:${r.id}`)} />
+        <RecentPick key={r.id} rec={r} index={i} enter={fresh.has(`home-pick:${r.id}`)} />
       ))}
     </ul>
   );
@@ -355,7 +353,6 @@ export default function OverviewPage() {
   const overview = useOverview();
   const now = useNow();
   const timeZone = useTimeZone();
-  const transition = useRouteTransition();
   const o = overview.data;
   // Same query as the picks list below (one request): only for the shared loading and refresh lines.
   const recent = useRecommendations({ status: 'AWAITING_USER' });
@@ -379,7 +376,7 @@ export default function OverviewPage() {
           </p>
         ) : null}
         <div className="ov-lead__actions">
-          <LinkButton to="/picks" variant="secondary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-lead__cta" viewTransition={transition}>
+          <LinkButton to="/picks" variant="secondary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-lead__cta">
             Review picks
           </LinkButton>
         </div>
@@ -424,7 +421,7 @@ export default function OverviewPage() {
 
         <Section title="Picks waiting for you" className="ov-desk__main" action={<MoreLink to="/picks">All picks</MoreLink>}>
           <LiquidGlass variant="card" className="f-panel ov-picks-panel">
-            <PicksList transition={transition} />
+            <PicksList />
             <p className="ov-picks__legend" aria-hidden="true">
               <span className="ov-legend ov-legend--ours">Our estimate</span>
               <span className="ov-legend ov-legend--price">The price</span>

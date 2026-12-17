@@ -17,10 +17,12 @@ import {
   EMPTY_FILTERS,
   RecommendationFilters,
   toApiFilter,
+  filtersFromParams,
   type FilterOptions,
   type FilterValues,
 } from '../../components/features/recommendation/RecommendationFilters';
 import { morphPicks } from '../../components/features/recommendation/listMorph';
+import { useProgressiveCount } from './progressive';
 import { arrivalIndex, commitHeld, groupByMatch, hasRunOut, heldPillLabel, reconcileHeld, type HeldList } from './heldList';
 import '../../components/features/recommendation/recommendation.css';
 import './picks.css';
@@ -30,14 +32,7 @@ const KEYS = Object.keys(EMPTY_FILTERS) as (keyof FilterValues)[];
 /** Filters live in the URL, so a filtered list can be bookmarked and Back works. */
 function useFilterParams(): [FilterValues, (v: FilterValues) => void] {
   const [params, setParams] = useSearchParams();
-  const value = useMemo(() => {
-    const v = { ...EMPTY_FILTERS };
-    for (const k of KEYS) {
-      const p = params.get(k);
-      if (p !== null) v[k] = p;
-    }
-    return v;
-  }, [params]);
+  const value = useMemo(() => filtersFromParams(params), [params]);
   const set = (next: FilterValues) => {
     const p = new URLSearchParams();
     for (const k of KEYS) if (next[k] !== EMPTY_FILTERS[k]) p.set(k, next[k]);
@@ -89,6 +84,8 @@ export default function PicksPage() {
   const ranOut = recs.filter((r) => r.status === 'AWAITING_USER' && hasRunOut(r, nowMs)).length;
   const waiting = recs.filter((r) => r.status === 'AWAITING_USER' && !hasRunOut(r, nowMs)).length;
   const pill = heldPillLabel(current?.held.length ?? 0, ranOut);
+  const items = groupByMatch(recs);
+  const drawn = useProgressiveCount(items.length);
 
   const refreshList = () => {
     const data = list.data;
@@ -178,7 +175,7 @@ export default function PicksPage() {
             {(current?.held.length ?? 0) > 0 ? `${pill}.` : ''}
           </p>
           <ul className="picks-list" aria-label="Picks" ref={listRef}>
-            {groupByMatch(recs).map(({ rec: r, firstOfMatch }, i) => {
+            {items.slice(0, drawn).map(({ rec: r, firstOfMatch }, i) => {
               const enter = arrivalIndex(arrived, r.id);
               // One item per pick (the held list, the morphs and the arrival stagger count picks); the match
               // line sits in the item of the match's first pick.

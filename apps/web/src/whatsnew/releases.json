@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-17-fast-tabs",
+    "date": "2026-12-17",
+    "title": "Tabs open instantly",
+    "changes": [
+      {
+        "id": "fast-tabs",
+        "kind": "improved",
+        "title": "Moving between tabs is instant",
+        "plain": "Home, Picks, My bets, Matches and the other pages now open straight away, without the short fade. That includes Review picks on Home and pages you find with search. The app gets each page ready in the background while you look at the current one, a little at a time so the page you tap always comes first, and a page you come back to shows what it had at once and updates itself a moment later."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-ai-analyst",
     "date": "2026-12-16",
     "title": "Choose your own AI model",

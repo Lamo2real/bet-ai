@@ -18,6 +18,7 @@ Every document and diagram in the repository, with its purpose. Start with the r
 | `docs/PRD.md` | Product requirements, functional requirements and acceptance criteria |
 | `docs/USER_JOURNEYS.md` | User journeys, sitemap and wireframes |
 | `docs/DESIGN_SYSTEM.md` | Liquid-glass design system and UI rules |
+| `docs/PERFORMANCE.md` | Tab speed: how it is measured, before and after numbers per tab, prefetch and caching, and the AWS cold start options for the owner |
 | `docs/design/dimensional/README.md` | Dimensional drawings (one sheet per main screen) and motion films, measured from the running app: the reference for UI layout, spacing and the alignment audit |
 | `docs/ROADMAP.md` | Stages and the decisions waiting for the owner |
 
