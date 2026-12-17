@@ -201,7 +201,6 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .status-chip--warning { color: var(--color-warning); background: var(--color-warning-soft); }
 .status-chip--info { color: var(--color-info); background: var(--color-info-soft); }
 .status-chip--neutral { color: var(--color-neutral); background: var(--color-neutral-soft); }
-.status-chip--accent { color: var(--color-accent-hover); background: var(--color-accent-soft); }
 .status-chip--expected { color: var(--color-text-muted); background: var(--surface-hover); }
 
 /* Badge: neutral glass with a mono number and a 2 px ring in the surface colour. Never a filled orange

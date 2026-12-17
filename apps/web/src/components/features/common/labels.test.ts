@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { META_FIXTURE } from '../../../test/metaFixture';
-import { POSITION_NAME, isBigRoleChange, roleChangeText, settingForBlockCode } from './labels';
+import { POSITION_NAME, STRATEGY_NAME, isBigRoleChange, roleChangeText } from './labels';
 
 const KEYS = META_FIXTURE.positions.map((p) => p.key);
 
@@ -44,14 +44,9 @@ describe('roleChangeText', () => {
   });
 });
 
-describe('settingForBlockCode', () => {
-  it('links value gates that a setting controls to the filters', () => {
-    for (const code of ['LOW_VALUE', 'LOW_VALUE_FOR_ODDS', 'ODDS_TOO_LONG', 'SMALL_EDGE_OVER_FAIR']) {
-      expect(settingForBlockCode(code)?.to, code).toBe('/settings/picks');
-    }
-  });
-
-  it('gives no settings link for a strategy floor, which no setting changes', () => {
-    expect(settingForBlockCode('LOW_VALUE_FOR_STRATEGY')).toBeNull();
+describe('strategyName', () => {
+  it('spells every registered strategy exactly as the backend registry does', () => {
+    expect(META_FIXTURE.strategies.length).toBeGreaterThan(0);
+    for (const s of META_FIXTURE.strategies) expect(STRATEGY_NAME[s.key], s.key).toBe(s.name);
   });
 });

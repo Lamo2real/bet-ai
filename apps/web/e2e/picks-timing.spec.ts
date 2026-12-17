@@ -76,7 +76,7 @@ test.describe('Picks that change while the page is open', () => {
       await expect(card.locator('article.rec-card')).toHaveAttribute('data-expired', '');
       await expect(card.getByRole('button', { name: /accept bet/i })).toHaveCount(0);
       await expect(card.getByRole('button', { name: /don.?t bet/i })).toHaveCount(0);
-      await expect(card.locator('.rec-card__meta .is-expired')).toContainText('Closed');
+      await expect(card.locator('.rec-card__meta .is-expired')).toContainText('Ran out of time');
       // In place: the card has not moved and the page did not scroll.
       expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
       expect((await card.boundingBox())!.y).toBeCloseTo(box!.y, 0);

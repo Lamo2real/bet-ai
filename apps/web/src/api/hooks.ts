@@ -178,7 +178,7 @@ function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {
 
 /**
  * Refetches the pick lists. Accepting a pick leaves the lists alone (see below) so the card, and
- * the "PAPER BET PLACED" confirmation inside it, stay on screen; the card calls this when the
+ * the "Paper bet placed" confirmation inside it, stay on screen; the card calls this when the
  * confirmation is closed.
  */
 export function useRefreshRecommendations() {

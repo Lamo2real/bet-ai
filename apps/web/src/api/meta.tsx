@@ -38,6 +38,11 @@ export function setMeta(meta: Meta | null): void {
   current = meta;
 }
 
+/** True once the app constants are loaded, so callers can check instead of catching getMeta's error. */
+export function isMetaLoaded(): boolean {
+  return current !== null;
+}
+
 export function getMeta(): Meta {
   if (!current) throw new Error('The app constants are not loaded yet.');
   return current;

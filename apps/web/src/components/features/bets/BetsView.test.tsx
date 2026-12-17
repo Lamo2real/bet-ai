@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BetCards, BetsTable, closingLineSentence } from './BetsView';
+import { BetCards, BetHistory, BetsTable, closingLineSentence } from './BetsView';
 import { resetSessionSeen } from '../../../lib/motion/sessionSeen';
 import { demoBet } from '../testing/fixtures';
 import { renderWithProviders } from '../testing/render';
@@ -163,5 +163,27 @@ describe('BetsTable motion and layout', () => {
     const odds = within(table).getByText('2.40', { selector: '.figure' });
     expect(odds.closest('td')).toHaveClass('num');
     expect(within(table).getByText('EUR 12.00', { selector: '.figure' })).toBeInTheDocument();
+  });
+});
+
+describe('BetHistory', () => {
+  it('names the routine wait for your OK in neutral words, never as a second OK', () => {
+    const t = new Date().toISOString();
+    renderWithProviders(
+      <BetHistory
+        bet={demoBet({
+          history: [
+            { from: null, to: 'CREATED', atUtc: t, reason: null },
+            { from: 'CREATED', to: 'AWAITING_USER', atUtc: t, reason: 'Waiting for your decision.' },
+            { from: 'AWAITING_USER', to: 'ACCEPTED_BY_USER', atUtc: t, reason: null },
+            { from: 'ACCEPTED_BY_USER', to: 'BOOKMAKER_ACCEPTED', atUtc: t, reason: 'Paper bet recorded.' },
+          ],
+        })}
+      />,
+    );
+    const list = screen.getByRole('list');
+    expect(within(list).getByText('Waiting for your OK')).toBeInTheDocument();
+    expect(within(list).getByText('You said yes')).toBeInTheDocument();
+    expect(list.textContent ?? '').not.toMatch(/again/i);
   });
 });

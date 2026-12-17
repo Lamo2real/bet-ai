@@ -23,7 +23,7 @@ test.afterAll(async () => {
 });
 
 
-test('accept a pick in paper mode: PAPER BET PLACED, and it shows up under Bets', async ({ page }) => {
+test('accept a pick in paper mode: Paper bet placed, and it shows up under Bets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const before = await awaitingRecs();
   const rec = before[0]!;
@@ -38,19 +38,21 @@ test('accept a pick in paper mode: PAPER BET PLACED, and it shows up under Bets'
   // Step 1: a plain question that says no real money is used.
   const sheet = page.getByRole('dialog');
   await expect(sheet).toBeVisible();
-  await expect(sheet).toContainText('PAPER');
-  await expect(sheet).toContainText('No real money is used.');
+  await expect(sheet).toContainText('Paper bet. No real money is used.');
   await sheet.getByRole('button', { name: 'Yes, place paper bet' }).click();
 
   // Step 2: the result.
-  await expect(sheet.locator('.accept-big')).toHaveText('PAPER BET PLACED');
-  await expect(sheet).toContainText('No real money was used.');
+  // The sheet says placed (its title names the dialog) only once the paper bookmaker accepted it.
+  const placed = page.getByRole('dialog', { name: 'Paper bet placed' });
+  await expect(placed).toBeVisible();
+  await expect(placed.getByRole('status')).toContainText('No real money was used.');
 
-  // The server really has one more paper bet for this pick.
+  // The server really has one more paper bet for this pick, and the bookmaker accepted it.
   const betsAfter = await listBets();
   expect(betsAfter.length).toBe(betsBefore.length + 1);
   const bet = betsAfter.find((b) => b.recommendationId === rec.id)!;
   expect(bet.mode).toBe('PAPER');
+  expect(['BOOKMAKER_ACCEPTED', 'SETTLED']).toContain(bet.state);
 
   await sheet.getByRole('link', { name: 'See my bets' }).click();
   await expect(page).toHaveURL(/\/bets$/);

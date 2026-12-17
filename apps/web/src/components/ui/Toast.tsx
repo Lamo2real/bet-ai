@@ -59,7 +59,6 @@ const DEFAULT_STATUS: Record<StatusTone, string> = {
   warning: 'Check this',
   info: 'Note',
   neutral: 'Note',
-  accent: 'New',
   expected: 'Waiting',
 };
 

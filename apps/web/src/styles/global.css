@@ -184,7 +184,7 @@ html[data-motion='reduced'],
 html[data-motion='reduced'] * {
   scroll-behavior: auto !important;
 }
-html[data-motion='reduced'] :is(.btn__spinner, .spinner__ring, .st-spin, .st-status--saving svg, .accept-status__spinner) {
+html[data-motion='reduced'] :is(.btn__spinner, .spinner__ring, .auth-card__spinner, .st-spin, .st-status--saving svg, .accept-status__spinner) {
   animation: none !important;
 }
 html[data-motion='reduced'] .skeleton::after {
@@ -195,7 +195,7 @@ html[data-motion='reduced'] .skeleton::after {
   html[data-motion='system'] * {
     scroll-behavior: auto !important;
   }
-  html[data-motion='system'] :is(.btn__spinner, .spinner__ring, .st-spin, .st-status--saving svg, .accept-status__spinner) {
+  html[data-motion='system'] :is(.btn__spinner, .spinner__ring, .auth-card__spinner, .st-spin, .st-status--saving svg, .accept-status__spinner) {
     animation: none !important;
   }
   html[data-motion='system'] .skeleton::after {

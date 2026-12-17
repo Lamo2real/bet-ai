@@ -64,6 +64,26 @@ describe('HealthPage', () => {
     expect(chip).toHaveClass('status-chip--positive', 'status-chip--draw');
   });
 
+  it('names who did each thing in words and adds no empty line when there is nothing more to say', async () => {
+    const at = new Date().toISOString();
+    const recentAuditEvents = [
+      { atUtc: at, actor: 'execution', action: 'BET_SUBMISSION_PENDING', detail: 'SUBMISSION_PENDING' },
+      { atUtc: at, actor: 'You', action: 'RECOMMENDATION_REJECTED', detail: "DON'T BET (TOO_RISKY)" },
+    ];
+    mockApi({ 'GET /v1/system/health': () => ({ body: { ...report, recentAuditEvents } }) });
+    renderWithProviders(<HealthPage />, { route: '/health' });
+    const log = await screen.findByRole('region', { name: 'Recent activity' });
+    const sending = within(log).getByText('Sending the bet').closest('li');
+    const skipped = within(log).getByText('You skipped a pick').closest('li');
+    expect(sending).toHaveTextContent('by bet-ai');
+    expect(sending).not.toHaveTextContent('execution');
+    // A bare state code adds nothing to the title, so the row has only the time line under it.
+    expect(sending!.querySelectorAll('.f-row__sub')).toHaveLength(1);
+    expect(skipped).toHaveTextContent("Don't bet (too risky)");
+    expect(skipped).toHaveTextContent('by You');
+    expect(skipped!.querySelectorAll('.f-row__sub')).toHaveLength(2);
+  });
+
   it('puts feeds that are not set up in one row, connections in one table, and the log 20 at a time', async () => {
     const user = (await import('@testing-library/user-event')).default.setup();
     const at = (i: number) => new Date(Date.UTC(2026, 11, 1, 12, i)).toISOString();

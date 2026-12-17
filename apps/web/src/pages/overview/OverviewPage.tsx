@@ -14,7 +14,7 @@ import { SlowNote, StaleNotice } from '../../components/features/common/QuerySta
 import { PriceScale } from '../../components/features/common/PriceScale';
 import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
-import { settingForBlockCode } from '../../components/features/common/labels';
+import { settingForBlockCode } from '../../components/settings/blockCodeSetting';
 import { useNewKeys } from '../../lib/motion/sessionSeen';
 import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, parseDecimal, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';

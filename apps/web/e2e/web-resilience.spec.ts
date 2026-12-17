@@ -62,7 +62,7 @@ test.describe('When the server has a bad moment', () => {
 
       // Place it while the refreshes keep failing: the answer must still show in the sheet.
       await sheet.getByRole('button', { name: 'Yes, place paper bet' }).click();
-      const placed = page.getByRole('dialog', { name: 'PAPER BET PLACED' });
+      const placed = page.getByRole('dialog', { name: 'Paper bet placed' });
       await expect(placed).toBeVisible({ timeout: 20_000 });
 
       // The real list no longer has the pick (it is not waiting any more): the open sheet stays anyway.

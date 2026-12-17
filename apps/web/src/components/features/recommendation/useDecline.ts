@@ -58,8 +58,8 @@ export function useDecline(rec: Recommendation) {
         toast({
           tone: 'negative',
           statusLabel: 'Not skipped',
-          title: 'We could not skip this pick',
-          description: `${errorMessage(err)} The pick is back in your list.`,
+          title: "Couldn't skip this pick. It's back in your list.",
+          description: errorMessage(err),
         });
       });
     });
