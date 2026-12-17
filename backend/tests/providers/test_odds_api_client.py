@@ -5,7 +5,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from provtest import Recorder, json_response, load, no_sleep, now
 
 from betai.providers.http import CreditBudgetExceeded
 from betai.providers.models import Capability, ProviderOddsQuote
@@ -16,6 +15,8 @@ from betai.providers.the_odds_api import (
     OddsApiClient,
     estimate_event_odds_cost,
 )
+from support.http import Recorder, json_response
+from support.providers import load, no_sleep, now
 
 KEY = "odds_KEY_xyz"
 CREDITS = {"x-requests-remaining": "480", "x-requests-used": "20", "x-requests-last": "3"}

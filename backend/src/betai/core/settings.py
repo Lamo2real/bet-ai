@@ -8,14 +8,14 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from .decimals import dec
 from .schemas import MARKET_TYPES, Settings
 from .strategies.registry import default_strategy_toggles
 
 SettingsSection = Literal["money", "picks", "alerts", "appearance"]
-SETTINGS_SECTIONS: tuple[SettingsSection, ...] = ("money", "picks", "alerts", "appearance")
+SETTINGS_SECTIONS: tuple[SettingsSection, ...] = get_args(SettingsSection)
 
 
 def default_settings() -> Settings:
@@ -247,13 +247,13 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "picks.minConfidence",
         "below 40",
         lambda s: s.picks.min_confidence < 40,
-        lambda s: f"You would see tips we only trust {s.picks.min_confidence} out of 100. Are you sure?",
+        lambda s: f"You would see picks we only trust {s.picks.min_confidence} out of 100. Are you sure?",
     ),
     SafeLimitWarning(
         "picks.minExpectedValue",
         "below 0.02",
         lambda s: _lt(s.picks.min_expected_value, "0.02"),
-        lambda s: "Tips with a tiny edge can easily be wrong. Are you sure?",
+        lambda s: "Picks with a tiny edge can easily be wrong. Are you sure?",
     ),
     SafeLimitWarning(
         "picks.maxOddsMovement",
@@ -266,7 +266,7 @@ SAFE_LIMIT_WARNINGS: tuple[SafeLimitWarning, ...] = (
         "below 0.01",
         lambda s: _lt(s.picks.min_edge_over_fair, "0.01"),
         lambda s: (
-            "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
+            "Picks that only just beat the fair price could easily be no better than fair. Are you sure?"
         ),
     ),
 )
@@ -291,7 +291,7 @@ def settings_warnings(nxt: Settings, current: Settings | None = None) -> list[di
     for w in SAFE_LIMIT_WARNINGS:
         if not w.is_risky(nxt):
             continue
-        if current is None or current_wire is None:
+        if current is None:
             if w.path == "money.globalStop":
                 continue
         elif _get_path(next_wire, w.path) == _get_path(current_wire, w.path) or w.is_risky(current):

@@ -27,9 +27,9 @@ from apihelpers import (
 from betai.adapters import AdapterRegistry
 from betai.adapters.paper import PaperAdapter
 from betai.adapters.types import StatusResult, SubmitResult
-from betai.api.logs import _STANDARD, JsonFormatter
 from betai.core.schemas import BetIntent
 from betai.db import models as m
+from betai.logs import _STANDARD, JsonFormatter
 from betai.services import reconcile_job, reconciliation
 from betai.services.execution import (
     ExecutionDeps,
@@ -400,7 +400,11 @@ def test_a_late_accept_after_a_final_no_is_escalated_and_blocks_the_tip(
     # The user is told.
     with env.session() as s:
         titles = list(
-            s.scalars(select(m.Notification.title).where(m.Notification.link == f"/bets/{intent_id}"))
+            s.scalars(
+                select(m.Notification.title).where(
+                    m.Notification.link == "/bets", m.Notification.kind == "BET_FAILED"
+                )
+            )
         )
     assert "Please check this bet" in titles
     # The tip stays blocked: the bookmaker may hold this bet, so a second one is never placed.

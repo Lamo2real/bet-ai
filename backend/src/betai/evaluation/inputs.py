@@ -91,11 +91,6 @@ def _source_label(data_source: str) -> str:
     return f"{data_source} match events"
 
 
-# ---------------------------------------------------------------------------
-# Lineups and formations
-# ---------------------------------------------------------------------------
-
-
 def team_lineup(lineup: LineupRecord) -> TeamLineup:
     """The matchday squad (ids sorted). Its publication time stands in for the time we received it."""
     return TeamLineup.model_validate(
@@ -138,11 +133,6 @@ def formation_history(view: PointInTimeView, team: str) -> list[FormationRecord]
             )
         )
     return out
-
-
-# ---------------------------------------------------------------------------
-# Observations: availability news and role instructions
-# ---------------------------------------------------------------------------
 
 
 def availability(view: PointInTimeView, fixture_id: str, team: str) -> list[PlayerAvailability]:
@@ -191,11 +181,6 @@ def role_instructions(view: PointInTimeView, fixture_id: str, player_id: str) ->
             )
         )
     return out
-
-
-# ---------------------------------------------------------------------------
-# Match events: set pieces and shot zones
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -375,11 +360,6 @@ def zone_usage(window: EventWindow, player_id: str, data_source: str) -> list[Zo
     ]
 
 
-# ---------------------------------------------------------------------------
-# Minutes per past match
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class _PastSquads:
     """The team's recent past fixtures with the lineup and the statistics known by then."""
@@ -433,11 +413,6 @@ def minutes_history(squads: _PastSquads, player_id: str) -> list[MatchMinutes]:
         if len(out) >= MINUTES_HISTORY_MATCHES:
             break
     return out
-
-
-# ---------------------------------------------------------------------------
-# Goalkeepers and referee
-# ---------------------------------------------------------------------------
 
 
 def goalkeepers(
@@ -527,11 +502,6 @@ def referee_profile(view: PointInTimeView, fixture: FixtureRecord, data_source: 
     )
 
 
-# ---------------------------------------------------------------------------
-# Prices
-# ---------------------------------------------------------------------------
-
-
 def odds_snapshots(view: PointInTimeView, fixture_id: str, player_id: str) -> list[OddsSnapshot]:
     """Every pre-match price captured by the decision time for the player's markets in this fixture."""
     rows = sorted(
@@ -554,11 +524,6 @@ def odds_snapshots(view: PointInTimeView, fixture_id: str, player_id: str) -> li
         }
         out.append(OddsSnapshot.model_validate(data))
     return out
-
-
-# ---------------------------------------------------------------------------
-# Per decision: team data built once per team, player data per player
-# ---------------------------------------------------------------------------
 
 
 @dataclass

@@ -8,7 +8,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
 | `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
-| `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
+| `betai.api` | FastAPI app factory `betai.api.app:create_app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
 | `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow, with one fictional scenario per pre-match strategy skill. |
 | `betai.execution` | the execution queue handoff (ADR 0018): the message format (`{"intentId"}` only), the SQS sender the API uses with `EXECUTION_HANDOFF=queue`, and the execution worker Lambda `betai.execution.lambda_handler.handler`, which hands each message to `execute_queued_intent` in the execution service with the paper adapter only. |
 
@@ -38,8 +38,14 @@ python -m venv .venv
 ```powershell
 uv run pytest                        # all tests (starts a real PostgreSQL, about 6 to 9 minutes)
 uv run pytest tests/core tests/parity   # fast: pure logic and the parity fixtures
+uv run pytest -m "not slow"          # everything that needs no database and builds no package
 uv run pytest tests/api              # API, execution safety, seed, hardening tests
 uv run pytest --cov=betai --cov-report=term-missing   # with coverage
+```
+
+Tests that use a database fixture are marked `slow` automatically (`tests/conftest.py`). From the repo root the same filter is `npm run test:backend -- -m "not slow"`. Shared test helpers live in `tests/support/` (database templates, recorded HTTP, provider fixtures, Cloudbet and evaluation builders).
+
+```
 uv run ruff check .                  # lint (line length 110)
 uv run ruff format --check .
 uv run mypy --strict src/betai/core  # what CI runs (the whole of src/betai also passes --strict)
@@ -52,7 +58,7 @@ uv run python scripts/build_lambda.py     # build dist/api.zip
 ```powershell
 cd backend
 $env:STAGE = "local"
-uv run betai-api                     # or: uv run uvicorn betai.api.app:app --port 4000
+uv run betai-api                     # or: uv run uvicorn betai.api.app:create_app --factory --port 4000
 ```
 
 - Listens on `http://127.0.0.1:4000` (`HOST`, `PORT`). Interactive docs at `/docs` (local stage only).
@@ -74,7 +80,7 @@ Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section
 | `WEB_ORIGIN` | the only origin CORS allows (default `http://localhost:5173`). |
 | `SEED_DEMO` | `true` or `false`. Default `true` on the local stage only. Never seeds when `STAGE=prod`. |
 | `BETAI_LOCAL_PG_DIR` | local stage only: directory for the embedded PostgreSQL data. Default `backend/.data/postgres`. The Playwright suite points it at a throwaway folder. |
-| `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
+| `LOG_LEVEL` | `critical error warning info debug off` (any case, default `info`). |
 | `HOST`, `PORT` | local server only. |
 | `EXECUTION_HANDOFF` | `in-process` (default: the API places the paper bet itself, used locally and in tests) or `queue` (Terraform on AWS: the API stores the intent, sends only its id to the execution queue and answers SUBMISSION_PENDING; the execution Lambda places it). |
 | `EXECUTION_QUEUE_URL` | needed for `EXECUTION_HANDOFF=queue`: the execution SQS queue URL. The API refuses to start in queue mode without a valid one. |
@@ -167,7 +173,7 @@ SQLAlchemy 2.0 models, Alembic migrations and a local PostgreSQL that needs no D
 | Mode | When | How |
 |---|---|---|
 | URL | `DATABASE_URL` set, or `STAGE=local` | normal pooled engine |
-| Aurora IAM | `DB_HOST DB_NAME DB_USER DB_REGION` set (optional `DB_PORT`) | token from boto3 `generate_db_auth_token` for every new connection, SSL required, `NullPool`. boto3 is imported only in this mode. The token is never logged and never stored in the URL. |
+| Aurora IAM | `DB_HOST DB_NAME DB_USER DB_REGION` set (optional `DB_PORT`) | token from boto3 `generate_db_auth_token` for every new connection, SSL required, `NullPool`, 5 s `connect_timeout` per attempt and bounded retry of connection errors while Aurora resumes from auto-pause (`betai.db.waking`; 503 `DATABASE_WAKING` when time runs out). boto3 is imported only in this mode. The token is never logged and never stored in the URL. |
 
 `get_session_factory()` returns a SQLAlchemy `sessionmaker`. Odds, probabilities and money are `decimal.Decimal`, never float.
 

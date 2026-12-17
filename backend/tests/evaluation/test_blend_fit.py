@@ -5,11 +5,10 @@ from __future__ import annotations
 import dataclasses
 from decimal import Decimal
 
-from evalhelpers import decision
-
 from betai.core.blend import DEFAULT_BLEND
 from betai.evaluation.blend_fit import blend_fit_report, fit_blend
 from betai.evaluation.dataset import SettledDecision
+from support.evaluation import decision
 
 #: Market probabilities and, for each, ten fictional results that happen exactly that often.
 LEVELS = ("0.2", "0.4", "0.6", "0.8")

@@ -1,4 +1,4 @@
-"""Evaluation engine: point-in-time backtests, baselines, honest reports (Stage 6).
+"""Evaluation engine: point-in-time backtests, baselines, honest reports.
 
 Import what you need from the submodules; this package keeps its import light so the
 Lambda bundle and the tests only load what they use.

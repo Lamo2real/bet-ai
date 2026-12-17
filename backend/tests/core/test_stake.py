@@ -1,4 +1,4 @@
-"""Port of stake.test.ts, plus the staking update (bankroll cap, quarter Kelly, rounding step)."""
+"""Stake sizing: fixed, percent and fractional Kelly, the bankroll and balance caps, and rounding."""
 
 from __future__ import annotations
 
@@ -38,11 +38,6 @@ def settings_with(money: dict[str, Any]) -> Settings:
 
 def fixed(**stake: Any) -> Settings:
     return settings_with({"stake": {"method": "FIXED", **stake}})
-
-
-# ---------------------------------------------------------------------------
-# Sizing methods (from the original port)
-# ---------------------------------------------------------------------------
 
 
 def test_fixed_uses_the_fixed_amount() -> None:
@@ -121,11 +116,6 @@ def test_unknown_available_balance_applies_only_the_size_caps() -> None:
     assert r.stake == eur("5.00")
 
 
-# ---------------------------------------------------------------------------
-# Default: quarter Kelly
-# ---------------------------------------------------------------------------
-
-
 def test_default_is_quarter_kelly() -> None:
     s = default_settings()
     assert s.money.stake.method == "FRACTIONAL_KELLY"
@@ -140,11 +130,6 @@ def test_report_example_quarter_kelly_is_under_the_1_percent_cap() -> None:
     assert r.stake == eur("8.50")
     assert r.capped_by is None
     assert r.summary == "Sized to 0.85% of your money"
-
-
-# ---------------------------------------------------------------------------
-# Per-bet bankroll cap
-# ---------------------------------------------------------------------------
 
 
 def test_bankroll_cap_cuts_kelly_to_1_percent() -> None:
@@ -212,11 +197,6 @@ def test_available_balance_still_cuts_below_the_bankroll_cap() -> None:
     assert r.capped_by == "AVAILABLE_BALANCE"
 
 
-# ---------------------------------------------------------------------------
-# Rounding step
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize(
     ("amount", "step", "expected"),
     [("7.99", "1.00", "7.00"), ("9.99", "5.00", "5.00"), ("10.00", "5.00", "10.00"), ("4.99", "5.00", "0.00"),
@@ -270,11 +250,6 @@ def test_no_round_to_keeps_cents() -> None:
     assert r.stake == eur("7.77")
 
 
-# ---------------------------------------------------------------------------
-# Empty bankroll
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("balance", ["0.00", "-3.00"])
 @pytest.mark.parametrize(
     "stake",
@@ -292,11 +267,6 @@ def test_an_empty_wallet_means_no_stake_with_a_plain_reason(balance: str, stake:
     assert r.summary == "Practice wallet is empty, so no stake"
     assert r.explanation.startswith("Your practice wallet is empty")
     assert "% of your money" not in r.summary
-
-
-# ---------------------------------------------------------------------------
-# Unknown bankroll (no practice wallet)
-# ---------------------------------------------------------------------------
 
 
 def test_unknown_bankroll_falls_back_to_the_fixed_amount_for_kelly() -> None:

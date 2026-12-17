@@ -5,12 +5,14 @@ from __future__ import annotations
 import ast
 import threading
 import uuid
-from decimal import Decimal
+from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select, text
+from sqlalchemy import event as sa_event
+from sqlalchemy.exc import OperationalError
 
 from apihelpers import (
     ApiEnv,
@@ -25,9 +27,11 @@ from apihelpers import (
 from betai.adapters import AdapterRegistry
 from betai.core.schemas import AcceptRecommendationRequest, BetIntent
 from betai.db import models as m
+from betai.services import execution
 from betai.services.execution import ExecutionDeps, accept_recommendation
 from betai.services.oddssource import DemoOddsSource
 from betai.services.reconciliation import reconcile_intent
+from betai.services.settings import get_settings_for_update
 from fakes import Crash, ScriptedBookmaker
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "betai"
@@ -270,11 +274,14 @@ def test_concurrent_clicks_with_different_keys_on_one_tip_create_one_bet(env_fac
 
 def test_concurrent_clicks_on_two_tips_cannot_both_pass_the_exposure_limit(env_factory: Make) -> None:
     env = env_factory(seeded=True)
-    a, b = awaiting_tips(env)[:2]
-    # Room for either bet but not for both. The DEMO stakes depend on the seeded wallet, so the
-    # limit is worked out from them (a fixed number let both pass on days with small stakes).
+    # The two largest proposed stakes, and a limit each fits under alone but not both together
+    # (what is already open, plus the larger stake, plus half the smaller), so the race decides.
+    tips = sorted(awaiting_tips(env), key=lambda r: (Decimal(r.proposed_stake.amount), r.id), reverse=True)
+    a, b = tips[:2]
+    big, small = Decimal(a.proposed_stake.amount), Decimal(b.proposed_stake.amount)
     open_now = Decimal(env.client.get("/v1/overview").json()["openExposure"]["amount"])
-    limit = open_now + Decimal(a.proposed_stake.amount) + Decimal(b.proposed_stake.amount) - Decimal("0.01")
+    limit = (open_now + big + small / 2).quantize(Decimal("0.01"), rounding=ROUND_DOWN)
+    assert open_now + big <= limit < open_now + big + small
     res = env.client.patch("/v1/settings", json={"money": {"limits": {"maxOpenExposure": str(limit)}}})
     assert res.status_code == 200, res.text
     results = _race(env, [(a.id, accept_request(a)), (b.id, accept_request(b))])
@@ -300,6 +307,82 @@ def test_stop_betting_waits_for_a_bet_that_is_being_stored_and_then_blocks_the_n
     _, out = accept(env, b)
     assert out["outcome"] == "BLOCKED" and out["code"] == "GLOBAL_STOP"
     assert intents_for(env, b.id) == []
+
+
+def test_a_missing_settings_row_never_releases_the_lock_before_the_intent_is_stored(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Defaults created under the per-user lock must not commit (that would end the lock early)."""
+    env = env_factory(seeded=True)
+    rec = awaiting_tips(env)[0]
+    user = "local-user"
+    real_lock = execution.lock_user
+    state = {"locked": False, "deleted": False}
+    commits: list[dict[str, bool]] = []
+
+    def lock_then_lose_the_settings(session: Any, user_id: str) -> None:
+        real_lock(session, user_id)
+        if not state["deleted"]:
+            # The row disappears after the lock is taken and before the settings are read under it.
+            with env.session() as other:
+                other.execute(delete(m.UserSettings).where(m.UserSettings.user_id == user))
+                other.commit()
+            state["deleted"] = state["locked"] = True
+
+    def lock_is_free() -> bool:
+        with env.session() as other:
+            free = bool(
+                other.scalar(
+                    text("select pg_try_advisory_xact_lock(hashtextextended(:k, 0))"),
+                    {"k": f"bet-exec:{user}"},
+                )
+            )
+            other.rollback()
+            return free
+
+    def stop_betting_would_wait() -> bool:
+        # The same read STOP BETTING starts with: it must have to wait for the bet being stored.
+        with env.session() as other:
+            other.execute(text("set local lock_timeout = '200ms'"))
+            try:
+                get_settings_for_update(other, user)
+            except OperationalError:
+                return True
+            finally:
+                other.rollback()
+            return False
+
+    monkeypatch.setattr(execution, "lock_user", lock_then_lose_the_settings)
+    adapter = ScriptedBookmaker()
+    with env.factory() as s:
+
+        @sa_event.listens_for(s, "before_commit")
+        def check(session: Any) -> None:
+            if state["locked"] and not commits:
+                # Read inside the transaction being committed: is the intent part of this commit?
+                stored = session.scalar(
+                    select(func.count())
+                    .select_from(m.BetIntent)
+                    .where(m.BetIntent.recommendation_id == rec.id)
+                )
+                commits.append(
+                    {
+                        "intent_stored": stored == 1,
+                        "lock_held": not lock_is_free(),
+                        "stop_waits": stop_betting_would_wait(),
+                    }
+                )
+
+        out = accept_recommendation(deps(env, s, adapter), user, rec.id, accept_request(rec))
+
+    assert state["deleted"]
+    # The first commit after the lock is the one that stores the intent, with both locks still held.
+    assert commits == [{"intent_stored": True, "lock_held": True, "stop_waits": True}]
+    assert out.outcome == "SUBMITTED"
+    assert [r.state for r in intents_for(env, rec.id)] == ["BOOKMAKER_ACCEPTED"]
+    assert adapter.submits == 1
+    with env.session() as s:
+        assert s.get(m.UserSettings, user) is not None  # the defaults were stored by that commit
 
 
 def test_changed_settlement_rules_from_the_price_source_need_a_new_click(env_factory: Make) -> None:

@@ -16,18 +16,15 @@ from betai.core.strategies import (
     ADVANCED_ROLE_PRIORS,
     ADVANCED_ROLE_UPLIFT,
     AFB_THRESHOLDS,
-    IMPLEMENTED_SKILLS,
-    STRATEGY_REGISTRY,
     StrategyAbstain,
     StrategyInput,
     StrategySignalResult,
     advanced_full_back_triggers,
     advanced_profile,
-    default_strategy_toggles,
-    get_strategy_meta,
-    get_strategy_skill,
 )
 from demo import NOW, demo_strategy_input, demo_strategy_input_data
+
+from .skillhelpers import abstain_text, expect_signal, feature, prob
 
 OBS = "2026-11-29T17:45:00Z"
 
@@ -91,39 +88,10 @@ def run(**over: Any) -> StrategyAbstain | StrategySignalResult:
     return ADVANCED_FULL_BACK.evaluate(make(**over))
 
 
-def signal(**over: Any) -> StrategySignalResult:
-    r = run(**over)
-    assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
-    return r
-
-
-def abstain(**over: Any) -> StrategyAbstain:
-    r = run(**over)
-    assert isinstance(r, StrategyAbstain), "expected ABSTAIN"
-    return r
-
-
-def reasons(**over: Any) -> str:
-    return " ".join(abstain(**over).reasons)
-
-
-def prob(r: StrategySignalResult, market: str, line: str | None) -> Decimal:
-    return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
 def team_with(**over: Any) -> dict[str, Any]:
     team: dict[str, Any] = {"name": "Northbridge FC", "attackIndex": 1, "formation": dict(FORMATION)}
     team.update(over)
     return team
-
-
-# ---------------------------------------------------------------------------
-# Triggers
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -158,7 +126,7 @@ def test_triggers_for_a_full_back_in_an_advanced_position(usual: str, position: 
 def test_triggers_for_a_full_back_at_full_back_with_an_advancing_instruction(
     flag: str, profile: str, headline: str
 ) -> None:
-    r = signal(matchRole=_role("LB"), roleInstructions=[_instruction(flag)])
+    r = expect_signal(run(matchRole=_role("LB"), roleInstructions=[_instruction(flag)]))
     assert feature(r, "role.advanced_trigger") == "INSTRUCTION"
     assert feature(r, "role.advanced_profile") == profile
     assert feature(r, "role.position_change") is False
@@ -200,13 +168,8 @@ def test_a_stays_back_instruction_alone_does_not_trigger() -> None:
     assert advanced_full_back_triggers(inp) is False
 
 
-# ---------------------------------------------------------------------------
-# Output shape and model
-# ---------------------------------------------------------------------------
-
-
 def test_outputs_valid_estimates_evidence_and_unique_features() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert [f"{e.market}:{e.line}" for e in r.estimates] == [
         "PLAYER_ASSIST:None",
         "PLAYER_SHOTS:0.5",
@@ -230,13 +193,13 @@ def test_outputs_valid_estimates_evidence_and_unique_features() -> None:
 
 
 def test_probabilities_are_ordered_sensibly() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert prob(r, "PLAYER_SHOTS", "0.5") > prob(r, "PLAYER_SHOTS", "1.5")
     assert prob(r, "PLAYER_PASSES", "29.5") > prob(r, "PLAYER_PASSES", "39.5")
 
 
 def test_matches_the_documented_formula_for_an_assist() -> None:
-    r = signal()
+    r = expect_signal(run())
     t = AFB_THRESHOLDS
     m = Decimal(5400)
     w = m / (m + t.prior_strength_minutes)
@@ -251,8 +214,8 @@ def test_matches_the_documented_formula_for_an_assist() -> None:
 
 
 def test_more_expected_minutes_means_higher_probabilities() -> None:
-    a = signal(expectedMinutes={"minutes": 45, "certainty": "0.8"})
-    b = signal(expectedMinutes={"minutes": 90, "certainty": "0.8"})
+    a = expect_signal(run(expectedMinutes={"minutes": 45, "certainty": "0.8"}))
+    b = expect_signal(run(expectedMinutes={"minutes": 90, "certainty": "0.8"}))
     probs_b = {(e.market, e.line): Decimal(e.probability) for e in b.estimates}
     for e_a in a.estimates:
         if (e_a.market, e_a.line) in probs_b:
@@ -261,20 +224,20 @@ def test_more_expected_minutes_means_higher_probabilities() -> None:
 
 
 def test_more_key_passes_means_a_higher_assist_probability() -> None:
-    low = signal(history={"DEFENSIVE": {**FB_HISTORY, "keyPasses": 30}})
-    high = signal(history={"DEFENSIVE": {**FB_HISTORY, "keyPasses": 120}})
+    low = expect_signal(run(history={"DEFENSIVE": {**FB_HISTORY, "keyPasses": 30}}))
+    high = expect_signal(run(history={"DEFENSIVE": {**FB_HISTORY, "keyPasses": 120}}))
     assert prob(high, "PLAYER_ASSIST", None) > prob(low, "PLAYER_ASSIST", None)
 
 
 def test_a_wide_midfield_role_means_more_shots_than_a_wing_back_role() -> None:
-    wing_back = signal()
-    wide_mid = signal(matchRole=_role("LM"))
+    wing_back = expect_signal(run())
+    wide_mid = expect_signal(run(matchRole=_role("LM")))
     assert prob(wide_mid, "PLAYER_SHOTS", "0.5") > prob(wing_back, "PLAYER_SHOTS", "0.5")
 
 
 def test_an_inverted_role_means_more_passes_and_fewer_crosses() -> None:
-    wing_back = signal()
-    inverted = signal(roleInstructions=[_instruction("INVERTED")])
+    wing_back = expect_signal(run())
+    inverted = expect_signal(run(roleInstructions=[_instruction("INVERTED")]))
     assert prob(inverted, "PLAYER_PASSES", "39.5") > prob(wing_back, "PLAYER_PASSES", "39.5")
     assert Decimal(feature(inverted, "model.passes_per90")) > Decimal(
         feature(wing_back, "model.passes_per90")
@@ -285,8 +248,8 @@ def test_an_inverted_role_means_more_passes_and_fewer_crosses() -> None:
 
 
 def test_a_stronger_context_raises_assist_and_shot_probabilities_but_not_passes() -> None:
-    base = signal()
-    strong = signal(team=team_with(attackIndex="1.3"))
+    base = expect_signal(run())
+    strong = expect_signal(run(team=team_with(attackIndex="1.3")))
     assert prob(strong, "PLAYER_ASSIST", None) > prob(base, "PLAYER_ASSIST", None)
     assert prob(strong, "PLAYER_SHOTS", "0.5") > prob(base, "PLAYER_SHOTS", "0.5")
     assert prob(strong, "PLAYER_PASSES", "39.5") == prob(base, "PLAYER_PASSES", "39.5")
@@ -296,10 +259,12 @@ def test_pass_estimates_never_claim_certainty() -> None:
     # A ball-playing full-back (80 passes per 90) set to invert would saturate a plain Poisson
     # model to "1.0000" on every line. Lines outside the trusted band are left out instead.
     busy = {**FB_HISTORY, "passes": 4800}
-    r = signal(
-        history={"DEFENSIVE": busy},
-        roleInstructions=[_instruction("INVERTED")],
-        expectedMinutes={"minutes": 90, "certainty": "0.9"},
+    r = expect_signal(
+        run(
+            history={"DEFENSIVE": busy},
+            roleInstructions=[_instruction("INVERTED")],
+            expectedMinutes={"minutes": 90, "certainty": "0.9"},
+        )
     )
     band_min, band_max = AFB_THRESHOLDS.pass_band_min, AFB_THRESHOLDS.pass_band_max
     for e in r.estimates:
@@ -311,32 +276,15 @@ def test_pass_estimates_never_claim_certainty() -> None:
 
 def test_without_pass_numbers_there_are_no_pass_estimates() -> None:
     history = {k: v for k, v in FB_HISTORY.items() if k != "passes"}
-    r = signal(history={"DEFENSIVE": history})
+    r = expect_signal(run(history={"DEFENSIVE": history}))
     assert all(e.market != "PLAYER_PASSES" for e in r.estimates)
     assert all(f.key != "model.passes_per90" for f in r.features)
 
 
 def test_is_deterministic() -> None:
-    a = signal(roleInstructions=[_instruction("OVERLAPPING")])
-    b = signal(roleInstructions=[_instruction("OVERLAPPING")])
+    a = expect_signal(run(roleInstructions=[_instruction("OVERLAPPING")]))
+    b = expect_signal(run(roleInstructions=[_instruction("OVERLAPPING")]))
     assert a.model_dump() == b.model_dump()
-
-
-def test_no_float_in_the_output() -> None:
-    r = signal()
-
-    def walk(value: Any) -> None:
-        assert not isinstance(value, float)
-        if isinstance(value, dict):
-            for v in value.values():
-                walk(v)
-        elif isinstance(value, list):
-            for v in value:
-                walk(v)
-
-    walk(r.model_dump())
-    for e in r.estimates:
-        assert isinstance(e.probability, str)
 
 
 def test_floats_in_the_input_are_rejected() -> None:
@@ -344,13 +292,8 @@ def test_floats_in_the_input_are_rejected() -> None:
         make(expectedMinutes={"minutes": 80.0, "certainty": 0.8})
 
 
-# ---------------------------------------------------------------------------
-# FACT versus INFERENCE
-# ---------------------------------------------------------------------------
-
-
 def test_confirmed_lineup_role_and_formation_are_facts_tactics_are_inference() -> None:
-    r = signal()
+    r = expect_signal(run())
     facts = [e.text for e in r.evidence if e.kind == "FACT"]
     assert any("official lineup lists Tom Ashby as left wing-back (LWB)" in t for t in facts)
     assert any("announced in a 3-5-2 formation" in t for t in facts)
@@ -360,9 +303,11 @@ def test_confirmed_lineup_role_and_formation_are_facts_tactics_are_inference() -
 
 def test_inferred_formation_and_instruction_are_inference_not_fact() -> None:
     formation = {**FORMATION, "certainty": "INFERRED"}
-    r = signal(
-        team=team_with(formation=formation),
-        roleInstructions=[_instruction("OVERLAPPING", certainty="INFERRED")],
+    r = expect_signal(
+        run(
+            team=team_with(formation=formation),
+            roleInstructions=[_instruction("OVERLAPPING", certainty="INFERRED")],
+        )
     )
     facts = [e.text for e in r.evidence if e.kind == "FACT"]
     assert not any("formation" in t or "3-5-2" in t for t in facts)
@@ -373,36 +318,33 @@ def test_inferred_formation_and_instruction_are_inference_not_fact() -> None:
 
 
 def test_confirmed_instruction_is_a_fact() -> None:
-    r = signal(matchRole=_role("LB"), roleInstructions=[_instruction("OVERLAPPING")])
+    r = expect_signal(run(matchRole=_role("LB"), roleInstructions=[_instruction("OVERLAPPING")]))
     assert any(e.kind == "FACT" and "push high and wide" in e.text for e in r.evidence)
 
 
 def test_expected_lineup_has_no_lineup_fact() -> None:
-    r = signal(lineupStatus="EXPECTED", matchRole=_role("LWB", certainty="INFERRED"))
+    r = expect_signal(run(lineupStatus="EXPECTED", matchRole=_role("LWB", certainty="INFERRED")))
     assert not any(e.kind == "FACT" and "lineup" in e.text for e in r.evidence)
     assert any(e.kind == "INFERENCE" and "not official yet" in e.text for e in r.evidence)
 
 
 def test_confirmed_lineup_with_inferred_role_only_the_selection_is_a_fact() -> None:
-    r = signal(matchRole=_role("LWB", certainty="INFERRED"))
+    r = expect_signal(run(matchRole=_role("LWB", certainty="INFERRED")))
     lineup_facts = [e.text for e in r.evidence if e.kind == "FACT" and "lineup" in e.text]
     assert lineup_facts == ["Tom Ashby is in the official starting lineup."]
     assert any(e.kind == "INFERENCE" and "shape of the lineup" in e.text for e in r.evidence)
 
 
-# ---------------------------------------------------------------------------
-# Abstain reasons
-# ---------------------------------------------------------------------------
-
-
 def test_abstains_when_the_formation_is_unknown() -> None:
-    assert "do not know the team's formation" in reasons(team={"name": "Northbridge FC"})
+    assert "do not know the team's formation" in abstain_text(run(team={"name": "Northbridge FC"}))
     uncertain = {**FORMATION, "certainty": "UNCERTAIN"}
-    assert "do not know the team's formation" in reasons(team=team_with(formation=uncertain))
+    assert "do not know the team's formation" in abstain_text(run(team=team_with(formation=uncertain)))
 
 
 def test_abstains_when_the_role_is_uncertain_and_the_lineup_is_not_confirmed() -> None:
-    assert "unsure about his role" in reasons(lineupStatus="EXPECTED", matchRole=_role("LWB", "UNCERTAIN"))
+    assert "unsure about his role" in abstain_text(
+        run(lineupStatus="EXPECTED", matchRole=_role("LWB", "UNCERTAIN"))
+    )
 
 
 def test_uncertain_role_is_fine_when_the_lineup_is_official() -> None:
@@ -410,60 +352,60 @@ def test_uncertain_role_is_fine_when_the_lineup_is_official() -> None:
 
 
 def test_abstains_when_there_is_no_lineup() -> None:
-    assert "no lineup yet" in reasons(lineupStatus="UNKNOWN", matchRole=_role("LWB", "INFERRED"))
+    assert "no lineup yet" in abstain_text(run(lineupStatus="UNKNOWN", matchRole=_role("LWB", "INFERRED")))
 
 
 def test_abstains_without_cross_and_key_pass_data() -> None:
     no_crosses = {k: v for k, v in FB_HISTORY.items() if k != "crosses"}
     no_key_passes = {k: v for k, v in FB_HISTORY.items() if k != "keyPasses"}
-    assert "cross and key pass" in reasons(history={"DEFENSIVE": no_crosses})
-    assert "cross and key pass" in reasons(history={"DEFENSIVE": no_key_passes})
+    assert "cross and key pass" in abstain_text(run(history={"DEFENSIVE": no_crosses}))
+    assert "cross and key pass" in abstain_text(run(history={"DEFENSIVE": no_key_passes}))
     # Partial data: one group with minutes has no numbers.
     mid = {"appearances": 5, "minutes": 400, "shots": 3, "shotsOnTarget": 1, "goals": 0, "assists": 1}
-    assert "cross and key pass" in reasons(history={"DEFENSIVE": FB_HISTORY, "MIDFIELD": mid})
+    assert "cross and key pass" in abstain_text(run(history={"DEFENSIVE": FB_HISTORY, "MIDFIELD": mid}))
 
 
 def test_abstains_on_stale_lineup() -> None:
-    assert "lineup information is too old" in reasons(now="2026-11-29T20:00:00Z")
+    assert "lineup information is too old" in abstain_text(run(now="2026-11-29T20:00:00Z"))
 
 
 def test_abstains_on_a_stale_role_even_with_a_fresh_lineup_time() -> None:
     old_role = {**_role("LWB"), "observedAtUtc": "2026-11-29T12:00:00Z"}
     fresh = {"lineupAtUtc": OBS, "statsAtUtc": OBS}
-    text = reasons(matchRole=old_role, timestamps=fresh)
+    text = abstain_text(run(matchRole=old_role, timestamps=fresh))
     assert "role in this match is too old" in text
     assert "lineup information is too old" not in text
 
 
 def test_abstains_on_stale_formation() -> None:
     old = {**FORMATION, "observedAtUtc": "2026-11-29T15:00:00Z"}
-    assert "formation information is too old" in reasons(team=team_with(formation=old))
+    assert "formation information is too old" in abstain_text(run(team=team_with(formation=old)))
 
 
 def test_abstains_on_a_stale_instruction() -> None:
     old = _instruction("OVERLAPPING", observed="2026-11-29T12:00:00Z")
-    assert "tactical instruction for him is too old" in reasons(roleInstructions=[old])
+    assert "tactical instruction for him is too old" in abstain_text(run(roleInstructions=[old]))
 
 
 def test_abstains_on_stale_or_missing_stats() -> None:
     stale = {"lineupAtUtc": OBS, "statsAtUtc": "2026-11-01T00:00:00Z"}
     missing = {"lineupAtUtc": OBS, "statsAtUtc": None}
-    assert "statistics are too old" in reasons(timestamps=stale)
-    assert "no player statistics" in reasons(timestamps=missing)
+    assert "statistics are too old" in abstain_text(run(timestamps=stale))
+    assert "no player statistics" in abstain_text(run(timestamps=missing))
 
 
 def test_abstains_when_minutes_are_too_uncertain_or_too_few() -> None:
-    assert "too unsure how long" in reasons(expectedMinutes={"minutes": 80, "certainty": "0.3"})
-    assert "fewer than 30 minutes" in reasons(expectedMinutes={"minutes": 20, "certainty": "0.9"})
+    assert "too unsure how long" in abstain_text(run(expectedMinutes={"minutes": 80, "certainty": "0.3"}))
+    assert "fewer than 30 minutes" in abstain_text(run(expectedMinutes={"minutes": 20, "certainty": "0.9"}))
 
 
 def test_abstains_on_insufficient_history() -> None:
     short = {**FB_HISTORY, "appearances": 4, "minutes": 300}
-    assert "Not enough past playing time" in reasons(history={"DEFENSIVE": short})
+    assert "Not enough past playing time" in abstain_text(run(history={"DEFENSIVE": short}))
 
 
 def test_abstains_when_told_to_stay_back() -> None:
-    r = reasons(roleInstructions=[_instruction("STAYS_BACK")])
+    r = abstain_text(run(roleInstructions=[_instruction("STAYS_BACK")]))
     assert "stay back and defend" in r
 
 
@@ -490,29 +432,11 @@ def test_abstains_when_told_to_stay_back() -> None:
     ],
 )
 def test_abstains_on_future_dated_data_no_leakage(over: dict[str, Any]) -> None:
-    assert "dated after the decision time" in reasons(**over)
+    assert "dated after the decision time" in abstain_text(run(**over))
 
 
 def test_now_is_the_decision_time_used() -> None:
     assert make().now == NOW
-
-
-# ---------------------------------------------------------------------------
-# Registry
-# ---------------------------------------------------------------------------
-
-
-def test_registered_as_implemented_and_on_by_default() -> None:
-    meta = get_strategy_meta("advanced-full-back")
-    assert meta is not None
-    assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.1.0" == ADVANCED_FULL_BACK.version
-    assert list(meta.relevant_markets) == list(ADVANCED_FULL_BACK.relevant_markets)
-    assert get_strategy_skill("advanced-full-back") is ADVANCED_FULL_BACK
-    assert IMPLEMENTED_SKILLS["advanced-full-back"] is ADVANCED_FULL_BACK
-    assert default_strategy_toggles()["advanced-full-back"] is True
-    assert len(STRATEGY_REGISTRY) == 12
-    assert re.search("[–—]|--", ADVANCED_FULL_BACK.plain_description) is None
 
 
 def test_does_not_trigger_on_the_defender_to_attacker_demo_input() -> None:

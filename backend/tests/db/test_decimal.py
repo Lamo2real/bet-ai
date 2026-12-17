@@ -4,11 +4,11 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from dbhelpers import NOW, Chain, uid
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
+from support.db import NOW, Chain, uid
 
 
 def _snapshot(chain: Chain, odds: Decimal) -> m.OddsSnapshot:

@@ -33,6 +33,8 @@ from betai.core.strategies import (
 )
 from demo import NOW, demo_strategy_input, demo_strategy_input_data
 
+from .skillhelpers import feature, has_feature, prob
+
 OBS = "2026-11-29T17:45:00Z"
 
 
@@ -74,23 +76,6 @@ def dta_signal(**over: Any) -> StrategySignalResult:
     r = dta(**over)
     assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
     return r
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
-def has_feature(r: StrategySignalResult, key: str) -> bool:
-    return any(f.key == key for f in r.features)
-
-
-def prob(r: StrategySignalResult, market: str, line: str | None = None) -> Decimal:
-    return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-
-# ---------------------------------------------------------------------------
-# The minutes mixture
-# ---------------------------------------------------------------------------
 
 
 def test_no_history_with_a_lineup_is_one_point_at_the_expected_minutes() -> None:
@@ -233,11 +218,6 @@ def test_mixture_is_below_the_probability_at_the_average_minutes() -> None:
     assert prob_at_least_mixture(rate, d, 1) < at_mean
 
 
-# ---------------------------------------------------------------------------
-# Defender-to-attacker
-# ---------------------------------------------------------------------------
-
-
 def test_dta_without_history_keeps_the_point_numbers() -> None:
     r = dta_signal()
     assert feature(r, "minutes.source") == "POINT"
@@ -318,10 +298,6 @@ def test_float_npxg_is_rejected() -> None:
         inp(history=history)
 
 
-# ---------------------------------------------------------------------------
-# Position mismatch
-# ---------------------------------------------------------------------------
-
 MID_HISTORY: dict[str, Any] = {
     "appearances": 50,
     "minutes": 4200,
@@ -369,10 +345,6 @@ def test_pm_uses_the_minutes_mixture() -> None:
     assert feature(mixed, "minutes.distribution") == "90@0.6667|65@0.3333"
     assert prob(mixed, "PLAYER_SHOTS", "0.5") < prob(point, "PLAYER_SHOTS", "0.5")
 
-
-# ---------------------------------------------------------------------------
-# Advanced full-back
-# ---------------------------------------------------------------------------
 
 FB_HISTORY: dict[str, Any] = {
     "appearances": 60,

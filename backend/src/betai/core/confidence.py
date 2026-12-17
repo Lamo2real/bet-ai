@@ -15,9 +15,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from types import MappingProxyType
-from typing import Annotated, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from .decimals import ROUND_HALF_UP, core_context, round_half_up_int, to_places
 from .numbers import Num
@@ -124,8 +122,6 @@ class ConfidenceInsufficient(CamelModel):
     reasons: list[str]
 
 
-ConfidenceResult = Annotated[ConfidenceOk | ConfidenceInsufficient, Field(discriminator="insufficient")]
-
 _ZERO = Decimal(0)
 _HUNDRED = Decimal(100)
 
@@ -139,7 +135,7 @@ def _to_int(x: Decimal) -> int:
 
 
 def _fixed1(x: Decimal) -> str:
-    """Like JavaScript ``toFixed(1)`` for non-negative numbers: halves round up."""
+    """One decimal place as a string, halves round up (for non-negative numbers)."""
     return format(to_places(x, 1, ROUND_HALF_UP), "f")
 
 

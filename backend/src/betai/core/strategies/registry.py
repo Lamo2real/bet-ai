@@ -23,15 +23,6 @@ from .set_piece_responsibility import SET_PIECE_RESPONSIBILITY
 from .substitution_tactical_change import SUBSTITUTION_TACTICAL_CHANGE
 from .types import StrategySkill, StrategySkillMeta, StrategyStatus
 
-_ALL_MARKETS: list[MarketType] = [
-    "ANYTIME_GOALSCORER",
-    "PLAYER_SHOTS",
-    "PLAYER_SHOTS_ON_TARGET",
-    "PLAYER_ASSIST",
-    "PLAYER_PASSES",
-    "PLAYER_TACKLES",
-]
-
 
 def _meta(
     key: str,

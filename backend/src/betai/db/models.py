@@ -1,4 +1,4 @@
-"""SQLAlchemy 2.0 models. Mirror of apps/api/src/db/schema.ts (the executable spec).
+"""SQLAlchemy 2.0 models. The Alembic migrations in backend/alembic are the schema of record.
 
 Rules used everywhere (see docs/DATA_MODEL.md):
 
@@ -47,10 +47,6 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-# ---------------------------------------------------------------------------
-# Column helpers
-# ---------------------------------------------------------------------------
-
 ODDS = Numeric(18, 8, asdecimal=True)
 PROB = Numeric(18, 8, asdecimal=True)
 MONEY = Numeric(28, 8, asdecimal=True)
@@ -69,15 +65,8 @@ def _created_at() -> Mapped[dt.datetime]:
     return mapped_column(TIMESTAMPTZ, nullable=False, server_default=func.now())
 
 
-def _data_source() -> Mapped[str]:
-    return mapped_column(Text, nullable=False)
-
-
-def _mode() -> Mapped[str]:
-    return mapped_column(Text, nullable=False)
-
-
-def _currency() -> Mapped[str]:
+def _required_text() -> Mapped[str]:
+    """A NOT NULL text column (data_source, mode and currency; their checks carry the meaning)."""
     return mapped_column(Text, nullable=False)
 
 
@@ -89,13 +78,12 @@ def _mode_check(table: str) -> CheckConstraint:
     return CheckConstraint("mode in ('PAPER','LIVE')", name=f"{table}_mode_chk")
 
 
-def _fk(target: str, *, required: bool = True) -> Mapped[Any]:
-    return mapped_column(Text, ForeignKey(target), nullable=not required)
+def _fk(target: str) -> Mapped[str]:
+    return mapped_column(Text, ForeignKey(target), nullable=False)
 
 
-# ---------------------------------------------------------------------------
-# Users and settings
-# ---------------------------------------------------------------------------
+def _fk_optional(target: str) -> Mapped[str | None]:
+    return mapped_column(Text, ForeignKey(target), nullable=True)
 
 
 class User(Base):
@@ -146,11 +134,6 @@ class RiskLimit(Base):
     )
 
 
-# ---------------------------------------------------------------------------
-# Providers and identifiers
-# ---------------------------------------------------------------------------
-
-
 class DataProvider(Base):
     """Data providers and bookmakers (DEMO ones are fictional)."""
 
@@ -162,7 +145,7 @@ class DataProvider(Base):
     name: Mapped[str] = mapped_column(Text, nullable=False)
     # FOOTBALL_DATA | ODDS_FEED | BOOKMAKER | PAPER
     kind: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -181,11 +164,6 @@ class ProviderIdentifierMapping(Base):
     created_at: Mapped[dt.datetime] = _created_at()
 
 
-# ---------------------------------------------------------------------------
-# Football domain
-# ---------------------------------------------------------------------------
-
-
 class Competition(Base):
     __tablename__ = "competitions"
     __table_args__ = (_data_source_check("competitions"),)
@@ -193,7 +171,7 @@ class Competition(Base):
     id: Mapped[str] = _id()
     name: Mapped[str] = mapped_column(Text, nullable=False)
     country: Mapped[str | None] = mapped_column(Text)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -206,7 +184,7 @@ class Season(Base):
     name: Mapped[str] = mapped_column(Text, nullable=False)
     start_date: Mapped[dt.date] = mapped_column(Date, nullable=False)
     end_date: Mapped[dt.date] = mapped_column(Date, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class Team(Base):
@@ -220,7 +198,7 @@ class Team(Base):
     attack_index: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     # Defensive leakiness, 1.0 = league average, above 1 concedes more.
     defence_weakness_index: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -230,10 +208,10 @@ class Player(Base):
 
     id: Mapped[str] = _id()
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    team_id: Mapped[str | None] = _fk("teams.id", required=False)
+    team_id: Mapped[str | None] = _fk_optional("teams.id")
     usual_position: Mapped[str] = mapped_column(Text, nullable=False)
     date_of_birth: Mapped[dt.date | None] = mapped_column(Date)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -247,7 +225,7 @@ class PlayerPositionHistory(Base):
     from_date: Mapped[dt.date] = mapped_column(Date, nullable=False)
     to_date: Mapped[dt.date | None] = mapped_column(Date)
     source: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class Referee(Base):
@@ -258,7 +236,7 @@ class Referee(Base):
 
     id: Mapped[str] = _id()
     name: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -279,7 +257,7 @@ class Fixture(Base):
 
     id: Mapped[str] = _id()
     competition_id: Mapped[str] = _fk("competitions.id")
-    season_id: Mapped[str | None] = _fk("seasons.id", required=False)
+    season_id: Mapped[str | None] = _fk_optional("seasons.id")
     home_team_id: Mapped[str] = _fk("teams.id")
     away_team_id: Mapped[str] = _fk("teams.id")
     kickoff_at: Mapped[dt.datetime] = _ts()
@@ -288,9 +266,9 @@ class Fixture(Base):
     away_goals: Mapped[int | None] = mapped_column(Integer)
     #: The assigned referee, and when the assignment was published (both or neither). The engine
     #: reads the referee only when ``referee_assigned_at`` is at or before the decision time.
-    referee_id: Mapped[str | None] = _fk("referees.id", required=False)
+    referee_id: Mapped[str | None] = _fk_optional("referees.id")
     referee_assigned_at: Mapped[dt.datetime | None] = _ts(required=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
     updated_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False, server_default=func.now())
 
@@ -310,7 +288,7 @@ class Lineup(Base):
     formation: Mapped[str | None] = mapped_column(Text)
     published_at: Mapped[dt.datetime] = _ts()
     source: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class LineupPlayer(Base):
@@ -339,14 +317,14 @@ class TacticalObservation(Base):
 
     id: Mapped[str] = _id()
     fixture_id: Mapped[str] = _fk("fixtures.id")
-    player_id: Mapped[str | None] = _fk("players.id", required=False)
-    team_id: Mapped[str | None] = _fk("teams.id", required=False)
+    player_id: Mapped[str | None] = _fk_optional("players.id")
+    team_id: Mapped[str | None] = _fk_optional("teams.id")
     kind: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     certainty: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str] = mapped_column(Text, nullable=False)
     observed_at: Mapped[dt.datetime] = _ts()
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class MatchEvent(Base):
@@ -364,8 +342,8 @@ class MatchEvent(Base):
 
     id: Mapped[str] = _id()
     fixture_id: Mapped[str] = _fk("fixtures.id")
-    player_id: Mapped[str | None] = _fk("players.id", required=False)
-    team_id: Mapped[str | None] = _fk("teams.id", required=False)
+    player_id: Mapped[str | None] = _fk_optional("players.id")
+    team_id: Mapped[str | None] = _fk_optional("teams.id")
     minute: Mapped[int] = mapped_column(Integer, nullable=False)
     #: GOAL, SHOT, PENALTY, CORNER or FREE_KICK. For set pieces ``player_id`` is the taker.
     event_type: Mapped[str] = mapped_column(Text, nullable=False)
@@ -375,7 +353,7 @@ class MatchEvent(Base):
     zone: Mapped[str | None] = mapped_column(Text)
     #: When the event became known to us. NULL = unknown, and the engine never reads it.
     recorded_at: Mapped[dt.datetime | None] = _ts(required=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class PlayerMatchStatistic(Base):
@@ -406,12 +384,7 @@ class PlayerMatchStatistic(Base):
     xg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     npxg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4, asdecimal=True))
     recorded_at: Mapped[dt.datetime] = _ts()
-    data_source: Mapped[str] = _data_source()
-
-
-# ---------------------------------------------------------------------------
-# Bookmaker accounts
-# ---------------------------------------------------------------------------
+    data_source: Mapped[str] = _required_text()
 
 
 class BookmakerAccount(Base):
@@ -428,9 +401,9 @@ class BookmakerAccount(Base):
     display_name: Mapped[str] = mapped_column(Text, nullable=False)
     # CONNECTED | DISCONNECTED | ERROR | PENDING_CREDENTIALS | DEMO
     connection: Mapped[str] = mapped_column(Text, nullable=False)
-    mode: Mapped[str] = _mode()
-    currency: Mapped[str] = _currency()
-    data_source: Mapped[str] = _data_source()
+    mode: Mapped[str] = _required_text()
+    currency: Mapped[str] = _required_text()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -463,15 +436,10 @@ class AccountBalanceSnapshot(Base):
     balance: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     available: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     open_exposure: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    currency: Mapped[str] = _currency()
+    currency: Mapped[str] = _required_text()
     captured_at: Mapped[dt.datetime] = _ts()
     reason: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
-
-
-# ---------------------------------------------------------------------------
-# Markets and odds
-# ---------------------------------------------------------------------------
+    data_source: Mapped[str] = _required_text()
 
 
 class Market(Base):
@@ -494,12 +462,12 @@ class Market(Base):
 
     id: Mapped[str] = _id()
     fixture_id: Mapped[str] = _fk("fixtures.id")
-    player_id: Mapped[str | None] = _fk("players.id", required=False)
+    player_id: Mapped[str | None] = _fk_optional("players.id")
     bookmaker_provider_id: Mapped[str] = _fk("data_providers.id")
     market_type: Mapped[str] = mapped_column(Text, nullable=False)
     line: Mapped[Decimal | None] = mapped_column(Numeric(10, 2, asdecimal=True))
     settlement_rules: Mapped[str] = mapped_column(Text, nullable=False)
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
 
 
@@ -530,13 +498,8 @@ class OddsSnapshot(Base):
     # OPEN | SUSPENDED | CLOSED
     market_status: Mapped[str] = mapped_column(Text, nullable=False)
     captured_at: Mapped[dt.datetime] = _ts()
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
     created_at: Mapped[dt.datetime] = _created_at()
-
-
-# ---------------------------------------------------------------------------
-# Strategies and models
-# ---------------------------------------------------------------------------
 
 
 class StrategyDefinition(Base):
@@ -580,7 +543,7 @@ class StrategyRun(Base):
     reasons: Mapped[Any] = mapped_column(JSONB, nullable=False)
     features: Mapped[Any] = mapped_column(JSONB, nullable=False)
     ran_at: Mapped[dt.datetime] = _ts()
-    data_source: Mapped[str] = _data_source()
+    data_source: Mapped[str] = _required_text()
 
 
 class ModelVersion(Base):
@@ -606,7 +569,7 @@ class ModelPrediction(Base):
 
     id: Mapped[str] = _id()
     model_version_id: Mapped[str] = _fk("model_versions.id")
-    strategy_run_id: Mapped[str | None] = _fk("strategy_runs.id", required=False)
+    strategy_run_id: Mapped[str | None] = _fk_optional("strategy_runs.id")
     fixture_id: Mapped[str] = _fk("fixtures.id")
     player_id: Mapped[str] = _fk("players.id")
     market_type: Mapped[str] = mapped_column(Text, nullable=False)
@@ -614,12 +577,7 @@ class ModelPrediction(Base):
     selection: Mapped[str] = mapped_column(Text, nullable=False)
     probability: Mapped[Decimal] = mapped_column(PROB, nullable=False)
     predicted_at: Mapped[dt.datetime] = _ts()
-    data_source: Mapped[str] = _data_source()
-
-
-# ---------------------------------------------------------------------------
-# Recommendations and decisions
-# ---------------------------------------------------------------------------
+    data_source: Mapped[str] = _required_text()
 
 
 class Recommendation(Base):
@@ -656,8 +614,8 @@ class Recommendation(Base):
     user_id: Mapped[str] = _fk("users.id")
     # Stored status. EXPIRED is derived at read time from expires_at.
     status: Mapped[str] = mapped_column(Text, nullable=False)
-    mode: Mapped[str] = _mode()
-    data_source: Mapped[str] = _data_source()
+    mode: Mapped[str] = _required_text()
+    data_source: Mapped[str] = _required_text()
     fixture_id: Mapped[str] = _fk("fixtures.id")
     player_id: Mapped[str] = _fk("players.id")
     market_selection_id: Mapped[str] = _fk("market_selections.id")
@@ -695,7 +653,7 @@ class Recommendation(Base):
     stake_explanation: Mapped[str | None] = mapped_column(Text)
     stake_capped_by: Mapped[str | None] = mapped_column(Text)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    currency: Mapped[str] = _currency()
+    currency: Mapped[str] = _required_text()
     reasons: Mapped[Any] = mapped_column(JSONB, nullable=False)
     risks: Mapped[Any] = mapped_column(JSONB, nullable=False)
     strategies: Mapped[Any] = mapped_column(JSONB, nullable=False)
@@ -744,10 +702,6 @@ class RecommendationDecision(Base):
     decided_at: Mapped[dt.datetime] = _ts()
 
 
-# ---------------------------------------------------------------------------
-# Execution
-# ---------------------------------------------------------------------------
-
 BET_INTENT_STATES = (
     "CREATED",
     "AWAITING_USER",
@@ -786,7 +740,7 @@ class BetIntent(Base):
     recommendation_id: Mapped[str] = _fk("recommendations.id")
     # Client-generated UUID. UNIQUE: the same key can never create a second intent.
     idempotency_key: Mapped[str] = mapped_column(Text, nullable=False)
-    mode: Mapped[str] = _mode()
+    mode: Mapped[str] = _required_text()
     state: Mapped[str] = mapped_column(Text, nullable=False)
     bookmaker_provider_id: Mapped[str] = _fk("data_providers.id")
     account_id: Mapped[str] = _fk("bookmaker_accounts.id")
@@ -794,7 +748,7 @@ class BetIntent(Base):
     accepted_odds: Mapped[Decimal | None] = mapped_column(ODDS)
     stake: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    currency: Mapped[str] = _currency()
+    currency: Mapped[str] = _required_text()
     platform_reference: Mapped[str | None] = mapped_column(Text)
     state_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[dt.datetime] = _ts()
@@ -817,12 +771,12 @@ class Bet(Base):
     id: Mapped[str] = _id()
     bet_intent_id: Mapped[str] = _fk("bet_intents.id")
     account_id: Mapped[str] = _fk("bookmaker_accounts.id")
-    mode: Mapped[str] = _mode()
+    mode: Mapped[str] = _required_text()
     platform_reference: Mapped[str] = mapped_column(Text, nullable=False)
     accepted_odds: Mapped[Decimal] = mapped_column(ODDS, nullable=False)
     stake: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    currency: Mapped[str] = _currency()
+    currency: Mapped[str] = _required_text()
     # OPEN | SETTLED | VOIDED
     status: Mapped[str] = mapped_column(Text, nullable=False)
     placed_at: Mapped[dt.datetime] = _ts()
@@ -858,7 +812,7 @@ class Settlement(Base):
     result: Mapped[str] = mapped_column(Text, nullable=False)
     payout: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
     profit: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    currency: Mapped[str] = _currency()
+    currency: Mapped[str] = _required_text()
     source: Mapped[str] = mapped_column(Text, nullable=False)
     settled_at: Mapped[dt.datetime] = _ts()
 
@@ -887,11 +841,6 @@ class BetClosingLine(Base):
     created_at: Mapped[dt.datetime] = _created_at()
 
 
-# ---------------------------------------------------------------------------
-# Notifications and audit
-# ---------------------------------------------------------------------------
-
-
 class Notification(Base):
     __tablename__ = "notifications"
     __table_args__ = (Index("notifications_user_created_idx", "user_id", "created_at"),)
@@ -916,7 +865,7 @@ class AuditEvent(Base):
     )
 
     id: Mapped[str] = _id()
-    user_id: Mapped[str | None] = _fk("users.id", required=False)
+    user_id: Mapped[str | None] = _fk_optional("users.id")
     actor: Mapped[str] = mapped_column(Text, nullable=False)
     action: Mapped[str] = mapped_column(Text, nullable=False)
     entity_type: Mapped[str | None] = mapped_column(Text)
@@ -924,6 +873,67 @@ class AuditEvent(Base):
     detail: Mapped[str] = mapped_column(Text, nullable=False)
     data: Mapped[Any | None] = mapped_column(JSONB)
     at: Mapped[dt.datetime] = _ts()
+
+
+class Provenance(Base):
+    """One row per ingested observation. ``content_key`` is unique, which makes re-ingestion
+    idempotent. For odds it holds the provider timestamp, capture timestamp, latency and the stale
+    flag of the matching immutable ``odds_snapshots`` row. No foreign keys: rows outlive what they
+    point at."""
+
+    __tablename__ = "ingestion_provenance"
+    __table_args__ = (
+        Index("ingestion_provenance_content_key_uq", "content_key", unique=True),
+        Index("ingestion_provenance_entity_idx", "entity_type", "internal_id"),
+    )
+
+    id: Mapped[str] = _id()
+    provider_key: Mapped[str] = mapped_column(Text, nullable=False)
+    #: fixture | lineup | player_stat | odds_snapshot
+    entity_type: Mapped[str] = mapped_column(Text, nullable=False)
+    internal_id: Mapped[str] = mapped_column(Text, nullable=False)
+    external_id: Mapped[str] = mapped_column(Text, nullable=False)
+    content_key: Mapped[str] = mapped_column(Text, nullable=False)
+    provider_timestamp: Mapped[dt.datetime | None] = mapped_column(TIMESTAMPTZ)
+    captured_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False)
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    is_stale: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    raw_ref: Mapped[str | None] = mapped_column(Text)
+
+
+class FeedHealth(Base):
+    """Last success, last error and freshness status per ingestion feed."""
+
+    __tablename__ = "ingestion_feed_health"
+
+    feed_key: Mapped[str] = mapped_column(Text, primary_key=True)
+    provider_key: Mapped[str] = mapped_column(Text, nullable=False)
+    last_attempt_at: Mapped[dt.datetime | None] = mapped_column(TIMESTAMPTZ)
+    last_success_at: Mapped[dt.datetime | None] = mapped_column(TIMESTAMPTZ)
+    last_error_at: Mapped[dt.datetime | None] = mapped_column(TIMESTAMPTZ)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    records_last_success: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    #: FRESH | STALE | NEVER
+    freshness_status: Mapped[str] = mapped_column(Text, nullable=False, default="NEVER")
+    stale_after_seconds: Mapped[int | None] = mapped_column(Integer)
+    age_seconds: Mapped[int | None] = mapped_column(Integer)
+    updated_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False)
+
+
+class DeadLetter(Base):
+    """A provider payload that failed validation, with a reference to the raw archive."""
+
+    __tablename__ = "ingestion_dead_letters"
+    __table_args__ = (Index("ingestion_dead_letters_created_idx", "created_at"),)
+
+    id: Mapped[str] = _id()
+    provider_key: Mapped[str] = mapped_column(Text, nullable=False)
+    entity: Mapped[str] = mapped_column(Text, nullable=False)
+    external_id: Mapped[str | None] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    raw_ref: Mapped[str | None] = mapped_column(Text)
+    payload_sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[dt.datetime] = mapped_column(TIMESTAMPTZ, nullable=False)
 
 
 IMMUTABLE_TABLES = ("odds_snapshots", "model_predictions", "recommendation_evidence", "audit_events")

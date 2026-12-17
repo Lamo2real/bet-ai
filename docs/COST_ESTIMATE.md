@@ -83,7 +83,7 @@ With WAF on in prod the estimate rises from about 137 to about 148 a month, very
 |---|---:|---|
 | Destroy dev when not in use (`terraform destroy`) | all of it | 15 to 25 minutes to recreate, data lost |
 | Drop the SQS interface endpoint in dev | about 8 | Changes the accept-bet handoff design |
-| Prod min capacity 0 with auto-pause | about 50 | Seconds of wake-up delay for the owner |
+| Prod min capacity 0 with auto-pause | about 50 | A cold start after every idle spell (on dev: the first call after a pause waited 29 s and failed before the waking fix, see `docs/DEPLOYMENT.md` section 6a) |
 | Prod without NAT until Stage 2 | about 38 | Lambdas cannot reach the internet |
 
 ## What will make it cost more later
@@ -98,3 +98,8 @@ With WAF on in prod the estimate rises from about 137 to about 148 a month, very
 | 7, or any stage that sets `waf_enabled` | AWS WAF on CloudFront (section below) | about 11 plus 0.60 per million requests, per stage |
 | any | Second Aurora instance in prod for failover | about 50 |
 | any | RDS Proxy | about 15 or more |
+| any | Dev (or test) without auto-pause: `min_capacity = 0.5` in `terraform/envs/dev/main.tf` | about 51 per stage (0.5 x 730 x 0.14), over the USD 50 dev budget |
+
+## Auto-pause in dev: the trade-off
+
+Dev and test keep `min_capacity = 0` with a pause after 5 idle minutes. That is the main reason dev costs about 3.50 a month instead of about 55. The cost is a cold start: the first request after a pause waits while Aurora resumes (about 15 seconds) and, on a fresh Lambda instance, while the API starts. Measured on dev on 2026-12-16: 29.9 s and a 500 for the first call before the fix, then 13 s, then 0.4 s. The app now answers 503 `DATABASE_WAKING` instead and the web app waits and tries again for up to 45 s (`docs/DEPLOYMENT.md` section 6a). Auto-pause stays on. To switch it off, set `min_capacity = 0.5` for the stage (one line, about 51 a month more). It is not switched off.

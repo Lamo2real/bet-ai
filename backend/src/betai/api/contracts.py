@@ -1,7 +1,7 @@
 """Response envelopes for the v1 API. Item shapes come from :mod:`betai.core.schemas`.
 
-Shapes that core does not define (fixtures, performance, health, me, stop) match
-apps/web/src/api/schemas.ts exactly.
+Shapes that core does not define (fixtures, performance, health, me, stop) live here. The web app
+reads all of them through the types generated into apps/web/src/api/generated.
 """
 
 from __future__ import annotations
@@ -84,7 +84,8 @@ class PerformanceResponse(CamelModel):
 
 class PublicHealthResponse(CamelModel):
     status: Literal["OK", "DEGRADED", "DOWN"]
-    database: Literal["OK", "DOWN"]
+    #: WAKING: the database is resuming after an idle pause (AWS dev). Try again after Retry-After.
+    database: Literal["OK", "DOWN", "WAKING"]
     version: str
     model_version: str
     time_utc: IsoUtc

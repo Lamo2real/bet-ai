@@ -1,4 +1,8 @@
-"""Fixtures: one real embedded PostgreSQL per test session (never SQLite)."""
+"""Database fixtures and row builders for the database, ingestion and evaluation tests.
+
+Registered for every test package through ``pytest_plugins`` in ``tests/conftest.py``. They run on
+the one embedded PostgreSQL server of the test session (never SQLite).
+"""
 
 from __future__ import annotations
 
@@ -11,7 +15,7 @@ from decimal import Decimal
 import psycopg
 import pytest
 from sqlalchemy import Engine, create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
@@ -32,25 +36,44 @@ def engine(server_url: str) -> Iterator[Engine]:
     eng.dispose()
 
 
+class ThrowawayDatabases:
+    """Creates databases on the test server (empty or from a template) and drops them all on close."""
+
+    def __init__(self, server_url: str) -> None:
+        self._server = make_url(server_url)
+        self._admin = self._server.set(database="postgres", drivername="postgresql").render_as_string(
+            hide_password=False
+        )
+        self._created: list[str] = []
+        self._engines: list[Engine] = []
+
+    def create(self, template: str | None = None) -> URL:
+        name = "t_" + uuid.uuid4().hex[:12]
+        source = f' TEMPLATE "{template}"' if template else ""
+        with psycopg.connect(self._admin, autocommit=True) as conn:
+            conn.execute(f'CREATE DATABASE "{name}"{source}')
+        self._created.append(name)
+        return self._server.set(database=name)
+
+    def engine(self, template: str | None = None) -> Engine:
+        eng = create_engine(self.create(template))
+        self._engines.append(eng)
+        return eng
+
+    def close(self) -> None:
+        for eng in self._engines:
+            eng.dispose()
+        with psycopg.connect(self._admin, autocommit=True) as conn:
+            for name in self._created:
+                conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+
+
 @pytest.fixture
 def make_database(server_url: str) -> Iterator[Callable[[], Engine]]:
     """Create empty throwaway databases on the same server (for migration tests)."""
-    created: list[tuple[str, Engine]] = []
-    admin = make_url(server_url).set(database="postgres", drivername="postgresql")
-
-    def _make() -> Engine:
-        name = "t_" + uuid.uuid4().hex[:12]
-        with psycopg.connect(admin.render_as_string(hide_password=False), autocommit=True) as conn:
-            conn.execute(f'CREATE DATABASE "{name}"')
-        eng = create_engine(make_url(server_url).set(database=name))
-        created.append((name, eng))
-        return eng
-
-    yield _make
-    with psycopg.connect(admin.render_as_string(hide_password=False), autocommit=True) as conn:
-        for name, eng in created:
-            eng.dispose()
-            conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+    databases = ThrowawayDatabases(server_url)
+    yield databases.engine
+    databases.close()
 
 
 @pytest.fixture

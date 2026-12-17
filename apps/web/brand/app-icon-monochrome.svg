@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>bet-ai</title>
+  <!-- Manifest "monochrome": only the alpha channel counts. Same placement as app-icon-maskable.svg. -->
+  <g fill="#ffffff">
+    <rect x="242" y="662" width="540" height="60"/>
+    <rect x="542" y="242" width="120" height="420"/>
+  </g>
+</svg>

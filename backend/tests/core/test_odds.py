@@ -1,4 +1,4 @@
-"""Port of odds.test.ts: odds math and the rounding policy."""
+"""Odds maths, margin removal and the rounding policy."""
 
 from __future__ import annotations
 
@@ -104,10 +104,6 @@ def test_floats_are_rejected_for_odds_and_probabilities() -> None:
     with pytest.raises(TypeError):
         expected_value(0.28, "5.00")  # type: ignore[arg-type]
 
-
-# ---------------------------------------------------------------------------
-# Margin removal methods (fair_probabilities)
-# ---------------------------------------------------------------------------
 
 METHODS = ("PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO")
 THREE_WAY = ["2.10", "3.40", "3.60"]

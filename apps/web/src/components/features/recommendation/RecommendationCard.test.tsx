@@ -183,13 +183,23 @@ describe('RecommendationCard', () => {
     const api = setup(() => {
       n += 1;
       return n === 1
-        ? { body: { outcome: 'NEEDS_REAPPROVAL', reason: 'The odds dropped from 5.00 to 4.40.', newOdds: '4.40', newStake: null } }
+        ? {
+            body: {
+              outcome: 'NEEDS_REAPPROVAL',
+              // As the API words it: the reason already ends with "Nothing was placed."
+              reason: 'The odds dropped from 5.00 to 4.40. Nothing was placed.',
+              newOdds: '4.40',
+              newStake: null,
+            },
+          }
         : { body: { outcome: 'SUBMITTED', betIntent: demoBet({ acceptedOdds: '4.40', requestedOdds: '4.40' }) } };
     });
 
     await openAndConfirm(user);
     const sheet = await screen.findByRole('dialog', { name: 'The price changed. Still want it?' });
-    expect(sheet).toHaveTextContent('Nothing was placed. The odds dropped from 5.00 to 4.40.');
+    expect(sheet).toHaveTextContent('The odds dropped from 5.00 to 4.40. Nothing was placed.');
+    // Said once, not twice (the web no longer adds its own copy in front).
+    expect(sheet.textContent?.match(/Nothing was placed\./g)).toHaveLength(1);
     const table = within(sheet).getByRole('table');
     expect(within(table).getByRole('row', { name: /Odds 5.00 4.40/ })).toBeInTheDocument();
 
@@ -206,6 +216,26 @@ describe('RecommendationCard', () => {
     expect(second.seenOdds).toBe('4.40');
     expect(second.idempotencyKey).toMatch(UUID);
     expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+  });
+
+  it('ACCEPT: the confirm step shows the return the API priced, rounded like the backend', async () => {
+    const user = userEvent.setup();
+    mockApi({ 'GET /v1/overview': () => ({ body: demoOverview() }) });
+    // 5.45 x 2.24 = 12.208: the API says 12.21 (half even), never 12.20 (rounded down).
+    renderWithProviders(
+      <RecommendationCard
+        rec={demoRecommendation({
+          proposedStake: { amount: '5.45', currency: 'EUR' },
+          quote: { ...demoRecommendation().quote, odds: '2.24' },
+          potentialReturn: { amount: '12.21', currency: 'EUR' },
+        })}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: /accept bet/i }));
+    const sheet = await screen.findByRole('dialog', { name: 'Place this paper bet?' });
+    const row = within(sheet).getByText('Pays back if it wins').closest('div') as HTMLElement;
+    expect(row).toHaveTextContent('12.21');
+    expect(row).not.toHaveTextContent('12.20');
   });
 
   it('ACCEPT: BLOCKED explains why and links to the setting that caused it', async () => {
@@ -405,6 +435,26 @@ describe('RecommendationCard', () => {
     expect(screen.getByRole('button', { name: /accept bet/i })).toBeInTheDocument();
     await act(async () => {
       vi.advanceTimersByTime(6000);
+    });
+    expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
+  });
+
+  it("DON'T BET: the row's Undo also closes the skip toast", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const api = setup();
+    await user.click(screen.getByRole('button', { name: /don't bet/i }));
+    expect(screen.getByText('Skipped. No bet placed.')).toBeInTheDocument();
+
+    const row = screen.getByRole('article', { name: /Skipped: Alex Demoson/ });
+    await user.click(within(row).getByRole('button', { name: 'Undo' }));
+
+    expect(await screen.findByRole('button', { name: /accept bet/i })).toBeInTheDocument();
+    // The toast goes away with the skip: it never stays offering an Undo that would do nothing.
+    await waitFor(() => expect(screen.queryByText('Skipped. No bet placed.')).toBeNull());
+    expect(screen.queryByText('Too late to undo')).toBeNull();
+    await act(async () => {
+      vi.advanceTimersByTime(11_000);
     });
     expect(api.calls.some((c) => c.path.endsWith('/reject'))).toBe(false);
   });

@@ -7,7 +7,6 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from evalhelpers import T0, decision
 
 from betai.evaluation.backtest import BacktestConfig, run_backtest
 from betai.evaluation.leakage import (
@@ -23,6 +22,7 @@ from betai.evaluation.pit import InMemoryHistoryStore, LeakageError, PointInTime
 from betai.evaluation.records import OddsRecord, StatRecord, TeamRecord
 from betai.evaluation.splits import SplitPlan
 from betai.evaluation.synthetic import SyntheticConfig, generate
+from support.evaluation import T0, decision
 
 H = dt.timedelta(hours=1)
 

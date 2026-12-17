@@ -6,8 +6,7 @@ import dataclasses
 import json
 from decimal import Decimal
 
-from evalhelpers import dataset, decision
-
+from betai.core.bootstrap import bootstrap_interval, mean_interval, yield_interval
 from betai.evaluation.report import (
     DEMO_BANNER,
     TOO_EARLY,
@@ -16,7 +15,7 @@ from betai.evaluation.report import (
     summarize,
     write_report,
 )
-from betai.evaluation.stats import bootstrap_interval, mean_interval, yield_interval
+from support.evaluation import dataset, decision
 
 # Four scored predictions: Brier = (0.04 + 0.16 + 0.09 + 0.01) / 4 = 0.0750
 # Log loss = -(ln 0.8 + ln 0.6 + ln 0.7 + ln 0.9) / 4 = 1.196006 / 4 = 0.2990
@@ -112,7 +111,7 @@ def test_report_is_identical_for_the_same_seed() -> None:
 def test_too_early_to_tell_below_the_documented_threshold() -> None:
     rows = [decision(i, outcome=1, odds="3.00") for i in range(40)]  # 40 winning bets: looks amazing
     rep = build_report(dataset(rows), thresholds=Thresholds(), headline_split="TEST")  # default: 300 bets
-    verdict = rep.data["headline"]["verdict"]
+    verdict = rep.headline.verdict
     assert verdict.startswith(TOO_EARLY)
     assert "40 settled bets" in verdict and "300" in verdict
     assert TOO_EARLY in rep.to_markdown()

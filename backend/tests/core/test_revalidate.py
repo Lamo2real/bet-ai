@@ -1,4 +1,4 @@
-"""Port of revalidate.test.ts."""
+"""Revalidation before a bet goes ahead: price drops, suspensions, expiry and changed bet terms."""
 
 from __future__ import annotations
 

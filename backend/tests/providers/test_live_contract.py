@@ -27,13 +27,12 @@ def test_sportmonks_fixtures_and_bundle_shape() -> None:
     result = client.fixtures_between(today - dt.timedelta(days=7), today + dt.timedelta(days=7))
     # The free plan covers two leagues, so there may be no fixtures. What must hold: no crash, and every
     # rejected item is explained. A rejection about meta.location means that undocumented field is absent.
-    for bad in result.invalid:
-        print("INVALID", bad.reason)
+    assert result.requests_made >= 1
+    assert all(bad.reason and bad.provider_key == "sportmonks" for bad in result.invalid)
     if result.items:
         lineups, stats = client.lineups_and_stats(result.items[0].external_id)
         assert lineups.requests_made == 1
-        print("lineups", len(lineups.items), "stats", len(stats.items), "invalid", len(lineups.invalid))
-    assert result.requests_made >= 1
+        assert all(bad.reason for bad in (*lineups.invalid, *stats.invalid))
 
 
 @pytest.mark.live

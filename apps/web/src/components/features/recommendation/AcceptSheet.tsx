@@ -36,7 +36,7 @@ import { TickFigure } from '../../ui/TickFigure';
 import { newIdempotencyKey } from '../common/hooks';
 import { ResponsibleGamblingNote } from '../common/ResponsibleGamblingNote';
 import { BET_STATE_INFO, settingForBlockCode } from '../common/labels';
-import { betTitle, returnFor } from './recFormat';
+import { betTitle, returnFor, returnForTerms } from './recFormat';
 import { TableScroll } from '../common/TableScroll';
 
 interface Terms {
@@ -91,7 +91,8 @@ function isLossLimitCode(code: string): boolean {
 }
 
 function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
-  const ret = returnFor(terms.stake, terms.odds);
+  // The API's own figure when these are the terms it priced, so the card, this sheet and My bets agree.
+  const ret = returnForTerms(rec, terms.stake, terms.odds);
   // Words wrap and read from the start; only the three figures sit right-aligned in tabular mono.
   return (
     <dl className="accept-summary">
@@ -167,6 +168,12 @@ function useRollDone(): boolean {
   return done;
 }
 
+/** The reapproval lead says "Nothing was placed." exactly once. */
+export function withNothingPlaced(reason: string): string {
+  const text = reason.trim();
+  return /nothing was placed/i.test(text) ? text : `${text} Nothing was placed.`.trim();
+}
+
 function Reapproval({
   terms,
   newOdds,
@@ -190,7 +197,8 @@ function Reapproval({
   return (
     <div className="accept-status" role="alert">
       <p className="accept-lead">
-        <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> Nothing was placed. {reason}
+        {/* The API reason already ends with "Nothing was placed.", so it is said once (added only if missing). */}
+        <TriangleExclamationPoint className="accept-inline-icon" aria-hidden="true" /> {withNothingPlaced(reason)}
       </p>
       <TableScroll label="Old and new terms">
         <table className="f-table accept-compare">

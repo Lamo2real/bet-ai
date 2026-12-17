@@ -37,8 +37,8 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.orm import Session
 
-from betai.api.logs import configure_logging
 from betai.execution.queue import parse_message
+from betai.logs import configure_logging
 from betai.services.execution import execute_queued_intent, log_failure, queue_worker_deps
 from betai.util import system_clock
 

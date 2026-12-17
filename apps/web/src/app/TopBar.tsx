@@ -9,7 +9,7 @@ import { Chip } from '../components/ui/Chip';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ModeStatusChips } from '../components/features/common/ModeChips';
 import { useMarkRead, useNotifications, useOverview, useSettings } from '../api/hooks';
-import { errorMessage } from '../api/client';
+import { ApiClientError, errorMessage } from '../api/client';
 import { timeAgo } from '../lib/format';
 import { usePresence } from '../lib/motion/usePresence';
 import { DUR } from '../lib/motion/tokens';
@@ -35,8 +35,20 @@ function useRouteHandle(): RouteHandle {
 const CHIP_TIPS = {
   paper: 'Practice mode. Bets are pretend and no real money moves. Nothing is sent to a bookmaker.',
   demo: 'These clubs, players, odds and bookmakers are made up for testing. None of it is real.',
-  unknown: "We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.",
-} as const;
+  unknown:
+    "We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check your internet connection." +
+    (import.meta.env.DEV ? ' Check that the server is running.' : ''),
+  serverError: 'The server answered with an error. Try again in a few seconds.',
+};
+
+/**
+ * True only for a real network failure: the browser says it is offline, or the request never got an
+ * answer (status 0). A server that answered, even with 500 or 503, is not "offline".
+ */
+export function isOfflineError(err: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  return err instanceof ApiClientError && err.isNetwork && err.status === 0;
+}
 
 /** Writes the top bar's height to --topbar-h on <html>, so keyboard focus scrolls clear of the sticky bar. */
 function useTopbarHeight(ref: RefObject<HTMLElement | null>) {
@@ -177,6 +189,8 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
   const stopped = settings.data?.money.globalStop ?? overview.data?.globalStop ?? false;
   // The API is down and nothing was loaded before: we cannot say paper or real, so we say that instead of showing nothing.
   const modeUnknown = !mode && !overview.data && !settings.data && (overview.isError || settings.isError);
+  // "(offline)" only for a real network error; a server that answered with an error says so instead.
+  const offline = modeUnknown && (isOfflineError(overview.error) || isOfflineError(settings.error));
 
   return (
     <>
@@ -202,7 +216,7 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
                 </button>
               </Tooltip>
             ) : null}
-            <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} tips={CHIP_TIPS} />
+            <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} offline={offline} tips={CHIP_TIPS} />
           </div>
           <PaletteTrigger viewport={viewport} />
           <NotificationsButton />

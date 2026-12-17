@@ -145,6 +145,16 @@ On AWS the API hands an accepted paper bet to the execution queue (`EXECUTION_HA
   4. Disposable stage not needed: the owner destroys it from `terraform/envs/<stage>` (the database leaves the final snapshot `bet-ai-<stage>-final`; an older snapshot with that name must be renamed or deleted first, see 2.6).
 - **Verify:** daily cost trend flattens next day.
 
+### 2.8 Refreshing the dev DEMO data
+
+- **Symptom:** on the deployed dev app, Picks and Home show nothing to review, or every pick says it ran out of time. DEMO tips expire 30 minutes after a build, and the made-up matches kick off within about three days of it.
+- **Check:** the app shows the DEMO badge and the Picks page is empty or only has expired picks. A new Cognito user who signed in after the last seed has no practice wallet on the Accounts page.
+- **Act:** invoke the dev API Lambda (never prod, where every seed form is refused) with `{"betaiAction": "seed", "refresh": true}`, for example `aws lambda invoke --function-name bet-ai-dev-api --cli-binary-format raw-in-base64-out --payload '{"betaiAction":"seed","refresh":true}' out.json`. For a user who has never signed in, add `"authSubject": "<cognito sub>"`. See `docs/DEPLOYMENT.md` section 6 step 2.4.
+- **Verify:** `out.json` has `"ok": true` and `"skipped": false`; reload the app and the Picks page lists fresh DEMO tips and Accounts shows the paper wallet with EUR 500.00 practice money (less the made-up past paper bets).
+- **If refused:** `"ok": false` means nothing was changed. The error says why: a bet intent still SUBMISSION_PENDING or SUBMISSION_UNKNOWN (reconcile it first, sections 2.3 and 2.3a), people clicked ACCEPT BET or DON'T BET since the last build (add `"reset": true` only if erasing that history is fine), or more than 2 users to build (see `docs/DEPLOYMENT.md` section 6 step 2.4).
+- **Follow up:** a rebuild erases every user's bets, bet intents, decisions, tips, notifications and accounts, not only the seeded ones, and builds new DEMO ones for the ACTIVE users. Turned-off and removed people get nothing. If the Aurora cluster was paused, call `GET /v1/health` first (the first call after a pause can fail or take 13 to 15 s); invoke again if it timed out (a half-built world is detected and rebuilt).
+- **Local:** restarting the API with `STAGE=local` rebuilds an out-of-date world on start-up; `python -m betai.seed.cli --reset` from `backend/` forces it.
+
 ## 3. On-call for one person
 
 - **Alert routing:** CloudWatch alarm > SNS > email and push to the owner's phone. In-app notifications mirror SEV1 and SEV2.

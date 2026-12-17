@@ -11,9 +11,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Annotated, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from .decimals import DecimalInput, core_context, dec, dec_to_string, fmt4, odds_dec, to_places
 from .schemas import CamelModel, MarketSpec, OddsQuote, Recommendation, Settings
@@ -55,12 +53,6 @@ class RevalidationBlocked(CamelModel):
     status: Literal["BLOCKED"]
     code: RevalidationCode
     reason: str
-
-
-RevalidationResult = Annotated[
-    RevalidationOk | RevalidationNeedsReapproval | RevalidationBlocked,
-    Field(discriminator="status"),
-]
 
 
 class RevalidateInput(CamelModel):
