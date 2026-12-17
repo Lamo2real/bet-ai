@@ -31,7 +31,14 @@ const SCREENS = [
   // The same pop-up while a DON'T BET can still be undone: one line, away from the skipped row.
   // The command palette (Cmd or Ctrl+K) over Home: the top bar trigger on tablet and desktop, More on phones.
   { key: 'palette', path: '/', action: 'palette', detail: '.palette' },
+  // The sign-in screen: a faked /config.json turns sign-in on (fake domain, as e2e/auth.spec.ts does).
+  // Nothing is clicked, so no sign-in starts and no address outside this machine is opened.
+  { key: 'auth', path: '/', action: 'auth', detail: '.auth-card' },
 ];
+const FAKE_AUTH_CONFIG = {
+  stage: 'test',
+  auth: { mode: 'cognito', region: 'eu-north-1', userPoolId: 'eu-north-1_fake', clientId: 'fake-client-id', hostedDomain: 'https://fake-cognito.test', redirectPath: '/auth/callback' },
+};
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
 function collect([scopeSel, detailSel, partSels]) {
@@ -118,6 +125,10 @@ for (const s of SCREENS) {
   out.screens[s.key] = {};
   for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
     const page = await browser.newPage({ viewport: { width: w, height: h } });
+    if (s.action === 'auth') {
+      await page.route('**/config.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(FAKE_AUTH_CONFIG) }));
+      await page.route('https://fake-cognito.test/**', (route) => route.abort());
+    }
     await page.goto(BASE + s.path);
     await page.locator('h1').first().waitFor();
     await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"], main .skeleton'), null, { timeout: 20000 }).catch(() => {});

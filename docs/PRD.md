@@ -350,7 +350,7 @@ Leaf map (Orchard > Tree > Branch > Leaf, with schema path):
 | FR-170 | Panels, navbar, rail, sidebar, sheets and cards use liquid glass: real refraction via SVG `feDisplacementMap` in `backdrop-filter` on Chromium, with a lit 1 px rim and slight chromatic edge (ADR 0008). | AC-170: In Chromium the backdrop visibly bends at panel edges; in Safari and Firefox panels fall back to `blur() saturate()`. | designed |
 | FR-171 | User-selectable intensity: Full, Lite, Off. | AC-171: Off renders solid near-black navy panels with full contrast. | designed |
 | FR-172 | `prefers-reduced-transparency` forces Lite; `prefers-reduced-motion` disables glass animations. | AC-172: Emulated media features in Playwright show the forced mode. | designed |
-| FR-173 | Visual language: near-black navy base, one orange accent, white text, monospaced caps eyebrow labels, heavy tight Geist headings (self-hosted). | AC-173: Design tokens defined once; no other accent colour used for actions. | designed |
+| FR-173 | Visual language: near-black navy base, one orange accent, white text, two self-hosted typefaces: Instrument Serif for the name and the sign-in titles, Geist for everything else (figures in Geist with tabular figures). | AC-173: Design tokens defined once; no other accent colour used for actions. | designed |
 | FR-174 | Glass never reduces text contrast below WCAG AA. | AC-174: Text sits on a tinted layer inside the glass; automated contrast checks pass on all built-in backdrops. | designed |
 
 ### 6.16 System Health page (brief 7.1.8)

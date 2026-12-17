@@ -125,7 +125,7 @@ run "prod_requires_totp_mfa_and_deletion_protection" {
   }
 }
 
-run "spa_client_is_public_with_code_flow_only" {
+run "spa_client_is_public_with_srp_refresh_and_code_flow" {
   assert {
     condition     = aws_cognito_user_pool_client.web.generate_secret == false
     error_message = "The SPA client must not have a secret."
@@ -141,6 +141,12 @@ run "spa_client_is_public_with_code_flow_only" {
   assert {
     condition     = aws_cognito_user_pool_client.web.prevent_user_existence_errors == "ENABLED" && aws_cognito_user_pool_client.web.enable_token_revocation == true
     error_message = "User existence errors hidden, token revocation on."
+  }
+  # bet-ai's own sign-in screens use SRP and refresh tokens. The exact set also keeps the plain password
+  # flow (ALLOW_USER_PASSWORD_AUTH) off, so a password is never sent to Cognito in clear.
+  assert {
+    condition     = toset(aws_cognito_user_pool_client.web.explicit_auth_flows) == toset(["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"])
+    error_message = "The web client allows exactly SRP sign-in and refresh tokens (never ALLOW_USER_PASSWORD_AUTH)."
   }
 }
 

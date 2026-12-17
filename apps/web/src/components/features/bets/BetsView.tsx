@@ -1,7 +1,7 @@
 /**
  * Bet intents as a table (desktops) or stacked cards (phones and tablets).
  * The result is the one strong status chip of a row (icon + word); the state is plain text with an
- * icon, said once. Figures (odds, stake, return) are mono tabular, right-aligned and on one baseline;
+ * icon, said once. Figures (odds, stake, return) use tabular figures, right-aligned and on one baseline;
  * sub-labels sit in the headers. The full state history and the reference sit in an expander. Rows rise in once, on the first data of the session, never on refetch.
  */
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -360,7 +360,7 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                   <tr id={rowId} hidden={!isOpen} className="bets-history-row">
                     <td colSpan={cols}>
                       <p className="bets-reason">
-                        Reference: <span className="f-mono">{b.platformReference ?? 'None yet'}</span>
+                        Reference: <span className="f-code">{b.platformReference ?? 'None yet'}</span>
                       </p>
                       {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
                       <BetHistory bet={b} />
@@ -416,7 +416,7 @@ export function BetCards({ bets, recs }: BetsListProps) {
                 </div>
                 <div className="f-fact">
                   <dt className="f-fact__label">Reference</dt>
-                  <dd className="f-fact__value f-mono">{b.platformReference ?? 'None yet'}</dd>
+                  <dd className="f-fact__value f-code">{b.platformReference ?? 'None yet'}</dd>
                 </div>
               </dl>
               <ClosingLine bet={b} />

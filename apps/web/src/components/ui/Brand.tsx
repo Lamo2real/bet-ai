@@ -45,15 +45,20 @@ export interface BrandLockupProps extends BrandMarkProps {
 }
 
 /**
- * Mark and wordmark. The wordmark is "bet-ai" in Geist 560 at 1.375 times the mark height, tracked
- * -0.025em, 4 modules (half the mark height) from the mark, the line on the text baseline.
- * The visible word is the accessible text; the mark is decorative.
+ * Mark and wordmark. The wordmark is "bet-ai" in Instrument Serif 400 at 1.5 times the mark height,
+ * "bet-" upright and "ai" in the true italic, 4 modules (half the mark height) from the mark, the line
+ * on the text baseline. The two spans touch with no space, so the accessible text is still "bet-ai".
+ * The mark is decorative.
  */
 export function BrandLockup({ size = 16, mono, markOnly = false, className }: BrandLockupProps) {
   return (
     <span className={['brand-lockup', className].filter(Boolean).join(' ')} style={{ '--brand-mark-h': `${size}px` } as CSSProperties}>
       <BrandMark size={size} mono={mono} />
-      {markOnly ? null : <span className="brand-lockup__word">bet-ai</span>}
+      {markOnly ? null : (
+        <span className="brand-lockup__word">
+          bet-<span className="brand-lockup__ai">ai</span>
+        </span>
+      )}
     </span>
   );
 }

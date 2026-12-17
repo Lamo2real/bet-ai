@@ -26,15 +26,16 @@ const GetAppIcon = GET_APP_ITEM.icon;
 const ACTIVE = '[aria-current="page"]';
 
 /**
- * Corner badge on the bar and the rail: neutral glass, mono number, "99+" above 99 (the same count the
- * sidebar shows). The spoken label always has the full count ("19 picks waiting for you").
+ * Corner badge on the tablet rail: neutral glass, tabular number, "99+" above 99 (the same count the
+ * sidebar shows). The phone bar caps at "9+" so the badge stays inside the icon. The spoken label always
+ * has the full count ("19 picks waiting for you").
  */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks') return null;
   return <Badge count={waiting} label="picks waiting for you" className="nav-badge" />;
 }
 
-/** Sidebar count: quiet mono text after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
+/** Sidebar count: quiet tabular figure after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
 function ItemCount({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks' || waiting <= 0) return null;
   return (
@@ -55,7 +56,11 @@ function useNavItems(): { all: NavItem[]; more: NavItem[] } {
   );
 }
 
-/** Phones: glass bottom bar with 4 tabs and More. Labels always under icons. */
+/**
+ * Phones: a floating glass tab bar with 4 tabs and More, icons only. Each tab carries its word as hidden
+ * text (not aria-label), so screen readers, translation and Voice Control ("tap Picks") all get it, and
+ * there is no tooltip. The current tab has aria-current="page".
+ */
 export function BottomNav() {
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
@@ -91,9 +96,11 @@ export function BottomNav() {
                   <NavLink to={item.to} end={item.to === '/'} className="bottom-nav__item" viewTransition={transition}>
                     <span className="bottom-nav__icon">
                       <Icon aria-hidden="true" />
-                      <ItemBadge item={item} waiting={waiting} />
+                      {item.key === 'picks' ? <Badge count={waiting} max={9} label="waiting" className="nav-badge" silent /> : null}
                     </span>
-                    <span className="bottom-nav__label">{item.short}</span>
+                    <span className="visually-hidden">
+                      {item.key === 'picks' && waiting > 0 ? `${item.short}, ${waiting} waiting` : item.short}
+                    </span>
                   </NavLink>
                 </li>
               );
@@ -105,19 +112,36 @@ export function BottomNav() {
                 className={['bottom-nav__item', moreActive ? 'active' : ''].join(' ')}
                 aria-haspopup="dialog"
                 aria-expanded={moreOpen}
-                aria-current={moreActive ? 'page' : undefined}
                 onClick={() => setMoreOpen(true)}
               >
                 <span className="bottom-nav__icon">
                   <MoreIcon aria-hidden="true" />
                 </span>
-                <span className="bottom-nav__label">More</span>
+                <span className="visually-hidden">More</span>
               </button>
             </li>
           </ul>
         </div>
       </LiquidGlass>
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
+      <BottomSheet
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title="More"
+        stickyFooter={
+          auth.mode === 'cognito' ? (
+            // Pinned under the list, so Sign out never needs a scroll to reach.
+            <button type="button" className="more-list__item more-list__item--button more-list__signout" onClick={auth.signOut}>
+              <span className="more-list__icon">
+                <LogOut aria-hidden="true" />
+              </span>
+              <span className="more-list__text">
+                <span className="more-list__label">Sign out</span>
+                <span className="more-list__desc">Close bet-ai on this device.</span>
+              </span>
+            </button>
+          ) : undefined
+        }
+      >
         <ul className="more-list">
           {palette ? (
             <li>
@@ -184,19 +208,6 @@ export function BottomNav() {
               <ChevronRight className="more-list__chevron" aria-hidden="true" />
             </NavLink>
           </li>
-          {auth.mode === 'cognito' ? (
-            <li>
-              <button type="button" className="more-list__item more-list__item--button" onClick={auth.signOut}>
-                <span className="more-list__icon">
-                  <LogOut aria-hidden="true" />
-                </span>
-                <span className="more-list__text">
-                  <span className="more-list__label">Sign out</span>
-                  <span className="more-list__desc">Close bet-ai on this device.</span>
-                </span>
-              </button>
-            </li>
-          ) : null}
         </ul>
       </BottomSheet>
     </>
@@ -281,7 +292,7 @@ export function Sidebar() {
         <Link to="/" className="sidebar__brand-link" aria-label="bet-ai, Home" viewTransition={transition}>
           <BrandLockup size={16} />
         </Link>
-        <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
+        <span className="sidebar__brand-tag">The AI reads. You decide.</span>
       </div>
       {/* One positioned track for all sections, so the pill glides between them too. */}
       <div className="sidebar__sections nav-track" ref={sectionsRef}>

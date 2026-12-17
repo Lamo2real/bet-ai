@@ -58,7 +58,8 @@ interface VariantRecipe {
 export const GLASS_RECIPES: Record<GlassVariant, VariantRecipe> = {
   panel: { radius: 28, bezel: 52, scale: 130, dispersion: 0.08, blur: 1.5, saturate: 1.6 },
   card: { radius: 22, bezel: 38, scale: 100, dispersion: 0.08, blur: 1.5, saturate: 1.55 },
-  navbar: { radius: 26, bezel: 24, scale: 70, dispersion: 0.1, blur: 2, saturate: 1.7 },
+  // Chrome over moving content: no colour split (it turned text under the bar into red and blue smears) and more blur.
+  navbar: { radius: 26, bezel: 24, scale: 70, dispersion: 0, blur: 10, saturate: 1.7 },
   pill: { radius: 'auto', bezel: 16, scale: 40, dispersion: 0.1, blur: 1, saturate: 1.6 },
 };
 

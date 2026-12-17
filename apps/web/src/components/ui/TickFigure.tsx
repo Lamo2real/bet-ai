@@ -30,16 +30,15 @@ interface Roll {
 }
 
 /**
- * Display figures (the headline odds, stake and return) tighten the cells of the decimal point, the
- * thousands comma and the space after the currency, so "6.65" does not read as "6 . 65" in a mono font.
- * Opt in with `--punct-tighten` (ch per side); the pinned width subtracts the same amount.
+ * The decimal point, the thousands comma and the space after the currency are narrow in Geist (about
+ * 0.2em against 0.6em for a tabular digit), so the pinned width counts them at --figure-punct.
  */
 const PUNCT = new Set(['.', ',', ' ']);
 const isPunct = (ch: string) => PUNCT.has(ch);
 const countPunct = (value: string) => [...value].filter(isPunct).length;
 
 /**
- * A static figure with the same tightened punctuation as TickFigure, for display sizes. Screen readers
+ * A static figure split like TickFigure, for display sizes. Screen readers
  * (and text queries) get the whole string in one piece; the split copy is aria-hidden.
  */
 export function FigureText({ value }: { value: string }) {
@@ -57,7 +56,7 @@ export function FigureText({ value }: { value: string }) {
  * A figure that changes by rolling only its changed characters: the old character leaves 4 px up and
  * fades, the new one arrives from 4 px below, over --dur-base. It never counts through intermediate
  * values and always lands on `value` exactly. Screen readers get one visually hidden span with the
- * final string; the moving copy and the direction cue are aria-hidden. Width is pinned in ch so
+ * final string; the moving copy and the direction cue are aria-hidden. Width is pinned in em so
  * nothing around it shifts. Direction comes from Decimal.cmp, never from JS numbers.
  */
 export function TickFigure({ value, decimal, showDirection = false, announce = false, frozen = false, className, after }: TickFigureProps) {

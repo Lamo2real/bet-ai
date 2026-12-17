@@ -120,7 +120,8 @@ test.describe('command palette', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, '/', 'Home');
     await expect(page.getByRole('banner').getByRole('button', { name: 'Search' })).toBeVisible();
-    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(102);
+    // 101 since the page title is set in Instrument Serif (its line box is 1 px shorter than Geist's).
+    expect(Math.round((await page.getByRole('banner').boundingBox())!.height)).toBe(101);
   });
 
   test('says when nothing matches, and passes axe while open', async ({ page }) => {

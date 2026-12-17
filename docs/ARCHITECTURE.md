@@ -48,7 +48,7 @@ This is what `terraform/` builds. The `dev` stage runs it on AWS (applied by `de
 flowchart LR
   user([Owner's browser]) -->|HTTPS| cf[CloudFront<br/>security headers]
   cf -->|Origin Access Control| s3web[(S3 site bucket<br/>private)]
-  user -->|sign in, PKCE| cog[Cognito user pool<br/>admin-created users, MFA]
+  user -->|sign in, SRP| cog[Cognito user pool<br/>admin-created users, MFA]
   user -->|Bearer JWT| apigw[API Gateway HTTP API]
   apigw -->|JWT authorizer on /v1/*<br/>GET /v1/health is public| apifn[API Lambda<br/>python3.13 arm64<br/>FastAPI via Mangum]
   subgraph vpc [VPC, 2 AZs, private subnets]
@@ -82,7 +82,7 @@ What is real and what is a placeholder today:
 |---|---|
 | `network` | VPC over 2 AZs, isolated subnets, S3 gateway endpoint, SQS and Secrets Manager interface endpoints, security groups, optional NAT |
 | `database` | Aurora Serverless v2 PostgreSQL 16 with IAM database authentication, customer KMS key, TLS forced, S3 data bucket |
-| `auth` | Cognito user pool (no self sign-up, 14 character passwords, TOTP MFA) and a public PKCE client |
+| `auth` | Cognito user pool (no self sign-up, 14 character passwords, TOTP MFA) and a public client (SRP and refresh tokens for the in-app sign-in, PKCE code flow kept for the old hosted callback) |
 | `web` | Private S3 site bucket, CloudFront with Origin Access Control, SPA fallback, CSP and HSTS |
 | `execution` | Execution Lambda and role, execution queue and DLQ, queue and bookmaker KMS keys |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, SPA `config.json` |

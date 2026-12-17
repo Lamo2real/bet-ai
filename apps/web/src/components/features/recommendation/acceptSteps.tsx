@@ -67,7 +67,7 @@ function Actions({ children }: { children: ReactNode }) {
 
 function Summary({ rec, terms }: { rec: Recommendation; terms: Terms }) {
   const ret = returnOf(rec, terms);
-  // Words wrap and read from the start; only the three figures sit right-aligned in tabular mono.
+  // Words wrap and read from the start; only the three figures sit right-aligned in tabular figures.
   return (
     <dl className="accept-summary">
       <div>

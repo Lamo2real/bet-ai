@@ -47,7 +47,8 @@
   padding: 0 6px;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   color: var(--color-text-muted);
@@ -55,7 +56,7 @@
 }
 /* Mode chips: reserved slot, the confirmed chip cross-fades in (--dur-fast). */
 .mode-chips__in { animation: fade-in var(--dur-fast) var(--ease-out) both; }
-.f-mono { font-family: var(--font-mono); font-size: var(--text-sm); word-break: break-all; }
+.f-code { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-size: var(--text-sm); word-break: break-all; }
 
 /* ---------- Meter ----------
  * 6 px track at radius 3. The fill is full width and scaled with transform (scaleX(var(--p)) from the
@@ -64,7 +65,7 @@
 .f-meter { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .f-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .f-meter__label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); font-size: var(--text-sm); }
-.f-meter__value { font-family: var(--font-mono); font-weight: var(--weight-figure); font-size: var(--text-md); font-variant-numeric: tabular-nums slashed-zero; }
+.f-meter__value { font-family: var(--font-figure); font-weight: var(--weight-figure); font-size: var(--text-md); font-variant-numeric: var(--numeric-figure); }
 .f-meter__track {
   position: relative;
   block-size: var(--meter-track);
@@ -130,8 +131,8 @@
 /* ---------- Facts (dl) ---------- */
 .f-facts { display: grid; gap: var(--space-3) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 0; }
 .f-fact { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.f-fact__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.f-fact__value { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.f-fact__label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text-muted); }
+.f-fact__value { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: var(--numeric-figure); overflow-wrap: anywhere; }
 
 /* ---------- Notice ---------- */
 .f-notice {
@@ -176,13 +177,16 @@
 }
 .f-table tbody th { font-weight: var(--weight-semibold); color: var(--color-text); }
 .f-table td { color: var(--color-text); }
-.f-table .num { text-align: end; font-variant-numeric: tabular-nums slashed-zero; white-space: nowrap; }
+.f-table .num { text-align: end; font-variant-numeric: var(--numeric-figure); white-space: nowrap; }
 .f-table tbody tr:last-child > * { border-block-end: 0; }
 
 /* ---------- Generic list rows ---------- */
 .f-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .f-row {
   display: flex;
+  /* Wraps only under very large text: the 10rem basis grows with the text size, so at 200 percent on a
+     small phone the chip drops under the words instead of pushing the page sideways. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-3);
@@ -190,7 +194,7 @@
   min-inline-size: 0;
 }
 .f-row:last-child { border-block-end: 0; }
-.f-row__main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.f-row__main { flex: 1 1 10rem; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .f-row__title { font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .f-row__sub { font-size: var(--text-sm); color: var(--color-text-muted); }
 .f-row__end { flex: none; display: flex; align-items: center; gap: var(--space-2); }
