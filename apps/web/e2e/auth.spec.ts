@@ -192,6 +192,37 @@ test.describe('In-app sign-in (fake user pool) @cross', () => {
     expect(await storedText(page)).not.toMatch(/Temp-pass|Reading-desk|sess-/);
   });
 
+  test('welcome email link: email filled in, password focused, address cleaned, first sign-in works (1440x900, 402x874, 375x812)', async ({ page }) => {
+    const fake = await installFake(page, [{ ...OWNER, password: 'Temp-pass-123456!', temporary: true }]);
+    for (const [i, vp] of [{ width: 1440, height: 900 }, { width: 402, height: 874 }, { width: 375, height: 812 }].entries()) {
+      await page.setViewportSize(vp);
+      await page.goto(`/?email=${encodeURIComponent(OWNER.email.toUpperCase())}`);
+      await expect(page.getByLabel('Email')).toHaveValue(OWNER.email);
+      await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
+      await expect(page.getByRole('status')).toContainText('Paste the temporary password from your email');
+      await expect.poll(() => new URL(page.url()).search).toBe('');
+      expect(await scan(page)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, `first-sign-in-link-${vp.width}x${vp.height}.png`) });
+      if (i < 2) continue;
+      // Typing or pasting the temporary password works; the link never carried it.
+      await page.getByLabel('Password', { exact: true }).fill('Temp-pass-123456!');
+      await page.getByRole('button', { name: 'Sign in' }).click();
+      await expect(page.locator('h1')).toHaveText('Choose your own password');
+      await expect(page.getByText(/Choose a password that only you know/)).toBeVisible();
+      expect(await scan(page)).toEqual([]);
+      if (process.env.SHOT_DIR) await page.screenshot({ path: join(process.env.SHOT_DIR, `first-sign-in-new-password-${vp.width}x${vp.height}.png`) });
+      await page.getByLabel('New password', { exact: true }).fill('Reading-desk-42!');
+      await page.getByLabel('Type it again').fill('Reading-desk-42!');
+      await page.getByRole('button', { name: 'Save password' }).click();
+      await expect(page.locator('h1')).toHaveText('Home');
+    }
+    // (The Download button asks GitHub for the desktop release once signed in; that is not an Amazon page.)
+    expect(fake.outside.filter((u) => !u.startsWith('https://api.github.com/'))).toEqual([]);
+    // The password never appears in any address the page visited.
+    expect(await page.evaluate(() => performance.getEntriesByType('navigation').map((e) => e.name).join(' '))).not.toContain('Temp-pass');
+  });
+
   test('authenticator code (SOFTWARE_TOKEN_MFA)', async ({ page }) => {
     await installFake(page, [{ ...OWNER, totp: 'on' }]);
     await page.goto('/');

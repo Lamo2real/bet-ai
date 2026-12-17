@@ -196,3 +196,73 @@ run "a_bad_admin_email_is_refused" {
   }
   expect_failures = [var.admin_email]
 }
+
+run "the_welcome_email_keeps_the_placeholders_cognito_requires_and_fits_the_limits" {
+  assert {
+    condition = (
+      strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "{####}") &&
+      strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "{username}")
+    )
+    error_message = "The welcome email must contain {####} (the temporary password) and {username}."
+  }
+  assert {
+    condition = (
+      length(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message) <= 20000 &&
+      length(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_subject) <= 140
+    )
+    error_message = "Cognito drops an email message over 20000 characters or a subject over 140."
+  }
+  assert {
+    condition     = strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "https://d111111abcdef8.cloudfront.net/?email={username}")
+    error_message = "The button must open the web app with the email filled in."
+  }
+  assert {
+    condition     = !strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "{####}#") && !strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "/#")
+    error_message = "The temporary password must never be put in the link."
+  }
+  assert {
+    condition     = aws_cognito_user_pool.this.admin_create_user_config[0].allow_admin_create_user_only == true && aws_cognito_user_pool.this.password_policy[0].temporary_password_validity_days == 3 && strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "works for 3 days")
+    error_message = "Self sign-up stays off, the temporary password keeps its 3 days, and the email says 3 days."
+  }
+}
+
+run "the_code_email_has_the_code_placeholder" {
+  assert {
+    condition = (
+      strcontains(aws_cognito_user_pool.this.verification_message_template[0].email_message, "{####}") &&
+      length(aws_cognito_user_pool.this.verification_message_template[0].email_message) <= 20000 &&
+      aws_cognito_user_pool.this.verification_message_template[0].default_email_option == "CONFIRM_WITH_CODE"
+    )
+    error_message = "The code email must contain {####}, fit the limit and send a code, not a link."
+  }
+}
+
+run "the_sender_is_cognitos_own_unless_an_ses_address_is_given" {
+  assert {
+    condition     = aws_cognito_user_pool.this.email_configuration[0].email_sending_account == "COGNITO_DEFAULT" && aws_cognito_user_pool.this.email_configuration[0].from_email_address == null
+    error_message = "By default Cognito sends the email itself."
+  }
+}
+
+run "an_ses_sender_switches_to_developer_sending" {
+  variables {
+    ses_from_email   = "bet-ai <hello@example.com>"
+    ses_identity_arn = "arn:aws:ses:eu-north-1:123456789012:identity/example.com"
+  }
+  assert {
+    condition = (
+      aws_cognito_user_pool.this.email_configuration[0].email_sending_account == "DEVELOPER" &&
+      aws_cognito_user_pool.this.email_configuration[0].from_email_address == "bet-ai <hello@example.com>" &&
+      aws_cognito_user_pool.this.email_configuration[0].source_arn == "arn:aws:ses:eu-north-1:123456789012:identity/example.com"
+    )
+    error_message = "With an SES address Cognito must send through SES from that address."
+  }
+}
+
+run "a_bad_ses_arn_is_refused" {
+  command = plan
+  variables {
+    ses_identity_arn = "hello@example.com"
+  }
+  expect_failures = [var.ses_identity_arn]
+}

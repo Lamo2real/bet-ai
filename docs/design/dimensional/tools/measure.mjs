@@ -35,7 +35,25 @@ const SCREENS = [
   // Nothing is clicked, so no sign-in starts and no address outside this machine is opened.
   // detail: the form side; parts: the brand side (side by side from 960, a top band on phones).
   { key: 'auth', path: '/', action: 'auth', detail: '.auth-card', parts: ['.auth-brand'] },
+  // People (the administrator's pages), measured with made-up people answered through page.route, so nothing is written.
+  { key: 'people', path: '/admin', action: 'people', detail: '.adm-panel' },
+  { key: 'person', path: '/admin/u-nina', action: 'people', detail: '.adm-summary, .adm-actions' },
 ];
+// Fictional people for the People screens (no real names, DEMO only).
+const FAKE_PEOPLE = {
+  identity: [
+    { sub: 'admin-sub-0001', email: 'owner@example.test', name: 'Olive Owner', enabled: true, status: 'CONFIRMED', createdAtUtc: '2026-12-01T09:00:00Z', isAdmin: true },
+    { sub: 'nina-sub-0001', email: 'nina@example.test', name: 'Nina Example', enabled: true, status: 'FORCE_CHANGE_PASSWORD', createdAtUtc: '2026-12-16T09:00:00Z', isAdmin: false },
+    { sub: 'alex-sub-0001', email: 'alex@example.test', name: 'Alex Example', enabled: true, status: 'CONFIRMED', createdAtUtc: '2026-12-10T09:00:00Z', isAdmin: false },
+    { sub: 'olga-sub-0001', email: 'olga@example.test', name: 'Olga Example', enabled: false, status: 'CONFIRMED', createdAtUtc: '2026-12-05T09:00:00Z', isAdmin: false },
+  ],
+  users: [
+    ['u-admin', 'admin-sub-0001', 'Olive Owner', 'owner@example.test', 'ADMIN', 'ACTIVE', '2026-12-17T08:00:00Z'],
+    ['u-nina', 'nina-sub-0001', 'Nina Example', 'nina@example.test', 'USER', 'ACTIVE', null],
+    ['u-alex', 'alex-sub-0001', 'Alex Example', 'alex@example.test', 'USER', 'ACTIVE', '2026-12-16T18:00:00Z'],
+    ['u-olga', 'olga-sub-0001', 'Olga Example', 'olga@example.test', 'USER', 'DISABLED', '2026-12-08T18:00:00Z'],
+  ].map(([id, signInId, displayName, email, role, status, lastSeenAtUtc]) => ({ id, signInId, displayName, email, role, status, createdAtUtc: '2026-12-01T09:00:00Z', lastSeenAtUtc, picksWaiting: 0, bets: 0, accounts: 1 })),
+};
 const FAKE_AUTH_CONFIG = {
   stage: 'test',
   auth: { mode: 'cognito', region: 'eu-north-1', userPoolId: 'eu-north-1_fake', clientId: 'fake-client-id', hostedDomain: 'https://fake-cognito.test', redirectPath: '/auth/callback' },
@@ -137,6 +155,14 @@ for (const s of SCREENS) {
     if (s.action === 'auth') {
       await page.route('**/config.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(FAKE_AUTH_CONFIG) }));
       await page.route('https://fake-cognito.test/**', (route) => route.abort());
+    }
+    if (s.action === 'people') {
+      const reply = (route, body) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+      await page.route('**/v1/me', (route) => reply(route, { id: 'u-admin', displayName: 'Olive Owner', email: null, authMode: 'dev', role: 'ADMIN' }));
+      await page.route('**/v1/admin/identity/users', (route) => reply(route, { users: FAKE_PEOPLE.identity }));
+      await page.route('**/v1/admin/users', (route) => reply(route, { users: FAKE_PEOPLE.users }));
+      await page.route(/\/v1\/admin\/users\/u-nina\/settings/, (route) => reply(route, { money: { globalStop: false } }));
+      await page.route(/\/v1\/admin\/users\/u-nina\/(bets|picks|accounts|notifications)/, (route) => reply(route, { bets: [], recommendations: [], accounts: [], notifications: [] }));
     }
     await page.goto(BASE + s.path);
     await page.locator('h1').first().waitFor();

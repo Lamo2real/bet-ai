@@ -616,4 +616,25 @@ export const SHEETS = [
       ];
     },
   },
+  {
+    key: 'people', dwg: 'UI-SCR-015', measure: 'people', title: 'People (administrator)',
+    scope: 'The owner manages who can sign in: a searchable list with a status word on every row (Invited, Active, Turned off), Add person as a sheet (name and email, checked as you type), and one person with Rename in place, Send again, Turn off or on and Delete. Measured with made-up people and nothing written.',
+    notes: [
+      [1, 'List: one glass panel, pad 8. Each row is one link, min height 64, pad 12, 12 between the round picture (40), the name block and the status chip. The whole row is the target.'],
+      [2, 'Phones (under 600): the chip drops under the name block, the chevron stays at the end.'],
+      [3, 'Tools: search then the segmented filter (Everyone, Active, Invited, Turned off). Side by side from 768.'],
+      [4, 'Add person is the bottom sheet (a centred card from 768): Name, Email address, a note and two buttons. Errors show under the field as you type, after the first visit.'],
+      [5, 'Person: picture 56, the name with Rename (inline form, Save name and Cancel), the email, a status chip. Under it Manage: Send again, Turn off or on, Delete, one row each with one plain sentence.'],
+      [6, 'Delete asks first, names the person and says what is kept (bets and the audit trail). Under 480 the action button sits under its sentence.'],
+      [0, 'Hidden from everyone but the owner; the server refuses them as well.'],
+    ],
+    marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
+    details: [
+      { label: 'DETAIL A · PEOPLE LIST (DESKTOP)', el: (d) => glassFree(d.desktop.detail), opts: { radiusCode: 'RP' } },
+      { label: 'DETAIL B · PERSON (PHONE)', el: (_d, M) => glassFree(M.screens.person.phone.detail), opts: { radiusCode: 'R1' } },
+    ],
+    radii: CARD_RADII,
+    keyVars: [...KV, ['AV', 'picture 40 · 56'], ['PR', 'row min 64']],
+    tables: std([['PR', 'person row min h · pad', '64 · 12'], ['AV', 'round picture list · person', '40 · 56'], ['RG', 'row gap', '12 = space-3']]),
+  },
 ];

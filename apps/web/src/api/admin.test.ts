@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinPeople, personState, type Person, type SignIn } from './admin';
+import { joinPeople, needsSync, personName, personState, type Person, type SignIn } from './admin';
 import type { AdminUser } from './types';
 
 const signIn = (over: Partial<SignIn> = {}): SignIn => ({
@@ -60,5 +60,29 @@ describe('personState', () => {
   it('is OFF when either the sign-in or the app account is off', () => {
     expect(personState(person({ enabled: false }))).toBe('OFF');
     expect(personState(person({}, data({ status: 'DISABLED' })))).toBe('OFF');
+  });
+});
+
+describe('needsSync', () => {
+  const nina = signIn({ sub: 's1', name: 'Nina Example', email: 'nina@example.test' });
+  const row = (over: Partial<AdminUser> = {}) => data({ displayName: 'Nina Example', email: 'nina@example.test', ...over });
+  it('is false when everything matches, and for a removed person', () => {
+    expect(needsSync([nina], [row()])).toBe(false);
+    expect(needsSync([nina], [row({ status: 'REMOVED', displayName: 'Removed user', email: null })])).toBe(false);
+  });
+  it('is true for a missing row, a different name or an email not copied yet', () => {
+    expect(needsSync([nina], [])).toBe(true);
+    expect(needsSync([{ ...nina, name: 'Nina Two' }], [row()])).toBe(true);
+    expect(needsSync([nina], [row({ email: null })])).toBe(true);
+  });
+});
+
+describe('personName', () => {
+  it('prefers the name, then the app row, then the email, and never shows an id', () => {
+    const base = signIn({ sub: 's1', name: 'Nina Example' });
+    expect(personName({ signIn: base, data: null })).toBe('Nina Example');
+    expect(personName({ signIn: { ...base, name: null }, data: data({ displayName: 'From app' }) })).toBe('From app');
+    expect(personName({ signIn: { ...base, name: null }, data: data({ displayName: 's1' }) })).toBe('a@example.test');
+    expect(personName({ signIn: { ...base, name: null, email: null }, data: null })).toBe('Someone');
   });
 });

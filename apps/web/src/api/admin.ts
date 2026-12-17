@@ -3,7 +3,7 @@
  * identity function) and what the app knows about each person (the API). Pages use these hooks only.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, callWithBody, rawCall } from './client';
+import { api, ApiClientError, callWithBody, rawCall } from './client';
 import type { AdminUser } from './types';
 
 const IDENTITY = '/v1/admin/identity/users';
@@ -12,6 +12,8 @@ const IDENTITY = '/v1/admin/identity/users';
 export interface SignIn {
   sub: string;
   email: string | null;
+  /** The name the administrator gave (Cognito attribute `name`). Missing for sign-ins made before names existed. */
+  name?: string | null;
   enabled: boolean;
   /** Cognito status, for example FORCE_CHANGE_PASSWORD (invited, has not signed in yet) or CONFIRMED. */
   status: string | null;
@@ -23,6 +25,12 @@ export interface SignIn {
 export interface Person {
   signIn: SignIn;
   data: AdminUser | null;
+}
+
+/** The name to show for someone: their name, else their email, else a plain fallback. */
+export function personName(p: Person): string {
+  const fromData = p.data && p.data.displayName !== p.signIn.sub && p.data.displayName !== 'You' ? p.data.displayName : null;
+  return p.signIn.name?.trim() || fromData || p.signIn.email || 'Someone';
 }
 
 export type PersonState = 'ADMIN' | 'INVITED' | 'ACTIVE' | 'OFF' | 'REMOVING';
@@ -50,6 +58,22 @@ export function joinPeople(signIns: readonly SignIn[], users: readonly AdminUser
     .sort((a, b) => (b.signIn.createdAtUtc ?? '').localeCompare(a.signIn.createdAtUtc ?? ''));
 }
 
+/** True when the app's rows differ from the sign-ins (a missing row, or a name or email not copied yet). */
+export function needsSync(signIns: readonly SignIn[], users: readonly AdminUser[]): boolean {
+  const bySub = new Map(users.map((u) => [u.signInId, u]));
+  return signIns.some((s) => {
+    const u = bySub.get(s.sub);
+    if (!u) return true;
+    if (u.status === 'REMOVED') return false;
+    return (s.name && u.displayName !== s.name) || (s.email && !u.email) || false;
+  });
+}
+
+/**
+ * The sign-ins joined with the app's rows. When they differ (someone was just added, renamed, or an
+ * earlier step failed halfway) the server is asked to bring its rows in line. That call is safe to
+ * repeat, and if it fails the list still shows, so one failed step never hides anyone.
+ */
 export function usePeople() {
   return useQuery({
     queryKey: adminKeys.people,
@@ -58,7 +82,21 @@ export function usePeople() {
         rawCall<{ users: SignIn[] }>('GET', IDENTITY),
         callWithBody(() => api.GET('/v1/admin/users', { signal })),
       ]);
-      return joinPeople(identity.users, app.users);
+      let users = app.users;
+      if (needsSync(identity.users, users)) {
+        try {
+          const synced = await callWithBody(() =>
+            api.POST('/v1/admin/users/sync', {
+              body: { signIns: identity.users.map((s) => ({ signInId: s.sub, email: s.email, name: s.name ?? null })) },
+              signal,
+            }),
+          );
+          users = synced.users;
+        } catch {
+          // Keep the list we have. The next load tries again.
+        }
+      }
+      return joinPeople(identity.users, users);
     },
   });
 }
@@ -68,10 +106,40 @@ function useRefreshPeople() {
   return () => qc.invalidateQueries({ queryKey: adminKeys.all });
 }
 
+/** Add a person. The sign-in is made first; the app's own row follows when the list reloads (safe to repeat). */
 export function useInvite() {
   const refresh = useRefreshPeople();
   return useMutation({
-    mutationFn: (email: string) => rawCall<SignIn>('POST', IDENTITY, { email }),
+    mutationFn: (input: { email: string; name: string }) => rawCall<SignIn>('POST', IDENTITY, input),
+    onSettled: refresh,
+  });
+}
+
+/**
+ * Rename. The sign-in's name changes first (it is the source of truth), then the app's row is brought
+ * in line by the reload. The new name shows at once, and goes back if it could not be saved.
+ */
+export function useRenamePerson() {
+  const qc = useQueryClient();
+  const refresh = useRefreshPeople();
+  return useMutation({
+    mutationFn: ({ person, name }: { person: Person; name: string }) =>
+      rawCall('PATCH', `${IDENTITY}/${person.signIn.sub}`, { name }),
+    onMutate: async ({ person, name }) => {
+      await qc.cancelQueries({ queryKey: adminKeys.people });
+      const before = qc.getQueryData<Person[]>(adminKeys.people);
+      qc.setQueryData<Person[]>(adminKeys.people, (list) =>
+        list?.map((p) =>
+          p.signIn.sub === person.signIn.sub
+            ? { signIn: { ...p.signIn, name }, data: p.data ? { ...p.data, displayName: name } : null }
+            : p,
+        ),
+      );
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(adminKeys.people, ctx.before);
+    },
     onSettled: refresh,
   });
 }
@@ -85,8 +153,27 @@ export function useResendInvite() {
  * then stops the sign-in; turning on does it the other way round, so nobody is ever half on.
  */
 export function useSetAccess() {
+  const qc = useQueryClient();
   const refresh = useRefreshPeople();
   return useMutation({
+    onMutate: async ({ person, on }: { person: Person; on: boolean }) => {
+      await qc.cancelQueries({ queryKey: adminKeys.people });
+      const before = qc.getQueryData<Person[]>(adminKeys.people);
+      qc.setQueryData<Person[]>(adminKeys.people, (list) =>
+        list?.map((p) =>
+          p.signIn.sub === person.signIn.sub
+            ? {
+                signIn: { ...p.signIn, enabled: on },
+                data: p.data ? { ...p.data, status: on ? ('ACTIVE' as const) : ('DISABLED' as const) } : null,
+              }
+            : p,
+        ),
+      );
+      return { before };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.before) qc.setQueryData(adminKeys.people, ctx.before);
+    },
     mutationFn: async ({ person, on }: { person: Person; on: boolean }) => {
       const { signIn, data } = person;
       const setApp = () =>
@@ -111,7 +198,13 @@ export function useSetAccess() {
   });
 }
 
-/** Remove a person: clear their personal data in the app, then delete the sign-in. */
+/** True for the answer "that sign-in is already gone", which is what a finished removal looks like on a retry. */
+const alreadyGone = (e: unknown) => e instanceof ApiClientError && (e.code === 'NOT_FOUND' || e.status === 404);
+
+/**
+ * Remove a person: clear their personal data in the app, then delete the sign-in. Both steps are safe
+ * to repeat, so a failure in between is fixed by pressing the button again ("Removal not finished").
+ */
 export function useRemovePerson() {
   const refresh = useRefreshPeople();
   return useMutation({
@@ -120,7 +213,11 @@ export function useRemovePerson() {
         const id = person.data.id;
         await callWithBody(() => api.DELETE('/v1/admin/users/{id}', { params: { path: { id } } }));
       }
-      await rawCall('DELETE', `${IDENTITY}/${person.signIn.sub}`);
+      try {
+        await rawCall('DELETE', `${IDENTITY}/${person.signIn.sub}`);
+      } catch (e) {
+        if (!alreadyGone(e)) throw e;
+      }
     },
     onSettled: refresh,
   });

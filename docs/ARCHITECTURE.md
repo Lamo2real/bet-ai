@@ -82,7 +82,7 @@ What is real and what is a placeholder today:
 |---|---|
 | `network` | VPC over 2 AZs, isolated subnets, S3 gateway endpoint, SQS and Secrets Manager interface endpoints, security groups, optional NAT |
 | `database` | Aurora Serverless v2 PostgreSQL 16 with IAM database authentication, customer KMS key, TLS forced, S3 data bucket |
-| `auth` | Cognito user pool (no self sign-up, 14 character passwords, TOTP MFA) and a public client (SRP and refresh tokens for the in-app sign-in, PKCE code flow kept for the old hosted callback) |
+| `auth` | Cognito user pool (no self sign-up, a custom welcome email and code email (HTML templates in `modules/auth/templates`), an optional SES sender, 14 character passwords, TOTP MFA) and a public client (SRP and refresh tokens for the in-app sign-in, PKCE code flow kept for the old hosted callback) |
 | `web` | Private S3 site bucket, CloudFront with Origin Access Control, SPA fallback, CSP and HSTS |
 | `execution` | Execution Lambda and role, execution queue and DLQ, queue and bookmaker KMS keys |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, SPA `config.json` |

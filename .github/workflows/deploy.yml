@@ -63,6 +63,9 @@ env:
   TF_VAR_api_zip_path: ${{ github.workspace }}/backend/dist/api.zip
   # The one administrator (Cognito group "admin"). A repository variable, so the address is not in the code.
   TF_VAR_admin_email: ${{ vars.ADMIN_EMAIL }}
+  # Optional sender for the welcome email (empty keeps the Cognito default). See docs/DEPLOYMENT.md.
+  TF_VAR_ses_from_email: ${{ vars.SES_FROM_EMAIL }}
+  TF_VAR_ses_identity_arn: ${{ vars.SES_IDENTITY_ARN }}
   # Alarm and budget email (repository variable ALARM_EMAIL). Set here, at workflow level, so the plan and
   # the apply see the same value: the saved plan includes it. Empty means no subscription (harmless).
   TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}

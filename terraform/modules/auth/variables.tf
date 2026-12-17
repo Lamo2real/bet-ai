@@ -62,3 +62,20 @@ variable "admin_email" {
     error_message = "admin_email must be an email address or empty."
   }
 }
+
+variable "ses_from_email" {
+  description = "Optional sender for the welcome and code emails, for example bet-ai <hello@example.com>. It must be verified in Amazon SES in the same region (and SES must be out of the sandbox to email other people). Empty keeps Cognito's own sender (no-reply@verificationemail.com, 50 emails a day per AWS account)."
+  type        = string
+  default     = ""
+}
+
+variable "ses_identity_arn" {
+  description = "ARN of the verified SES identity (address or domain) that ses_from_email belongs to. Required when ses_from_email is set."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.ses_identity_arn == "" || can(regex("^arn:aws[a-z-]*:ses:[a-z0-9-]+:[0-9]{12}:identity/.+$", var.ses_identity_arn))
+    error_message = "ses_identity_arn must be an SES identity ARN (arn:aws:ses:<region>:<account>:identity/<address or domain>)."
+  }
+}
