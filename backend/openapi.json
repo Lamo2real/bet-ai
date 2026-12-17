@@ -3442,6 +3442,46 @@
         "title": "Settings",
         "type": "object"
       },
+      "SignInInfo": {
+        "description": "What the identity function says about one sign-in. Cognito is the source of truth for these.",
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 320,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "signInId": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Signinid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signInId"
+        ],
+        "title": "SignInInfo",
+        "type": "object"
+      },
       "StakeSettings": {
         "additionalProperties": false,
         "properties": {
@@ -3899,6 +3939,23 @@
         "title": "SubmittedOutcome",
         "type": "object"
       },
+      "SyncRequest": {
+        "properties": {
+          "signIns": {
+            "items": {
+              "$ref": "#/components/schemas/SignInInfo"
+            },
+            "maxItems": 500,
+            "title": "Signins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "signIns"
+        ],
+        "title": "SyncRequest",
+        "type": "object"
+      },
       "TacticalChange": {
         "properties": {
           "evidence": {
@@ -4313,6 +4370,104 @@
           }
         },
         "summary": "Every person with an account"
+      }
+    },
+    "/v1/admin/users/sync": {
+      "post": {
+        "operationId": "sync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "Bring the app's people in line with the sign-ins (safe to repeat)"
       }
     },
     "/v1/admin/users/{id}": {

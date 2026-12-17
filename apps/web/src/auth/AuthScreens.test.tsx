@@ -33,6 +33,7 @@ function store(initial: Record<string, string> = {}) {
 }
 
 afterEach(() => {
+  window.sessionStorage.clear();
   setAuthTokenProvider(null);
   setUnauthorizedHandler(null);
 });
@@ -220,6 +221,37 @@ describe('SignInFlow (in-app sign-in)', () => {
     // The name stays "Show password" (a toggle button); aria-pressed says it is on. The visible word says Hide.
     expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute('aria-pressed', 'true');
     expect(toggle).toHaveTextContent('Hide');
+  });
+
+  it('opened from the welcome email: the email is filled in and cleaned from the address, the cursor is on the password', async () => {
+    window.history.replaceState(null, '', '/?email=Owner@Example.test');
+    try {
+      const { pool } = inApp([owner({ password: 'Temp-pass-123456!', temporary: true })]);
+      expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('owner@example.test');
+      await waitFor(() => expect(screen.getByLabelText('Password')).toHaveFocus());
+      expect(screen.getByRole('status')).toHaveTextContent('Paste the temporary password from your email');
+      expect(window.location.search).toBe('');
+      // The person can type the temporary password (or paste it): the link never carried it.
+      await userEvent.type(screen.getByLabelText('Password'), 'Temp-pass-123456!');
+      await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      expect(await screen.findByRole('heading', { level: 1, name: 'Choose your own password' })).toBeInTheDocument();
+      expect(screen.getByText(/Choose a password that only you know/)).toBeInTheDocument();
+      expect(pool.calls.length).toBeGreaterThan(0);
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('ignores a link that carries a password or a broken email', async () => {
+    window.history.replaceState(null, '', '/?email=nope&password=Temp-pass-123456!');
+    try {
+      inApp([owner()]);
+      expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('');
+      expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('');
+      expect(screen.queryByText(/Paste the temporary password/)).not.toBeInTheDocument();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 
   it('first sign-in with a temporary password: choose your own, with the checklist, then into the app', async () => {

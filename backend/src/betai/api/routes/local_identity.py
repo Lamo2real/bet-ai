@@ -8,22 +8,21 @@ registered only when ``STAGE=local`` (see ``create_app``).
 
 from __future__ import annotations
 
-import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Path, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from betai.admin_identity.validate import InvalidInput, clean_email, clean_name
 from betai.api.auth import require_admin
 from betai.api.deps import get_session
-from betai.api.errors import bad_request, conflict
+from betai.api.errors import bad_request, conflict, not_found
 from betai.core.schemas import CamelModel
 from betai.db import models as m
 from betai.services.basics import ensure_user
 from betai.util import iso, new_id
 
-_EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 SubPath = Annotated[str, Path(min_length=1, max_length=128)]
 
 router = APIRouter(dependencies=[Depends(require_admin)], include_in_schema=False)
@@ -31,12 +30,18 @@ router = APIRouter(dependencies=[Depends(require_admin)], include_in_schema=Fals
 
 class Invite(CamelModel):
     email: str
+    name: str
+
+
+class Rename(CamelModel):
+    name: str
 
 
 def _view(row: m.User) -> dict[str, object]:
     return {
         "sub": row.auth_subject,
         "email": row.email,
+        "name": row.display_name,
         "enabled": row.status == "ACTIVE",
         "status": "CONFIRMED" if row.last_seen_at else "FORCE_CHANGE_PASSWORD",
         "createdAtUtc": iso(row.created_at),
@@ -52,13 +57,28 @@ def list_sign_ins(session: Session = Depends(get_session)) -> dict[str, object]:
 
 @router.post("/v1/admin/identity/users", status_code=201)
 def invite(body: Invite, session: Session = Depends(get_session)) -> dict[str, object]:
-    email = body.email.strip().lower()
-    if not _EMAIL.match(email):
-        raise bad_request("Enter a valid email address.")
+    try:
+        email, name = clean_email(body.email), clean_name(body.name)
+    except InvalidInput as e:
+        raise bad_request(str(e)) from None
     if session.scalars(select(m.User).where(m.User.email == email)).first() is not None:
         raise conflict("ALREADY_EXISTS", "Someone with this email already has a sign-in.")
-    ensure_user(session, user_id=new_id(), auth_subject=f"local-{new_id()}", display_name=email, email=email)
+    ensure_user(session, user_id=new_id(), auth_subject=f"local-{new_id()}", display_name=name, email=email)
     return _view(session.scalars(select(m.User).where(m.User.email == email)).one())
+
+
+@router.patch("/v1/admin/identity/users/{sub}")
+def rename(sub: SubPath, body: Rename, session: Session = Depends(get_session)) -> dict[str, object]:
+    try:
+        name = clean_name(body.name)
+    except InvalidInput as e:
+        raise bad_request(str(e)) from None
+    row = session.scalars(select(m.User).where(m.User.auth_subject == sub)).first()
+    if row is None:
+        raise not_found("sign-in")
+    row.display_name = name
+    session.commit()
+    return {"sub": sub, "name": name}
 
 
 @router.post("/v1/admin/identity/users/{sub}/{action}", status_code=204)

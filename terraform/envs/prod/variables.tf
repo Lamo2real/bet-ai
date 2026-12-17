@@ -81,3 +81,15 @@ variable "admin_email" {
   type        = string
   default     = ""
 }
+
+variable "ses_from_email" {
+  description = "Optional sender for the welcome email (an Amazon SES verified address in this region). Empty keeps Cognito's own sender. Set it with TF_VAR_ses_from_email."
+  type        = string
+  default     = ""
+}
+
+variable "ses_identity_arn" {
+  description = "ARN of the SES identity for ses_from_email. Set it with TF_VAR_ses_identity_arn."
+  type        = string
+  default     = ""
+}

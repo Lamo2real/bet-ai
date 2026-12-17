@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-17-people-and-welcome-email",
+    "date": "2026-12-17",
+    "title": "Adding people is simple now",
+    "changes": [
+      {
+        "id": "people-screen",
+        "kind": "better",
+        "title": "A clearer People page for the administrator",
+        "plain": "The People page now shows each person with their name, their email and one word: Invited, Active or Turned off. You can search by name or email and show only one group. Press Add person, type a name and an email, and a welcome email goes out. Open a person to rename them, send the welcome email again, turn their access off or on, or delete them. Delete says what is removed and what is kept before you confirm: their sign-in and personal details go, their bets and the audit trail stay. Only the administrator sees this page.",
+        "path": "/admin",
+        "anchor": "people"
+      },
+      {
+        "id": "welcome-email",
+        "kind": "new",
+        "title": "A friendly welcome email with one button",
+        "plain": "A person you add gets a simple email: their email, the temporary password in large type, three small steps in the order you do them (copy the password, open bet-ai, paste it and sign in) and a big Open bet-ai button. The button opens bet-ai with their email already filled in, and it stays filled in if they go to their mail app and come back. The password is never put in the link."
+      },
+      {
+        "id": "first-sign-in-welcome",
+        "kind": "better",
+        "title": "A gentler first sign-in",
+        "plain": "When someone opens bet-ai from the welcome email, their email is already filled in and the cursor waits on the password box with a line saying where the password is. After that they choose their own password and the screen shows what it needs as they type."
+      },
+      {
+        "id": "people-keep-apart",
+        "kind": "fixed",
+        "title": "Everyone's data stays their own",
+        "plain": "We added checks proving that one person can never see or change another person's bets, picks, notifications, accounts or settings. Nothing needed fixing, and these checks now run every time we change the app."
+      },
+      {
+        "id": "people-fixes",
+        "kind": "fixed",
+        "title": "People works on a phone, and renaming works everywhere",
+        "plain": "On a phone the People page now puts the Add person button under the text instead of squeezing the words. The Add person sheet has full-width buttons. Renaming a person now also works once bet-ai is online, not only on a test computer. One odd sign-in no longer stops new people from showing up in the list."
+      }
+    ]
+  },
+  {
     "id": "2026-12-17-sign-in-own-style",
     "date": "2026-12-17",
     "title": "A sign-in of its own",

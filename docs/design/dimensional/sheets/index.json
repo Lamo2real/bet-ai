@@ -68,5 +68,10 @@
   "file": "014-auth.html",
   "title": "Sign-in screen",
   "dwg": "UI-SCR-014"
+ },
+ {
+  "file": "015-people.html",
+  "title": "People (administrator)",
+  "dwg": "UI-SCR-015"
  }
 ]

@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Depends, Response
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from betai.api.auth import require_admin
@@ -34,6 +35,10 @@ class AdminUserListResponse(CamelModel):
     users: list[svc.AdminUser]
 
 
+class SyncRequest(CamelModel):
+    sign_ins: list[svc.SignInInfo] = Field(max_length=500)
+
+
 class StatusRequest(CamelModel):
     status: Literal["ACTIVE", "DISABLED"]
 
@@ -43,6 +48,20 @@ def users(
     ctx: AppContext = Depends(get_ctx), session: Session = Depends(get_session)
 ) -> AdminUserListResponse:
     return AdminUserListResponse(users=svc.list_users(session, ctx.now()))
+
+
+@router.post(
+    "/v1/admin/users/sync",
+    response_model=AdminUserListResponse,
+    summary="Bring the app's people in line with the sign-ins (safe to repeat)",
+)
+def sync(
+    body: SyncRequest,
+    admin: AppUser = Depends(require_admin),
+    ctx: AppContext = Depends(get_ctx),
+    session: Session = Depends(get_session),
+) -> AdminUserListResponse:
+    return AdminUserListResponse(users=svc.sync_sign_ins(session, admin.id, body.sign_ins, ctx.now()))
 
 
 @router.get("/v1/admin/users/{id}", response_model=svc.AdminUser, summary="One person")

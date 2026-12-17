@@ -216,7 +216,7 @@ export async function callWithBody<T>(run: () => Promise<Result<T>>): Promise<T>
  * /v1/admin/identity, which is a separate Lambda). Same sign-in token, same error handling as `call`.
  * Returns the parsed body, or undefined for a 204.
  */
-export async function rawCall<T = undefined>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: unknown): Promise<T> {
+export async function rawCall<T = undefined>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   return call<T>(async () => {
     const headers = new Headers({ Accept: 'application/json' });
     if (body !== undefined) headers.set('Content-Type', 'application/json');

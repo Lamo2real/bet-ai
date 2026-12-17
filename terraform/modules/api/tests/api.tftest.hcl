@@ -240,9 +240,9 @@ run "lambda_is_only_reachable_through_the_authorizer" {
 run "identity_function_is_protected_and_least_privilege" {
   assert {
     condition = toset([for r in aws_apigatewayv2_route.identity : r.route_key]) == toset([
-      "GET /v1/admin/identity/{proxy+}", "POST /v1/admin/identity/{proxy+}", "DELETE /v1/admin/identity/{proxy+}"
+      "GET /v1/admin/identity/{proxy+}", "POST /v1/admin/identity/{proxy+}", "PATCH /v1/admin/identity/{proxy+}", "DELETE /v1/admin/identity/{proxy+}"
     ])
-    error_message = "The identity function serves only GET, POST and DELETE under /v1/admin/identity."
+    error_message = "The identity function serves only GET, POST, PATCH (rename) and DELETE under /v1/admin/identity."
   }
   assert {
     condition     = alltrue([for r in aws_apigatewayv2_route.identity : r.authorization_type == "JWT" && r.authorizer_id != null])
@@ -259,6 +259,13 @@ run "identity_function_is_protected_and_least_privilege" {
   assert {
     condition     = jsondecode(aws_iam_role_policy.identity.policy).Statement[0].Resource == "arn:aws:cognito-idp:eu-north-1:123456789012:userpool/eu-north-1_mockpool"
     error_message = "Cognito user calls are limited to this one user pool."
+  }
+}
+
+run "identity_function_may_rename_a_sign_in" {
+  assert {
+    condition     = contains(jsondecode(aws_iam_role_policy.identity.policy).Statement[0].Action, "cognito-idp:AdminUpdateUserAttributes")
+    error_message = "Rename needs cognito-idp:AdminUpdateUserAttributes on the user pool."
   }
 }
 

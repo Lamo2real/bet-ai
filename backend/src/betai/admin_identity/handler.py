@@ -8,6 +8,8 @@ else, so a mistake in the route setup fails closed.
 
 Rules, all enforced here and tested:
 
+* A new sign-in needs an email and a name. The email is folded to lower case and a duplicate is refused.
+
 * Only the ``admin`` group may call. Nobody else, including a valid token of another group.
 * Nobody can be added to a group. The ``admin`` group is managed in Terraform and holds one person.
 * The administrator's own sign-in, and any other member of the ``admin`` group, can never be
@@ -20,10 +22,10 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 from collections.abc import Callable
 from typing import Any
 
+from betai.admin_identity.validate import SUB, InvalidInput, clean_email, clean_name
 from betai.api.auth import ADMIN_GROUP, GatewayClaimsVerifier
 from betai.api.config import CognitoConfig
 
@@ -33,8 +35,6 @@ PREFIX = "/v1/admin/identity/users"
 #: Cognito returns up to 60 users per call. Ten pages is far more than a private app will ever hold.
 PAGE = 60
 MAX_PAGES = 10
-_EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
-_SUB = re.compile(r"^[A-Za-z0-9-]{8,64}$")
 
 
 class Refused(Exception):
@@ -56,6 +56,7 @@ def _view(user: dict[str, Any], admins: set[str]) -> dict[str, Any]:
     return {
         "sub": sub,
         "email": _attr(user, "email"),
+        "name": _attr(user, "name"),
         "enabled": bool(user.get("Enabled", True)),
         "status": user.get("UserStatus"),
         "createdAtUtc": created.isoformat() if hasattr(created, "isoformat") else None,
@@ -99,9 +100,12 @@ class Identity:
                 break
         return users
 
-    def create_user(self, email: str) -> dict[str, Any]:
-        if not _EMAIL.match(email):
-            raise Refused(400, "VALIDATION_ERROR", "Enter a valid email address.")
+    def create_user(self, email: str, name: str) -> dict[str, Any]:
+        """Add a sign-in. Case is folded first, so the same address twice is always a duplicate."""
+        try:
+            email, name = clean_email(email), clean_name(name)
+        except InvalidInput as e:
+            raise Refused(400, "VALIDATION_ERROR", str(e)) from None
         try:
             res = self.c.admin_create_user(
                 UserPoolId=self.pool,
@@ -109,6 +113,7 @@ class Identity:
                 UserAttributes=[
                     {"Name": "email", "Value": email},
                     {"Name": "email_verified", "Value": "true"},
+                    {"Name": "name", "Value": name},
                 ],
                 DesiredDeliveryMediums=["EMAIL"],
             )
@@ -117,12 +122,27 @@ class Identity:
         return _view(res["User"], set())
 
     def _guard(self, caller_sub: str, sub: str) -> None:
-        if not _SUB.match(sub):
+        if not SUB.match(sub):
             raise Refused(400, "VALIDATION_ERROR", "That is not a valid user id.")
         if sub == caller_sub or sub in self._admin_subs():
             raise Refused(
                 409, "CANNOT_CHANGE_ADMIN", "The administrator's own sign-in cannot be changed here."
             )
+
+    def rename_user(self, caller_sub: str, sub: str, name: str) -> dict[str, Any]:
+        """Change the name. The same name again is fine (so a retry after a half finished rename works)."""
+        self._guard(caller_sub, sub)
+        try:
+            name = clean_name(name)
+        except InvalidInput as e:
+            raise Refused(400, "VALIDATION_ERROR", str(e)) from None
+        self._existing(
+            self.c.admin_update_user_attributes,
+            UserPoolId=self.pool,
+            Username=sub,
+            UserAttributes=[{"Name": "name", "Value": name}],
+        )
+        return {"sub": sub, "name": name}
 
     def set_enabled(self, caller_sub: str, sub: str, enabled: bool) -> None:
         self._guard(caller_sub, sub)
@@ -184,14 +204,22 @@ def handle(event: dict[str, Any], identity: Identity, verifier: GatewayClaimsVer
             return _reply(200, {"users": identity.list_users()})
         if path == PREFIX and method == "POST":
             body = json.loads(event.get("body") or "{}")
-            email = str(body.get("email", "")).strip().lower() if isinstance(body, dict) else ""
-            created = identity.create_user(email)
+            if not isinstance(body, dict):
+                raise ValueError("body")
+            created = identity.create_user(str(body.get("email", "")), str(body.get("name", "")))
             log.info("admin %s invited %s", claims.sub, created["sub"])
             return _reply(201, created)
         if path.startswith(PREFIX + "/"):
             rest = path[len(PREFIX) + 1 :].split("/")
             sub = rest[0]
             action = rest[1] if len(rest) > 1 else None
+            if len(rest) == 1 and method == "PATCH":
+                body = json.loads(event.get("body") or "{}")
+                if not isinstance(body, dict):
+                    raise ValueError("body")
+                renamed = identity.rename_user(claims.sub, sub, str(body.get("name", "")))
+                log.info("admin %s renamed sign-in %s", claims.sub, sub)
+                return _reply(200, renamed)
             if len(rest) == 1 and method == "DELETE":
                 identity.delete_user(claims.sub, sub)
                 log.info("admin %s deleted sign-in %s", claims.sub, sub)

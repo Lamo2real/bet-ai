@@ -31,7 +31,7 @@ Short version: **dev costs about USD 25 a month** while it exists (the database 
 | SQS, EventBridge Scheduler | 5 queues (including the AI queue and its DLQ), disabled schedules (ingestion and reconciliation) | 0.00 | 0.10 | Free at this volume. Enabling the 5-minute reconciliation schedule is about 8,600 invocations a month (free tier), but in dev and test it keeps Aurora from pausing (see the table below). |
 | CloudFront | under 10 GiB out | 0.50 | 1.00 | Always-free tier covers 1 TB out. |
 | S3 | site, data buckets | 0.20 | 1.00 | Grows with raw data. |
-| Cognito | 1 active user | 0.00 | 0.02 | Essentials is free to 10,000 users. Prod Plus tier about 0.02 per active user. |
+| Cognito | 1 active user | 0.00 | 0.02 | Essentials is free to 10,000 users. Prod Plus tier about 0.02 per active user. Welcome and code emails: free through Cognito's own sender (50 a day per AWS account); with an SES sender about 0.10 per 1,000 emails, so a few people cost cents. |
 | CloudWatch Logs | under 2 GiB a month | 1.00 | 2.50 | Prod keeps 90 days. |
 | CloudWatch alarms | 10 alarms (including the stuck bet alarm) | 1.00 | 1.00 | 0.10 per standard alarm. |
 | CloudWatch custom metrics | `UnknownIntents`, `OldestUnknownIntentMinutes` from log metric filters | 0.00 | 0.60 | 0.30 per metric per month while data arrives (only when the reconciliation schedule is enabled). Metric filters are free. |

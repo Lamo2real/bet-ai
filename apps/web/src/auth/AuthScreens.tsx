@@ -8,6 +8,7 @@ import { Field } from '../components/ui/Field';
 import { useOptionalToast } from '../components/ui/Toast';
 import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
+import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
 import { flowReducer, initialFlow, type FlowAction, type FlowState } from './authFlow';
 import { AUTH_ERRORS, mapError, type AuthStepName, type MappedError } from './cognito/errors';
 import { CognitoError } from './cognito/idp';
@@ -30,6 +31,8 @@ export const COPY = {
   signInLoading: 'Signing in',
   forgotLink: 'Forgot your password?',
   signedOut: "You're signed out",
+  /** Opened from the welcome email. */
+  welcome: 'Welcome! Paste the temporary password from your email, then press Sign in.',
   expired: 'Your session ended. Sign in again to carry on.',
   note: 'Practice bets only (paper mode). No real money moves.',
   back: 'Back to sign in',
@@ -41,7 +44,7 @@ export const COPY = {
   showAgain: 'Show the password typed again',
 
   newPasswordTitle: 'Choose your own password',
-  newPasswordBody: 'You signed in with a temporary password. Pick a new one to keep using bet-ai.',
+  newPasswordBody: 'Nearly there. Choose a password that only you know. You will use it every time you sign in.',
   newPassword: 'New password',
   again: 'Type it again',
   savePassword: 'Save password',
@@ -467,12 +470,21 @@ export function SignInFlow() {
   const auth = useAuth();
   const client = auth.client as CognitoClient;
   const toasts = useOptionalToast();
-  const [state, dispatch] = useFlow(initialFlow(auth.notice));
+  // The button in the welcome email carries the email only (never the password).
+  const [invited] = useState(() => inviteEmailFromSearch(window.location.search) ?? recallInviteEmail());
+  useEffect(() => {
+    if (invited) {
+      rememberInviteEmail(invited);
+      stripInviteEmail();
+    }
+  }, [invited]);
+  const [state, dispatch] = useFlow(initialFlow(auth.notice, invited ?? ''));
 
   /** Tokens go to the session, anything else to the next step. */
   const handleStep = useCallback(
     (step: AuthStep, toast?: string) => {
       if (step.kind === 'tokens') {
+        forgetInviteEmail();
         if (toast) toasts?.toast({ title: toast, tone: 'positive' });
         auth.adoptTokens(step.tokens);
         return;
@@ -492,7 +504,7 @@ export function SignInFlow() {
 
   switch (state.step) {
     case 'signIn':
-      return <SignInStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} />;
+      return <SignInStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} invited={invited !== null} />;
     case 'newPassword':
       return (
         <NewPasswordStep
@@ -606,11 +618,14 @@ function SignInStep({
   client,
   onStep,
   fail,
+  invited = false,
 }: StepProps & {
   dispatch: (a: FlowAction) => void;
   client: CognitoClient;
   onStep: (s: AuthStep) => void;
   fail: (err: unknown, step: AuthStepName) => MappedError;
+  /** Opened from the welcome email: the email is filled in and the password is in that email. */
+  invited?: boolean;
 }) {
   const pwRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -623,6 +638,10 @@ function SignInStep({
   useEffect(() => {
     if (state.back && state.email) pwRef.current?.focus();
   }, [state.back, state.email]);
+  // Opened from the welcome email: the email is there, so the cursor starts on the password.
+  useEffect(() => {
+    if (invited) pwRef.current?.focus();
+  }, [invited]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -651,7 +670,8 @@ function SignInStep({
     }
   }
 
-  const notice = state.notice === 'signedOut' ? COPY.signedOut : state.notice === 'expired' ? COPY.expired : null;
+  const notice =
+    state.notice === 'signedOut' ? COPY.signedOut : state.notice === 'expired' ? COPY.expired : invited && !state.error ? COPY.welcome : null;
   // A wrong password shows under the password field (red border, aria-invalid); anything else above the button.
   const error = state.error && state.error.field !== 'password' ? { message: state.error.message } : null;
 

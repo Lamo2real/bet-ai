@@ -124,6 +124,22 @@ S = Spoofing, T = Tampering, R = Repudiation, I = Information disclosure, D = De
 
 Every query is scoped by the signed-in user's id. Administrator rights come only from the `cognito:groups` claim of the verified token, on every request (`api/auth.py`), and the separate identity function checks it again. The administrator cannot create bets, lift STOP BETTING or change money limits for another person, cannot touch append-only records, and cannot turn off or remove an administrator account. A turned-off or removed person gets `403 ACCOUNT_DISABLED`, within `USER_CACHE_SECONDS` (15 s) of the change on every running API copy. Every administrator action is audited as `admin:<id>`. Details: `docs/MULTITENANCY.md`.
 
+### The welcome email and the temporary password (decision, 2026-12-17)
+
+The welcome email carries the temporary password in its body. The button opens the app with **the email only** (`/?email=...`). We considered also putting the temporary password in the URL fragment (`#`) so one click would reach the choose-a-password step, and decided **not to**:
+
+1. A pool message template is static text. Cognito fills in `{####}` but cannot URL-encode it, and the generated password uses symbols such as `"`, `%`, `&` and `#`. In a link they can break the address or the HTML around it, so the link would work for some people and not others.
+2. A link with a password in it is a stronger secret than a password in text: mail scanners and link rewriters (for example Safe Links style services) fetch or forward the whole address, including the fragment, to a third party, and mail clients keep it in history and previews.
+3. The saving is small: the person pastes one line. The first sign-in screen now says so ("Paste the temporary password from your email").
+
+What is done instead: the sign-in screen reads the email from the address (`apps/web/src/auth/inviteLink.ts`), validates it as an email, fills it in, removes it from the address bar at once (`history.replaceState`, no new history entry) and never reads any other parameter, so a link that carries `password=` is ignored. The temporary password is valid for 3 days and is single use: choosing a new password ends it. Sign-in then follows the normal flow (SRP, so the password never leaves the browser in clear). If the owner later wants the one-click form, the safe design is a CustomMessage Lambda that URL-encodes the code and puts it in the fragment, plus the app reading only the fragment, stripping it before any request and sending it nowhere except Cognito. That needs a deliberate decision.
+
+Other facts: the owner can turn a person off before they ever sign in (the sign-in is disabled and the temporary password stops working). Resending the welcome email is allowed only while the person is still in the "choose a password" state. Names shown in the email are not used (Cognito does not give an invite template the name), so nothing user-typed is placed in the markup. Email addresses are checked against characters that could break the link before they reach Cognito.
+
+### Tenant isolation checks
+
+`backend/tests/api/test_tenant_isolation.py` seeds two people with full DEMO worlds and asserts: every list route returns only the caller's rows; another person's id is 404 on bets, picks (read, accept, reject), notifications (mark read), AI analyses; and a series of actions by one person (accept, skip, STOP BETTING with `{"stopped": true}` which must answer 200 and change that person's settings, settings) leaves the other person's overview, performance, bets, notifications, accounts, settings, picks and AI usage unchanged. No leak was found.
+
 ## 5. Bet execution safeguards
 
 These are the rules that protect money. They are enforced on the server, never only in the UI.
@@ -259,3 +275,10 @@ Severity: SEV1 = money at risk or credentials exposed (act immediately). SEV2 = 
 | R7 | GitHub MCP plugin currently fails to connect, so CI security scanning setup cannot be verified from this environment | Turn on Dependabot security alerts (not version updates, which open branches) and secret scanning in the GitHub UI | Yes (user action) |
 | R9 | Desktop apps are unsigned (no Apple Developer ID or Windows certificate), so a person cannot tell a real download from a tampered one by the signature | Downloads come only from the repository's own GitHub Release over HTTPS, with `SHA256SUMS`; the Get the app page names the warnings people will see. Signing turns on when the secrets in `apps/desktop/README.md` exist | Yes (buy the certificates) |
 | R8 | Long-lived provider keys (Cloudbet uses a long-lived JWT) cannot be short-lived | Strict secret policy, rotation runbook, alarm on unusual use | No |
+
+### People accounts, review round 5 (2026-12-17)
+
+- The app client lists `write_attributes = ["picture"]`, so a signed-in person cannot change their own `name` or `email` through the Cognito API. Only the owner renames people, through the identity function (`cognito-idp:AdminUpdateUserAttributes`, route `PATCH /v1/admin/identity/{sub}`).
+- An email is accepted only when the local part uses letters, digits and `. _ + -` and the domain uses letters, digits, `-` and dots. This keeps `#`, `?`, braces, quotes and slashes out of the link, the Cognito username and the email template. The web check in `inviteLink.ts` uses the same rule. An address with an apostrophe is refused on purpose.
+- Sync copies what Cognito holds and never fails the whole batch: a bad email is left out, a name is made safe (markup characters dropped, 80 characters), a malformed id is skipped. New rows are inserted with `ON CONFLICT DO NOTHING`, so a person's first sign-in racing a sync cannot fail.
+- The invited email (not the password) is kept in `sessionStorage` until sign-in succeeds. Note: the CloudFront WAF log can hold `?email=` for a blocked or counted request: it is the invitee's own address.

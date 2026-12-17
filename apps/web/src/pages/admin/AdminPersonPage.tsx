@@ -1,10 +1,17 @@
-import { useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ChevronLeft, OctagonX, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft, Mail, OctagonX, Pencil, Power, Trash2 } from 'lucide-react';
 import { errorMessage } from '../../api/client';
 import {
+  personName,
+  personState,
   useDeletePersonNotification,
+  useRemovePerson,
+  useRenamePerson,
+  useResendInvite,
+  useSetAccess,
   usePeople,
+  type Person as PersonRow,
   usePersonAccounts,
   usePersonBets,
   usePersonNotifications,
@@ -22,7 +29,9 @@ import { Info } from 'lucide-react';
 import { useToast } from '../../components/ui/Toast';
 import { Fact, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { formatMoney, formatOdds, timeAgo } from '../../lib/format';
+import { Field } from '../../components/ui/Field';
 import { AdminGate } from './AdminGate';
+import { Avatar, STATE, nameProblem } from './peopleUi';
 import './admin.css';
 
 /** Status words for the administrator, who reads someone else's records (so never "You said yes"). */
@@ -122,6 +131,216 @@ function Notifications({ id, email }: { id: string; email: string }) {
   );
 }
 
+/** The name with a Rename button. Saving shows the new name at once and puts the old one back if it fails. */
+function NameEditor({ person }: { person: PersonRow }) {
+  const rename = useRenamePerson();
+  const { toast } = useToast();
+  const name = personName(person);
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(name);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const edit = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  const locked = personState(person) === 'ADMIN';
+
+  useEffect(() => {
+    if (editing) input.current?.select();
+    else if (wasEditing.current) edit.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
+
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    const clean = value.trim().replace(/\s+/g, ' ');
+    const problem = nameProblem(clean);
+    if (problem) return setError(problem);
+    if (clean === name) return setEditing(false);
+    setError(null);
+    setEditing(false);
+    rename.mutate(
+      { person, name: clean },
+      {
+        onSuccess: () => toast({ title: `Renamed to ${clean}`, tone: 'positive', statusLabel: 'Done' }),
+        onError: (err) => toast({ title: `Could not rename ${name}`, description: errorMessage(err), tone: 'negative' }),
+      },
+    );
+  };
+
+  if (editing) {
+    return (
+      <form className="adm-rename" onSubmit={save} noValidate aria-label="Change the name">
+        <Field label="Name" error={error} liveError>
+          {(p) => (
+            <input
+              {...p}
+              ref={input}
+              className="adm-input"
+              value={value}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setEditing(false);
+              }}
+            />
+          )}
+        </Field>
+        <div className="adm-rename__actions">
+          <Button type="submit" variant="primary" size="sm">
+            Save name
+          </Button>
+          <Button size="sm" onClick={() => setEditing(false)}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    );
+  }
+  return (
+    <div className="adm-name">
+      <h2 className="adm-summary__name">{name}</h2>
+      {locked ? null : (
+        <Button
+          ref={edit}
+          size="sm"
+          variant="ghost"
+          icon={<Pencil aria-hidden="true" />}
+          aria-label={`Rename ${name}`}
+          onClick={() => {
+            setValue(name);
+            setError(null);
+            setEditing(true);
+          }}
+        >
+          Rename
+        </Button>
+      )}
+    </div>
+  );
+}
+
+type Asking = 'off' | 'delete' | null;
+
+/** Turn off or on, send the welcome email again, delete. Each says plainly what happens. */
+function Actions({ person, onDeleted }: { person: PersonRow; onDeleted: (name: string) => void }) {
+  const state = personState(person);
+  const name = personName(person);
+  const access = useSetAccess();
+  const resend = useResendInvite();
+  const remove = useRemovePerson();
+  const { toast } = useToast();
+  const [asking, setAsking] = useState<Asking>(null);
+  if (state === 'ADMIN') return null;
+
+  const fail = (title: string) => (e: unknown) => toast({ title, description: errorMessage(e), tone: 'negative' });
+  const turnOn = () =>
+    access.mutate(
+      { person, on: true },
+      { onSuccess: () => toast({ title: `${name} is turned on`, tone: 'positive', statusLabel: 'Done' }), onError: fail('Could not turn them on') },
+    );
+  const turnOff = () =>
+    access.mutate(
+      { person, on: false },
+      {
+        onSuccess: () => toast({ title: `${name} is turned off`, tone: 'positive', statusLabel: 'Done' }),
+        onError: fail('Could not turn them off'),
+        onSettled: () => setAsking(null),
+      },
+    );
+  const sendAgain = () =>
+    resend.mutate(person.signIn.sub, {
+      onSuccess: () => toast({ title: `Welcome email sent again to ${name}`, tone: 'positive', statusLabel: 'Sent' }),
+      onError: fail('Could not send the email'),
+    });
+  // The page (not this panel) goes back to the list: this panel disappears as soon as the person does.
+  const doDelete = async () => {
+    try {
+      await remove.mutateAsync(person);
+      setAsking(null);
+      onDeleted(name);
+    } catch (e) {
+      setAsking(null);
+      fail('That did not finish. Press Delete again to finish it.')(e);
+    }
+  };
+
+  return (
+    <>
+      <LiquidGlass variant="card" className="f-panel adm-actions">
+        <h3 className="adm-actions__title">Manage {name}</h3>
+        <ul className="adm-actions__list">
+          {state === 'INVITED' ? (
+            <li className="adm-action">
+              <div>
+                <p className="adm-action__name">Send the welcome email again</p>
+                <p className="adm-row__meta">Same temporary password, and the 3 days start again.</p>
+              </div>
+              <Button size="sm" icon={<Mail aria-hidden="true" />} onClick={sendAgain} loading={resend.isPending} aria-label={`Send again to ${name}`}>
+                Send again
+              </Button>
+            </li>
+          ) : null}
+          <li className="adm-action">
+            <div>
+              <p className="adm-action__name">{state === 'OFF' ? 'Turn access back on' : 'Turn access off'}</p>
+              <p className="adm-row__meta">
+                {state === 'OFF'
+                  ? 'They can sign in again.'
+                  : 'They are signed out within a minute and cannot sign in. Their data is kept.'}
+              </p>
+            </div>
+            {state === 'OFF' ? (
+              <Button size="sm" icon={<Power aria-hidden="true" />} onClick={turnOn} loading={access.isPending} aria-label={`Turn on ${name}`}>
+                Turn on
+              </Button>
+            ) : (
+              <Button size="sm" icon={<Power aria-hidden="true" />} onClick={() => setAsking('off')} aria-label={`Turn off ${name}`}>
+                Turn off
+              </Button>
+            )}
+          </li>
+          <li className="adm-action">
+            <div>
+              <p className="adm-action__name">Delete this person</p>
+              <p className="adm-row__meta">Removes their sign-in and personal data for good. Their bets are kept.</p>
+            </div>
+            <Button size="sm" variant="danger" icon={<Trash2 aria-hidden="true" />} onClick={() => setAsking('delete')} aria-label={`Delete ${name}`}>
+              Delete
+            </Button>
+          </li>
+        </ul>
+      </LiquidGlass>
+      <ConfirmDialog
+        open={asking === 'off'}
+        title={`Turn off ${name}?`}
+        description="They are signed out within a minute and cannot sign in. Their data is kept, and you can turn them on again."
+        confirmLabel="Yes, turn off"
+        tone="danger"
+        busy={access.isPending}
+        onConfirm={turnOff}
+        onCancel={() => setAsking(null)}
+      />
+      <ConfirmDialog
+        open={asking === 'delete'}
+        title={`Delete ${name}?`}
+        description={
+          <>
+            {person.signIn.email ? <>{person.signIn.email}: </> : null}their sign-in is deleted, and their name, email, settings and
+            notifications are cleared. This cannot be undone. <strong>What is kept:</strong> their bets and the audit trail stay, under the name
+            &ldquo;Removed user&rdquo;, because money records are never erased.
+          </>
+        }
+        confirmLabel="Yes, delete"
+        tone="danger"
+        busy={remove.isPending}
+        onConfirm={doDelete}
+        onCancel={() => setAsking(null)}
+      />
+    </>
+  );
+}
+
 function Person({ id }: { id: string }) {
   const people = usePeople();
   const settings = usePersonSettings(id);
@@ -130,6 +349,7 @@ function Person({ id }: { id: string }) {
   const accounts = usePersonAccounts(id);
   const stop = useStopPersonBetting(id);
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [confirmStop, setConfirmStop] = useState(false);
 
   const person = people.data?.find((p) => p.data?.id === id);
@@ -138,7 +358,8 @@ function Person({ id }: { id: string }) {
   if (!person?.data) {
     return <EmptyState title="We could not find this person" description="They may have been removed." />;
   }
-  const email = person.signIn.email ?? person.data.displayName;
+  const email = personName(person);
+  const state = personState(person);
   const stopped = settings.data?.money.globalStop === true;
   const stopKnown = settings.isSuccess;
 
@@ -160,7 +381,14 @@ function Person({ id }: { id: string }) {
         <ChevronLeft aria-hidden="true" /> All people
       </Link>
       <LiquidGlass variant="card" className="f-panel adm-summary">
-        <h2 className="adm-summary__name">{email}</h2>
+        <div className="adm-summary__head">
+          <Avatar name={email} size="lg" />
+          <div className="adm-summary__id">
+            <NameEditor person={person} />
+            <p className="adm-row__meta adm-summary__email">{person.signIn.email}</p>
+            <StatusChip tone={STATE[state].tone} label={STATE[state].label} size="sm" />
+          </div>
+        </div>
         <dl className="adm-facts">
           <Fact label="Last here">{person.data.lastSeenAtUtc ? timeAgo(person.data.lastSeenAtUtc) : 'Never'}</Fact>
           <Fact label="Waiting picks">{person.data.picksWaiting}</Fact>
@@ -192,6 +420,14 @@ function Person({ id }: { id: string }) {
           money limits. Bets and the audit trail are never edited or erased.
         </p>
       </LiquidGlass>
+
+      <Actions
+        person={person}
+        onDeleted={(who) => {
+          toast({ title: `${who} was deleted`, tone: 'positive', statusLabel: 'Done' });
+          navigate('/admin');
+        }}
+      />
 
       <Section title="Picks" description="Bets the AI suggested to them." id="person-picks">
         <Rows q={{ ...picks, data: picks.data?.recommendations }} empty="No picks">
