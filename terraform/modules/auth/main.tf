@@ -128,11 +128,12 @@ resource "aws_cognito_user_pool_client" "web" {
 
   explicit_auth_flows = ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
 
-  # write_attributes is left unset on purpose. Cognito rejected a list without `email` on the real pool
-  # (InvalidParameterException: Invalid write attributes, Deploy run 50140756605): the pool's required
-  # email attribute must stay writable. A signed-in person can therefore still ask Cognito to change
-  # their own name or email through the user pool API (a new email needs a code sent to it). The owner's
-  # rename through the identity function stays the normal path (docs/SECURITY.md).
+  # Only `email` is writable by the client. A signed-in person cannot change their own name through the
+  # user pool API (only the owner renames people, through the identity function, which uses
+  # AdminUpdateUserAttributes and is not limited by this list). `email` stays in the list because Cognito
+  # rejected a list without it on the real pool (InvalidParameterException: Invalid write attributes,
+  # Deploy run 50140756605). A new email still needs a code sent to it (auto_verified_attributes).
+  write_attributes = ["email"]
 
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
