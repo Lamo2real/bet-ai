@@ -16,7 +16,7 @@ import { AdminGate } from './AdminGate';
 import './admin.css';
 
 const STATE: Record<PersonState, { label: string; tone: StatusTone; explain: string }> = {
-  ADMIN: { label: 'Administrator', tone: 'accent', explain: 'The administrator. This sign-in cannot be changed here.' },
+  ADMIN: { label: 'Administrator', tone: 'info', explain: 'The administrator. This sign-in cannot be changed here.' },
   ACTIVE: { label: 'Active', tone: 'positive', explain: 'Can sign in and use the app.' },
   INVITED: { label: 'Invite sent', tone: 'expected', explain: 'Has an email with a temporary password and has not signed in yet.' },
   OFF: { label: 'Turned off', tone: 'warning', explain: 'Cannot sign in. Their data is kept.' },

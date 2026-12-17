@@ -5,7 +5,7 @@ import { isApplePlatform, mayOpenFrom, shortcutKind } from './shortcut';
 interface PaletteApi {
   isOpen: boolean;
   /** True on Mac, iPhone and iPad (Cmd), false elsewhere (Ctrl). */
-  apple: boolean;
+  isMac: boolean;
   /** Open the palette. Focus goes back to `returnFocus` when it closes (default: what had focus). */
   open: (opts?: { returnFocus?: HTMLElement | null }) => void;
   close: () => void;
@@ -30,7 +30,7 @@ function visibleTrigger(): HTMLElement | null {
  */
 export function PaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  const apple = useMemo(() => isApplePlatform(), []);
+  const isMac = useMemo(() => isApplePlatform(), []);
   const returnRef = useRef<HTMLElement | null>(null);
 
   const open = useCallback<PaletteApi['open']>((opts) => {
@@ -57,7 +57,7 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const kind = shortcutKind(e, apple);
+      const kind = shortcutKind(e, isMac);
       if (!kind) return;
       if (isOpen) {
         // Cmd+K again closes it. "/" is a normal letter in the search field.
@@ -73,14 +73,14 @@ export function PaletteProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [apple, isOpen, open]);
+  }, [isMac, isOpen, open]);
 
-  const api = useMemo<PaletteApi>(() => ({ isOpen, apple, open, close }), [isOpen, apple, open, close]);
+  const api = useMemo<PaletteApi>(() => ({ isOpen, isMac, open, close }), [isOpen, isMac, open, close]);
 
   return (
     <PaletteContext.Provider value={api}>
       {children}
-      <CommandPalette open={isOpen} onClose={close} onCloseToPage={closeToPage} onExitStart={onExitStart} apple={apple} />
+      <CommandPalette open={isOpen} onClose={close} onCloseToPage={closeToPage} onExitStart={onExitStart} isMac={isMac} />
     </PaletteContext.Provider>
   );
 }

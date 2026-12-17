@@ -1,8 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Download, ExternalLink, Monitor, Smartphone } from 'lucide-react';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
-import { BandSection } from '../../components/features/common/BandSection';
-import { PageStack } from '../../components/features/common/Page';
+import { PageStack, Section } from '../../components/features/common/Page';
 import { useTimeZone } from '../../components/features/common/hooks';
 import { Button } from '../../components/ui/Button';
 import { Disclosure } from '../../components/ui/Disclosure';
@@ -328,7 +327,7 @@ export default function GetAppPage() {
         The same bet-ai, in its own window with its own icon. Same account, same picks, same limits. It needs an internet connection and shows the same prices as the website.
       </p>
 
-      <BandSection id="this-device" title={mobile ? `bet-ai on your ${SYSTEM_NAME[platform]}` : desktopSystem ? `bet-ai for ${SYSTEM_NAME[platform]}` : 'bet-ai on this device'}>
+      <Section id="this-device" title={mobile ? `bet-ai on your ${SYSTEM_NAME[platform]}` : desktopSystem ? `bet-ai for ${SYSTEM_NAME[platform]}` : 'bet-ai on this device'}>
         <Panel className="getapp-primary">
           <div data-whatsnew="get-app" className="getapp-primary__inner">
             {mode === 'desktop-app' ? (
@@ -376,10 +375,10 @@ export default function GetAppPage() {
             ) : null}
           </div>
         </Panel>
-      </BandSection>
+      </Section>
 
       {mode === 'browser' && !mobile ? (
-        <BandSection
+        <Section
           id="browser"
           title="Install from your browser"
           description={BROWSER_INSTALL_TEXT[platform === 'mac' ? 'mac' : 'other']}
@@ -387,10 +386,10 @@ export default function GetAppPage() {
           <Panel>
             <BrowserInstall platform={platform} browser={browser} />
           </Panel>
-        </BandSection>
+        </Section>
       ) : null}
 
-      <BandSection id="other" title="Other systems">
+      <Section id="other" title="Other systems">
         <Panel className="getapp-others">
           {others.map((s) => (
             <Disclosure key={s} summary={SYSTEM_NAME[s]}>
@@ -419,7 +418,7 @@ export default function GetAppPage() {
             . Practice (paper) mode only, not financial advice.
           </p>
         </Panel>
-      </BandSection>
+      </Section>
     </PageStack>
   );
 }

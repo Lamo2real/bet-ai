@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from betai.api.auth import require_user
 from betai.api.contracts import RecommendationListResponse
-from betai.api.deps import AppContext, get_ctx, get_session
+from betai.api.deps import AppContext, IdPath, execution_deps, get_ctx, get_session
 from betai.api.limits import RATE_LIMITED_RESPONSE, accept_rate_limit, reject_rate_limit
 from betai.core.schemas import (
     AcceptOutcome,
@@ -22,10 +22,8 @@ from betai.core.schemas import (
     RejectRecommendationRequest,
 )
 from betai.services.basics import AppUser
-from betai.services.execution import ExecutionDeps, accept_recommendation, reject_recommendation
+from betai.services.execution import accept_recommendation, reject_recommendation
 from betai.services.recommendations import get_recommendation, list_recommendations
-
-IdPath = Annotated[str, Path(min_length=1, max_length=128)]
 
 router = APIRouter(dependencies=[Depends(require_user)])
 
@@ -94,10 +92,7 @@ def accept(
 ) -> AcceptOutcome:
     # First line on purpose: after body validation (a 400 never uses up a click), before any write.
     accept_rate_limit(request, user, ctx)
-    deps = ExecutionDeps(
-        session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now, handoff=ctx.handoff
-    )
-    return accept_recommendation(deps, user.id, id, body)
+    return accept_recommendation(execution_deps(ctx, session), user.id, id, body)
 
 
 @router.post(
@@ -114,5 +109,5 @@ def reject(
     session: Session = Depends(get_session),
 ) -> Recommendation:
     reject_rate_limit(user, ctx)
-    deps = ExecutionDeps(session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now)
-    return reject_recommendation(deps, user.id, id, body or RejectRecommendationRequest())
+    request_body = body or RejectRecommendationRequest()
+    return reject_recommendation(execution_deps(ctx, session), user.id, id, request_body)

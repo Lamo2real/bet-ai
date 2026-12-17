@@ -1,4 +1,4 @@
-"""Shared domain contract for bet-ai (ported from the original TypeScript draft, removed under ADR 0013).
+"""Shared domain contract for bet-ai.
 
 Every value that crosses the API boundary is defined here with pydantic. Field
 names are snake_case in Python and camelCase on the wire (aliases, with
@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from decimal import Decimal
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 from pydantic import (
     AfterValidator,
@@ -35,10 +35,6 @@ from pydantic.alias_generators import to_camel
 
 from .ai_models import is_known_ai_model
 from .decimals import dec
-
-# ---------------------------------------------------------------------------
-# Base model and primitives
-# ---------------------------------------------------------------------------
 
 
 class CamelModel(BaseModel):
@@ -65,8 +61,8 @@ def json_number(value: Decimal) -> JsonNumber:
     """Serialise a Decimal as a JSON number (only for wire fields that are numbers).
 
     Used for ``ConfidenceFactor.weight`` and strategy feature numbers, which are
-    plain numbers in the TypeScript contract. Never used for money, odds or
-    probabilities, which are decimal strings.
+    plain numbers on the wire. Never used for money, odds or probabilities, which
+    are decimal strings.
     """
     if value == value.to_integral_value():
         return int(value)
@@ -207,9 +203,6 @@ DataSource = Literal["DEMO", "LIVE"]
 #: PAPER = simulated bet, never sent to a bookmaker. LIVE = real money.
 ExecutionMode = Literal["PAPER", "LIVE"]
 
-# ---------------------------------------------------------------------------
-# Football domain
-# ---------------------------------------------------------------------------
 
 PositionGroup = Literal["GK", "DEF", "MID", "FWD"]
 Position = Literal[
@@ -218,10 +211,7 @@ Position = Literal[
     "DM", "CM", "AM", "LM", "RM",
     "LW", "RW", "SS", "CF", "ST",
 ]  # fmt: skip
-POSITIONS: tuple[Position, ...] = (
-    "GK", "CB", "LB", "RB", "LWB", "RWB", "DM", "CM", "AM", "LM", "RM",
-    "LW", "RW", "SS", "CF", "ST",
-)  # fmt: skip
+POSITIONS: tuple[Position, ...] = get_args(Position)
 #: How sure we are about a lineup or role fact.
 Certainty = Literal["CONFIRMED", "INFERRED", "UNCERTAIN"]
 FixtureStatus = Literal["SCHEDULED", "LIVE", "FINISHED", "POSTPONED", "CANCELLED"]
@@ -251,10 +241,6 @@ class MatchRole(CamelModel):
     observed_at_utc: IsoUtc
 
 
-# ---------------------------------------------------------------------------
-# Markets and odds
-# ---------------------------------------------------------------------------
-
 MarketType = Literal[
     "ANYTIME_GOALSCORER",
     "PLAYER_SHOTS",
@@ -263,21 +249,13 @@ MarketType = Literal[
     "PLAYER_PASSES",
     "PLAYER_TACKLES",
 ]
-MARKET_TYPES: tuple[MarketType, ...] = (
-    "ANYTIME_GOALSCORER",
-    "PLAYER_SHOTS",
-    "PLAYER_SHOTS_ON_TARGET",
-    "PLAYER_ASSIST",
-    "PLAYER_PASSES",
-    "PLAYER_TACKLES",
-)
+MARKET_TYPES: tuple[MarketType, ...] = get_args(MarketType)
 Selection = Literal["YES", "NO", "OVER", "UNDER"]
 
 #: How the bookmaker's margin is removed from a complete market to get "fair" probabilities
 #: (see :func:`betai.core.odds.fair_probabilities`). PROPORTIONAL spreads the margin evenly by
 #: price; SHIN, POWER and ODDS_RATIO put more of it on the longshots.
 DevigMethod = Literal["PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO"]
-DEVIG_METHODS: tuple[DevigMethod, ...] = ("PROPORTIONAL", "SHIN", "POWER", "ODDS_RATIO")
 MarketStatus = Literal["OPEN", "SUSPENDED", "CLOSED"]
 
 
@@ -298,10 +276,6 @@ class OddsQuote(CamelModel):
     market_status: MarketStatus
     data_source: DataSource
 
-
-# ---------------------------------------------------------------------------
-# Recommendations
-# ---------------------------------------------------------------------------
 
 RecommendationStatus = Literal["AWAITING_USER", "ACCEPTED", "REJECTED", "EXPIRED", "INVALIDATED"]
 ConfidenceFactorKey = Literal[
@@ -362,7 +336,7 @@ class Freshness(CamelModel):
 #: Which cap cut a stake: the biggest-bet limit, the per-bet share of the bankroll, or the money
 #: available right now.
 StakeCap = Literal["MAX_STAKE_PER_BET", "BANKROLL_PERCENT", "AVAILABLE_BALANCE"]
-STAKE_CAPS: tuple[StakeCap, ...] = ("MAX_STAKE_PER_BET", "BANKROLL_PERCENT", "AVAILABLE_BALANCE")
+STAKE_CAPS: tuple[StakeCap, ...] = get_args(StakeCap)
 
 
 class Recommendation(CamelModel):
@@ -402,7 +376,7 @@ class Recommendation(CamelModel):
     confidence_factors: list[ConfidenceFactor]
     proposed_stake: Money
     #: Short plain sentence on how the stake was sized, e.g.
-    #: "Quarter Kelly: 3.5% of bankroll, cut to the 1% cap". None on tips made before it existed.
+    #: "Sized to 3.5% of your money, capped at your 1% limit". None on tips made before it existed.
     stake_explanation: str | None = None
     #: Which cap cut the stake, if any (see ``StakeCap``).
     stake_capped_by: StakeCap | None = None
@@ -449,11 +423,6 @@ class RecommendationFilter(LooseCamelModel):
     min_confidence: Annotated[int, Field(ge=1, le=100)] | None = None
 
 
-# ---------------------------------------------------------------------------
-# Decisions and bet intents
-# ---------------------------------------------------------------------------
-
-
 class AcceptRecommendationRequest(CamelModel):
     #: Client-generated UUID. Re-sending the same key never creates a second bet.
     idempotency_key: UuidString
@@ -485,19 +454,7 @@ BetIntentState = Literal[
     "SETTLED",
     "VOIDED",
 ]
-BET_INTENT_STATES: tuple[BetIntentState, ...] = (
-    "CREATED",
-    "AWAITING_USER",
-    "ACCEPTED_BY_USER",
-    "REVALIDATING",
-    "SUBMISSION_PENDING",
-    "BOOKMAKER_ACCEPTED",
-    "BOOKMAKER_REJECTED",
-    "SUBMISSION_UNKNOWN",
-    "FAILED",
-    "SETTLED",
-    "VOIDED",
-)
+BET_INTENT_STATES: tuple[BetIntentState, ...] = get_args(BetIntentState)
 BetResult = Literal["WON", "LOST", "VOID", "HALF_WON", "HALF_LOST"]
 
 
@@ -575,9 +532,6 @@ AcceptOutcome = Annotated[
     SubmittedOutcome | NeedsReapprovalOutcome | BlockedOutcome, Field(discriminator="outcome")
 ]
 
-# ---------------------------------------------------------------------------
-# Accounts
-# ---------------------------------------------------------------------------
 
 Capability = Literal[
     "ODDS_FEED",
@@ -609,10 +563,6 @@ class BookmakerAccount(CamelModel):
     capabilities: list[CapabilityEntry]
     data_source: DataSource
 
-
-# ---------------------------------------------------------------------------
-# Overview, performance, health, notifications
-# ---------------------------------------------------------------------------
 
 FeedStatus = Literal["OK", "DEGRADED", "DOWN", "NOT_CONFIGURED"]
 
@@ -782,15 +732,9 @@ class HealthReport(CamelModel):
     recent_audit_events: list[AuditEvent]
 
 
-# ---------------------------------------------------------------------------
-# Settings (orchards, trees, branches and leaves in the UI)
-# ---------------------------------------------------------------------------
-
+# Settings. The UI shows sections as orchards, trees, branches and leaves.
 StakeMethod = Literal["FIXED", "PERCENT_OF_BANKROLL", "FRACTIONAL_KELLY"]
 BackgroundPreset = Literal["STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM", "COLOR"]
-SETTINGS_BACKGROUND_PRESETS: tuple[BackgroundPreset, ...] = (
-    "STRIPES", "CITY", "SILK", "EMBER", "CODE", "CUSTOM", "COLOR",
-)  # fmt: skip
 
 
 class SettingsModel(CamelModel):
@@ -966,14 +910,6 @@ class Settings(SettingsModel):
     picks: PicksSettings
     alerts: AlertSettings
     appearance: AppearanceSettings
-
-
-#: Partial update; deep-merged server-side and re-validated as a whole.
-SettingsPatch = dict[str, Any]
-
-# ---------------------------------------------------------------------------
-# Errors
-# ---------------------------------------------------------------------------
 
 
 class ApiErrorBody(CamelModel):

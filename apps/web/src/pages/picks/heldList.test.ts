@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Recommendation } from '../../api/types';
 import { demoRecommendation } from '../../components/features/testing/fixtures';
-import { ARRIVAL_CAP, arrivalIndex, commitHeld, hasRunOut, heldPillLabel, reconcileHeld } from './heldList';
+import { ARRIVAL_CAP, arrivalIndex, commitHeld, groupByMatch, hasRunOut, heldPillLabel, reconcileHeld } from './heldList';
 
 const NOW = Date.parse('2026-12-14T12:00:00Z');
 const at = (min: number) => new Date(NOW + min * 60_000).toISOString();
@@ -82,5 +82,15 @@ describe('heldList', () => {
   it('hasRunOut compares instants, at the boundary too', () => {
     expect(hasRunOut({ expiresAtUtc: at(0) }, NOW)).toBe(true);
     expect(hasRunOut({ expiresAtUtc: at(1) }, NOW)).toBe(false);
+  });
+
+  it('groups picks by match, in the order each match first appears, and keeps list order inside a match', () => {
+    const inMatch = (id: string, fixtureId: string) => {
+      const r = rec(id);
+      return { ...r, fixture: { ...r.fixture, id: fixtureId } };
+    };
+    const grouped = groupByMatch([inMatch('a', 'm1'), inMatch('b', 'm2'), inMatch('c', 'm1'), inMatch('d', 'm2'), inMatch('e', 'm3')]);
+    expect(grouped.map((g) => g.rec.id)).toEqual(['a', 'c', 'b', 'd', 'e']);
+    expect(grouped.map((g) => g.firstOfMatch)).toEqual([true, false, true, false, true]);
   });
 });

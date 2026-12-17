@@ -1,10 +1,10 @@
 /*
- * Live matches. Signature: the role change signal. A big role change is the one thing the product looks
- * for, so it alone carries amber: a 2 px rule on the row's inline start. Everything else is graphite,
- * hairlines and words. Nothing here loops or pulses.
+ * Matches. Signature: the role change signal, a 2 px graphite rule on the row's inline start that draws
+ * in once. A big role change says so in words and weight (the change line is bold), never in amber:
+ * amber means only our estimate and Accept bet. Nothing here loops or pulses.
  */
 /* The intro sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1 over a
-   bright stripe. Full text colour, as for the BandSection descriptions. */
+   bright stripe. Full text colour, as for the section descriptions. */
 .live-intro { max-inline-size: 65ch; color: var(--color-text); }
 :root[data-backdrop='busy'] .live-intro { max-inline-size: none; }
 
@@ -66,7 +66,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
 .live-card__subtitle { font-size: var(--text-md); font-weight: var(--weight-medium); margin-block-end: var(--space-2); }
 .live-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 
-/* Role change row: a neutral raised surface. The big change gets the amber rule (the signal). */
+/* Role change row: a neutral raised surface with a graphite rule. A big change is set in semibold, never amber. */
 .live-role {
   position: relative;
   display: flex;
@@ -89,7 +89,7 @@ html[data-motion='reduced'] .live-fresh__fill { transition: none; }
   background: var(--color-line-strong);
   transform-origin: 50% 0;
 }
-.live-role.is-big::before { background: var(--color-accent); }
+.live-role.is-big .live-role__name { font-weight: var(--weight-semibold); }
 .live-role__main { flex: 1 1 12rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .live-role__name { font-weight: var(--weight-medium); }
 .live-role__change { color: var(--color-text-muted); }
@@ -112,5 +112,4 @@ html[data-motion='reduced'] .live-role[data-enter]::before { animation: none; }
 
 @media (forced-colors: active) {
   .live-role { border: 1px solid CanvasText; }
-  .live-role.is-big::before { background: Highlight; }
 }

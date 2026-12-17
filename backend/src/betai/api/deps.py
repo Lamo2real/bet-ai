@@ -5,26 +5,29 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, Path, Request
 from sqlalchemy.orm import Session, sessionmaker
 
 from betai.adapters import AdapterRegistry
 from betai.api.config import AppConfig
-from betai.api.middleware import RateLimiter
+from betai.api.middleware import RequestLimiter
 from betai.services.oddssource import OddsSource
 
 if TYPE_CHECKING:
     from betai.ai.keys import MemoryKeys
     from betai.ai.runner import AnalystRunner
     from betai.api.auth import UserResolver
-    from betai.services.execution import IntentHandoff
+    from betai.services.execution import ExecutionDeps, IntentHandoff
+
+#: The ``{id}`` path parameter of every route: a non-empty id of at most 128 characters.
+IdPath = Annotated[str, Path(min_length=1, max_length=128)]
 
 
 @dataclass
 class RateLimits:
-    """Request limits per minute, kept in memory (see ``RateLimiter``: one count per Lambda instance).
+    """Request limits per minute, kept in memory (see ``RequestLimiter``: one count per Lambda instance).
 
     ``global_per_minute`` and ``accept_per_minute`` count per client address. The per-user limits
     count per signed-in user id, so one account cannot click through many tips from many
@@ -48,7 +51,7 @@ class AppContext:
     odds_source: OddsSource
     adapters: AdapterRegistry
     users: UserResolver
-    limiter: RateLimiter = field(default_factory=RateLimiter)
+    limiter: RequestLimiter = field(default_factory=RequestLimiter)
     rate_limits: RateLimits = field(default_factory=RateLimits)
     #: ``None``: paper bets are placed in this process. Otherwise the queue sender (AWS).
     handoff: IntentHandoff | None = None
@@ -70,3 +73,14 @@ def get_session(ctx: AppContext = Depends(get_ctx)) -> Iterator[Session]:
         yield session
     finally:
         session.close()
+
+
+def execution_deps(ctx: AppContext, session: Session) -> ExecutionDeps:
+    """What ACCEPT BET and DON'T BET hand to the execution service for one request."""
+    # Imported here so modules that only need the request context (the AI keys function reuses the
+    # claims check in betai.api.auth) never load the execution service.
+    from betai.services.execution import ExecutionDeps
+
+    return ExecutionDeps(
+        session=session, odds_source=ctx.odds_source, adapters=ctx.adapters, now=ctx.now, handoff=ctx.handoff
+    )

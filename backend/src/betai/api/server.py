@@ -35,7 +35,7 @@ def main() -> int:
     except ConfigError as err:
         print(err, file=sys.stderr)
         return 1
-    uvicorn.run("betai.api.app:app", host=cfg.host, port=cfg.port, log_level="info")
+    uvicorn.run("betai.api.app:create_app", factory=True, host=cfg.host, port=cfg.port, log_level="info")
     return 0
 
 

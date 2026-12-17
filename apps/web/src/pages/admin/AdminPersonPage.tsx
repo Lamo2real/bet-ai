@@ -27,7 +27,7 @@ import './admin.css';
 
 /** Status words for the administrator, who reads someone else's records (so never "You said yes"). */
 const PICK_WORDS: Record<string, { label: string; tone: StatusTone }> = {
-  AWAITING_USER: { label: 'Waiting for them', tone: 'accent' },
+  AWAITING_USER: { label: 'Waiting for them', tone: 'neutral' },
   ACCEPTED: { label: 'They said yes', tone: 'positive' },
   REJECTED: { label: 'They skipped it', tone: 'neutral' },
   EXPIRED: { label: 'Expired', tone: 'neutral' },

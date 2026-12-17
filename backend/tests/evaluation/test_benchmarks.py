@@ -8,8 +8,8 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from evalhelpers import T0, dataset, decision
 
+from betai.core.bootstrap import Interval
 from betai.core.odds import margin_adjusted_probabilities
 from betai.evaluation.baselines import devig_pair, leave_one_out_consensus
 from betai.evaluation.benchmarks import (
@@ -31,7 +31,6 @@ from betai.evaluation.report import (
     ev_by_odds_band,
     odds_band,
 )
-from betai.evaluation.stats import Interval
 from betai.evaluation.walkforward import (
     WalkForwardConfig,
     check_folds,
@@ -39,6 +38,7 @@ from betai.evaluation.walkforward import (
     relabel,
     walk_forward,
 )
+from support.evaluation import T0, dataset, decision
 
 KEY = ("PLAYER_SHOTS", Decimal("1.5"), "OVER")
 
@@ -62,11 +62,6 @@ def _with(d: SettledDecision, **kw: object) -> SettledDecision:
     rec_kw = {k: v for k, v in kw.items() if k in rec_fields}
     top_kw = {k: v for k, v in kw.items() if k not in rec_kw}
     return dataclasses.replace(d, record=dataclasses.replace(d.record, **rec_kw), **top_kw)  # type: ignore[arg-type]
-
-
-# ---------------------------------------------------------------------------
-# De-vig and consensus
-# ---------------------------------------------------------------------------
 
 
 def test_devig_pair_matches_the_core_margin_adjustment() -> None:
@@ -113,11 +108,6 @@ def test_consensus_skips_one_sided_closed_and_unknown_markets_and_uses_the_lates
     c = leave_one_out_consensus(rows, KEY, exclude_bookmaker=None, min_books=1)
     assert c is not None and c.books == 1 and c.probability == Decimal("0.5")
     assert leave_one_out_consensus(rows, ("X", None, "HOME"), exclude_bookmaker=None, min_books=1) is None
-
-
-# ---------------------------------------------------------------------------
-# Verdicts and the rule
-# ---------------------------------------------------------------------------
 
 
 def _iv(lo: str, hi: str) -> Interval:
@@ -191,11 +181,6 @@ def test_closing_benchmark_pools_models_only_but_keeps_the_market_derived_row() 
     assert "odds-comparison" in out["note"]
 
 
-# ---------------------------------------------------------------------------
-# Isotonic recalibration
-# ---------------------------------------------------------------------------
-
-
 def test_pool_adjacent_violators_gives_a_monotone_map() -> None:
     pairs = [(Decimal("0.1"), 0), (Decimal("0.2"), 1), (Decimal("0.3"), 0), (Decimal("0.4"), 1)]
     m = fit_isotonic(pairs, floor=Decimal(0))
@@ -233,11 +218,6 @@ def test_recalibration_fits_on_validation_only_and_scores_test() -> None:
     assert recalibration_report(val, flipped)["by_strategy"][0]["blocks"] == 1
     few = recalibration_report(val[:5], test)["by_strategy"][0]
     assert few["blocks"] is None and "Not fitted" in few["note"]
-
-
-# ---------------------------------------------------------------------------
-# Walk-forward
-# ---------------------------------------------------------------------------
 
 
 def _fixtures(n: int) -> list[FixtureRecord]:
@@ -325,11 +305,6 @@ def test_walk_forward_fails_the_run_on_a_leakage_finding_unless_told_not_to() ->
     assert any(x.startswith("split-membership") for x in out["leakage_findings"])
 
 
-# ---------------------------------------------------------------------------
-# Report breakdowns
-# ---------------------------------------------------------------------------
-
-
 def test_odds_bands_and_clv_deciles() -> None:
     assert odds_band(Decimal("1.49")) == "1.01 to 1.49"
     assert odds_band(Decimal("1.50")) == "1.50 to 1.99"
@@ -357,6 +332,6 @@ def test_report_carries_benchmarks_and_marks_demo_breakdowns_not_validated() -> 
     assert "Benchmark: the closing line" in md and "Kaunitz" in md
     assert NOT_VALIDATED in md
     assert rep.data["baselines"]["closing_market"]["n"] == 10
-    assert "NO EDGE YET" in rep.data["headline"]["verdict"]
+    assert "NO EDGE YET" in rep.headline.verdict
     assert rep.data["value_breakdowns"]["validated"] is False
     assert rep.data["recalibration"] is not None and rep.data["walk_forward"] is None

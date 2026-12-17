@@ -1,6 +1,5 @@
-"""Bookmaker adapter contract. Only the execution service calls adapters.
-
-Real providers are added in Stage 7, and only for officially supported APIs.
+"""Bookmaker adapter contract. Only the execution service calls adapters (see ``betai.adapters`` for
+what is registered).
 """
 
 from __future__ import annotations

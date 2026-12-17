@@ -64,7 +64,7 @@ async function scan(page: Page, only: string[] = []): Promise<string[]> {
 
 const ROUTES = [
   ...PAGES.map((p) => ({ key: p.key, path: p.path, h1: p.h1 as string })),
-  { key: 'live', path: '/live', h1: 'Live matches' },
+  { key: 'live', path: '/live', h1: 'Matches' },
   { key: 'settings leaf', path: '/settings/money/limits', h1: 'Settings' },
   { key: 'not found', path: '/no-such-page', h1: 'Page not found' },
 ];

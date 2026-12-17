@@ -1,8 +1,9 @@
-"""The FastAPI app: ``betai.api.app:app``.
+"""The FastAPI app factory: ``betai.api.app:create_app``.
 
-``create_app`` builds it. Nothing here touches the database or the network at import time, so the
-OpenAPI export and ``uvicorn`` start-up stay cheap. Tests inject a session factory, a clock, an
-odds source, adapters and a token verifier.
+Nothing builds an app at import time: the Lambda handler, the local server (``uvicorn --factory``)
+and the OpenAPI export each call ``create_app`` once, and a configuration error surfaces there.
+Nothing touches the database or the network until a request or the local lifespan does. Tests
+inject a session factory, a clock, an odds source, adapters and a token verifier.
 """
 
 from __future__ import annotations
@@ -24,12 +25,11 @@ from betai.ai.runner import AnalystRunner
 from betai.api.auth import CognitoVerifier, TokenVerifier, UserResolver
 from betai.api.config import AppConfig, load_config
 from betai.api.deps import AppContext, RateLimits
-from betai.api.errors import register_error_handlers
-from betai.api.logs import configure_logging
+from betai.api.errors import ERROR_RESPONSES, PUBLIC_ERROR_RESPONSES, register_error_handlers
 from betai.api.middleware import (
     BodyLimitMiddleware,
-    RateLimiter,
     RateLimitMiddleware,
+    RequestLimiter,
     SecurityHeadersMiddleware,
 )
 from betai.api.routes import admin as admin_routes
@@ -40,6 +40,7 @@ from betai.api.routes import meta as meta_routes
 from betai.api.routes import read as read_routes
 from betai.api.routes import recommendations as recommendation_routes
 from betai.api.routes import settings as settings_routes
+from betai.logs import configure_logging
 from betai.services.execution import IntentHandoff
 from betai.services.oddssource import DemoOddsSource, OddsSource
 from betai.util import system_clock
@@ -116,7 +117,7 @@ def create_app(
         odds_source=odds_source or DemoOddsSource(),
         adapters=adapters or default_adapters(),
         users=UserResolver(cfg, verifier),
-        limiter=RateLimiter(),
+        limiter=RequestLimiter(),
         rate_limits=rate_limits or RateLimits(),
         handoff=handoff if handoff is not None else _default_handoff(cfg),
         ai_runner=ai_runner if ai_runner is not None else default_runner,
@@ -132,11 +133,16 @@ def create_app(
             from betai.db.session import get_engine
 
             migrate(get_engine())
-        if own_database and cfg.seed_demo and cfg.stage != "prod":
-            from betai.seed.demo import ensure_demo_data
+        if own_database and cfg.seed_demo:
+            from betai.seed.demo import SeedRefused, ensure_demo_data
 
-            with ctx.session_factory()() as session:
-                ensure_demo_data(session, ctx.now(), refresh_if_stale=cfg.is_local, log=log.info)
+            try:
+                with ctx.session_factory()() as session:
+                    ensure_demo_data(
+                        session, ctx.now(), refresh_if_stale=cfg.is_local, log=log.info, stage=cfg.stage
+                    )
+            except SeedRefused as refused:
+                log.warning("%s", refused)
         yield
 
     docs = cfg.is_local
@@ -154,9 +160,9 @@ def create_app(
     app.state.ctx = ctx
     register_error_handlers(app)
 
+    for router in (read_routes.public, meta_routes.router):
+        app.include_router(router, responses=PUBLIC_ERROR_RESPONSES)
     for router in (
-        read_routes.public,
-        meta_routes.router,
         read_routes.router,
         recommendation_routes.router,
         settings_routes.router,
@@ -164,7 +170,7 @@ def create_app(
         ai_routes.router,
         ai_routes.admin_router,
     ):
-        app.include_router(router, responses=read_routes.ERROR_RESPONSES)
+        app.include_router(router, responses=ERROR_RESPONSES)
     if cfg.is_local:
         app.include_router(local_identity_routes.router)
         app.include_router(local_ai_keys_routes.router)
@@ -208,6 +214,3 @@ def _tidy_openapi(app: FastAPI) -> None:
         return schema
 
     app.openapi = openapi  # type: ignore[method-assign]
-
-
-app = create_app()

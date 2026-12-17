@@ -428,7 +428,7 @@ export const META_FIXTURE: Meta = {
       "kind": "lessThan",
       "threshold": "40",
       "onlyWhen": null,
-      "message": "You would see tips we only trust {value} out of 100. Are you sure?"
+      "message": "You would see picks we only trust {value} out of 100. Are you sure?"
     },
     {
       "path": "picks.minExpectedValue",
@@ -436,7 +436,7 @@ export const META_FIXTURE: Meta = {
       "kind": "lessThan",
       "threshold": "0.02",
       "onlyWhen": null,
-      "message": "Tips with a tiny edge can easily be wrong. Are you sure?"
+      "message": "Picks with a tiny edge can easily be wrong. Are you sure?"
     },
     {
       "path": "picks.maxOddsMovement",
@@ -452,7 +452,7 @@ export const META_FIXTURE: Meta = {
       "kind": "lessThan",
       "threshold": "0.01",
       "onlyWhen": null,
-      "message": "Tips that only just beat the fair price could easily be no better than fair. Are you sure?"
+      "message": "Picks that only just beat the fair price could easily be no better than fair. Are you sure?"
     }
   ],
   "aiModels": [

@@ -14,6 +14,8 @@ from betai.api.errors import not_found
 from betai.core.schemas import Recommendation, RecommendationFilter, RecommendationStatus
 from betai.db import models as m
 from betai.services.lookups import (
+    RECOMMENDATION_STATUSES,
+    as_literal,
     fixture_infos,
     player_infos,
     selection_infos,
@@ -26,7 +28,7 @@ def effective_status(status: str, expires_at: dt.datetime, now: dt.datetime) -> 
     """Stored status, except that an unanswered tip past its expiry time is EXPIRED."""
     if status == "AWAITING_USER" and utc(expires_at) <= utc(now):
         return "EXPIRED"
-    return status  # type: ignore[return-value]
+    return as_literal(RECOMMENDATION_STATUSES, status)
 
 
 def _factor_dicts(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:

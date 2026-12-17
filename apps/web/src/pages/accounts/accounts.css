@@ -1,11 +1,10 @@
 /* Accounts: practice money as three stat tiles on one baseline, bookmaker accounts as quiet rows in one
-   panel. Neutral surfaces and the surface tokens only; orange stays for the primary action. */
+   panel. Neutral surfaces and the surface tokens only; orange stays for Accept bet. */
 .acct-money-list { display: flex; flex-direction: column; gap: var(--space-8); }
 .acct-money { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
 .acct-money__head,
 .acct-row__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-2) var(--space-3); }
 .acct-tiles { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-.acct-money__more { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad-block) var(--card-pad-inline); }
 
 .acct-card__titles { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
 .acct-card__name { font-size: var(--text-lg); font-weight: var(--weight-medium); overflow-wrap: anywhere; }

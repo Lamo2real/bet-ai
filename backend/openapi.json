@@ -5670,7 +5670,7 @@
             "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
-        "summary": "Bet intents, paper and live"
+        "summary": "Your bets (paper mode), newest first"
       }
     },
     "/v1/bets/{id}": {
@@ -5886,36 +5886,6 @@
             },
             "description": "The request is not valid. Nothing was changed."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not signed in."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not found."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "The action conflicts with the current state."
-          },
           "429": {
             "content": {
               "application/json": {
@@ -6063,36 +6033,6 @@
             },
             "description": "The request is not valid. Nothing was changed."
           },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not signed in."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "Not found."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "The action conflicts with the current state."
-          },
           "429": {
             "content": {
               "application/json": {
@@ -6112,16 +6052,6 @@
               }
             },
             "description": "Something went wrong on our side."
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            },
-            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
           }
         },
         "summary": "App constants: safe defaults, strategies, markets, positions, risky-setting rules"

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, Depends, Path, Response
+from fastapi import APIRouter, Body, Depends, Response
 from sqlalchemy.orm import Session
 
 from betai.api.auth import require_admin
@@ -19,15 +19,13 @@ from betai.api.contracts import (
     NotificationListResponse,
     RecommendationListResponse,
 )
-from betai.api.deps import AppContext, get_ctx, get_session
+from betai.api.deps import AppContext, IdPath, get_ctx, get_session
 from betai.core.schemas import CamelModel, RecommendationFilter, Settings
 from betai.services import admin as svc
 from betai.services.accounts import list_accounts
 from betai.services.basics import AppUser, list_notifications
 from betai.services.bets import list_bets
 from betai.services.recommendations import list_recommendations
-
-IdPath = Annotated[str, Path(min_length=1, max_length=128)]
 
 router = APIRouter(dependencies=[Depends(require_admin)])
 

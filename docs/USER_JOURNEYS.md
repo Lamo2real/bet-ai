@@ -77,7 +77,7 @@ stateDiagram-v2
   Checking --> Sending: all checks pass
   Sending: Sending to bookmaker (SUBMISSION_PENDING)
   Sending --> Placed: bookmaker confirms
-  Placed: BET ACCEPTED / PAPER BET PLACED
+  Placed: Bet placed / Paper bet placed
   Sending --> Refused: bookmaker refuses
   Refused: Bookmaker said no
   Sending --> Unsure: timeout or unclear
@@ -503,7 +503,7 @@ Limit reached variant: "You reached today's limit of 5 bets. Picks are still sho
 
 ```text
 ┌───────────────────────────────────┐
-│ ✓ PAPER BET PLACED                │
+│ ✓ Paper bet placed                │
 │ Over 0.5 shots on target          │
 │ K. Varga · Price 5.00             │
 │ Pretend bet EUR 10.00             │

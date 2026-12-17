@@ -38,6 +38,11 @@ export function setMeta(meta: Meta | null): void {
   current = meta;
 }
 
+/** True once the app constants are loaded, so callers can check instead of catching getMeta's error. */
+export function isMetaLoaded(): boolean {
+  return current !== null;
+}
+
 export function getMeta(): Meta {
   if (!current) throw new Error('The app constants are not loaded yet.');
   return current;
@@ -65,7 +70,6 @@ export function MetaProvider({ children }: { children: ReactNode }) {
       error: q.error,
       refetch: () => void q.refetch(),
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [q.data, q.isPending, q.isFetching, q.error],
   );
   return <MetaContext.Provider value={value}>{children}</MetaContext.Provider>;

@@ -21,7 +21,7 @@
   --color-text-faint: #878c98;
   --color-text-on-accent: #170700;
 
-  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "the primary action". */
+  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "Accept bet". */
   --color-accent: #ff5a1f;
   --color-accent-hover: #ff7440;
   --color-accent-pressed: #e64a12;
@@ -113,6 +113,8 @@
 
   --weight-regular: 420;
   --weight-medium: 540;
+  /* h2 and section titles. */
+  --weight-heading: 560;
   --weight-semibold: 600;
   /* Figures (odds, stakes, EUR, percentages, counts) in Geist Mono: size carries the hierarchy, not weight. */
   --weight-figure: 500;
@@ -158,6 +160,9 @@
   /* Meter and tick scale geometry */
   --meter-track: 6px;
   --meter-radius: 3px;
+  /* Skeleton corners for a line of text and for a large figure (Skeleton radius="text" and "figure"). */
+  --skeleton-radius-text: 4px;
+  --skeleton-radius-figure: 6px;
 
   /* Sizes */
   --touch-min: 44px;
@@ -170,9 +175,13 @@
   --content-max: 1240px;
   /* Gap between the window edge and the floating bottom bar, rail and sidebar (one value for every layout). */
   --nav-inset: var(--space-4);
+  /* Icon sizes: 12 in chips and small print, 16 inline with text, 20 in navigation and on buttons. */
+  --icon-sm: 12px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
   /* Stacked nav tabs (icon over word): bottom bar and rail. */
   --nav-tab-h: 56px;
-  --nav-tab-icon: 20px;
+  --nav-tab-icon: var(--icon-lg);
   /* Card padding (glass cards and feature panels). Phones under 480 px keep more line width. */
   --card-pad-block: var(--space-5);
   --card-pad-inline: var(--space-4);
@@ -240,7 +249,7 @@
   }
 }
 
-/* Text scale (Settings: Look & Feel > Text size). Everything is in rem. */
+/* Text scale (Settings: Look and feel > Text size). Everything is in rem. */
 html[data-text-scale='100'] { font-size: 100%; }
 html[data-text-scale='115'] { font-size: 115%; }
 html[data-text-scale='130'] { font-size: 130%; }

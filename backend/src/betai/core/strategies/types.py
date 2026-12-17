@@ -7,7 +7,7 @@ Skills are pure: they read a :class:`StrategyInput` and return a
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
@@ -33,6 +33,7 @@ from ..schemas import (
     Selection,
     WireNumber,
 )
+from ..timeutil import parse_ms
 
 #: Role groups used to split a player's history.
 RoleGroup = Literal["GOALKEEPER", "DEFENSIVE", "MIDFIELD", "ATTACKING"]
@@ -465,6 +466,28 @@ def input_observation_times(inp: StrategyInput) -> list[str]:
         for e in inp.live.events:
             times += [e.occurred_at_utc, e.observed_at_utc]
     return [t for t in times if t is not None]
+
+
+#: Abstain reason when any input time is after the decision time.
+FUTURE_DATA_REASON = "Some data is dated after the decision time. We never use information from the future."
+
+
+def has_future_data(inp: StrategyInput, stamps: Iterable[str | None] | None = None) -> bool:
+    """True when any input time is after ``inp.now``.
+
+    Fails closed: an unparsable ``now`` or stamp counts as future data, because we cannot prove it
+    was known at the decision time. ``stamps`` narrows the check (default: every time the input
+    carries, see :func:`input_observation_times`); missing (None) stamps are skipped.
+    """
+    now_ms = parse_ms(inp.now)
+    if now_ms is None:
+        return True
+    times = input_observation_times(inp) if stamps is None else [t for t in stamps if t is not None]
+    for stamp in times:
+        stamp_ms = parse_ms(stamp)
+        if stamp_ms is None or stamp_ms > now_ms:
+            return True
+    return False
 
 
 class StrategySignal(CamelModel):

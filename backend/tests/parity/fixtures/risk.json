@@ -4428,7 +4428,7 @@
     "expected": {
       "ok": false,
       "code": "LOW_VALUE_FOR_STRATEGY",
-      "message": "The price is not good enough. We expect 4% per bet on average, but this tip needs at least 5%. Tips worked out from our own model of the player, not from the prices, need at least 5% (more than the 2% in your Settings), because that estimate is less sure than the market."
+      "message": "The price is not good enough. We expect 4% per bet on average, but this pick needs at least 5%. Picks worked out from our own model of the player, not from the prices, need at least 5% (more than the 2% in your Settings), because that estimate is less sure than the market."
     }
   },
   {
@@ -4662,7 +4662,7 @@
     "expected": {
       "ok": false,
       "code": "LOW_VALUE_FOR_ODDS",
-      "message": "The price is not good enough. We expect 7% per bet on average, but this tip needs at least 7.5%. Odds of 5.00 are above 3.00, so we ask for 1.5 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
+      "message": "The price is not good enough. We expect 7% per bet on average, but this pick needs at least 7.5%. Odds of 5.00 are above 3.00, so we ask for 1.5 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
     }
   },
   {
@@ -4896,7 +4896,7 @@
     "expected": {
       "ok": false,
       "code": "LOW_VALUE_FOR_ODDS",
-      "message": "The price is not good enough. We expect 9.9% per bet on average, but this tip needs at least 10%. Odds of 8.00 are above 6.00, so we ask for 2 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
+      "message": "The price is not good enough. We expect 9.9% per bet on average, but this pick needs at least 10%. Odds of 8.00 are above 6.00, so we ask for 2 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
     }
   },
   {
@@ -5014,7 +5014,7 @@
     "expected": {
       "ok": false,
       "code": "LOW_VALUE_FOR_ODDS",
-      "message": "The price is not good enough. We expect 6% per bet on average, but this tip needs at least 7.5%. Tips worked out from our own model of the player, not from the prices, need at least 5% (more than the 2% in your Settings), because that estimate is less sure than the market. Odds of 5.00 are above 3.00, so we ask for 1.5 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
+      "message": "The price is not good enough. We expect 6% per bet on average, but this pick needs at least 7.5%. Picks worked out from our own model of the player, not from the prices, need at least 5% (more than the 2% in your Settings), because that estimate is less sure than the market. Odds of 5.00 are above 3.00, so we ask for 1.5 times the usual minimum. Longer odds win less often, so a small mistake in our estimate costs more."
     }
   },
   {

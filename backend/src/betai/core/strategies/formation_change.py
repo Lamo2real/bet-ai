@@ -32,9 +32,19 @@ from typing import NamedTuple
 from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
 from ..schemas import Evidence, MarketType, Position
 from ..timeutil import minutes_between, parse_ms
+from .gates import (
+    NO_LINEUP_REASON,
+    UNSURE_ROLE_REASON,
+    lineup_age_reasons,
+    lineup_time,
+    minutes_reasons,
+    stats_reasons,
+)
 from .poisson import over_line_threshold, poisson_at_least
 from .positions import POSITION_NAMES
+from .rates import NINETY_MINUTES, context_multiplier
 from .types import (
+    FUTURE_DATA_REASON,
     MODEL_DERIVED_EV_FLOOR,
     FormationObservation,
     FormationRecord,
@@ -45,7 +55,7 @@ from .types import (
     StrategySignal,
     StrategySignalResult,
     StrategySkill,
-    input_observation_times,
+    has_future_data,
 )
 
 FORMATION_CHANGE_KEY = "formation-change"
@@ -425,15 +435,6 @@ def _affected(rate: _Rate) -> bool:
     return abs(rate.ratio - 1) >= FC_THRESHOLDS.min_rate_change
 
 
-def _context_multiplier(inp: StrategyInput) -> Decimal:
-    t = FC_THRESHOLDS
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
-    )
-    return max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
-
-
 def _lambda(rate: _Rate, minutes: Decimal, ctx: Decimal, effect_scale: Decimal = Decimal(1)) -> Decimal:
     ratio = 1 + (rate.ratio - 1) * effect_scale
     return rate.base90 * ratio * minutes / 90 * (ctx if rate.uses_context else Decimal(1))
@@ -443,35 +444,16 @@ def _threshold(line: str | None) -> int:
     return 1 if line is None else over_line_threshold(line)
 
 
-_FUTURE = "Some data is dated after the decision time. We never use information from the future."
-
-
-def _leaks(inp: StrategyInput) -> bool:
-    """True when any time in the input is after the decision time (or ``now`` is invalid)."""
-    now_ms = parse_ms(inp.now)
-    if now_ms is None:
-        return True
-    for stamp in input_observation_times(inp):
-        stamp_ms = parse_ms(stamp)
-        if stamp_ms is not None and stamp_ms > now_ms:
-            return True
-    return False
-
-
 def _abstain_reasons(inp: StrategyInput, total_minutes: Decimal) -> list[str]:
     t = FC_THRESHOLDS
     reasons: list[str] = []
     lineup = inp.team.lineup
-    lineup_at = (
-        lineup.observed_at_utc
-        if lineup is not None
-        else inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    )
-    lineup_age = minutes_between(lineup_at, inp.now)
-    if lineup_age is None or lineup_age > t.max_lineup_age_minutes:
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
+    # WHY: this skill reads the starting eleven from the team lineup itself, so that lineup's own
+    # observation time counts when there is one (the shared rule would use the role time).
+    lineup_at = lineup.observed_at_utc if lineup is not None else lineup_time(inp)
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes, [lineup_at])
     if inp.lineup_status == "UNKNOWN":
-        reasons.append("There is no lineup yet, not even an expected one.")
+        reasons.append(NO_LINEUP_REASON)
     if lineup is not None and inp.player.id not in lineup.starter_ids:
         reasons.append(f"{inp.player.name} is not in the team's starting lineup.")
     if any(
@@ -479,17 +461,9 @@ def _abstain_reasons(inp: StrategyInput, total_minutes: Decimal) -> list[str]:
     ):
         reasons.append(f"{inp.player.name} is reported injured or suspended.")
     if inp.match_role.certainty == "UNCERTAIN" and inp.lineup_status != "CONFIRMED":
-        reasons.append("We are unsure about his role and the lineup is not official yet.")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    else:
-        stats_age = minutes_between(inp.timestamps.stats_at_utc, inp.now)
-        if stats_age is None or stats_age > t.max_stats_age_days * 24 * 60:
-            reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+        reasons.append(UNSURE_ROLE_REASON)
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     if total_minutes < t.min_history_minutes:
         reasons.append(
             f"Not enough past playing time to judge him ({dec_to_string(total_minutes)} minutes, "
@@ -644,8 +618,8 @@ def _build_evidence(
 @core_context
 def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     # Leakage guard first: nothing may be observed after the decision time.
-    if _leaks(inp):
-        return StrategyAbstain(kind="ABSTAIN", reasons=[_FUTURE])
+    if has_future_data(inp):
+        return StrategyAbstain(kind="ABSTAIN", reasons=[FUTURE_DATA_REASON])
     shape_reasons = _formation_reasons(inp)
     obs = inp.team.formation
     found = usual_formation(inp)
@@ -683,7 +657,7 @@ def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategyS
             ],
         )
 
-    ctx = _context_multiplier(inp)
+    ctx = context_multiplier(inp, FC_THRESHOLDS.context_min, FC_THRESHOLDS.context_max)
     minutes = inp.expected_minutes.minutes
     estimates: list[MarketEstimate] = []
     for r in affected:
@@ -709,7 +683,7 @@ def evaluate_formation_change(inp: StrategyInput) -> StrategyAbstain | StrategyS
     base = poisson_at_least(_lambda(main, minutes, ctx), k)
     scenarios = [
         poisson_at_least(_lambda(main, m, ctx, scale), k)
-        for m in (minutes * Decimal("0.85"), min(Decimal(90), minutes * Decimal("1.15")))
+        for m in (minutes * Decimal("0.85"), min(NINETY_MINUTES, minutes * Decimal("1.15")))
         for scale in (Decimal("0.8"), Decimal("1.2"))
     ]
     sensitivity = (max(scenarios) - min(scenarios)) / (base * 2) if base > 0 else Decimal(1)

@@ -10323,7 +10323,7 @@
     "expected": [
       {
         "path": "picks.minConfidence",
-        "message": "You would see tips we only trust 39 out of 100. Are you sure?"
+        "message": "You would see picks we only trust 39 out of 100. Are you sure?"
       }
     ]
   },
@@ -10523,7 +10523,7 @@
     "expected": [
       {
         "path": "picks.minConfidence",
-        "message": "You would see tips we only trust 39 out of 100. Are you sure?"
+        "message": "You would see picks we only trust 39 out of 100. Are you sure?"
       }
     ]
   },
@@ -10825,7 +10825,7 @@
     "expected": [
       {
         "path": "picks.minExpectedValue",
-        "message": "Tips with a tiny edge can easily be wrong. Are you sure?"
+        "message": "Picks with a tiny edge can easily be wrong. Are you sure?"
       }
     ]
   },
@@ -11025,7 +11025,7 @@
     "expected": [
       {
         "path": "picks.minExpectedValue",
-        "message": "Tips with a tiny edge can easily be wrong. Are you sure?"
+        "message": "Picks with a tiny edge can easily be wrong. Are you sure?"
       }
     ]
   },
@@ -11841,7 +11841,7 @@
       },
       {
         "path": "picks.minConfidence",
-        "message": "You would see tips we only trust 10 out of 100. Are you sure?"
+        "message": "You would see picks we only trust 10 out of 100. Are you sure?"
       }
     ]
   },
@@ -12053,7 +12053,7 @@
       },
       {
         "path": "picks.minConfidence",
-        "message": "You would see tips we only trust 10 out of 100. Are you sure?"
+        "message": "You would see picks we only trust 10 out of 100. Are you sure?"
       }
     ]
   },

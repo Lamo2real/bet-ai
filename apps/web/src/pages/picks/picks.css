@@ -17,6 +17,11 @@
 
 .picks-feed { position: relative; display: flex; flex-direction: column; }
 .picks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+/* Picks are grouped by match: the match line once, 12 above its first pick, and a wider 40 gap before a
+   new match, so the groups read as groups while the picks of one match keep the 24 spine. */
+.picks-list__item { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }
+.picks-list__item--match:not(:first-child) { margin-block-start: var(--space-4); }
+.picks-match { padding-inline: var(--card-pad-inline); }
 /* Picks that came in with a manual refresh: an 8 px rise, 40 ms apart, the first 5 only (heldList.ts). */
 .picks-list__arrived {
   animation: enter-rise var(--dur-base) var(--ease-out) both;

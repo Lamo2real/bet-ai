@@ -15,7 +15,7 @@ export function ConnectedAccounts() {
   if (q.isPending) {
     return (
       <div className="st-accounts" aria-busy="true">
-        <Skeleton height="5.5rem" radius="var(--radius-md)" label="Loading your accounts" />
+        <Skeleton height="5.5rem" radius="tile" label="Loading your accounts" />
       </div>
     );
   }

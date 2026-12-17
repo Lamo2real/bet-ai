@@ -11,8 +11,8 @@ import './shell.css';
 function PageFallback() {
   return (
     <div className="page-fallback" aria-busy="true">
-      <Skeleton height="9rem" radius="var(--radius-xl)" label="Loading page" />
-      <Skeleton height="14rem" radius="var(--radius-xl)" />
+      <Skeleton height="9rem" radius="panel" label="Loading page" />
+      <Skeleton height="14rem" radius="panel" />
     </div>
   );
 }

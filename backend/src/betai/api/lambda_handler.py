@@ -97,11 +97,13 @@ def _seed_targets(session: Any, auth_subject: str | None, *, local: bool) -> lis
 
 def _seed(event: dict[str, Any]) -> dict[str, Any]:
     from betai.db.session import get_engine, get_session_factory
-    from betai.seed.demo import demo_seed_lock, ensure_demo_data
+    from betai.seed.demo import SeedRefused, demo_seed_lock, ensure_demo_data, refuse_in_prod
     from betai.util import system_clock
 
-    if os.environ.get("STAGE", "").lower() == "prod":
-        return {"ok": False, "action": "seed", "error": "Refusing to seed DEMO data when STAGE=prod."}
+    try:
+        refuse_in_prod(None)  # before a database connection is set up
+    except SeedRefused as refused:
+        return {"ok": False, "action": "seed", "error": str(refused)}
     auth_subject = event.get("authSubject")
     if auth_subject is not None and (
         not isinstance(auth_subject, str) or not auth_subject.strip() or len(auth_subject) > 200
@@ -118,7 +120,6 @@ def _seed(event: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(reset, bool):
         return {"ok": False, "action": "seed", "error": "reset must be true or false."}
 
-    from betai.seed.demo import DemoSeedRefused
     from betai.services.basics import LOCAL_USER
 
     local = _is_local()
@@ -142,7 +143,7 @@ def _seed(event: dict[str, Any]) -> dict[str, Any]:
                 skip_user_ids=() if local else (LOCAL_USER.id,),
                 max_users=None if local else AWS_SEED_MAX_USERS,
             )
-        except DemoSeedRefused as exc:
+        except SeedRefused as exc:
             log.warning(str(exc))
             return {"ok": False, "action": "seed", "error": str(exc), "targetUsers": len(targets)}
     return {"ok": True, "action": "seed", "skipped": summary.skipped, "targetUsers": len(targets)}

@@ -1,6 +1,6 @@
 import Decimal from 'decimal.js';
 import type { DecimalInterval, EvidenceVerdict, Recommendation } from '../api/types';
-import { formatOdds, formatPercent } from './format';
+import { formatOdds, formatPercent, parseDecimal } from './format';
 
 /**
  * How many finished bets we need before a percentage means anything.
@@ -37,13 +37,8 @@ export function betsNeededText(settled: number, betsNeeded: number | null): stri
 
 /** 0 to 100 for the progress bar, from the decimal string "0.1248". Display only, never used in money math. */
 export function progressPercent(progress: string | null): number {
-  if (progress === null) return 0;
-  try {
-    const pct = Decimal.max(0, Decimal.min(100, new Decimal(progress).times(100)));
-    return pct.toNumber();
-  } catch {
-    return 0;
-  }
+  const d = progress === null ? null : parseDecimal(progress);
+  return d ? Decimal.max(0, Decimal.min(100, d.times(100))).toNumber() : 0;
 }
 
 /** "likely +0.5% to +3.6%" for a 95% range. */
@@ -67,13 +62,21 @@ export function marginText(beatsMargin: boolean | null): string {
 }
 
 /** Where "bets needed" came from, in one plain sentence. */
-export function betsNeededBasisText(basis: 'MEASURED_CLV' | 'PLANNING_EDGE' | null, edge: string | null, avgOdds: string | null): string | null {
-  if (basis === null || edge === null) return null;
+/**
+ * The ruler's caption in one sentence: "About 7,700 finished bets are needed before profit can show
+ * skill rather than luck (assuming a 4.0% edge at average odds of 3.99)."
+ */
+export function betsNeededBasisText(
+  betsNeeded: number | null,
+  basis: 'MEASURED_CLV' | 'PLANNING_EDGE' | null,
+  edge: string | null,
+  avgOdds: string | null,
+): string | null {
+  if (betsNeeded === null || basis === null || edge === null) return null;
   const odds = avgOdds === null ? '' : ` at average odds of ${formatOdds(avgOdds)}`;
   const e = formatPercent(edge);
-  return basis === 'MEASURED_CLV'
-    ? `Before profit can tell skill from luck, assuming your measured price lead of ${e} per bet${odds}.`
-    : `Before profit can tell skill from luck, assuming an edge of ${e} per bet${odds} until a lead is measured.`;
+  const assumption = basis === 'MEASURED_CLV' ? `your measured price lead of ${e}${odds}` : `a ${e} edge${odds}`;
+  return `About ${aboutCount(betsNeeded).toLocaleString('en-GB')} finished bets are needed before profit can show skill rather than luck (assuming ${assumption}).`;
 }
 
 export interface RoiText {

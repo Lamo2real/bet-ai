@@ -1,4 +1,4 @@
-"""H1: STOP BETTING must survive a concurrent, unrelated settings change (docs/SECURITY.md, Concurrency)."""
+"""STOP BETTING survives a concurrent, unrelated settings change (docs/SECURITY.md, Concurrency)."""
 
 from __future__ import annotations
 
@@ -7,27 +7,14 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select
 
-from apihelpers import ApiEnv, at
+from apihelpers import ApiEnv, Make, at, wait_until, waiting_on_a_lock
 from betai.core.schemas import Settings
 from betai.db import models as m
 from betai.services import settings as settings_service
 
-Make = Callable[..., ApiEnv]
 USER = "local-user"
-
-
-def _someone_waits_on_a_lock(env: ApiEnv) -> bool:
-    with env.engine.connect() as c:
-        return bool(
-            c.execute(
-                text(
-                    "select count(*) from pg_stat_activity "
-                    "where datname = current_database() and wait_event_type = 'Lock'"
-                )
-            ).scalar_one()
-        )
 
 
 def _race(
@@ -77,11 +64,11 @@ def _race(
     t1.start()
     t2.start()
     assert reached.wait(30)
-    while not stop_done.is_set() and not _someone_waits_on_a_lock(env):
-        stop_done.wait(0.01)
+    wait_until(lambda: stop_done.is_set() or waiting_on_a_lock(env))
     release.set()
     t1.join(60)
     t2.join(60)
+    assert not t1.is_alive() and not t2.is_alive(), "a settings change did not finish"
     assert not errors, errors
 
 

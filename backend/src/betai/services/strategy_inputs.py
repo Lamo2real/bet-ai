@@ -34,21 +34,24 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, cast
+from typing import Any, cast, get_args
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from betai.core.decimals import fmt4
 from betai.core.strategies import (
+    AvailabilityStatus,
     FormationObservation,
     FormationRecord,
     GoalkeeperProfile,
     MatchMinutes,
     OddsSnapshot,
+    PitchZone,
     PlayerAvailability,
     RefereeProfile,
     RoleInstruction,
+    RoleInstructionFlag,
     SetPieceTakerRecord,
     TeamLineup,
     TeamSetPieceVolume,
@@ -75,10 +78,10 @@ COVERAGE_EVENT_TYPES = ("GOAL", "SHOT", "PENALTY", "CORNER", "FREE_KICK")
 
 AVAILABILITY_KIND_PREFIX = "AVAILABILITY_"
 INSTRUCTION_KIND_PREFIX = "INSTRUCTION_"
-AVAILABILITY_STATUSES = ("AVAILABLE", "DOUBTFUL", "INJURED", "SUSPENDED", "UNKNOWN")
-INSTRUCTION_FLAGS = ("OVERLAPPING", "INVERTED", "ONLY_WIDE_PLAYER_ON_SIDE", "STAYS_BACK")
+AVAILABILITY_STATUSES: tuple[AvailabilityStatus, ...] = get_args(AvailabilityStatus)
+INSTRUCTION_FLAGS: tuple[RoleInstructionFlag, ...] = get_args(RoleInstructionFlag)
 SET_PIECE_EVENT_TYPES = ("PENALTY", "CORNER", "FREE_KICK")
-ZONES = ("LEFT_WING", "LEFT_HALF_SPACE", "CENTRE", "RIGHT_HALF_SPACE", "RIGHT_WING")
+ZONES: tuple[PitchZone, ...] = get_args(PitchZone)
 SCORED = "SCORED"
 ON_TARGET = "ON_TARGET"
 
@@ -92,11 +95,6 @@ def _valid_formation(value: str | None) -> bool:
 
 def _source_label(data_source: str) -> str:
     return f"{data_source} match events"
-
-
-# ---------------------------------------------------------------------------
-# Lineups and formations
-# ---------------------------------------------------------------------------
 
 
 def team_lineup(lineup: m.Lineup, players: Iterable[m.LineupPlayer]) -> TeamLineup:
@@ -193,11 +191,6 @@ def formation_history(session: Session, team_id: str, now: dt.datetime) -> list[
     return out
 
 
-# ---------------------------------------------------------------------------
-# Tactical observations: availability news and role instructions
-# ---------------------------------------------------------------------------
-
-
 def _observations(
     session: Session, fixture_id: str, prefix: str, now: dt.datetime
 ) -> list[m.TacticalObservation]:
@@ -256,11 +249,6 @@ def role_instructions(
             )
         )
     return out
-
-
-# ---------------------------------------------------------------------------
-# Match events: set pieces and shot zones
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -466,11 +454,6 @@ def zone_usage(
     ]
 
 
-# ---------------------------------------------------------------------------
-# Minutes per past match
-# ---------------------------------------------------------------------------
-
-
 def minutes_history(session: Session, player_id: str, team_id: str, now: dt.datetime) -> list[MatchMinutes]:
     """Minutes in the team's recent past fixtures where he was in the matchday squad.
 
@@ -523,11 +506,6 @@ def minutes_history(session: Session, player_id: str, team_id: str, now: dt.date
         if len(out) >= MINUTES_HISTORY_MATCHES:
             break
     return out
-
-
-# ---------------------------------------------------------------------------
-# Goalkeepers
-# ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
@@ -637,11 +615,6 @@ def goalkeepers(
     return goalkeeper_profiles(today, data, names, data_source)
 
 
-# ---------------------------------------------------------------------------
-# Referee
-# ---------------------------------------------------------------------------
-
-
 def referee_rate(penalties: int, matches: int) -> Decimal:
     """Penalties per match, 4 decimal places (0 when there are no matches)."""
     if matches <= 0:
@@ -735,11 +708,6 @@ def referee_profile(
         source=f"{data_source} referee assignments and match events",
         observed_at_utc=iso(max(assigned, latest) if latest is not None else assigned),
     )
-
-
-# ---------------------------------------------------------------------------
-# Prices
-# ---------------------------------------------------------------------------
 
 
 def odds_snapshots(session: Session, fixture_id: str, player_id: str, now: dt.datetime) -> list[OddsSnapshot]:

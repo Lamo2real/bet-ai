@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from typing import Literal
 
 from sqlalchemy import select, text
@@ -18,6 +19,8 @@ from betai.services.feeds import feed_statuses
 from betai.util import iso
 from betai.version import API_VERSION
 
+log = logging.getLogger(__name__)
+
 
 def database_ok(session: Session) -> bool:
     """True when the database answers ``select 1``, False when it is down.
@@ -32,6 +35,8 @@ def database_ok(session: Session) -> bool:
         session.rollback()
         raise
     except Exception:
+        # Health checks report DOWN rather than raise; the log keeps the reason.
+        log.warning("database health check failed", exc_info=True)
         session.rollback()
         return False
 

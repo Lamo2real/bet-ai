@@ -1,11 +1,8 @@
 """AI analyst: caps, usage counts and answers (ADR 0020)
 
 Revision ID: 0012_ai_analyst
-Revises: 0010_user_role_status
+Revises: 0011_ingestion_tables
 Create Date: 2026-12-16 23:00:00.000000
-
-Numbered 0012 because 0011 is taken by the ingestion tables in an open pull request. When that
-merges first, ``down_revision`` here becomes ``0011_ingestion_tables`` (one line).
 
 * ``ai_limits``: one row, the per-person daily cap and the total monthly cap (defaults 20 and 300).
 * ``ai_usage_daily``: counts only, per person, UTC day and model (requests, input and output tokens).
@@ -21,7 +18,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "0012_ai_analyst"
-down_revision: str | None = "0010_user_role_status"
+down_revision: str | None = "0011_ingestion_tables"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

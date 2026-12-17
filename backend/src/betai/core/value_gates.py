@@ -108,11 +108,11 @@ def low_value_message(ev: DecimalInput, req: RequiredValue, odds: DecimalInput |
     # Rounded down, so a value just under the bar never prints as equal to it.
     parts = [
         f"The price is not good enough. We expect {pct(ev, ROUND_FLOOR)} per bet on average, "
-        f"but this tip needs at least {pct(req.required)}."
+        f"but this pick needs at least {pct(req.required)}."
     ]
     if req.floor_applies:
         parts.append(
-            f"Tips worked out from our own model of the player, not from the prices, need at least "
+            f"Picks worked out from our own model of the player, not from the prices, need at least "
             f"{pct(req.floor)} (more than the {pct(req.setting)} in your Settings), "
             "because that estimate is less sure than the market."
         )

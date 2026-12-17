@@ -10,10 +10,9 @@ LIVE are refused for queued messages, and the reconciliation job closes a bet th
 from __future__ import annotations
 
 import json
+import logging
 import threading
-import time
 import uuid
-from collections.abc import Callable
 from contextlib import AbstractContextManager
 from decimal import Decimal
 from typing import Any
@@ -22,29 +21,23 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from apihelpers import ApiEnv, accept, at, awaiting_tips, parse
+from apihelpers import ApiEnv, Make, accept, at, awaiting_tips, parse, session_scope
 from betai.adapters import AdapterRegistry
-from betai.adapters.paper import PaperAdapter
-from betai.adapters.types import SubmitResult
 from betai.api.config import ConfigError, load_config
-from betai.core.schemas import BetIntent, ExecutionMode, Recommendation, Settings
+from betai.core.schemas import BetIntent, Recommendation, Settings
 from betai.db import models as m
 from betai.execution import lambda_handler
 from betai.execution.queue import SqsIntentHandoff, build_message, parse_message
 from betai.services.execution import (
     PaperOnlyRegistry,
     execute_queued_intent,
+    log_failure,
     queue_worker_deps,
     reconcile_job_deps,
-    reconcile_unresolved,
 )
+from betai.services.reconciliation import reconcile_unresolved
 from betai.services.settings import get_settings, save_settings
-
-Make = Callable[..., ApiEnv]
-
-
-class Crash(BaseException):
-    """Simulates the worker process dying (not an Exception, so nothing catches it by accident)."""
+from fakes import Crash, ScriptedBookmaker, counting_paper
 
 
 class FakeQueue:
@@ -65,42 +58,10 @@ class FakeQueue:
 QUEUE_URL = "https://sqs.eu-north-1.amazonaws.com/123456789012/bet-ai-test-execution"
 
 
-class CountingPaper:
-    """Paper adapter that counts submits and can time out, die or be slow. Mode PAPER."""
-
-    key = "paper"
-    mode: ExecutionMode = "PAPER"
-
-    def __init__(self, behaviour: str = "ok", delay: float = 0) -> None:
-        self.inner = PaperAdapter()
-        self.capabilities = dict(self.inner.capabilities)
-        self.behaviour, self.delay = behaviour, delay
-        self.submits = 0
-        self.seen: list[BetIntent] = []
-
-    def submit(self, intent: BetIntent) -> SubmitResult:
-        self.submits += 1
-        self.seen.append(intent)
-        if self.delay:
-            time.sleep(self.delay)
-        if self.behaviour == "timeout":
-            raise TimeoutError("read timed out")
-        if self.behaviour == "crash":
-            raise Crash
-        return self.inner.submit(intent)
-
-    def get_status(self, client_reference: str) -> Any:
-        return self.inner.get_status(client_reference)
-
-
 def queue_env(env_factory: Make, *, fail: bool = False) -> tuple[ApiEnv, FakeQueue]:
     q = FakeQueue(fail=fail)
     env = env_factory(seeded=True, handoff=SqsIntentHandoff(QUEUE_URL, client=q))
     return env, q
-
-
-def scope(env: ApiEnv) -> Callable[[], AbstractContextManager[Session]]:
-    return lambda: env.factory()
 
 
 def sqs_event(*bodies: str) -> dict[str, Any]:
@@ -112,12 +73,12 @@ def sqs_event(*bodies: str) -> dict[str, Any]:
 
 
 def run_worker(
-    env: ApiEnv, *bodies: str, adapter: CountingPaper | None = None, minutes: float = 1.2
+    env: ApiEnv, *bodies: str, adapter: ScriptedBookmaker | None = None, minutes: float = 1.2
 ) -> dict[str, Any]:
     return lambda_handler.handler(
         sqs_event(*bodies),
         None,
-        session_scope=scope(env),
+        session_scope=session_scope(env),
         adapters=AdapterRegistry(adapter) if adapter else None,
         now=lambda: at(minutes),
     )
@@ -157,11 +118,6 @@ def ignored_codes(env: ApiEnv, intent_id: str) -> list[str]:
         return [r.data["code"] for r in rows]
 
 
-# ---------------------------------------------------------------------------
-# Happy path
-# ---------------------------------------------------------------------------
-
-
 def test_accept_stores_the_intent_sends_only_its_id_and_answers_pending(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     rec = awaiting_tips(env)[0]
@@ -184,7 +140,7 @@ def test_the_worker_places_the_queued_paper_bet_through_the_same_state_machine(e
     env, q = queue_env(env_factory)
     rec = awaiting_tips(env)[0]
     bi = accept_queued(env, rec)
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, *q.bodies, adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 1
     # The adapter got the stored intent: stake and odds from the database.
@@ -225,15 +181,10 @@ def test_the_in_process_path_takes_the_claim_with_the_pending_state(env_factory:
     assert intent_row(env, bi.id).submit_claimed_at is not None
 
 
-# ---------------------------------------------------------------------------
-# Duplicates, unknown ids, wrong state, malformed messages
-# ---------------------------------------------------------------------------
-
-
 def test_a_duplicate_delivery_never_submits_twice(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])
-    paper = CountingPaper()
+    paper = counting_paper()
     body = q.bodies[0]
     # Twice in one batch and once more later.
     assert run_worker(env, body, body, adapter=paper) == {"batchItemFailures": []}
@@ -246,22 +197,40 @@ def test_a_duplicate_delivery_never_submits_twice(env_factory: Make) -> None:
 def test_concurrent_workers_on_the_same_message_submit_once(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])
-    paper = CountingPaper(delay=0.3)
+    gate = threading.Event()
+    paper = counting_paper(gate=gate)
+    start = threading.Barrier(3)
+    finished = threading.Semaphore(0)
     results: list[str] = []
+    errors: list[BaseException] = []
 
     def work() -> None:
-        with env.factory() as s:
-            results.append(
-                execute_queued_intent(
-                    queue_worker_deps(s, lambda: at(1.2), AdapterRegistry(paper)), bi.id
-                ).code
-            )
+        try:
+            start.wait(30)
+            with env.factory() as s:
+                results.append(
+                    execute_queued_intent(
+                        queue_worker_deps(s, lambda: at(1.2), AdapterRegistry(paper)), bi.id
+                    ).code
+                )
+        except BaseException as err:  # pragma: no cover - surfaced by the assert below
+            errors.append(err)
+        finally:
+            finished.release()
 
     threads = [threading.Thread(target=work) for _ in range(3)]
     for t in threads:
         t.start()
+    # One worker holds the claim and waits inside submit. The other two must get their answer
+    # while it is there, so the gate opens only after both have finished.
+    assert paper.entered.wait(30), "no worker reached the submit"
+    assert finished.acquire(timeout=30) and finished.acquire(timeout=30), "the other workers hung"
+    gate.set()
     for t in threads:
-        t.join()
+        t.join(timeout=30)
+        assert not t.is_alive(), "a worker did not finish"
+    assert errors == []
+    assert len(results) == 3
     assert paper.submits == 1
     assert sorted(results).count("SUBMITTED") == 1
     assert set(results) <= {"SUBMITTED", "ALREADY_CLAIMED", "NOT_PENDING"}
@@ -273,13 +242,13 @@ def test_a_message_after_a_crash_mid_submit_is_ignored_and_reconciliation_marks_
 ) -> None:
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])
-    dying = CountingPaper("crash")
+    dying = counting_paper("crash")
     with pytest.raises(Crash), env.factory() as s:
         execute_queued_intent(queue_worker_deps(s, lambda: at(1.2), AdapterRegistry(dying)), bi.id)
     row = intent_row(env, bi.id)
     assert row.state == "SUBMISSION_PENDING" and row.submit_claimed_at is not None
     # The claim was committed before the adapter call: a redelivery never submits again.
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper, minutes=1.5) == {"batchItemFailures": []}
     assert paper.submits == 0
     assert ignored_codes(env, bi.id) == ["ALREADY_CLAIMED"]
@@ -291,7 +260,7 @@ def test_a_message_after_a_crash_mid_submit_is_ignored_and_reconciliation_marks_
 
 def test_an_unknown_intent_id_goes_to_the_dead_letter_queue_and_changes_nothing(env_factory: Make) -> None:
     env, _ = queue_env(env_factory)
-    paper = CountingPaper()
+    paper = counting_paper()
     with env.session() as s:
         before = s.scalars(select(m.AuditEvent.id)).all()
     out = run_worker(env, build_message(str(uuid.uuid4())), adapter=paper)
@@ -316,7 +285,7 @@ def test_an_unknown_intent_id_goes_to_the_dead_letter_queue_and_changes_nothing(
 )
 def test_a_malformed_message_goes_to_the_dead_letter_queue(env_factory: Make, body: str) -> None:
     env, _ = queue_env(env_factory)
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, body, adapter=paper) == {"batchItemFailures": [{"itemIdentifier": "m-0"}]}
     assert paper.submits == 0
 
@@ -326,7 +295,7 @@ def test_a_message_for_an_intent_in_the_wrong_state_is_ignored(env_factory: Make
     env = env_factory(seeded=True)
     _, body = accept(env, awaiting_tips(env)[0])
     bi = parse(BetIntent, body["betIntent"])
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, build_message(bi.id), adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     assert intent_row(env, bi.id).state == "BOOKMAKER_ACCEPTED"
@@ -345,7 +314,7 @@ def test_extra_fields_in_a_message_are_ignored(env_factory: Make) -> None:
             "mode": "LIVE",
         }
     )
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, forged, adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 1
     placed = paper.seen[0]
@@ -355,16 +324,11 @@ def test_extra_fields_in_a_message_are_ignored(env_factory: Make) -> None:
     assert parse_message(forged) == bi.id
 
 
-# ---------------------------------------------------------------------------
-# Unclear answers and refusals before the adapter call
-# ---------------------------------------------------------------------------
-
-
 def test_an_adapter_timeout_becomes_submission_unknown_and_blocks_a_second_bet(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     rec = awaiting_tips(env)[0]
     bi = accept_queued(env, rec)
-    slow = CountingPaper("timeout")
+    slow = counting_paper("raise")
     assert run_worker(env, q.bodies[0], adapter=slow) == {"batchItemFailures": []}
     assert slow.submits == 1
     view = env.client.get(f"/v1/bets/{bi.id}").json()
@@ -381,7 +345,7 @@ def test_live_settings_refuse_a_queued_message_before_any_adapter_call(env_facto
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])
     set_money(env, mode="LIVE")
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     row = intent_row(env, bi.id)
@@ -394,7 +358,7 @@ def test_a_live_intent_is_refused_and_never_reaches_an_adapter(env_factory: Make
     with env.session() as s:
         s.execute(update(m.BetIntent).where(m.BetIntent.id == bi.id).values(mode="LIVE"))
         s.commit()
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     assert intent_row(env, bi.id).state == "FAILED"
@@ -402,11 +366,11 @@ def test_a_live_intent_is_refused_and_never_reaches_an_adapter(env_factory: Make
 
 
 def test_the_worker_registry_offers_paper_only() -> None:
-    class LiveLooking(CountingPaper):
-        mode: ExecutionMode = "LIVE"
+    live_looking = counting_paper()
+    live_looking.mode = "LIVE"
 
-    assert PaperOnlyRegistry(AdapterRegistry(CountingPaper())).for_mode("LIVE", "DemoBook Alpha") is None
-    assert PaperOnlyRegistry(AdapterRegistry(LiveLooking())).for_mode("PAPER", "DemoBook Alpha") is None
+    assert PaperOnlyRegistry(AdapterRegistry(counting_paper())).for_mode("LIVE", "DemoBook Alpha") is None
+    assert PaperOnlyRegistry(AdapterRegistry(live_looking)).for_mode("PAPER", "DemoBook Alpha") is None
     assert PaperOnlyRegistry(AdapterRegistry()).for_read("cloudbet", "ODDS_FEED") is None
 
 
@@ -415,7 +379,7 @@ def test_stop_betting_fails_a_queued_message_and_the_tip_can_be_tried_again_late
     rec = awaiting_tips(env)[0]
     bi = accept_queued(env, rec)
     assert env.client.post("/v1/stop", json={"stopped": True}).status_code == 200
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     row = intent_row(env, bi.id)
@@ -432,7 +396,7 @@ def test_a_queued_bet_of_a_turned_off_account_is_not_placed(env_factory: Make) -
     with env.session() as s:
         s.execute(update(m.User).where(m.User.id == "local-user").values(status="DISABLED"))
         s.commit()
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     row = intent_row(env, bi.id)
@@ -442,7 +406,7 @@ def test_a_queued_bet_of_a_turned_off_account_is_not_placed(env_factory: Make) -
 def test_a_message_that_arrives_too_late_is_not_placed(env_factory: Make) -> None:
     env, q = queue_env(env_factory)
     bi = accept_queued(env, awaiting_tips(env)[0])
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper, minutes=4) == {"batchItemFailures": []}
     assert paper.submits == 0
     row = intent_row(env, bi.id)
@@ -465,7 +429,7 @@ def test_changed_market_terms_after_the_click_are_not_placed(env_factory: Make) 
             .values(settlement_rules=m.Market.settlement_rules + " Extra rule.")
         )
         s.commit()
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     assert intent_row(env, bi.id).state == "FAILED"
@@ -482,15 +446,10 @@ def test_a_changed_stake_in_the_database_is_caught_by_the_terms_hash(env_factory
     with env.session() as s:
         s.execute(update(m.BetIntent).where(m.BetIntent.id == bi.id).values(stake=Decimal("400.00")))
         s.commit()
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     assert intent_row(env, bi.id).state == "FAILED"
-
-
-# ---------------------------------------------------------------------------
-# A failed send and a message that never arrives
-# ---------------------------------------------------------------------------
 
 
 def test_a_failed_send_closes_the_intent_as_not_placed(env_factory: Make) -> None:
@@ -502,7 +461,7 @@ def test_a_failed_send_closes_the_intent_as_not_placed(env_factory: Make) -> Non
     assert bi.state == "FAILED" and "could not pass this paper bet on" in (bi.state_reason or "")
     assert intent_row(env, bi.id).submit_claimed_at is not None
     # If the message did get through after all, the worker ignores it.
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, build_message(bi.id), adapter=paper) == {"batchItemFailures": []}
     assert paper.submits == 0
     # Nothing was placed, so a new click (new key) may try again.
@@ -523,7 +482,7 @@ def test_reconciliation_closes_a_queued_bet_that_was_never_sent(env_factory: Mak
     row = intent_row(env, bi.id)
     assert row.state == "FAILED" and "never sent" in (row.state_reason or "")
     # A late delivery (for example a DLQ redrive) is ignored.
-    paper = CountingPaper()
+    paper = counting_paper()
     assert run_worker(env, q.bodies[0], adapter=paper, minutes=6) == {"batchItemFailures": []}
     assert paper.submits == 0
 
@@ -541,11 +500,6 @@ def test_a_worker_error_leaves_the_intent_unclaimed_and_goes_to_the_dlq(
     assert out == {"batchItemFailures": [{"itemIdentifier": "m-0"}]}
     row = intent_row(env, bi.id)
     assert row.state == "SUBMISSION_PENDING" and row.submit_claimed_at is None
-
-
-# ---------------------------------------------------------------------------
-# Configuration and the message format
-# ---------------------------------------------------------------------------
 
 
 def test_the_handoff_is_in_process_unless_configured() -> None:
@@ -581,3 +535,36 @@ def test_the_message_body_is_the_intent_id_only() -> None:
     assert q.bodies == ['{"intentId":"0b9c2f1e-1111-4222-8333-444455556666"}']
     with pytest.raises(ValueError):
         build_message("not an id!")
+
+
+def test_a_failure_is_logged_with_its_type_and_frames_but_never_its_text(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Database errors print their bound parameters (ids, keys, stakes); none of that may reach a log.
+    values = {"key": "idem-123", "stake": "25.00"}
+
+    def fail() -> None:
+        raise ValueError(f"parameters {values}")  # the source line in the frames names no value
+
+    logger = logging.getLogger("betai.execution.test")
+    try:
+        fail()
+    except ValueError as err:
+        with caplog.at_level(logging.WARNING, logger="betai.execution.test"):
+            log_failure(logger, "it failed", err, extra={"code": "ERROR_ValueError"})
+    (record,) = caplog.records
+    text = record.getMessage()
+    assert text.startswith("it failed (ValueError)")
+    assert "in fail" in text
+    assert "idem-123" not in text and "25.00" not in text
+    assert record.exc_info is None and record.levelno == logging.WARNING
+    assert record.__dict__["code"] == "ERROR_ValueError"
+
+
+@pytest.mark.parametrize(
+    ("raw", "level"),
+    [(None, logging.INFO), ("debug", logging.DEBUG), ("trace", logging.DEBUG), ("warn", logging.WARNING),
+     ("silent", logging.CRITICAL + 10), ("nonsense", logging.INFO)],
+)  # fmt: skip
+def test_the_worker_reads_log_level_like_the_api(raw: str | None, level: int) -> None:
+    assert lambda_handler._log_level(raw) == level

@@ -1,4 +1,4 @@
-"""Port of metrics.test.ts."""
+"""Model evaluation metrics: Brier score, log loss, calibration, ROI, CLV and Wilson intervals."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def test_rejects_mismatched_or_empty_inputs() -> None:
         log_loss([], [])
 
 
-def test_calibration_buckets() -> None:
+def test_calibration_buckets_count_and_average_each_probability_band() -> None:
     b = calibration_buckets(["0.05", "0.15", "0.12", "0.95", "1"], [0, 1, 0, 1, 1], 10)
     assert len(b) == 10
     assert b[0].model_dump(by_alias=True) == {
@@ -59,7 +59,7 @@ def test_calibration_buckets() -> None:
     assert (b[9].count, b[9].mean_predicted, b[9].observed_frequency) == (2, "0.9750", "1.0000")
 
 
-def test_roi_and_yield() -> None:
+def test_roi_and_yield_are_profit_over_stake_and_none_without_stake() -> None:
     assert roi("12.50", "250.00") == "0.0500"
     assert roi("5", "0") is None
     bets = [SettledBet("10.00", "25.00"), SettledBet("10.00", "0.00")]
@@ -67,7 +67,7 @@ def test_roi_and_yield() -> None:
     assert bet_yield([]) is None
 
 
-def test_closing_line_value() -> None:
+def test_closing_line_value_is_positive_when_we_beat_the_closing_price() -> None:
     assert closing_line_value("5.00", "4.00") == "0.2500"
     assert closing_line_value("2.00", "2.20") == "-0.0909"
 

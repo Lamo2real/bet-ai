@@ -8,11 +8,14 @@ test_cloudbet_play_placement.py and need a separate opt in (docs/BOOKMAKER_CLOUD
 
 from __future__ import annotations
 
+import datetime as dt
 import os
+from decimal import Decimal
 
 import pytest
 
 from betai.adapters.cloudbet import CloudbetReadAdapter, CloudbetReadClient, env_secret_provider
+from betai.adapters.cloudbet_models import FeedFixtureCompetition, HistoryBet
 
 KEY = os.environ.get("CLOUDBET_API_KEY")
 pytestmark = [pytest.mark.live, pytest.mark.skipif(not KEY, reason="CLOUDBET_API_KEY is not set")]
@@ -25,15 +28,15 @@ def client() -> CloudbetReadClient:
 def test_currencies_and_balance_shape() -> None:
     c = client()
     currencies = c.currencies()
-    assert isinstance(currencies, list)
-    print("currencies:", currencies)  # names only, no secrets
+    assert isinstance(currencies, list) and all(isinstance(code, str) for code in currencies)
     if currencies:
-        c.balance(currencies[0])
+        assert isinstance(c.balance(currencies[0]), Decimal)
 
 
 def test_history_shape_for_the_last_days() -> None:
     page = client().bets(limit=5)
-    print("history items:", len(page.items), "hasNext:", page.has_next)
+    assert isinstance(page.has_next, bool)
+    assert len(page.items) <= 5 and all(isinstance(item, HistoryBet) for item in page.items)
 
 
 def test_a_random_reference_is_not_found_and_reported_as_unknown_by_default() -> None:
@@ -43,8 +46,6 @@ def test_a_random_reference_is_not_found_and_reported_as_unknown_by_default() ->
 
 
 def test_feed_sports_are_reachable_through_fixtures() -> None:
-    import datetime as dt
-
     today = dt.datetime.now(dt.UTC).date().isoformat()
     fixtures = client().fixtures("soccer", today)
-    print("competitions today:", len(fixtures.competitions))
+    assert all(isinstance(c, FeedFixtureCompetition) for c in fixtures.competitions)

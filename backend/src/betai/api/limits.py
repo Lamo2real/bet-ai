@@ -7,7 +7,7 @@ click. A refused request never reaches the bet execution service: no bet intent,
 no adapter call. A well-formed click on a tip the user cannot see (404) is still counted, so
 probing ids is limited too.
 
-The counts live in memory (``RateLimiter``). On AWS every Lambda instance keeps its own count,
+The counts live in memory (``RequestLimiter``). On AWS every Lambda instance keeps its own count,
 so the real ceiling is the limit times the number of warm instances. This is a guard against a
 runaway client or a stuck button, not a hard quota. API Gateway throttling is the hard limit
 (docs/SECURITY.md).
@@ -20,10 +20,8 @@ import math
 from fastapi import Request
 
 from betai.api.deps import AppContext
-from betai.api.errors import ApiHttpError
+from betai.api.errors import RATE_LIMITED_MESSAGE, ApiHttpError
 from betai.services.basics import AppUser
-
-RATE_LIMITED_MESSAGE = "Too many requests. Please wait a minute and try again."
 
 #: OpenAPI description of the 429 answer of a limited route, including the Retry-After header.
 RATE_LIMITED_RESPONSE: dict[str, object] = {

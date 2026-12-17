@@ -5,7 +5,7 @@ import raw from './releases.json';
  *
  * HOW TO ADD ONE: put a new object at the TOP of releases.json, in plain words, for a person who has
  * never used the app: what is new, what got better, what was removed or fixed. `path` and `anchor`
- * (optional) let "Show me" open the page and light up the element that has `data-whatsnew="<anchor>"`.
+ * (optional) let the "Go to ..." button open the page and light up the element that has `data-whatsnew="<anchor>"`.
  * Every change to what a person sees or can do needs an entry in the same branch.
  */
 export type ChangeKind = 'new' | 'improved' | 'removed' | 'fixed';
@@ -17,7 +17,7 @@ export interface Change {
   title: string;
   /** What it means for the person, in plain words. */
   plain: string;
-  /** Page that holds the thing (for "Show me"). */
+  /** Page that holds the thing (for the "Go to ..." button and the walk-through). */
   path?: string;
   /** Value of `data-whatsnew` on the element to light up. */
   anchor?: string;

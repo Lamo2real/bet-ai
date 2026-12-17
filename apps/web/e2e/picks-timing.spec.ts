@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { demoId, rewriteJson, stopRewrites } from './intercept';
-import { awaitingCards, getRec, listBets, openPage, reseedDemo } from './helpers';
+import { awaitingCards, cardFor, getRec, listBets, openPage, reseedDemo } from './helpers';
 
 /**
  * Picks that change while the page is open, in a real browser:
@@ -24,9 +24,6 @@ interface ListBody {
 
 const NEWCOMER = 'Ossian Vantberg';
 
-function cardFor(page: Page, id: string) {
-  return page.locator(`.rec-card-wrap[data-rec-id="${id}"]`);
-}
 
 /** Every POST the page sends to accept or reject a pick. */
 function decisionPosts(page: Page): string[] {
@@ -79,7 +76,7 @@ test.describe('Picks that change while the page is open', () => {
       await expect(card.locator('article.rec-card')).toHaveAttribute('data-expired', '');
       await expect(card.getByRole('button', { name: /accept bet/i })).toHaveCount(0);
       await expect(card.getByRole('button', { name: /don.?t bet/i })).toHaveCount(0);
-      await expect(card.locator('.rec-card__meta .is-expired')).toContainText('Closed');
+      await expect(card.locator('.rec-card__meta .is-expired')).toContainText('Ran out of time');
       // In place: the card has not moved and the page did not scroll.
       expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
       expect((await card.boundingBox())!.y).toBeCloseTo(box!.y, 0);

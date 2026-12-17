@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import get_args
 
 import pytest
-from cloudbet_helpers import KEY, json_response, make_client
 
 from betai.adapters import READ_CAPABILITIES, AdapterRegistry, default_adapters
 from betai.adapters.cloudbet import (
@@ -19,13 +18,15 @@ from betai.adapters.cloudbet import (
     cloudbet_read_from_env,
 )
 from betai.core.schemas import Capability, ExecutionMode
+from support.cloudbet import KEY, make_client
+from support.http import json_response
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "betai"
 NAMES = ["Cloudbet", "cloudbet", " CLOUDBET ", "Cloudbet Sportsbook", "DemoBook Alpha", ""]
 
 
 def registries() -> list[AdapterRegistry]:
-    client, _, _ = make_client(lambda r: json_response(200, {}))
+    client, _, _ = make_client(lambda r: json_response({}))
     return [
         AdapterRegistry(),
         AdapterRegistry(cloudbet_read=CloudbetReadAdapter(client)),
@@ -76,8 +77,8 @@ def test_the_default_registry_without_a_key_reports_pending_credentials() -> Non
 
 
 def test_capabilities_are_honest_nothing_is_supported() -> None:
-    client_with, _, _ = make_client(lambda r: json_response(200, {}))
-    client_without, _, _ = make_client(lambda r: json_response(200, {}), key=None)
+    client_with, _, _ = make_client(lambda r: json_response({}))
+    client_without, _, _ = make_client(lambda r: json_response({}), key=None)
     for adapter in (
         CloudbetAdapter(client_with),
         CloudbetAdapter(client_without),
@@ -115,7 +116,7 @@ def test_no_code_outside_the_adapter_package_places_or_names_the_place_endpoint(
 
 
 def test_submit_is_locked_even_when_a_full_adapter_is_built_in_production_code_paths() -> None:
-    client, rec, _ = make_client(lambda r: json_response(200, {}))
+    client, rec, _ = make_client(lambda r: json_response({}))
     adapter = CloudbetAdapter(client)
     assert adapter._submit_armed is False  # noqa: SLF001
     assert rec.requests == []

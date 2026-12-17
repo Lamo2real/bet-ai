@@ -8,7 +8,7 @@ Python 3.13 backend for bet-ai (see `docs/DECISIONS/0013-python-terraform-react-
 | `betai.db` | SQLAlchemy 2.0 models, Alembic migrations, local PostgreSQL. Extra: `db`. |
 | `betai.adapters` | bookmaker adapters. Only the paper adapter exists, LIVE has none. |
 | `betai.services` | recommendation engine, ACCEPT BET and DON'T BET (the bet execution service), reconciliation, settlement, settings, accounts, notifications, performance, health. |
-| `betai.api` | FastAPI app `betai.api.app:app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
+| `betai.api` | FastAPI app factory `betai.api.app:create_app` (all routes under `/v1`), auth, hardening, Lambda handler `betai.api.lambda_handler.handler`. |
 | `betai.seed` | DEMO seed (fictional clubs, players, bookmakers), built through the real engine and execution flow, with one fictional scenario per pre-match strategy skill. |
 | `betai.execution` | the execution queue handoff (ADR 0018): the message format (`{"intentId"}` only), the SQS sender the API uses with `EXECUTION_HANDOFF=queue`, and the execution worker Lambda `betai.execution.lambda_handler.handler`, which hands each message to `execute_queued_intent` in the execution service with the paper adapter only. |
 
@@ -38,8 +38,14 @@ python -m venv .venv
 ```powershell
 uv run pytest                        # all tests (starts a real PostgreSQL, about 6 to 9 minutes)
 uv run pytest tests/core tests/parity   # fast: pure logic and the parity fixtures
+uv run pytest -m "not slow"          # everything that needs no database and builds no package
 uv run pytest tests/api              # API, execution safety, seed, hardening tests
 uv run pytest --cov=betai --cov-report=term-missing   # with coverage
+```
+
+Tests that use a database fixture are marked `slow` automatically (`tests/conftest.py`). From the repo root the same filter is `npm run test:backend -- -m "not slow"`. Shared test helpers live in `tests/support/` (database templates, recorded HTTP, provider fixtures, Cloudbet and evaluation builders).
+
+```
 uv run ruff check .                  # lint (line length 110)
 uv run ruff format --check .
 uv run mypy --strict src/betai/core  # what CI runs (the whole of src/betai also passes --strict)
@@ -52,7 +58,7 @@ uv run python scripts/build_lambda.py     # build dist/api.zip
 ```powershell
 cd backend
 $env:STAGE = "local"
-uv run betai-api                     # or: uv run uvicorn betai.api.app:app --port 4000
+uv run betai-api                     # or: uv run uvicorn betai.api.app:create_app --factory --port 4000
 ```
 
 - Listens on `http://127.0.0.1:4000` (`HOST`, `PORT`). Interactive docs at `/docs` (local stage only).
@@ -74,7 +80,7 @@ Names are shared with Terraform and `docs/MIGRATION_PYTHON_TERRAFORM.md` section
 | `WEB_ORIGIN` | the only origin CORS allows (default `http://localhost:5173`). |
 | `SEED_DEMO` | `true` or `false`. Default `true` on the local stage only. Never seeds when `STAGE=prod`. |
 | `BETAI_LOCAL_PG_DIR` | local stage only: directory for the embedded PostgreSQL data. Default `backend/.data/postgres`. The Playwright suite points it at a throwaway folder. |
-| `LOG_LEVEL` | `fatal error warn info debug trace silent` (any case). |
+| `LOG_LEVEL` | `critical error warning info debug off` (any case, default `info`). |
 | `HOST`, `PORT` | local server only. |
 | `EXECUTION_HANDOFF` | `in-process` (default: the API places the paper bet itself, used locally and in tests) or `queue` (Terraform on AWS: the API stores the intent, sends only its id to the execution queue and answers SUBMISSION_PENDING; the execution Lambda places it). |
 | `EXECUTION_QUEUE_URL` | needed for `EXECUTION_HANDOFF=queue`: the execution SQS queue URL. The API refuses to start in queue mode without a valid one. |
@@ -138,8 +144,8 @@ Conventions:
 - `dec()` accepts decimal strings and ints only. decimal.js also accepts hex strings such as `"0x10"` and JavaScript numbers; Python rejects both on purpose.
 - Plain numbers in confidence and strategy inputs are `Decimal` (floats rejected), so `toFixed(1)` style notes use exact decimal half-up rounding. JavaScript rounds the binary float, so a tie such as 1.15 could print differently there.
 - `email` fields use a simple pattern instead of zod's full email check.
-- Deliberate difference (hardening, not historical): settings models reject unknown keys (`extra="forbid"`) and negative or huge limits and stakes. The TypeScript draft silently dropped unknown keys. The parity case `mergeSettings unknown key stripped` stays in the frozen fixture file; `tests/parity/test_parity.py` lists it in `KNOWN_DIFFERENCES` and expects a validation error instead. Regression tests: `tests/api/test_f1_currency_validation.py`.
-- Deliberate difference: `check_risk` has an optional `openStakesToday` input and the daily loss limit counts it (settled loss plus open stakes placed today plus this stake). Without that input (every frozen parity case) the result is identical to the draft. Tests: `tests/core/test_risk.py`, `tests/api/test_f1_daily_loss.py`.
+- Deliberate difference (hardening, not historical): settings models reject unknown keys (`extra="forbid"`) and negative or huge limits and stakes. The TypeScript draft silently dropped unknown keys. The parity case `mergeSettings unknown key stripped` stays in the frozen fixture file; `tests/parity/test_parity.py` lists it in `KNOWN_DIFFERENCES` and expects a validation error instead. Regression tests: `tests/api/test_currency_and_settings_validation.py`.
+- Deliberate difference: `check_risk` has an optional `openStakesToday` input and the daily loss limit counts it (settled loss plus open stakes placed today plus this stake). Without that input (every frozen parity case) the result is identical to the draft. Tests: `tests/core/test_risk.py`, `tests/api/test_daily_loss_limit.py`.
 - Deliberate difference (staking update, research report "Kelly, then cut it"): settings gained `money.stake.roundTo` (default null) and `money.limits.maxStakePercentOfBankroll` (default "1.00"), the default stake method is quarter Kelly, `SAFE_LIMIT_WARNINGS` has a bankroll cap rule after the biggest-bet rule, `compute_stake` returns a short `summary` and `check_risk` needs a `bankroll`. `tests/parity/test_parity.py` switches the new parts off for the frozen stake and risk cases (cap at 100% of the bankroll, a bankroll no stake reaches, `summary` dropped) and adds the new defaults to the expected settings (`with_staking_update`), so everything the frozen cases cover still matches exactly. Tests for the new behaviour: `tests/core/test_stake.py`, `tests/core/test_risk.py`, `tests/core/test_settings.py`.
 - Deliberate difference: value gates (`betai.core.value_gates`). `evaluate_opportunity` raises the EV bar by an odds band multiplier and a skill floor, and returns NO_BET when our probability does not lead the fair market probability by `picks.minEdgeOverFair` (this replaced a risk note). The frozen `evaluateOpportunity` cases that use odds above 3.00 now pin flat odds bands (multipliers 1.00) in their input so their frozen output still holds; the frozen case "recommend margin higher than ours" (fair probability above ours) is renamed "fair price above ours" and expects NO_BET. `check_risk` has optional `odds`, `estimatedProbability`, `fairProbability` and `strategyKey` inputs; without them (every frozen case) the result is identical to the draft. Settings fixtures carry the new picks fields with their defaults, and registry cases get each skill's `minExpectedValueFloor`. New cases for the gates were written from the Python code, checked by hand and frozen. Tests: `tests/core/test_value_gates.py`, `tests/api/test_value_gates_execution.py`.
 - Deliberate difference: skills implemented after the fixtures were frozen (for example `set-piece-responsibility` and `expected-minutes-mismatch`) change the strategy registry and the default strategy toggles. `tests/parity/test_parity.py` patches the expected value of those cases only (`REGISTRY_CASES`): the new skill's toggle takes its current default (on, except in-play skills) and its registry entry is IMPLEMENTED with its current version. Everything else must still match the frozen fixture.

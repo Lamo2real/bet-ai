@@ -16,7 +16,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Layers, OctagonX, Waves } from 'lucide-react';
 import { getMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
-import { findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/settingsTree';
+import { ORCHARD_TITLE, SETTINGS_PATH_SEPARATOR, findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/tree';
 import { PALETTE_PAGES, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
 
 /** The only settings the palette may change. Both are appearance settings. */
@@ -41,7 +41,7 @@ export interface SettingItem {
   description: string;
   /** Settings tree page with a #leaf- hash, so the setting is highlighted when it opens. */
   to: string;
-  /** "Money and safety › Limits" */
+  /** "Money and safety > Limits" */
   where: string;
   orchard: OrchardId;
 }
@@ -145,7 +145,7 @@ export function stopItems(query: string, pathname: string): PageItem[] {
     {
       kind: 'page',
       id: 'page-emergency-stop',
-      label: 'Emergency stop (Settings, Money & Safety)',
+      label: `Emergency stop (Settings, ${ORCHARD_TITLE.money})`,
       description: 'Opens the page with the emergency stop switch. Nothing changes until you use the switch there.',
       to: STOP_LEAF_PATH,
       icon: OctagonX,
@@ -171,7 +171,7 @@ function settingItems(query: string, limit: number): SettingItem[] {
     label: hit.leaf.title,
     description: hit.leaf.description,
     to: `${treeHref(hit.orchard.id, hit.tree.id)}#leaf-${encodeURIComponent(hit.leaf.id)}`,
-    where: `${hit.orchard.title} › ${hit.tree.title}`,
+    where: [hit.orchard.title, hit.tree.title].join(SETTINGS_PATH_SEPARATOR),
     orchard: hit.orchard.id,
   }));
 }
@@ -251,7 +251,7 @@ export function buildPaletteGroups(query: string, ctx: PaletteContext): PaletteG
   const ready = settingsIndexReady();
   const groups: PaletteGroup[] = [
     { id: 'pages', label: 'Pages', items: [...pageItems(query, ctx.pathname), ...stopItems(query, ctx.pathname)] },
-    { id: 'preferences', label: 'Look and feel', items: ready ? preferenceItems(query, ctx.settings) : [] },
+    { id: 'preferences', label: ORCHARD_TITLE.appearance, items: ready ? preferenceItems(query, ctx.settings) : [] },
     { id: 'settings', label: 'Settings', items: ready ? settingItems(query, 6) : [] },
   ];
   return groups.filter((g) => g.items.length > 0);
