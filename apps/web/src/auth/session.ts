@@ -13,7 +13,7 @@
 import type { CognitoConfig } from './config';
 import { challengeFor, createVerifier, randomString } from './pkce';
 
-export const SIGN_IN_ERROR = 'We could not sign you in. Please try again.';
+export const SIGN_IN_ERROR = 'We could not sign you in. Try again.';
 export const SIGN_IN_UNREACHABLE = "We couldn't reach the sign-in service. Check your connection, then try again.";
 
 const KEY_REFRESH = 'betai.auth.refresh';

@@ -9,9 +9,8 @@
  * opacity only. Under reduced motion it is static.
  */
 import { useId, useRef, useState, type CSSProperties } from 'react';
-import Decimal from 'decimal.js';
 import type { CalibrationBucket } from '../../../api/types';
-import { formatPercent } from '../../../lib/format';
+import { formatPercent, parseDecimal } from '../../../lib/format';
 import { Disclosure } from '../../ui/Disclosure';
 import { hasBeenSeen, useInViewOnce } from '../../../lib/motion/useInViewOnce';
 import { useMotionPreference } from '../../../lib/motion/preference';
@@ -28,13 +27,8 @@ const TICKS = [0, 0.25, 0.5, 0.75, 1];
 const HIT_R = 25;
 
 function frac(v: string | null): number | null {
-  if (v === null) return null;
-  try {
-    const n = new Decimal(v).toNumber();
-    return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : null;
-  } catch {
-    return null;
-  }
+  const d = v === null ? null : parseDecimal(v);
+  return d ? Math.max(0, Math.min(1, d.toNumber())) : null;
 }
 
 const x = (v: number) => PAD.left + v * PW;

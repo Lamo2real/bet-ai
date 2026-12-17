@@ -9,7 +9,7 @@ export interface NavItem {
   /** Short label for the phone bar and tablet rail (max ~8 characters). */
   short: string;
   icon: LucideIcon;
-  /** One line explaining the page, used in the More sheet and as the page eyebrow helper. */
+  /** One line explaining the page, used in the More sheet and the command palette. */
   description: string;
   section: 'today' | 'money' | 'system';
 }
@@ -17,7 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Home', short: 'Home', icon: House, description: 'Your money and what needs you today.', section: 'today' },
   { key: 'picks', to: '/picks', label: 'Picks', short: 'Picks', icon: Inbox, description: 'Bets the AI suggests. You decide yes or no.', section: 'today' },
-  { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Timer, description: 'Matches we are watching, with lineups.', section: 'today' },
+  { key: 'live', to: '/live', label: 'Matches', short: 'Matches', icon: Timer, description: 'Coming matches, with lineups and role changes.', section: 'today' },
   { key: 'bets', to: '/bets', label: 'My bets', short: 'Bets', icon: Ticket, description: 'Every bet you accepted and how it went.', section: 'money' },
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
   { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },

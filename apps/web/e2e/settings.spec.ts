@@ -20,21 +20,21 @@ test('phone: Field to Orchard to Tree with breadcrumbs and back', async ({ page 
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCount(0);
 
   // Screen 2: one Orchard.
-  await field.getByRole('link', { name: /Money & Safety/ }).click();
+  await field.getByRole('link', { name: /Money and safety/ }).click();
   await expect(page).toHaveURL(/\/settings\/money$/);
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(crumbs).toContainText('Settings');
-  await expect(crumbs).toContainText('Money & Safety');
-  await expect(page.getByRole('heading', { level: 2, name: /Money & Safety/ })).toBeVisible();
+  await expect(crumbs).toContainText('Money and safety');
+  await expect(page.getByRole('heading', { level: 2, name: /Money and safety/ })).toBeVisible();
 
   // Screen 3: one Tree with the settings in it.
-  await page.getByRole('navigation', { name: /Money & Safety topics/ }).getByRole('link', { name: /^Limits/ }).click();
+  await page.getByRole('navigation', { name: /Money and safety topics/ }).getByRole('link', { name: /^Limits/ }).click();
   await expect(page).toHaveURL(/\/settings\/money\/limits$/);
   await expect(crumbs).toContainText('Limits');
   await expect(page.getByLabel('Bets per day')).toBeVisible();
 
   // Back, one step at a time.
-  await page.getByRole('link', { name: 'Back to Money & Safety' }).click();
+  await page.getByRole('link', { name: 'Back to Money and safety' }).click();
   await expect(page).toHaveURL(/\/settings\/money$/);
   await crumbs.getByRole('link', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/\/settings$/);
@@ -130,7 +130,7 @@ test('reset a branch to safe values', async ({ page }) => {
   await openPage(page, '/settings/money/limits', 'Settings');
   await expect(page.getByLabel('Bets per day')).toHaveValue('12');
 
-  await page.getByRole('button', { name: /Reset .How often. to safe values/ }).click();
+  await page.getByRole('button', { name: /Reset .Bets per day. to safe values/ }).click();
   const dialog = page.getByRole('alertdialog');
   if (await dialog.isVisible().catch(() => false)) {
     await dialog.getByRole('button', { name: /^Yes/ }).click();
@@ -164,9 +164,9 @@ for (const width of [1440, 900]) {
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect(crumbs).toBeVisible();
     await expect(crumbs).toContainText('Settings');
-    await expect(crumbs).toContainText('Money & Safety');
+    await expect(crumbs).toContainText('Money and safety');
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Limits');
-    await crumbs.getByRole('link', { name: 'Money & Safety' }).click();
+    await crumbs.getByRole('link', { name: 'Money and safety' }).click();
     await expect(page).toHaveURL(/\/settings\/money$/);
   });
 }

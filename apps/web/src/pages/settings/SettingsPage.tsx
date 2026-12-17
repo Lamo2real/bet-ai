@@ -24,7 +24,7 @@ import {
   type LeafContext,
   type LeafLocation,
   type OrchardId,
-} from '../../components/settings/settingsTree';
+} from '../../components/settings/tree';
 import '../../components/settings/settings.css';
 
 const HIGHLIGHT_MS = 2600;
@@ -61,8 +61,8 @@ function SettingsLoading() {
   return (
     <div className="st-page" aria-busy="true">
       <SlowNote pending label="Loading your settings" />
-      <Skeleton height="3rem" radius="var(--radius-pill)" />
-      <Skeleton height="22rem" radius="var(--radius-xl)" />
+      <Skeleton height="3rem" radius="pill" />
+      <Skeleton height="22rem" radius="panel" />
     </div>
   );
 }

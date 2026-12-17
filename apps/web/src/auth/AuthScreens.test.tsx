@@ -84,7 +84,8 @@ describe('RequireAuth', () => {
     });
     renderApp(session);
     expect(screen.getByRole('heading', { level: 1, name: 'Signing you in' })).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('This only takes a moment.');
+    expect(screen.getByRole('status')).toHaveTextContent('Working');
+    expect(screen.getByText('This only takes a moment.')).toBeInTheDocument();
     finish(new Response(JSON.stringify({ access_token: 'a', expires_in: 3600 })));
     expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();
   });
@@ -131,7 +132,7 @@ describe('AuthCallbackPage', () => {
     const fetchMock = vi.fn();
     const session = new AuthSession(config, { storage, redirect, fetch: fetchMock as unknown as typeof fetch });
     renderApp(session, config, '/auth/callback?code=c1&state=wrong');
-    expect(await screen.findByText('We could not sign you in. Please try again.')).toBeInTheDocument();
+    expect(await screen.findByText('We could not sign you in. Try again.')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));

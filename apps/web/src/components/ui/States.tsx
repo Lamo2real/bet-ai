@@ -39,6 +39,8 @@ export interface ErrorStateProps {
   /** Plain message, usually from ApiClientError. */
   message: string;
   onRetry?: () => void;
+  /** Word on the retry button. Default "Try again". */
+  retryLabel?: string;
   retrying?: boolean;
   bare?: boolean;
   className?: string;
@@ -48,6 +50,7 @@ export function ErrorState({
   title = "This didn't load",
   message,
   onRetry,
+  retryLabel = 'Try again',
   retrying = false,
   bare = false,
   className,
@@ -62,7 +65,7 @@ export function ErrorState({
       {onRetry ? (
         <div className="state__action">
           <Button variant="secondary" icon={<RotateCcw aria-hidden="true" />} onClick={onRetry} loading={retrying} loadingLabel="Trying again">
-            Try again
+            {retryLabel}
           </Button>
         </div>
       ) : null}

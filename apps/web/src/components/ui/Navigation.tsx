@@ -3,10 +3,6 @@ import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { SlidingIndicator } from './SlidingIndicator';
 
-// ---------------------------------------------------------------------------
-// Tabs
-// ---------------------------------------------------------------------------
-
 export interface TabItem<T extends string> {
   value: T;
   label: string;
@@ -95,10 +91,6 @@ export function Tabs<T extends string>({ label, items, value, onChange, classNam
   );
 }
 
-// ---------------------------------------------------------------------------
-// Breadcrumbs
-// ---------------------------------------------------------------------------
-
 export interface Crumb {
   label: string;
   /** Omit for the current page. */
@@ -120,40 +112,5 @@ export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: 
         })}
       </ol>
     </nav>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// ProgressDashes
-// ---------------------------------------------------------------------------
-
-export interface ProgressDashesProps {
-  /** Total number of steps. */
-  total: number;
-  /** How many are done (0 to total). */
-  value: number;
-  /** Spoken label, e.g. "Pick checks passed". */
-  label: string;
-  tone?: 'accent' | 'light';
-  className?: string;
-}
-
-/** Segmented progress dashes. Announced as "3 of 5". */
-export function ProgressDashes({ total, value, label, tone = 'accent', className }: ProgressDashesProps) {
-  const done = Math.max(0, Math.min(total, value));
-  return (
-    <div
-      className={['dashes', `dashes--${tone}`, className ?? ''].join(' ')}
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={done}
-      aria-valuetext={`${done} of ${total}`}
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={['dashes__dash', i < done ? 'is-done' : ''].join(' ')} />
-      ))}
-    </div>
   );
 }

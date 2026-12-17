@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { API_URL } from './support/env.mjs';
-import { awaitingRecs, getRec, listBets, openPage, patchSettings, setStopBetting } from './helpers';
+import { UNDO_WINDOW_MS } from '../src/components/features/recommendation/declineStore';
+import { awaitingRecs, cardFor, getRec, listBets, openPage, patchSettings, setStopBetting } from './helpers';
 
 /**
  * The money-safety journey on the real API in PAPER mode: accept, reject with undo, reject with a
@@ -21,10 +22,6 @@ test.afterAll(async () => {
   await patchSettings({ appearance: { background: 'STRIPES', backgroundDim: 30 } });
 });
 
-/** The card for one pick, found through its "full details" link. */
-function cardFor(page: Page, id: string) {
-  return page.locator('article.rec-card', { has: page.locator(`a[href="/picks/${id}"]`) });
-}
 
 test('accept a pick in paper mode: PAPER BET PLACED, and it shows up under Bets', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -76,11 +73,11 @@ test("DON'T BET with undo sends nothing", async ({ page }) => {
   await expect(skipped).toContainText('No bet placed.');
   await skipped.getByRole('button', { name: 'Undo' }).click();
 
-  // The card is back with both buttons, and nothing was sent, even after the undo window.
+  // The card is back with both buttons, and nothing was sent, even after the whole undo window.
   await expect(cardFor(page, rec.id).getByRole('button', { name: /accept bet/i })).toBeVisible();
-  await page.waitForTimeout(6_000);
-  const again = await getRec(rec.id);
-  expect(again.status).toBe('AWAITING_USER');
+  await page.waitForTimeout(UNDO_WINDOW_MS + 1_000);
+  expect((await getRec(rec.id)).status).toBe('AWAITING_USER');
+  expect((await listBets()).some((b) => b.recommendationId === rec.id)).toBe(false);
 });
 
 test("DON'T BET with a reason is sent and the pick is closed", async ({ page }) => {
@@ -113,7 +110,7 @@ test('STOP BETTING blocks ACCEPT BET with a plain message, and turning it off un
   await expect(stop).toHaveAttribute('aria-checked', 'true');
   // Scoped to the settings line: the same words also appear briefly in the confirmation toast.
   await expect(page.locator('.st-fruit').getByText('Betting is STOPPED.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Stop betting on' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Betting stopped' })).toBeVisible();
 
   // On the picks page the decision is blocked and says why.
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();
@@ -134,7 +131,7 @@ test('STOP BETTING blocks ACCEPT BET with a plain message, and turning it off un
   await expect(dialog.getByRole('heading')).toHaveText('Allow betting again?');
   await dialog.getByRole('button', { name: 'Yes, allow betting' }).click();
   await expect(stop2).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByRole('button', { name: 'Stop betting on' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Betting stopped' })).toHaveCount(0);
 
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();
   await expect(
@@ -152,8 +149,6 @@ test('LIVE (real money) is locked and cannot be chosen', async ({ page }) => {
   await expect(page.getByRole('radio', { name: /Paper/ })).toBeChecked();
   expect((await (await fetch(`${API_URL}/v1/settings`)).json()).money.mode).toBe('PAPER');
 });
-
-// ---- Custom background picture ----
 
 const FIXTURE_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
 
@@ -241,7 +236,10 @@ test('a custom background picture sits behind the app with a dim layer, and can 
   expect(layers.imageBeforeDim, 'dim layer is drawn above the picture').toBe(true);
   expect(layers.dimOpacity, 'dim layer darkens the picture').toBeGreaterThan(0);
   expect(layers.behindContent, 'backdrop is behind the app').toBe(true);
-  expect((await (await fetch(`${API_URL}/v1/settings`)).json()).appearance.background).toBe('CUSTOM');
+  // The radio turns on before the save answers: wait for the stored value.
+  await expect
+    .poll(async () => (await (await fetch(`${API_URL}/v1/settings`)).json()).appearance.background)
+    .toBe('CUSTOM');
 
   // The picture is on every page (persisted on this device), and the heading is still there.
   await page.locator('nav[aria-label="Main"] a[href="/picks"]').click();

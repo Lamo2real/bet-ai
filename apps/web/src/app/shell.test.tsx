@@ -35,7 +35,7 @@ describe('mode chips in the top bar', () => {
     const demo = screen.getByRole('button', { name: /Demo data/ });
     expect(paper.querySelector('.mode-chips__slot--mode')).not.toBeNull();
     expect(demo.querySelector('.mode-chips__slot--data')).not.toBeNull();
-    // Amber is not used for the chips: it means our estimate and the primary action only.
+    // Amber is not used for the chips: it means our estimate and Accept bet only.
     expect(paper.querySelector('.chip--accent')).toBeNull();
   });
 

@@ -69,7 +69,7 @@ describe('navigation by screen width', () => {
     expect(container.querySelector('.sidebar')).toBeNull();
     expect(container.querySelector('.nav-rail')).toBeNull();
     const links = within(nav).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Picks', 'Bets', 'Live']);
+    expect(links.map((l) => l.textContent)).toEqual(['Home', 'Picks', 'Bets', 'Matches']);
     expect(within(nav).getByRole('button', { name: 'More' })).toBeInTheDocument();
   });
 

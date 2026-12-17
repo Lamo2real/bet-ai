@@ -1,5 +1,48 @@
 [
   {
+    "id": "2026-12-16-calmer",
+    "date": "2026-12-16",
+    "title": "Calmer pages and plainer names",
+    "changes": [
+      {
+        "id": "matches-page",
+        "kind": "improved",
+        "title": "Live is now called Matches",
+        "plain": "The page with coming and playing matches, lineups and role changes is now called Matches everywhere: in the menu, the bottom bar and the search."
+      },
+      {
+        "id": "bets-tabs",
+        "kind": "improved",
+        "title": "My bets is sorted into All, Open, Needs attention and Finished",
+        "plain": "Bets that need you, for example one where the bookmaker did not answer clearly, are under Needs attention. Groups with nothing in them are hidden."
+      },
+      {
+        "id": "settings-names",
+        "kind": "improved",
+        "title": "Clearer names for the settings areas",
+        "plain": "Settings is split into Money and safety, Picks and strategy, Accounts and alerts, and Look and feel. While Stop betting is on, the top bar says Betting stopped."
+      },
+      {
+        "id": "alert-channels",
+        "kind": "removed",
+        "title": "Email, push and Telegram alerts are marked Coming later",
+        "plain": "These alerts are not built yet. They now show as locked rows that say Coming later, so nobody turns on an alert that would not arrive. Alerts still show in the app."
+      },
+      {
+        "id": "home-feeds",
+        "kind": "improved",
+        "title": "Home says when prices were last checked in one line",
+        "plain": "The data feed list on Home is replaced by one line under the date. If a feed is slow or down, Home shows a notice. The full list is in System health."
+      },
+      {
+        "id": "quiet-buttons",
+        "kind": "improved",
+        "title": "Only Accept bet is solid orange",
+        "plain": "Other main buttons, like Update now and Review picks, have a dark fill with an orange edge, so the bet decision is always the loudest thing on the screen."
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-names",
     "date": "2026-12-16",
     "title": "Shorter account names",
@@ -189,7 +232,7 @@
         "id": "own-colours",
         "kind": "new",
         "title": "Your own colours behind the glass",
-        "plain": "In Settings, Look and feel, Background, you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
+        "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
       },

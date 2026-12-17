@@ -74,12 +74,15 @@
   transition-duration: var(--dur-instant);
 }
 
+/* primary: the main step outside a bet decision. A dark fill with an amber rim (the chip recipe), never
+   solid orange: only accept is solid amber (DESIGN_SYSTEM principle 2). */
 .btn--primary {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-1);
+  background: var(--plate-tint);
+  border-color: var(--color-accent-line);
+  color: var(--color-text);
+  box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-.btn--primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+.btn--primary:hover:not(:disabled) { background: var(--surface-selected); border-color: var(--color-accent); }
 
 .btn--secondary {
   background: var(--surface-track);
@@ -142,7 +145,7 @@
   color: var(--color-text);
   box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for the primary action. */
+/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for Accept bet. */
 .chip--accent {
   background: var(--plate-tint);
   border-color: var(--color-accent-line);
@@ -320,6 +323,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   z-index: var(--z-tooltip);
   inline-size: max-content;
   max-inline-size: min(320px, calc(100vw - 2 * var(--gutter)));
+  /* useKeepInViewport slides the bubble along its trigger so it stays 12 px inside the viewport. */
+  translate: var(--bubble-shift, 0px) 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--glass-solid);
@@ -346,7 +351,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .infotip__bubble--end { inset-inline-end: -8px; }
 .infotip__title { font-weight: var(--weight-semibold); }
 .infotip__long { color: var(--color-text-muted); }
-.tooltip__bubble { inset-inline-start: 50%; translate: -50% 0; max-inline-size: 260px; }
+.tooltip__bubble { inset-inline-start: 50%; translate: calc(-50% + var(--bubble-shift, 0px)) 0; max-inline-size: min(260px, calc(100vw - 2 * var(--gutter))); }
 .tooltip__bubble--bottom { inset-block-start: calc(100% + 8px); }
 .tooltip__bubble--top { inset-block-end: calc(100% + 8px); }
 @keyframes pop-from-above { from { opacity: 0; transform: translateY(calc(-1 * var(--rise-md))); } }
@@ -606,9 +611,9 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
 .select select { appearance: none; padding-inline-end: var(--space-10); }
 .select select option { background: var(--color-base-raised); color: var(--color-text); }
-.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: 18px; block-size: 18px; pointer-events: none; color: var(--color-text-muted); }
+.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: var(--icon-md); block-size: var(--icon-md); pointer-events: none; color: var(--color-text-muted); }
 .search { border-radius: var(--radius-pill); }
-.search__icon { margin-inline-start: var(--space-4); inline-size: 18px; block-size: 18px; color: var(--color-text-muted); flex: none; }
+.search__icon { margin-inline-start: var(--space-4); inline-size: var(--icon-lg); block-size: var(--icon-lg); color: var(--color-text-muted); flex: none; }
 .search input { padding-inline-start: var(--space-2); }
 .search input::-webkit-search-cancel-button { display: none; }
 .search__clear { display: grid; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border: 0; background: none; color: var(--color-text-muted); border-radius: var(--radius-pill); }
@@ -799,12 +804,6 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .breadcrumbs a:hover { color: var(--color-text); text-decoration: underline; }
 .breadcrumbs [aria-current='page'] { color: var(--color-text); font-weight: var(--weight-semibold); }
 .breadcrumbs__sep { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); }
-
-/* ---------- Progress dashes ---------- */
-.dashes { display: flex; gap: 6px; }
-.dashes__dash { flex: 1; min-inline-size: 16px; max-inline-size: 44px; block-size: var(--meter-track); border-radius: var(--meter-radius); background: var(--surface-selected); transition: background-color var(--dur-base) var(--ease-out); }
-.dashes--accent .dashes__dash.is-done { background: var(--color-accent); }
-.dashes--light .dashes__dash.is-done { background: var(--color-text); }
 
 /* ---------- Sliding indicator ---------- */
 .sliding-indicator { position: absolute; pointer-events: none; will-change: transform; }
@@ -997,8 +996,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .spinner__word { font-size: var(--text-sm); }
 
 @media (forced-colors: active) {
-  .btn, .chip, .status-chip, .switch, .dashes__dash { border: 1px solid CanvasText; }
-  .dashes__dash.is-done, .switch.is-on { background: Highlight; }
+  .btn, .chip, .status-chip, .switch { border: 1px solid CanvasText; }
+  .switch.is-on { background: Highlight; }
 }
 
 /* ---------- Brand (ui/Brand.tsx) ----------

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
 const FOCUSABLE =
@@ -116,5 +116,59 @@ export function useBackdropDismiss(ref: RefObject<HTMLElement | null>, onDismiss
     };
     el.addEventListener('click', onClick);
     return () => el.removeEventListener('click', onClick);
+  }, [ref, mounted]);
+}
+
+/**
+ * Closes a popover on a pointerdown outside `ref` or on Escape. With `returnFocus`, Escape also puts
+ * focus back on that element (the trigger), so a keyboard user is not dropped on the body.
+ */
+export function useDismiss(
+  ref: RefObject<HTMLElement | null>,
+  open: boolean,
+  onClose: () => void,
+  opts: { returnFocus?: RefObject<HTMLElement | null> } = {},
+) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  const returnFocus = opts.returnFocus;
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close.current();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      close.current();
+      returnFocus?.current?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, ref, returnFocus]);
+}
+
+/** Space kept between a popover bubble and the viewport edge. */
+export const VIEWPORT_MARGIN = 12;
+
+/**
+ * Shifts an absolutely placed bubble sideways so it stays VIEWPORT_MARGIN inside the viewport. The
+ * shift is written to --bubble-shift (CSS adds it to the bubble's own translate), so the bubble still
+ * opens from its trigger and only slides along it. Measured once per opening, before paint.
+ */
+export function useKeepInViewport(ref: RefObject<HTMLElement | null>, mounted: boolean) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!mounted || !el) return;
+    el.style.setProperty('--bubble-shift', '0px');
+    const rect = el.getBoundingClientRect();
+    const right = document.documentElement.clientWidth - VIEWPORT_MARGIN;
+    let shift = 0;
+    if (rect.left < VIEWPORT_MARGIN) shift = VIEWPORT_MARGIN - rect.left;
+    else if (rect.right > right) shift = Math.max(VIEWPORT_MARGIN - rect.left, right - rect.right);
+    if (shift !== 0) el.style.setProperty('--bubble-shift', `${Math.round(shift)}px`);
   }, [ref, mounted]);
 }

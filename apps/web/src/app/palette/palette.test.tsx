@@ -112,7 +112,7 @@ describe('palette contents', () => {
     expect(pages.items.map((i) => i.label)).toEqual([
       'Home',
       'Picks',
-      'Live matches',
+      'Matches',
       'My bets',
       'Accounts',
       'Results',
@@ -179,7 +179,7 @@ describe('palette contents', () => {
       const hit = items.find((i) => i.id === 'page-emergency-stop');
       expect(hit, q).toBeDefined();
       expect(hit!.kind).toBe('page');
-      expect(hit!.label).toBe('Emergency stop (Settings, Money & Safety)');
+      expect(hit!.label).toBe('Emergency stop (Settings, Money and safety)');
       // The branch page only: no #leaf- hash, so the switch is not focused, and nothing is written.
       if (hit!.kind === 'page') expect(hit!.to).toBe('/settings/money/stop');
     }
@@ -308,7 +308,7 @@ describe('command palette', () => {
     await user.keyboard('{ArrowDown}{ArrowDown}');
     const options = screen.getAllByRole('option');
     expect(box).toHaveAttribute('aria-activedescendant', options[2]!.id);
-    expect(options[2]).toHaveTextContent('Live matches');
+    expect(options[2]).toHaveTextContent('Matches');
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
     expect(box).toHaveAttribute('aria-activedescendant', options[options.length - 1]!.id);
 

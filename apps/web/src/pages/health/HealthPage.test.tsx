@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import HealthPage from './HealthPage';
 import { mockApi, renderWithProviders } from '../../components/features/testing/render';
-import { resetDrawn } from './useDrawOnChange';
+import { resetSessionSeen } from '../../lib/motion/sessionSeen';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetDrawn();
+  resetSessionSeen();
 });
 
 const report = {
@@ -28,7 +28,7 @@ describe('HealthPage', () => {
     expect(first).toHaveClass('health-hero');
     for (const name of ['The basics', 'Data feeds', 'Bookmaker connections', 'Recent activity']) {
       const region = screen.getByRole('region', { name });
-      expect(region.querySelector('.section-head > h2')).toHaveTextContent(name);
+      expect(region.querySelector('.f-section__head h2')).toHaveTextContent(name);
     }
   });
 
@@ -62,5 +62,41 @@ describe('HealthPage', () => {
     const feeds = await screen.findByRole('region', { name: 'Data feeds' });
     const chip = within(feeds).getByText('Working').closest('.status-chip')!;
     expect(chip).toHaveClass('status-chip--positive', 'status-chip--draw');
+  });
+
+  it('puts feeds that are not set up in one row, connections in one table, and the log 20 at a time', async () => {
+    const user = (await import('@testing-library/user-event')).default.setup();
+    const at = (i: number) => new Date(Date.UTC(2026, 11, 1, 12, i)).toISOString();
+    mockApi({
+      'GET /v1/system/health': () => ({
+        body: {
+          ...report,
+          feeds: [
+            ...report.feeds,
+            { name: 'DEMO lineups', status: 'NOT_CONFIGURED', lastUpdateUtc: null },
+            { name: 'DEMO stats', status: 'NOT_CONFIGURED', lastUpdateUtc: null },
+          ],
+          integrations: [
+            { provider: 'DemoBook Alpha', capabilities: [{ capability: 'ODDS_FEED', status: 'SUPPORTED' }, { capability: 'BET_PLACEMENT', status: 'NOT_SUPPORTED' }] },
+            { provider: 'DemoBook Beta', capabilities: [{ capability: 'ODDS_FEED', status: 'UNVERIFIED' }] },
+          ],
+          recentAuditEvents: Array.from({ length: 25 }, (_, i) => ({ atUtc: at(i), action: 'SETTINGS_UPDATED', actor: 'demo-user', detail: 'Demo change.' })),
+        },
+      }),
+    });
+    renderWithProviders(<HealthPage />, { route: '/health' });
+    const feeds = await screen.findByRole('region', { name: 'Data feeds' });
+    expect(within(feeds).getAllByText('Not set up')).toHaveLength(1);
+    expect(within(feeds).getByText('DEMO lineups, DEMO stats')).toBeInTheDocument();
+
+    const table = within(screen.getByRole('region', { name: 'Bookmaker connections' })).getByRole('table');
+    expect(within(table).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Can it', 'DemoBook Alpha', 'DemoBook Beta']);
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+
+    const activity = screen.getByRole('region', { name: 'Recent activity' });
+    expect(within(activity).getAllByRole('listitem')).toHaveLength(20);
+    await user.click(within(activity).getByRole('button', { name: 'Show 5 more' }));
+    expect(within(activity).getAllByRole('listitem')).toHaveLength(25);
+    expect(within(activity).queryByRole('button', { name: /Show/ })).toBeNull();
   });
 });

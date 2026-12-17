@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { CornerDownRight } from 'lucide-react';
 import { SearchInput } from '../ui/Inputs';
 import { FruitIcon } from './FruitIcon';
-import { searchLeaves, type LeafLocation } from './settingsTree';
+import { searchLeaves, type LeafLocation } from './tree';
 
 /** Search box that finds any setting by name, description or everyday words, and jumps to it. */
 export function SettingsSearch({ onPick }: { onPick: (hit: LeafLocation) => void }) {

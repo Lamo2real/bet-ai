@@ -25,12 +25,12 @@ const StopIcon = STOP_ITEM.icon;
 const ACTIVE = '[aria-current="page"]';
 
 /**
- * Corner badge on the bar and the rail: neutral glass, mono number, "9+" above nine. The spoken label
- * always has the full count ("19 picks waiting for you").
+ * Corner badge on the bar and the rail: neutral glass, mono number, "99+" above 99 (the same count the
+ * sidebar shows). The spoken label always has the full count ("19 picks waiting for you").
  */
 function ItemBadge({ item, waiting }: { item: NavItem; waiting: number }) {
   if (item.key !== 'picks') return null;
-  return <Badge count={waiting} max={9} label="picks waiting for you" className="nav-badge" />;
+  return <Badge count={waiting} label="picks waiting for you" className="nav-badge" />;
 }
 
 /** Sidebar count: quiet mono text after the label ("Picks 19"). Spoken as "19 picks waiting for you". */
@@ -116,7 +116,7 @@ export function BottomNav() {
           </ul>
         </div>
       </LiquidGlass>
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
         <ul className="more-list">
           {palette ? (
             <li>

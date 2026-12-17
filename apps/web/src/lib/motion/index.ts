@@ -7,6 +7,7 @@ export { usePresence, PRESENCE_SAFETY_MS } from './usePresence';
 export type { Presence, PresenceState, PresenceOptions } from './usePresence';
 export { useFlip, playFlip, flipDelta } from './useFlip';
 export { useInViewOnce, hasBeenSeen } from './useInViewOnce';
+export { useSeenOnce, useNewKeys, resetSessionSeen } from './sessionSeen';
 export { useScrollingFlag, installScrollingFlag } from './useScrollingFlag';
 export { usePointerRim, installPointerRim, hasFinePointer } from './usePointerRim';
 export { diffDecimalString, decimalDirection } from './decimalDiff';

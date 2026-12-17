@@ -51,10 +51,15 @@ describe('AccountsPage', () => {
     renderWithProviders(<AccountsPage />, { route: '/accounts' });
     const wallet = await screen.findByRole('article', { name: 'Paper wallet' });
     // Screen readers get the exact server string once (the rolling copy is aria-hidden).
-    expect(within(wallet).getAllByText('EUR 545.88', { selector: '.visually-hidden' })).toHaveLength(2);
+    // Nothing is tied up, so "Free to bet" would only repeat the balance.
+    expect(within(wallet).getAllByText('EUR 545.88', { selector: '.visually-hidden' })).toHaveLength(1);
+    expect(within(wallet).queryByText('Free to bet')).toBeNull();
     expect(within(wallet).getByText('EUR 0.00', { selector: '.visually-hidden' })).toBeInTheDocument();
     const row = screen.getByRole('article', { name: 'DemoBook Alpha (fictional)' });
-    expect(within(row).getByText('Demo account. Nothing to connect.')).toBeInTheDocument();
+    // The demo note is said once, in the section head, not in every row.
+    expect(screen.getByText('Made-up demo accounts: nothing to connect and no money held.')).toBeInTheDocument();
+    expect(within(row).queryByText('Demo account. Nothing to connect.')).toBeNull();
+    expect(within(row).getByText(/What it can do/)).toBeInTheDocument();
     // Status said once: the DEMO chip, not also a "Demo account" chip.
     expect(within(row).queryByText('Demo account')).toBeNull();
     expect(screen.queryByRole('button', { name: /^(connect|remove access)$/i })).toBeNull();

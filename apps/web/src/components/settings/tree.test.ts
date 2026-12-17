@@ -3,7 +3,7 @@ import { setMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
 import { META_FIXTURE } from '../../test/metaFixture';
 import { getAt, hasPath, patchFor, patchForMany, setAt } from './paths';
-import { allLeaves, fractionToSlider, getSettingsField, searchLeaves, sliderToFraction } from './settingsTree';
+import { allLeaves, fractionToSlider, getSettingsField, searchLeaves, sliderToFraction } from './tree';
 import { branchDefaults, dangerFor } from './editor';
 
 const DEFAULT_SETTINGS: Settings = META_FIXTURE.defaultSettings;
@@ -20,10 +20,10 @@ function leafPaths(obj: unknown, prefix = ''): string[] {
 describe('settings tree structure', () => {
   it('has the four orchards in order, numbered, each with its own fruit', () => {
     expect(getSettingsField().map((o) => [o.number, o.id, o.title, o.fruit])).toEqual([
-      [1, 'money', 'Money & Safety', 'apple'],
-      [2, 'picks', 'Picks & Strategy', 'pear'],
-      [3, 'alerts', 'Accounts & Alerts', 'orange'],
-      [4, 'appearance', 'Look & Feel', 'lemon'],
+      [1, 'money', 'Money and safety', 'apple'],
+      [2, 'picks', 'Picks and strategy', 'pear'],
+      [3, 'alerts', 'Accounts and alerts', 'orange'],
+      [4, 'appearance', 'Look and feel', 'lemon'],
     ]);
     expect(getSettingsField().map((o) => o.id)).toEqual([...META_FIXTURE.settingsSections]);
   });
@@ -50,10 +50,12 @@ describe('settings tree structure', () => {
     }
   });
 
-  it('every leaf has help text, a description and a fruit sentence for its default value', () => {
+  it('every leaf has a description and a fruit sentence for its default value, and help only when it says more', () => {
     for (const { leaf } of allLeaves()) {
       const v = getAt(DEFAULT_SETTINGS, leaf.path);
-      expect(leaf.help.length, leaf.id).toBeGreaterThan(15);
+      if (leaf.help !== undefined) {
+        expect(leaf.help.length, leaf.id).toBeGreaterThan(15);
+      }
       expect(leaf.description.length, leaf.id).toBeGreaterThan(5);
       const fruit = leaf.fruit(v, S);
       expect(typeof fruit).toBe('string');
@@ -67,7 +69,8 @@ describe('settings tree structure', () => {
   it('every user-facing setting in core is reachable from some leaf', () => {
     const bound = new Set(allLeaves().map((l) => l.leaf.path));
     // Fixed values the user cannot change: alerts in the app are always on, odds are always decimal.
-    const fixed = new Set(['alerts.inApp', 'appearance.oddsFormat']);
+    // The email address and Telegram chat are for channels that are not built yet (shown locked).
+    const fixed = new Set(['alerts.inApp', 'appearance.oddsFormat', 'alerts.channels.email.address', 'alerts.channels.telegram.chatId']);
     const missing = leafPaths(DEFAULT_SETTINGS).filter((p) => !fixed.has(p) && !bound.has(p));
     expect(missing).toEqual([]);
   });
@@ -75,9 +78,9 @@ describe('settings tree structure', () => {
   it('no text uses em dashes, en dashes or double hyphens', () => {
     const texts = allLeaves().flatMap(({ leaf }) => {
       const v = getAt(DEFAULT_SETTINGS, leaf.path);
-      return [leaf.title, leaf.description, leaf.help, leaf.fruit(v, S), leaf.summary(v, S)];
+      return [leaf.title, leaf.description, leaf.help ?? '', leaf.fruit(v, S), leaf.summary(v, S)];
     });
-    const tree = getSettingsField().flatMap((o) => [o.title, o.description, ...o.trees.flatMap((t) => [t.title, t.description, ...t.branches.flatMap((b) => [b.title, b.description])])]);
+    const tree = getSettingsField().flatMap((o) => [o.title, o.description, ...o.trees.flatMap((t) => [t.title, t.description, ...t.branches.flatMap((b) => [b.title, b.description ?? ''])])]);
     for (const t of [...texts, ...tree]) expect(t).not.toMatch(/—|–|--/);
   });
 
@@ -180,6 +183,25 @@ describe('danger rules', () => {
       .filter((k) => k !== 'defender-to-attacker')
       .reduce<Settings>((acc, k) => setAt(acc, `picks.strategies.${k}`, false), S);
     expect(dangerFor(leaf, false, othersOff)?.title).toBe('Turn off every strategy?');
+  });
+
+  it('alert channels that are not built are shown locked as "coming later", with no address fields', () => {
+    const ctx = { accounts: [], accountsLoaded: true, competitions: [], liveUnlocked: false };
+    const channels = allLeaves().filter((l) => l.tree.id === 'channels');
+    expect(channels.map((l) => l.leaf.title)).toEqual(['Email alerts', 'Push alerts', 'Telegram alerts']);
+    for (const { leaf, branch } of channels) {
+      expect(branch.title).toBe('Coming later');
+      expect(leaf.disabledReason?.(S, ctx)).toMatch(/^Coming later\./);
+    }
+  });
+
+  it('a branch with one leaf has the same name as the leaf and no description of its own', () => {
+    // Ready now and Coming later group strategies or channels: they keep their group name.
+    for (const { branch, leaf } of allLeaves()) {
+      if (branch.leaves.length !== 1 || branch.id === 'ready' || branch.id === 'later') continue;
+      expect(branch.title, branch.id).toBe(leaf.title);
+      expect(branch.description, branch.id).toBeUndefined();
+    }
   });
 
   it('designed strategies are visible but locked as "coming later"', () => {
