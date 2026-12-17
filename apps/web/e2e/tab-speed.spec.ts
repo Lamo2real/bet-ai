@@ -52,8 +52,7 @@ async function timeTab(page: Page, to: string, opts: { hover?: boolean; own?: st
         break;
       }
     }
-    const before = performance
-      .getEntriesByType('resource')
+    const before = (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
       .filter((e) => contentMs !== null && e.startTime - t0 < contentMs);
     const api = before.filter((e) => e.name.includes('/v1/') && e.responseEnd - t0 <= contentMs!);
     const otherPages = before
