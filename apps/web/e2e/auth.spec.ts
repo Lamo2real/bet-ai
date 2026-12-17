@@ -39,6 +39,10 @@ async function installFake(page: Page, users: FakeUser[] = [{ ...OWNER }]): Prom
     },
   );
 
+  // The one outside read the app makes on its own: the desktop download button asks the GitHub API
+  // which installers exist. It is not a sign-in page, so answer it as offline instead of failing.
+  await page.route('https://api.github.com/**', (route) => route.abort('internetdisconnected'));
+
   await page.route('**/config.json', (route) =>
     route.fulfill({
       contentType: 'application/json',
