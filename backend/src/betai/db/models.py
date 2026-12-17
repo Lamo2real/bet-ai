@@ -648,8 +648,8 @@ class Recommendation(Base):
     confidence: Mapped[int] = mapped_column(Integer, nullable=False)
     confidence_factors: Mapped[Any] = mapped_column(JSONB, nullable=False)
     proposed_stake: Mapped[Decimal] = mapped_column(MONEY, nullable=False)
-    # Short plain line on how the stake was sized ("Quarter Kelly: 3.5% of bankroll, cut to the
-    # 1% cap") and which cap cut it. NULL on tips made before migration 0008.
+    # Short plain line on how the stake was sized ("Sized to 3.5% of your money, capped at your
+    # 1% limit") and which cap cut it. NULL on tips made before migration 0008.
     stake_explanation: Mapped[str | None] = mapped_column(Text)
     stake_capped_by: Mapped[str | None] = mapped_column(Text)
     potential_return: Mapped[Decimal] = mapped_column(MONEY, nullable=False)

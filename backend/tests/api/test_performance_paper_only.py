@@ -1,18 +1,15 @@
-"""L4: the paper performance dashboard never mixes in LIVE intents, bets or settlements."""
+"""The paper performance dashboard never mixes in LIVE intents, bets or settlements."""
 
 from __future__ import annotations
 
 import datetime as dt
 import uuid
-from collections.abc import Callable
 from decimal import Decimal
 
 from sqlalchemy import select
 
-from apihelpers import ApiEnv, at, awaiting_tips
+from apihelpers import Make, at, awaiting_tips
 from betai.db import models as m
-
-Make = Callable[..., ApiEnv]
 
 
 def test_a_live_settled_bet_does_not_change_the_paper_performance(env_factory: Make) -> None:

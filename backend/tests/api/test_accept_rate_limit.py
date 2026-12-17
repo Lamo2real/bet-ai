@@ -6,23 +6,17 @@ leaves no trace: no bet intent, no audit event, the tip stays where it was.
 
 from __future__ import annotations
 
-import uuid
-from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy import func, select
 
-from apihelpers import ApiEnv, accept, awaiting_tips
+from apihelpers import ApiEnv, Make, accept, accept_body, awaiting_tips, limits, parse
 from betai.api.auth import TokenClaims
 from betai.api.config import CognitoConfig, make_test_config
 from betai.api.deps import RateLimits
 from betai.api.middleware import RequestLimiter
 from betai.core.schemas import ApiError, Recommendation
 from betai.db import models as m
-
-Make = Callable[..., ApiEnv]
-
-HIGH = 100_000
 
 COGNITO = make_test_config(stage="dev", auth_mode="cognito", cognito=CognitoConfig("eu-north-1_x", "client"))
 
@@ -36,15 +30,6 @@ class TwoUsers:
         if token == "token-b":
             return TokenClaims(sub="other-user-sub", username="blair")
         raise ValueError("invalid")
-
-
-def limits(*, accept_user: int = HIGH, reject_user: int = HIGH, accept_ip: int = HIGH) -> RateLimits:
-    return RateLimits(
-        global_per_minute=HIGH,
-        accept_per_minute=accept_ip,
-        accept_per_user_per_minute=accept_user,
-        reject_per_user_per_minute=reject_user,
-    )
 
 
 def counts(env: ApiEnv) -> tuple[int, int]:
@@ -61,16 +46,8 @@ def rec_status(env: ApiEnv, rec_id: str) -> str:
         return str(row.status)
 
 
-def accept_as(env: ApiEnv, rec: Recommendation, token: str) -> Any:
-    return env.client.post(
-        f"/v1/recommendations/{rec.id}/accept",
-        headers={"authorization": f"Bearer {token}"},
-        json={
-            "idempotencyKey": str(uuid.uuid4()),
-            "seenOdds": rec.quote.odds,
-            "seenStake": {"amount": rec.proposed_stake.amount, "currency": rec.proposed_stake.currency},
-        },
-    )
+def bearer(token: str) -> dict[str, str]:
+    return {"authorization": f"Bearer {token}"}
 
 
 def assert_rate_limited(status: int, body: dict[str, Any]) -> None:
@@ -79,13 +56,8 @@ def assert_rate_limited(status: int, body: dict[str, Any]) -> None:
     assert err.code == "RATE_LIMITED"
 
 
-# ---------------------------------------------------------------------------
-# ACCEPT BET
-# ---------------------------------------------------------------------------
-
-
 def test_accept_clicks_under_the_per_user_limit_go_through(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_user=3))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_user_per_minute=3))
     tips = awaiting_tips(env)
     assert len(tips) >= 3
     for rec in tips[:3]:
@@ -95,7 +67,7 @@ def test_accept_clicks_under_the_per_user_limit_go_through(env_factory: Make) ->
 
 
 def test_accept_over_the_per_user_limit_is_429_with_retry_after_and_no_trace(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_user=2))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_user_per_minute=2))
     tips = awaiting_tips(env)
     assert len(tips) >= 3
     for rec in tips[:2]:
@@ -104,14 +76,7 @@ def test_accept_over_the_per_user_limit_is_429_with_retry_after_and_no_trace(env
     before = counts(env)
     status_before = rec_status(env, target.id)
 
-    res = env.client.post(
-        f"/v1/recommendations/{target.id}/accept",
-        json={
-            "idempotencyKey": str(uuid.uuid4()),
-            "seenOdds": target.quote.odds,
-            "seenStake": {"amount": target.proposed_stake.amount, "currency": target.proposed_stake.currency},
-        },
-    )
+    res = env.client.post(f"/v1/recommendations/{target.id}/accept", json=accept_body(target))
     assert_rate_limited(res.status_code, res.json())
     retry_after = int(res.headers["retry-after"])
     assert 1 <= retry_after <= 60
@@ -123,7 +88,7 @@ def test_accept_over_the_per_user_limit_is_429_with_retry_after_and_no_trace(env
 
 
 def test_refused_accept_clicks_do_not_extend_the_wait(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_user=1))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_user_per_minute=1))
     tips = awaiting_tips(env)
     assert accept(env, tips[0])[0] == 200
     for _ in range(5):
@@ -134,7 +99,7 @@ def test_refused_accept_clicks_do_not_extend_the_wait(env_factory: Make) -> None
 
 
 def test_malformed_accept_requests_do_not_use_up_clicks(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_user=2))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_user_per_minute=2))
     tips = awaiting_tips(env)
     for _ in range(5):
         res = env.client.post(f"/v1/recommendations/{tips[0].id}/accept", json={"bad": 1})
@@ -145,7 +110,7 @@ def test_malformed_accept_requests_do_not_use_up_clicks(env_factory: Make) -> No
 
 
 def test_malformed_dont_bet_requests_do_not_use_up_its_limit(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(reject_user=1))
+    env = env_factory(seeded=True, rate_limits=limits(reject_per_user_per_minute=1))
     tips = awaiting_tips(env)
     for _ in range(3):
         res = env.client.post(f"/v1/recommendations/{tips[0].id}/reject", json={"reason": 12345})
@@ -154,24 +119,26 @@ def test_malformed_dont_bet_requests_do_not_use_up_its_limit(env_factory: Make) 
 
 
 def test_each_user_has_their_own_accept_limit(env_factory: Make) -> None:
-    env = env_factory(seeded=True, config=COGNITO, verifier=TwoUsers(), rate_limits=limits(accept_user=2))
+    env = env_factory(
+        seeded=True, config=COGNITO, verifier=TwoUsers(), rate_limits=limits(accept_per_user_per_minute=2)
+    )
     tips = _tips_as(env, "token-a")
     assert len(tips) >= 3
 
     # User B uses up their own clicks (on tips that are not theirs, so 404, but still counted).
-    assert [accept_as(env, tips[0], "token-b").status_code for _ in range(3)] == [404, 404, 429]
+    assert [accept(env, tips[0], headers=bearer("token-b"))[0] for _ in range(3)] == [404, 404, 429]
 
     # User A is not affected by B's clicks.
-    first = accept_as(env, tips[0], "token-a")
-    assert first.status_code == 200 and first.json()["outcome"] == "SUBMITTED"
-    assert accept_as(env, tips[1], "token-a").status_code == 200
+    status, first = accept(env, tips[0], headers=bearer("token-a"))
+    assert status == 200 and first["outcome"] == "SUBMITTED"
+    assert accept(env, tips[1], headers=bearer("token-a"))[0] == 200
     before = counts(env)
-    assert_rate_limited(*_status_body(accept_as(env, tips[2], "token-a")))
+    assert_rate_limited(*accept(env, tips[2], headers=bearer("token-a")))
     assert counts(env) == before
 
 
 def test_the_per_address_accept_limit_still_applies(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_ip=1))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_minute=1))
     tips = awaiting_tips(env)
     assert accept(env, tips[0])[0] == 200
     res = accept(env, tips[1])
@@ -179,21 +146,18 @@ def test_the_per_address_accept_limit_still_applies(env_factory: Make) -> None:
 
 
 def test_a_signed_out_accept_is_401_not_429(env_factory: Make) -> None:
-    env = env_factory(seeded=True, config=COGNITO, verifier=TwoUsers(), rate_limits=limits(accept_user=1))
+    env = env_factory(
+        seeded=True, config=COGNITO, verifier=TwoUsers(), rate_limits=limits(accept_per_user_per_minute=1)
+    )
     rec = _tips_as(env, "token-a")[0]
-    codes = [accept_as(env, rec, "bad-token").status_code for _ in range(3)]
+    codes = [accept(env, rec, headers=bearer("bad-token"))[0] for _ in range(3)]
     assert codes == [401, 401, 401]
     # Signed-out attempts never count against the signed-in user.
-    assert accept_as(env, rec, "token-a").status_code == 200
-
-
-# ---------------------------------------------------------------------------
-# DON'T BET has its own bucket
-# ---------------------------------------------------------------------------
+    assert accept(env, rec, headers=bearer("token-a"))[0] == 200
 
 
 def test_dont_bet_still_works_when_accept_clicks_are_used_up(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(accept_user=1))
+    env = env_factory(seeded=True, rate_limits=limits(accept_per_user_per_minute=1))
     tips = awaiting_tips(env)
     assert accept(env, tips[0])[0] == 200
     assert accept(env, tips[1])[0] == 429
@@ -201,7 +165,7 @@ def test_dont_bet_still_works_when_accept_clicks_are_used_up(env_factory: Make) 
 
 
 def test_dont_bet_over_its_limit_is_429_and_does_not_block_accept(env_factory: Make) -> None:
-    env = env_factory(seeded=True, rate_limits=limits(reject_user=1))
+    env = env_factory(seeded=True, rate_limits=limits(reject_per_user_per_minute=1))
     tips = awaiting_tips(env)
     assert env.client.post(f"/v1/recommendations/{tips[0].id}/reject", json={}).status_code == 200
     before = counts(env)
@@ -212,11 +176,6 @@ def test_dont_bet_over_its_limit_is_429_and_does_not_block_accept(env_factory: M
     assert rec_status(env, tips[1].id) == "AWAITING_USER"
     # ACCEPT BET has its own bucket.
     assert accept(env, tips[1])[0] == 200
-
-
-# ---------------------------------------------------------------------------
-# The limiter itself
-# ---------------------------------------------------------------------------
 
 
 def test_acquire_records_in_all_buckets_or_in_none() -> None:
@@ -248,22 +207,7 @@ def test_default_per_user_accept_limit_is_stricter_than_the_per_address_one() ->
     assert d.reject_per_user_per_minute >= d.accept_per_user_per_minute
 
 
-# ---------------------------------------------------------------------------
-# helpers
-# ---------------------------------------------------------------------------
-
-
 def _tips_as(env: ApiEnv, token: str) -> list[Recommendation]:
-    from apihelpers import parse
-
-    res = env.client.get(
-        "/v1/recommendations",
-        params={"status": "AWAITING_USER"},
-        headers={"authorization": f"Bearer {token}"},
-    )
+    res = env.client.get("/v1/recommendations", params={"status": "AWAITING_USER"}, headers=bearer(token))
     assert res.status_code == 200, res.text
     return [parse(Recommendation, r) for r in res.json()["recommendations"]]
-
-
-def _status_body(res: Any) -> tuple[int, dict[str, Any]]:
-    return res.status_code, res.json()

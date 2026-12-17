@@ -118,6 +118,11 @@ ignore_missing_imports = true
 module = ["mangum", "mangum.*"]
 ignore_missing_imports = true
 
+# boto3 is imported lazily on AWS paths only; without boto3-stubs it is untyped.
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true
+
 [tool.pydantic-mypy]
 init_forbid_extra = true
 init_typed = true

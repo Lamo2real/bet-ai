@@ -375,7 +375,7 @@ class Recommendation(CamelModel):
     confidence_factors: list[ConfidenceFactor]
     proposed_stake: Money
     #: Short plain sentence on how the stake was sized, e.g.
-    #: "Quarter Kelly: 3.5% of bankroll, cut to the 1% cap". None on tips made before it existed.
+    #: "Sized to 3.5% of your money, capped at your 1% limit". None on tips made before it existed.
     stake_explanation: str | None = None
     #: Which cap cut the stake, if any (see ``StakeCap``).
     stake_capped_by: StakeCap | None = None

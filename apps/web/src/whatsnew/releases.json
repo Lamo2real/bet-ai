@@ -153,6 +153,12 @@
         "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
       },
       {
+        "id": "plain-pick-words",
+        "kind": "fixed",
+        "title": "Clearer words on picks and a working link in alerts",
+        "plain": "Messages about a bet now say pick, Accept bet and Don't bet, like the buttons. The line under each stake says in plain words how it was sized, for example Sized to 0.5% of your money or Capped at your 1% limit. Tapping an alert about a bet now opens that pick instead of a page that was not found."
+      },
+      {
         "id": "help-big-text",
         "kind": "fixed",
         "title": "The Help page fits a phone with big text",

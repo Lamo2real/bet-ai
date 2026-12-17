@@ -1,25 +1,18 @@
-"""L1 (currency change) and L2 (settings validation) regression tests."""
+"""A currency change is refused while the practice wallet uses another currency, and settings outside
+the documented bounds are refused with a plain 400."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from typing import Any
 
 import pytest
 from sqlalchemy import update
 
-from apihelpers import ApiEnv, accept, awaiting_tips
+from apihelpers import Make, accept, awaiting_tips
 from betai.core.schemas import Settings
 from betai.core.settings import default_settings
 from betai.db import models as m
 from betai.services.bets import paper_wallet
-
-Make = Callable[..., ApiEnv]
-
-
-# ---------------------------------------------------------------------------
-# L1
-# ---------------------------------------------------------------------------
 
 
 def test_changing_the_currency_is_refused_while_a_wallet_in_another_currency_exists(
@@ -54,10 +47,6 @@ def test_a_currency_mismatch_at_accept_time_is_blocked_not_a_500(env_factory: Ma
     assert out["outcome"] == "BLOCKED" and out["code"] == "CURRENCY_MISMATCH"
     assert "EUR" in out["reason"] and "USD" in out["reason"]
 
-
-# ---------------------------------------------------------------------------
-# L2
-# ---------------------------------------------------------------------------
 
 BAD_PATCHES: list[dict[str, Any]] = [
     {"money": {"limits": {"maxStakePerBet": "-5"}}},
