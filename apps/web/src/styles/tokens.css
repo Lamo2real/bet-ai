@@ -181,7 +181,7 @@
   --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
   --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
-  /* Soft accent glow, only on the sign-in and Try again buttons (.btn--glow). */
+  /* Soft accent glow (.btn--glow). Not used by any screen at the moment; kept for a later primary action. */
   --glow-accent: 0 10px 28px -10px color-mix(in srgb, var(--color-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent);
   --glow-accent-hover: 0 14px 34px -8px color-mix(in srgb, var(--color-accent) 65%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 34%, transparent);
   --glow-accent-pressed: 0 4px 12px -6px color-mix(in srgb, var(--color-accent) 40%, transparent);
@@ -249,7 +249,7 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moves, FLIP, shared elements, indicators */
   --ease-linear: linear; /* progress and time-left hairlines only */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* skeleton band only */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* skeleton band and the sign-in reading's slow drift only */
 
   /* Durations in 40 ms steps. */
   --dur-instant: 80ms; /* press (focus never transitions) */

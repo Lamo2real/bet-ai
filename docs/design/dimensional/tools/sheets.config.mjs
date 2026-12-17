@@ -539,66 +539,80 @@ export const SHEETS = [
   },
   {
     key: 'auth', dwg: 'UI-SCR-014', measure: 'auth', title: 'Sign-in screen',
-    scope: 'The first screen when sign-in is on, now the whole sign-in on bet-ai itself: lockup, serif headline with the one hand-drawn stroke, one line of copy, the Email and Password fields (recessed pills), the Sign in pill, Forgot your password, the reading line and the paper mode note. Measured with a faked config and no click.',
+    scope: 'The sign-in in its own style, not the inside of the app: a brand side (near black, the mark rebuilt at room size, the serif headline with the one hand-drawn stroke, one line of copy) and a solid form side with no card frame (Email and Password pills, the amber Sign in pill, Forgot your password, the paper mode note). Measured with a faked config and no click.',
     notes: [
-      [1, 'Card: glass panel from 480, w min(100%, 512), radius RP = 28, centred. FIXED (2026-12-16): under 480 there is no card (no box inside a box): the content sits on the backdrop with the gutter only, its top at safe-top + 32 on every step, so the wordmark never moves between steps.'],
-      [2, 'Card pad CP: 0 under 480 (gutter only), 40 / 32 / 32 from 480, 48 / 48 / 40 from 768. Phone landscape (under 500 tall): headline left, form right, sub-line hidden.'],
-      [3, 'Lockup to headline LH: 32 / 40 / 48 (same steps as CP). Mark 24, wordmark 36 serif, "ai" italic.'],
-      [4, 'Headline TH: Instrument Serif 400, text-hero 36 to 52, leading 1.04. The stroke under "decide" is 0.3 em tall, 0.12 em into the line, drawn once (560 ms); still under reduced motion.'],
-      [5, 'Headline to copy 16, copy to form FG = 24. Fields FH = max(48, 3em), pill, 16 px text (no iOS zoom), label 8 above, 16 between fields, 24 to the button. Show and Hide sit 4 inside the field end, 44 tall. Button T2 = max(48, 3em), pill. Forgot link 44 tall, 8 under the button. Later steps (new password, codes, reset) use the same card with a 44 tall Back row, a text-2xl serif title and no stroke.'],
-      [6, 'Reading line: 1 px, 24 under the button, tick 2 × 14 at 66.67 percent (was 10, read as a glitch). Errors: one look everywhere, the field error colour and weight with its icon; a wrong password marks the field (aria-invalid). The only line on the screen: the backdrop has none. Note 12 under it, text-xs muted (4.5:1).'],
-      [0, 'Two typefaces: the serif for the name and the headline, Geist for every control and number.'],
+      [1, 'Own style (2026-12-17): side by side from 960 wide and on phones held sideways (brand 1.12 fr, form 1 fr, brand sticky). Under 960 the brand side is a full-bleed top band. No glass, no card frame.'],
+      [2, 'Brand pad BP 48 side by side, the gutter on phones (safe-top + 16 on top). Lockup to headline LH clamp(48, 12 cqh, 144), 40 on phones.'],
+      [3, 'Headline TH: serif 400, 38 to 72, one stroke under "decide". Lede 16 under it. Two typefaces: serif for the name and titles, Geist for the rest.'],
+      [4, 'Picture: baseline BL, the amber reading RW on it at 5/9 (as in the mark), ruler ticks, dot grid. Builds by 0.8 s, then RW drifts (9 s loop).'],
+      [5, 'Form side: solid, content CW max 416. Fields and the solid amber Sign in pill 52 tall, field edge at 3:1, 16 between fields, 24 to the button.'],
+      [6, 'Phones: band 112 (72 on later steps), 40 on a touch phone once a field had focus, until the step changes.'],
     ],
     marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
     details: [
-      { label: 'DETAIL A · SIGN-IN CARD (DESKTOP)', el: (d) => glassFree(d.desktop.detail), opts: { radiusCode: 'RP' } },
-      { label: 'DETAIL B · SIGN-IN CARD (PHONE)', el: (d) => glassFree(d.phone.detail), opts: { radiusCode: 'R1' } },
+      { label: 'DETAIL A · FORM SIDE (DESKTOP)', el: (d) => d.desktop.detail, opts: { radiusCode: 'RB' } },
+      { label: 'DETAIL B · BRAND BAND (PHONE)', el: (d) => d.phone.parts?.['.auth-brand'], opts: { backdrop: /auth-scene/ } },
     ],
+    shadow: null,
+    // The form side has no glass, so the plan walk draws it empty: draw its content column and the note.
+    planExtra: (S, d, { X, Y }) => {
+      const vh = d.viewport[1];
+      for (const k of d.detail?.kids.filter((q) => q.depth === 1 && q.y < vh - 4) ?? []) {
+        const h = Math.min(k.h, vh - k.y - 2);
+        S.rect(X(k.x), Y(k.y), k.w * (X(1) - X(0)), h * (X(1) - X(0)), 0, 'slot');
+        if (k.w * (X(1) - X(0)) > 70 && h * (X(1) - X(0)) > 12) S.text(X(k.x) + 4, Y(k.y) + 9, /note/.test(k.name) ? 'TEXT SLOT · NOTE' : 'FORM SLOT · FILL', 'slott', 'start');
+      }
+    },
     layers: [
-      { name: 'CANVAS · BACKDROP', cls: 'inset', r: 0 },
-      { name: 'GLOW · WARM AND COOL', cls: 'phantom', r: 0 },
-      { name: 'GLASS PANEL · RP', cls: 'obj2', r: 18 },
-      { name: 'LOCKUP · HEADLINE · COPY', cls: 'phantom', r: 18, kids: [[14, 12, 70, 14], [14, 34, 170, 40], [14, 82, 150, 16]] },
-      { name: 'PILL · READING LINE', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug'], [14, 136, 172, 2, 0, 'slot']] },
+      { name: 'FORM SIDE · SOLID', cls: 'inset', r: 0 },
+      { name: 'BRAND SIDE · DOT GRID', cls: 'phantom', r: 0 },
+      { name: 'BASELINE · RULER · READING', cls: 'obj2', r: 0, kids: [[14, 120, 172, 2, 0, 'slot'], [110, 60, 10, 60, 0, 'hug']] },
+      { name: 'LOCKUP · HEADLINE · LEDE', cls: 'phantom', r: 0, kids: [[14, 12, 70, 14], [14, 34, 170, 40], [14, 82, 150, 16]] },
+      { name: 'FIELDS · SIGN IN PILL', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug']] },
     ],
-    radii: [['RP', 28], ['R1', 22], ['RB', 24]],
-    keyVars: [['CW', 'card min(100%, 512)'], ['CP', 'pad 32·24 → 48·48'], ['LH', 'lockup gap 32 → 48'], ['TH', 'hero 36 to 52'], ['FH · T2', 'field and button 48'], ['RP', 'panel 28 · 22 < 480']],
+    radii: [['RB', 26], ['RN', 16]],
+    keyVars: [['BP', 'brand pad 48 · gutter'], ['LH', 'lockup gap 40 to 144'], ['TH', 'headline 38 to 72'], ['RW', 'reading 14×76 to 40×30cqh'], ['FH · T2', 'field and button 52'], ['FW', 'form max 416']],
     tables: (data) => {
       const { phone: P, tablet: T, desktop: D } = data;
+      const brand = (d) => d.parts?.['.auth-brand'];
+      const bk = (d, re) => brand(d)?.kids.find((k) => re.test(k.name));
       const kid = (d, re) => d.detail?.kids.find((k) => re.test(k.name));
-      const gapAfter = (d, a, b) => {
-        const x = kid(d, a), y = kid(d, b);
+      const gapB = (d, a, b) => {
+        const x = bk(d, a), y = bk(d, b);
         return x && y ? px(y.y - (x.y + x.h)) : '[TBD]';
       };
-      const btn = (d) => kid(d, /^button/);
+      const size = (k) => (k ? `${Math.round(k.w)}×${Math.round(k.h)}` : '[TBD]');
       return [
-        ['CARD', [
-          ['CW', 'card w p/t/d', `${P.detail.w} / ${T.detail.w} / ${D.detail.w}`],
-          ['CH', 'card h p/t/d HUG', `${P.detail.h} / ${T.detail.h} / ${D.detail.h}`],
-          ['CP', 'pad top·side·bottom p/t/d', [P, T, D].map((d) => d.detail.pad.slice(0, 3).join('·')).join(' / ')],
-          ['GP', 'page gutter p', `${px(P.detail.x)}`],
-          ['LH', 'lockup to h1 p/t/d', `${gapAfter(P, /auth-card__brand/, /^h1/)} / ${gapAfter(T, /auth-card__brand/, /^h1/)} / ${gapAfter(D, /auth-card__brand/, /^h1/)}`],
-          ['HC', 'h1 to copy', `${gapAfter(D, /^h1/, /auth-card__text/)}`],
-          ['FG', 'copy to form p / d', '24 = space-6'],
-          ['FH', 'field h', 'max(48, 3em) = 48'],
-          ['FS', 'field to field · to button', '16 · 24'],
-          ['T2', 'button h', 'max(48, 3em) = 48'],
-          ['RL', 'button to reading line', '24 = space-6'],
-          ['NT', 'line to note', '12 = space-3'],
+        ['BRAND SIDE', [
+          ['BW', 'brand w×h phone', size(brand(P))],
+          ['BW', 'brand w×h desktop', size(brand(D))],
+          ['BP', 'pad top·side p / d', [P, D].map((d) => (brand(d) ? `${px(brand(d).pad[0])}·${px(brand(d).pad[3])}` : '[TBD]')).join(' / ')],
+          ['LH', 'lockup to h1 p/t/d', [P, T, D].map((d) => gapB(d, /auth-brand__lockup/, /auth-brand__title/)).join(' / ')],
+          ['HL', 'h1 to lede', gapB(D, /auth-brand__title/, /auth-brand__lede/)],
+          ['RW', 'reading w×h phone', size(bk(P, /auth-scene__tick/))],
+          ['RW', 'reading w×h desktop', size(bk(D, /auth-scene__tick/))],
+          ['BL', 'baseline h p / d', [P, D].map((d) => px(bk(d, /auth-scene__line/)?.h ?? 0)).join(' / ')],
+        ]],
+        ['FORM SIDE', [
+          ['FW', 'form side w p / d', `${P.detail.w} / ${D.detail.w}`],
+          ['FP', 'pad top·side p / d', [P, D].map((d) => `${px(d.detail.pad[0])}·${px(d.detail.pad[3])}`).join(' / ')],
+          ['CW', 'content w p / d', [P, D].map((d) => px(kid(d, /auth-card__content/)?.w ?? 0)).join(' / ')],
+          ['FH', 'field h', '52'],
+          ['FS', 'field gap · to button', '16 · 24'],
+          ['T2', 'button h', '52'],
+          ['NT', 'form to note · pad', '32 · 16'],
         ]],
         radiusTable([
-          ['RP', 'radius-xl (panel) ≥ 480', '28'],
-          ['R1', 'radius-lg (panel) < 480', '22'],
-          ['RB', 'button and field pill = h ÷ 2', '24'],
+          ['RB', 'button and field pill = h ÷ 2', '26'],
+          ['RN', 'notice, key box', '16'],
         ]),
         ['TYPE', [
           ['TH', 'headline p/t/d serif 400', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
           ['TW', 'wordmark serif 400', '36 (mark 24 × 1.5)'],
-          ['T4', 'copy Geist text-md', '16'],
-          ['TB', 'button Geist 600 text-lg', '17 to 19'],
+          ['TL', 'lede and copy Geist', '16'],
+          ['TS', 'step title serif 3xl', '30 to 44'],
           ['T5', 'note Geist text-xs', '12'],
         ]],
-        shadowTable('SHADOW-2', TOKENS.shadow2),
       ];
     },
   },

@@ -116719,23 +116719,23 @@
   "auth": {
    "phone": {
     "detail": {
-     "name": "div.lg.lg--panel",
-     "text": "bet-aiThe AI does the reading. You decid",
-     "x": 16,
-     "y": 32,
-     "w": 358,
-     "h": 594,
+     "name": "div.auth-card",
+     "text": "Sign in to bet-aiEmailPasswordShowSign i",
+     "x": 0,
+     "y": 364,
+     "w": 390,
+     "h": 480,
      "pad": [
-      0,
-      0,
-      0,
-      0
+      32,
+      16,
+      32,
+      16
      ],
      "gap": [
-      0,
-      0
+      "normal",
+      "normal"
      ],
-     "radius": 22,
+     "radius": 0,
      "border": 0,
      "font": 16,
      "weight": "420",
@@ -116747,11 +116747,11 @@
       {
        "depth": 1,
        "name": "div.auth-card__content",
-       "text": "bet-aiThe AI does the reading. You decid",
+       "text": "Sign in to bet-aiEmailPasswordShowSign i",
        "x": 16,
-       "y": 32,
+       "y": 396,
        "w": 358,
-       "h": 538,
+       "h": 343,
        "pad": [
         0,
         0,
@@ -116773,93 +116773,12 @@
       },
       {
        "depth": 2,
-       "name": "p.auth-card__brand",
-       "text": "bet-ai",
-       "x": 16,
-       "y": 32,
-       "w": 358,
-       "h": 36,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 16,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "h1.auth-card__title.auth-card__title--hero",
-       "text": "The AI does the reading. You decide.",
-       "x": 16,
-       "y": 100,
-       "w": 358,
-       "h": 82,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 36,
-       "weight": "400",
-       "lh": 37.44,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "p.auth-card__text",
-       "text": "It looks at every match and shows you it",
-       "x": 16,
-       "y": 198,
-       "w": 358,
-       "h": 50,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
        "name": "form.auth-form",
        "text": "Sign in",
        "x": 16,
-       "y": 272,
+       "y": 428,
        "w": 358,
-       "h": 298,
+       "h": 311,
        "pad": [
         0,
         0,
@@ -116884,11 +116803,11 @@
        "name": "p.auth-card__note",
        "text": "Practice bets only (paper mode). No real",
        "x": 16,
-       "y": 607,
+       "y": 771,
        "w": 358,
-       "h": 19,
+       "h": 36,
        "pad": [
-        0,
+        16,
         0,
         0,
         0
@@ -116898,7 +116817,7 @@
         "normal"
        ],
        "radius": 0,
-       "border": 0,
+       "border": 1,
        "font": 12,
        "weight": "420",
        "lh": 18.6,
@@ -116908,7 +116827,603 @@
       }
      ]
     },
-    "parts": {},
+    "parts": {
+     ".auth-brand": {
+      "name": "div.auth-brand",
+      "text": "bet-aiThe AI does the reading. You decid",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 364,
+      "pad": [
+       24,
+       16,
+       112,
+       16
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lockup",
+        "text": "bet-ai",
+        "x": 16,
+        "y": 24,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup",
+        "text": "bet-ai",
+        "x": 16,
+        "y": 24,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         12,
+         12
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.brand-mark",
+        "text": "",
+        "x": 16,
+        "y": 30,
+        "w": 27,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__line",
+        "text": "",
+        "x": 16,
+        "y": 51,
+        "w": 27,
+        "h": 3,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__tick",
+        "text": "",
+        "x": 31,
+        "y": 30,
+        "w": 6,
+        "h": 21,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__word",
+        "text": "bet-ai",
+        "x": 55,
+        "y": 24,
+        "w": 80,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__ai",
+        "text": "ai",
+        "x": 108,
+        "y": 18,
+        "w": 27,
+        "h": 47,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "h1.auth-brand__title",
+        "text": "The AI does the reading. You decide.",
+        "x": 16,
+        "y": 100,
+        "w": 299,
+        "h": 87,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "The AI does the reading.",
+        "x": 16,
+        "y": 100,
+        "w": 299,
+        "h": 40,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "You decide.",
+        "x": 16,
+        "y": 140,
+        "w": 299,
+        "h": 47,
+        "pad": [
+         0,
+         0,
+         7.6,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__keep",
+        "text": "decide.",
+        "x": 69,
+        "y": 134,
+        "w": 89,
+        "h": 50,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-mark",
+        "text": "decide",
+        "x": 69,
+        "y": 134,
+        "w": 81,
+        "h": 50,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.auth-mark__stroke",
+        "text": "",
+        "x": 67,
+        "y": 179,
+        "w": 81,
+        "h": 11,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__taper",
+        "text": "",
+        "x": 68,
+        "y": 181,
+        "w": 79,
+        "h": 7,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__main",
+        "text": "",
+        "x": 68,
+        "y": 181,
+        "w": 79,
+        "h": 7,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 38,
+        "weight": "400",
+        "lh": 39.52,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lede",
+        "text": "It looks at every match and shows you it",
+        "x": 16,
+        "y": 203,
+        "w": 358,
+        "h": 50,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "div.auth-scene",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 364,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__grid",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 364,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__ruler",
+        "text": "",
+        "x": 0,
+        "y": 350,
+        "w": 390,
+        "h": 12,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__line",
+        "text": "",
+        "x": 0,
+        "y": 362,
+        "w": 390,
+        "h": 2,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__tick",
+        "text": "",
+        "x": 217,
+        "y": 286,
+        "w": 14,
+        "h": 76,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       }
+      ]
+     }
+    },
     "viewport": [
      390,
      844
@@ -116923,12 +117438,12 @@
     "download": null,
     "topbarStatus": null,
     "h1": {
-     "name": "h1.auth-card__title.auth-card__title--hero",
+     "name": "h1.auth-brand__title",
      "text": "The AI does the reading. You decide.",
      "x": 16,
      "y": 100,
-     "w": 358,
-     "h": 82,
+     "w": 299,
+     "h": 87,
      "pad": [
       0,
       0,
@@ -116941,26 +117456,26 @@
      ],
      "radius": 0,
      "border": 0,
-     "font": 36,
+     "font": 38,
      "weight": "400",
-     "lh": 37.44,
+     "lh": 39.52,
      "minH": "auto",
      "display": "block",
      "gtc": "none"
     },
     "column": null,
     "main": {
-     "name": "main.auth-screen",
+     "name": "main.auth-stage",
      "text": "bet-aiThe AI does the reading. You decid",
      "x": 0,
      "y": 0,
      "w": 390,
      "h": 844,
      "pad": [
-      32,
-      16,
-      24,
-      16
+      0,
+      0,
+      0,
+      0
      ],
      "gap": [
       "normal",
@@ -116973,20 +117488,20 @@
      "lh": 24.8,
      "minH": 844,
      "display": "grid",
-     "gtc": "358px"
+     "gtc": "390px"
     },
     "scope": {
-     "name": "main.auth-screen",
+     "name": "main.auth-stage",
      "text": "bet-aiThe AI does the reading. You decid",
      "x": 0,
      "y": 0,
      "w": 390,
      "h": 844,
      "pad": [
-      32,
-      16,
-      24,
-      16
+      0,
+      0,
+      0,
+      0
      ],
      "gap": [
       "normal",
@@ -116999,49 +117514,22 @@
      "lh": 24.8,
      "minH": 844,
      "display": "grid",
-     "gtc": "358px"
+     "gtc": "390px"
     },
     "blocks": [
      {
       "depth": 0,
-      "name": "div.lg.lg--panel",
+      "name": "div.auth-brand",
       "text": "bet-aiThe AI does the reading. You decid",
-      "x": 16,
-      "y": 32,
-      "w": 358,
-      "h": 594,
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 364,
       "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       0,
-       0
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__content",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 16,
-      "y": 32,
-      "w": 358,
-      "h": 538,
-      "pad": [
-       0,
-       0,
-       0,
-       0
+       24,
+       16,
+       112,
+       16
       ],
       "gap": [
        "normal",
@@ -117057,12 +117545,12 @@
       "gtc": "none"
      },
      {
-      "depth": 2,
-      "name": "p.auth-card__brand",
+      "depth": 1,
+      "name": "p.auth-brand__lockup",
       "text": "bet-ai",
       "x": 16,
-      "y": 32,
-      "w": 358,
+      "y": 24,
+      "w": 119,
       "h": 36,
       "pad": [
        0,
@@ -117084,11 +117572,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 2,
       "name": "span.brand-lockup",
       "text": "bet-ai",
       "x": 16,
-      "y": 32,
+      "y": 24,
       "w": 119,
       "h": 36,
       "pad": [
@@ -117111,11 +117599,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
+      "depth": 3,
       "name": "svg.brand-mark",
       "text": "",
       "x": 16,
-      "y": 38,
+      "y": 30,
       "w": 27,
       "h": 24,
       "pad": [
@@ -117139,10 +117627,64 @@
      },
      {
       "depth": 4,
+      "name": "rect.brand-mark__line",
+      "text": "",
+      "x": 16,
+      "y": 51,
+      "w": 27,
+      "h": 3,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "rect.brand-mark__tick",
+      "text": "",
+      "x": 31,
+      "y": 30,
+      "w": 6,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
       "name": "span.brand-lockup__word",
       "text": "bet-ai",
       "x": 55,
-      "y": 32,
+      "y": 24,
       "w": 80,
       "h": 36,
       "pad": [
@@ -117165,93 +117707,12 @@
       "gtc": "none"
      },
      {
-      "depth": 2,
-      "name": "h1.auth-card__title.auth-card__title--hero",
-      "text": "The AI does the reading. You decide.",
-      "x": 16,
-      "y": 100,
-      "w": 358,
-      "h": 82,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 36,
-      "weight": "400",
-      "lh": 37.44,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "The AI does the reading.",
-      "x": 16,
-      "y": 100,
-      "w": 358,
-      "h": 37,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 36,
-      "weight": "400",
-      "lh": 37.44,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "You decide.",
-      "x": 16,
-      "y": 137,
-      "w": 358,
-      "h": 45,
-      "pad": [
-       0,
-       0,
-       7.2,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 36,
-      "weight": "400",
-      "lh": 37.44,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
       "depth": 4,
-      "name": "span.auth-card__keep",
-      "text": "decide.",
-      "x": 66,
-      "y": 132,
-      "w": 84,
+      "name": "span.brand-lockup__ai",
+      "text": "ai",
+      "x": 108,
+      "y": 18,
+      "w": 27,
       "h": 47,
       "pad": [
        0,
@@ -117267,17 +117728,152 @@
       "border": 0,
       "font": 36,
       "weight": "400",
-      "lh": 37.44,
+      "lh": 36,
       "minH": 0,
       "display": "inline",
       "gtc": "none"
      },
      {
+      "depth": 1,
+      "name": "h1.auth-brand__title",
+      "text": "The AI does the reading. You decide.",
+      "x": 16,
+      "y": 100,
+      "w": 299,
+      "h": 87,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 38,
+      "weight": "400",
+      "lh": 39.52,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
       "depth": 2,
-      "name": "p.auth-card__text",
+      "name": "span.auth-card__line",
+      "text": "The AI does the reading.",
+      "x": 16,
+      "y": 100,
+      "w": 299,
+      "h": 40,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 38,
+      "weight": "400",
+      "lh": 39.52,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-card__line",
+      "text": "You decide.",
+      "x": 16,
+      "y": 140,
+      "w": 299,
+      "h": 47,
+      "pad": [
+       0,
+       0,
+       7.6,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 38,
+      "weight": "400",
+      "lh": 39.52,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.auth-card__keep",
+      "text": "decide.",
+      "x": 69,
+      "y": 134,
+      "w": 89,
+      "h": 50,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 38,
+      "weight": "400",
+      "lh": 39.52,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.auth-mark",
+      "text": "decide",
+      "x": 69,
+      "y": 134,
+      "w": 81,
+      "h": 50,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 38,
+      "weight": "400",
+      "lh": 39.52,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "p.auth-brand__lede",
       "text": "It looks at every match and shows you it",
       "x": 16,
-      "y": 198,
+      "y": 203,
       "w": 358,
       "h": 50,
       "pad": [
@@ -117300,175 +117896,40 @@
       "gtc": "none"
      },
      {
+      "depth": 1,
+      "name": "div.auth-scene",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 364,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
       "depth": 2,
-      "name": "form.auth-form",
-      "text": "Sign in",
-      "x": 16,
-      "y": 272,
-      "w": 358,
-      "h": 298,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "Email",
-      "x": 16,
-      "y": 272,
-      "w": 358,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Email",
-      "x": 16,
-      "y": 272,
-      "w": 358,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input.auth-input",
+      "name": "span.auth-scene__grid",
       "text": "",
-      "x": 16,
-      "y": 301,
-      "w": 358,
-      "h": 48,
-      "pad": [
-       1,
-       20,
-       1,
-       20
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 20,
-      "minH": 48,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "PasswordShow",
-      "x": 16,
-      "y": 365,
-      "w": 358,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Password",
-      "x": 16,
-      "y": 365,
-      "w": 358,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.auth-input-wrap",
-      "text": "Show",
-      "x": 16,
-      "y": 395,
-      "w": 358,
-      "h": 48,
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 364,
       "pad": [
        0,
        0,
@@ -117484,99 +117945,18 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 3,
-      "name": "button.btn.btn--primary",
-      "text": "Sign in",
-      "x": 16,
-      "y": 467,
-      "w": 358,
-      "h": 51,
-      "pad": [
-       8,
-       24,
-       8,
-       24
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 17,
-      "weight": "600",
-      "lh": 18.7,
-      "minH": 51,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.btn__label",
-      "text": "Sign in",
-      "x": 167,
-      "y": 483,
-      "w": 56,
-      "h": 19,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 17,
-      "weight": "600",
-      "lh": 18.7,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.auth-link",
-      "text": "Forgot your password?",
-      "x": 107,
-      "y": 526,
-      "w": 176,
-      "h": 44,
-      "pad": [
-       1,
-       12,
-       1,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 14,
-      "weight": "540",
-      "lh": 21.7,
-      "minH": 44,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__reading",
+      "depth": 2,
+      "name": "span.auth-scene__ruler",
       "text": "",
-      "x": 16,
-      "y": 594,
-      "w": 358,
-      "h": 1,
+      "x": 0,
+      "y": 350,
+      "w": 390,
+      "h": 12,
       "pad": [
        0,
        0,
@@ -117592,18 +117972,18 @@
       "font": 16,
       "weight": "420",
       "lh": 24.8,
-      "minH": "auto",
+      "minH": 0,
       "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 1,
-      "name": "p.auth-card__note",
-      "text": "Practice bets only (paper mode). No real",
-      "x": 16,
-      "y": 607,
-      "w": 358,
-      "h": 19,
+      "depth": 2,
+      "name": "span.auth-scene__line",
+      "text": "",
+      "x": 0,
+      "y": 362,
+      "w": 390,
+      "h": 2,
       "pad": [
        0,
        0,
@@ -117616,51 +117996,51 @@
       ],
       "radius": 0,
       "border": 0,
-      "font": 12,
+      "font": 16,
       "weight": "420",
-      "lh": 18.6,
-      "minH": "auto",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__tick",
+      "text": "",
+      "x": 217,
+      "y": 286,
+      "w": 14,
+      "h": 76,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
       "display": "block",
       "gtc": "none"
      }
     ],
-    "panels": [
-     {
-      "name": "div.lg.lg--panel",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 16,
-      "y": 32,
-      "w": 358,
-      "h": 594,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       0,
-       0
-      ],
-      "radius": 22,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     }
-    ],
+    "panels": [],
     "headings": [],
     "buttons": [
      {
       "name": "button.btn.btn--primary",
       "text": "Sign in",
       "x": 16,
-      "y": 467,
+      "y": 632,
       "w": 358,
-      "h": 51,
+      "h": 55,
       "pad": [
        8,
        24,
@@ -117676,7 +118056,7 @@
       "font": 17,
       "weight": "600",
       "lh": 18.7,
-      "minH": 51,
+      "minH": 55.25,
       "display": "flex",
       "gtc": "none"
      }
@@ -117686,23 +118066,23 @@
    },
    "tablet": {
     "detail": {
-     "name": "div.lg.lg--panel",
-     "text": "bet-aiThe AI does the reading. You decid",
-     "x": 161,
-     "y": 211,
-     "w": 512,
+     "name": "div.auth-card",
+     "text": "Sign in to bet-aiEmailPasswordShowSign i",
+     "x": 0,
+     "y": 421,
+     "w": 834,
      "h": 691,
      "pad": [
       48,
-      48,
-      40,
-      48
+      22.94,
+      32,
+      22.94
      ],
      "gap": [
-      0,
-      0
+      "normal",
+      "normal"
      ],
-     "radius": 28,
+     "radius": 0,
      "border": 0,
      "font": 16,
      "weight": "420",
@@ -117713,66 +118093,12 @@
      "kids": [
       {
        "depth": 1,
-       "name": "span.lg__refract",
-       "text": "",
-       "x": 161,
-       "y": 211,
-       "w": 512,
-       "h": 691,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 28,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "span.lg__lite",
-       "text": "",
-       "x": 161,
-       "y": 211,
-       "w": 512,
-       "h": 691,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 28,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
        "name": "div.auth-card__content",
-       "text": "bet-aiThe AI does the reading. You decid",
+       "text": "Sign in to bet-aiEmailPasswordShowSign i",
        "x": 209,
-       "y": 259,
+       "y": 469,
        "w": 416,
-       "h": 547,
+       "h": 346,
        "pad": [
         0,
         0,
@@ -117794,93 +118120,12 @@
       },
       {
        "depth": 2,
-       "name": "p.auth-card__brand",
-       "text": "bet-ai",
-       "x": 209,
-       "y": 259,
-       "w": 416,
-       "h": 36,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 16,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "h1.auth-card__title.auth-card__title--hero",
-       "text": "The AI does the reading. You decide.",
-       "x": 209,
-       "y": 343,
-       "w": 416,
-       "h": 97,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 42.42,
-       "weight": "400",
-       "lh": 44.11,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "p.auth-card__text",
-       "text": "It looks at every match and shows you it",
-       "x": 209,
-       "y": 455,
-       "w": 416,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
        "name": "form.auth-form",
        "text": "Sign in",
        "x": 209,
-       "y": 504,
+       "y": 501,
        "w": 416,
-       "h": 302,
+       "h": 314,
        "pad": [
         0,
         0,
@@ -117905,11 +118150,11 @@
        "name": "p.auth-card__note",
        "text": "Practice bets only (paper mode). No real",
        "x": 209,
-       "y": 843,
+       "y": 847,
        "w": 416,
-       "h": 19,
+       "h": 36,
        "pad": [
-        0,
+        16,
         0,
         0,
         0
@@ -117919,7 +118164,7 @@
         "normal"
        ],
        "radius": 0,
-       "border": 0,
+       "border": 1,
        "font": 12,
        "weight": "420",
        "lh": 18.6,
@@ -117929,7 +118174,603 @@
       }
      ]
     },
-    "parts": {},
+    "parts": {
+     ".auth-brand": {
+      "name": "div.auth-brand",
+      "text": "bet-aiThe AI does the reading. You decid",
+      "x": 0,
+      "y": 0,
+      "w": 834,
+      "h": 421,
+      "pad": [
+       24,
+       209,
+       168,
+       209
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lockup",
+        "text": "bet-ai",
+        "x": 209,
+        "y": 24,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup",
+        "text": "bet-ai",
+        "x": 209,
+        "y": 24,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         12,
+         12
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.brand-mark",
+        "text": "",
+        "x": 209,
+        "y": 30,
+        "w": 27,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__line",
+        "text": "",
+        "x": 209,
+        "y": 51,
+        "w": 27,
+        "h": 3,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__tick",
+        "text": "",
+        "x": 224,
+        "y": 30,
+        "w": 6,
+        "h": 21,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__word",
+        "text": "bet-ai",
+        "x": 248,
+        "y": 24,
+        "w": 80,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__ai",
+        "text": "ai",
+        "x": 301,
+        "y": 18,
+        "w": 27,
+        "h": 47,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "h1.auth-brand__title",
+        "text": "The AI does the reading. You decide.",
+        "x": 209,
+        "y": 100,
+        "w": 388,
+        "h": 112,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "The AI does the reading.",
+        "x": 209,
+        "y": 100,
+        "w": 388,
+        "h": 51,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "You decide.",
+        "x": 209,
+        "y": 151,
+        "w": 388,
+        "h": 61,
+        "pad": [
+         0,
+         0,
+         9.84,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__keep",
+        "text": "decide.",
+        "x": 277,
+        "y": 144,
+        "w": 115,
+        "h": 64,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-mark",
+        "text": "decide",
+        "x": 277,
+        "y": 144,
+        "w": 105,
+        "h": 64,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.auth-mark__stroke",
+        "text": "",
+        "x": 276,
+        "y": 202,
+        "w": 105,
+        "h": 15,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__taper",
+        "text": "",
+        "x": 277,
+        "y": 205,
+        "w": 103,
+        "h": 9,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__main",
+        "text": "",
+        "x": 277,
+        "y": 204,
+        "w": 103,
+        "h": 9,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 49.22,
+        "weight": "400",
+        "lh": 51.19,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lede",
+        "text": "It looks at every match and shows you it",
+        "x": 209,
+        "y": 228,
+        "w": 366,
+        "h": 25,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "div.auth-scene",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 834,
+        "h": 421,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__grid",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 834,
+        "h": 421,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__ruler",
+        "text": "",
+        "x": 0,
+        "y": 407,
+        "w": 834,
+        "h": 12,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__line",
+        "text": "",
+        "x": 0,
+        "y": 419,
+        "w": 834,
+        "h": 2,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__tick",
+        "text": "",
+        "x": 463,
+        "y": 291,
+        "w": 20,
+        "h": 128,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       }
+      ]
+     }
+    },
     "viewport": [
      834,
      1112
@@ -117944,12 +118785,12 @@
     "download": null,
     "topbarStatus": null,
     "h1": {
-     "name": "h1.auth-card__title.auth-card__title--hero",
+     "name": "h1.auth-brand__title",
      "text": "The AI does the reading. You decide.",
      "x": 209,
-     "y": 343,
-     "w": 416,
-     "h": 97,
+     "y": 100,
+     "w": 388,
+     "h": 112,
      "pad": [
       0,
       0,
@@ -117962,26 +118803,26 @@
      ],
      "radius": 0,
      "border": 0,
-     "font": 42.42,
+     "font": 49.22,
      "weight": "400",
-     "lh": 44.11,
+     "lh": 51.19,
      "minH": "auto",
      "display": "block",
      "gtc": "none"
     },
     "column": null,
     "main": {
-     "name": "main.auth-screen",
+     "name": "main.auth-stage",
      "text": "bet-aiThe AI does the reading. You decid",
      "x": 0,
      "y": 0,
      "w": 834,
      "h": 1112,
      "pad": [
-      24,
-      22.94,
-      24,
-      22.94
+      0,
+      0,
+      0,
+      0
      ],
      "gap": [
       "normal",
@@ -117994,20 +118835,20 @@
      "lh": 24.8,
      "minH": 1112,
      "display": "grid",
-     "gtc": "788.125px"
+     "gtc": "834px"
     },
     "scope": {
-     "name": "main.auth-screen",
+     "name": "main.auth-stage",
      "text": "bet-aiThe AI does the reading. You decid",
      "x": 0,
      "y": 0,
      "w": 834,
      "h": 1112,
      "pad": [
-      24,
-      22.94,
-      24,
-      22.94
+      0,
+      0,
+      0,
+      0
      ],
      "gap": [
       "normal",
@@ -118020,103 +118861,22 @@
      "lh": 24.8,
      "minH": 1112,
      "display": "grid",
-     "gtc": "788.125px"
+     "gtc": "834px"
     },
     "blocks": [
      {
       "depth": 0,
-      "name": "div.lg.lg--panel",
+      "name": "div.auth-brand",
       "text": "bet-aiThe AI does the reading. You decid",
-      "x": 161,
-      "y": 211,
-      "w": 512,
-      "h": 691,
+      "x": 0,
+      "y": 0,
+      "w": 834,
+      "h": 421,
       "pad": [
-       48,
-       48,
-       40,
-       48
-      ],
-      "gap": [
-       0,
-       0
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "span.lg__refract",
-      "text": "",
-      "x": 161,
-      "y": 211,
-      "w": 512,
-      "h": 691,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "span.lg__lite",
-      "text": "",
-      "x": 161,
-      "y": 211,
-      "w": 512,
-      "h": 691,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__content",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 209,
-      "y": 259,
-      "w": 416,
-      "h": 547,
-      "pad": [
-       0,
-       0,
-       0,
-       0
+       24,
+       209,
+       168,
+       209
       ],
       "gap": [
        "normal",
@@ -118132,12 +118892,12 @@
       "gtc": "none"
      },
      {
-      "depth": 2,
-      "name": "p.auth-card__brand",
+      "depth": 1,
+      "name": "p.auth-brand__lockup",
       "text": "bet-ai",
       "x": 209,
-      "y": 259,
-      "w": 416,
+      "y": 24,
+      "w": 119,
       "h": 36,
       "pad": [
        0,
@@ -118159,11 +118919,11 @@
       "gtc": "none"
      },
      {
-      "depth": 3,
+      "depth": 2,
       "name": "span.brand-lockup",
       "text": "bet-ai",
       "x": 209,
-      "y": 259,
+      "y": 24,
       "w": 119,
       "h": 36,
       "pad": [
@@ -118186,11 +118946,11 @@
       "gtc": "none"
      },
      {
-      "depth": 4,
+      "depth": 3,
       "name": "svg.brand-mark",
       "text": "",
       "x": 209,
-      "y": 265,
+      "y": 30,
       "w": 27,
       "h": 24,
       "pad": [
@@ -118214,1060 +118974,12 @@
      },
      {
       "depth": 4,
-      "name": "span.brand-lockup__word",
-      "text": "bet-ai",
-      "x": 248,
-      "y": 259,
-      "w": 80,
-      "h": 36,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 36,
-      "weight": "400",
-      "lh": 36,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "h1.auth-card__title.auth-card__title--hero",
-      "text": "The AI does the reading. You decide.",
-      "x": 209,
-      "y": 343,
-      "w": 416,
-      "h": 97,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 42.42,
-      "weight": "400",
-      "lh": 44.11,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "The AI does the reading.",
-      "x": 209,
-      "y": 343,
-      "w": 416,
-      "h": 44,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 42.42,
-      "weight": "400",
-      "lh": 44.11,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "You decide.",
-      "x": 209,
-      "y": 387,
-      "w": 416,
-      "h": 53,
-      "pad": [
-       0,
-       0,
-       8.48,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 42.42,
-      "weight": "400",
-      "lh": 44.11,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.auth-card__keep",
-      "text": "decide.",
-      "x": 268,
-      "y": 381,
-      "w": 99,
-      "h": 55,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 42.42,
-      "weight": "400",
-      "lh": 44.11,
-      "minH": 0,
-      "display": "inline",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "p.auth-card__text",
-      "text": "It looks at every match and shows you it",
-      "x": 209,
-      "y": 455,
-      "w": 416,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "form.auth-form",
-      "text": "Sign in",
-      "x": 209,
-      "y": 504,
-      "w": 416,
-      "h": 302,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "Email",
-      "x": 209,
-      "y": 504,
-      "w": 416,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Email",
-      "x": 209,
-      "y": 504,
-      "w": 416,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input.auth-input",
+      "name": "rect.brand-mark__line",
       "text": "",
       "x": 209,
-      "y": 534,
-      "w": 416,
-      "h": 48,
-      "pad": [
-       1,
-       20,
-       1,
-       20
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 20,
-      "minH": 48,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "PasswordShow",
-      "x": 209,
-      "y": 598,
-      "w": 416,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Password",
-      "x": 209,
-      "y": 598,
-      "w": 416,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.auth-input-wrap",
-      "text": "Show",
-      "x": 209,
-      "y": 627,
-      "w": 416,
-      "h": 48,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.btn.btn--primary",
-      "text": "Sign in",
-      "x": 209,
-      "y": 699,
-      "w": 416,
-      "h": 55,
-      "pad": [
-       8,
-       24,
-       8,
-       24
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 18.18,
-      "weight": "600",
-      "lh": 20,
-      "minH": 54.55,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.btn__label",
-      "text": "Sign in",
-      "x": 387,
-      "y": 717,
-      "w": 59,
-      "h": 20,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 18.18,
-      "weight": "600",
-      "lh": 20,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.auth-link",
-      "text": "Forgot your password?",
-      "x": 329,
-      "y": 762,
-      "w": 176,
-      "h": 44,
-      "pad": [
-       1,
-       12,
-       1,
-       12
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 0,
-      "font": 14,
-      "weight": "540",
-      "lh": 21.7,
-      "minH": 44,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__reading",
-      "text": "",
-      "x": 209,
-      "y": 830,
-      "w": 416,
-      "h": 1,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "p.auth-card__note",
-      "text": "Practice bets only (paper mode). No real",
-      "x": 209,
-      "y": 843,
-      "w": 416,
-      "h": 19,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 12,
-      "weight": "420",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     }
-    ],
-    "panels": [
-     {
-      "name": "div.lg.lg--panel",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 161,
-      "y": 211,
-      "w": 512,
-      "h": 691,
-      "pad": [
-       48,
-       48,
-       40,
-       48
-      ],
-      "gap": [
-       0,
-       0
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     }
-    ],
-    "headings": [],
-    "buttons": [
-     {
-      "name": "button.btn.btn--primary",
-      "text": "Sign in",
-      "x": 209,
-      "y": 699,
-      "w": 416,
-      "h": 55,
-      "pad": [
-       8,
-       24,
-       8,
-       24
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 18.18,
-      "weight": "600",
-      "lh": 20,
-      "minH": 54.55,
-      "display": "flex",
-      "gtc": "none"
-     }
-    ],
-    "smallTargets": [],
-    "under44": []
-   },
-   "desktop": {
-    "detail": {
-     "name": "div.lg.lg--panel",
-     "text": "bet-aiThe AI does the reading. You decid",
-     "x": 464,
-     "y": 92,
-     "w": 512,
-     "h": 715,
-     "pad": [
-      48,
-      48,
-      40,
-      48
-     ],
-     "gap": [
-      0,
-      0
-     ],
-     "radius": 28,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": "auto",
-     "display": "flex",
-     "gtc": "none",
-     "kids": [
-      {
-       "depth": 1,
-       "name": "span.lg__refract",
-       "text": "",
-       "x": 464,
-       "y": 92,
-       "w": 512,
-       "h": 715,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 28,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "span.lg__lite",
-       "text": "",
-       "x": 464,
-       "y": 92,
-       "w": 512,
-       "h": 715,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 28,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": 0,
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "div.auth-card__content",
-       "text": "bet-aiThe AI does the reading. You decid",
-       "x": 512,
-       "y": 140,
-       "w": 416,
-       "h": 572,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "p.auth-card__brand",
-       "text": "bet-ai",
-       "x": 512,
-       "y": 140,
-       "w": 416,
-       "h": 36,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 16,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "h1.auth-card__title.auth-card__title--hero",
-       "text": "The AI does the reading. You decide.",
-       "x": 512,
-       "y": 224,
-       "w": 416,
-       "h": 119,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 52,
-       "weight": "400",
-       "lh": 54.08,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "p.auth-card__text",
-       "text": "It looks at every match and shows you it",
-       "x": 512,
-       "y": 359,
-       "w": 416,
-       "h": 25,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      },
-      {
-       "depth": 2,
-       "name": "form.auth-form",
-       "text": "Sign in",
-       "x": 512,
-       "y": 408,
-       "w": 416,
-       "h": 304,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        16,
-        16
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 16,
-       "weight": "420",
-       "lh": 24.8,
-       "minH": "auto",
-       "display": "flex",
-       "gtc": "none"
-      },
-      {
-       "depth": 1,
-       "name": "p.auth-card__note",
-       "text": "Practice bets only (paper mode). No real",
-       "x": 512,
-       "y": 749,
-       "w": 416,
-       "h": 19,
-       "pad": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "gap": [
-        "normal",
-        "normal"
-       ],
-       "radius": 0,
-       "border": 0,
-       "font": 12,
-       "weight": "420",
-       "lh": 18.6,
-       "minH": "auto",
-       "display": "block",
-       "gtc": "none"
-      }
-     ]
-    },
-    "parts": {},
-    "viewport": [
-     1440,
-     900
-    ],
-    "doc": [
-     1440,
-     900
-    ],
-    "nav": null,
-    "navItems": [],
-    "topbar": null,
-    "download": null,
-    "topbarStatus": null,
-    "h1": {
-     "name": "h1.auth-card__title.auth-card__title--hero",
-     "text": "The AI does the reading. You decide.",
-     "x": 512,
-     "y": 224,
-     "w": 416,
-     "h": 119,
-     "pad": [
-      0,
-      0,
-      0,
-      0
-     ],
-     "gap": [
-      "normal",
-      "normal"
-     ],
-     "radius": 0,
-     "border": 0,
-     "font": 52,
-     "weight": "400",
-     "lh": 54.08,
-     "minH": "auto",
-     "display": "block",
-     "gtc": "none"
-    },
-    "column": null,
-    "main": {
-     "name": "main.auth-screen",
-     "text": "bet-aiThe AI does the reading. You decid",
-     "x": 0,
-     "y": 0,
-     "w": 1440,
-     "h": 900,
-     "pad": [
-      24,
-      32,
-      24,
-      32
-     ],
-     "gap": [
-      "normal",
-      "normal"
-     ],
-     "radius": 0,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": 900,
-     "display": "grid",
-     "gtc": "1376px"
-    },
-    "scope": {
-     "name": "main.auth-screen",
-     "text": "bet-aiThe AI does the reading. You decid",
-     "x": 0,
-     "y": 0,
-     "w": 1440,
-     "h": 900,
-     "pad": [
-      24,
-      32,
-      24,
-      32
-     ],
-     "gap": [
-      "normal",
-      "normal"
-     ],
-     "radius": 0,
-     "border": 0,
-     "font": 16,
-     "weight": "420",
-     "lh": 24.8,
-     "minH": 900,
-     "display": "grid",
-     "gtc": "1376px"
-    },
-    "blocks": [
-     {
-      "depth": 0,
-      "name": "div.lg.lg--panel",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 464,
-      "y": 92,
-      "w": 512,
-      "h": 715,
-      "pad": [
-       48,
-       48,
-       40,
-       48
-      ],
-      "gap": [
-       0,
-       0
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "span.lg__refract",
-      "text": "",
-      "x": 464,
-      "y": 92,
-      "w": 512,
-      "h": 715,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "span.lg__lite",
-      "text": "",
-      "x": 464,
-      "y": 92,
-      "w": 512,
-      "h": 715,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 28,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__content",
-      "text": "bet-aiThe AI does the reading. You decid",
-      "x": 512,
-      "y": 140,
-      "w": 416,
-      "h": 572,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "p.auth-card__brand",
-      "text": "bet-ai",
-      "x": 512,
-      "y": 140,
-      "w": 416,
-      "h": 36,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 16,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.brand-lockup",
-      "text": "bet-ai",
-      "x": 512,
-      "y": 140,
-      "w": 119,
-      "h": 36,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       12,
-       12
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 16,
-      "minH": 0,
-      "display": "inline-flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "svg.brand-mark",
-      "text": "",
-      "x": 512,
-      "y": 146,
+      "y": 51,
       "w": 27,
-      "h": 24,
+      "h": 3,
       "pad": [
        0,
        0,
@@ -119283,395 +118995,17 @@
       "font": 16,
       "weight": "420",
       "lh": 16,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.brand-lockup__word",
-      "text": "bet-ai",
-      "x": 551,
-      "y": 140,
-      "w": 80,
-      "h": 36,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 36,
-      "weight": "400",
-      "lh": 36,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "h1.auth-card__title.auth-card__title--hero",
-      "text": "The AI does the reading. You decide.",
-      "x": 512,
-      "y": 224,
-      "w": 416,
-      "h": 119,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 52,
-      "weight": "400",
-      "lh": 54.08,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "The AI does the reading.",
-      "x": 512,
-      "y": 224,
-      "w": 416,
-      "h": 54,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 52,
-      "weight": "400",
-      "lh": 54.08,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "span.auth-card__line",
-      "text": "You decide.",
-      "x": 512,
-      "y": 278,
-      "w": 416,
-      "h": 64,
-      "pad": [
-       0,
-       0,
-       10.4,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 52,
-      "weight": "400",
-      "lh": 54.08,
-      "minH": 0,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.auth-card__keep",
-      "text": "decide.",
-      "x": 584,
-      "y": 271,
-      "w": 121,
-      "h": 67,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 52,
-      "weight": "400",
-      "lh": 54.08,
       "minH": 0,
       "display": "inline",
       "gtc": "none"
      },
      {
-      "depth": 2,
-      "name": "p.auth-card__text",
-      "text": "It looks at every match and shows you it",
-      "x": 512,
-      "y": 359,
-      "w": 416,
-      "h": 25,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 2,
-      "name": "form.auth-form",
-      "text": "Sign in",
-      "x": 512,
-      "y": 408,
-      "w": 416,
-      "h": 304,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       16,
-       16
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "Email",
-      "x": 512,
-      "y": 408,
-      "w": 416,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
       "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Email",
-      "x": 512,
-      "y": 408,
-      "w": 416,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "input.auth-input",
+      "name": "rect.brand-mark__tick",
       "text": "",
-      "x": 512,
-      "y": 437,
-      "w": 416,
-      "h": 48,
-      "pad": [
-       1,
-       20,
-       1,
-       20
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 16,
-      "weight": "420",
-      "lh": 20,
-      "minH": 48,
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "div.field.auth-field",
-      "text": "PasswordShow",
-      "x": 512,
-      "y": 501,
-      "w": 416,
-      "h": 78,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.field__label-row",
-      "text": "Password",
-      "x": 512,
-      "y": 501,
-      "w": 416,
-      "h": 22,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "div.auth-input-wrap",
-      "text": "Show",
-      "x": 512,
-      "y": 531,
-      "w": 416,
-      "h": 48,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 3,
-      "name": "button.btn.btn--primary",
-      "text": "Sign in",
-      "x": 512,
-      "y": 603,
-      "w": 416,
-      "h": 57,
-      "pad": [
-       8,
-       24,
-       8,
-       24
-      ],
-      "gap": [
-       8,
-       8
-      ],
-      "radius": 999,
-      "border": 1,
-      "font": 19,
-      "weight": "600",
-      "lh": 20.9,
-      "minH": 57,
-      "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 4,
-      "name": "span.btn__label",
-      "text": "Sign in",
-      "x": 689,
-      "y": 621,
-      "w": 62,
+      "x": 224,
+      "y": 30,
+      "w": 6,
       "h": 21,
       "pad": [
        0,
@@ -119685,114 +119019,1244 @@
       ],
       "radius": 0,
       "border": 0,
-      "font": 19,
-      "weight": "600",
-      "lh": 20.9,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.brand-lockup__word",
+      "text": "bet-ai",
+      "x": 248,
+      "y": 24,
+      "w": 80,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 36,
+      "weight": "400",
+      "lh": 36,
       "minH": "auto",
       "display": "block",
       "gtc": "none"
      },
      {
-      "depth": 3,
-      "name": "button.auth-link",
-      "text": "Forgot your password?",
-      "x": 632,
-      "y": 668,
-      "w": 176,
-      "h": 44,
+      "depth": 4,
+      "name": "span.brand-lockup__ai",
+      "text": "ai",
+      "x": 301,
+      "y": 18,
+      "w": 27,
+      "h": 47,
       "pad": [
-       1,
-       12,
-       1,
-       12
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 36,
+      "weight": "400",
+      "lh": 36,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "h1.auth-brand__title",
+      "text": "The AI does the reading. You decide.",
+      "x": 209,
+      "y": 100,
+      "w": 388,
+      "h": 112,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 49.22,
+      "weight": "400",
+      "lh": 51.19,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-card__line",
+      "text": "The AI does the reading.",
+      "x": 209,
+      "y": 100,
+      "w": 388,
+      "h": 51,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 49.22,
+      "weight": "400",
+      "lh": 51.19,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-card__line",
+      "text": "You decide.",
+      "x": 209,
+      "y": 151,
+      "w": 388,
+      "h": 61,
+      "pad": [
+       0,
+       0,
+       9.84,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 49.22,
+      "weight": "400",
+      "lh": 51.19,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.auth-card__keep",
+      "text": "decide.",
+      "x": 277,
+      "y": 144,
+      "w": 115,
+      "h": 64,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 49.22,
+      "weight": "400",
+      "lh": 51.19,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.auth-mark",
+      "text": "decide",
+      "x": 277,
+      "y": 144,
+      "w": 105,
+      "h": 64,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 49.22,
+      "weight": "400",
+      "lh": 51.19,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "p.auth-brand__lede",
+      "text": "It looks at every match and shows you it",
+      "x": 209,
+      "y": 228,
+      "w": 366,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.auth-scene",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "w": 834,
+      "h": 421,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__grid",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "w": 834,
+      "h": 421,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__ruler",
+      "text": "",
+      "x": 0,
+      "y": 407,
+      "w": 834,
+      "h": 12,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__line",
+      "text": "",
+      "x": 0,
+      "y": 419,
+      "w": 834,
+      "h": 2,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__tick",
+      "text": "",
+      "x": 463,
+      "y": 291,
+      "w": 20,
+      "h": 128,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     }
+    ],
+    "panels": [],
+    "headings": [],
+    "buttons": [
+     {
+      "name": "button.btn.btn--primary",
+      "text": "Sign in",
+      "x": 209,
+      "y": 704,
+      "w": 416,
+      "h": 59,
+      "pad": [
+       8,
+       24,
+       8,
+       24
       ],
       "gap": [
        8,
        8
       ],
       "radius": 999,
-      "border": 0,
-      "font": 14,
-      "weight": "540",
-      "lh": 21.7,
-      "minH": 44,
+      "border": 1,
+      "font": 18.18,
+      "weight": "600",
+      "lh": 20,
+      "minH": 59.09,
       "display": "flex",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "div.auth-card__reading",
-      "text": "",
-      "x": 512,
-      "y": 736,
-      "w": 416,
-      "h": 1,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 16,
-      "weight": "420",
-      "lh": 24.8,
-      "minH": "auto",
-      "display": "block",
-      "gtc": "none"
-     },
-     {
-      "depth": 1,
-      "name": "p.auth-card__note",
-      "text": "Practice bets only (paper mode). No real",
-      "x": 512,
-      "y": 749,
-      "w": 416,
-      "h": 19,
-      "pad": [
-       0,
-       0,
-       0,
-       0
-      ],
-      "gap": [
-       "normal",
-       "normal"
-      ],
-      "radius": 0,
-      "border": 0,
-      "font": 12,
-      "weight": "420",
-      "lh": 18.6,
-      "minH": "auto",
-      "display": "block",
       "gtc": "none"
      }
     ],
-    "panels": [
-     {
-      "name": "div.lg.lg--panel",
+    "smallTargets": [],
+    "under44": []
+   },
+   "desktop": {
+    "detail": {
+     "name": "div.auth-card",
+     "text": "Sign in to bet-aiEmailPasswordShowSign i",
+     "x": 761,
+     "y": 0,
+     "w": 679,
+     "h": 900,
+     "pad": [
+      48,
+      86.4,
+      48,
+      86.4
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 900,
+     "display": "flex",
+     "gtc": "none",
+     "kids": [
+      {
+       "depth": 1,
+       "name": "div.auth-card__content",
+       "text": "Sign in to bet-aiEmailPasswordShowSign i",
+       "x": 892,
+       "y": 223,
+       "w": 416,
+       "h": 379,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "p.auth-card__lead",
+       "text": "Sign in to bet-ai",
+       "x": 892,
+       "y": 223,
+       "w": 416,
+       "h": 30,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 24,
+       "weight": "540",
+       "lh": 30,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      },
+      {
+       "depth": 2,
+       "name": "form.auth-form",
+       "text": "Sign in",
+       "x": 892,
+       "y": 285,
+       "w": 416,
+       "h": 317,
+       "pad": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        16,
+        16
+       ],
+       "radius": 0,
+       "border": 0,
+       "font": 16,
+       "weight": "420",
+       "lh": 24.8,
+       "minH": "auto",
+       "display": "flex",
+       "gtc": "none"
+      },
+      {
+       "depth": 1,
+       "name": "p.auth-card__note",
+       "text": "Practice bets only (paper mode). No real",
+       "x": 892,
+       "y": 642,
+       "w": 416,
+       "h": 36,
+       "pad": [
+        16,
+        0,
+        0,
+        0
+       ],
+       "gap": [
+        "normal",
+        "normal"
+       ],
+       "radius": 0,
+       "border": 1,
+       "font": 12,
+       "weight": "420",
+       "lh": 18.6,
+       "minH": "auto",
+       "display": "block",
+       "gtc": "none"
+      }
+     ]
+    },
+    "parts": {
+     ".auth-brand": {
+      "name": "div.auth-brand",
       "text": "bet-aiThe AI does the reading. You decid",
-      "x": 464,
-      "y": 92,
-      "w": 512,
-      "h": 715,
+      "x": 0,
+      "y": 0,
+      "w": 761,
+      "h": 900,
       "pad": [
        48,
        48,
-       40,
+       48,
        48
       ],
       "gap": [
-       0,
-       0
+       "normal",
+       "normal"
       ],
-      "radius": 28,
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "flex",
+      "gtc": "none",
+      "kids": [
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lockup",
+        "text": "bet-ai",
+        "x": 48,
+        "y": 48,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup",
+        "text": "bet-ai",
+        "x": 48,
+        "y": 48,
+        "w": 119,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         12,
+         12
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline-flex",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.brand-mark",
+        "text": "",
+        "x": 48,
+        "y": 54,
+        "w": 27,
+        "h": 24,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__line",
+        "text": "",
+        "x": 48,
+        "y": 75,
+        "w": 27,
+        "h": 3,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "rect.brand-mark__tick",
+        "text": "",
+        "x": 63,
+        "y": 54,
+        "w": 6,
+        "h": 21,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 16,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__word",
+        "text": "bet-ai",
+        "x": 87,
+        "y": 48,
+        "w": 80,
+        "h": 36,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.brand-lockup__ai",
+        "text": "ai",
+        "x": 140,
+        "y": 42,
+        "w": 27,
+        "h": 47,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 36,
+        "weight": "400",
+        "lh": 36,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "h1.auth-brand__title",
+        "text": "The AI does the reading. You decide.",
+        "x": 48,
+        "y": 180,
+        "w": 560,
+        "h": 162,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "The AI does the reading.",
+        "x": 48,
+        "y": 180,
+        "w": 560,
+        "h": 74,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__line",
+        "text": "You decide.",
+        "x": 48,
+        "y": 254,
+        "w": 560,
+        "h": 88,
+        "pad": [
+         0,
+         0,
+         14.21,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-card__keep",
+        "text": "decide.",
+        "x": 147,
+        "y": 244,
+        "w": 165,
+        "h": 92,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-mark",
+        "text": "decide",
+        "x": 147,
+        "y": 244,
+        "w": 151,
+        "h": 92,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "svg.auth-mark__stroke",
+        "text": "",
+        "x": 144,
+        "y": 328,
+        "w": 151,
+        "h": 21,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__taper",
+        "text": "",
+        "x": 146,
+        "y": 332,
+        "w": 148,
+        "h": 14,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "path.auth-mark__main",
+        "text": "",
+        "x": 146,
+        "y": 331,
+        "w": 148,
+        "h": 14,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 71.04,
+        "weight": "400",
+        "lh": 73.88,
+        "minH": 0,
+        "display": "inline",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "p.auth-brand__lede",
+        "text": "It looks at every match and shows you it",
+        "x": 48,
+        "y": 358,
+        "w": 366,
+        "h": 25,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": "auto",
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 1,
+        "name": "div.auth-scene",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 761,
+        "h": 900,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__grid",
+        "text": "",
+        "x": 0,
+        "y": 0,
+        "w": 761,
+        "h": 900,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__ruler",
+        "text": "",
+        "x": 0,
+        "y": 756,
+        "w": 761,
+        "h": 12,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__line",
+        "text": "",
+        "x": 0,
+        "y": 768,
+        "w": 761,
+        "h": 3,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       },
+       {
+        "depth": 2,
+        "name": "span.auth-scene__tick",
+        "text": "",
+        "x": 423,
+        "y": 527,
+        "w": 27,
+        "h": 241,
+        "pad": [
+         0,
+         0,
+         0,
+         0
+        ],
+        "gap": [
+         "normal",
+         "normal"
+        ],
+        "radius": 0,
+        "border": 0,
+        "font": 16,
+        "weight": "420",
+        "lh": 24.8,
+        "minH": 0,
+        "display": "block",
+        "gtc": "none"
+       }
+      ]
+     }
+    },
+    "viewport": [
+     1440,
+     900
+    ],
+    "doc": [
+     1440,
+     900
+    ],
+    "nav": null,
+    "navItems": [],
+    "topbar": null,
+    "download": null,
+    "topbarStatus": null,
+    "h1": {
+     "name": "h1.auth-brand__title",
+     "text": "The AI does the reading. You decide.",
+     "x": 48,
+     "y": 180,
+     "w": 560,
+     "h": 162,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 71.04,
+     "weight": "400",
+     "lh": 73.88,
+     "minH": "auto",
+     "display": "block",
+     "gtc": "none"
+    },
+    "column": null,
+    "main": {
+     "name": "main.auth-stage",
+     "text": "bet-aiThe AI does the reading. You decid",
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 900,
+     "display": "grid",
+     "gtc": "760.75px 679.25px"
+    },
+    "scope": {
+     "name": "main.auth-stage",
+     "text": "bet-aiThe AI does the reading. You decid",
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900,
+     "pad": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "gap": [
+      "normal",
+      "normal"
+     ],
+     "radius": 0,
+     "border": 0,
+     "font": 16,
+     "weight": "420",
+     "lh": 24.8,
+     "minH": 900,
+     "display": "grid",
+     "gtc": "760.75px 679.25px"
+    },
+    "blocks": [
+     {
+      "depth": 0,
+      "name": "div.auth-brand",
+      "text": "bet-aiThe AI does the reading. You decid",
+      "x": 0,
+      "y": 0,
+      "w": 761,
+      "h": 900,
+      "pad": [
+       48,
+       48,
+       48,
+       48
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
       "border": 0,
       "font": 16,
       "weight": "420",
@@ -119800,17 +120264,504 @@
       "minH": "auto",
       "display": "flex",
       "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "p.auth-brand__lockup",
+      "text": "bet-ai",
+      "x": 48,
+      "y": 48,
+      "w": 119,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.brand-lockup",
+      "text": "bet-ai",
+      "x": 48,
+      "y": 48,
+      "w": 119,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       12,
+       12
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline-flex",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "svg.brand-mark",
+      "text": "",
+      "x": 48,
+      "y": 54,
+      "w": 27,
+      "h": 24,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "rect.brand-mark__line",
+      "text": "",
+      "x": 48,
+      "y": 75,
+      "w": 27,
+      "h": 3,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "rect.brand-mark__tick",
+      "text": "",
+      "x": 63,
+      "y": 54,
+      "w": 6,
+      "h": 21,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 16,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.brand-lockup__word",
+      "text": "bet-ai",
+      "x": 87,
+      "y": 48,
+      "w": 80,
+      "h": 36,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 36,
+      "weight": "400",
+      "lh": 36,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.brand-lockup__ai",
+      "text": "ai",
+      "x": 140,
+      "y": 42,
+      "w": 27,
+      "h": 47,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 36,
+      "weight": "400",
+      "lh": 36,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "h1.auth-brand__title",
+      "text": "The AI does the reading. You decide.",
+      "x": 48,
+      "y": 180,
+      "w": 560,
+      "h": 162,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 71.04,
+      "weight": "400",
+      "lh": 73.88,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-card__line",
+      "text": "The AI does the reading.",
+      "x": 48,
+      "y": 180,
+      "w": 560,
+      "h": 74,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 71.04,
+      "weight": "400",
+      "lh": 73.88,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-card__line",
+      "text": "You decide.",
+      "x": 48,
+      "y": 254,
+      "w": 560,
+      "h": 88,
+      "pad": [
+       0,
+       0,
+       14.21,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 71.04,
+      "weight": "400",
+      "lh": 73.88,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 3,
+      "name": "span.auth-card__keep",
+      "text": "decide.",
+      "x": 147,
+      "y": 244,
+      "w": 165,
+      "h": 92,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 71.04,
+      "weight": "400",
+      "lh": 73.88,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 4,
+      "name": "span.auth-mark",
+      "text": "decide",
+      "x": 147,
+      "y": 244,
+      "w": 151,
+      "h": 92,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 71.04,
+      "weight": "400",
+      "lh": 73.88,
+      "minH": 0,
+      "display": "inline",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "p.auth-brand__lede",
+      "text": "It looks at every match and shows you it",
+      "x": 48,
+      "y": 358,
+      "w": 366,
+      "h": 25,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": "auto",
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 1,
+      "name": "div.auth-scene",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "w": 761,
+      "h": 900,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__grid",
+      "text": "",
+      "x": 0,
+      "y": 0,
+      "w": 761,
+      "h": 900,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__ruler",
+      "text": "",
+      "x": 0,
+      "y": 756,
+      "w": 761,
+      "h": 12,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__line",
+      "text": "",
+      "x": 0,
+      "y": 768,
+      "w": 761,
+      "h": 3,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
+     },
+     {
+      "depth": 2,
+      "name": "span.auth-scene__tick",
+      "text": "",
+      "x": 423,
+      "y": 527,
+      "w": 27,
+      "h": 241,
+      "pad": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "gap": [
+       "normal",
+       "normal"
+      ],
+      "radius": 0,
+      "border": 0,
+      "font": 16,
+      "weight": "420",
+      "lh": 24.8,
+      "minH": 0,
+      "display": "block",
+      "gtc": "none"
      }
     ],
+    "panels": [],
     "headings": [],
     "buttons": [
      {
       "name": "button.btn.btn--primary",
       "text": "Sign in",
-      "x": 512,
-      "y": 603,
+      "x": 892,
+      "y": 488,
       "w": 416,
-      "h": 57,
+      "h": 62,
       "pad": [
        8,
        24,
@@ -119826,7 +120777,7 @@
       "font": 19,
       "weight": "600",
       "lh": 20.9,
-      "minH": 57,
+      "minH": 61.75,
       "display": "flex",
       "gtc": "none"
      }

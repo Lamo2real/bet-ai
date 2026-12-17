@@ -19,7 +19,7 @@ Open a sheet in a browser (`sheets/*.html`, no scripts). Each sheet has a title 
 | UI-SCR-011 | Settings orchard (list, two panes, leaf) | `sheets/011-settings.html` | `films/011-settings.mp4` |
 | UI-SCR-012 | New version pop-up ("A new version is ready", Later and Update now) over Home (it steps aside while a skip can be undone) | `sheets/012-update.html` | `films/012-update.mp4` |
 | UI-SCR-013 | Command palette (Cmd or Ctrl+K) over Home: glass panel on tablet and desktop, bottom sheet form on phones | `sheets/013-palette.html` | `films/013-palette.mp4` |
-| UI-SCR-014 | Sign-in screen (lockup, serif headline with the stroke under "decide", Sign in pill, reading line, paper mode note), measured with a faked sign-in config and no click | `sheets/014-auth.html` | `films/014-auth.mp4` |
+| UI-SCR-014 | Sign-in screen in its own style (2026-12-17): brand side with the mark rebuilt large and the serif headline, solid form side with pill fields and the amber Sign in pill, top band on phones; measured with a faked sign-in config and no click (`parts: ['.auth-brand']` measures the brand side) | `sheets/014-auth.html` | `films/014-auth.mp4` |
 
 `films/*.html` are the same films as live pages (they loop in a browser). Each film is 11 s at 1920×1080, 30 fps: close-up on the phone plan while it draws, pull back to all three plan views, the layer stack lifts while the component details draw, then the whole sheet resolves and holds.
 

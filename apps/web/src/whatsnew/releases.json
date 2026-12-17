@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-17-sign-in-own-style",
+    "date": "2026-12-17",
+    "title": "A sign-in of its own",
+    "changes": [
+      {
+        "id": "sign-in-own-style",
+        "kind": "better",
+        "title": "Signing in looks different from the app",
+        "plain": "The sign-in now has its own look. On a computer the left side shows the bet-ai mark large, an amber bar standing on a white line that moves gently, with the headline, and you sign in on the calm right side. On a phone the mark sits in a band at the top and the form sits under it. When you tap a field on a phone the band gets smaller, so the field and the Sign in button stay above the keyboard, and it stays small until you move to the next step, so your tap on a button always lands. Every step looks the same way: wrong password, choosing a new password, codes, resetting your password and checking your email. The loading screen you see first has the same dark look. Nothing changed in how sign-in works."
+      }
+    ]
+  },
+  {
     "id": "2026-12-17-download-button",
     "date": "2026-12-17",
     "title": "Download the app in one click",

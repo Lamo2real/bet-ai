@@ -1,153 +1,187 @@
-/* Sign-in screens. Same glass panel and tokens as the rest of the app, with the brand's own calm:
-   a serif headline, one hand-drawn accent stroke, one glowing pill and the reading line at the foot. */
-.auth-screen {
+/* Sign-in screens. Their own place, not the inside of the app: a brand side (near black, the mark
+   rebuilt at room size, the serif headline) and a calm solid form side with no card frame. Side by side
+   from 960 wide (and on phones held sideways); on phones the brand side is a full-bleed top band and the
+   form sits under it. Two typefaces only: Instrument Serif for the name and the headlines, Geist for
+   everything else. */
+
+/* ---------- The first paint while the app loads (AppLoading) ----------
+   The sign-in's near-black brand look with the lockup where the sign-in puts it, and one status line in
+   the middle. No headline and no form: a signed-in owner sees this too. */
+.app-loading {
   min-block-size: 100dvh;
   display: grid;
-  place-items: safe center;
-  padding-block: max(var(--space-6), var(--safe-top)) max(var(--space-6), var(--safe-bottom));
+  grid-template-rows: auto 1fr;
+  padding-block: max(var(--space-6), calc(var(--safe-top) + var(--space-4))) max(var(--space-6), var(--safe-bottom));
   padding-inline: max(var(--gutter, 16px), var(--safe-left), var(--safe-right));
+  background: var(--color-base);
+  color: var(--color-text);
+  /* Above the app's fixed backdrop, as the sign-in stage is. */
   position: relative;
   z-index: 1;
+  isolation: isolate;
 }
-/* Phones: the card starts at a fixed height under the status bar, so the wordmark stays put from step
-   to step instead of jumping with the card's height. Centring comes back from 480 px. */
-@media (max-width: 479.98px) {
-  .auth-screen {
-    align-items: start;
-    padding-block-start: calc(var(--safe-top) + var(--space-8));
+.app-loading__lockup { margin: 0; line-height: 1; }
+.app-loading__status { place-self: center; margin: 0; }
+@media (min-width: 960px) and (min-height: 501px) {
+  .app-loading {
+    padding-block: max(var(--space-12), calc(var(--safe-top) + var(--space-8))) var(--space-12);
+    padding-inline: max(var(--space-12), var(--safe-left)) max(var(--space-12), var(--safe-right));
   }
 }
-@media (max-width: 479.98px) and (max-height: 500px), (max-height: 500px) and (pointer: coarse) {
-  .auth-screen { padding-block-start: calc(var(--safe-top) + var(--space-4)); }
+
+/* ---------- The stage ---------- */
+.auth-stage {
+  /* The form side: one step up from the brand side, solid, no glass. */
+  --auth-side: var(--color-base-raised);
+  /* Field edge: 3:1 against the form side (WCAG 1.4.11), so the pill reads as a field. */
+  --auth-field-line: #686c74;
+  --auth-field-line-hover: #8a8e97;
+  --auth-pad-x: max(var(--gutter, 16px), var(--safe-left), var(--safe-right));
+  /* Brand picture: line weight, reading width and height, the band the picture takes on phones. */
+  --scene-line: 2px;
+  --scene-tick-w: 14px;
+  --scene-tick-h: 76px;
+  --scene-band: 112px;
+  --auth-hero: clamp(2.375rem, 1.2rem + 3.6vw, 4.5rem);
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--auth-side);
+  color: var(--color-text);
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
 }
 
-/* Backdrop: near black, a low warm glow and a cool counterweight. The only line on this screen is the
-   card's own reading line. It sits over the app background without changing the saved background choice.
-   No motion, no grain. */
-.auth-screen::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60vmax 60vmax at 70% 85%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 60%),
-    radial-gradient(50vmax 50vmax at 12% 0%, rgb(70 86 120 / 0.14), transparent 60%),
-    var(--color-base);
-}
-
-.auth-card {
-  --lg-radius: var(--radius-lg);
-  --auth-pad-top: var(--space-8);
-  --auth-pad-side: var(--space-6);
-  --auth-pad-bottom: var(--space-6);
-  --auth-brand-gap: var(--space-8);
-  --auth-cta-gap: var(--space-6);
-  inline-size: min(100%, 32rem);
-  view-transition-name: auth-card;
+/* ---------- The brand side ---------- */
+.auth-brand {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  text-align: start;
-  gap: 0;
-  padding: var(--auth-pad-top) var(--auth-pad-side) var(--auth-pad-bottom);
-  container-type: inline-size;
+  align-items: flex-start;
+  padding-block: max(var(--space-6), calc(var(--safe-top) + var(--space-4))) var(--scene-band);
+  padding-inline: var(--auth-pad-x);
+  background: var(--color-base);
 }
-@media (min-width: 480px) {
-  .auth-card {
-    --lg-radius: var(--radius-xl);
-    --auth-pad-top: var(--space-10);
-    --auth-pad-side: var(--space-8);
-    --auth-pad-bottom: var(--space-8);
-    --auth-brand-gap: var(--space-10);
-    --auth-cta-gap: var(--space-8);
-  }
-}
-@media (min-width: 768px) {
-  .auth-card {
-    --auth-pad-top: var(--space-12);
-    --auth-pad-side: var(--space-12);
-    --auth-pad-bottom: var(--space-10);
-    --auth-brand-gap: var(--space-12);
-  }
-}
-/* Short screens (phone landscape, 320 x 640): less air above the headline. */
-@media (max-height: 700px) {
-  .auth-card { --auth-brand-gap: var(--space-6); }
-  .auth-card__title--hero { font-size: var(--text-3xl); }
-}
-/* Phone landscape (under 500 tall): the form must start on the first screen. Headline on the left,
-   form on the right, inside a wider card; the sub-line and the reading line give way. */
-@media (max-height: 500px) and (min-width: 600px) {
-  .auth-card { inline-size: min(100%, 52rem); --auth-brand-gap: var(--space-4); --auth-pad-top: var(--space-6); --auth-pad-bottom: var(--space-5); }
-  .auth-card .auth-card__content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    column-gap: var(--space-8);
-    align-items: start;
-  }
-  .auth-card .auth-card__content > * { grid-column: 1; }
-  .auth-card .auth-card__content > .auth-form { grid-column: 2; grid-row: 1 / span 8; margin-block-start: 0; }
-  .auth-card__title--hero { font-size: var(--text-2xl); }
-  .auth-card__title--hero ~ .auth-card__text { display: none; }
-  .auth-card__reading { margin-block-start: var(--space-4); }
-}
-@media (max-height: 500px) and (max-width: 599.98px) {
-  .auth-card { --auth-brand-gap: var(--space-4); }
-  .auth-card__title--hero ~ .auth-card__text { display: none; }
-}
-/* Phones: no box inside a box. Below 480 px the card gives up its surface (tint, rim, radius, shadow)
-   and the content sits on the backdrop with the screen gutter only, as iOS sign-in screens do. The
-   glass card comes back from 480 px. */
-@media (max-width: 479.98px) {
-  .auth-card {
-    --auth-pad-top: 0px;
-    --auth-pad-side: 0px;
-    --auth-pad-bottom: 0px;
-  }
-  .lg.auth-card,
-  .lg.auth-card[data-glass-render] {
-    --lg-tint: transparent;
-    background: none;
-    box-shadow: none;
-    border: 0;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .lg.auth-card > :is(.lg__refract, .lg__lite, .lg__defs) { display: none; }
-  .lg.auth-card::before,
-  .lg.auth-card::after { content: none; }
-}
-
-.auth-card__brand {
-  margin: 0 0 var(--auth-brand-gap);
-  line-height: 1;
-}
-.auth-card--sub .auth-card__brand { margin-block-end: var(--space-6); }
-.auth-card__content { display: flex; flex-direction: column; view-transition-name: auth-content; }
-
-.auth-card__title {
-  margin: 0;
+.auth-brand > :not(.auth-scene) { position: relative; z-index: 1; }
+.auth-brand__lockup { margin: 0; line-height: 1; }
+.auth-brand__title {
+  margin: var(--space-10) 0 0;
+  max-inline-size: 13em;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: var(--auth-hero);
   font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display-serif);
-  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-hero);
+  line-height: var(--leading-hero);
   color: var(--color-text);
   text-wrap: balance;
   outline: none;
 }
-.auth-card__title--hero {
-  font-size: var(--text-hero);
-  line-height: var(--leading-hero);
-  letter-spacing: var(--tracking-hero);
+.auth-brand__lede {
+  margin: var(--space-4) 0 0;
+  max-inline-size: 26rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
 }
-.auth-card__line {
-  display: block;
-  text-wrap: balance;
-}
+.auth-card__line { display: block; text-wrap: balance; }
 .auth-card__line + .auth-card__line { padding-block-end: 0.2em; }
 .auth-card__keep { white-space: nowrap; }
+
+/* Phones and tablets, later steps: the band keeps the lockup and the picture, the headline goes. The
+   step's own title is on the form side. */
+.auth-stage:not([data-hero]) .auth-brand { --scene-band: 72px; --scene-tick-h: 44px; }
+.auth-stage:not([data-hero]) :is(.auth-brand__title, .auth-brand__lede) { display: none; }
+
+/* The keyboard is up on a touch phone: once a field on this step has had focus (data-typing, set by
+   AuthCard), the band folds to the lockup, the headline on one small line and a thin picture, so the field
+   and the button stay above the keyboard. It stays folded until the step changes, so it never unfolds when
+   a button takes the focus: the button does not move between the finger going down and the click.
+   The fold runs over --dur-base instead of jumping (instant under reduced motion). */
+@media (max-width: 959.98px) and (pointer: coarse) {
+  .auth-brand { transition: padding-block-end var(--dur-base) var(--ease-standard); }
+  .auth-brand__title { transition: margin-block-start var(--dur-base) var(--ease-standard), font-size var(--dur-base) var(--ease-standard); }
+  .auth-scene__tick { transition: block-size var(--dur-base) var(--ease-standard); }
+  .auth-stage[data-typing] .auth-brand { --scene-band: 40px; --scene-tick-h: 24px; }
+  .auth-stage[data-hero][data-typing] .auth-brand__title { margin-block-start: var(--space-3); font-size: var(--text-xl); }
+  .auth-stage[data-hero][data-typing] .auth-card__line { display: inline; }
+  .auth-stage[data-hero][data-typing] .auth-brand__lede { display: none; }
+}
+
+/* ---------- The picture ---------- */
+.auth-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Where the baseline sits, measured from the bottom of the brand side. */
+  --scene-base: 0px;
+}
+/* Dot grid: 24 px, fading in towards the baseline, so the top (where the words are) stays clean. */
+.auth-scene__grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 1.5px);
+  background-size: 24px 24px;
+  background-position: var(--auth-pad-x) 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 92%);
+  mask-image: linear-gradient(to bottom, transparent 30%, #000 92%);
+}
+/* Ruler ticks standing on the baseline: a short one every 24 px, a taller one every 120. */
+.auth-scene__ruler {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--scene-base) + var(--scene-line));
+  block-size: 12px;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.32) 1px, transparent 1px),
+    linear-gradient(to right, rgb(255 255 255 / 0.18) 1px, transparent 1px);
+  background-size: 120px 12px, 24px 6px;
+  background-position: var(--auth-pad-x) 100%, var(--auth-pad-x) 100%;
+  background-repeat: repeat-x;
+}
+.auth-scene__line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--scene-base);
+  block-size: var(--scene-line);
+  background: var(--color-text);
+  transform-origin: left center;
+}
+/* The reading: the mark's tick, 5/9 across, standing on the line. */
+.auth-scene__tick {
+  position: absolute;
+  inset-inline-start: calc(100% * 5 / 9);
+  inset-block-end: calc(var(--scene-base) + var(--scene-line));
+  inline-size: var(--scene-tick-w);
+  block-size: var(--scene-tick-h);
+  background: var(--color-accent);
+  transform-origin: center bottom;
+}
+
+/* It builds once per page load: the line draws from the left, the ruler fades in, the amber reading rises,
+   all of it by 0.8 s. After that the reading drifts slowly, like a needle settling (a 9 s breath, on every
+   step). Composite only (transform). Still under reduced motion, paused while the tab is hidden. */
+.auth-stage .auth-scene__tick { animation: auth-drift 9s var(--ease-in-out) 1s infinite alternate; }
+.auth-stage[data-intro] .auth-scene__grid { animation: auth-fade var(--dur-slow) var(--ease-out) both; }
+.auth-stage[data-intro] .auth-scene__line { animation: auth-scale-x var(--dur-draw) var(--ease-out) both; }
+.auth-stage[data-intro] .auth-scene__ruler { animation: auth-fade var(--dur-slow) var(--ease-out) var(--dur-fast) both; }
+.auth-stage[data-intro] .auth-scene__tick {
+  animation:
+    auth-rise var(--dur-draw) var(--ease-out) var(--dur-base) both,
+    auth-drift 9s var(--ease-in-out) 1s infinite alternate;
+}
+@keyframes auth-scale-x { from { transform: scaleX(0); } }
+@keyframes auth-rise { from { transform: scaleY(0); } }
+@keyframes auth-drift {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.84); }
+}
+html[data-page-hidden] .auth-stage .auth-scene > * { animation-play-state: paused; }
+html[data-motion='reduced'] .auth-stage .auth-scene > * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion='full']) .auth-stage .auth-scene > * { animation: none; }
+}
 
 /* The stroke under "decide". The only underline in the app, on this screen only. */
 .auth-mark {
@@ -169,20 +203,57 @@
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: auth-draw var(--dur-draw) var(--ease-out) var(--dur-base) both;
+  stroke-dashoffset: 0;
 }
-.auth-mark__main { stroke-width: max(2px, 0.08em); }
-.auth-mark__taper { stroke-width: max(1px, 0.04em); opacity: 0.4; }
+.auth-stage[data-intro] .auth-mark__stroke path { stroke-dashoffset: 1; animation: auth-draw var(--dur-draw) var(--ease-out) var(--dur-base) both; }
+.auth-mark__main { stroke-width: max(2px, 0.06em); }
+.auth-mark__taper { stroke-width: max(1px, 0.03em); opacity: 0.4; }
 @keyframes auth-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
-html[data-motion='reduced'] .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
+html[data-motion='reduced'] .auth-stage .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion='full']) .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
+  html:not([data-motion='full']) .auth-stage .auth-mark__stroke path { animation: none; stroke-dashoffset: 0; }
 }
 
+/* ---------- The form side ---------- */
+.auth-stage .auth-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: var(--space-8) max(var(--space-8), calc(var(--safe-bottom) + var(--space-6)));
+  padding-inline: var(--auth-pad-x);
+  view-transition-name: auth-card;
+  min-inline-size: 0;
+}
+.auth-card__content {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100%, 26rem);
+  view-transition-name: auth-content;
+}
+.auth-card__lead {
+  display: none;
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+.auth-card__lead + .auth-form { margin-block-start: var(--space-8); }
+.auth-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display-serif);
+  line-height: var(--leading-display);
+  color: var(--color-text);
+  text-wrap: balance;
+  outline: none;
+}
 .auth-card__text {
   margin: 0;
   color: var(--color-text-muted);
@@ -190,38 +261,99 @@ html[data-motion='reduced'] .auth-mark__stroke path { animation: none; stroke-da
   line-height: var(--leading-body);
   max-inline-size: 26rem;
 }
-/* Headline to copy: 16 below the line box (the stroke sits inside its 0.2 em foot). */
-.auth-card__title + .auth-card__text { margin-block-start: var(--space-4); }
-.auth-card .btn {
+.auth-card__title + .auth-card__text { margin-block-start: var(--space-3); }
+/* The sign-in step on phones: the form follows the band straight away, with no title of its own. */
+.auth-stage[data-hero] .auth-card__content > .auth-form:first-child,
+.auth-stage[data-hero] .auth-card__content > .auth-notice:first-child { margin-block-start: 0; }
+.auth-stage .btn {
   white-space: normal;
   text-align: center;
   padding-block: var(--space-2);
-  min-block-size: max(48px, 3em);
+  min-block-size: max(52px, 3.25em);
 }
-.auth-card .btn .btn__label { overflow: visible; }
-
-/* The card's foot: the mark, rebuilt at card size. A hairline with the accent tick at two thirds. */
-.auth-card__reading {
-  position: relative;
-  block-size: 1px;
-  margin-block-start: var(--space-6);
-  background: var(--color-line);
-}
-.auth-card__reading::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: 66.67%;
-  inset-block-end: 1px;
-  inline-size: 2px;
-  block-size: 14px;
-  border-radius: 1px;
+.auth-stage .btn .btn__label { overflow: visible; }
+/* The one solid amber control outside a bet decision: the way in. Nothing on these screens is a bet, so
+   it cannot be mistaken for Accept bet. Dark text on amber, 6.31:1. */
+.auth-stage .btn--primary {
   background: var(--color-accent);
+  border-color: transparent;
+  color: var(--color-text-on-accent);
+  box-shadow: none;
 }
+.auth-stage .btn--primary:hover:not(:disabled) { background: var(--color-accent-hover); border-color: transparent; }
+.auth-stage .btn--primary:active:not(:disabled) { background: var(--color-accent-pressed); transition-duration: var(--dur-instant); }
 .auth-card__note {
-  margin: var(--space-3) 0 0;
+  inline-size: min(100%, 26rem);
+  margin: var(--space-8) 0 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-line);
   font-size: var(--text-xs);
   line-height: var(--leading-body);
   color: var(--color-text-muted);
+}
+
+/* Tablets standing up (600 to 959 wide, stacked): the band's words line up with the form column under
+   it, and the picture gets more room. */
+@media (min-width: 600px) and (max-width: 959.98px) and (min-height: 501px) {
+  .auth-brand { padding-inline: max(var(--auth-pad-x), calc((100% - 26rem) / 2)); }
+  .auth-stage[data-hero] .auth-brand { --scene-band: 168px; --scene-tick-w: 20px; --scene-tick-h: 128px; }
+  .auth-stage:not([data-hero]) .auth-brand { --scene-band: 96px; --scene-tick-w: 20px; --scene-tick-h: 64px; }
+  .auth-stage .auth-card { padding-block-start: var(--space-12); }
+}
+
+/* ---------- Side by side: wide screens, and phones held sideways ---------- */
+@media (min-width: 960px) and (min-height: 501px), (min-width: 600px) and (max-height: 500px) {
+  .auth-stage {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    --scene-line: 3px;
+  }
+  .auth-brand {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    container-type: size;
+    padding-block: max(var(--space-12), calc(var(--safe-top) + var(--space-8))) var(--space-12);
+    padding-inline: max(var(--space-12), var(--safe-left)) var(--space-12);
+    --auth-pad-x: max(var(--space-12), var(--safe-left));
+    --scene-tick-w: clamp(24px, 4cqi, 40px);
+    --scene-tick-h: 30cqh;
+  }
+  .auth-scene { --scene-base: 16cqh; }
+  .auth-brand__title { margin-block-start: clamp(var(--space-12), 12cqh, 9rem); }
+  /* Every step shows the same brand side here: the picture never jumps between steps. */
+  .auth-stage:not([data-hero]) .auth-brand { --scene-band: 0px; --scene-tick-h: 30cqh; }
+  .auth-stage:not([data-hero]) :is(.auth-brand__title, .auth-brand__lede) { display: block; }
+  .auth-scene__grid { -webkit-mask-image: linear-gradient(to bottom, transparent 40%, #000 80%, transparent); mask-image: linear-gradient(to bottom, transparent 40%, #000 80%, transparent); }
+  .auth-stage .auth-card {
+    justify-content: center;
+    min-block-size: 100dvh;
+    padding-block: max(var(--space-12), calc(var(--safe-top) + var(--space-8))) max(var(--space-12), calc(var(--safe-bottom) + var(--space-8)));
+    padding-inline: clamp(var(--space-8), 6vw, 6rem) max(clamp(var(--space-8), 6vw, 6rem), var(--safe-right));
+  }
+  .auth-card__lead { display: block; }
+  .auth-stage[data-hero] .auth-card__content > .auth-notice { margin-block-start: var(--space-6); }
+  .auth-card__note { margin-block-start: var(--space-10); }
+}
+/* Short wide windows (960 x 540, a laptop with a big browser bar): less air above and below the form,
+   so the sign-in fits without a scroll. */
+@media (min-width: 960px) and (min-height: 501px) and (max-height: 600px) {
+  .auth-stage .auth-card { padding-block: max(var(--space-8), calc(var(--safe-top) + var(--space-6))) max(var(--space-8), calc(var(--safe-bottom) + var(--space-6))); }
+  .auth-card__note { margin-block-start: var(--space-8); }
+}
+/* Phones held sideways (under 500 tall): a smaller headline, no lede, tighter spacing. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .auth-stage { --auth-hero: clamp(1.75rem, 1rem + 2.4vw, 2.5rem); }
+  .auth-brand { padding-block: max(var(--space-6), calc(var(--safe-top) + var(--space-4))) var(--space-6); padding-inline: max(var(--space-8), var(--safe-left)) var(--space-8); --auth-pad-x: max(var(--space-8), var(--safe-left)); }
+  .auth-brand__title { margin-block-start: var(--space-6); }
+  .auth-brand__lede { display: none !important; }
+  .auth-stage .auth-card { justify-content: flex-start; padding-block: max(var(--space-6), var(--safe-top)) max(var(--space-6), var(--safe-bottom)); }
+  .auth-card__lead { display: none; }
+}
+/* Short phones (320 x 640) and big text: less air in the band. */
+@media (max-height: 700px) and (max-width: 959.98px) {
+  .auth-brand__title { margin-block-start: var(--space-6); }
+  .auth-stage[data-hero] .auth-brand { --scene-band: 88px; --scene-tick-h: 56px; }
 }
 
 /* Error: the icon carries the meaning too, not only the colour. */
@@ -241,30 +373,29 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   html:not([data-motion='full']) :is(.auth-card__dots, .auth-card__working) { display: inline; }
 }
 
-/* A narrow card (320 px phones, or large text): a smaller headline and tighter steps. */
-@container (inline-size < 18rem) {
-  .auth-card__title--hero { font-size: var(--text-3xl); }
-  .auth-card__brand { margin-block-end: var(--space-6); }
-}
-
 @media (prefers-contrast: more) {
-  .auth-screen::before {
-    background:
-      radial-gradient(60vmax 60vmax at 70% 85%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 60%),
-      radial-gradient(50vmax 50vmax at 12% 0%, rgb(70 86 120 / 0.07), transparent 60%),
-      var(--color-base);
-  }
-  /* Matches the glass render selectors (glass.css), so the solid tint wins in refract mode too. */
-  .lg.lg--tint-strong.auth-card,
-  .lg.lg--tint-strong.auth-card[data-glass-render] { --lg-tint: var(--glass-solid); box-shadow: inset 0 0 0 2px var(--color-text); }
-  .auth-mark__main { stroke-width: calc(max(2px, 0.08em) + 1px); }
+  .auth-stage { --auth-field-line: #9a9ea6; --auth-field-line-hover: var(--color-text); }
+  .auth-scene__grid,
+  .auth-scene__ruler { display: none; }
+  .auth-stage .btn--primary { border-color: ButtonText; }
+  .auth-mark__main { stroke-width: calc(max(2px, 0.06em) + 1px); }
   .auth-mark__taper { display: none; }
+  .auth-card__note { border-color: var(--color-line-strong); }
 }
 @media (forced-colors: active) {
-  .auth-screen::before { display: none; }
+  .auth-brand { border-block-end: 1px solid CanvasText; }
+  .auth-scene__grid,
+  .auth-scene__ruler { display: none; }
+  .auth-stage .btn--primary { border-color: ButtonText; }
+  .auth-scene__line { background: CanvasText; forced-color-adjust: none; }
+  .auth-scene__tick { background: Highlight; forced-color-adjust: none; }
   .auth-mark__stroke path { stroke: CanvasText; }
-  .auth-card__reading,
-  .auth-card__reading::after { background: CanvasText; }
+}
+/* Side by side (the same query as the layout above): the edge goes between the two sides. */
+@media (forced-colors: active) {
+  @media (min-width: 960px) and (min-height: 501px), (min-width: 600px) and (max-height: 500px) {
+    .auth-brand { border-block-end: 0; border-inline-end: 1px solid CanvasText; }
+  }
 }
 
 /* ---------- The form ---------- */
@@ -281,15 +412,15 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
 .auth-field .field__label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text); }
 .auth-field .field__error { font-size: var(--text-sm); }
 
-/* The recessed pill: a field pressed into the glass. No placeholder (the label does that job). */
+/* The pill field: a darker well in the solid form side, its edge at 3:1. No placeholder (the label does
+   that job). */
 .auth-input {
   inline-size: 100%;
-  min-block-size: max(48px, 3em);
-  padding-inline: 20px;
-  border: 1px solid var(--color-line);
+  min-block-size: max(52px, 3.25em);
+  padding-inline: 22px;
+  border: 1px solid var(--auth-field-line, var(--color-line-strong));
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-base-sunken) 72%, transparent);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.45), inset 0 calc(-1 * var(--hairline)) 0 var(--glass-rim-soft);
+  background: var(--color-base);
   color: var(--color-text);
   font-family: var(--font-sans);
   /* 16 px minimum, so iOS never zooms the page on focus. */
@@ -298,10 +429,10 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   transition: border-color var(--dur-fast) var(--ease-out);
   scroll-margin-block: 24px;
 }
-.auth-input:hover { border-color: var(--color-line-strong); }
+.auth-input:hover { border-color: var(--auth-field-line-hover, var(--color-line-strong)); }
 .auth-input:focus-visible,
 .auth-input:focus { outline: 2px solid var(--color-focus); outline-offset: 2px; transition: none; }
-.auth-input[aria-invalid='true'] { border-color: var(--color-negative-line); }
+.auth-input[aria-invalid='true'] { border-color: var(--color-negative); }
 .auth-input--with-toggle { padding-inline-end: 4.5rem; }
 .auth-input--code { font-variant-numeric: tabular-nums; letter-spacing: 0.12em; }
 .auth-input::-ms-reveal { display: none; }
@@ -395,8 +526,8 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   margin: var(--space-4) 0 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--surface-selected);
-  box-shadow: inset 0 var(--hairline) 0 var(--color-line-strong);
+  background: var(--color-base);
+  box-shadow: inset 0 0 0 1px var(--color-line-strong);
   color: var(--color-text);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
@@ -428,8 +559,8 @@ html[data-motion='reduced'] :is(.auth-card__dots, .auth-card__working) { display
   gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-base-sunken) 60%, transparent);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--color-base);
+  box-shadow: inset 0 0 0 1px var(--auth-field-line, var(--color-line));
 }
 .auth-setup__key-label { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
 .auth-setup__key-value {

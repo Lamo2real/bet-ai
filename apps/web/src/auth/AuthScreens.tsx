@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FocusEvent, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Circle, CircleAlert, CircleCheck, Copy, Ellipsis, LoaderCircle, RotateCcw, Smartphone } from 'lucide-react';
-import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -23,6 +22,8 @@ export const COPY = {
   signInTitle: 'The AI does the reading. You decide.',
   signInLine1: 'The AI does the reading.',
   signInBody: 'It looks at every match and shows you its reasons.',
+  /** The form side's first line on the sign-in step (the headline is on the brand side). */
+  signInLead: 'Sign in to bet-ai',
   email: 'Email',
   password: 'Password',
   signInButton: 'Sign in',
@@ -135,11 +136,42 @@ function SignInHeading() {
   );
 }
 
+/**
+ * The brand side's picture: the mark rebuilt at room size. A white baseline across the whole side, the
+ * amber reading standing on it past the middle (5/9, as in the mark), with a quiet dot grid and ruler
+ * ticks behind (the scale it reads on). Decorative only. It builds once per page load (under
+ * 1 s), then the reading drifts slowly (a 9 s loop, paused while the tab is hidden). Reduced motion
+ * shows it still.
+ */
+function BrandScene() {
+  // The slow drift loop pauses while the tab is hidden (auth.css, html[data-page-hidden]).
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => root.toggleAttribute('data-page-hidden', document.hidden);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      document.removeEventListener('visibilitychange', sync);
+      root.removeAttribute('data-page-hidden');
+    };
+  }, []);
+  return (
+    <div className="auth-scene" aria-hidden="true">
+      <span className="auth-scene__grid" />
+      <span className="auth-scene__ruler" />
+      <span className="auth-scene__line" />
+      <span className="auth-scene__tick" />
+    </div>
+  );
+}
+
+/** True until the first sign-in screen of this page load has mounted: the brand side builds in once. */
+let introPending = true;
+
 function AuthCard({
   title,
   heading,
   hero = false,
-  sub = false,
   note = COPY.note,
   onBack,
   children,
@@ -149,22 +181,61 @@ function AuthCard({
   title: string;
   /** Visible h1 content when it differs from the plain title (the sign-in headline). */
   heading?: ReactNode;
+  /** The first step: its h1 is the big headline on the brand side. */
   hero?: boolean;
-  /** A step after the first: smaller gap under the brand. */
-  sub?: boolean;
-  /** Small print under the reading line. */
+  /** Small print at the foot of the form side. */
   note?: ReactNode;
-  /** Shows "Back to sign in" above the brand. */
+  /** Shows "Back to sign in" above the title. */
   onBack?: () => void;
   children: ReactNode;
   busy?: boolean;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [intro] = useState(() => introPending);
+  // Set once a field on this step has had focus. On a touch phone the CSS then folds the brand band so
+  // the form stays above the keyboard, and it stays folded until the step changes: if it unfolded when
+  // the field lost focus, a tap on a button (which takes the focus first) would move the button down
+  // before the click landed.
+  const [typingOn, setTypingOn] = useState<string | null>(null);
+  const typing = typingOn === title;
+  useEffect(() => {
+    introPending = false;
+  }, []);
   // Move focus to the heading so a screen reader says what the screen is, and keyboard users start here.
   useEffect(() => headingRef.current?.focus(), [title]);
+  const onFocus = (event: FocusEvent<HTMLElement>) => {
+    if (!typing && event.target instanceof HTMLInputElement) setTypingOn(title);
+  };
   return (
-    <main className="auth-screen" aria-busy={busy || undefined}>
-      <LiquidGlass variant="panel" tint="strong" className={['auth-card', sub ? 'auth-card--sub' : ''].join(' ')}>
+    <main
+      className="auth-stage"
+      data-hero={hero || undefined}
+      data-intro={intro || undefined}
+      data-typing={typing || undefined}
+      aria-busy={busy || undefined}
+      onFocus={onFocus}
+    >
+      {/* The brand side: the same picture on every step. On the first step its headline is the h1;
+          on the others it is a still copy, hidden from screen readers (the step's own h1 says where you are). */}
+      <div className="auth-brand">
+        <p className="auth-brand__lockup">
+          <BrandLockup size={24} />
+        </p>
+        {hero ? (
+          <h1 className="auth-brand__title" ref={headingRef} tabIndex={-1}>
+            {heading ?? title}
+          </h1>
+        ) : (
+          <p className="auth-brand__title" aria-hidden="true">
+            <SignInHeading />
+          </p>
+        )}
+        <p className="auth-brand__lede" aria-hidden={hero ? undefined : true}>
+          {COPY.signInBody}
+        </p>
+        <BrandScene />
+      </div>
+      <div className="auth-card">
         <div className="auth-card__content">
           {onBack ? (
             <button type="button" className="auth-back" onClick={onBack}>
@@ -172,18 +243,17 @@ function AuthCard({
               {COPY.back}
             </button>
           ) : null}
-          <p className="auth-card__brand">
-            <BrandLockup size={24} />
-          </p>
-          <h1 className={hero ? 'auth-card__title auth-card__title--hero' : 'auth-card__title'} ref={headingRef} tabIndex={-1}>
-            {heading ?? title}
-          </h1>
+          {hero ? (
+            <p className="auth-card__lead">{COPY.signInLead}</p>
+          ) : (
+            <h1 className="auth-card__title" ref={headingRef} tabIndex={-1}>
+              {heading ?? title}
+            </h1>
+          )}
           {children}
         </div>
-        {/* The mark, rebuilt at card size: one hairline with the accent tick standing on it at two thirds. */}
-        <div className="auth-card__reading" aria-hidden="true" />
         {note ? <p className="auth-card__note">{note}</p> : null}
-      </LiquidGlass>
+      </div>
     </main>
   );
 }
@@ -510,7 +580,7 @@ export function SignInFlow() {
       );
     case 'changed':
       return (
-        <AuthCard title={COPY.changedTitle} sub>
+        <AuthCard title={COPY.changedTitle}>
           <p className="auth-card__text">{COPY.changedBody}</p>
           <div className="auth-form">
             <Button variant="primary" size="lg" block onClick={back}>
@@ -587,7 +657,6 @@ function SignInStep({
 
   return (
     <AuthCard title={COPY.signInTitle} heading={<SignInHeading />} hero busy={state.busy}>
-      <p className="auth-card__text">{COPY.signInBody}</p>
       {notice ? (
         <p className="auth-notice" role="status">
           {notice}
@@ -714,7 +783,7 @@ function useNewPasswordFields(serverError: MappedError | null) {
 function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () => void; onSubmit: (pw: string) => Promise<MappedError | null> }) {
   const np = useNewPasswordFields(state.error);
   return (
-    <AuthCard title={COPY.newPasswordTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.newPasswordTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.newPasswordBody}</p>
       <form
         className="auth-form"
@@ -751,7 +820,7 @@ function CodeStep({
   const [localErr, setLocalErr] = useState<string | undefined>();
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
   return (
-    <AuthCard title={COPY.totpTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.totpTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.totpBody}</p>
       <form
         className="auth-form"
@@ -829,7 +898,7 @@ function SetupStep({
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
 
   return (
-    <AuthCard title={COPY.setupTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.setupTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.setupBody}</p>
       {!setup ? (
         state.error ? (
@@ -926,7 +995,7 @@ function ForgotRequestStep({
   const [submitted, setSubmitted] = useState(false);
   const emailErr = submitted ? emailError(state.email) : undefined;
   return (
-    <AuthCard title={COPY.resetTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.resetTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.resetBody}</p>
       {state.notice === 'resetRequired' ? (
         <p className="auth-notice" role="status">
@@ -1003,7 +1072,7 @@ function ForgotConfirmStep({
   const left = useSecondsLeft(state.sentAt);
   const fieldCodeErr = codeErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
   return (
-    <AuthCard title={COPY.checkTitle} sub onBack={onBack} busy={state.busy}>
+    <AuthCard title={COPY.checkTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.checkBody(state.email)}</p>
       <form
         className="auth-form"
