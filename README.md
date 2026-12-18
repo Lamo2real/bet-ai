@@ -1,4 +1,6 @@
-# bet-ai
+# Edgeline (working name: bet-ai)
+
+The app is called **Edgeline** on screen. The repository, AWS resources and storage keys keep the working name `bet-ai` so nothing has to be recreated. The visible name lives in `apps/web/src/brand.ts`.
 
 A private AI football betting **intelligence** platform. It looks for tactical edges in player markets (for example a defender who is lined up as an attacker today), explains each suggestion in plain words, and waits for a human to press **ACCEPT BET** or **DON'T BET**. The AI recommends, the human decides.
 
