@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-18-clearer-messages",
+    "date": "2026-12-18",
+    "title": "Clearer pop-up messages",
+    "changes": [
+      {
+        "id": "toast-layout",
+        "kind": "fixed",
+        "title": "Longer pop-up messages read cleanly",
+        "plain": "Pop-up messages with more to say, like the one after you press Download, no longer squeeze their text into a narrow column. The label and the close button sit on top, the message uses the full width, and the button comes after it."
+      }
+    ]
+  },
+  {
     "id": "2026-12-17-people-and-welcome-email",
     "date": "2026-12-17",
     "title": "Adding people is simple now",

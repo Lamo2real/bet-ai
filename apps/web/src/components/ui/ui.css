@@ -548,6 +548,28 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   color: var(--color-text-muted);
 }
 .toast__close svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; }
+/* A toast with a description gets a stacked layout: the status chip and the close button share the
+   top row, the text uses the full width below, and the action sits under the text. A one-line toast
+   (for example "Skipped. No bet placed." with Undo) keeps the single row above. */
+.toast--stacked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'chip close'
+    'body body'
+    'action action';
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4) var(--space-4);
+}
+.toast--stacked > .status-chip { grid-area: chip; justify-self: start; }
+.toast--stacked .toast__body { grid-area: body; padding: 0 var(--space-2) 0 0; }
+.toast--stacked .toast__title { font-size: var(--text-base); line-height: 1.35; text-wrap: balance; }
+.toast--stacked .toast__desc { margin-block-start: var(--space-1); line-height: 1.5; text-wrap: pretty; }
+.toast--stacked .toast__actions { display: contents; }
+.toast--stacked .toast__action { grid-area: action; justify-self: start; margin-block-start: var(--space-1); }
+.toast--stacked .toast__close { grid-area: close; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; }
 
 /* ---------- Empty and error states ---------- */
 .state {
