@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from decimal import Decimal
 from typing import Any
 
+from betai.core.bootstrap import Interval, yield_interval
 from betai.core.decimals import CTX, core_context, fmt4
 
 from .baselines import (
@@ -28,7 +29,6 @@ from .baselines import (
 )
 from .dataset import SettledDecision
 from .settlement import profit_for
-from .stats import Interval, yield_interval
 
 TOO_EARLY = "TOO EARLY TO TELL"
 NO_EDGE_YET = "NO EDGE YET: the closing line has the lower log loss on the same events"

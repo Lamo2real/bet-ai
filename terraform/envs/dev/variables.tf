@@ -53,9 +53,9 @@ variable "web_certificate_arn" {
 }
 
 variable "api_connect_origin" {
-  description = "Exact API origin for the CSP (set after the first apply to tighten the default regional wildcard)."
+  description = "Exact API origin for the CSP connect-src. Set to the dev API after the first apply (2026-12-15), so the CSP no longer allows every API Gateway in the region. Empty falls back to the regional wildcard."
   type        = string
-  default     = ""
+  default     = "https://7bie4iztb7.execute-api.eu-north-1.amazonaws.com"
 }
 
 variable "ingestion_schedules_enabled" {
@@ -78,6 +78,18 @@ variable "waf_enabled" {
 
 variable "admin_email" {
   description = "Email of the one administrator (the Cognito group `admin`). Set it with TF_VAR_admin_email, never in a committed file. Empty creates the group only."
+  type        = string
+  default     = ""
+}
+
+variable "ses_from_email" {
+  description = "Optional sender for the welcome email (an Amazon SES verified address in this region). Empty keeps Cognito's own sender. Set it with TF_VAR_ses_from_email."
+  type        = string
+  default     = ""
+}
+
+variable "ses_identity_arn" {
+  description = "ARN of the SES identity for ses_from_email. Set it with TF_VAR_ses_identity_arn."
   type        = string
   default     = ""
 }

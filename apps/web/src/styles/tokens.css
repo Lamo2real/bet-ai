@@ -7,6 +7,8 @@
 
 :root {
   color-scheme: dark;
+  /* Never fake a bold serif or a slanted Geist: only the real faces that ship. */
+  font-synthesis: none;
 
   /* Base: graphite, layered (Graduated glass, ADR 0017) */
   --color-base: #07080b;
@@ -21,7 +23,7 @@
   --color-text-faint: #878c98;
   --color-text-on-accent: #170700;
 
-  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "the primary action". */
+  /* The one accent: the amber cursor. It means exactly two things: "our estimate" and "Accept bet". */
   --color-accent: #ff5a1f;
   --color-accent-hover: #ff7440;
   --color-accent-pressed: #e64a12;
@@ -92,6 +94,8 @@
   --rim-pointer: rgb(255 255 255 / 0.5);
   /* Lighter tints while refracting (regular and clear only; strong has a floor). */
   --glass-tint-refract: rgb(10 11 14 / 0.3);
+  /* Phone tab bar: chrome over moving content, so the text underneath must not be readable. */
+  --glass-tint-chrome: rgb(10 11 14 / 0.66);
   --glass-tint-clear-refract: rgb(10 11 14 / 0.08);
   --scrollbar-hover: rgb(255 255 255 / 0.3);
   --glass-blur-lite: 18px;
@@ -99,7 +103,22 @@
 
   /* Typography */
   --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* The app uses exactly two typefaces. Instrument Serif is the voice: the bet-ai name, the sign-in headline
+     and page titles, never under --text-xl and never for numbers. Geist is everything else. */
+  --font-display: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
+  /* Display serif settings, shared by the name, the sign-in titles and the What's new title. */
+  --weight-display: 400;
+  --tracking-display-serif: -0.01em;
+  --leading-display: 1.1;
+  /* Every number, odd, amount, id and code is Geist with tabular figures, so columns line up. Geist has
+     no slashed zero (no zero feature), so ids show a plain 0; ids are always set in Geist, never in a
+     typeface where 0 and O look alike. */
+  --font-figure: var(--font-sans);
+  --numeric-figure: tabular-nums;
+  /* Geist's measured advances (latin, 1000 units): a tabular digit 0.6em; the point, comma and space
+     about 0.2em. TickFigure pins its width with these. */
+  --figure-cell: 0.6em;
+  --figure-punct: 0.2em;
 
   --text-2xs: 0.6875rem; /* 11px: eyebrows only */
   --text-xs: 0.75rem;
@@ -113,8 +132,10 @@
 
   --weight-regular: 420;
   --weight-medium: 540;
+  /* h2 and section titles. */
+  --weight-heading: 560;
   --weight-semibold: 600;
-  /* Figures (odds, stakes, EUR, percentages, counts) in Geist Mono: size carries the hierarchy, not weight. */
+  /* Figures (odds, stakes, EUR, percentages, counts): Geist, tabular figures. Size carries the hierarchy, not weight. */
   --weight-figure: 500;
 
   --leading-tight: 1.04;
@@ -124,6 +145,11 @@
   --tracking-display: -0.02em;
   --tracking-heading: -0.015em;
   --tracking-eyebrow: 0.02em;
+
+  /* Sign-in headline: 36 px at 375 wide, 52 px from about 1100 wide. */
+  --text-hero: clamp(2.25rem, 1.4rem + 2.4vw, 3.25rem);
+  --leading-hero: 1.04;
+  --tracking-hero: -0.01em;
 
   /* Spacing (4 px base) */
   --space-0: 0;
@@ -155,24 +181,47 @@
   --shadow-1: 0 2px 8px rgb(0 0 0 / 0.28);
   --shadow-2: 0 10px 30px -6px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 0.65), 0 6px 16px rgb(0 0 0 / 0.35);
+  /* Soft accent glow (.btn--glow). Not used by any screen at the moment; kept for a later primary action. */
+  --glow-accent: 0 10px 28px -10px color-mix(in srgb, var(--color-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  --glow-accent-hover: 0 14px 34px -8px color-mix(in srgb, var(--color-accent) 65%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-accent) 34%, transparent);
+  --glow-accent-pressed: 0 4px 12px -6px color-mix(in srgb, var(--color-accent) 40%, transparent);
   /* Meter and tick scale geometry */
   --meter-track: 6px;
   --meter-radius: 3px;
+  /* Skeleton corners for a line of text and for a large figure (Skeleton radius="text" and "figure"). */
+  --skeleton-radius-text: 4px;
+  --skeleton-radius-figure: 6px;
 
   /* Sizes */
   --touch-min: 44px;
   --touch-comfy: 48px;
-  /* The bar: a 56 tab plus 8 padding above and below. Everything that clears the bar reads this. */
-  --bottom-nav-h: calc(var(--nav-tab-h) + 2 * var(--space-2));
+  /* The phone bar: icons only, a 48 tab inside 6 of padding, so 60 tall with a 30 radius (a pill).
+     Everything that clears the bar reads --bottom-nav-h and --bottom-nav-offset. */
+  --bar-tab-h: 48px;
+  --bar-pad: 6px;
+  --bar-icon: 24px;
+  --bar-badge: 16px;
+  --bar-badge-text: 11px;
+  --bar-badge-rise: 8px;
+  --bar-badge-overlap: 4px;
+  --bar-radius: calc(var(--bar-tab-h) / 2 + var(--bar-pad));
+  --bottom-nav-h: calc(var(--bar-tab-h) + 2 * var(--bar-pad));
+  /* Gap under the bar: 12 on phones with a home button, 26 above the home indicator on Face ID phones
+     (34 safe area minus 8), so the bar floats just over the indicator like iOS's own tab bar. */
+  --bottom-nav-offset: max(var(--space-3), calc(var(--safe-bottom) - var(--space-2)));
   --topbar-h: 64px;
   --rail-w: 96px;
   --sidebar-w: 264px;
   --content-max: 1240px;
   /* Gap between the window edge and the floating bottom bar, rail and sidebar (one value for every layout). */
   --nav-inset: var(--space-4);
-  /* Stacked nav tabs (icon over word): bottom bar and rail. */
+  /* Icon sizes: 12 in chips and small print, 16 inline with text, 20 in navigation and on buttons. */
+  --icon-sm: 12px;
+  --icon-md: 16px;
+  --icon-lg: 20px;
+  /* Stacked nav tabs (icon over word): the tablet rail. */
   --nav-tab-h: 56px;
-  --nav-tab-icon: 20px;
+  --nav-tab-icon: var(--icon-lg);
   /* Card padding (glass cards and feature panels). Phones under 480 px keep more line width. */
   --card-pad-block: var(--space-5);
   --card-pad-inline: var(--space-4);
@@ -200,7 +249,7 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* leaving */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* moves, FLIP, shared elements, indicators */
   --ease-linear: linear; /* progress and time-left hairlines only */
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* skeleton band only */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* skeleton band and the sign-in reading's slow drift only */
 
   /* Durations in 40 ms steps. */
   --dur-instant: 80ms; /* press (focus never transitions) */
@@ -213,6 +262,7 @@
   --dur-exit: 140ms; /* sheet, dialog, toast and popover exit */
   --dur-loop: 1600ms; /* skeleton band */
   --dur-spin: 900ms; /* spinner */
+  --dur-draw: 560ms; /* the one hand-drawn stroke under the sign-in headline */
   --dur-fade-reduced: 120ms; /* the one fade left under reduced motion */
   --stagger-step: 40ms;
   --stagger-cap: 200ms; /* min(var(--i) * step, cap): at most 6 items move */
@@ -240,7 +290,7 @@
   }
 }
 
-/* Text scale (Settings: Look & Feel > Text size). Everything is in rem. */
+/* Text scale (Settings: Look and feel > Text size). Everything is in rem. */
 html[data-text-scale='100'] { font-size: 100%; }
 html[data-text-scale='115'] { font-size: 115%; }
 html[data-text-scale='130'] { font-size: 130%; }
@@ -257,6 +307,7 @@ html[data-motion='reduced'] {
   --dur-exit: 0.01ms;
   --dur-loop: 0.01ms;
   --dur-spin: 0.01ms;
+  --dur-draw: 0.01ms;
   --stagger-step: 0ms;
   --stagger-cap: 0ms;
   --rise-sm: 0px;
@@ -277,6 +328,7 @@ html[data-motion='reduced'] {
     --dur-exit: 0.01ms;
     --dur-loop: 0.01ms;
     --dur-spin: 0.01ms;
+    --dur-draw: 0.01ms;
     --stagger-step: 0ms;
     --stagger-cap: 0ms;
     --rise-sm: 0px;

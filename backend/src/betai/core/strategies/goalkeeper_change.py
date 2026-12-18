@@ -39,15 +39,26 @@ licensed data yet. They must be validated (Stage 4) before LIVE use.
 
 from __future__ import annotations
 
-from decimal import ROUND_HALF_EVEN, Decimal
+from decimal import Decimal
 from typing import NamedTuple
 
-from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec, to_places
+from ..decimals import core_context, dec, dec_to_string, fmt4, max_dec, min_dec
 from ..schemas import Evidence
-from ..timeutil import minutes_between, parse_ms
+from .gates import lineup_age_reasons, minutes_reasons, stats_reasons
 from .poisson import poisson_at_least
 from .positions import POSITION_NAMES, role_group_of
+from .rates import (
+    NINETY_MINUTES,
+    blend_rate,
+    clamp_probability,
+    context_multiplier,
+    history_weight,
+    is_older_than,
+    per90,
+    percent,
+)
 from .types import (
+    FUTURE_DATA_REASON,
     GoalkeeperProfile,
     MarketEstimate,
     RoleHistory,
@@ -58,7 +69,7 @@ from .types import (
     StrategySignalResult,
     StrategySkill,
     TeamLineup,
-    input_observation_times,
+    has_future_data,
 )
 
 GOALKEEPER_CHANGE_KEY = "goalkeeper-change"
@@ -124,10 +135,6 @@ GK_THRESHOLDS = _Thresholds(
     context_max=Decimal("1.6"),
 )
 
-_FUTURE = "Some data is dated after the decision time. We never use information from the future."
-_PROB_MIN = Decimal("0.0001")
-_PROB_MAX = Decimal("0.9999")
-
 
 class _Keepers(NamedTuple):
     starting: GoalkeeperProfile
@@ -143,13 +150,6 @@ class _Model(NamedTuple):
     conversion: Decimal
     ctx: Decimal
     weight: Decimal
-
-
-def _age_over(stamp: str | None, now: str, limit_minutes: int) -> bool:
-    if stamp is None:
-        return True
-    age = minutes_between(stamp, now)
-    return age is None or age > limit_minutes
 
 
 def _keepers(lineup: TeamLineup, profiles: list[GoalkeeperProfile]) -> tuple[_Keepers | None, str | None]:
@@ -197,19 +197,14 @@ def _gate_reasons(inp: StrategyInput, lineup: TeamLineup, keepers: _Keepers) -> 
             f"{usual.player_name} started too few recent matches to count as the usual goalkeeper "
             f"({usual.starts_last_10}, we need {t.min_usual_starts})."
         )
-    if _age_over(lineup.observed_at_utc, inp.now, t.max_lineup_age_minutes):
+    if is_older_than(lineup.observed_at_utc, inp.now, t.max_lineup_age_minutes):
         reasons.append(
             f"The opponent's lineup information is too old (older than {t.max_lineup_age_minutes} minutes)."
         )
-    if any(_age_over(g.observed_at_utc, inp.now, stats_limit) for g in keepers):
+    if any(is_older_than(g.observed_at_utc, inp.now, stats_limit) for g in keepers):
         reasons.append(f"The goalkeeper records are too old (older than {t.max_stats_age_days} days).")
-    if not inp.timestamps.stats_at_utc:
-        reasons.append("We have no player statistics with a known date.")
-    elif _age_over(inp.timestamps.stats_at_utc, inp.now, stats_limit):
-        reasons.append(f"The player statistics are too old (older than {t.max_stats_age_days} days).")
-    lineup_at = inp.timestamps.lineup_at_utc or inp.match_role.observed_at_utc
-    if _age_over(lineup_at, inp.now, t.max_lineup_age_minutes):
-        reasons.append(f"The lineup information is too old (older than {t.max_lineup_age_minutes} minutes).")
+    reasons += stats_reasons(inp, t.max_stats_age_days)
+    reasons += lineup_age_reasons(inp, t.max_lineup_age_minutes)
     return reasons
 
 
@@ -225,10 +220,7 @@ def _player_reasons(inp: StrategyInput) -> list[str]:
             f"He plays as {POSITION_NAMES[inp.match_role.position]} today. "
             "This skill only covers attacking roles."
         )
-    if inp.expected_minutes.certainty < t.min_minutes_certainty:
-        reasons.append("We are too unsure how long he will play.")
-    if inp.expected_minutes.minutes < t.min_expected_minutes:
-        reasons.append(f"He is expected to play fewer than {t.min_expected_minutes} minutes.")
+    reasons += minutes_reasons(inp, t.min_minutes_certainty, t.min_expected_minutes)
     role = _role_history(inp)
     role_minutes = role.minutes if role is not None else Decimal(0)
     if role_minutes < t.min_role_minutes:
@@ -246,26 +238,13 @@ def _model(inp: StrategyInput, keepers: _Keepers, role: RoleHistory) -> _Model:
     raw = backup_rate / usual_rate
     factor = max_dec(Decimal(1), min_dec(t.max_factor, raw))
     minutes = max_dec(Decimal(0), role.minutes)
-    weight = minutes / (minutes + t.rate_prior_strength_minutes)
-    own_sot90 = dec(role.shots_on_target) / minutes * 90 if minutes > 0 else Decimal(0)
-    sot90 = weight * own_sot90 + (1 - weight) * t.prior_sot90
+    weight = history_weight(minutes, t.rate_prior_strength_minutes)
+    sot90 = blend_rate(per90(role.shots_on_target, minutes), t.prior_sot90, weight)
     conversion = (dec(role.goals) + t.prior_conversion * t.prior_strength_conversion) / (
         dec(role.shots_on_target) + t.prior_strength_conversion
     )
-    attack = inp.team.attack_index if inp.team.attack_index is not None else Decimal(1)
-    weakness = (
-        inp.opponent.defence_weakness_index if inp.opponent.defence_weakness_index is not None else Decimal(1)
-    )
-    ctx = max_dec(t.context_min, min_dec(t.context_max, attack * weakness))
+    ctx = context_multiplier(inp, t.context_min, t.context_max)
     return _Model(usual_rate, backup_rate, raw, factor, sot90, conversion, ctx, weight)
-
-
-def _clamp(p: Decimal) -> Decimal:
-    return max_dec(_PROB_MIN, min_dec(_PROB_MAX, p))
-
-
-def _percent(value: Decimal) -> str:
-    return dec_to_string(to_places(value * 100, 0, ROUND_HALF_EVEN))
 
 
 def _build_evidence(inp: StrategyInput, lineup: TeamLineup, keepers: _Keepers, m: _Model) -> list[Evidence]:
@@ -305,10 +284,10 @@ def _build_evidence(inp: StrategyInput, lineup: TeamLineup, keepers: _Keepers, m
         Evidence(
             kind="INFERENCE",
             text=(
-                f"We think about {_percent(m.backup_rate)} in 100 shots on target will go in against "
-                f"{backup.player_name}, against {_percent(m.usual_rate)} in 100 against "
+                f"We think about {percent(m.backup_rate)} in 100 shots on target will go in against "
+                f"{backup.player_name}, against {percent(m.usual_rate)} in 100 against "
                 f"{usual.player_name}. So {inp.player.name}'s shots on target may turn into goals "
-                f"about {_percent(m.factor - 1)}% more often than usual. Our reading, with a cap, "
+                f"about {percent(m.factor - 1)}% more often than usual. Our reading, with a cap, "
                 "not a fact."
             ),
             source=skill_source,
@@ -320,11 +299,8 @@ def _build_evidence(inp: StrategyInput, lineup: TeamLineup, keepers: _Keepers, m
 @core_context
 def evaluate_goalkeeper_change(inp: StrategyInput) -> StrategyAbstain | StrategySignalResult:
     reasons: list[str] = []
-    now_ms = parse_ms(inp.now)
-    if now_ms is not None and any(
-        (ms := parse_ms(s)) is not None and ms > now_ms for s in input_observation_times(inp)
-    ):
-        reasons.append(_FUTURE)
+    if has_future_data(inp):
+        reasons.append(FUTURE_DATA_REASON)
 
     lineup = inp.opponent.lineup
     if lineup is None or lineup.status == "UNKNOWN":
@@ -362,8 +338,8 @@ def evaluate_goalkeeper_change(inp: StrategyInput) -> StrategyAbstain | Strategy
     exposure = minutes / 90 * m.ctx
     lambda_base = m.sot90 * exposure * m.conversion
     lambda_goals = lambda_base * m.factor
-    p_goal = _clamp(poisson_at_least(lambda_goals, 1))
-    p_base = _clamp(poisson_at_least(lambda_base, 1))
+    p_goal = clamp_probability(poisson_at_least(lambda_goals, 1))
+    p_base = clamp_probability(poisson_at_least(lambda_base, 1))
 
     # Sensitivity: minutes +-15%, keeper effect half or one and a half (still capped).
     def p_at(mins: Decimal, scale: Decimal) -> Decimal:
@@ -371,7 +347,7 @@ def evaluate_goalkeeper_change(inp: StrategyInput) -> StrategyAbstain | Strategy
         return poisson_at_least(m.sot90 * mins / 90 * m.ctx * m.conversion * f, 1)
 
     low = p_at(minutes * Decimal("0.85"), Decimal("0.5"))
-    high = p_at(min(Decimal(90), minutes * Decimal("1.15")), Decimal("1.5"))
+    high = p_at(min(NINETY_MINUTES, minutes * Decimal("1.15")), Decimal("1.5"))
     sensitivity = (high - low) / (p_goal * 2) if p_goal > 0 else Decimal(1)
 
     backup, usual = keepers.starting, keepers.usual

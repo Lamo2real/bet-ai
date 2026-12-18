@@ -7,16 +7,17 @@
  *   the value is changed there, with the same checks and confirmations as always.
  * - preference: set Motion or Glass effect, two appearance settings that never touch money.
  *
- * The palette never offers ACCEPT BET, DON'T BET, a stake change, the stop switch (not even as a
- * setting to open) or anything else that places, skips or changes a bet. PREFERENCE_PATHS is the
- * whole list of values it may write.
+ * The palette never offers ACCEPT BET, DON'T BET, a stake change, the stop switch itself (not even as a
+ * setting to open, which would focus it) or anything else that places, skips or changes a bet. For
+ * "stop", "stop betting" or "emergency" it offers one navigation-only result that opens the Emergency
+ * stop page without focusing the switch. PREFERENCE_PATHS is the whole list of values it may write.
  */
 import type { LucideIcon } from 'lucide-react';
-import { Layers, Waves } from 'lucide-react';
+import { Layers, OctagonX, Waves } from 'lucide-react';
 import { getMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
-import { findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/settingsTree';
-import { NAV_ITEMS, isActive, type NavItem } from '../nav';
+import { ORCHARD_TITLE, SETTINGS_PATH_SEPARATOR, findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/tree';
+import { PALETTE_PAGES, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
 
 /** The only settings the palette may change. Both are appearance settings. */
 export const PREFERENCE_PATHS = ['appearance.motion', 'appearance.glass'] as const;
@@ -40,7 +41,7 @@ export interface SettingItem {
   description: string;
   /** Settings tree page with a #leaf- hash, so the setting is highlighted when it opens. */
   to: string;
-  /** "Money and safety › Limits" */
+  /** "Money and safety > Limits" */
   where: string;
   orchard: OrchardId;
 }
@@ -80,6 +81,7 @@ const PAGE_WORDS: Record<string, string> = {
   settings: 'preferences options limits rules look',
   health: 'status working feeds logs system',
   help: 'glossary words questions faq explain',
+  'get-app': 'download install desktop computer mac macos windows linux dmg exe iphone ipad android phone home screen dock',
 };
 
 export function norm(s: string): string {
@@ -105,7 +107,7 @@ function pageScore(item: NavItem, q: string, words: string[]): number {
 function pageItems(query: string, pathname: string): PageItem[] {
   const q = norm(query);
   const words = q ? q.split(' ') : [];
-  const scored = NAV_ITEMS.map((item, i) => ({
+  const scored = PALETTE_PAGES.map((item, i) => ({
     item,
     i,
     score: q ? pageScore(item, q, words) : 1,
@@ -122,6 +124,34 @@ function pageItems(query: string, pathname: string): PageItem[] {
       icon: item.icon,
       current: isActive(item, pathname),
     }));
+}
+
+/** Words that ask for the emergency stop. A query must start one of them (or be one). */
+const STOP_KEYWORDS = ['stop', 'emergency', 'kill', 'panic', 'halt', 'freeze'];
+const STOP_HAY = `${STOP_KEYWORDS.join(' ')} betting bets bet switch pause all`;
+
+/**
+ * "stop", "stop betting", "emergency": a pointer to where the emergency stop is. Navigation only: it
+ * opens the Emergency stop page (no #leaf- hash), so the switch is not focused and nothing changes.
+ */
+export function stopItems(query: string, pathname: string): PageItem[] {
+  const q = norm(query);
+  if (!q) return [];
+  const words = q.split(' ');
+  if (!words.every((w) => STOP_HAY.includes(w))) return [];
+  const asks = words.some((w) => w.length >= 2 && STOP_KEYWORDS.some((k) => k.startsWith(w) || w.startsWith(k)));
+  if (!asks) return [];
+  return [
+    {
+      kind: 'page',
+      id: 'page-emergency-stop',
+      label: `Emergency stop (Settings, ${ORCHARD_TITLE.money})`,
+      description: 'Opens the page with the emergency stop switch. Nothing changes until you use the switch there.',
+      to: STOP_LEAF_PATH,
+      icon: OctagonX,
+      current: pathname === STOP_LEAF_PATH,
+    },
+  ];
 }
 
 /**
@@ -141,7 +171,7 @@ function settingItems(query: string, limit: number): SettingItem[] {
     label: hit.leaf.title,
     description: hit.leaf.description,
     to: `${treeHref(hit.orchard.id, hit.tree.id)}#leaf-${encodeURIComponent(hit.leaf.id)}`,
-    where: `${hit.orchard.title} › ${hit.tree.title}`,
+    where: [hit.orchard.title, hit.tree.title].join(SETTINGS_PATH_SEPARATOR),
     orchard: hit.orchard.id,
   }));
 }
@@ -220,8 +250,8 @@ export interface PaletteContext {
 export function buildPaletteGroups(query: string, ctx: PaletteContext): PaletteGroup[] {
   const ready = settingsIndexReady();
   const groups: PaletteGroup[] = [
-    { id: 'pages', label: 'Pages', items: pageItems(query, ctx.pathname) },
-    { id: 'preferences', label: 'Look and feel', items: ready ? preferenceItems(query, ctx.settings) : [] },
+    { id: 'pages', label: 'Pages', items: [...pageItems(query, ctx.pathname), ...stopItems(query, ctx.pathname)] },
+    { id: 'preferences', label: ORCHARD_TITLE.appearance, items: ready ? preferenceItems(query, ctx.settings) : [] },
     { id: 'settings', label: 'Settings', items: ready ? settingItems(query, 6) : [] },
   ];
   return groups.filter((g) => g.items.length > 0);

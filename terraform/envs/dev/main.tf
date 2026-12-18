@@ -130,6 +130,8 @@ module "auth" {
   threat_protection      = local.config.auth.threat_protection
   deletion_protection    = local.config.database.protect_data
   admin_email            = var.admin_email
+  ses_from_email         = var.ses_from_email
+  ses_identity_arn       = var.ses_identity_arn
 }
 
 module "execution" {
@@ -148,6 +150,21 @@ module "execution" {
   protect_data           = local.config.database.protect_data
 
   reconcile_schedule_enabled = var.reconcile_schedule_enabled
+}
+
+# The optional AI analyst (ADR 0020): empty key secrets, a queue, a results bucket and the analyst
+# Lambda outside the VPC (the API has no internet route). Nothing existing is replaced.
+module "ai" {
+  source = "../../modules/ai"
+
+  stage                   = local.stage
+  region                  = var.region
+  api_role_arn            = local.api_role_arn
+  queue_kms_key_arn       = module.execution.queue_kms_key_arn
+  bookmaker_secret_prefix = module.execution.bookmaker_secret_prefix
+  zip_path                = var.api_zip_path
+  log_retention_days      = local.config.log_retention_days
+  protect_data            = local.config.database.protect_data
 }
 
 module "api" {
@@ -177,6 +194,12 @@ module "api" {
   queue_kms_key_arn       = module.execution.queue_kms_key_arn
   bookmaker_secret_prefix = module.execution.bookmaker_secret_prefix
   bookmaker_kms_key_arn   = module.execution.bookmaker_kms_key_arn
+  ai_queue_arn            = module.ai.queue_arn
+  ai_queue_url            = module.ai.queue_url
+  ai_results_bucket_name  = module.ai.results_bucket_name
+  ai_results_bucket_arn   = module.ai.results_bucket_arn
+  ai_secret_arns          = module.ai.secret_arns
+  ai_secret_prefix        = module.ai.secret_prefix
   log_retention_days      = local.config.log_retention_days
 }
 
@@ -203,10 +226,12 @@ module "monitoring" {
     execution = module.execution.function_name
     reconcile = module.execution.reconcile_function_name
     worker    = module.ingestion.worker_function_name
+    ai        = module.ai.analyst_function_name
   }
   dead_letter_queue_names = {
     execution = module.execution.dlq_name
     ingestion = module.ingestion.dlq_name
+    ai        = module.ai.dlq_name
   }
   db_cluster_id = module.database.cluster_id
 

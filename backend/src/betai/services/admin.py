@@ -16,9 +16,12 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Literal
 
+from pydantic import Field
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from betai.admin_identity.validate import SUB, InvalidInput, clean_email, safe_name
 from betai.api.errors import ApiHttpError, bad_request, not_found
 from betai.core.schemas import CamelModel, IsoUtc, Settings
 from betai.db import models as m
@@ -30,7 +33,7 @@ from betai.services.settings import (
     save_settings,
     set_global_stop,
 )
-from betai.util import iso
+from betai.util import iso, new_id
 
 #: The only part of a person's settings the administrator may change: how the app looks. Everything
 #: that can affect a bet (money, picks and their tolerances) or where alerts are sent is the owner's.
@@ -83,6 +86,65 @@ def _to_admin_user(session: Session, row: m.User, now: dt.datetime) -> AdminUser
 def list_users(session: Session, now: dt.datetime) -> list[AdminUser]:
     rows = session.scalars(select(m.User).order_by(m.User.created_at, m.User.id)).all()
     return [_to_admin_user(session, r, now) for r in rows]
+
+
+class SignInInfo(CamelModel):
+    """What the identity function says about one sign-in. Cognito is the source of truth for these."""
+
+    sign_in_id: str = Field(min_length=8, max_length=64)
+    email: str | None = Field(default=None, max_length=320)
+    name: str | None = Field(default=None, max_length=200)
+
+
+def sync_sign_ins(
+    session: Session, admin_id: str, items: list[SignInInfo], now: dt.datetime
+) -> list[AdminUser]:
+    """Make the app's rows match the sign-ins: add the missing ones and bring names and emails up to date.
+
+    Safe to repeat: it changes nothing when nothing differs, so a failed step is fixed by the next
+    run. A removed person is never brought back, and roles and statuses are never touched here.
+    """
+    for item in items:
+        # One odd sign-in (an address or name the owner never typed, such as one made in the console)
+        # must not stop everyone else, so it is skipped or made safe here instead of failing the call.
+        if not SUB.match(item.sign_in_id):
+            continue
+        try:
+            email = clean_email(item.email) if item.email else None
+        except InvalidInput:
+            email = None
+        name = safe_name(item.name) if item.name else None
+        row = session.scalars(select(m.User).where(m.User.auth_subject == item.sign_in_id)).first()
+        if row is None:
+            # Conflict safe: the person's first sign-in may be creating the same row right now.
+            inserted = session.execute(
+                pg_insert(m.User)
+                .values(
+                    id=new_id(),
+                    auth_subject=item.sign_in_id,
+                    display_name=name or email or "New person",
+                    email=email,
+                )
+                .on_conflict_do_nothing(index_elements=[m.User.auth_subject])
+                .returning(m.User.id)
+            )
+            row = session.scalars(select(m.User).where(m.User.auth_subject == item.sign_in_id)).one()
+            if inserted.first() is not None:
+                note = "The administrator added this person."
+                _note(session, admin_id, row.id, "ADMIN_USER_ADDED", note, now)
+            continue
+        if row.status == "REMOVED":
+            continue
+        # A row made on first sign-in has no name yet: it carries the sign-in id (or "You").
+        placeholder = row.display_name in (item.sign_in_id, "You")
+        wanted = name or (email if placeholder else None)
+        if wanted and row.display_name != wanted:
+            row.display_name = wanted
+            _note(session, admin_id, row.id, "ADMIN_USER_RENAMED", "The name was updated.", now)
+        if email and row.email is None:
+            row.email = email
+    session.commit()
+    return list_users(session, now)
 
 
 def _target(session: Session, user_id: str) -> m.User:
@@ -152,7 +214,11 @@ def remove_user(session: Session, admin_id: str, user_id: str, now: dt.datetime)
         raise ApiHttpError(409, "CANNOT_CHANGE_SELF", "You cannot remove your own account.")
     row = _target(session, user_id)
     _refuse_admin(row)
+    if row.status == "REMOVED":
+        return _to_admin_user(session, row, now)  # Already done: repeating a half finished removal is safe.
     session.execute(delete(m.Notification).where(m.Notification.user_id == user_id))
+    # AI analyst answers may repeat what the person asked, so they go too (usage counts stay: numbers only).
+    session.execute(delete(m.AiAnalysis).where(m.AiAnalysis.user_id == user_id))
     # The settings row stays: a queued bet must still find STOP BETTING on (a missing row would
     # silently come back as the defaults). Only the personal contact details are cleared.
     current = get_settings_for_update(session, user_id)

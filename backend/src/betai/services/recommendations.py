@@ -14,6 +14,8 @@ from betai.api.errors import not_found
 from betai.core.schemas import Recommendation, RecommendationFilter, RecommendationStatus
 from betai.db import models as m
 from betai.services.lookups import (
+    RECOMMENDATION_STATUSES,
+    as_literal,
     fixture_infos,
     player_infos,
     selection_infos,
@@ -26,7 +28,7 @@ def effective_status(status: str, expires_at: dt.datetime, now: dt.datetime) -> 
     """Stored status, except that an unanswered tip past its expiry time is EXPIRED."""
     if status == "AWAITING_USER" and utc(expires_at) <= utc(now):
         return "EXPIRED"
-    return status  # type: ignore[return-value]
+    return as_literal(RECOMMENDATION_STATUSES, status)
 
 
 def _factor_dicts(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -119,13 +121,37 @@ def _assemble(session: Session, rows: Sequence[m.Recommendation], now: dt.dateti
     return out
 
 
+def _status_prefilter(status: RecommendationStatus | None, now: dt.datetime) -> Any:
+    """SQL condition that keeps only the rows that can have `status`, or None for no filter.
+
+    The list used to load and assemble every tip the user ever had, then drop most of them. The
+    status filter (the Home and Picks lists ask for AWAITING_USER every 30 s) now runs in the
+    database, on the (user_id, status, created_at) index. It matches effective_status: an
+    AWAITING_USER row past its expiry time counts as EXPIRED. The Python filter below still runs.
+    """
+    col = m.Recommendation.status
+    if status is None:
+        return None
+    if status == "AWAITING_USER":
+        # utc(now), as in effective_status: a naive `now` would otherwise be read by PostgreSQL in the
+        # session time zone.
+        return (col == "AWAITING_USER") & (m.Recommendation.expires_at > utc(now))
+    if status == "EXPIRED":
+        return col.in_(("EXPIRED", "AWAITING_USER"))
+    return col == status
+
+
 _STATUS_ORDER = {"AWAITING_USER": 0, "ACCEPTED": 1, "REJECTED": 2, "EXPIRED": 3, "INVALIDATED": 4}
 
 
 def list_recommendations(
     session: Session, user_id: str, flt: RecommendationFilter, now: dt.datetime
 ) -> list[Recommendation]:
-    rows = session.scalars(select(m.Recommendation).where(m.Recommendation.user_id == user_id)).all()
+    query = select(m.Recommendation).where(m.Recommendation.user_id == user_id)
+    status_rows = _status_prefilter(flt.status, now)
+    if status_rows is not None:
+        query = query.where(status_rows)
+    rows = session.scalars(query).all()
     recs = _assemble(session, rows, now)
     kept = [
         r

@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { AppNavigation } from './AppNav';
 import { TopBar } from './TopBar';
 import { useViewport } from './useViewport';
+import { usePrefetchOnIdle } from './prefetch/usePrefetch';
 import { PaletteProvider } from './palette/PaletteProvider';
 import { WhatsNewProvider } from '../whatsnew/WhatsNewProvider';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -11,8 +12,8 @@ import './shell.css';
 function PageFallback() {
   return (
     <div className="page-fallback" aria-busy="true">
-      <Skeleton height="9rem" radius="var(--radius-xl)" label="Loading page" />
-      <Skeleton height="14rem" radius="var(--radius-xl)" />
+      <Skeleton height="9rem" radius="panel" label="Loading page" />
+      <Skeleton height="14rem" radius="panel" />
     </div>
   );
 }
@@ -23,6 +24,8 @@ function PageFallback() {
  */
 export function AppShell() {
   const viewport = useViewport();
+  // Every page's code and the phone-bar tabs' lists load once the first page is idle.
+  usePrefetchOnIdle();
   return (
     <PaletteProvider>
       <WhatsNewProvider>

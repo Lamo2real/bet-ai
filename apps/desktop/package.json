@@ -1,0 +1,17 @@
+{
+  "name": "@bet-ai/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Small native desktop window (Tauri v2) that opens the bet-ai web app. No server code, no secrets.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "icons": "tauri icon ../web/brand/app-icon.svg --output src-tauri/icons",
+    "build": "tauri build",
+    "dev": "tauri dev"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

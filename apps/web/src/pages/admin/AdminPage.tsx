@@ -1,256 +1,236 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Info, UserPlus, Users } from 'lucide-react';
+import { Bot, ChevronRight, Info, UserPlus, Users } from 'lucide-react';
 import { errorMessage } from '../../api/client';
-import { personState, usePeople, useInvite, useRemovePerson, useResendInvite, useSetAccess, type Person, type PersonState } from '../../api/admin';
+import { personName, personState, usePeople, useRemovePerson, type Person, type PersonState } from '../../api/admin';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { Field } from '../../components/ui/Field';
+import { SearchInput, SegmentedControl } from '../../components/ui/Inputs';
 import { EmptyState } from '../../components/ui/States';
-import { StatusChip, type StatusTone } from '../../components/ui/StatusChip';
+import { StatusChip } from '../../components/ui/StatusChip';
 import { useToast } from '../../components/ui/Toast';
-import { LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { LinkButton, LoadingCards, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { timeAgo } from '../../lib/format';
+import { AddPersonSheet } from './AddPersonSheet';
 import { AdminGate } from './AdminGate';
+import { Avatar, STATE, plural } from './peopleUi';
 import './admin.css';
 
-const STATE: Record<PersonState, { label: string; tone: StatusTone; explain: string }> = {
-  ADMIN: { label: 'Administrator', tone: 'accent', explain: 'The administrator. This sign-in cannot be changed here.' },
-  ACTIVE: { label: 'Active', tone: 'positive', explain: 'Can sign in and use the app.' },
-  INVITED: { label: 'Invite sent', tone: 'expected', explain: 'Has an email with a temporary password and has not signed in yet.' },
-  OFF: { label: 'Turned off', tone: 'warning', explain: 'Cannot sign in. Their data is kept.' },
-  REMOVING: {
-    label: 'Removal not finished',
-    tone: 'warning',
-    explain: 'Their data was cleared but their sign-in is still there. Remove them again to finish.',
-  },
-};
+type Filter = 'ALL' | 'ACTIVE' | 'INVITED' | 'OFF';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'ALL', label: 'Everyone' },
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'INVITED', label: 'Invited' },
+  { value: 'OFF', label: 'Turned off' },
+];
 
-type Pending = { kind: 'off' | 'remove'; person: Person } | null;
+const matchesFilter = (state: PersonState, f: Filter) => f === 'ALL' || state === f || (f === 'ACTIVE' && state === 'ADMIN');
 
-function PersonRow({ person, onAsk }: { person: Person; onAsk: (p: Pending) => void }) {
-  const { toast } = useToast();
-  const access = useSetAccess();
-  const resend = useResendInvite();
+function matchesSearch(p: Person, q: string): boolean {
+  if (!q) return true;
+  const hay = `${personName(p)} ${p.signIn.email ?? ''}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .every((w) => hay.includes(w));
+}
+
+function Row({ person, onFinish }: { person: Person; onFinish: (p: Person) => void }) {
   const state = personState(person);
   const info = STATE[state];
-  const email = person.signIn.email ?? person.data?.displayName ?? 'No email';
-  const protectedAccount = state === 'ADMIN';
-
-  const turnOn = () =>
-    access.mutate(
-      { person, on: true },
-      {
-        onSuccess: () => toast({ title: `${email} is turned on`, tone: 'positive', statusLabel: 'Done' }),
-        onError: (e) => toast({ title: 'Could not turn them on', description: errorMessage(e), tone: 'negative' }),
-      },
-    );
-  const sendAgain = () =>
-    resend.mutate(person.signIn.sub, {
-      onSuccess: () => toast({ title: `Invite sent again to ${email}`, tone: 'positive', statusLabel: 'Sent' }),
-      onError: (e) => toast({ title: 'Could not send the invite', description: errorMessage(e), tone: 'negative' }),
-    });
-
-  return (
-    <li className="adm-row">
-      <div className="adm-row__who">
-        <p className="adm-row__email">{email}</p>
-        <p className="adm-row__meta">{info.explain}</p>
-        {person.data && state !== 'REMOVING' ? (
-          <p className="adm-row__meta">
-            {person.data.lastSeenAtUtc ? `Last here ${timeAgo(person.data.lastSeenAtUtc)}.` : 'Has not signed in yet.'}{' '}
-            {plural(person.data.picksWaiting, 'waiting pick', 'waiting picks')}, {plural(person.data.bets, 'bet', 'bets')}.
-          </p>
-        ) : null}
-      </div>
+  const name = personName(person);
+  const email = person.signIn.email;
+  const meta =
+    state === 'INVITED'
+      ? `Invited ${person.signIn.createdAtUtc ? timeAgo(person.signIn.createdAtUtc) : 'recently'}`
+      : person.data?.lastSeenAtUtc
+        ? `Last here ${timeAgo(person.data.lastSeenAtUtc)}`
+        : state === 'REMOVING'
+          ? info.explain
+          : 'Has not been here yet';
+  const body = (
+    <>
+      <Avatar name={name} />
+      <span className="adm-person__who">
+        <span className="adm-person__name">{name}</span>
+        {email && email !== name ? <span className="adm-person__email">{email}</span> : null}
+        <span className="adm-person__meta">
+          {meta}
+          {person.data && state !== 'REMOVING' && state !== 'INVITED'
+            ? `. ${plural(person.data.picksWaiting, 'pick', 'picks')} waiting, ${plural(person.data.bets, 'bet', 'bets')}`
+            : ''}
+        </span>
+      </span>
       <StatusChip tone={info.tone} label={info.label} size="sm" />
-      <div className="adm-row__actions">
-        {person.data && state !== 'REMOVING' ? (
-          <Link className="btn btn--secondary btn--sm" to={`/admin/${person.data.id}`} aria-label={`Open ${email}`}>
-            <span className="btn__label">Open</span>
-          </Link>
-        ) : null}
-        {state === 'INVITED' ? (
-          <Button size="sm" variant="secondary" onClick={sendAgain} loading={resend.isPending} aria-label={`Send invite again to ${email}`}>
-            Send invite again
-          </Button>
-        ) : null}
-        {state === 'OFF' ? (
-          <Button size="sm" variant="secondary" onClick={turnOn} loading={access.isPending} aria-label={`Turn on ${email}`}>
-            Turn on
-          </Button>
-        ) : null}
-        {!protectedAccount && (state === 'ACTIVE' || state === 'INVITED') ? (
-          <Button size="sm" variant="secondary" onClick={() => onAsk({ kind: 'off', person })} aria-label={`Turn off ${email}`}>
-            Turn off
-          </Button>
-        ) : null}
-        {!protectedAccount ? (
-          <Button size="sm" variant="danger" onClick={() => onAsk({ kind: 'remove', person })} aria-label={`Remove ${email}`}>
-            Remove
-          </Button>
-        ) : null}
-      </div>
+    </>
+  );
+  if (person.data && state !== 'REMOVING') {
+    return (
+      <li>
+        <Link className="adm-person" to={`/admin/${person.data.id}`}>
+          {body}
+          <ChevronRight className="adm-person__go" aria-hidden="true" />
+        </Link>
+      </li>
+    );
+  }
+  return (
+    <li className="adm-person adm-person--static">
+      {body}
+      {state === 'REMOVING' ? (
+        <Button size="sm" variant="danger" onClick={() => onFinish(person)} aria-label={`Finish removing ${name}`}>
+          Finish removing
+        </Button>
+      ) : null}
     </li>
   );
 }
 
-function AddPerson() {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const invite = useInvite();
-  const { toast } = useToast();
+function ListSkeleton() {
+  return <LoadingCards count={3} height="4.5rem" label="Loading people" />;
+}
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const value = email.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
-      setError('Enter an email address, for example name@example.com.');
-      return;
-    }
-    setError(null);
-    invite.mutate(value, {
-      onSuccess: () => {
-        setEmail('');
-        toast({
-          title: `Invite sent to ${value}`,
-          description: 'They get an email with a temporary password.',
-          tone: 'positive',
-          statusLabel: 'Sent',
-        });
-      },
-      onError: (err) => setError(errorMessage(err)),
+function People({ onAdd }: { onAdd: () => void }) {
+  const people = usePeople();
+  const remove = useRemovePerson();
+  const { toast } = useToast();
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('ALL');
+  const [finishing, setFinishing] = useState<Person | null>(null);
+
+  const list = useMemo(() => people.data ?? [], [people.data]);
+  const shown = useMemo(
+    () => list.filter((p) => matchesFilter(personState(p), filter) && matchesSearch(p, query.trim())),
+    [list, filter, query],
+  );
+
+  if (people.isLoading) return <ListSkeleton />;
+  if (people.isError) return <QueryError error={people.error} onRetry={() => people.refetch()} retrying={people.isFetching} />;
+
+  const finish = () => {
+    if (!finishing) return;
+    const name = personName(finishing);
+    remove.mutate(finishing, {
+      onSuccess: () => toast({ title: `${name} was removed`, tone: 'positive', statusLabel: 'Done' }),
+      onError: (e) => toast({ title: 'That did not finish', description: errorMessage(e), tone: 'negative' }),
+      onSettled: () => setFinishing(null),
     });
   };
 
-  return (
-    <LiquidGlass variant="card" className="f-panel adm-add">
-      <form onSubmit={submit} noValidate className="adm-add__form">
-        <Field
-          label="Email address"
-          hint="They get an email with a temporary password. They choose their own password and set up an authenticator app the first time they sign in."
-          error={error}
-        >
-          {(props) => (
-            <input
-              {...props}
-              className="adm-input"
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          )}
-        </Field>
-        <Button type="submit" variant="primary" icon={<UserPlus aria-hidden="true" />} loading={invite.isPending}>
-          Send invite
-        </Button>
-      </form>
-    </LiquidGlass>
-  );
-}
-
-function People() {
-  const people = usePeople();
-  const access = useSetAccess();
-  const remove = useRemovePerson();
-  const { toast } = useToast();
-  const [pending, setPending] = useState<Pending>(null);
-
-  if (people.isLoading) return <LoadingCards count={2} label="Loading people" />;
-  if (people.isError) return <QueryError error={people.error} onRetry={() => people.refetch()} retrying={people.isFetching} />;
-  const list = people.data ?? [];
-  const email = pending?.person.signIn.email ?? 'this person';
-  const close = () => setPending(null);
-
-  const confirm = () => {
-    if (!pending) return;
-    const { kind, person } = pending;
-    const done = () => {
-      close();
-      toast({
-        title: kind === 'remove' ? `${email} was removed` : `${email} is turned off`,
-        tone: 'positive',
-        statusLabel: 'Done',
-      });
-    };
-    const failed = (e: unknown) => {
-      close();
-      toast({ title: 'That did not finish', description: errorMessage(e), tone: 'negative' });
-    };
-    if (kind === 'remove') remove.mutate(person, { onSuccess: done, onError: failed });
-    else access.mutate({ person, on: false }, { onSuccess: done, onError: failed });
-  };
+  const others = list.filter((p) => personState(p) !== 'ADMIN');
+  if (others.length === 0 && !people.isFetching) {
+    return (
+      <>
+        <LiquidGlass variant="card" className="f-panel adm-panel">
+          <ul className="adm-people" aria-label="People">
+            {list.map((p) => (
+              <Row key={p.signIn.sub} person={p} onFinish={setFinishing} />
+            ))}
+          </ul>
+        </LiquidGlass>
+        <EmptyState
+          icon={<Users />}
+          title="It is only you so far"
+          description="Add the first person. They get an email with one button that opens Edgeline."
+          action={
+            <Button variant="primary" icon={<UserPlus aria-hidden="true" />} onClick={onAdd}>
+              Add a person
+            </Button>
+          }
+        />
+      </>
+    );
+  }
 
   return (
     <>
-      {list.length === 0 ? (
-        <EmptyState icon={<Users />} title="No one yet" description="Send an invite below to add the first person." />
+      <div className="adm-tools">
+        <SearchInput label="Search people" placeholder="Search by name or email" value={query} onChange={setQuery} className="adm-tools__search" />
+        <SegmentedControl label="Show" hideLabel options={FILTERS} value={filter} onChange={setFilter} className="adm-tools__filter" />
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState
+          icon={<Users />}
+          title="No one matches"
+          description={query ? `Nobody called "${query.trim()}" in this view.` : 'Nobody is in this view.'}
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setQuery('');
+                setFilter('ALL');
+              }}
+            >
+              Show everyone
+            </Button>
+          }
+        />
       ) : (
-        <LiquidGlass variant="card" className="f-panel">
-          <ul className="adm-list">
-            {list.map((p) => (
-              <PersonRow key={p.signIn.sub} person={p} onAsk={setPending} />
+        <LiquidGlass variant="card" className="f-panel adm-panel">
+          <ul className="adm-people" aria-label="People">
+            {shown.map((p) => (
+              <Row key={p.signIn.sub} person={p} onFinish={setFinishing} />
             ))}
           </ul>
         </LiquidGlass>
       )}
+      <p className="adm-count" aria-live="polite">
+        {shown.length === list.length ? plural(list.length, 'person', 'people') : `${shown.length} of ${list.length}`}
+      </p>
       <ConfirmDialog
-        open={pending?.kind === 'off'}
-        title={`Turn off ${email}?`}
-        description="They are signed out within a minute and cannot sign in. Their data is kept, and you can turn them on again."
-        confirmLabel="Yes, turn off"
-        tone="danger"
-        busy={access.isPending}
-        onConfirm={confirm}
-        onCancel={close}
-      />
-      <ConfirmDialog
-        open={pending?.kind === 'remove'}
-        title={`Remove ${email}?`}
-        description={
-          <>
-            Their sign-in is deleted and their name, email, settings and notifications are cleared. This cannot be undone.
-            Their bets and the audit trail are kept, under the name &ldquo;Removed user&rdquo;, because money records are never erased.
-          </>
-        }
-        confirmLabel="Yes, remove"
+        open={finishing !== null}
+        title={`Finish removing ${finishing ? personName(finishing) : 'this person'}?`}
+        description="Their sign-in is deleted now. Their personal data was already cleared. This cannot be undone."
+        confirmLabel="Yes, finish removing"
         tone="danger"
         busy={remove.isPending}
-        onConfirm={confirm}
-        onCancel={close}
+        onConfirm={finish}
+        onCancel={() => setFinishing(null)}
       />
     </>
   );
 }
 
 export default function AdminPage() {
+  const [adding, setAdding] = useState(false);
   return (
     <AdminGate>
       <PageStack>
         <Section
-          title="People"
-          description="Everyone who can sign in. Only you, the administrator, can add or remove people."
+          title="Everyone who can sign in"
+          description="Only you can add people, and nobody can sign themselves up."
           id="people"
+          className="adm-section"
+          action={
+            <Button variant="primary" icon={<UserPlus aria-hidden="true" />} onClick={() => setAdding(true)}>
+              Add person
+            </Button>
+          }
         >
-          <People />
+          <div className="adm-people-wrap" data-whatsnew="people">
+            <People onAdd={() => setAdding(true)} />
+          </div>
         </Section>
         <Section
-          title="Add a person"
-          description="Nobody can sign themselves up. A person exists only when you invite them."
-          id="invite"
+          title="AI keys and limits"
+          description="The AI provider keys for the AI analyst, and how many questions people may ask."
+          id="ai"
+          className="adm-section"
+          action={
+            <LinkButton to="/admin/ai" icon={<Bot aria-hidden="true" />}>
+              Open AI keys and limits
+            </LinkButton>
+          }
         >
-          <AddPerson />
+          {null}
         </Section>
         <p className="adm-note">
           <Info aria-hidden="true" /> You can look at everyone&apos;s picks, bets and accounts, and switch STOP BETTING on for them. You can
           never accept a bet for someone, or change their money limits: those stay their own decision.
         </p>
+        <AddPersonSheet open={adding} onClose={() => setAdding(false)} />
       </PageStack>
     </AdminGate>
   );

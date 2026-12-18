@@ -149,6 +149,8 @@ html[data-motion='reduced'] .lg::before {
 .lg[data-glass-render='refract'].lg--tint-strong { --lg-tint: var(--glass-tint-floor); }
 .lg[data-glass-render='refract'].lg--tint-regular { --lg-tint: var(--glass-tint-refract); }
 .lg[data-glass-render='refract'].lg--tint-clear { --lg-tint: var(--glass-tint-clear-refract); }
+/* The phone tab bar: one heavier chrome tint in every render mode but OFF (which is already solid). */
+.lg.bottom-nav:not([data-glass-render='off']) { --lg-tint: var(--glass-tint-chrome); }
 .lg.lg--floor-money,
 .lg[data-glass-render='refract'].lg--floor-money { --lg-tint: var(--glass-tint-money); }
 

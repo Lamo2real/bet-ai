@@ -13,7 +13,9 @@ locals {
     # data: and blob: for generated displacement maps and the user's own background image.
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self' ${local.api_origin} ${local.cognito_hosted} ${local.cognito_idp}",
+    # api.github.com: the Get the app page reads which desktop downloads are published (a public,
+    # read-only GitHub API call without credentials). The downloads themselves are plain links.
+    "connect-src 'self' ${local.api_origin} ${local.cognito_hosted} ${local.cognito_idp} https://api.github.com",
     "form-action 'self' ${local.cognito_hosted}",
     "frame-ancestors 'none'",
     "base-uri 'self'",

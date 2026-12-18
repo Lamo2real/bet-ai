@@ -9,7 +9,7 @@ import type { Settings } from '../../api/types';
 import { META_FIXTURE } from '../../test/metaFixture';
 import { ToastProvider } from '../../components/ui/Toast';
 import { BottomNav } from '../AppNav';
-import { NAV_ITEMS } from '../nav';
+import { PALETTE_PAGES } from '../nav';
 import { PaletteProvider } from './PaletteProvider';
 import { PaletteTrigger } from './PaletteTrigger';
 import { PREFERENCE_PATHS, buildPaletteGroups, flatItems, stepIndex } from './paletteItems';
@@ -108,17 +108,18 @@ describe('palette contents', () => {
   it('lists every page with an empty search, in navigation order, and marks the current one', () => {
     const groups = buildPaletteGroups('', { pathname: '/bets', settings: SETTINGS });
     const pages = groups.find((g) => g.id === 'pages')!;
-    expect(pages.items.map((i) => i.label)).toEqual(NAV_ITEMS.map((n) => n.label));
+    expect(pages.items.map((i) => i.label)).toEqual(PALETTE_PAGES.map((n) => n.label));
     expect(pages.items.map((i) => i.label)).toEqual([
       'Home',
       'Picks',
-      'Live matches',
+      'Matches',
       'My bets',
       'Accounts',
       'Results',
       'Settings',
       'System health',
       'Help',
+      'Get the app',
     ]);
     const current = pages.items.filter((i) => i.kind === 'page' && i.current).map((i) => i.label);
     expect(current).toEqual(['My bets']);
@@ -128,6 +129,8 @@ describe('palette contents', () => {
     const first = (q: string) => flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS }))[0]?.label;
     expect(first('bets')).toBe('My bets');
     expect(first('glossary')).toBe('Help');
+    expect(first('download')).toBe('Get the app');
+    expect(first('dmg')).toBe('Get the app');
     expect(first('bookmaker')).toBe('Accounts');
     expect(first('health')).toBe('System health');
   });
@@ -171,6 +174,22 @@ describe('palette contents', () => {
       }
     }
     expect([...PREFERENCE_PATHS]).toEqual(['appearance.motion', 'appearance.glass']);
+  });
+
+  it('points "stop", "stop betting" and "emergency" to the Emergency stop page, without focusing the switch', () => {
+    for (const q of ['stop', 'stop betting', 'emergency', 'Emergency stop']) {
+      const items = flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS }));
+      const hit = items.find((i) => i.id === 'page-emergency-stop');
+      expect(hit, q).toBeDefined();
+      expect(hit!.kind).toBe('page');
+      expect(hit!.label).toBe('Emergency stop (Settings, Money and safety)');
+      // The branch page only: no #leaf- hash, so the switch is not focused, and nothing is written.
+      if (hit!.kind === 'page') expect(hit!.to).toBe('/settings/money/stop');
+    }
+    // Not for unrelated searches, and not in the full list.
+    for (const q of ['', 'bet', 'bets', 'limit', 'picks']) {
+      expect(flatItems(buildPaletteGroups(q, { pathname: '/', settings: SETTINGS })).some((i) => i.id === 'page-emergency-stop'), q).toBe(false);
+    }
   });
 
   it('offers pages only while the app constants (and so the Settings index) are not loaded', () => {
@@ -292,7 +311,7 @@ describe('command palette', () => {
     await user.keyboard('{ArrowDown}{ArrowDown}');
     const options = screen.getAllByRole('option');
     expect(box).toHaveAttribute('aria-activedescendant', options[2]!.id);
-    expect(options[2]).toHaveTextContent('Live matches');
+    expect(options[2]).toHaveTextContent('Matches');
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
     expect(box).toHaveAttribute('aria-activedescendant', options[options.length - 1]!.id);
 

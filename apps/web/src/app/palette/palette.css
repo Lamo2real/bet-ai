@@ -115,7 +115,7 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
-.palette__desc svg { flex: none; inline-size: 14px; block-size: 14px; stroke-width: 1.5; color: var(--color-text-faint); }
+.palette__desc svg { flex: none; inline-size: var(--icon-sm); block-size: var(--icon-sm); stroke-width: 1.5; color: var(--color-text-faint); }
 .palette__meta { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 
 .palette__empty {
@@ -144,7 +144,8 @@
   block-size: 20px;
   padding-inline: var(--space-1);
   border-radius: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-xs);
   line-height: 1;
   color: var(--color-text-muted);

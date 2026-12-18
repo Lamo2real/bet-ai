@@ -42,6 +42,11 @@
 .btn__icon svg { inline-size: 100%; block-size: 100%; }
 .btn__spinner { animation: spin var(--dur-spin) linear infinite; }
 .btn__label { overflow: hidden; text-overflow: ellipsis; }
+/* Phones: a label wraps onto a second line instead of being cut to "Revi...", at any text size. */
+@media (max-width: 599.98px) {
+  .btn { white-space: normal; text-align: center; padding-block: var(--space-2); }
+  .btn__label { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
 
 /* accept: the one solid amber fill. Square-ish corners so the shape differs from decline. No glow.
    Press: a colour step and a 1 px inset shadow only (no transform, no scale). */
@@ -74,12 +79,34 @@
   transition-duration: var(--dur-instant);
 }
 
+/* primary: the main step outside a bet decision. A dark fill with an amber rim (the chip recipe), never
+   solid orange: only accept is solid amber (DESIGN_SYSTEM principle 2). */
 .btn--primary {
-  background: var(--color-accent);
-  color: var(--color-text-on-accent);
-  box-shadow: inset 0 1px 0 var(--edge-highlight), var(--shadow-1);
+  background: var(--plate-tint);
+  border-color: var(--color-accent-line);
+  color: var(--color-text);
+  box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-.btn--primary:hover:not(:disabled) { background: var(--color-accent-hover); }
+.btn--primary:hover:not(:disabled) { background: var(--surface-selected); border-color: var(--color-accent); }
+
+/* Soft accent glow (.btn--glow). Not used by any screen at the moment (the sign-in buttons are solid amber). */
+.btn--primary.btn--glow { box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-accent); }
+.btn--primary.btn--glow:hover:not(:disabled):not([data-loading]) { box-shadow: inset 0 1px 0 var(--edge-highlight), var(--glow-accent-hover); }
+.btn--primary.btn--glow:active:not(:disabled):not([data-loading]) {
+  background: var(--color-accent-pressed);
+  box-shadow: inset 0 1px 0 var(--edge-press), var(--glow-accent-pressed);
+  transition-duration: var(--dur-instant);
+}
+.btn--primary.btn--glow[data-loading] { box-shadow: inset 0 1px 0 var(--edge-highlight); }
+/* High contrast: no glow in any state. Same selectors as above, so hover and press cannot bring it back. */
+@media (prefers-contrast: more) {
+  .btn--primary.btn--glow,
+  .btn--primary.btn--glow:hover:not(:disabled):not([data-loading]) { box-shadow: inset 0 1px 0 var(--edge-highlight); }
+  .btn--primary.btn--glow:active:not(:disabled):not([data-loading]) { box-shadow: inset 0 1px 0 var(--edge-press); }
+}
+@media (forced-colors: active) {
+  .btn--primary.btn--glow { box-shadow: none; border-color: ButtonText; }
+}
 
 .btn--secondary {
   background: var(--surface-track);
@@ -130,9 +157,9 @@
   white-space: nowrap;
   border: 1px solid transparent;
 }
-.chip--mono { font-family: var(--font-mono); letter-spacing: var(--tracking-eyebrow); font-size: var(--text-xs); font-weight: var(--weight-medium); }
-/* Small capitals: only the PAPER and DEMO chips (mono text-xs at 0.02em reads calm). */
-.chip--caps { text-transform: uppercase; }
+.chip--figure { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); letter-spacing: 0.01em; font-size: var(--text-xs); font-weight: var(--weight-medium); }
+/* The Paper mode and Demo data chips: sentence case, text-xs. */
+.chip--caps { text-transform: none; } /* sentence case ("Paper mode"); the class stays for the chip's spacing */
 .chip__icon { display: inline-flex; }
 .chip__icon svg { inline-size: 12px; block-size: 12px; stroke-width: 1.5; }
 .chip--glass {
@@ -142,7 +169,7 @@
   color: var(--color-text);
   box-shadow: inset 0 1px 0 var(--surface-selected);
 }
-/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for the primary action. */
+/* Accent chip: dark fill with an amber rim and amber icon. No glow. Solid orange is only for Accept bet. */
 .chip--accent {
   background: var(--plate-tint);
   border-color: var(--color-accent-line);
@@ -198,11 +225,11 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .status-chip--warning { color: var(--color-warning); background: var(--color-warning-soft); }
 .status-chip--info { color: var(--color-info); background: var(--color-info-soft); }
 .status-chip--neutral { color: var(--color-neutral); background: var(--color-neutral-soft); }
-.status-chip--accent { color: var(--color-accent-hover); background: var(--color-accent-soft); }
 .status-chip--expected { color: var(--color-text-muted); background: var(--surface-hover); }
 
-/* Badge: neutral glass with a mono number and a 2 px ring in the surface colour. Never a filled orange
+/* Badge: neutral glass with a tabular number and a 2 px ring in the surface colour. Never a filled orange
    pill; only an unread state gets a 6 px amber dot. */
+.bottom-nav .badge.nav-badge { padding-inline: 4px; }
 .badge {
   display: inline-grid;
   place-items: center;
@@ -213,10 +240,10 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   background: var(--color-ink);
   color: var(--color-text);
   border: 1px solid var(--color-line-strong);
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: var(--text-2xs);
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   line-height: 1;
   box-shadow: 0 0 0 2px var(--color-base);
 }
@@ -232,20 +259,20 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 
 /* ---------- Stat tile ---------- */
 /* Stat tile: three fixed rows (label, figure, hint), so figures in a row of tiles share a baseline. */
-.stat-tile { display: grid; grid-template-rows: auto auto 1fr; gap: var(--space-2); padding: var(--space-5); min-inline-size: 0; }
+.stat-tile { display: grid; grid-template-rows: auto auto 1fr; gap: var(--space-2); padding: var(--space-5); min-inline-size: 0; container-type: inline-size; }
 .stat-tile__head { display: flex; align-items: center; gap: var(--space-2); min-block-size: 24px; }
 .stat-tile__label { font-size: var(--text-sm); color: var(--color-text-muted); font-weight: var(--weight-medium); }
 .stat-tile__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); min-inline-size: 0; }
 .stat-tile__value {
-  font-size: var(--text-2xl);
+  /* Shrinks to the tile at very large text on small phones; figures never wrap. */
+  font-size: min(var(--text-2xl), 12cqi);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-display);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
-/* Figures are Geist Mono at one weight; size carries the hierarchy. */
-/* Mono glyphs run wider than the sans: 0.875em keeps a figure the width its tile was laid out for. */
-.stat-tile__value .tick-figure { font-size: 0.875em; font-weight: var(--weight-figure); letter-spacing: -0.02em; }
+/* Figures are Geist with tabular figures at one weight; size carries the hierarchy. */
+.stat-tile__value .tick-figure { font-weight: var(--weight-figure); }
 .stat-tile__status { align-self: center; }
 .stat-tile__hint { font-size: var(--text-sm); color: var(--color-text-muted); }
 
@@ -259,6 +286,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   border-radius: var(--radius-xs);
   background: var(--skeleton-base);
   contain: paint;
+  max-inline-size: 100%;
 }
 .skeleton::after {
   content: '';
@@ -288,8 +316,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   text-align: start;
   font-weight: var(--weight-semibold);
 }
-.disclosure__summary { flex: 1; }
-.disclosure__meta { color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.disclosure__summary { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.disclosure__meta { min-inline-size: 0; color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 .disclosure__chevron { inline-size: 20px; block-size: 20px; stroke-width: 1.5; transition: transform var(--dur-base) var(--ease-standard); flex: none; }
 .disclosure.is-open .disclosure__chevron { transform: rotate(180deg); }
 .disclosure__panel { padding-block-end: var(--space-4); color: var(--color-text-muted); }
@@ -308,10 +336,11 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
-  /* 24px visual, 44px hit area */
+  /* 24px visual, 44 x 36 hit area (::before) */
   position: relative;
 }
-.infotip__button::before { content: ''; position: absolute; inset: -10px; }
+/* Hit area 44 tall and 36 wide: 6 px to each side keeps it inside the page gutter at any text size. */
+.infotip__button::before { content: ''; position: absolute; inset: -10px -6px; }
 .infotip__button:hover,
 .infotip__button[aria-expanded='true'] { color: var(--color-text); border-color: var(--color-accent-line); background: var(--color-accent-soft); }
 .infotip__bubble,
@@ -320,6 +349,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   z-index: var(--z-tooltip);
   inline-size: max-content;
   max-inline-size: min(320px, calc(100vw - 2 * var(--gutter)));
+  /* useKeepInViewport slides the bubble along its trigger so it stays 12 px inside the viewport. */
+  translate: var(--bubble-shift, 0px) 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--glass-solid);
@@ -346,7 +377,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .infotip__bubble--end { inset-inline-end: -8px; }
 .infotip__title { font-weight: var(--weight-semibold); }
 .infotip__long { color: var(--color-text-muted); }
-.tooltip__bubble { inset-inline-start: 50%; translate: -50% 0; max-inline-size: 260px; }
+.tooltip__bubble { inset-inline-start: 50%; translate: calc(-50% + var(--bubble-shift, 0px)) 0; max-inline-size: min(260px, calc(100vw - 2 * var(--gutter))); }
 .tooltip__bubble--bottom { inset-block-start: calc(100% + 8px); }
 .tooltip__bubble--top { inset-block-end: calc(100% + 8px); }
 @keyframes pop-from-above { from { opacity: 0; transform: translateY(calc(-1 * var(--rise-md))); } }
@@ -389,7 +420,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
    scale 0.98 at 60 percent of the entrance. Moves LITE; refraction blooms on after (LiquidGlass settling). */
 .dialog[data-state='entering'] { animation: rise-in var(--dur-base) var(--ease-out) both; }
 .dialog[data-state='closing'] { animation: dialog-out var(--dur-exit) var(--ease-exit) both; }
-.dialog__title { font-size: var(--text-2xl); letter-spacing: var(--tracking-heading); }
+.dialog__title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-display); letter-spacing: var(--tracking-display-serif); line-height: var(--leading-display); }
 .dialog__desc { color: var(--color-text-muted); }
 .dialog__details {
   padding: var(--space-4);
@@ -439,7 +470,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   border-block-start: 1px solid var(--color-line);
 }
 .sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-block-end: var(--space-3); }
-.sheet__title { font-size: var(--text-xl); }
+.sheet__title { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-display); letter-spacing: var(--tracking-display-serif); line-height: var(--leading-display); }
 .sheet__desc { color: var(--color-text-muted); font-size: var(--text-sm); }
 .sheet__body { overflow: auto; overscroll-behavior: contain; }
 
@@ -468,6 +499,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   pointer-events: none;
 }
 /* Toasts are portaled to <body>, outside .shell--phone, so the phone offset is set here too. */
+/* Phone landscape uses the bar too (useViewport), so the app shell is the test, not only the width. */
+:root:has(.shell--phone) .toast-region { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
 @media (max-width: 767.98px) {
   .toast-region { --toast-offset: calc(var(--bottom-nav-h) + var(--nav-inset)); }
   /* The sticky ACCEPT BET and DON'T BET bar (Picks) sits right above the navbar: toasts go above that bar, never over the buttons. */
@@ -515,6 +548,28 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   color: var(--color-text-muted);
 }
 .toast__close svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; }
+/* A toast with a description gets a stacked layout: the status chip and the close button share the
+   top row, the text uses the full width below, and the action sits under the text. A one-line toast
+   (for example "Skipped. No bet placed." with Undo) keeps the single row above. */
+.toast--stacked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'chip close'
+    'body body'
+    'action action';
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4) var(--space-4);
+}
+.toast--stacked > .status-chip { grid-area: chip; justify-self: start; }
+.toast--stacked .toast__body { grid-area: body; padding: 0 var(--space-2) 0 0; }
+.toast--stacked .toast__title { font-size: var(--text-base); line-height: 1.35; text-wrap: balance; }
+.toast--stacked .toast__desc { margin-block-start: var(--space-1); line-height: 1.5; text-wrap: pretty; }
+.toast--stacked .toast__actions { display: contents; }
+.toast--stacked .toast__action { grid-area: action; justify-self: start; margin-block-start: var(--space-1); }
+.toast--stacked .toast__close { grid-area: close; margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0; }
 
 /* ---------- Empty and error states ---------- */
 .state {
@@ -602,13 +657,13 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .money-input input:focus-visible,
 .select select:focus-visible,
 .search input:focus-visible { outline: none; }
-.money-input input { font-family: var(--font-mono); font-variant-numeric: tabular-nums slashed-zero; padding-inline-start: var(--space-2); }
-.money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
+.money-input input { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); padding-inline-start: var(--space-2); }
+.money-input__currency { padding-inline-start: var(--space-4); font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-size: var(--text-sm); color: var(--color-text-muted); }
 .select select { appearance: none; padding-inline-end: var(--space-10); }
 .select select option { background: var(--color-base-raised); color: var(--color-text); }
-.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: 18px; block-size: 18px; pointer-events: none; color: var(--color-text-muted); }
+.select__chevron { position: absolute; inset-inline-end: var(--space-3); inline-size: var(--icon-md); block-size: var(--icon-md); pointer-events: none; color: var(--color-text-muted); }
 .search { border-radius: var(--radius-pill); }
-.search__icon { margin-inline-start: var(--space-4); inline-size: 18px; block-size: 18px; color: var(--color-text-muted); flex: none; }
+.search__icon { margin-inline-start: var(--space-4); inline-size: var(--icon-lg); block-size: var(--icon-lg); color: var(--color-text-muted); flex: none; }
 .search input { padding-inline-start: var(--space-2); }
 .search input::-webkit-search-cancel-button { display: none; }
 .search__clear { display: grid; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border: 0; background: none; color: var(--color-text-muted); border-radius: var(--radius-pill); }
@@ -647,7 +702,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   inset-inline-end: 12px;
   display: grid;
   place-items: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-2xs);
   font-weight: var(--weight-medium);
   letter-spacing: var(--tracking-eyebrow);
@@ -694,7 +750,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   box-shadow: var(--shadow-1), 0 0 0 4px var(--accent-track);
 }
 .slider input[type='range']:focus-visible { outline-offset: 2px; border-radius: var(--radius-pill); }
-.slider__value { min-inline-size: 4.5ch; text-align: end; font-family: var(--font-mono); font-weight: var(--weight-figure); font-variant-numeric: tabular-nums slashed-zero; }
+.slider__value { min-inline-size: 4.5ch; text-align: end; font-family: var(--font-figure); font-weight: var(--weight-figure); font-variant-numeric: var(--numeric-figure); }
 
 /* ---------- Segmented control ---------- */
 .segmented { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
@@ -747,6 +803,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
  * .tabs__bar holds the list and carries the plate band on a busy backdrop (full width, never a pill).
  * On the calm default the tabs sit straight on the backdrop. */
 /* No block padding: the list's hairline and the selected underline sit on the band's lower edge. */
+.tabs, .tabs__bar { min-inline-size: 0; max-inline-size: 100%; }
 :root[data-backdrop='busy'] .tabs__bar.plate-band { padding: 0 var(--space-2); }
 /* On the band the list hairline would run through the rounded lower corners (8 px in, the curve is
  * still 5 px above the last row), so the band's own inset 1px line marks the lower edge instead. The
@@ -754,6 +811,8 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 :root[data-backdrop='busy'] .tabs__bar.plate-band .tabs__list { border-block-end-color: transparent; }
 .tabs__list {
   position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   display: flex;
   gap: var(--space-1);
   overflow-x: auto;
@@ -788,7 +847,7 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 /* The gliding underline: whole-pixel, 2 px, at the bottom edge. Its box comes from SlidingIndicator. */
 .tabs__indicator { inset-inline: auto; top: auto !important; height: 2px !important; transform-origin: 0 50%; pointer-events: none; }
 .tabs__list[data-indicator] .tabs__tab.is-selected::after { display: none; }
-.tabs__count { font-family: var(--font-mono); font-size: var(--text-xs); font-variant-numeric: tabular-nums slashed-zero; padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-selected); }
+.tabs__count { font-family: var(--font-figure); font-size: var(--text-xs); font-variant-numeric: var(--numeric-figure); padding: 0 6px; border-radius: var(--radius-pill); background: var(--surface-selected); }
 .tabs__panel { padding-block-start: var(--space-5); animation: fade-in var(--dur-bloom) var(--ease-out) both; }
 .tabs__panel:focus-visible { outline-offset: 6px; }
 
@@ -799,12 +858,6 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .breadcrumbs a:hover { color: var(--color-text); text-decoration: underline; }
 .breadcrumbs [aria-current='page'] { color: var(--color-text); font-weight: var(--weight-semibold); }
 .breadcrumbs__sep { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); }
-
-/* ---------- Progress dashes ---------- */
-.dashes { display: flex; gap: 6px; }
-.dashes__dash { flex: 1; min-inline-size: 16px; max-inline-size: 44px; block-size: var(--meter-track); border-radius: var(--meter-radius); background: var(--surface-selected); transition: background-color var(--dur-base) var(--ease-out); }
-.dashes--accent .dashes__dash.is-done { background: var(--color-accent); }
-.dashes--light .dashes__dash.is-done { background: var(--color-text); }
 
 /* ---------- Sliding indicator ---------- */
 .sliding-indicator { position: absolute; pointer-events: none; will-change: transform; }
@@ -836,13 +889,10 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .tick-figure__roll {
   display: inline-flex;
   white-space: pre;
-  /* Pinned in ch: every character one cell, minus the tightened punctuation (see --punct-tighten). */
-  min-inline-size: calc(var(--chars, 0) * 1ch - var(--puncts, 0) * 2 * var(--punct-tighten, 0ch));
+  /* Pinned in em from Geist's measured advances: a tabular digit is 0.6em, the point, comma and
+     space about 0.2em. A minimum only, so letters such as EUR may take their own width. */
+  min-inline-size: calc((var(--chars, 0) - var(--puncts, 0)) * var(--figure-cell) + var(--puncts, 0) * var(--figure-punct));
 }
-/* Display figures set --punct-tighten (ch per side) so the point, comma and the space after EUR do not
-   open a full mono cell at display size. */
-.tick-figure__char.is-punct,
-.figure__punct { margin-inline: calc(-1 * var(--punct-tighten, 0ch)); }
 .tick-figure__char { position: relative; display: inline-block; }
 .tick-figure__new,
 .tick-figure__old { display: inline-block; }
@@ -949,6 +999,11 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
   line-height: 1.25rem;
   color: var(--color-text);
   white-space: nowrap;
+  /* Never wider than the ruler (at very large text it wraps upward instead of widening the page). */
+  max-inline-size: 100%;
+}
+@media (max-width: 599.98px) {
+  .tick-scale__caption { white-space: normal; inline-size: max-content; }
 }
 .tick-scale__caption--accent::before {
   content: '';
@@ -997,6 +1052,42 @@ html[data-motion='reduced'] .status-chip--draw .status-chip__icon svg * { animat
 .spinner__word { font-size: var(--text-sm); }
 
 @media (forced-colors: active) {
-  .btn, .chip, .status-chip, .switch, .dashes__dash { border: 1px solid CanvasText; }
-  .dashes__dash.is-done, .switch.is-on { background: Highlight; }
+  .btn, .chip, .status-chip, .switch { border: 1px solid CanvasText; }
+  .switch.is-on { background: Highlight; }
+}
+
+/* ---------- Brand (ui/Brand.tsx) ----------
+ * "The reading": one amber tick on one line, on a 9 x 8 module grid. Flat fills, no tile, no gradient,
+ * no glow. --brand-mark-h is the height; the width follows the grid (9/8). The line takes currentColor. */
+.brand-mark {
+  display: block;
+  flex: none;
+  block-size: var(--brand-mark-h, 16px);
+  inline-size: calc(var(--brand-mark-h, 16px) * 9 / 8);
+  overflow: visible;
+}
+.brand-mark__line { fill: currentColor; }
+.brand-mark__tick { fill: var(--color-accent); }
+.brand-mark[data-mono] .brand-mark__tick { fill: currentColor; }
+/* Lockup: the line sits on the text baseline, the word starts 4 modules (half the mark height) after the mark. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--brand-mark-h, 16px) / 2);
+  color: var(--color-text);
+  line-height: 1;
+}
+.brand-lockup__word {
+  font-family: var(--font-display);
+  font-size: calc(var(--brand-mark-h, 16px) * 1.5);
+  font-weight: var(--weight-display);
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* The second half of the word in the true italic. */
+.brand-lockup__accent {
+  font-style: italic;
+  /* Close the optical gap after the upright d so it reads "Edgeline", not "Edge line". */
+  margin-inline-start: -0.02em;
 }

@@ -35,14 +35,13 @@ html[data-motion='reduced'] .health-hero__icon svg * { animation: none; }
 
 /* The basics and Data feeds: 5/7 on desktop. The heads share one row (subgrid), so the two cards start
    on the same line whatever the length of each description. Each card keeps its own height. */
-.health-columns { display: grid; gap: var(--space-8); }
+.health-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 @media (min-width: 1024px) {
   .health-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; column-gap: var(--space-6); row-gap: 0; align-items: start; }
-  .health-columns > .band-section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+  .health-columns > .f-section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 }
 .health-panel { align-self: start; }
 .health-panel .f-facts { grid-template-columns: minmax(0, 1fr); }
 
-.health-provider { font-size: var(--text-lg); font-weight: var(--weight-medium); }
 .health-event { align-items: flex-start; }
 .health-event__icon { inline-size: 16px; block-size: 16px; stroke-width: 1.5; color: var(--color-text-faint); flex: none; margin-block-start: 4px; }

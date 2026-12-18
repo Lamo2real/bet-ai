@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from mangum import Mangum
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from apihelpers import ApiEnv
 from betai.api.app import create_app
@@ -217,3 +217,119 @@ def test_a_turned_off_person_is_let_in_until_the_cache_expires_and_refused_after
     with pytest.raises(ApiHttpError) as refused:
         resolver._for_claims(claims, None)  # type: ignore[arg-type]
     assert refused.value.status_code == 403 and refused.value.code == "ACCOUNT_DISABLED"
+
+
+def _sync(env: ApiEnv, *items: dict[str, Any], who: dict[str, str] = ADMIN) -> tuple[int, Any]:
+    return _call(env, who, "POST", "/v1/admin/users/sync", {"signIns": list(items)})
+
+
+def test_sync_adds_a_person_who_has_not_signed_in_and_names_them(env_factory: Make) -> None:
+    env = env_factory()
+    _ids(env)
+    sub = "cccccccc-1111-2222-3333-444444444444"
+    status, body = _sync(env, {"signInId": sub, "email": "Nina@Example.test", "name": "  Nina  Example "})
+    assert status == 200
+    nina = next(u for u in body["users"] if u["signInId"] == sub)
+    assert (nina["displayName"], nina["email"], nina["status"]) == (
+        "Nina Example",
+        "nina@example.test",
+        "ACTIVE",
+    )
+    assert nina["lastSeenAtUtc"] is None
+    # Repeating changes nothing and writes no second audit event.
+    assert _sync(env, {"signInId": sub, "email": "nina@example.test", "name": "Nina Example"})[0] == 200
+    with env.session() as s:
+        actions = s.scalars(select(m.AuditEvent.action).where(m.AuditEvent.user_id == nina["id"])).all()
+    assert actions == ["ADMIN_USER_ADDED"]
+
+
+def test_one_odd_sign_in_does_not_stop_the_others(env_factory: Make) -> None:
+    env = env_factory()
+    _ids(env)
+    good = "dddddddd-1111-2222-3333-444444444444"
+    odd = "eeeeeeee-1111-2222-3333-444444444444"
+    status, body = _sync(
+        env,
+        {"signInId": odd, "email": "o'brien@example.test", "name": "<b>Odd</b>  Name"},
+        {"signInId": good, "email": "good@example.test", "name": "Good Person"},
+    )
+    assert status == 200
+    by_sub = {u["signInId"]: u for u in body["users"]}
+    assert by_sub[good]["displayName"] == "Good Person"
+    assert by_sub[odd]["displayName"] == "bOdd/b Name" and by_sub[odd]["email"] is None
+    # Repeating is quiet: no second added event.
+    again = {"signInId": odd, "email": "o'brien@example.test", "name": "<b>Odd</b>  Name"}
+    assert _sync(env, again)[0] == 200
+
+
+def test_sync_renames_and_fills_a_row_made_on_first_sign_in(env_factory: Make) -> None:
+    env = env_factory()
+    ids = _ids(env)
+    # Alice's row was created from her token, so it carries her sign-in id as a name and no email.
+    with env.session() as s:
+        s.get(m.User, ids["alice-sub"]).display_name = "alice-sub"  # type: ignore[union-attr]
+        s.commit()
+    status, body = _sync(env, {"signInId": "alice-sub", "email": "alice@example.test"})
+    assert status == 200
+    alice = next(u for u in body["users"] if u["id"] == ids["alice-sub"])
+    assert alice["displayName"] == "alice@example.test" and alice["email"] == "alice@example.test"
+    status, body = _sync(env, {"signInId": "alice-sub", "name": "Alice Example"})
+    assert next(u for u in body["users"] if u["id"] == ids["alice-sub"])["displayName"] == "Alice Example"
+    # She sees her new name.
+    assert _call(env, ALICE, "GET", "/v1/me")[1]["displayName"] == "Alice Example"
+    with env.session() as s:
+        actions = s.scalars(
+            select(m.AuditEvent.action).where(
+                m.AuditEvent.user_id == ids["alice-sub"], m.AuditEvent.action == "ADMIN_USER_RENAMED"
+            )
+        ).all()
+    assert len(actions) == 2
+
+
+def test_sync_never_brings_back_a_removed_person_and_only_the_admin_may_call_it(env_factory: Make) -> None:
+    env = env_factory()
+    ids = _ids(env)
+    assert _call(env, ADMIN, "DELETE", f"/v1/admin/users/{ids['alice-sub']}")[0] == 200
+    status, body = _sync(env, {"signInId": "alice-sub", "email": "alice@example.test", "name": "Alice Back"})
+    gone = next(u for u in body["users"] if u["id"] == ids["alice-sub"])
+    assert status == 200 and gone["status"] == "REMOVED" and gone["displayName"] == "Removed user"
+    assert gone["email"] is None
+    assert _sync(env, {"signInId": "mallory-sub", "name": "Mallory"}, who=ALICE)[0] == 403
+    with env.session() as s:
+        assert s.scalars(select(m.User).where(m.User.auth_subject == "mallory-sub")).first() is None
+
+
+def test_sync_refuses_a_malformed_request_and_creates_nothing(env_factory: Make) -> None:
+    env = env_factory()
+    _ids(env)
+    assert _sync(env, {"signInId": "x", "name": "Short id"})[0] in (400, 422)
+    with env.session() as s:
+        assert s.scalars(select(m.User).where(m.User.auth_subject == "x")).first() is None
+
+
+def test_removing_twice_is_safe_so_a_half_finished_removal_can_be_retried(env_factory: Make) -> None:
+    env = env_factory()
+    bob = _ids(env)["bob-sub"]
+    assert _call(env, ADMIN, "DELETE", f"/v1/admin/users/{bob}")[0] == 200
+    status, user = _call(env, ADMIN, "DELETE", f"/v1/admin/users/{bob}")
+    assert status == 200 and user["status"] == "REMOVED"
+    with env.session() as s:
+        n = s.scalar(
+            select(func.count())
+            .select_from(m.AuditEvent)
+            .where(m.AuditEvent.user_id == bob, m.AuditEvent.action == "ADMIN_USER_REMOVED")
+        )
+    assert n == 1
+
+
+def test_nobody_can_promote_or_demote_anyone_through_the_api(env_factory: Make) -> None:
+    env = env_factory()
+    ids = _ids(env)
+    for path in (f"/v1/admin/users/{ids['alice-sub']}/role", f"/v1/admin/users/{ids['alice-sub']}/admin"):
+        assert _call(env, ADMIN, "POST", path, {"role": "ADMIN"})[0] in (404, 405)
+    assert _call(env, ADMIN, "PATCH", f"/v1/admin/users/{ids['alice-sub']}", {"role": "ADMIN"})[0] in (
+        404,
+        405,
+    )
+    with env.session() as s:
+        assert s.get(m.User, ids["alice-sub"]).role == "USER"  # type: ignore[union-attr]

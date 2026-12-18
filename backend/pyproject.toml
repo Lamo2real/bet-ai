@@ -16,6 +16,10 @@ dependencies = [
   "pyjwt[crypto]>=2.9",
   "tzdata",
   "httpx>=0.27",  # provider clients (betai.providers) and the ingestion Lambda
+  # AI analyst (betai.ai): the official Anthropic and OpenAI Python SDKs. Used only by the analyst Lambda
+  # (and the inline local mode). Tests never call a real model: the clients are replaced by fakes.
+  "anthropic>=2.22,<3",
+  "openai>=3.71,<4",
 ]
 
 [project.scripts]
@@ -26,7 +30,15 @@ betai-seed = "betai.seed.cli:main"
 # Persistence layer (betai.db). pixeltable-pgserver ships embedded PostgreSQL
 # binaries for Windows, macOS and Linux (import name: pixeltable_pgserver).
 db = ["pixeltable-pgserver>=0.7.2"]
-dev = ["pytest>=8", "pytest-cov", "ruff>=0.6", "mypy>=1.11", "httpx>=0.27", "pixeltable-pgserver>=0.7.2"]
+dev = [
+  "pytest>=8",
+  "pytest-cov",
+  "ruff>=0.6",
+  "mypy>=1.11",
+  "httpx>=0.27",
+  "pixeltable-pgserver>=0.7.2",
+  "boto3-stubs[s3,secretsmanager]>=1.34",
+]
 
 # CI runs `uv sync --group dev`, so the dev group carries everything the tests need,
 # including the embedded PostgreSQL used by the database and API tests.
@@ -38,6 +50,7 @@ dev = [
   "mypy>=1.11",
   "httpx>=0.27",
   "pixeltable-pgserver>=0.7.2",
+  "boto3-stubs[s3,secretsmanager]>=1.34",
 ]
 # Evaluation engine (betai.evaluation). Standard library only on purpose (it also runs on
 # Lambda), so this group is empty by design. It exists so `.[db,dev,evaluation]` works and
@@ -107,6 +120,11 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["mangum", "mangum.*"]
+ignore_missing_imports = true
+
+# boto3 is imported lazily on AWS paths only; without boto3-stubs it is untyped.
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

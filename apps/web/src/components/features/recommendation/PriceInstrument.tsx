@@ -6,18 +6,19 @@
  * scale draws in once on first view (ticks first, then the markers fade in place).
  */
 import type { Recommendation } from '../../../api/types';
-import { formatPercent, formatProbabilityPlain } from '../../../lib/format';
+import { formatPercent } from '../../../lib/format';
 import { InfoTip } from '../../ui/InfoTip';
 import { PriceScale } from '../common/PriceScale';
+import { formatChance } from './recFormat';
 
 export interface PriceInstrumentProps {
-  rec: Pick<Recommendation, 'id' | 'estimatedProbability' | 'impliedProbability' | 'expectedValue' | 'proposedStake'>;
+  rec: Pick<Recommendation, 'id' | 'estimatedProbability' | 'impliedProbability' | 'expectedValue'>;
   className?: string;
 }
 
 export function PriceInstrument({ rec, className }: PriceInstrumentProps) {
-  const ours = formatProbabilityPlain(rec.estimatedProbability);
-  const theirs = formatProbabilityPlain(rec.impliedProbability);
+  const ours = formatChance(rec.estimatedProbability);
+  const theirs = formatChance(rec.impliedProbability);
 
   return (
     <div className={['price-instrument', className ?? ''].join(' ')}>
@@ -48,11 +49,7 @@ export function PriceInstrument({ rec, className }: PriceInstrumentProps) {
       />
       <p className="price-instrument__ev">
         <span>
-          Expected return:{' '}
-          <strong className="tabular">
-            {formatPercent(rec.expectedValue, { dp: 0, signed: true })} per 1 {rec.proposedStake.currency}
-          </strong>{' '}
-          (estimate)
+          <strong className="tabular">{formatPercent(rec.expectedValue, { dp: 0, signed: true })}</strong> expected return
         </span>
         <InfoTip term="expectedValue" align="end" />
       </p>

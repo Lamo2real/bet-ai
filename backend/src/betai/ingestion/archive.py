@@ -7,9 +7,10 @@ so the package works without boto3 installed).
 
 from __future__ import annotations
 
-import importlib
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
+
+import boto3
 
 
 class RawArchive(Protocol):
@@ -50,7 +51,7 @@ class LocalFileRawArchive:
 
 
 class S3RawArchive:
-    """Writes objects to ``s3://bucket/prefix/key``. boto3 is imported on first use only."""
+    """Writes objects to ``s3://bucket/prefix/key``. The S3 client is created on first use."""
 
     def __init__(self, bucket: str, prefix: str = "raw", client: Any | None = None) -> None:
         self._bucket = bucket
@@ -59,7 +60,6 @@ class S3RawArchive:
 
     def _s3(self) -> Any:
         if self._client is None:
-            boto3 = importlib.import_module("boto3")
             self._client = boto3.client("s3")
         return self._client
 

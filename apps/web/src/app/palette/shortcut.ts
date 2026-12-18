@@ -9,13 +9,13 @@ export function isApplePlatform(nav: Pick<Navigator, 'platform' | 'userAgent'> |
 }
 
 /** The words on the trigger and in the help line: "⌘K" or "Ctrl K". */
-export function shortcutLabel(apple: boolean): string {
-  return apple ? '⌘K' : 'Ctrl K';
+export function shortcutLabel(isMac: boolean): string {
+  return isMac ? '⌘K' : 'Ctrl K';
 }
 
 /** aria-keyshortcuts value for the trigger. */
-export function shortcutAria(apple: boolean): string {
-  return apple ? 'Meta+K' : 'Control+K';
+export function shortcutAria(isMac: boolean): string {
+  return isMac ? 'Meta+K' : 'Control+K';
 }
 
 const TEXT_INPUT_TYPES = new Set([
@@ -51,11 +51,11 @@ export type ShortcutKind = 'mod-k' | 'slash' | null;
 /** Which palette shortcut this key press is, if any. Cmd+K on Apple, Ctrl+K elsewhere, or a plain "/". */
 export function shortcutKind(
   e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'isComposing'>,
-  apple: boolean,
+  isMac: boolean,
 ): ShortcutKind {
   if (e.isComposing) return null;
   const key = e.key.toLowerCase();
-  if (key === 'k' && !e.altKey && !e.shiftKey && (apple ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return 'mod-k';
+  if (key === 'k' && !e.altKey && !e.shiftKey && (isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey)) return 'mod-k';
   if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) return 'slash';
   return null;
 }

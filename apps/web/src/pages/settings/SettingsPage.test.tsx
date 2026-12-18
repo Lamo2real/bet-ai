@@ -111,26 +111,26 @@ describe('Settings on a phone: drill-down', () => {
     const field = await screen.findByRole('navigation', { name: 'Settings groups' });
     const rows = within(field).getAllByRole('link');
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent('Money & Safety');
-    expect(rows[0]).toHaveTextContent('Practice mode');
+    expect(rows[0]).toHaveTextContent('Money and safety');
+    expect(rows[0]).toHaveTextContent('Paper mode');
     expect(screen.queryByRole('tree')).toBeNull();
 
     // Orchard
     await user.click(rows[0]!);
     const crumbs1 = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    expect(crumbs1).toHaveTextContent(/Settings.*Money & Safety/);
-    const topics = screen.getByRole('navigation', { name: 'Money & Safety topics' });
+    expect(crumbs1).toHaveTextContent(/Settings.*Money and safety/);
+    const topics = screen.getByRole('navigation', { name: 'Money and safety topics' });
     await user.click(within(topics).getByRole('link', { name: /Limits/ }));
 
     // Tree
     const crumbs2 = await screen.findByRole('navigation', { name: 'Breadcrumb' });
-    expect(crumbs2).toHaveTextContent(/Settings.*Money & Safety.*Limits/);
+    expect(crumbs2).toHaveTextContent(/Settings.*Money and safety.*Limits/);
     expect(within(crumbs2).getByText('Limits')).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByText('Your biggest single bet can be EUR 10.00.')).toBeInTheDocument();
 
     // Back
-    await user.click(screen.getByRole('link', { name: 'Back to Money & Safety' }));
-    expect(await screen.findByRole('navigation', { name: 'Money & Safety topics' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Back to Money and safety' }));
+    expect(await screen.findByRole('navigation', { name: 'Money and safety topics' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Back to Settings' }));
     expect(await screen.findByRole('navigation', { name: 'Settings groups' })).toBeInTheDocument();
   });
@@ -334,5 +334,25 @@ describe('Settings on a desktop', () => {
     expect(await screen.findByText(/could not be loaded, so nothing can be changed/)).toBeInTheDocument();
     const leaf = (await screen.findByText('Biggest single bet')).closest('.st-leaf') as HTMLElement;
     expect(within(leaf).getByRole('textbox')).toBeDisabled();
+  });
+});
+
+describe('Settings: AI analyst model', () => {
+  it('lists every model from meta grouped by provider, and one click saves picks.aiModel', async () => {
+    const api = fakeApi();
+    renderSettings('/settings/picks/ai');
+    const off = await screen.findByRole('radio', { name: /^Off/ });
+    expect(off).toBeChecked();
+    expect(screen.getByRole('group', { name: 'Anthropic (Claude)' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'OpenAI (GPT)' })).toBeInTheDocument();
+    for (const m of META_FIXTURE.aiModels) {
+      expect(screen.getByRole('radio', { name: new RegExp(m.displayName.replace(/[.()]/g, '\\$&')) })).toBeInTheDocument();
+    }
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: /GPT-6\.3 Astra/ }));
+    await waitFor(() => expect(api.settings.picks.aiModel).toBe('gpt-6.3-astra'));
+    expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({ picks: { aiModel: 'gpt-6.3-astra' } });
+    await user.click(screen.getByRole('radio', { name: /Claude Fable 5\.2/ }));
+    await waitFor(() => expect(api.settings.picks.aiModel).toBe('claude-fable-5-2'));
   });
 });

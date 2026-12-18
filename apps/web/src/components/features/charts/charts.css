@@ -11,10 +11,10 @@
 }
 .calib__tick {
   fill: var(--color-text-faint);
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
   font-size: 12px;
   font-weight: var(--weight-figure);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
 }
 .calib__axis-label { fill: var(--color-text-muted); font-size: 13px; font-weight: var(--weight-medium); }
 /* Perfect calibration: neutral and dashed, so the amber series is the only marked line. */
@@ -67,7 +67,7 @@
   font-size: var(--text-xs);
   white-space: nowrap;
   pointer-events: none;
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-variant-numeric: var(--numeric-figure);
   animation: fade-in var(--dur-fast) var(--ease-out);
 }
 .calib__caption { font-size: var(--text-sm); color: var(--color-text-muted); max-inline-size: 65ch; }

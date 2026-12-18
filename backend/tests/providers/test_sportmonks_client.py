@@ -5,11 +5,12 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from provtest import NOW, Recorder, json_response, load, no_sleep, now
 
 from betai.providers.http import ProviderAuthError
 from betai.providers.models import Capability
 from betai.providers.sportmonks import SportmonksClient
+from support.http import Recorder, json_response
+from support.providers import NOW, load, no_sleep, now
 
 TOKEN = "sm_TOKEN_abc"
 

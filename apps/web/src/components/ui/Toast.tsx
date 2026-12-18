@@ -59,9 +59,13 @@ const DEFAULT_STATUS: Record<StatusTone, string> = {
   warning: 'Check this',
   info: 'Note',
   neutral: 'Note',
-  accent: 'New',
   expected: 'Waiting',
 };
+
+/** The toast API, or null outside a ToastProvider (the sign-in screens in unit tests). */
+export function useOptionalToast(): ToastApi | null {
+  return useContext(ToastContext);
+}
 
 export function useToast(): ToastApi {
   const ctx = useContext(ToastContext);
@@ -145,7 +149,7 @@ function ToastView({
       }}
       variant="card"
       tint="strong"
-      className="toast"
+      className={item.description ? 'toast toast--stacked' : 'toast'}
       data-state={state}
       role={tone === 'negative' ? 'alert' : 'status'}
       onPointerEnter={pause}

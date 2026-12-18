@@ -1,6 +1,6 @@
 # AWS architecture
 
-Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaced the first AWS CDK draft, which was deleted. Nothing is deployed from this repository, and AWS credentials are never needed for the checks (`terraform/scripts/check.sh`).
+Decision record: `docs/DECISIONS/0013-python-terraform-react-serverless.md`. The infrastructure is Terraform in `terraform/` (child modules plus one root module per stage). It replaced the first AWS CDK draft, which was deleted. The `dev` stage is deployed from this Terraform by `deploy.yml` (eu-north-1, since 2026-12-15); `test` and `prod` are not. The offline checks still need no AWS credentials (`terraform/scripts/check.sh`).
 
 Everything here is serverless: Lambda, API Gateway HTTP API, Aurora Serverless v2, SQS, EventBridge Scheduler, Cognito, S3, CloudFront. Paper mode only. LIVE mode is disabled and nothing in this document enables it.
 
@@ -11,7 +11,7 @@ flowchart LR
   user([Owner's browser]) -->|HTTPS| cf[CloudFront + security headers]
   waf[AWS WAF web ACL<br/>optional, us-east-1] -.->|inspects| cf
   cf -->|Origin Access Control| s3web[(S3 site bucket, private)]
-  user -->|sign in, PKCE| cog[Cognito user pool]
+  user -->|sign in, SRP| cog[Cognito user pool]
   user -->|Bearer JWT| apigw[API Gateway HTTP API]
   apigw -->|JWT authorizer, all /v1 except GET /v1/health| apifn[API Lambda<br/>python3.13 arm64]
   subgraph vpc [VPC, 2 AZs, private isolated subnets]
@@ -42,7 +42,7 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 |---|---|---|
 | `network` | VPC over 2 AZs, isolated subnets, S3 gateway endpoint, interface endpoints for SQS and Secrets Manager only, Lambda and endpoint security groups, optional NAT and flow logs. | The database and Lambdas never sit in a public subnet. Aurora IAM tokens are signed locally, so no RDS or STS endpoint is needed. |
 | `database` | Aurora Serverless v2 PostgreSQL 16, IAM database auth, customer KMS key, TLS forced, backups, security group open only to the Lambda groups, plus the S3 data bucket. | Relational constraints matter for bets (see trade-offs). |
-| `auth` | Cognito user pool (admin-created users only, 14 character passwords, TOTP MFA) and a public PKCE app client. | One private owner. |
+| `auth` | Cognito user pool (admin-created users only, a custom welcome email and code email, optional own sender through SES, 14 character passwords, TOTP MFA) and a public app client with no secret (SRP and refresh tokens for the in-app sign-in, the PKCE code flow kept for the old hosted callback). The browser calls `cognito-idp.<region>.amazonaws.com` directly, which the CloudFront CSP allows in `connect-src`. No infrastructure change was needed for the in-app sign-in. | One private owner. |
 | `web` | Private S3 site bucket, CloudFront with Origin Access Control, SPA fallback, strict security headers and CSP. | Static hosting with no public bucket. |
 | `execution` | The bet execution Lambda with its own role, the execution queue and DLQ, the queue KMS key and the bookmaker KMS key. | Only this service may submit bets or read bookmaker secrets. |
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, and the SPA `config.json`. | The dashboard backend. |
@@ -101,6 +101,10 @@ The execution module also creates `bet-ai-<stage>-reconcile`: a Python 3.13 arm6
 
 The execution queue has `maxReceiveCount = 1`. If processing fails, times out or is throttled, the message goes to the DLQ and the DLQ alarm fires. A person reconciles before anything else happens. The worker (`betai.execution.lambda_handler.handler`, ADR 0018) reports a message as failed only when it is malformed, names no known intent, or processing raised; a duplicate or late message is reported as done and does nothing, because the submit claim (`bet_intents.submit_claimed_at`, committed before the adapter call) and the state are checked under the per-user lock. A message is placed only while its intent is younger than 2 minutes, so a redrive from the DLQ never places an old bet. A blind retry could place a bet twice, which is worse than a bet that waits for a human (hard safety rule 1, state `SUBMISSION_UNKNOWN`). The function has reserved concurrency 2 (`reserved_concurrency`, at least 2) and the event source mapping has the same `maximum_concurrency`, so the SQS pollers never start more invocations than the function may run: a burst of accepted bets waits in the queue instead of being throttled. A concurrency above 1 is safe because the submit claim and the per-user advisory lock, not the concurrency limit, stop a bet from being placed twice; two bets of the same user are still checked against the limits one after the other. A throttled message would still count as a receive and go to the DLQ. Nothing is placed, but the user sees that bet stay "sending" (`SUBMISSION_PENDING`, its stake held in exposure and the tip blocked) until reconciliation closes it as FAILED, which needs a person while the reconcile schedule is disabled (`docs/OPERATIONS.md` 2.3a).
 
+### AI analyst (module `ai`, ADR 0020)
+
+The API Lambda has no internet route, so model calls run elsewhere: API, then the SQS queue `bet-ai-<stage>-ai` (shared queue KMS key, DLQ, `maxReceiveCount` 1, only the API role may send), then the analyst Lambda (python3.13 arm64, **no VPC**, the API zip with handler `betai.ai.handler.handler`, 120 s, batch 1, at most 2 at once), then the provider over HTTPS, then `results/<jobId>.json` in the bucket `bet-ai-<stage>-ai-results-<account>` (public access blocked, AES256, TLS only, results expire after 1 day), read and deleted by the API through the S3 gateway endpoint. Queue messages live at most 5 minutes (each job also carries its own deadline, just before the API's 3 minute timeout, and the analyst skips a late one); the DLQ keeps a failed job for 1 day. The bucket policy lets only the analyst role write `results/` and only the AI keys role write `status/`, and refuses any other object. The analyst role may read only the two AI key secrets, its queue and its bucket, with an explicit Deny on bookmaker secrets and database logins. The AI keys function (module `api`, routes `GET /v1/admin/ai-keys` and `POST|DELETE /v1/admin/ai-keys/{provider}`, JWT authorizer, outside the VPC) may only write, describe, tag and move version labels on the two secrets, and write `status/<provider>.json` (key set or not) which the API reads for Settings. The API role has an explicit Deny on the two AI key secrets. All of it is asserted in `terraform/modules/ai/tests` and `terraform/modules/api/tests`.
+
 ## 5. Encryption and TLS
 
 - Customer KMS keys with rotation: `data` (Aurora, its admin secret, data bucket), `queues` (both dead-letter queues and the execution queue), `bookmaker` (bookmaker secrets).
@@ -110,7 +114,7 @@ The execution queue has `maxReceiveCount = 1`. If processing fails, times out or
 
 ## 6. Content Security Policy
 
-`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (React inline styles and the liquid-glass SVG filters), `img-src 'self' data: blob:`, `connect-src` only self, the API origin and the Cognito hosted domain plus `cognito-idp`, `frame-ancestors 'none'`, `object-src 'none'`. CloudFront must exist before the API, so the API origin defaults to the regional `https://*.execute-api.<region>.amazonaws.com` wildcard. After the first apply set `api_connect_origin` to the exact URL and apply again to tighten it.
+`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` (React inline styles and the liquid-glass SVG filters), `img-src 'self' data: blob:`, `connect-src` only self, the API origin, the Cognito hosted domain plus `cognito-idp`, and `https://api.github.com` (the Get the app page reads which desktop downloads are published, ADR 0021), `frame-ancestors 'none'`, `object-src 'none'`. CloudFront must exist before the API, so the API origin defaults to the regional `https://*.execute-api.<region>.amazonaws.com` wildcard. After the first apply set `api_connect_origin` to the exact URL and apply again to tighten it.
 
 ## 7. Environments
 
@@ -144,7 +148,9 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 
 - Database users must be created once by an operator.
 - A budget without cost filters covers the whole account.
-- The CSP API origin is a wildcard until a second apply.
+- The CSP API origin is a wildcard until `api_connect_origin` is set. Dev sets it to its exact API origin since 2026-12-16; test and prod still need it after their first apply.
+- **Aurora engine version.** `engine_version` (default `16.11`) is the version a new cluster is created with. `auto_minor_version_upgrade` stays on, so AWS raises the minor version in a maintenance window; `aws_rds_cluster.this` and `aws_rds_cluster_instance.this` therefore have `lifecycle { ignore_changes = [engine_version] }` (chosen 2026-12-16). Without it the next plan would try to set the old minor version back, which is a downgrade, and every automatic dev deploy would fail. The cost: Terraform no longer moves the version, so a major upgrade (for example to 17) is a deliberate change that also raises `parameter_group_family`, and needs the ignore taken out for that one apply or an upgrade outside Terraform.
+- **Database deletes keep a snapshot.** Every stage, dev included, takes a final snapshot `bet-ai-<stage>-final` and keeps its automated backups when the cluster is deleted or replaced (`final_snapshot`, `keep_automated_backups`, default true; `protect_data` forces both on). `deploy.yml` also refuses a plan that deletes or replaces the cluster, its instance, a KMS key, the user pool, a bucket, a queue or a secret unless a manual run sets `allow_destroy`.
 - NAT is 0 in dev and test. Stage 2 ingestion and any bookmaker call need `nat_gateway_count = 1`.
 - WAF exists in Terraform but is off by default in every stage, and it covers CloudFront only, not the HTTP API (section 10).
 - The RDS-managed admin secret is named by RDS (`rds!cluster-...`), unlike the old `bet-ai/<stage>/db`.
@@ -152,7 +158,7 @@ Each stage has its own state file (`bet-ai/<stage>/terraform.tfstate`), data, ke
 
 ## 10. AWS WAF
 
-Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). Nothing is deployed.
+Module `terraform/modules/waf`, created when a stage sets `waf_enabled = true`. It is **off by default in dev, test and prod**: the design plans WAF before LIVE mode (Stage 7), LIVE mode is disabled, and in prod it would add about USD 11 a month on top of an estimate that is already close to the USD 150 budget (`docs/COST_ESTIMATE.md`). WAF is not deployed (`waf_enabled = false`), although the dev stage is.
 
 | Item | Setting |
 |---|---|

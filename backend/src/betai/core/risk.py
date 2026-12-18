@@ -25,9 +25,7 @@ The optional inputs are None only for older callers; ACCEPT BET always passes th
 from __future__ import annotations
 
 from decimal import Decimal
-from typing import Annotated, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from .decimals import DecimalInput, core_context, dec, dec_to_string, fmt_stake, to_places
 from .schemas import CamelModel, DecimalOdds, MarketType, Money, Probability, Settings
@@ -62,26 +60,6 @@ RiskCode = Literal[
     "COMPETITION_NOT_ALLOWED",
     "MARKET_NOT_ALLOWED",
 ]
-RISK_CODES: tuple[RiskCode, ...] = (
-    "GLOBAL_STOP",
-    "INVALID_STAKE",
-    "CURRENCY_MISMATCH",
-    "MAX_STAKE",
-    "MAX_STAKE_BANKROLL",
-    "MAX_EXPOSURE",
-    "DAILY_LOSS",
-    "MAX_BETS_PER_DAY",
-    "LOW_CONFIDENCE",
-    "LOW_VALUE",
-    "LOW_VALUE_FOR_STRATEGY",
-    "LOW_VALUE_FOR_ODDS",
-    "ODDS_TOO_LONG",
-    "SMALL_EDGE_OVER_FAIR",
-    "TOO_OLD",
-    "BOOKMAKER_NOT_ALLOWED",
-    "COMPETITION_NOT_ALLOWED",
-    "MARKET_NOT_ALLOWED",
-)
 
 
 class RiskOk(CamelModel):
@@ -92,9 +70,6 @@ class RiskFail(CamelModel):
     ok: Literal[False]
     code: RiskCode
     message: str
-
-
-RiskResult = Annotated[RiskOk | RiskFail, Field(discriminator="ok")]
 
 
 class RiskInput(CamelModel):

@@ -19,10 +19,15 @@ export interface FieldProps {
   result?: ReactNode;
   children: (props: FieldControlProps) => ReactNode;
   className?: string;
+  /**
+   * Announce the error as soon as it appears (role="alert"), for forms where focus may not move to the
+   * field, such as the sign-in screens. Off by default, so settings forms stay quiet while typing.
+   */
+  liveError?: boolean;
 }
 
 /** Label + control + hint + error, wired together for screen readers. */
-export function Field({ label, hint, error, labelExtra, result, children, className }: FieldProps) {
+export function Field({ label, hint, error, labelExtra, result, children, className, liveError = false }: FieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -43,7 +48,7 @@ export function Field({ label, hint, error, labelExtra, result, children, classN
       ) : null}
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}
       {error ? (
-        <p id={errorId} className="field__error">
+        <p id={errorId} className="field__error" role={liveError ? 'alert' : undefined}>
           <CircleExclamationPoint aria-hidden="true" />
           <span>{error}</span>
         </p>

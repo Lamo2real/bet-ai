@@ -51,3 +51,104 @@
 .adm-summary__stop { display: grid; gap: var(--space-2); justify-items: start; }
 .adm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-4); margin: 0; }
 .adm-cut { margin-block-start: var(--space-2); }
+
+/* AI keys and limits */
+.adm-ai-keys { display: grid; gap: var(--space-4); }
+.adm-ai-key { display: grid; gap: var(--space-4); }
+.adm-ai-key__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-ai-key__name { margin: 0; font-size: var(--text-md); font-weight: var(--weight-medium); }
+.adm-ai-key__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.adm-ai-usage { margin: 0 0 var(--space-4); padding-inline-start: var(--space-5); }
+.adm-ai-key__changed { font-size: var(--text-sm); }
+
+/* ---- People: list ---- */
+.adm-tools { display: grid; gap: var(--space-3); }
+@media (min-width: 768px) { .adm-tools { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.adm-panel { padding: var(--space-2); }
+.adm-people { list-style: none; margin: 0; padding: 0; display: grid; }
+.adm-person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 64px;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+li + li > .adm-person, .adm-person--static + .adm-person--static { border-block-start: 1px solid var(--color-line); border-radius: 0; }
+a.adm-person:hover { background: var(--surface-track); }
+a.adm-person:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.adm-person--static { grid-template-columns: auto minmax(0, 1fr) auto; }
+.adm-person__who { display: grid; min-inline-size: 0; }
+.adm-person__name { font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
+.adm-person__email, .adm-person__meta { font-size: var(--text-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.adm-person__go { inline-size: 1.1em; block-size: 1.1em; color: var(--color-text-muted); }
+.adm-count { font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+.adm-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-line);
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+.adm-avatar--md { inline-size: 40px; block-size: 40px; font-size: var(--text-sm); }
+.adm-avatar--lg { inline-size: 56px; block-size: 56px; font-size: var(--text-lg); }
+
+/* Phones: the chip drops under the name; the chevron stays at the end. */
+@media (max-width: 599.98px) {
+  .adm-person { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .adm-person > .chip, .adm-person > [class*='status-chip'] { grid-column: 2; grid-row: 2; justify-self: start; }
+  .adm-person--static { grid-template-columns: auto minmax(0, 1fr); }
+  .adm-person--static > button { grid-column: 2; justify-self: start; }
+}
+
+/* ---- Add person sheet ---- */
+.adm-add { display: grid; gap: var(--space-4); }
+.adm-add__note { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--color-text-muted); margin: 0; }
+.adm-add__note svg { flex: none; inline-size: 1.1em; block-size: 1.1em; margin-block-start: 0.15em; }
+.adm-add__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+/* On a phone: full-width buttons in a column, the main one on top. */
+@media (max-width: 599px) {
+  .adm-add__actions { flex-direction: column-reverse; }
+  .adm-add__actions > * { inline-size: 100%; }
+}
+
+/* ---- One person: header, rename, actions ---- */
+.adm-summary__head { display: flex; align-items: flex-start; gap: var(--space-4); }
+.adm-summary__id { display: grid; gap: var(--space-1); justify-items: start; min-inline-size: 0; flex: 1; }
+.adm-summary__email { overflow-wrap: anywhere; }
+.adm-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.adm-rename { display: grid; gap: var(--space-2); inline-size: 100%; max-inline-size: 28rem; }
+.adm-rename__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.adm-actions { display: grid; gap: var(--space-3); }
+.adm-actions__title { margin: 0; font-size: var(--text-md); }
+.adm-actions__list { list-style: none; margin: 0; padding: 0; display: grid; }
+.adm-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-line);
+}
+.adm-action:first-child { border-block-start: 0; }
+.adm-action__name { font-weight: var(--weight-semibold); }
+@media (max-width: 479.98px) {
+  .adm-action { grid-template-columns: minmax(0, 1fr); }
+  .adm-action > button { justify-self: start; }
+}
+
+.adm-people-wrap { display: grid; gap: var(--space-4); }
+
+/* On a phone the action of an administrator Section goes under the text, so a long title and
+   description keep the full width (other pages keep the shared one-row head). */
+@media (max-width: 599px) {
+  .adm-section .f-section__head { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-1); }
+  .adm-section .f-section__action { grid-column: 1; grid-row: 2; justify-self: start; }
+}

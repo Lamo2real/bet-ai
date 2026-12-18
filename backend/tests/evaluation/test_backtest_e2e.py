@@ -234,7 +234,10 @@ def test_cli_backtest_writes_markdown_and_json(tmp_path: Path, capsys: pytest.Ca
     # `report --input` re-renders the saved JSON.
     assert main(["report", "--input", str(tmp_path / "t.json")]) == 0
     assert DEMO_BANNER in capsys.readouterr().out
-    assert main(["backtest", "--dataset", "real", "--out", str(tmp_path)]) == 2
+    with pytest.raises(SystemExit) as refused:
+        main(["backtest", "--dataset", "real", "--out", str(tmp_path)])
+    assert refused.value.code == 2
+    assert "synthetic" in capsys.readouterr().err
 
 
 def test_backtest_never_selects_in_play_skills() -> None:

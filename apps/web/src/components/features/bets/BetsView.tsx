@@ -1,7 +1,7 @@
 /**
  * Bet intents as a table (desktops) or stacked cards (phones and tablets).
  * The result is the one strong status chip of a row (icon + word); the state is plain text with an
- * icon, said once. Figures (odds, stake, return) are mono tabular, right-aligned and on one baseline;
+ * icon, said once. Figures (odds, stake, return) use tabular figures, right-aligned and on one baseline;
  * sub-labels sit in the headers. The full state history and the reference sit in an expander. Rows rise in once, on the first data of the session, never on refetch.
  */
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -14,11 +14,11 @@ import {
   CircleDashed,
   CircleHelp,
   CircleX,
+  Clock,
   Flag,
   Hourglass,
   LoaderCircle,
   Send,
-  TriangleExclamationPoint,
 } from 'lucide-react';
 import type { BetIntent, BetIntentState, BetView, Recommendation } from '../../../api/types';
 import { formatMoney, formatOdds, formatPercent, timeAgo } from '../../../lib/format';
@@ -31,12 +31,13 @@ import { TableScroll } from '../common/TableScroll';
 import { useNow, useTimeZone } from '../common/hooks';
 import { BET_RESULT_INFO, BET_STATE_INFO } from '../common/labels';
 import { formatClock } from '../recommendation/recFormat';
+import { useSeenOnce } from '../../../lib/motion/sessionSeen';
 import '../common/features.css';
 import './bets.css';
 
 const STATE_ICON: Record<BetIntentState, ReactNode> = {
   CREATED: <CircleDashed aria-hidden="true" />,
-  AWAITING_USER: <TriangleExclamationPoint aria-hidden="true" />,
+  AWAITING_USER: <Clock aria-hidden="true" />,
   ACCEPTED_BY_USER: <CircleCheck aria-hidden="true" />,
   REVALIDATING: <LoaderCircle aria-hidden="true" />,
   SUBMISSION_PENDING: <Send aria-hidden="true" />,
@@ -95,24 +96,17 @@ export function BetResultText({ bet }: { bet: BetIntent }) {
   return <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />;
 }
 
-/** Lists that already rose in this session: rows stagger on the first data only, never on refetch. */
-const staggeredLists = new Set<string>();
-
-/** Test helper. */
-export function resetBetsStagger(): void {
-  staggeredLists.clear();
-}
-
 /**
  * Longest first-load rise: the stagger cap (200 ms) plus one entrance (220 ms), with headroom.
  * After it the class comes off, so a row added by a refetch or a history row shown later never rises.
  */
 const STAGGER_DONE_MS = 600;
 
+/** Rows stagger on the list's first data in this tab only, never on a refetch or a revisit. */
 function useFirstLoadStagger(key: string): boolean {
-  const [play, setPlay] = useState(() => !staggeredLists.has(key));
+  const first = useSeenOnce(`bets-list:${key}`);
+  const [play, setPlay] = useState(first);
   useEffect(() => {
-    staggeredLists.add(key);
     if (!play) return;
     const t = window.setTimeout(() => setPlay(false), STAGGER_DONE_MS);
     return () => window.clearTimeout(t);
@@ -366,7 +360,7 @@ export function BetsTable({ bets, recs }: BetsListProps) {
                   <tr id={rowId} hidden={!isOpen} className="bets-history-row">
                     <td colSpan={cols}>
                       <p className="bets-reason">
-                        Reference: <span className="f-mono">{b.platformReference ?? 'None yet'}</span>
+                        Reference: <span className="f-code">{b.platformReference ?? 'None yet'}</span>
                       </p>
                       {b.stateReason ? <p className="bets-reason">{b.stateReason}</p> : null}
                       <BetHistory bet={b} />
@@ -422,7 +416,7 @@ export function BetCards({ bets, recs }: BetsListProps) {
                 </div>
                 <div className="f-fact">
                   <dt className="f-fact__label">Reference</dt>
-                  <dd className="f-fact__value f-mono">{b.platformReference ?? 'None yet'}</dd>
+                  <dd className="f-fact__value f-code">{b.platformReference ?? 'None yet'}</dd>
                 </div>
               </dl>
               <ClosingLine bet={b} />

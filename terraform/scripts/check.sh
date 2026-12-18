@@ -18,7 +18,7 @@ for d in envs/dev envs/test envs/prod bootstrap; do
 done
 
 step "terraform test (child modules, bootstrap, envs)"
-for d in modules/network modules/database modules/auth modules/api modules/execution modules/web modules/monitoring modules/ingestion modules/waf bootstrap envs/dev envs/test envs/prod; do
+for d in modules/network modules/database modules/auth modules/api modules/execution modules/web modules/monitoring modules/ingestion modules/waf modules/ai bootstrap envs/dev envs/test envs/prod; do
   echo "-- $d"
   (cd "$d" && terraform init -backend=false -input=false >/dev/null && terraform test) || { fail=1; echo "FAILED: test $d"; }
 done

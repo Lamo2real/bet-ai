@@ -1,22 +1,28 @@
-import type { ComponentType } from 'react';
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, useParams, type RouteObject } from 'react-router-dom';
 import { AuthCallbackPage, RequireAuth } from '../auth/AuthScreens';
+import { AppLoading } from './AppLoading';
 import { AppShell } from './AppShell';
 import { RouteError } from './RouteError';
 import type { RouteHandle } from './TopBar';
+import { loadPage, type PageKey } from './prefetch/routeModules';
 
 /**
- * Page modules are lazy loaded. CONTRACT for page files in src/pages/<area>/:
- * the file must `export default` a component with no props. Page titles and
- * eyebrows (only where they add something) shown in the top bar come from `handle` below, not from the page.
+ * Page modules are lazy loaded, through the shared loaders in ./routeModules.ts (the navigation
+ * prefetches them on hover and when idle; a page the router asks for pauses the idle queue). CONTRACT for page files in src/pages/<area>/: the file must
+ * `export default` a component with no props. The page title shown in the top bar comes from `handle`
+ * below, not from the page.
  */
-const page = (load: () => Promise<{ default: ComponentType }>) => async () => {
-  const mod = await load();
+const page = (key: PageKey) => async () => {
+  const mod = await loadPage(key);
   return { Component: mod.default };
 };
 
-/** Title and an optional eyebrow. An eyebrow must add something: never a repeat of the title. */
-const h = (title: string, eyebrow?: string): RouteHandle => ({ title, eyebrow });
+const h = (title: string): RouteHandle => ({ title });
+
+function InboxRedirect() {
+  const { id = '' } = useParams();
+  return <Navigate to={`/picks/${encodeURIComponent(id)}`} replace />;
+}
 
 export const routes: RouteObject[] = [
   // Cognito sends the browser back here. It sits outside RequireAuth on purpose.
@@ -29,34 +35,28 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
     errorElement: <RouteError />,
+    // Shown until the first lazy page is ready, so the first paint is never empty (and React Router has
+    // a fallback for the initial load).
+    hydrateFallbackElement: <AppLoading />,
     children: [
-      { index: true, handle: h('Home'), lazy: page(() => import('../pages/overview/OverviewPage')) },
-      { path: 'picks', handle: h('Picks', 'AI suggestions'), lazy: page(() => import('../pages/picks/PicksPage')) },
-      {
-        path: 'picks/:id',
-        handle: h('Pick details', 'AI suggestion'),
-        lazy: page(() => import('../pages/picks/RecommendationDetailPage')),
-      },
-      { path: 'live', handle: h('Live matches', 'Watching now'), lazy: page(() => import('../pages/live/LivePage')) },
-      { path: 'bets', handle: h('My bets', 'History'), lazy: page(() => import('../pages/bets/BetsPage')) },
-      { path: 'accounts', handle: h('Accounts', 'Bookmakers'), lazy: page(() => import('../pages/accounts/AccountsPage')) },
-      {
-        path: 'performance',
-        handle: h('Results', 'How the picks did'),
-        lazy: page(() => import('../pages/performance/PerformancePage')),
-      },
-      { path: 'settings', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
-      { path: 'settings/*', handle: h('Settings', 'Your rules'), lazy: page(() => import('../pages/settings/SettingsPage')) },
-      { path: 'admin', handle: h('People', 'Administrator'), lazy: page(() => import('../pages/admin/AdminPage')) },
-      {
-        path: 'admin/:id',
-        handle: h('Person', 'Administrator'),
-        lazy: page(() => import('../pages/admin/AdminPersonPage')),
-      },
-      { path: 'health', handle: h('System health', 'Is it working?'), lazy: page(() => import('../pages/health/HealthPage')) },
-      // No eyebrow on Help: "Plain words" only repeated what the title already says.
-      { path: 'help', handle: h('Help', ''), lazy: page(() => import('../pages/help/HelpPage')) },
-      { path: '*', handle: h('Page not found', 'Error 404'), lazy: page(() => import('./NotFoundPage')) },
+      { index: true, handle: h('Home'), lazy: page('overview') },
+      { path: 'picks', handle: h('Picks'), lazy: page('picks') },
+      { path: 'picks/:id', handle: h('Pick details'), lazy: page('pick') },
+      // Notifications stored before the fix still link to /inbox/<id>: send them to the pick.
+      { path: 'inbox/:id', element: <InboxRedirect /> },
+      { path: 'live', handle: h('Matches'), lazy: page('live') },
+      { path: 'bets', handle: h('My bets'), lazy: page('bets') },
+      { path: 'accounts', handle: h('Accounts'), lazy: page('accounts') },
+      { path: 'performance', handle: h('Results'), lazy: page('performance') },
+      // One route for the Settings field and every orchard and tree under it.
+      { path: 'settings/*', handle: h('Settings'), lazy: page('settings') },
+      { path: 'admin', handle: h('People'), lazy: page('admin') },
+      { path: 'admin/ai', handle: h('AI keys and limits'), lazy: page('adminAi') },
+      { path: 'admin/:id', handle: h('Person'), lazy: page('adminPerson') },
+      { path: 'health', handle: h('System health'), lazy: page('health') },
+      { path: 'get-app', handle: h('Get the app'), lazy: page('getApp') },
+      { path: 'help', handle: h('Help'), lazy: page('help') },
+      { path: '*', handle: h('Page not found'), lazy: page('notFound') },
     ],
   },
 ];

@@ -1,9 +1,8 @@
 """Read-only app constants for the web app: ``GET /v1/meta``.
 
-The React app no longer imports backend domain code, so everything it needs at runtime that is
-not per-user data comes from here: the safe default settings, the strategy registry, the market
-and position lists and the "are you sure?" rules for risky settings. It reads no database and
-changes nothing.
+The React app gets its runtime constants from here (it never imports backend code): the safe
+default settings, the strategy registry, the market and position lists, the "are you sure?"
+rules for risky settings and the AI models on offer. It reads no database and changes nothing.
 
 The "are you sure?" rules in :data:`betai.core.settings.SAFE_LIMIT_WARNINGS` are Python callables,
 so this module describes the same rules as data (a comparison, a threshold and a message
@@ -17,6 +16,7 @@ from typing import Literal
 
 from fastapi import APIRouter
 
+from betai.core.ai_models import AI_MODELS, AI_PROVIDERS, AiModelInfo, AiProviderInfo
 from betai.core.schemas import (
     MARKET_TYPES,
     POSITIONS,
@@ -74,6 +74,9 @@ class MetaResponse(CamelModel):
     positions: list[PositionInfo]
     strategies: list[StrategySkillMeta]
     safe_limit_rules: list[SafeLimitRule]
+    #: Language models a person may choose for the optional AI analyst (``betai.core.ai_models``).
+    ai_models: list[AiModelInfo]
+    ai_providers: list[AiProviderInfo]
 
 
 _PERCENT = RuleCondition(path="money.stake.method", equals="PERCENT_OF_BANKROLL")
@@ -158,14 +161,14 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         rule="below 40",
         kind="lessThan",
         threshold="40",
-        message="You would see tips we only trust {value} out of 100. Are you sure?",
+        message="You would see picks we only trust {value} out of 100. Are you sure?",
     ),
     SafeLimitRule(
         path="picks.minExpectedValue",
         rule="below 0.02",
         kind="lessThan",
         threshold="0.02",
-        message="Tips with a tiny edge can easily be wrong. Are you sure?",
+        message="Picks with a tiny edge can easily be wrong. Are you sure?",
     ),
     SafeLimitRule(
         path="picks.maxOddsMovement",
@@ -179,7 +182,7 @@ SAFE_LIMIT_RULES: tuple[SafeLimitRule, ...] = (
         rule="below 0.01",
         kind="lessThan",
         threshold="0.01",
-        message="Tips that only just beat the fair price could easily be no better than fair. Are you sure?",
+        message="Picks that only just beat the fair price could easily be no better than fair. Are you sure?",
     ),
 )
 
@@ -192,6 +195,8 @@ def build_meta() -> MetaResponse:
         positions=[PositionInfo(key=p, group=position_group_of(p)) for p in POSITIONS],
         strategies=list(STRATEGY_REGISTRY),
         safe_limit_rules=list(SAFE_LIMIT_RULES),
+        ai_models=list(AI_MODELS),
+        ai_providers=list(AI_PROVIDERS),
     )
 
 

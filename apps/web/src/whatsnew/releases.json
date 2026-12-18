@@ -13,6 +13,438 @@
     ]
   },
   {
+    "id": "2026-12-18-clearer-messages",
+    "date": "2026-12-18",
+    "title": "Clearer pop-up messages",
+    "changes": [
+      {
+        "id": "toast-layout",
+        "kind": "fixed",
+        "title": "Longer pop-up messages read cleanly",
+        "plain": "Pop-up messages with more to say, like the one after you press Download, no longer squeeze their text into a narrow column. The label and the close button sit on top, the message uses the full width, and the button comes after it."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-people-and-welcome-email",
+    "date": "2026-12-17",
+    "title": "Adding people is simple now",
+    "changes": [
+      {
+        "id": "people-screen",
+        "kind": "better",
+        "title": "A clearer People page for the administrator",
+        "plain": "The People page now shows each person with their name, their email and one word: Invited, Active or Turned off. You can search by name or email and show only one group. Press Add person, type a name and an email, and a welcome email goes out. Open a person to rename them, send the welcome email again, turn their access off or on, or delete them. Delete says what is removed and what is kept before you confirm: their sign-in and personal details go, their bets and the audit trail stay. Only the administrator sees this page.",
+        "path": "/admin",
+        "anchor": "people"
+      },
+      {
+        "id": "welcome-email",
+        "kind": "new",
+        "title": "A friendly welcome email with one button",
+        "plain": "A person you add gets a simple email: their email, the temporary password in large type, three small steps in the order you do them (copy the password, open bet-ai, paste it and sign in) and a big Open bet-ai button. The button opens bet-ai with their email already filled in, and it stays filled in if they go to their mail app and come back. The password is never put in the link."
+      },
+      {
+        "id": "first-sign-in-welcome",
+        "kind": "better",
+        "title": "A gentler first sign-in",
+        "plain": "When someone opens bet-ai from the welcome email, their email is already filled in and the cursor waits on the password box with a line saying where the password is. After that they choose their own password and the screen shows what it needs as they type."
+      },
+      {
+        "id": "people-keep-apart",
+        "kind": "fixed",
+        "title": "Everyone's data stays their own",
+        "plain": "We added checks proving that one person can never see or change another person's bets, picks, notifications, accounts or settings. Nothing needed fixing, and these checks now run every time we change the app."
+      },
+      {
+        "id": "people-fixes",
+        "kind": "fixed",
+        "title": "People works on a phone, and renaming works everywhere",
+        "plain": "On a phone the People page now puts the Add person button under the text instead of squeezing the words. The Add person sheet has full-width buttons. Renaming a person now also works once bet-ai is online, not only on a test computer. One odd sign-in no longer stops new people from showing up in the list."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-sign-in-own-style",
+    "date": "2026-12-17",
+    "title": "A sign-in of its own",
+    "changes": [
+      {
+        "id": "sign-in-own-style",
+        "kind": "better",
+        "title": "Signing in looks different from the app",
+        "plain": "The sign-in now has its own look. On a computer the left side shows the bet-ai mark large, an amber bar standing on a white line that moves gently, with the headline, and you sign in on the calm right side. On a phone the mark sits in a band at the top and the form sits under it. When you tap a field on a phone the band gets smaller, so the field and the Sign in button stay above the keyboard, and it stays small until you move to the next step, so your tap on a button always lands. Every step looks the same way: wrong password, choosing a new password, codes, resetting your password and checking your email. The loading screen you see first has the same dark look. Nothing changed in how sign-in works."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-download-button",
+    "date": "2026-12-17",
+    "title": "Download the app in one click",
+    "changes": [
+      {
+        "id": "download-button",
+        "kind": "new",
+        "title": "A Download button at the top",
+        "plain": "In a browser on a Mac, Windows or Linux computer, the top bar now has a Download button for your computer, for example Download for Mac. One click downloads the app straight away. On a smaller window the button just says Download. After that the button is gone in this browser, and a short message says how to open it the first time. While it is there, Home does not show a second tip about the app. You can always download it again from Get the app. Phones and tablets do not show it, and it never shows inside the app itself.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      },
+      {
+        "id": "get-app-fallback",
+        "kind": "improved",
+        "title": "Get the app works when GitHub is slow",
+        "plain": "If the Get the app page cannot check GitHub, the Mac, Windows and Linux buttons still download the app directly, instead of sending you to a GitHub page."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-17-fast-tabs",
+    "date": "2026-12-17",
+    "title": "Tabs open instantly",
+    "changes": [
+      {
+        "id": "fast-tabs",
+        "kind": "improved",
+        "title": "Moving between tabs is instant",
+        "plain": "Home, Picks, My bets, Matches and the other pages now open straight away, without the short fade. That includes Review picks on Home and pages you find with search. The app gets each page ready in the background while you look at the current one, a little at a time so the page you tap always comes first, and a page you come back to shows what it had at once and updates itself a moment later."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-ai-analyst",
+    "date": "2026-12-16",
+    "title": "Choose your own AI model",
+    "changes": [
+      {
+        "id": "ai-model-setting",
+        "kind": "new",
+        "title": "Choose your AI model in Settings",
+        "plain": "In Settings, Picks & Strategy, AI analyst, you can pick the AI model you want, for example Claude Fable 5.2, Claude Fable 5.1, Claude Opus 5.5 or GPT-6.3 Astra. Click one and it is saved. Each provider says Ready, or Waiting for a key from your administrator. Off means no AI model is asked.",
+        "path": "/settings/picks/ai",
+        "anchor": "ai-model"
+      },
+      {
+        "id": "ai-analyst-pick",
+        "kind": "new",
+        "title": "Ask the AI about a pick",
+        "plain": "On a pick's page, Ask the AI writes a short read of the pick in plain words, or answers your question. A link at the top of the pick jumps straight there. Facts show the pick's own numbers, apart from the AI's guesses. The AI only sees the pick, never your money or your account, and it cannot place a bet. It is AI written, can be wrong and is not financial advice. There is a small daily limit."
+      },
+      {
+        "id": "ai-keys-admin",
+        "kind": "new",
+        "title": "AI keys for the administrator",
+        "plain": "The administrator adds the key for each AI provider on a new AI keys and limits page, and sets how many questions are allowed. A saved key is never shown again: the page only says whether it is set and its last 4 characters.",
+        "path": "/admin/ai",
+        "anchor": "ai-keys"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-get-the-app",
+    "date": "2026-12-16",
+    "title": "bet-ai on your computer",
+    "changes": [
+      {
+        "id": "get-the-app",
+        "kind": "new",
+        "title": "Get the app for Mac, Windows and Linux",
+        "plain": "A new Get the app page knows which computer you use and shows one download button for it: a DMG for a Mac, an installer for Windows, and an AppImage or .deb for Linux. The app opens bet-ai in its own window with its own icon. It is not signed yet, so the page shows the extra steps your computer asks for the first time. A download that is not ready yet says Coming soon. When you use the app and a newer version is out, it tells you.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      },
+      {
+        "id": "get-the-app-phones",
+        "kind": "new",
+        "title": "Add bet-ai to your Home Screen",
+        "plain": "On an iPhone, iPad or Android phone, the same page shows the steps to add bet-ai to your Home Screen. There is no store app. In Chrome and Edge on a computer, you can also install it straight from the browser."
+      },
+      {
+        "id": "get-the-app-menu",
+        "kind": "new",
+        "title": "Get the app in the menu",
+        "plain": "Get the app is next to Sign out in the side menu, and in More on a phone. Home shows a small tip about it until you close it."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-own-sign-in",
+    "date": "2026-12-16",
+    "title": "Sign in right here, and a cleaner bar on phones",
+    "changes": [
+      {
+        "id": "own-sign-in",
+        "kind": "new",
+        "title": "Sign in right here",
+        "plain": "bet-ai now has its own sign in, new password and reset screens, so you never land on a plain grey Amazon page. The first time you sign in with the temporary password from your email, it asks you to choose your own. Forgot it? Ask for a code by email and pick a new one."
+      },
+      {
+        "id": "phone-tab-bar",
+        "kind": "improved",
+        "title": "Clear icons in the phone bar",
+        "plain": "On phones the bar at the bottom shows clear icons only: Home, Picks, Bets, Matches and More. It floats just above the line at the bottom of the screen, and it now stays at the bottom when you turn the phone sideways too. Text scrolling under it no longer shows through. Sign out now sits at the bottom of More, so you never have to scroll to find it. Screen readers still read each name."
+      },
+      {
+        "id": "two-typefaces",
+        "kind": "improved",
+        "title": "A more elegant bet-ai name",
+        "plain": "The app now uses two typefaces: a serif for the bet-ai name, the sign in titles and every page title, and one clear font for everything else. Numbers still line up in neat columns."
+      },
+      {
+        "id": "big-text-phones",
+        "kind": "fixed",
+        "title": "Very large text fits on small phones",
+        "plain": "With the biggest text size on a small phone, pages no longer slide sideways and button words are no longer cut off with three dots. Long words wrap onto the next line instead."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-picks",
+    "date": "2026-12-16",
+    "title": "Calmer Picks and a clearer Accept bet box",
+    "changes": [
+      {
+        "id": "picks-by-match",
+        "kind": "improved",
+        "title": "Picks are grouped by match",
+        "plain": "The match name now shows once, above all the picks for that match, instead of on every card. The Slow label is gone."
+      },
+      {
+        "id": "picks-plain-words",
+        "kind": "improved",
+        "title": "Plainer words on every pick",
+        "plain": "A pick now says, for example, \"Our chance is 4 points higher\" and \"+6% expected return\". Chances read like \"28% (about 1 in 4)\". The longer explanations sit behind the ? buttons."
+      },
+      {
+        "id": "picks-intro",
+        "kind": "improved",
+        "title": "The top of Picks says when picks come",
+        "plain": "It now says picks usually appear about 1 hour before kick-off, when lineups come out. As before, nothing is placed until you press Accept bet and then confirm."
+      },
+      {
+        "id": "picks-tips",
+        "kind": "improved",
+        "title": "Shorter labels on a pick",
+        "plain": "Confidence is now just called Confidence. That it is not the chance of winning is explained behind its ? button. The model details no longer repeat the proposed stake, which the card already shows."
+      },
+      {
+        "id": "ran-out-of-time",
+        "kind": "improved",
+        "title": "\"Ran out of time\" instead of \"Closed\"",
+        "plain": "When the time to accept a pick is over, the card says it ran out of time. As before, it can no longer be accepted."
+      },
+      {
+        "id": "accept-box",
+        "kind": "improved",
+        "title": "A calmer Accept bet box",
+        "plain": "The box uses normal sentences instead of capital letters, for example \"Paper bet placed\". All its buttons sit together at the bottom. The amount you could get back is the same amount the server works out. Paper bets still use no real money."
+      },
+      {
+        "id": "blocked-setting-links",
+        "kind": "improved",
+        "title": "A blocked bet opens the exact setting",
+        "plain": "When a bet is blocked by a setting, the link now opens that setting and highlights it. It uses the same name as on Settings, for example \"Emergency stop\"."
+      },
+      {
+        "id": "quiet-chips",
+        "kind": "improved",
+        "title": "Quieter labels on other pages",
+        "plain": "\"Playing now\" on Matches, \"Administrator\" and \"Demo account\" no longer have a sparkle icon and amber colour. Amber is kept for our estimate and the main button."
+      },
+      {
+        "id": "activity-words",
+        "kind": "improved",
+        "title": "The activity log says who did what in words",
+        "plain": "On System health, Recent activity now says \"by bet-ai\" or \"by Paper wallet\" instead of internal names, and leaves out lines that only repeated the title."
+      },
+      {
+        "id": "history-wait-words",
+        "kind": "fixed",
+        "title": "Bet history no longer asks for a second OK",
+        "plain": "The step before you accept a bet is now called \"Waiting for your OK\", in My bets and in Recent activity. It used to say you needed to OK it again, which was not true."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-calmer",
+    "date": "2026-12-16",
+    "title": "Calmer pages and plainer names",
+    "changes": [
+      {
+        "id": "matches-page",
+        "kind": "improved",
+        "title": "Live is now called Matches",
+        "plain": "The page with coming and playing matches, lineups and role changes is now called Matches everywhere: in the menu, the bottom bar and the search."
+      },
+      {
+        "id": "bets-tabs",
+        "kind": "improved",
+        "title": "My bets is sorted into All, Open, Needs attention and Finished",
+        "plain": "Bets that need you, for example one where the bookmaker did not answer clearly, are under Needs attention. Groups with nothing in them are hidden."
+      },
+      {
+        "id": "settings-names",
+        "kind": "improved",
+        "title": "Clearer names for the settings areas",
+        "plain": "Settings is split into Money and safety, Picks and strategy, Accounts and alerts, and Look and feel. While Stop betting is on, the top bar says Betting stopped."
+      },
+      {
+        "id": "alert-channels",
+        "kind": "removed",
+        "title": "Email, push and Telegram alerts are marked Coming later",
+        "plain": "These alerts are not built yet. They now show as locked rows that say Coming later, so nobody turns on an alert that would not arrive. Alerts still show in the app."
+      },
+      {
+        "id": "home-feeds",
+        "kind": "improved",
+        "title": "Home says when prices were last checked in one line",
+        "plain": "The data feed list on Home is replaced by one line under the date. If a feed is slow or down, Home shows a notice. The full list is in System health."
+      },
+      {
+        "id": "quiet-buttons",
+        "kind": "improved",
+        "title": "Only Accept bet is solid orange",
+        "plain": "Other main buttons, like Update now and Review picks, have a dark fill with an orange edge, so the bet decision is always the loudest thing on the screen."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-names",
+    "date": "2026-12-16",
+    "title": "Shorter account names",
+    "changes": [
+      {
+        "id": "paper-wallet-name",
+        "kind": "improved",
+        "title": "Shorter names on the Accounts page",
+        "plain": "The practice account is now called Paper wallet everywhere, never Paper trading. The demo bookmakers are called DemoBook Alpha and so on, without \"(fictional)\" after the name: the DEMO label already says they are not real."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-pick-alerts",
+    "date": "2026-12-16",
+    "title": "Clearer pick alerts",
+    "changes": [
+      {
+        "id": "pick-alert-words",
+        "kind": "improved",
+        "title": "Alerts use the same words as the app",
+        "plain": "Alerts about a new pick now say New pick and show the confidence as a number out of 100. Alerts about a settled bet say pick instead of tip, like the rest of the app."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-links",
+    "date": "2026-12-16",
+    "title": "Messages open the right page",
+    "changes": [
+      {
+        "id": "notification-links",
+        "kind": "fixed",
+        "title": "Tapping a message opens the right page",
+        "plain": "Messages about a new tip now open that tip on the Picks page, and messages about a bet open the Bets page. Before, some of them showed Page not found."
+      },
+      {
+        "id": "demo-practice",
+        "kind": "improved",
+        "title": "Practice data on the test site for your own account",
+        "plain": "On the test site, your own account can now get made-up DEMO tips and a practice wallet. It is practice only, no real money."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-steadier",
+    "date": "2026-12-16",
+    "title": "Stop betting in the menu, and steadier pages",
+    "changes": [
+      {
+        "id": "stop-in-menu",
+        "kind": "new",
+        "title": "Stop betting is in the menu",
+        "plain": "Stop betting now has its own place in the menu on every screen: under More on a phone, and in the System group of the side menu on a tablet or computer. It opens the emergency stop switch. Nothing stops until you press the switch there.",
+        "path": "/settings/money/stop",
+        "anchor": "nav-stop"
+      },
+      {
+        "id": "stop-in-search",
+        "kind": "new",
+        "title": "Search for stop or emergency",
+        "plain": "Type stop or emergency in Search to get a result that opens the page with the emergency stop switch. Nothing changes until you use the switch there."
+      },
+      {
+        "id": "keep-on-refresh",
+        "kind": "improved",
+        "title": "Pages keep what they show when a refresh fails",
+        "plain": "If the app cannot get fresh figures, the page keeps what you were reading and says Couldn't refresh, with the time of the last good figures and a Try again button."
+      },
+      {
+        "id": "waking-up",
+        "kind": "improved",
+        "title": "A line when loading takes a while",
+        "plain": "If a page takes more than a few seconds, it tells you the server can take up to 20 seconds to wake up, instead of showing empty boxes with no word."
+      },
+      {
+        "id": "mode-unknown",
+        "kind": "improved",
+        "title": "Clearer Mode unknown wording",
+        "plain": "When the app cannot tell if it is in practice mode, it says Mode unknown. It only adds offline when your internet connection is really down."
+      },
+      {
+        "id": "sign-in-unreachable",
+        "kind": "improved",
+        "title": "You stay signed in when sign-in can't be reached",
+        "plain": "If the sign-in service cannot be reached when you open the app, you are no longer sent back to the sign-in page. The app says it couldn't reach the sign-in service and offers Try again."
+      },
+      {
+        "id": "pays-back",
+        "kind": "fixed",
+        "title": "Pays back matches the stored figure",
+        "plain": "The Pays back amount you see before you accept a pick is now rounded the same way as the amount saved with the bet, so the two never differ by a cent."
+      },
+      {
+        "id": "skip-undo",
+        "kind": "fixed",
+        "title": "The skip message closes when you undo",
+        "plain": "If you skip a pick and then press Undo on the pick itself, the Skipped message now closes too, so it never offers an Undo that does nothing."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-waking",
+    "date": "2026-12-16",
+    "title": "No error after a quiet spell",
+    "changes": [
+      {
+        "id": "waking-server",
+        "kind": "fixed",
+        "title": "The app waits while the server wakes up",
+        "plain": "After a quiet spell the app now says it is waking up the server and loads the page by itself, instead of showing an error. If the server still has not woken after about 45 seconds, you see the usual message with Try again. Accepting a bet, DON'T BET and settings changes are never sent twice."
+      }
+    ]
+  },
+  {
+    "id": "2026-12-16-brand",
+    "date": "2026-12-16",
+    "title": "A simpler logo, and bet-ai as an app",
+    "changes": [
+      {
+        "id": "brand-mark",
+        "kind": "improved",
+        "title": "A simpler bet-ai logo",
+        "plain": "The logo is now one orange mark standing on a line, like a single reading on the scale you see under every chance in the app. You see it in the menu, on the sign in screen and in your browser tab."
+      },
+      {
+        "id": "desktop-app",
+        "kind": "new",
+        "title": "Use bet-ai as an app on your computer",
+        "plain": "In Chrome or Edge, press the install button in the address bar. In Safari on a Mac, choose File, then Add to Dock. bet-ai then opens in its own window with its own icon. Help explains how.",
+        "path": "/help",
+        "anchor": "desktop-app"
+      }
+    ]
+  },
+  {
     "id": "2026-12-16-people",
     "date": "2026-12-16",
     "title": "Private accounts for every person",
@@ -28,6 +460,18 @@
         "kind": "new",
         "title": "The administrator can turn an account off",
         "plain": "If an account is turned off, its owner is signed out within a minute and cannot use the app. Their data is kept until the administrator decides what to do."
+      },
+      {
+        "id": "plain-pick-words",
+        "kind": "fixed",
+        "title": "Clearer words on picks and a working link in alerts",
+        "plain": "Messages about a bet now say pick, Accept bet and Don't bet, like the buttons. The line under each stake says in plain words how it was sized, for example Sized to 0.5% of your money or Capped at your 1% limit. Tapping an alert about a bet now opens that pick instead of a page that was not found."
+      },
+      {
+        "id": "help-big-text",
+        "kind": "fixed",
+        "title": "The Help page fits a phone with big text",
+        "plain": "With text size at 130 percent on a small phone, the button under What's new on the Help page was wider than the screen. It now wraps onto two lines."
       }
     ]
   },
@@ -36,6 +480,12 @@
     "date": "2026-12-16",
     "title": "See what changed after every update",
     "changes": [
+      {
+        "id": "pick-wording",
+        "kind": "improved",
+        "title": "One word for a suggested bet: pick",
+        "plain": "A few messages still said tip, for example when a pick had expired or when you lower a safety setting. They now say pick, like the rest of the app."
+      },
       {
         "id": "whatsnew",
         "kind": "new",
@@ -48,7 +498,7 @@
         "id": "own-colours",
         "kind": "new",
         "title": "Your own colours behind the glass",
-        "plain": "In Settings, Look and feel, Background, you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
+        "plain": "In Settings > Look and feel > Background you can now pick one, two or three colours of your own, or choose your own picture. You can remove them again at any time.",
         "path": "/settings/appearance/background",
         "anchor": "bg-colours"
       },

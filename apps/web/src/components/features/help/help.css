@@ -25,7 +25,7 @@
 .help-step { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--card-pad-inline); block-size: 100%; }
 .help-step__art { display: grid; place-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--inset-fill); box-shadow: inset 0 0 0 var(--hairline) var(--color-line); }
 .help-step__title { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-lg); font-weight: var(--weight-medium); }
-.help-step__num { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: var(--weight-figure); color: var(--color-text-faint); font-variant-numeric: tabular-nums slashed-zero; }
+.help-step__num { font-family: var(--font-figure); font-size: var(--text-sm); font-weight: var(--weight-figure); color: var(--color-text-faint); font-variant-numeric: var(--numeric-figure); }
 .help-step__text { color: var(--color-text-muted); font-size: var(--text-sm); }
 
 .help-glossary { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); margin: 0; }
@@ -46,7 +46,11 @@
 
 /* "What's new" on the Help page (whatsnew/). */
 .help-whatsnew { display: grid; gap: var(--space-3); justify-items: start; }
+/* At 130% text on a 375 px phone the button label is wider than the card: let it wrap inside it. */
+.help-whatsnew > .btn { max-inline-size: 100%; white-space: normal; text-align: start; padding-block: var(--space-2); }
 .help-whatsnew__latest { font-weight: var(--weight-semibold); }
 .help-whatsnew__latest time { color: var(--color-text-muted); font-weight: var(--weight-regular); margin-inline-end: var(--space-2); }
 .help-whatsnew__list { display: grid; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .help-whatsnew-anchor { inline-size: 100%; }
+/* Large text on a phone: the label wraps inside the card instead of pushing the page sideways. */
+.help-whatsnew > .btn { max-inline-size: 100%; white-space: normal; text-align: center; padding-block: var(--space-2); }

@@ -1,27 +1,27 @@
 /**
- * Inbox filters. One row of compact selects on tablets and desktops (36 px tall with a fine pointer,
+ * Picks filters. One row of compact selects on tablets and desktops (36 px tall with a fine pointer,
  * 44 px on touch; it wraps to a second row only when the window is too narrow for every choice to show
  * whole). On phones a "Filters" button opens them in a bottom sheet that can be dragged down by its
  * handle.
  */
 import { useState } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
-import type { MarketType, RecommendationFilter, RecommendationStatus } from '../../../api/types';
+import type { MarketType, RecommendationStatus } from '../../../api/types';
 import { LiquidGlass } from '../../glass/LiquidGlass';
 import { BottomSheet } from '../../ui/BottomSheet';
 import { Button } from '../../ui/Button';
 import { Field } from '../../ui/Field';
 import { Select, type SelectOption } from '../../ui/Inputs';
 import { MARKET_NAME, RECOMMENDATION_STATUS_INFO, strategyName } from '../common/labels';
+import { EMPTY_FILTERS, type FilterValues } from './filterValues';
+
+export { DEFAULT_STATUS, EMPTY_FILTERS, filtersFromParams, toApiFilter, type FilterValues } from './filterValues';
 
 export interface FilterOptions {
   competitions: string[];
   bookmakers: string[];
   strategies: string[];
 }
-
-/** The inbox shows picks waiting for you unless the user picks another status. */
-export const DEFAULT_STATUS: RecommendationStatus = 'AWAITING_USER';
 
 const ALL = '';
 
@@ -40,36 +40,6 @@ const CONFIDENCE_OPTIONS: SelectOption[] = [
 
 function opts(list: string[], allLabel: string, label: (v: string) => string = (v) => v): SelectOption[] {
   return [{ value: ALL, label: allLabel }, ...list.map((v) => ({ value: v, label: label(v) }))];
-}
-
-export interface FilterValues {
-  /** 'ALL' or a RecommendationStatus. */
-  status: string;
-  competition: string;
-  bookmaker: string;
-  strategy: string;
-  market: string;
-  minConfidence: string;
-}
-
-export const EMPTY_FILTERS: FilterValues = {
-  status: DEFAULT_STATUS,
-  competition: '',
-  bookmaker: '',
-  strategy: '',
-  market: '',
-  minConfidence: '',
-};
-
-export function toApiFilter(v: FilterValues): RecommendationFilter {
-  const f: RecommendationFilter = {};
-  if (v.status && v.status !== 'ALL') f.status = v.status as RecommendationStatus;
-  if (v.competition) f.competition = v.competition;
-  if (v.bookmaker) f.bookmaker = v.bookmaker;
-  if (v.strategy) f.strategy = v.strategy;
-  if (v.market) f.market = v.market as MarketType;
-  if (v.minConfidence) f.minConfidence = Number(v.minConfidence);
-  return f;
 }
 
 function countActive(v: FilterValues): number {

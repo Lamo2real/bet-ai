@@ -9,16 +9,27 @@ import { ToastProvider } from '../components/ui/Toast';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
 import { UpdatePrompt } from './update/UpdatePrompt';
+import { ServerWakingNotice } from './ServerWakingNotice';
+
+export const QUERY_STALE_MS = 30_000;
+export const QUERY_GC_MS = 30 * 60_000;
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 15_000,
+        // A tab opened again within 30 s shows what it had without asking the server. Older answers are
+        // still shown at once and refreshed in the background (stale-while-revalidate).
+        staleTime: QUERY_STALE_MS,
+        // Kept for 30 minutes after the last page that used it closed, so coming back to a tab later
+        // still opens instantly instead of on skeletons. The default was 5 minutes.
+        gcTime: QUERY_GC_MS,
         refetchOnWindowFocus: true,
         retry: (failureCount, error) => {
           // Do not hammer the server on client errors (bad request, not found, signed out).
           if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) return false;
+          // The client already waited about 45 s for the server to wake up: show the error now.
+          if (error instanceof ApiClientError && error.wakeTimedOut) return false;
           return failureCount < 2;
         },
       },
@@ -42,6 +53,7 @@ export function App({ auth = DEV_AUTH }: { auth?: AuthConfig }) {
             <ToastProvider>
               <RouterProvider router={router} />
               <UpdatePrompt />
+              <ServerWakingNotice />
             </ToastProvider>
           </AppearanceProvider>
         </MetaProvider>

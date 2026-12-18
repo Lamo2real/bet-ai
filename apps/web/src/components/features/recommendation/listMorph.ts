@@ -89,3 +89,28 @@ export function morphPicks(scope: ParentNode | null, update: () => void): Promis
   }
   return Promise.all(animations.map((a) => a.finished.catch(() => undefined))).then(() => undefined);
 }
+
+/** How long the pick-to-detail names may stay on a list card before they are taken off regardless. */
+const SHARED_NAME_MS = 1000;
+
+/**
+ * Pick to detail: give the parts that travel to the detail page (match title, odds, chips) their shared
+ * view-transition names for one route transition. Then take them off again: once that transition has
+ * finished, or (when the navigation did not happen, or there is no transition) after SHARED_NAME_MS, so
+ * they never join later route transitions or skip morphs. A card that left with the old route needs nothing.
+ */
+export function nameSharedParts(id: string, parts: readonly [HTMLElement | null, string][]): void {
+  for (const [el, part] of parts) el?.style.setProperty('view-transition-name', recTransitionName(id, part));
+  const clear = () => {
+    for (const [el] of parts) if (el?.isConnected) el.style.removeProperty('view-transition-name');
+  };
+  const timer = window.setTimeout(clear, SHARED_NAME_MS);
+  // Chromium exposes the running transition; finish there as soon as it does.
+  requestAnimationFrame(() => {
+    const vt = (document as Document & { activeViewTransition?: { finished: Promise<unknown> } | null }).activeViewTransition;
+    vt?.finished.finally(() => {
+      window.clearTimeout(timer);
+      clear();
+    });
+  });
+}

@@ -1,6 +1,6 @@
 # Test Plan
 
-Status: backend, Terraform and web suites **implemented** for Stage 1 (stack: ADR 0013); Playwright e2e and responsive suite designed or in progress. Nothing has been verified against a real AWS account or a real provider. Last updated 2026-11-30.
+Status: backend, Terraform, web and Playwright e2e and responsive suites **implemented** for Stage 1 (stack: ADR 0013). The AWS `dev` stage has been applied (2026-12-15) and is smoke tested after every deploy; nothing has been verified against a real provider, and the Cognito sign-in and bet paths are not tested on AWS. Last updated 2026-12-16.
 
 Principle: a feature is not done until its acceptance criteria (`docs/PRD.md`, AC-x) are covered by automated tests that pass, and mocked behaviour is reported as mocked.
 
@@ -23,11 +23,14 @@ flowchart TB
 | DB | pytest, embedded PostgreSQL, Alembic migrations | `backend/tests/db` | real database, constraints, triggers, decimals |
 | API integration | pytest, FastAPI test client, a migrated and seeded template database cloned per test | `backend/tests/api` | real commits, no network |
 | Providers, ingestion, evaluation | pytest, recorded fixtures, no network | `backend/tests/providers`, `backend/tests/ingestion`, `backend/tests/evaluation` | fixtures only |
-| Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.ts(x)` | 125 tests at the last run, seconds |
+| Web component | vitest, jsdom, `@testing-library/react`, `user-event`, `jest-dom` | `apps/web/src/**/*.test.ts(x)` | 451 tests in 53 files (2026-12-16), about 2 minutes |
 | E2E and responsive | `@playwright/test` (Chromium, plus WebKit and Firefox for glass fallback checks) | `apps/web/e2e/` | about 10 flows x 33 viewport projects (21 required widths plus 12 landscape, zoom, text-scale and intermediate), minutes |
 | Infrastructure | `terraform fmt`, `validate`, `terraform test` with a mocked AWS provider, optional tflint and checkov | `terraform/modules/*/tests`, `terraform/envs/*/tests`, `terraform/bootstrap/tests` (`*.tftest.hcl`) | 13 test files, no credentials |
+| CI gate before apply | `deploy.yml` calls `backend-ci.yml`, `web-ci.yml` (without Playwright) and `terraform-ci.yml`; the apply job needs all three | `.github/workflows/deploy.yml` | every push to `main` (since 2026-12-16), about 10 minutes |
+| Destroy guard | `terraform show -json tfplan` and `jq` in the plan job: fails when a database, KMS key, user pool, bucket, queue or secret would be deleted or replaced | `.github/workflows/deploy.yml` (plan job) | every plan, seconds |
+| Post-deploy smoke test | `curl` on `<api_url>/v1/health`, must answer 200 (retries for an Aurora wake-up) | `.github/workflows/deploy.yml` (smoke job) | after every apply, real AWS dev |
 
-The whole backend collects 1468 pytest tests (`cd backend && python -m pytest --collect-only -q`). The full run starts a real PostgreSQL and takes several minutes (see `backend/README.md`); `tests/core` and `tests/parity` are the fast subset.
+The whole backend collects 3,201 pytest tests (2026-12-16) (`cd backend && python -m pytest --collect-only -q`). The full run starts a real PostgreSQL and takes several minutes (see `backend/README.md`); `tests/core` and `tests/parity` are the fast subset.
 
 Accessibility is checked automatically by the axe-core rules engine (`@axe-core/playwright`, pinned, MPL-2.0, approved as roadmap decision 7) in `apps/web/e2e/axe.spec.ts`, see section 5.5, plus Playwright role queries, focus and keyboard checks in `a11y.spec.ts`. A manual screen reader pass is still needed and has not been done.
 
@@ -77,7 +80,7 @@ Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-use
 | --- | --- |
 | Recommendation card | collapsed shows all "C" fields from PRD section 6.4; expand and collapse with keyboard; probability vs confidence labels distinct; risks always visible; DEMO chip present |
 | Decision buttons | ACCEPT BET and DON'T BET have accessible names, icons, size class; disabled with visible reason when STOP is on; double click sends one request |
-| Accept outcomes | `SUBMITTED` shows "PAPER BET PLACED" only for `BOOKMAKER_ACCEPTED`; `NEEDS_REAPPROVAL` dialog shows old and new price; `BLOCKED` shows reason; result announced in a live region |
+| Accept outcomes | `SUBMITTED` shows "Paper bet placed" only for `BOOKMAKER_ACCEPTED`; `NEEDS_REAPPROVAL` dialog shows old and new price; `BLOCKED` shows reason; result announced in a live region |
 | Reject flow | optional reason chips, undo toast |
 | Settings orchard | breadcrumb, search finds leaf by synonym, Fruit updates live, reset branch confirmation, undo toast, dangerous change confirmation |
 | Background | rejects files over 10 MB and wrong types; stores in IndexedDB mock; never calls fetch |
@@ -90,7 +93,7 @@ Per-user rate limits (`test_accept_rate_limit.py`): ACCEPT BET under the per-use
 ### 5.1 Flows
 
 1. First run onboarding "How it works in 4 steps", skip and finish.
-2. Inbox: open card, expand evidence, ACCEPT BET (paper) to PAPER BET PLACED, see it in Bets and Overview.
+2. Inbox: open card, expand evidence, ACCEPT BET (paper) to "Paper bet placed", see it in Bets and Overview.
 3. ACCEPT BET with odds moved (seeded scenario) to re-approval dialog.
 4. DON'T BET with and without reason, undo.
 5. STOP BETTING from the navbar or More menu, buttons disabled, banner on all pages, turn off with confirmation.
@@ -246,12 +249,14 @@ All commands from the repo root unless stated. First run `npm run setup` (create
 
 In CI: `backend-ci.yml`, `web-ci.yml` (its Playwright job is non-blocking for now) and `terraform-ci.yml` run these (see `docs/CICD.md`).
 
-## 10. Current status (2026-11-30)
+## 10. Current status (2026-12-16)
 
 | Suite | Status |
 | --- | --- |
-| Backend core, parity, db, api, providers, ingestion, evaluation (pytest) | implemented, 1468 tests collected. Providers use recorded fixtures only. |
-| Web component (vitest) | implemented, 125 tests at the last run |
-| Terraform tests | implemented (12 `*.tftest.hcl` files, mocked provider); never applied to a real account |
-| E2E responsive | in `apps/web/e2e`; runs as a non-blocking CI job |
+| Backend core, parity, db, api, providers, ingestion, evaluation (pytest) | implemented, 3,201 tests collected (`pytest --collect-only -q`, 2026-12-16). Providers use recorded fixtures only. |
+| Web component (vitest) | implemented, 451 passed in 53 files (2026-12-16) |
+| Terraform tests | implemented (13 `*.tftest.hcl` files, mocked provider). The `dev` stage root is applied to a real account by `deploy.yml`; test and prod are not |
+| E2E responsive | in `apps/web/e2e` (22 spec files); 402 passed in the latest recorded run (2026-12-15, chromium plus the `@cross` subset), before `whatsnew.spec.ts` and `admin.spec.ts` were added. Runs as a non-blocking CI job, not in the deploy gate |
+| Post-deploy smoke test | `deploy.yml` smoke job: `GET /v1/health` on dev must answer 200. Green on the dev deploys of 2026-12-15 and 2026-12-16 |
+| CI gate and destroy guard in `deploy.yml` | implemented 2026-12-16, checked with actionlint and a `jq` run on a sample plan; not yet run on GitHub |
 | Model evaluation and backtests | evaluation code and synthetic tests exist in `betai.evaluation`; real backtests blocked on licensed historical data (Stage 2 approval) |

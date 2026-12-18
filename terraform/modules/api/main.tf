@@ -53,11 +53,46 @@ resource "aws_iam_role_policy" "this" {
         Resource = var.queue_kms_key_arn
       },
       {
+        # AI analyst (ADR 0020): the API only queues a job and reads the result. It never holds an AI key.
+        Sid      = "SendAiJobs"
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage", "sqs:GetQueueAttributes", "sqs:GetQueueUrl"]
+        Resource = var.ai_queue_arn
+      },
+      {
+        Sid      = "ReadAndDeleteAiResults"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject", "s3:DeleteObject"]
+        Resource = "${var.ai_results_bucket_arn}/results/*"
+      },
+      {
+        # Whether each provider has a key ({"set": true} or false), written by the AI keys function.
+        Sid      = "ReadAiKeyState"
+        Effect   = "Allow"
+        Action   = ["s3:GetObject"]
+        Resource = "${var.ai_results_bucket_arn}/status/*"
+      },
+      {
+        # Without ListBucket a missing result answers 403 instead of 404 (the job is still running).
+        Sid       = "SeeWhichAiResultsExist"
+        Effect    = "Allow"
+        Action    = ["s3:ListBucket"]
+        Resource  = var.ai_results_bucket_arn
+        Condition = { StringLike = { "s3:prefix" = ["results/*", "status/*"] } }
+      },
+      {
         # Defense in depth: even if a broad policy is attached later, the API can never read these.
         Sid      = "DenyBookmakerSecrets"
         Effect   = "Deny"
         Action   = ["secretsmanager:*", "kms:Decrypt", "kms:GenerateDataKey"]
         Resource = [local.secret_arn_glob, var.bookmaker_kms_key_arn]
+      },
+      {
+        # The API never holds an AI key either (ADR 0020).
+        Sid      = "DenyAiKeys"
+        Effect   = "Deny"
+        Action   = ["secretsmanager:GetSecretValue", "secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret"]
+        Resource = var.ai_secret_arns
       },
     ]
   })
@@ -130,6 +165,10 @@ resource "aws_lambda_function" "this" {
       # the execution Lambda places them. backend/src/betai/api/config.py refuses queue without a URL.
       EXECUTION_HANDOFF   = "queue"
       EXECUTION_QUEUE_URL = var.execution_queue_url
+      # The optional AI analyst (ADR 0020): jobs go to the AI queue, answers come back through S3.
+      AI_MODE           = "queue"
+      AI_QUEUE_URL      = var.ai_queue_url
+      AI_RESULTS_BUCKET = var.ai_results_bucket_name
     }
   }
 
@@ -272,7 +311,7 @@ resource "aws_iam_role_policy" "identity" {
       {
         Sid      = "ManageSignIns"
         Effect   = "Allow"
-        Action   = ["cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser"]
+        Action   = ["cognito-idp:ListUsers", "cognito-idp:ListUsersInGroup", "cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser", "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminDeleteUser"]
         Resource = var.user_pool_arn
       },
       {
@@ -323,7 +362,7 @@ resource "aws_apigatewayv2_integration" "identity" {
 
 # More specific than /v1/{proxy+}, so API Gateway sends these to the identity function.
 resource "aws_apigatewayv2_route" "identity" {
-  for_each = toset(["GET", "POST", "DELETE"])
+  for_each = toset(["GET", "POST", "PATCH", "DELETE"])
 
   api_id             = aws_apigatewayv2_api.this.id
   route_key          = "${each.key} /v1/admin/identity/{proxy+}"
@@ -336,6 +375,120 @@ resource "aws_lambda_permission" "identity" {
   statement_id  = "AllowHttpApiInvokeIdentity"
   action        = "lambda:InvokeFunction"
   function_name = aws_lambda_function.identity.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
+}
+
+# ---------- AI keys function: the administrator writes a provider key, nobody reads it back ----------
+# Same pattern as the identity function: outside the VPC, no database, re-checks the `admin` group
+# (backend/src/betai/ai/keys_admin.py). It may only write, describe and tag the two AI key secrets.
+# There is no secretsmanager:GetSecretValue here, so a key is never shown again.
+resource "aws_iam_role" "ai_keys" {
+  name        = "${local.name}-ai-keys"
+  description = "bet-ai ${var.stage} AI keys function. Writes and tags the two AI key secrets, never reads them."
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_cloudwatch_log_group" "ai_keys" {
+  name              = "/aws/lambda/${local.name}-ai-keys"
+  retention_in_days = var.log_retention_days
+}
+
+resource "aws_iam_role_policy" "ai_keys" {
+  name = "ai-keys"
+  role = aws_iam_role.ai_keys.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "WriteTheTwoAiKeys"
+        Effect   = "Allow"
+        Action   = ["secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret", "secretsmanager:TagResource", "secretsmanager:UpdateSecretVersionStage"]
+        Resource = var.ai_secret_arns
+      },
+      {
+        # Only "set" or "not set" per provider, so the API can say so in Settings. Never a key.
+        Sid      = "PublishKeyState"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject"]
+        Resource = "${var.ai_results_bucket_arn}/status/*"
+      },
+      {
+        Sid      = "NeverReadAKey"
+        Effect   = "Deny"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = "*"
+      },
+      {
+        Sid      = "WriteOwnLogs"
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.ai_keys.arn}:*"
+      },
+    ]
+  })
+}
+
+resource "aws_lambda_function" "ai_keys" {
+  function_name = "${local.name}-ai-keys"
+  description   = "bet-ai ${var.stage} administrator: AI provider keys (write only)"
+  role          = aws_iam_role.ai_keys.arn
+  runtime       = "python3.13"
+  architectures = ["arm64"]
+  handler       = local.use_placeholder ? "index.handler" : "betai.ai.keys_admin.handler"
+  memory_size   = 256
+  timeout       = 15
+
+  filename         = local.use_placeholder ? data.archive_file.placeholder.output_path : var.zip_path
+  source_code_hash = local.use_placeholder ? data.archive_file.placeholder.output_base64sha256 : filebase64sha256(var.zip_path)
+
+  logging_config {
+    log_format = "JSON"
+    log_group  = aws_cloudwatch_log_group.ai_keys.name
+  }
+
+  environment {
+    variables = {
+      COGNITO_USER_POOL_ID = var.user_pool_id
+      COGNITO_CLIENT_ID    = var.client_id
+      AI_SECRET_PREFIX     = var.ai_secret_prefix
+      AI_RESULTS_BUCKET    = var.ai_results_bucket_name
+    }
+  }
+
+  depends_on = [aws_iam_role_policy.ai_keys]
+}
+
+resource "aws_apigatewayv2_integration" "ai_keys" {
+  api_id                 = aws_apigatewayv2_api.this.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.ai_keys.invoke_arn
+  integration_method     = "POST"
+  payload_format_version = "2.0"
+}
+
+# More specific than /v1/{proxy+}, so API Gateway sends these to the AI keys function.
+resource "aws_apigatewayv2_route" "ai_keys" {
+  for_each = toset(["GET /v1/admin/ai-keys", "POST /v1/admin/ai-keys/{provider}", "DELETE /v1/admin/ai-keys/{provider}"])
+
+  api_id             = aws_apigatewayv2_api.this.id
+  route_key          = each.key
+  target             = "integrations/${aws_apigatewayv2_integration.ai_keys.id}"
+  authorization_type = "JWT"
+  authorizer_id      = aws_apigatewayv2_authorizer.cognito.id
+}
+
+resource "aws_lambda_permission" "ai_keys" {
+  statement_id  = "AllowHttpApiInvokeAiKeys"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.ai_keys.function_name
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/*"
 }

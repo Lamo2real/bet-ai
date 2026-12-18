@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Globe } from 'lucide-react';
 import { SearchInput } from '../ui/Inputs';
-import { timeZoneCity } from './settingsTree';
+import { timeZoneCity } from './tree';
 
 /** Used when the browser cannot list its time zones. */
 const FALLBACK_ZONES = [

@@ -29,10 +29,36 @@ const SCREENS = [
   { key: 'settings-leaf', path: '/settings/money/stop', detail: '.st-tree' },
   { key: 'update', path: '/', action: 'update', detail: '.update-prompt' },
   // The same pop-up while a DON'T BET can still be undone: one line, away from the skipped row.
-  { key: 'update-skip', path: '/picks', action: 'update-skip', detail: '.update-prompt' },
   // The command palette (Cmd or Ctrl+K) over Home: the top bar trigger on tablet and desktop, More on phones.
   { key: 'palette', path: '/', action: 'palette', detail: '.palette' },
+  // The sign-in screen: a faked /config.json turns sign-in on (fake domain, as e2e/auth.spec.ts does).
+  // Nothing is clicked, so no sign-in starts and no address outside this machine is opened.
+  // detail: the form side; parts: the brand side (side by side from 960, a top band on phones).
+  { key: 'auth', path: '/', action: 'auth', detail: '.auth-card', parts: ['.auth-brand'] },
+  // People (the administrator's pages), measured with made-up people answered through page.route, so nothing is written.
+  { key: 'people', path: '/admin', action: 'people', detail: '.adm-panel' },
+  { key: 'person', path: '/admin/u-nina', action: 'people', detail: '.adm-summary, .adm-actions' },
 ];
+// Fictional people for the People screens (no real names, DEMO only).
+const FAKE_PEOPLE = {
+  identity: [
+    { sub: 'admin-sub-0001', email: 'owner@example.test', name: 'Olive Owner', enabled: true, status: 'CONFIRMED', createdAtUtc: '2026-12-01T09:00:00Z', isAdmin: true },
+    { sub: 'nina-sub-0001', email: 'nina@example.test', name: 'Nina Example', enabled: true, status: 'FORCE_CHANGE_PASSWORD', createdAtUtc: '2026-12-16T09:00:00Z', isAdmin: false },
+    { sub: 'alex-sub-0001', email: 'alex@example.test', name: 'Alex Example', enabled: true, status: 'CONFIRMED', createdAtUtc: '2026-12-10T09:00:00Z', isAdmin: false },
+    { sub: 'olga-sub-0001', email: 'olga@example.test', name: 'Olga Example', enabled: false, status: 'CONFIRMED', createdAtUtc: '2026-12-05T09:00:00Z', isAdmin: false },
+  ],
+  users: [
+    ['u-admin', 'admin-sub-0001', 'Olive Owner', 'owner@example.test', 'ADMIN', 'ACTIVE', '2026-12-17T08:00:00Z'],
+    ['u-nina', 'nina-sub-0001', 'Nina Example', 'nina@example.test', 'USER', 'ACTIVE', null],
+    ['u-alex', 'alex-sub-0001', 'Alex Example', 'alex@example.test', 'USER', 'ACTIVE', '2026-12-16T18:00:00Z'],
+    ['u-olga', 'olga-sub-0001', 'Olga Example', 'olga@example.test', 'USER', 'DISABLED', '2026-12-08T18:00:00Z'],
+  ].map(([id, signInId, displayName, email, role, status, lastSeenAtUtc]) => ({ id, signInId, displayName, email, role, status, createdAtUtc: '2026-12-01T09:00:00Z', lastSeenAtUtc, picksWaiting: 0, bets: 0, accounts: 1 })),
+};
+const FAKE_AUTH_CONFIG = {
+  stage: 'test',
+  auth: { mode: 'cognito', region: 'eu-north-1', userPoolId: 'eu-north-1_fake', clientId: 'fake-client-id', hostedDomain: 'https://fake-cognito.test', redirectPath: '/auth/callback' },
+};
+const MAC_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 
 function collect([scopeSel, detailSel, partSels]) {
@@ -99,6 +125,8 @@ function collect([scopeSel, detailSel, partSels]) {
     nav: nav ? info(nav) : null,
     navItems: nav ? all('a, button', nav) : [],
     topbar: document.querySelector('.topbar') ? info(document.querySelector('.topbar')) : null,
+    download: document.querySelector('.dl-app') ? info(document.querySelector('.dl-app')) : null,
+    topbarStatus: document.querySelector('.topbar__status') ? info(document.querySelector('.topbar__status')) : null,
     h1: document.querySelector('h1') ? info(document.querySelector('h1')) : null,
     column: document.querySelector('.shell__column') ? info(document.querySelector('.shell__column')) : null,
     main: info(document.querySelector('main')),
@@ -118,12 +146,35 @@ for (const s of SCREENS) {
   if (ONLY && !ONLY.has(s.key)) continue;
   out.screens[s.key] = {};
   for (const [vp, [w, h]] of Object.entries(VIEWPORTS)) {
-    const page = await browser.newPage({ viewport: { width: w, height: h } });
+    // A fixed Mac browser, so the top bar Download button (shown in a browser tab on a computer) is
+    // measured the same on every machine.
+    const page = await browser.newPage({ viewport: { width: w, height: h }, userAgent: MAC_UA });
+    // GitHub is never asked: the release list is "not reachable", so the Download button shows with its
+    // fixed link, the same on every run.
+    await page.route('https://api.github.com/**', (route) => route.abort('internetdisconnected'));
+    if (s.action === 'auth') {
+      await page.route('**/config.json', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(FAKE_AUTH_CONFIG) }));
+      await page.route('https://fake-cognito.test/**', (route) => route.abort());
+    }
+    if (s.action === 'people') {
+      const reply = (route, body) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+      await page.route('**/v1/me', (route) => reply(route, { id: 'u-admin', displayName: 'Olive Owner', email: null, authMode: 'dev', role: 'ADMIN' }));
+      await page.route('**/v1/admin/identity/users', (route) => reply(route, { users: FAKE_PEOPLE.identity }));
+      await page.route('**/v1/admin/users', (route) => reply(route, { users: FAKE_PEOPLE.users }));
+      await page.route(/\/v1\/admin\/users\/u-nina\/settings/, (route) => reply(route, { money: { globalStop: false } }));
+      await page.route(/\/v1\/admin\/users\/u-nina\/(bets|picks|accounts|notifications)/, (route) => reply(route, { bets: [], recommendations: [], accounts: [], notifications: [] }));
+    }
     await page.goto(BASE + s.path);
     await page.locator('h1').first().waitFor();
     await page.waitForFunction(() => !document.querySelector('main [aria-busy="true"], main .skeleton'), null, { timeout: 20000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
     let scope = 'main';
+    // The sign-in picture builds in once (under 1 s): measure it at rest. allSettled, because a cancelled
+    // animation rejects its finished promise. The reading's slow drift loop is held at its start (full height).
+    if (s.action === 'auth') {
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+      await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === 'auth-drift').forEach((a) => { a.pause(); a.currentTime = 0; }));
+    }
     if (s.action === 'accept') {
       await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /accept bet/i }).click();
       await page.locator('.accept-sheet').waitFor();
@@ -147,7 +198,7 @@ for (const s of SCREENS) {
       await page.waitForTimeout(300);
       scope = '.palette';
     }
-    if (s.action === 'update' || s.action === 'update-skip') {
+    if (s.action === 'update') {
       await page.route('**/version.json*', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ buildId: 'measure-newer-build' }) }),
       );
@@ -160,25 +211,8 @@ for (const s of SCREENS) {
         process.stderr.write('update: no pop-up. Start the dev server with VITE_UPDATE_CHECK=on.\n');
       }
     }
-    if (s.action === 'update-skip') {
-      // Press DON'T BET (Undo is pressed after measuring, so nothing is sent).
-      await page.locator('article.rec-card[data-status="AWAITING_USER"]').first().getByRole('button', { name: /don.?t bet/i }).click();
-      await page.locator('.update-prompt[data-compact]').waitFor();
-      await page.waitForTimeout(300);
-    }
     out.screens[s.key][vp] = await page.evaluate(collect, [scope, s.detail ?? null, s.parts ?? []]);
-    if (s.action === 'update-skip') {
-      // Window coordinates (both are measured at the same scroll position): the pop-up is fixed.
-      const box = (sel) =>
-        page.evaluate((q) => {
-          const r = document.querySelector(q)?.getBoundingClientRect();
-          return r ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } : null;
-        }, sel);
-      out.screens[s.key][vp].skipRow = await box('[data-skip-pending]');
-      out.screens[s.key][vp].promptBox = await box('.update-prompt');
-      out.screens[s.key][vp].place = await page.evaluate(() => document.querySelector('.update-region')?.getAttribute('data-place') ?? null);
-    }
-    if (s.action === 'decline' || s.action === 'update-skip') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent
+    if (s.action === 'decline') await page.getByRole('button', { name: 'Undo' }).first().click(); // nothing is sent
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${s.key}-${vp}.png` });
     await page.close();
   }

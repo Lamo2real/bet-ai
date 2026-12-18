@@ -12,8 +12,8 @@ import argparse
 import sys
 
 from betai.db.local import (
-    DEFAULT_DATA_DIR,
     reset_local_postgres,
+    resolve_data_dir,
     start_local_postgres,
     stop_local_postgres,
 )
@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "start":
         url = start_local_postgres()
         _migrate(url)
-        print(f"Local PostgreSQL is running (data: {DEFAULT_DATA_DIR}).")
+        print(f"Local PostgreSQL is running (data: {resolve_data_dir()}).")
         print(f"DATABASE_URL={url}")
     elif args.command == "url":
         print(start_local_postgres())

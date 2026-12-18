@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Check, CircleCheck, CircleX, LoaderCircle, Lock, OctagonX, ShieldCheck } from 'lucide-react';
+import { aiModelGroups } from '../../lib/aiModels';
 import { useMeta } from '../../api/meta';
+import { useAiUsage } from '../../api/ai';
+import { StatusChip } from '../ui/StatusChip';
 import type { Settings } from '../../api/types';
 import { InfoTip } from '../ui/InfoTip';
 import { MoneyInput, Select, SegmentedControl, Slider, Switch } from '../ui/Inputs';
@@ -10,7 +13,7 @@ import { BackgroundPicker } from './BackgroundPicker';
 import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
 import { getAt } from './paths';
-import { fractionToSlider, sliderToFraction, type Leaf, type Orchard } from './settingsTree';
+import { fractionToSlider, sliderToFraction, type Leaf, type Orchard } from './tree';
 import { TimeZonePicker } from './TimeZonePicker';
 import { useDraft } from './useDraft';
 
@@ -25,7 +28,18 @@ export interface ControlProps<V> {
 }
 
 /** One setting: title, help, the control, inline error, save status and its fruit. */
-export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: Orchard; highlighted?: boolean }) {
+export function LeafView({
+  leaf,
+  orchard,
+  highlighted,
+  titleHidden = false,
+}: {
+  leaf: Leaf;
+  orchard: Orchard;
+  highlighted?: boolean;
+  /** The branch heading above already shows this name: keep the title for screen readers only. */
+  titleHidden?: boolean;
+}) {
   const editor = useEditor();
   const { settings, ctx } = editor;
   const base = useId();
@@ -42,7 +56,9 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
   // Validation is computed from the control's draft, reported up via onError.
   const errorSlot = useErrorSlot();
 
-  const describedBy = [helpId, errorSlot.message ? errorId : '', fruitId].filter(Boolean).join(' ');
+  const helpText = lockReason ?? leaf.help;
+  const showFruit = !leaf.quietFruit;
+  const describedBy = [helpText ? helpId : '', errorSlot.message ? errorId : '', showFruit ? fruitId : ''].filter(Boolean).join(' ');
   const props: ControlProps<unknown> = {
     leaf,
     value,
@@ -63,7 +79,7 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
     >
       <div className="st-leaf__head">
         <div className="st-leaf__title-row">
-          <h4 id={labelId} className={leaf.control.type === 'stop' ? 'visually-hidden' : 'st-leaf__title'}>
+          <h4 id={labelId} className={leaf.control.type === 'stop' || titleHidden ? 'visually-hidden' : 'st-leaf__title'}>
             {leaf.title}
           </h4>
           {leaf.glossary ? <InfoTip term={leaf.glossary} /> : null}
@@ -71,9 +87,11 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
         </div>
         {inlineSwitch ? <SwitchControl {...(props as ControlProps<boolean>)} /> : null}
       </div>
-      <p id={helpId} className="st-leaf__help">
-        {lockReason ?? leaf.help}
-      </p>
+      {helpText ? (
+        <p id={helpId} className="st-leaf__help">
+          {helpText}
+        </p>
+      ) : null}
       {!inlineSwitch ? (
         <div className="st-leaf__control">
           <Control {...props} key={editor.revision(leaf.id)} />
@@ -89,13 +107,15 @@ export function LeafView({ leaf, orchard, highlighted }: { leaf: Leaf; orchard: 
       {status?.state === 'error' ? (
         <p className="st-leaf__error" role="alert">
           <CircleX aria-hidden="true" />
-          <span>Didn't save. {status.message}</span>
+          <span>Not saved: {status.message}</span>
         </p>
       ) : null}
-      <p id={fruitId} className="st-fruit" style={{ ['--orchard' as string]: orchard.accent }} aria-live="polite">
-        <FruitIcon fruit={orchard.fruit} className="st-fruit__icon" />
-        <span>{value === undefined ? 'Not loaded yet.' : leaf.fruit(value, settings)}</span>
-      </p>
+      {showFruit ? (
+        <p id={fruitId} className="st-fruit" style={{ ['--orchard' as string]: orchard.accent }} aria-live="polite">
+          <FruitIcon fruit={orchard.fruit} className="st-fruit__icon" />
+          <span>{value === undefined ? 'Not loaded yet.' : leaf.fruit(value, settings)}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -107,8 +127,9 @@ function useErrorSlot() {
   return { message, set };
 }
 
+/** Saving and Saved next to the title. A failure is said once, in the alert under the control. */
 function SaveStatus({ status }: { status: ReturnType<ReturnType<typeof useEditor>['status']> }) {
-  if (!status) return null;
+  if (!status || status.state === 'error') return null;
   if (status.state === 'saving')
     return (
       <span className="st-status st-status--saving" role="status">
@@ -116,17 +137,10 @@ function SaveStatus({ status }: { status: ReturnType<ReturnType<typeof useEditor
         Saving
       </span>
     );
-  if (status.state === 'saved')
-    return (
-      <span className="st-status st-status--saved" role="status">
-        <CircleCheck aria-hidden="true" />
-        Saved
-      </span>
-    );
   return (
-    <span className="st-status st-status--error" role="status">
-      <CircleX aria-hidden="true" />
-      Not saved
+    <span className="st-status st-status--saved" role="status">
+      <CircleCheck aria-hidden="true" />
+      Saved
     </span>
   );
 }
@@ -155,6 +169,8 @@ function Control(props: ControlProps<unknown>) {
       return <BackgroundPicker {...(props as ControlProps<string>)} />;
     case 'stop':
       return <StopControl {...(props as ControlProps<boolean>)} />;
+    case 'ai-model':
+      return <AiModelControl {...(props as ControlProps<string | null>)} />;
     case 'text':
       return <TextLeaf {...(props as ControlProps<string | null>)} />;
     case 'switch':
@@ -163,10 +179,6 @@ function Control(props: ControlProps<unknown>) {
       return null;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Controls
-// ---------------------------------------------------------------------------
 
 function SwitchControl({ leaf, value, disabled, describedBy }: ControlProps<boolean>) {
   const { request } = useEditor();
@@ -231,7 +243,7 @@ function ModeControl({ leaf, value, disabled, labelId, describedBy }: ControlPro
             </span>
           ) : null}
         </span>
-        <span className="st-mode__text">Practice with pretend money. Nothing is sent to a bookmaker.</span>
+        <span className="st-mode__text">Practice, no real money. Nothing is sent to a bookmaker.</span>
       </label>
       <label
         className={['st-mode__card', value === 'LIVE' ? 'is-selected' : '', liveLocked ? 'is-locked' : ''].join(' ')}
@@ -261,6 +273,60 @@ function ModeControl({ leaf, value, disabled, labelId, describedBy }: ControlPro
             : 'Accepted bets are sent to your bookmaker with real money.'}
         </span>
       </label>
+    </div>
+  );
+}
+
+/** Off plus one radio card per model, grouped by provider. The list comes from GET /v1/meta. */
+function AiModelControl({ leaf, value, disabled, labelId, describedBy }: ControlProps<string | null>) {
+  const { request } = useEditor();
+  const meta = useMeta();
+  const usage = useAiUsage();
+  const name = useId();
+  // Whether the administrator has added a key for each provider. Unknown shows nothing.
+  const ready = (provider: string) => usage.data?.keys?.find((k) => k.provider === provider)?.ready ?? null;
+  const card = (id: string | null, title: string, text: string, extra?: ReactNode) => (
+    <label key={id ?? 'off'} className={['st-mode__card', value === id ? 'is-selected' : ''].join(' ')}>
+      <input
+        type="radio"
+        className="visually-hidden"
+        name={name}
+        value={id ?? ''}
+        checked={value === id}
+        disabled={disabled}
+        onChange={() => request(leaf, id)}
+      />
+      <span className="st-mode__top">
+        <span className="st-mode__name">{title}</span>
+        {extra}
+        {value === id ? (
+          <span className="st-mode__chosen">
+            <Check aria-hidden="true" /> Chosen
+          </span>
+        ) : null}
+      </span>
+      <span className="st-mode__text">{text}</span>
+    </label>
+  );
+  return (
+    <div role="radiogroup" aria-labelledby={labelId} aria-describedby={describedBy} className="st-ai" data-whatsnew="ai-model">
+      <div className="st-mode">{card(null, 'Off', 'No AI model is asked. Picks work exactly the same.')}</div>
+      {aiModelGroups(meta).map(({ provider, models }) => (
+        <div key={provider.key} className="st-ai__group" role="group" aria-label={provider.name}>
+          <p className="st-ai__provider">
+            {provider.name}
+            {ready(provider.key) === true ? <StatusChip tone="positive" label="Ready" size="sm" /> : null}
+            {ready(provider.key) === false ? (
+              <StatusChip tone="neutral" label="Waiting for a key from your administrator" size="sm" />
+            ) : null}
+          </p>
+          <div className="st-mode">
+            {models.map((m) =>
+              card(m.id, m.displayName, m.description, m.legacy ? <span className="st-mode__lock">Older</span> : null),
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

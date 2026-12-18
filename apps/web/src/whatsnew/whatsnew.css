@@ -1,5 +1,14 @@
 /* "What's new" box, its walk-through bar and the "New" marks on screen (whatsnew/WhatsNewProvider.tsx). */
 
+/* The What's new title is display type: the serif, one of the app's two typefaces. */
+.dialog__title.wn-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display-serif);
+  line-height: var(--leading-display);
+}
+
 .wn-dialog { max-block-size: min(86dvh, 720px); display: flex; flex-direction: column; }
 .wn-scroll {
   overflow-y: auto;
@@ -29,7 +38,6 @@
   color: var(--color-text);
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
-.wn-kind[data-kind='new'] { background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent-line); }
 .wn-kind[data-kind='improved'] { background: var(--color-info-soft); }
 .wn-kind[data-kind='removed'] { background: var(--color-negative-soft); }
 .wn-kind[data-kind='fixed'] { background: var(--color-positive-soft); }

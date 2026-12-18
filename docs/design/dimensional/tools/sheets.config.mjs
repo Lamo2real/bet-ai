@@ -14,6 +14,10 @@ const firstGap = (d) => {
   return p ? px(p[1].y - (p[0].y + p[0].h)) : '[TBD]';
 };
 
+/** The top bar Download button, tablet and desktop (it never shows on phones). */
+const dlSize = ({ tablet: T, desktop: D }) =>
+  [T, D].map((v) => (v.download ? `${v.download.w} × ${v.download.h}` : 'none')).join(' / ');
+
 function shellTable(data) {
   const { phone: P, tablet: T, desktop: D } = data;
   return ['SHELL', [
@@ -23,7 +27,8 @@ function shellTable(data) {
     ['GD', 'gap (desktop)', '32 = space-8'],
     ['RW', 'rail-w', '96'],
     ['SW', 'sidebar-w', '264'],
-    ['NB', 'bottom-nav-h', '72 = NT + 2 × BP'],
+    ['NB', 'bottom-nav-h', '60 = BT + 2 × BP'],
+    ['BO', 'bar offset', 'max(12, safe-bottom − 8): 12 · 26 Face ID'],
     ['CM', 'content-max', '1240'],
     ['W', 'content w p/t/d', `${P.main.w} / ${T.main.w} / ${D.main.w}`],
     ['S0', 'column top pad', '16 = space-4'],
@@ -56,7 +61,7 @@ const shadowTable = (code, s) => ['SHADOW', [
 function typeTable(data) {
   const { phone: P, tablet: T, desktop: D } = data;
   return ['TYPE', [
-    ['T1', 'h1 p/t/d', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
+    ['T1', 'h1 p/t/d · serif 400', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
     ['T2', 'h2 text-xl', '20 to 24'],
     ['T3', 'h3 text-lg', '17 to 19'],
     ['T4', 'body text-md', '16'],
@@ -116,37 +121,49 @@ export const SHEETS = [
     key: 'shell', dwg: 'UI-SCR-001', measure: 'overview', title: 'App shell and navigation',
     scope: 'Column, top bar and the three navigation forms: bottom bar (phone), rail (tablet), sidebar (desktop).',
     notes: [
-      [1, 'Navigation by width: bottom bar under 768, rail 768 to 1179, sidebar 1180 and up.'],
+      [1, 'Navigation by width: bottom bar under 768 (and on touch screens under 500 tall, so phone landscape), rail 768 to 1179, sidebar 1180 and up.'],
       [2, 'FIXED: one nav inset NI = 16 for bar, rail and sidebar (was 10, 12 and 16). The bar now lines up with the phone gutter GP and the rail top lines up with the title.'],
-      [3, 'FIXED: nested corners. Bar padding 8 (was 6), bar and rail tab R1 − 8 = 18, sidebar item RP − S3 = 28 − 12 = 16. One nav pill per track glides between items with the same radius.'],
-      [4, 'FIXED (Graduated glass): icons I1 = 20 at stroke 1.5 (were 24), label 12 from the icon in the sidebar, 4 under it in bar and rail; NT 56 tall. Badges sit in the icon corner on the 4 px grid and show 9+.'],
+      [3, 'FIXED: nested corners. Phone bar (2026-12-16): a pill, RB = BT ÷ 2 + BP = 30, tab RB − BP = 24. Rail tab R1 − 8 = 18, sidebar item RP − S3 = 28 − 12 = 16. One nav pill per track glides between items with the same radius.'],
+      [4, 'Phone bar (2026-12-16): icons only, IB = 24 at stroke 1.75 (2.25 when current), BT = 48 tall tabs, each with its word as hidden text for screen readers. Current tab: pill, heavier stroke and accent, not colour alone. Max width 448, centred. Rail: icons I1 = 20 at stroke 1.5 with the label 4 under, NT 56. Badges start 4 inside the icon end edge and rise 8 above it, so the glyph stays whole, and show 9+. FIXED (2026-12-16): the bar has the chrome tint (0.66), blur 10 and no colour split, so text under it cannot be read. Sign out is pinned in the More sheet footer.'],
       [5, 'FIXED: tablet content has GT = 24 on both sides (the right side used the fluid gutter, about 23).'],
       [6, 'Every tab and item is at least T1 = 44 × 44.'],
-      [0, 'Phone content clears the bar: bottom pad = NB + NI + 16 = 100. Top bar: one row, title left, chips and bell in a fixed right column on the last baseline, 24 to the content, the same height on every page (an empty eyebrow line keeps it); sticky from 768.'],
+      [7, 'Brand (2026-12-16): the mark "the reading" on a 9 × 8 module grid, no tile. Sidebar: BM = 16 tall (2 px modules, 18 × 16) with the wordmark BW = 22 (Geist 560, −0.025em) 8 after it, the line on the text baseline, on a 44 tall home link named "bet-ai, Home" whose padding S3 = 12 puts the mark on the icon line; the tag line under it is 16, so the brand block is 60. Rail: the mark alone at BR = 24 (3 px modules) centred on a 44 × 44 home link, 12 above the first tab. The bar has no mark.'],
+      [8, 'Stop betting (2026-12-16, PRD FR-4): the last item of the System group in the rail (Stop) and the sidebar, and the last link of the phone More sheet, also after People for the administrator. Same item box (NT, SI) as every other item; only the icon takes the danger colour, with the word beside it. A link to the Emergency stop leaf with the switch focused, never the current item and never a toggle. Measured as the administrator (People shown, with the brand home link above): the rail items end at 754 of 1080, the sidebar items at 756 of 868: no scrolling.'],
+      [9, 'Download (2026-12-17): before Search in a browser tab on a computer, until clicked once. DL = T1 tall, accent hairline pill, "Download for Mac" from 1360, "Download" from 1024, a round icon below. Hidden when the release is read and the file is missing. Centred like the bell, so H1 does not change.'],
+      [0, 'Phone content clears the bar: bottom pad = NB + BO + 16 (88, or 102 on Face ID phones). Top bar: one row, title left, chips and bell in a fixed right column on the last baseline, 24 to the content, the same height on every page (an empty eyebrow line keeps it); sticky from 768.'],
     ],
-    marks: [[1, 'phone', 'nav'], [2, 'tablet', 'nav'], [5, 'tablet', 'main'], [6, 'desktop', 'nav']],
+    marks: [[1, 'phone', 'nav'], [2, 'tablet', 'nav'], [5, 'tablet', 'main'], [6, 'desktop', 'nav'], [7, 'desktop', 'nav']],
     details: [
       { label: 'DETAIL A · BOTTOM BAR (PHONE)', el: navDetail('phone') },
       { label: 'DETAIL B · SIDEBAR (DESKTOP)', el: navDetail('desktop'), opts: { maxScale: 0.32 } },
     ],
-    nest: { R1: 26, P: 8, pCode: 'BP', formula: 'R2 = R1 − BP = 26 − 8 = 18' },
-    radii: [['R1', 26], ['R2', 18], ['RS', 18], ['RT', 16]],
+    nest: { R1: 30, P: 6, pCode: 'BP', formula: 'R2 = RB − BP = 30 − 6 = 24' },
+    radii: [['RB', 30], ['R2', 24], ['R1', 26], ['RS', 18], ['RT', 16]],
     shadow: TOKENS.shadow3, shadowCode: 'SHADOW-3 (BAR, RAIL)',
-    keyVars: [['NI', 'nav-inset 16'], ['NB', 'bar h 72'], ['NT', 'tab h 56'], ['RW · SW', 'rail 96 · sidebar 264'], ['GT · GD', 'side gap 24 · 32'], ['R2', 'tab = r1 − bp'], ['T1', 'touch 44']],
+    keyVars: [['NI', 'nav-inset 16'], ['NB', 'bar h 60'], ['BT · NT', 'tab h 48 bar · 56 rail'], ['RW · SW', 'rail 96 · sidebar 264'], ['GT · GD', 'side gap 24 · 32'], ['R2', 'tab = r1 − bp'], ['T1', 'touch 44']],
     tables: (data) => [
       shellTable(data),
       ['NAV', [
-        ['NT', 'nav-tab-h', '56'],
-        ['I1', 'nav-tab-icon', '20'],
-        ['BP', 'bar pad', '8'],
+        ['BT', 'bar-tab-h (phone)', '48'],
+        ['IB', 'bar-icon (phone)', '24'],
+        ['BP', 'bar-pad', '6'],
+        ['BX', 'bar max w', '448 = 28rem'],
+        ['NT', 'nav-tab-h (rail)', '56'],
+        ['I1', 'nav-tab-icon (rail, sidebar)', '20'],
         ['RP2', 'rail pad x', '8'],
         ['SI', 'sidebar item h', '44 = T1'],
         ['S3', 'sidebar pad x', '12 = space-3'],
+        ['BM', 'brand mark h, sidebar', '16 (module 2)'],
+        ['BW', 'wordmark size = BM × 1.375', '22'],
+        ['BG', 'mark to word = BM ÷ 2', '8'],
+        ['BR', 'brand mark h, rail', '24 (module 3)'],
+        ['DL', 'download t/d', dlSize(data)],
       ]],
       radiusTable([
-        ['R1', 'radius-navbar', '26'],
+        ['RB', 'bar-radius = BT ÷ 2 + BP', '30'],
+        ['R2', 'bar tab = RB − BP', '24'],
+        ['R1', 'radius-navbar (rail)', '26'],
         ['RP', 'radius-xl (sidebar)', '28'],
-        ['R2', 'bar tab = R1 − BP', '18'],
         ['RS', 'rail tab = R1 − RP2', '18'],
         ['RT', 'sidebar item = RP − S3', '16'],
       ]),
@@ -162,14 +179,14 @@ export const SHEETS = [
       [2, 'FIXED (Graduated glass): the greeting is gone; a context line (date, prices checked) and a two sentence headline lead. Stat tiles became one compact money facts list.'],
       [3, 'FIXED: cards and panels share P1 / P2: 20 / 16 under 480, 20 / 20 from 480, 24 / 24 from 768.'],
       [4, 'Desk from 1024: 12 columns, gutter 24, picks 8 and money 4. Phones and tablets: money first, so the money figure is in the first phone screen.'],
-      [5, 'Title is fluid: T1 = text-3xl = clamp(30, 1.45rem + 1.9vw, 44), weight 600.'],
+      [5, 'Title is fluid: T1 = text-3xl = clamp(30, 1.45rem + 1.9vw, 44), Instrument Serif 400 (2026-12-16, was Geist 600), the same voice as the sign-in headline.'],
       [0, 'Safer gambling footer RG ends the page at S1 = 32: hairline on top, pad-top 16, lines 4 apart, text-sm muted, links at least 24 tall (T5 target).'],
     ],
     marks: [[1, 'phone', 'gap'], [3, 'desktop', 'panel'], [5, 'tablet', 'topbar']],
     details: [{ label: 'DETAIL A · MONEY FACTS (DESKTOP)', vp: 'desktop' }],
     radii: CARD_RADII,
     keyVars: KV,
-    tables: std([['MF', 'money fact row', 'pad 12 · gap 4 · figure text-2xl mono 500'], ['PR', 'pick row', 'pad 12 · price column 144 to 176 · odds mono 600'], ['RG', 'safer gambling footer', 'pad-top 16 · gap 4 · text-sm']]),
+    tables: std([['MF', 'money fact row', 'pad 12 · gap 4 · figure text-2xl Geist tabular 500'], ['PR', 'pick row', 'pad 12 · price column 144 to 176 · odds Geist tabular 600'], ['RG', 'safer gambling footer', 'pad-top 16 · gap 4 · text-sm']]),
   },
   {
     key: 'picks', dwg: 'UI-SCR-003', measure: 'picks', title: 'Picks',
@@ -303,7 +320,7 @@ export const SHEETS = [
       [2, 'FIXED: match cards use P1 / P2. They were 20 / 16, then 20 from 480 and never 24, unlike the other cards.'],
       [3, 'Card stack gap S3 = 16.'],
       [4, 'Graduated glass (2026-12-14): a role-change row is a neutral raised surface, pad 12 / 12 / 12 / 16, with a 2 px rule on its inline start inset 12 top and bottom (amber only for a big role change). The lineup freshness hairline is 2 tall, up to 192 wide, 4 under its words.'],
-      [5, 'Formations are Geist Mono 500 at text-lg. The intro gets a full-width plate band only on a busy backdrop.'],
+      [5, 'Formations are Geist 500 with tabular figures at text-lg (Geist Mono was removed 2026-12-16: two typefaces only). The intro gets a full-width plate band only on a busy backdrop.'],
     ],
     marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'panel']],
     details: [{ label: 'DETAIL A · MATCH CARD (DESKTOP)', vp: 'desktop' }],
@@ -319,7 +336,7 @@ export const SHEETS = [
       [2, 'RECORDED: on tablet the long title plus the status chips do not fit 674 px, so the top bar wraps and H1t grows to about 200. Content-driven, not a spacing error.'],
       [3, 'Provider cards use P1 / P2, two columns from 768.'],
       [4, 'FIXED: the empty and error state tile follows radius = size × 0.3 (56 → 17).'],
-      [5, 'Graduated glass (2026-12-14): overall status first, then The basics and Data feeds on a 5 / 7 grid from 1024 (column gap 24). The two section heads share one subgrid row, so both cards start on the same line. Section heads are .section-head (title on the card inner edge, 12 to the card), not pills.'],
+      [5, 'Graduated glass (2026-12-14): overall status first, then The basics and Data feeds on a 5 / 7 grid from 1024 (column gap 24). The two section heads share one subgrid row, so both cards start on the same line. Section heads are the shared Section head (.f-section__head: title on the card inner edge, 12 to the card), not pills.'],
     ],
     marks: [[1, 'phone', 'gap'], [2, 'tablet', 'topbar']],
     details: [{ label: 'DETAIL A · STATUS HERO (DESKTOP)', vp: 'desktop' }],
@@ -334,7 +351,7 @@ export const SHEETS = [
       [1, 'RECORDED: the four steps are the TILE variant, pad 20 at every width (like stat tiles).'],
       [2, 'Steps: one column on phones, two on tablet, four on desktop, gap S2 = 16.'],
       [3, 'How betting edge works, questions, safety and glossary panels use P1 / P2. Edge topics reuse the question disclosures; answer paragraphs 8 apart.'],
-      [4, 'Graduated glass (2026-12-14): step numbers are Geist Mono, text-faint. Each drawing spends amber on one signal element (run line, our bar, the yes mark, the check); strokes are 1.5. Section heads are .section-head, not pills.'],
+      [4, 'Graduated glass (2026-12-14): step numbers are Geist with tabular figures, text-faint. Each drawing spends amber on one signal element (run line, our bar, the yes mark, the check); strokes are 1.5. Section heads are the shared Section head (.f-section__head), not pills.'],
       [0, 'Plain words first, the trade word second.'],
     ],
     marks: [[1, 'desktop', 'panel'], [2, 'tablet', 'gap']],
@@ -352,7 +369,7 @@ export const SHEETS = [
       [3, 'FIXED: every icon tile uses radius = size × 0.3. Tiles of 34 to 60 had 10 to 18 with mixed ratios (44 tiles had 12 and 14, 56 tiles 16 and 18).'],
       [4, 'FIXED: pill shapes use the pill token (four raw 999 values).'],
       [5, 'RECORDED: the leaf title is 32, larger than section titles (24): it is the heading of the leaf page.'],
-      [6, 'Graduated glass (2026-12-14): branch titles are text-xl at 560 (were 19 at 640). Icon tiles are neutral (text-muted on the hover surface, 1 px line); orchard colour stays only on the fruit glyph strokes. Section numbers are mono text-faint with no fill. The found-by-search ring sits 12 outside the leaf (8 between leaves) on ::before, so the leaf keeps its box.'],
+      [6, 'Graduated glass (2026-12-14): branch titles are text-xl at 560 (were 19 at 640). Icon tiles are neutral (text-muted on the hover surface, 1 px line); orchard colour stays only on the fruit glyph strokes. Section numbers are Geist tabular figures, text-faint, no fill. The found-by-search ring sits 12 outside the leaf (8 between leaves) on ::before, so the leaf keeps its box.'],
     ],
     marks: [[1, 'phone', 'panel'], [2, 'tablet', 'gap']],
     details: [
@@ -394,9 +411,8 @@ export const SHEETS = [
       [4, 'Card pad P1 / P2. Gap S3 = 12 between lead, text and actions.'],
       [5, 'Lead tile Z1 = 44, radius Z1 × TR = 13.2, icon I1 = 22 centred: (Z1 − I1) ÷ 2 = 11.'],
       [6, 'Actions H = T1 = 44, R4 = 22, gap BG = 12. Phones FILL, from 768 HUG at the end.'],
-      [7, 'DETAIL C: skip pending = one line, UC = 2·PC + T1 = 60, pill RC = 30.'],
-      [8, 'Phones: covering a button of the row at the bottom sends it to the top, UT = NI. KS clears the row.'],
-      [0, 'Waits for modals and saves. RECORDED: lead tile top-aligned.'],
+      [7, 'Steps aside while a modal is open, a save runs or a skip can still be undone; back when the undo window closes.'],
+      [0, 'RECORDED: lead tile top-aligned.'],
     ],
     marks: [[2, 'phone', 'detail'], [3, 'tablet', 'detail'], [1, 'desktop', 'detail']],
     planExtra: (S, d, { X, Y, ox, oy, W, H, vp }) => {
@@ -416,7 +432,6 @@ export const SHEETS = [
     details: [
       { label: 'DETAIL A · PHONE', vp: 'phone' },
       { label: 'DETAIL B · DESKTOP', vp: 'desktop' },
-      { label: 'DETAIL C · SKIP (PHONE)', vp: 'phone', opts: { radiusCode: 'RC', padCodes: ['PC', 'PS', 'PC'] }, el: (_data, M) => M.screens['update-skip']?.phone?.detail ?? null },
     ],
     layers: [
       { name: 'CANVAS', cls: 'inset', r: 0 },
@@ -426,10 +441,9 @@ export const SHEETS = [
       { name: 'ACTIONS · T1', cls: 'phantom', r: 18, kids: [[14, 104, 84, 24, 12, 'hug'], [104, 104, 84, 24, 12, 'hug']] },
     ],
     radii: [['R1', 22], ['R4', 22], ['RL', 13.2]],
-    keyVars: [['UW', 'w min(440, 100% − 2·ue)'], ['UE', 'edge 32 d · 24 t'], ['UO', 'phone = nb + ni + 16'], ['P1 · P2', 'card pad'], ['Z1', 'lead 44'], ['T1', 'actions 44'], ['UC', 'one line 2·pc + t1']],
+    keyVars: [['UW', 'w min(440, 100% − 2·ue)'], ['UE', 'edge 32 d · 24 t'], ['UO', 'phone = nb + ni + 16'], ['P1 · P2', 'card pad'], ['Z1', 'lead 44'], ['T1', 'actions 44']],
     tables: (data, M) => {
       const { phone: P, tablet: T, desktop: D } = data;
-      const K = M?.screens?.['update-skip'];
       return [
         shellTable(data),
         ['POP-UP', [
@@ -446,16 +460,6 @@ export const SHEETS = [
           ['T1', 'action h', '44 = touch-min'],
           ['BG', 'action gap', '12 = space-3'],
         ]],
-        ['SKIP PENDING · ONE LINE', K ? [
-          ['UC', 'h = 2·PC + T1', `${K.phone.detail.h} / ${K.desktop.detail.h}`],
-          ['PC', 'pad block / end', `${K.phone.detail.pad[0]} / ${K.phone.detail.pad[1]} = space-2`],
-          ['PS', 'start p / t+d', `${K.phone.detail.pad[3]} / ${K.desktop.detail.pad[3]}`],
-          ['', 't+d = PC + (T1 − ZC) ÷ 2', '14'],
-          ['ZC', 'lead t+d (p: none)', '32'],
-          ['RC', 'pill = T1 ÷ 2 + PC', '30 (radius-pill)'],
-          ['UT', 'phone top = NI', `${K.phone.place === 'top' && K.phone.promptBox ? K.phone.promptBox.y : '[TBD]'}`],
-          ['KS', 'clear of skipped row', `${K.phone.skipRow && K.phone.promptBox ? K.phone.skipRow.y - K.phone.promptBox.y - K.phone.promptBox.h : '[TBD]'}`],
-        ] : [['UC', 'not measured', '[TBD]']]],
         radiusTable([
           ['R1', 'radius-lg (card)', '22'],
           ['RL', 'lead = Z1 × TR', '13.2'],
@@ -476,7 +480,7 @@ export const SHEETS = [
       [3, 'Head: icon 20, field T1 = 44, Close 44. Pad 12 / 12 / 12 / 20.'],
       [4, 'Option OH = 56, pad 8 / 12, gap 12, R3 = RP − 12 = 16.'],
       [5, 'Active: raised fill and a 2 px rule, no transition.'],
-      [6, 'Help line only on pointer: fine. Keys 20 tall, mono.'],
+      [6, 'Help line only on pointer: fine. Keys 20 tall, Geist tabular.'],
       [7, 'In 220 LITE, bloom 120, out 140. Reduced: 120 ms fade.'],
       [0, 'Top bar trigger T1 = 44, gives back 8: H1 unchanged.'],
     ],
@@ -532,5 +536,105 @@ export const SHEETS = [
         typeTable(data),
       ];
     },
+  },
+  {
+    key: 'auth', dwg: 'UI-SCR-014', measure: 'auth', title: 'Sign-in screen',
+    scope: 'The sign-in in its own style, not the inside of the app: a brand side (near black, the mark rebuilt at room size, the serif headline with the one hand-drawn stroke, one line of copy) and a solid form side with no card frame (Email and Password pills, the amber Sign in pill, Forgot your password, the paper mode note). Measured with a faked config and no click.',
+    notes: [
+      [1, 'Own style (2026-12-17): side by side from 960 wide and on phones held sideways (brand 1.12 fr, form 1 fr, brand sticky). Under 960 the brand side is a full-bleed top band. No glass, no card frame.'],
+      [2, 'Brand pad BP 48 side by side, the gutter on phones (safe-top + 16 on top). Lockup to headline LH clamp(48, 12 cqh, 144), 40 on phones.'],
+      [3, 'Headline TH: serif 400, 38 to 72, one stroke under "decide". Lede 16 under it. Two typefaces: serif for the name and titles, Geist for the rest.'],
+      [4, 'Picture: baseline BL, the amber reading RW on it at 5/9 (as in the mark), ruler ticks, dot grid. Builds by 0.8 s, then RW drifts (9 s loop).'],
+      [5, 'Form side: solid, content CW max 416. Fields and the solid amber Sign in pill 52 tall, field edge at 3:1, 16 between fields, 24 to the button.'],
+      [6, 'Phones: band 112 (72 on later steps), 40 on a touch phone once a field had focus, until the step changes.'],
+    ],
+    marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
+    details: [
+      { label: 'DETAIL A · FORM SIDE (DESKTOP)', el: (d) => d.desktop.detail, opts: { radiusCode: 'RB' } },
+      { label: 'DETAIL B · BRAND BAND (PHONE)', el: (d) => d.phone.parts?.['.auth-brand'], opts: { backdrop: /auth-scene/ } },
+    ],
+    shadow: null,
+    // The form side has no glass, so the plan walk draws it empty: draw its content column and the note.
+    planExtra: (S, d, { X, Y }) => {
+      const vh = d.viewport[1];
+      for (const k of d.detail?.kids.filter((q) => q.depth === 1 && q.y < vh - 4) ?? []) {
+        const h = Math.min(k.h, vh - k.y - 2);
+        S.rect(X(k.x), Y(k.y), k.w * (X(1) - X(0)), h * (X(1) - X(0)), 0, 'slot');
+        if (k.w * (X(1) - X(0)) > 70 && h * (X(1) - X(0)) > 12) S.text(X(k.x) + 4, Y(k.y) + 9, /note/.test(k.name) ? 'TEXT SLOT · NOTE' : 'FORM SLOT · FILL', 'slott', 'start');
+      }
+    },
+    layers: [
+      { name: 'FORM SIDE · SOLID', cls: 'inset', r: 0 },
+      { name: 'BRAND SIDE · DOT GRID', cls: 'phantom', r: 0 },
+      { name: 'BASELINE · RULER · READING', cls: 'obj2', r: 0, kids: [[14, 120, 172, 2, 0, 'slot'], [110, 60, 10, 60, 0, 'hug']] },
+      { name: 'LOCKUP · HEADLINE · LEDE', cls: 'phantom', r: 0, kids: [[14, 12, 70, 14], [14, 34, 170, 40], [14, 82, 150, 16]] },
+      { name: 'FIELDS · SIGN IN PILL', cls: 'phantom', r: 18, kids: [[14, 106, 172, 22, 11, 'hug']] },
+    ],
+    radii: [['RB', 26], ['RN', 16]],
+    keyVars: [['BP', 'brand pad 48 · gutter'], ['LH', 'lockup gap 40 to 144'], ['TH', 'headline 38 to 72'], ['RW', 'reading 14×76 to 40×30cqh'], ['FH · T2', 'field and button 52'], ['FW', 'form max 416']],
+    tables: (data) => {
+      const { phone: P, tablet: T, desktop: D } = data;
+      const brand = (d) => d.parts?.['.auth-brand'];
+      const bk = (d, re) => brand(d)?.kids.find((k) => re.test(k.name));
+      const kid = (d, re) => d.detail?.kids.find((k) => re.test(k.name));
+      const gapB = (d, a, b) => {
+        const x = bk(d, a), y = bk(d, b);
+        return x && y ? px(y.y - (x.y + x.h)) : '[TBD]';
+      };
+      const size = (k) => (k ? `${Math.round(k.w)}×${Math.round(k.h)}` : '[TBD]');
+      return [
+        ['BRAND SIDE', [
+          ['BW', 'brand w×h phone', size(brand(P))],
+          ['BW', 'brand w×h desktop', size(brand(D))],
+          ['BP', 'pad top·side p / d', [P, D].map((d) => (brand(d) ? `${px(brand(d).pad[0])}·${px(brand(d).pad[3])}` : '[TBD]')).join(' / ')],
+          ['LH', 'lockup to h1 p/t/d', [P, T, D].map((d) => gapB(d, /auth-brand__lockup/, /auth-brand__title/)).join(' / ')],
+          ['HL', 'h1 to lede', gapB(D, /auth-brand__title/, /auth-brand__lede/)],
+          ['RW', 'reading w×h phone', size(bk(P, /auth-scene__tick/))],
+          ['RW', 'reading w×h desktop', size(bk(D, /auth-scene__tick/))],
+          ['BL', 'baseline h p / d', [P, D].map((d) => px(bk(d, /auth-scene__line/)?.h ?? 0)).join(' / ')],
+        ]],
+        ['FORM SIDE', [
+          ['FW', 'form side w p / d', `${P.detail.w} / ${D.detail.w}`],
+          ['FP', 'pad top·side p / d', [P, D].map((d) => `${px(d.detail.pad[0])}·${px(d.detail.pad[3])}`).join(' / ')],
+          ['CW', 'content w p / d', [P, D].map((d) => px(kid(d, /auth-card__content/)?.w ?? 0)).join(' / ')],
+          ['FH', 'field h', '52'],
+          ['FS', 'field gap · to button', '16 · 24'],
+          ['T2', 'button h', '52'],
+          ['NT', 'form to note · pad', '32 · 16'],
+        ]],
+        radiusTable([
+          ['RB', 'button and field pill = h ÷ 2', '26'],
+          ['RN', 'notice, key box', '16'],
+        ]),
+        ['TYPE', [
+          ['TH', 'headline p/t/d serif 400', `${P.h1.font} / ${T.h1.font} / ${D.h1.font}`],
+          ['TW', 'wordmark serif 400', '36 (mark 24 × 1.5)'],
+          ['TL', 'lede and copy Geist', '16'],
+          ['TS', 'step title serif 3xl', '30 to 44'],
+          ['T5', 'note Geist text-xs', '12'],
+        ]],
+      ];
+    },
+  },
+  {
+    key: 'people', dwg: 'UI-SCR-015', measure: 'people', title: 'People (administrator)',
+    scope: 'The owner manages who can sign in: a searchable list with a status word on every row (Invited, Active, Turned off), Add person as a sheet (name and email, checked as you type), and one person with Rename in place, Send again, Turn off or on and Delete. Measured with made-up people and nothing written.',
+    notes: [
+      [1, 'List: one glass panel, pad 8. Each row is one link, min height 64, pad 12, 12 between the round picture (40), the name block and the status chip. The whole row is the target.'],
+      [2, 'Phones (under 600): the chip drops under the name block, the chevron stays at the end.'],
+      [3, 'Tools: search then the segmented filter (Everyone, Active, Invited, Turned off). Side by side from 768.'],
+      [4, 'Add person is the bottom sheet (a centred card from 768): Name, Email address, a note and two buttons. Errors show under the field as you type, after the first visit.'],
+      [5, 'Person: picture 56, the name with Rename (inline form, Save name and Cancel), the email, a status chip. Under it Manage: Send again, Turn off or on, Delete, one row each with one plain sentence.'],
+      [6, 'Delete asks first, names the person and says what is kept (bets and the audit trail). Under 480 the action button sits under its sentence.'],
+      [0, 'Hidden from everyone but the owner; the server refuses them as well.'],
+    ],
+    marks: [[1, 'desktop', 'detail'], [2, 'phone', 'detail']],
+    details: [
+      { label: 'DETAIL A · PEOPLE LIST (DESKTOP)', el: (d) => glassFree(d.desktop.detail), opts: { radiusCode: 'RP' } },
+      { label: 'DETAIL B · PERSON (PHONE)', el: (_d, M) => glassFree(M.screens.person.phone.detail), opts: { radiusCode: 'R1' } },
+    ],
+    radii: CARD_RADII,
+    keyVars: [...KV, ['AV', 'picture 40 · 56'], ['PR', 'row min 64']],
+    tables: std([['PR', 'person row min h · pad', '64 · 12'], ['AV', 'round picture list · person', '40 · 56'], ['RG', 'row gap', '12 = space-3']]),
   },
 ];

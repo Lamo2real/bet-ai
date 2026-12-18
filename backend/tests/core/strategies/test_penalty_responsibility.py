@@ -17,19 +17,15 @@ from betai.core.decimals import to_places
 from betai.core.opportunity import OpportunityEstimate
 from betai.core.schemas import Evidence
 from betai.core.strategies import (
-    DEFENDER_TO_ATTACKER,
-    IMPLEMENTED_SKILLS,
     PENALTY_RESPONSIBILITY,
     PR_THRESHOLDS,
-    STRATEGY_REGISTRY,
     StrategyAbstain,
     StrategyInput,
     StrategySignalResult,
-    default_strategy_toggles,
-    get_strategy_meta,
-    get_strategy_skill,
 )
 from demo import NOW, demo_strategy_input, demo_strategy_input_data
+
+from .skillhelpers import abstain_text, expect_signal, feature, prob
 
 PLAYER = "pl-demo-2"
 USUAL = "pl-demo-9"
@@ -119,30 +115,6 @@ def run(mutate: Any = None) -> StrategyAbstain | StrategySignalResult:
     return PENALTY_RESPONSIBILITY.evaluate(make(mutate))
 
 
-def signal(mutate: Any = None) -> StrategySignalResult:
-    r = run(mutate)
-    assert isinstance(r, StrategySignalResult), f"expected SIGNAL, got {r}"
-    return r
-
-
-def abstain(mutate: Any = None) -> StrategyAbstain:
-    r = run(mutate)
-    assert isinstance(r, StrategyAbstain), "expected ABSTAIN"
-    return r
-
-
-def reasons(mutate: Any = None) -> str:
-    return " ".join(abstain(mutate).reasons)
-
-
-def prob(r: StrategySignalResult, market: str, line: str | None = None) -> Decimal:
-    return Decimal(next(e for e in r.estimates if e.market == market and e.line == line).probability)
-
-
-def feature(r: StrategySignalResult, key: str) -> Any:
-    return next(f.value for f in r.features if f.key == key)
-
-
 def set_order(certainty: str, ids: list[str] | None = None) -> Any:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceOrders"] = [
@@ -177,13 +149,8 @@ def expected_lineup(
     return m
 
 
-# ---------------------------------------------------------------------------
-# Signal, output shape, FACT versus INFERENCE
-# ---------------------------------------------------------------------------
-
-
 def test_fires_when_the_usual_taker_is_missing_and_he_is_next_in_history() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert r.signals[0].key == "penalty-responsibility"
     assert "Rory Venn usually takes the penalties" in r.signals[0].headline
     assert [f"{e.market}:{e.line}" for e in r.estimates] == [
@@ -206,7 +173,7 @@ def test_fires_when_the_usual_taker_is_missing_and_he_is_next_in_history() -> No
 
 
 def test_history_based_taker_is_inference_and_missing_usual_taker_is_fact() -> None:
-    r = signal()
+    r = expect_signal(run())
     facts = [e for e in r.evidence if e.kind == "FACT"]
     assert [e.text for e in facts] == [
         "Rory Venn is not in the official matchday squad.",
@@ -222,7 +189,7 @@ def test_history_based_taker_is_inference_and_missing_usual_taker_is_fact() -> N
 
 
 def test_confirmed_taker_list_is_a_fact_with_the_club_source() -> None:
-    r = signal(set_order("CONFIRMED"))
+    r = expect_signal(run(set_order("CONFIRMED")))
     fact = [e for e in r.evidence if e.kind == "FACT" and "taker list" in e.text]
     assert len(fact) == 1
     assert fact[0].source == "DEMO club news"
@@ -231,7 +198,7 @@ def test_confirmed_taker_list_is_a_fact_with_the_club_source() -> None:
 
 
 def test_inferred_taker_list_is_inference_never_fact() -> None:
-    r = signal(set_order("INFERRED"))
+    r = expect_signal(run(set_order("INFERRED")))
     assert not any(e.kind == "FACT" and "taker list" in e.text for e in r.evidence)
     inf = [e for e in r.evidence if e.kind == "INFERENCE" and "taker list" in e.text]
     assert len(inf) == 1
@@ -240,7 +207,7 @@ def test_inferred_taker_list_is_inference_never_fact() -> None:
 
 
 def test_expected_lineup_is_inference_and_confirmed_injury_news_is_fact() -> None:
-    r = signal(expected_lineup("INJURED"))
+    r = expect_signal(run(expected_lineup("INJURED")))
     assert feature(r, "setpiece.usual_penalty_taker_absence") == "AVAILABILITY"
     assert any(e.kind == "FACT" and "reported injured" in e.text for e in r.evidence)
     assert any(e.kind == "INFERENCE" and "expected lineup" in e.text for e in r.evidence)
@@ -248,18 +215,13 @@ def test_expected_lineup_is_inference_and_confirmed_injury_news_is_fact() -> Non
 
 
 def test_inferred_suspension_news_is_inference() -> None:
-    r = signal(expected_lineup("SUSPENDED", certainty="INFERRED"))
+    r = expect_signal(run(expected_lineup("SUSPENDED", certainty="INFERRED")))
     assert not any(e.kind == "FACT" and "suspended" in e.text for e in r.evidence)
     assert any(e.kind == "INFERENCE" and "suspended" in e.text for e in r.evidence)
 
 
-# ---------------------------------------------------------------------------
-# Model
-# ---------------------------------------------------------------------------
-
-
 def test_matches_the_documented_formula() -> None:
-    r = signal()
+    r = expect_signal(run())
     t = PR_THRESHOLDS
     pens90 = (Decimal(12) + t.prior_penalties_per90 * 10) / (Decimal(6840) / 90 + 10)
     conversion = (Decimal(2) + t.prior_conversion * 10) / (Decimal(2) + 10)
@@ -276,7 +238,7 @@ def test_shots_on_target_formula_takes_out_saved_penalties_too() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"][1].update(taken=4, scored=2)
 
-    r = signal(m)
+    r = expect_signal(run(m))
     t = PR_THRESHOLDS
     pens90 = (Decimal(12) + t.prior_penalties_per90 * 10) / (Decimal(6840) / 90 + 10)
     share = Decimal(5) / Decimal(7)  # (4 + 1) / (5 penalties by starters + 2 candidates)
@@ -293,28 +255,30 @@ def test_zero_count_taker_rows_do_not_change_the_take_share() -> None:
             d["team"]["setPieceTakers"].append(_taker(pid, "Demo Player", 0, 0, None))
         d["team"]["lineup"]["starterIds"].append("pl-demo-6")
 
-    base = signal()
-    r = signal(m)
+    base = expect_signal(run())
+    r = expect_signal(run(m))
     assert feature(r, "setpiece.penalty_take_share") == "0.6000"
     assert feature(r, "setpiece.penalty_candidates") == feature(base, "setpiece.penalty_candidates")
     assert prob(r, "ANYTIME_GOALSCORER") == prob(base, "ANYTIME_GOALSCORER")
 
 
 def test_penalty_duty_adds_to_the_open_play_goal_chance() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert Decimal(feature(r, "model.penalty_goal_uplift")) > 0
     assert prob(r, "PLAYER_SHOTS_ON_TARGET", "0.5") > prob(r, "PLAYER_SHOTS_ON_TARGET", "1.5")
 
 
 def test_confirmed_taker_has_a_higher_goal_chance_than_inferred() -> None:
-    assert prob(signal(set_order("CONFIRMED")), "ANYTIME_GOALSCORER") > prob(signal(), "ANYTIME_GOALSCORER")
+    assert prob(expect_signal(run(set_order("CONFIRMED"))), "ANYTIME_GOALSCORER") > prob(
+        expect_signal(run()), "ANYTIME_GOALSCORER"
+    )
 
 
 def test_more_minutes_means_higher_probabilities() -> None:
     def minutes(n: int) -> Any:
         return lambda d: d.update(expectedMinutes={"minutes": n, "certainty": "0.8"})
 
-    low, high = signal(minutes(45)), signal(minutes(90))
+    low, high = expect_signal(run(minutes(45))), expect_signal(run(minutes(90)))
     for market, line in (("ANYTIME_GOALSCORER", None), ("PLAYER_SHOTS_ON_TARGET", "0.5")):
         assert prob(high, market, line) > prob(low, market, line)
 
@@ -323,74 +287,70 @@ def test_more_penalties_won_means_a_higher_goal_chance() -> None:
     def pens(n: int) -> Any:
         return lambda d: d["team"]["setPieceVolume"].update(penaltiesWon=n)
 
-    assert prob(signal(pens(20)), "ANYTIME_GOALSCORER") > prob(signal(pens(5)), "ANYTIME_GOALSCORER")
+    assert prob(expect_signal(run(pens(20))), "ANYTIME_GOALSCORER") > prob(
+        expect_signal(run(pens(5))), "ANYTIME_GOALSCORER"
+    )
 
 
 def test_unknown_scored_count_falls_back_to_the_conversion_prior() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"][1]["scored"] = None
 
-    assert feature(signal(m), "model.penalty_conversion") == "0.7600"
+    assert feature(expect_signal(run(m)), "model.penalty_conversion") == "0.7600"
 
 
 def test_is_deterministic() -> None:
-    a = signal().model_dump(by_alias=True, mode="json")
-    b = signal().model_dump(by_alias=True, mode="json")
+    a = expect_signal(run()).model_dump(by_alias=True, mode="json")
+    b = expect_signal(run()).model_dump(by_alias=True, mode="json")
     assert a == b
 
 
-def test_no_float_in_the_output_and_floats_rejected_in_the_input() -> None:
-    r = signal()
-    assert all(not isinstance(f.value, float) for f in r.features)
-    assert all(isinstance(e.probability, str) for e in r.estimates)
+def test_floats_are_rejected_in_the_input() -> None:
     data = base_data()
     data["team"]["setPieceVolume"]["minutes"] = 6840.0
     with pytest.raises(ValidationError):
         StrategyInput.model_validate(data)
 
 
-# ---------------------------------------------------------------------------
-# Triggers that do not apply
-# ---------------------------------------------------------------------------
-
-
 def test_abstains_when_the_usual_taker_starts() -> None:
-    assert "is in the starting lineup" in reasons(lambda d: d["team"]["lineup"]["starterIds"].append(USUAL))
+    assert "is in the starting lineup" in abstain_text(
+        run(lambda d: d["team"]["lineup"]["starterIds"].append(USUAL))
+    )
 
 
 def test_abstains_when_the_usual_taker_is_on_the_bench() -> None:
-    assert "on the bench" in reasons(lambda d: d["team"]["lineup"]["substituteIds"].append(USUAL))
+    assert "on the bench" in abstain_text(run(lambda d: d["team"]["lineup"]["substituteIds"].append(USUAL)))
 
 
 def test_abstains_for_the_usual_taker_himself() -> None:
     def m(d: dict[str, Any]) -> None:
         d["player"]["id"] = USUAL
 
-    assert "already the usual penalty taker" in reasons(m)
+    assert "already the usual penalty taker" in abstain_text(run(m))
 
 
 def test_abstains_when_someone_else_is_next_in_history() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"][2]["taken"] = 4
 
-    assert "Leo Marsh is more likely" in reasons(m)
+    assert "Leo Marsh is more likely" in abstain_text(run(m))
 
 
 def test_abstains_when_someone_else_is_first_on_the_taker_list() -> None:
-    assert "ahead of him" in reasons(set_order("CONFIRMED", [USUAL, OTHER, PLAYER]))
+    assert "ahead of him" in abstain_text(run(set_order("CONFIRMED", [USUAL, OTHER, PLAYER])))
 
 
 def test_skips_list_entries_who_do_not_start() -> None:
-    r = signal(set_order("CONFIRMED", [USUAL, "pl-demo-77", PLAYER]))
+    r = expect_signal(run(set_order("CONFIRMED", [USUAL, "pl-demo-77", PLAYER])))
     assert feature(r, "setpiece.penalty_order_basis") == "CONFIRMED_ORDER"
 
 
 def test_abstains_when_nobody_on_the_list_starts() -> None:
-    assert "Nobody else" in reasons(set_order("CONFIRMED", [USUAL, "pl-demo-77"]))
+    assert "Nobody else" in abstain_text(run(set_order("CONFIRMED", [USUAL, "pl-demo-77"])))
 
 
 def test_abstains_when_the_list_is_uncertain() -> None:
-    assert "marked as uncertain" in reasons(set_order("UNCERTAIN"))
+    assert "marked as uncertain" in abstain_text(run(set_order("UNCERTAIN")))
 
 
 def test_abstains_when_he_does_not_start() -> None:
@@ -398,7 +358,7 @@ def test_abstains_when_he_does_not_start() -> None:
         d["team"]["lineup"]["starterIds"].remove(PLAYER)
         d["team"]["lineup"]["substituteIds"].append(PLAYER)
 
-    assert "not in the starting lineup" in reasons(m)
+    assert "not in the starting lineup" in abstain_text(run(m))
 
 
 def test_defender_to_attacker_demo_input_without_new_fields_abstains() -> None:
@@ -407,13 +367,8 @@ def test_defender_to_attacker_demo_input_without_new_fields_abstains() -> None:
     assert "no team lineup" in " ".join(r.reasons)
 
 
-# ---------------------------------------------------------------------------
-# Abstain reasons from the spec and the data gates
-# ---------------------------------------------------------------------------
-
-
 def test_abstains_without_taker_history() -> None:
-    assert "no penalty taker history" in reasons(lambda d: d["team"].update(setPieceTakers=[]))
+    assert "no penalty taker history" in abstain_text(run(lambda d: d["team"].update(setPieceTakers=[])))
 
 
 def test_abstains_when_nobody_took_a_penalty() -> None:
@@ -421,7 +376,7 @@ def test_abstains_when_nobody_took_a_penalty() -> None:
         for r in d["team"]["setPieceTakers"]:
             r.update(taken=0, scored=0, lastTakenAtUtc=None)
 
-    assert "no penalty taker history" in reasons(m)
+    assert "no penalty taker history" in abstain_text(run(m))
 
 
 def test_corner_records_are_not_penalty_history() -> None:
@@ -429,69 +384,69 @@ def test_corner_records_are_not_penalty_history() -> None:
         for r in d["team"]["setPieceTakers"]:
             r["kind"] = "CORNER"
 
-    assert "no penalty taker history" in reasons(m)
+    assert "no penalty taker history" in abstain_text(run(m))
 
 
 def test_abstains_when_the_usual_taker_cannot_be_told_apart() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"].append(_taker("pl-demo-8", "Ezra Holt", 6, 5, "2026-11-22T15:00:00Z"))
 
-    assert "cannot tell who the usual penalty taker is" in reasons(m)
+    assert "cannot tell who the usual penalty taker is" in abstain_text(run(m))
 
 
 def test_abstains_with_two_equally_likely_candidates() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"][2]["taken"] = 2
 
-    assert "equally likely" in reasons(m)
+    assert "equally likely" in abstain_text(run(m))
 
 
 def test_abstains_when_no_other_starter_has_taken_one() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"] = d["team"]["setPieceTakers"][:1]
 
-    assert "No one else in the starting lineup" in reasons(m)
+    assert "No one else in the starting lineup" in abstain_text(run(m))
 
 
 def test_abstains_when_usual_taker_status_is_unknown() -> None:
-    assert "do not know whether Rory Venn" in reasons(expected_lineup(None))
+    assert "do not know whether Rory Venn" in abstain_text(run(expected_lineup(None)))
 
 
 @pytest.mark.parametrize("status", ["DOUBTFUL", "AVAILABLE", "UNKNOWN"])
 def test_abstains_when_the_news_does_not_rule_him_out(status: str) -> None:
-    assert "do not know whether" in reasons(expected_lineup(status))
+    assert "do not know whether" in abstain_text(run(expected_lineup(status)))
 
 
 def test_abstains_on_uncertain_injury_news() -> None:
-    assert "do not know whether" in reasons(expected_lineup("INJURED", certainty="UNCERTAIN"))
+    assert "do not know whether" in abstain_text(run(expected_lineup("INJURED", certainty="UNCERTAIN")))
 
 
 def test_abstains_on_stale_injury_news() -> None:
-    assert "do not know whether" in reasons(expected_lineup("INJURED", at="2026-11-27T10:00:00Z"))
+    assert "do not know whether" in abstain_text(run(expected_lineup("INJURED", at="2026-11-27T10:00:00Z")))
 
 
 def test_abstains_without_a_lineup() -> None:
-    assert "no team lineup" in reasons(lambda d: d["team"].pop("lineup"))
+    assert "no team lineup" in abstain_text(run(lambda d: d["team"].pop("lineup")))
 
 
 def test_abstains_on_unknown_lineup_status() -> None:
-    assert "no team lineup" in reasons(lambda d: d["team"]["lineup"].update(status="UNKNOWN"))
+    assert "no team lineup" in abstain_text(run(lambda d: d["team"]["lineup"].update(status="UNKNOWN")))
 
 
 def test_abstains_on_stale_lineup() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["lineup"].update(observedAtUtc="2026-11-29T15:00:00Z", publishedAtUtc=None)
 
-    assert "lineup information is too old" in reasons(m)
+    assert "lineup information is too old" in abstain_text(run(m))
 
 
 def test_abstains_without_dated_stats() -> None:
-    assert "no player statistics" in reasons(lambda d: d["timestamps"].update(statsAtUtc=None))
+    assert "no player statistics" in abstain_text(run(lambda d: d["timestamps"].update(statsAtUtc=None)))
 
 
 def test_abstains_on_stale_stats() -> None:
-    assert "statistics are too old" in reasons(
-        lambda d: d["timestamps"].update(statsAtUtc="2026-11-01T00:00:00Z")
+    assert "statistics are too old" in abstain_text(
+        run(lambda d: d["timestamps"].update(statsAtUtc="2026-11-01T00:00:00Z"))
     )
 
 
@@ -499,7 +454,7 @@ def test_abstains_on_stale_taker_records() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceTakers"][0]["observedAtUtc"] = "2026-11-01T00:00:00Z"
 
-    assert "taker history is out of date" in reasons(m)
+    assert "taker history is out of date" in abstain_text(run(m))
 
 
 def test_abstains_when_the_taker_window_ended_long_ago() -> None:
@@ -507,7 +462,7 @@ def test_abstains_when_the_taker_window_ended_long_ago() -> None:
         for r in d["team"]["setPieceTakers"]:
             r["windowEndUtc"] = "2026-06-01T00:00:00Z"
 
-    assert "taker history is out of date" in reasons(m)
+    assert "taker history is out of date" in abstain_text(run(m))
 
 
 def test_abstains_on_stale_taker_list() -> None:
@@ -515,33 +470,33 @@ def test_abstains_on_stale_taker_list() -> None:
         set_order("CONFIRMED")(d)
         d["team"]["setPieceOrders"][0]["observedAtUtc"] = "2026-11-01T00:00:00Z"
 
-    assert "taker list is too old" in reasons(m)
+    assert "taker list is too old" in abstain_text(run(m))
 
 
 def test_abstains_without_team_penalty_volume() -> None:
-    assert "how often the team wins penalties" in reasons(lambda d: d["team"].pop("setPieceVolume"))
+    assert "how often the team wins penalties" in abstain_text(run(lambda d: d["team"].pop("setPieceVolume")))
 
 
 def test_abstains_on_too_few_volume_matches() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceVolume"].update(matches=6, minutes=540)
 
-    assert "too few matches" in reasons(m)
+    assert "too few matches" in abstain_text(run(m))
 
 
 def test_abstains_on_stale_volume() -> None:
     def m(d: dict[str, Any]) -> None:
         d["team"]["setPieceVolume"]["observedAtUtc"] = "2026-11-01T00:00:00Z"
 
-    assert "penalty count is out of date" in reasons(m)
+    assert "penalty count is out of date" in abstain_text(run(m))
 
 
 def test_abstains_on_uncertain_or_few_minutes() -> None:
-    assert "too unsure how long" in reasons(
-        lambda d: d.update(expectedMinutes={"minutes": 80, "certainty": "0.3"})
+    assert "too unsure how long" in abstain_text(
+        run(lambda d: d.update(expectedMinutes={"minutes": 80, "certainty": "0.3"}))
     )
-    assert "fewer than 30 minutes" in reasons(
-        lambda d: d.update(expectedMinutes={"minutes": 20, "certainty": "0.8"})
+    assert "fewer than 30 minutes" in abstain_text(
+        run(lambda d: d.update(expectedMinutes={"minutes": 20, "certainty": "0.8"}))
     )
 
 
@@ -549,7 +504,7 @@ def test_abstains_on_short_history() -> None:
     def m(d: dict[str, Any]) -> None:
         d["history"]["MIDFIELD"]["minutes"] = 300
 
-    assert "Not enough past playing time" in reasons(m)
+    assert "Not enough past playing time" in abstain_text(run(m))
 
 
 def test_abstains_when_the_take_share_is_too_low() -> None:
@@ -560,12 +515,8 @@ def test_abstains_when_the_take_share_is_too_low() -> None:
         for pid in ("pl-demo-4", "pl-demo-5"):
             takers.append(_taker(pid, "Demo Player", 2, 1, "2026-08-01T15:00:00Z"))
 
-    assert "too unsure that he will be the one" in reasons(m)
+    assert "too unsure that he will be the one" in abstain_text(run(m))
 
-
-# ---------------------------------------------------------------------------
-# Leakage
-# ---------------------------------------------------------------------------
 
 FUTURE = "2026-11-29T18:30:00Z"
 
@@ -583,7 +534,7 @@ FUTURE = "2026-11-29T18:30:00Z"
     ],
 )
 def test_abstains_on_data_dated_after_the_decision_time(mutate: Any) -> None:
-    assert "dated after the decision time" in reasons(mutate)
+    assert "dated after the decision time" in abstain_text(run(mutate))
 
 
 def test_leakage_is_reported_even_when_another_gate_fails_first() -> None:
@@ -591,7 +542,7 @@ def test_leakage_is_reported_even_when_another_gate_fails_first() -> None:
         d["team"]["setPieceTakers"] = []
         d["timestamps"]["statsAtUtc"] = FUTURE
 
-    assert "dated after the decision time" in reasons(m)
+    assert "dated after the decision time" in abstain_text(run(m))
 
 
 def test_now_is_the_reference_time() -> None:
@@ -600,31 +551,6 @@ def test_now_is_the_reference_time() -> None:
     data["now"] = "2026-11-29T17:50:00Z"
     r = PENALTY_RESPONSIBILITY.evaluate(StrategyInput.model_validate(data))
     assert isinstance(r, StrategySignalResult)
-
-
-# ---------------------------------------------------------------------------
-# Registry
-# ---------------------------------------------------------------------------
-
-
-def test_registered_as_implemented_and_on_by_default() -> None:
-    meta = get_strategy_meta("penalty-responsibility")
-    assert meta is not None
-    assert meta.status == "IMPLEMENTED"
-    assert meta.version == "1.1.0"
-    assert list(meta.relevant_markets) == ["ANYTIME_GOALSCORER", "PLAYER_SHOTS_ON_TARGET"]
-    assert get_strategy_skill("penalty-responsibility") is PENALTY_RESPONSIBILITY
-    assert IMPLEMENTED_SKILLS["penalty-responsibility"] is PENALTY_RESPONSIBILITY
-    assert default_strategy_toggles()["penalty-responsibility"] is True
-    assert any(s.key == "penalty-responsibility" for s in STRATEGY_REGISTRY)
-    assert DEFENDER_TO_ATTACKER.key in IMPLEMENTED_SKILLS
-    assert re.search("[–—]|--", PENALTY_RESPONSIBILITY.plain_description) is None
-    assert re.search("[–—]|--", PENALTY_RESPONSIBILITY.description) is None
-
-
-# ---------------------------------------------------------------------------
-# Referee (v1.1.0): a shrunk, capped factor on the team's penalty rate
-# ---------------------------------------------------------------------------
 
 
 def with_referee(**over: Any) -> Any:
@@ -649,7 +575,7 @@ def with_referee(**over: Any) -> Any:
 
 
 def test_without_a_referee_the_factor_is_one_and_v1_0_numbers_stay() -> None:
-    r = signal()
+    r = expect_signal(run())
     assert feature(r, "referee.used") is False
     assert feature(r, "referee.penalty_factor") == "1.0000"
     assert not any(f.key == "referee.id" for f in r.features)
@@ -657,7 +583,7 @@ def test_without_a_referee_the_factor_is_one_and_v1_0_numbers_stay() -> None:
 
 
 def test_a_strict_referee_raises_the_penalty_rate_with_shrinkage() -> None:
-    r = signal(with_referee())
+    r = expect_signal(run(with_referee()))
     t = PR_THRESHOLDS
     league = Decimal("0.3")
     rate = (Decimal(12) + league * t.referee_prior_matches) / (Decimal(20) + t.referee_prior_matches)
@@ -666,21 +592,21 @@ def test_a_strict_referee_raises_the_penalty_rate_with_shrinkage() -> None:
     assert feature(r, "referee.used") is True
     assert feature(r, "referee.penalty_factor") == "1.2500"
     assert feature(r, "referee.penalties_per_match") == "0.4500"
-    assert prob(r, "ANYTIME_GOALSCORER") > prob(signal(), "ANYTIME_GOALSCORER")
+    assert prob(r, "ANYTIME_GOALSCORER") > prob(expect_signal(run()), "ANYTIME_GOALSCORER")
     pens90 = (Decimal(12) + t.prior_penalties_per90 * 10) / (Decimal(6840) / 90 + 10)
     assert feature(r, "team.penalties_per90") == f"{to_places(pens90 * Decimal('1.25'), 4)}"
 
 
 def test_a_lenient_referee_lowers_the_penalty_rate_but_not_below_the_floor() -> None:
-    mild = signal(with_referee(penaltiesAwarded=4))  # (4 + 6) / 40 = 0.25 -> 0.8333
+    mild = expect_signal(run(with_referee(penaltiesAwarded=4)))  # (4 + 6) / 40 = 0.25 -> 0.8333
     assert feature(mild, "referee.penalty_factor") == "0.8333"
-    floor = signal(with_referee(matches=200, penaltiesAwarded=0))  # shrunk 0.0273 -> floor 0.8
+    floor = expect_signal(run(with_referee(matches=200, penaltiesAwarded=0)))  # shrunk 0.0273 -> floor 0.8
     assert feature(floor, "referee.penalty_factor") == "0.8000"
-    assert prob(floor, "ANYTIME_GOALSCORER") < prob(signal(), "ANYTIME_GOALSCORER")
+    assert prob(floor, "ANYTIME_GOALSCORER") < prob(expect_signal(run()), "ANYTIME_GOALSCORER")
 
 
 def test_few_matches_are_pulled_toward_the_league_average() -> None:
-    r = signal(with_referee(matches=2, penaltiesAwarded=2))  # (2 + 6) / 22 = 0.3636 -> 1.2121
+    r = expect_signal(run(with_referee(matches=2, penaltiesAwarded=2)))  # (2 + 6) / 22 = 0.3636 -> 1.2121
     assert feature(r, "referee.penalty_factor") == "1.2121"
 
 
@@ -694,7 +620,7 @@ def test_few_matches_are_pulled_toward_the_league_average() -> None:
     ],
 )
 def test_unusable_referee_data_is_ignored_and_never_makes_it_abstain(over: dict[str, Any]) -> None:
-    r = signal(with_referee(**over))
+    r = expect_signal(run(with_referee(**over)))
     assert feature(r, "referee.used") is False
     assert feature(r, "referee.penalty_factor") == "1.0000"
     assert not any(f.key == "referee.id" for f in r.features)
@@ -702,7 +628,7 @@ def test_unusable_referee_data_is_ignored_and_never_makes_it_abstain(over: dict[
 
 
 def test_referee_evidence_separates_fact_statistic_and_inference() -> None:
-    r = signal(with_referee())
+    r = expect_signal(run(with_referee()))
     facts = [e for e in r.evidence if e.kind == "FACT" and "referee" in e.text]
     assert [e.text for e in facts] == ["Corin Ashdale is the assigned referee."]
     assert facts[0].observed_at_utc == "2026-11-26T12:00:00Z"
@@ -719,4 +645,4 @@ def test_referee_evidence_separates_fact_statistic_and_inference() -> None:
     [{"assignedAtUtc": "2026-11-29T18:30:00Z"}, {"observedAtUtc": "2026-11-29T18:30:00Z"}],
 )
 def test_a_referee_assignment_dated_after_now_is_leakage(over: dict[str, Any]) -> None:
-    assert "dated after the decision time" in reasons(with_referee(**over))
+    assert "dated after the decision time" in abstain_text(run(with_referee(**over)))

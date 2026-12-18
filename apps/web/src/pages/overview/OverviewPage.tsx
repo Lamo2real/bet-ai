@@ -1,10 +1,7 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Database, FlaskConical, Inbox, MinusCircle, OctagonX, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowRight, Clock, Database, FlaskConical, Inbox, MinusCircle, OctagonX, TrendingDown, TrendingUp, TriangleAlert } from 'lucide-react';
 import type { Overview, Recommendation } from '../../api/types';
-
-type Feed = Overview['feeds'][number];
-import Decimal from 'decimal.js';
 import { useOverview, useRecommendations } from '../../api/hooks';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { Disclosure } from '../../components/ui/Disclosure';
@@ -13,31 +10,32 @@ import { StatusChip } from '../../components/ui/StatusChip';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { TickFigure } from '../../components/ui/TickFigure';
 import { LinkButton, MoreLink, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
+import { SlowNote, StaleNotice } from '../../components/features/common/QueryState';
 import { PriceScale } from '../../components/features/common/PriceScale';
 import { ResponsibleGamblingNote } from '../../components/features/common/ResponsibleGamblingNote';
 import { useNow, useTimeZone } from '../../components/features/common/hooks';
-import { FEED_STATUS_INFO, settingForBlockCode } from '../../components/features/common/labels';
-import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, timeAgo } from '../../lib/format';
+import { settingForBlockCode } from '../../components/settings/blockCodeSetting';
+import { useNewKeys } from '../../lib/motion/sessionSeen';
+import { DEFAULT_TIME_ZONE, formatKickoff, formatMoney, formatOdds, formatPercent, formatTimeLeft, parseDecimal, timeAgo } from '../../lib/format';
 import { overviewRoiText } from '../../lib/performance';
-import { useRouteTransition } from '../../app/useRouteTransition';
+import { GetAppPrompt } from '../getapp/GetAppPrompt';
+import { useViewport } from '../../app/useViewport';
 import './overview.css';
+
+type Feed = Overview['feeds'][number];
 
 /** How many waiting picks the Home list shows (the rest are one click away). */
 export const HOME_PICKS = 4;
 
 function isZero(amount: string): boolean {
-  try {
-    return new Decimal(amount).isZero();
-  } catch {
-    return false;
-  }
+  return parseDecimal(amount)?.isZero() ?? false;
 }
 
 /** "You have 3 picks waiting. Nothing is at risk right now." */
 export function summarySentence(o: Overview): string {
   const n = o.awaitingRecommendations;
   const picks = n === 0 ? 'No picks are waiting for you.' : `You have ${n} ${n === 1 ? 'pick' : 'picks'} waiting.`;
-  const paper = o.mode === 'PAPER' ? 'practice money' : 'money';
+  const paper = o.mode === 'PAPER' ? 'paper money' : 'money';
   const risk =
     o.openBets === 0 || isZero(o.openExposure.amount)
       ? 'Nothing is at risk right now.'
@@ -76,8 +74,8 @@ export function contextLine(now: Date, timeZone: string, feeds: readonly Feed[] 
 export function practiceLine(o: Pick<Overview, 'mode' | 'dataSource'>): string | null {
   const paper = o.mode === 'PAPER';
   const demo = o.dataSource === 'DEMO';
-  if (paper && demo) return 'Practice mode with made-up data. No real money.';
-  if (paper) return 'Practice mode. No real money.';
+  if (paper && demo) return 'Paper mode with made-up data. No real money.';
+  if (paper) return 'Paper mode. No real money.';
   if (demo) return 'Made-up data. Nothing here is real.';
   return null;
 }
@@ -85,13 +83,9 @@ export function practiceLine(o: Pick<Overview, 'mode' | 'dataSource'>): string |
 type Tone = 'positive' | 'negative' | 'neutral';
 
 function profitTone(amount: string): Tone {
-  try {
-    const d = new Decimal(amount);
-    if (d.greaterThan(0)) return 'positive';
-    if (d.lessThan(0)) return 'negative';
-  } catch {
-    /* fall through */
-  }
+  const d = parseDecimal(amount);
+  if (d?.greaterThan(0)) return 'positive';
+  if (d?.lessThan(0)) return 'negative';
   return 'neutral';
 }
 
@@ -102,7 +96,7 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   neutral: <MinusCircle aria-hidden="true" />,
 };
 
-function RecentPick({ rec, index, transition, enter }: { rec: Recommendation; index: number; transition: boolean; enter: boolean }) {
+function RecentPick({ rec, index, enter }: { rec: Recommendation; index: number; enter: boolean }) {
   const now = useNow();
   const timeZone = useTimeZone();
   const kickoff = formatKickoff(rec.fixture.kickoffUtc, timeZone, now);
@@ -112,7 +106,6 @@ function RecentPick({ rec, index, transition, enter }: { rec: Recommendation; in
       <Link
         to={`/picks/${encodeURIComponent(rec.id)}`}
         className={['ov-pick', left.expired ? 'ov-pick--expired' : ''].join(' ')}
-        viewTransition={transition}
       >
         <span className="ov-pick__main">
           <span className="ov-pick__title">
@@ -164,8 +157,8 @@ function MoneyFact({
         <span>{label}</span>
         {extra}
       </dt>
-      <dd className="ov-fact__value">{loading ? <Skeleton width="7.5rem" height="1.75rem" radius="6px" /> : children}</dd>
-      <dd className="ov-fact__hint">{loading ? <Skeleton width="9rem" height="0.875rem" radius="4px" /> : hint}</dd>
+      <dd className="ov-fact__value">{loading ? <Skeleton width="7.5rem" height="1.75rem" radius="figure" /> : children}</dd>
+      <dd className="ov-fact__hint">{loading ? <Skeleton width="9rem" height="0.875rem" radius="text" /> : hint}</dd>
     </div>
   );
 }
@@ -179,10 +172,9 @@ export function MoneyFacts({ o, loading }: { o: Overview | undefined; loading: b
     <LiquidGlass variant="card" className="f-panel ov-facts-panel">
       <dl className="ov-facts" aria-busy={loading || undefined}>
         <MoneyFact
-          label={paper ? 'Practice money' : 'Money to bet with'}
+          label={paper ? 'Paper money' : 'Money to bet with'}
           loading={loading}
-          extra={<InfoTip title="Bankroll">The total money set aside for betting{paper ? '. In paper mode it is pretend money.' : '.'}</InfoTip>}
-          hint={paper ? 'Pretend money, for practice' : undefined}
+          extra={<InfoTip title="Bankroll">The total money set aside for betting.</InfoTip>}
         >
           {o ? <TickFigure value={formatMoney(o.bankroll)} decimal={o.bankroll.amount} className="ov-fact__figure" /> : null}
         </MoneyFact>
@@ -237,29 +229,24 @@ export function MoneyFacts({ o, loading }: { o: Overview | undefined; loading: b
   );
 }
 
-function PicksList({ transition }: { transition: boolean }) {
+function PicksList() {
   const recent = useRecommendations({ status: 'AWAITING_USER' });
-  // The list staggers in on its first data arrival only, never on a refetch: the ids on screen when
-  // the first data lands are remembered, and a pick that arrives later mounts without the rise.
-  const sawPending = useRef(false);
-  const firstIds = useRef<ReadonlySet<string> | null>(null);
-  if (recent.isPending) sawPending.current = true;
-  if (sawPending.current && firstIds.current === null && recent.data) {
-    firstIds.current = new Set(recent.data.slice(0, HOME_PICKS).map((r) => r.id));
-  }
-  const stagger = firstIds.current !== null;
+  // Each pick rises in the first time it is shown in this tab: the first data arrival staggers the list,
+  // a revisit or a refetch replays nothing, and only a pick that is new to the tab rises.
+  const items = (recent.data ?? []).slice(0, HOME_PICKS);
+  const fresh = useNewKeys(items.map((r) => `home-pick:${r.id}`));
   if (recent.isPending) {
     return (
       <ul className="ov-picks" aria-busy="true" aria-label="Loading picks">
         {Array.from({ length: 3 }, (_, i) => (
           <li key={i} className="ov-pick ov-pick--skeleton" aria-hidden="true">
             <span className="ov-pick__main">
-              <Skeleton width="60%" height="1.1rem" radius="4px" />
-              <Skeleton width="85%" height="0.875rem" radius="4px" />
+              <Skeleton width="60%" height="1.1rem" radius="text" />
+              <Skeleton width="85%" height="0.875rem" radius="text" />
             </span>
             <span className="ov-pick__price">
-              <Skeleton width="3rem" height="1.4rem" radius="4px" />
-              <Skeleton width="100%" height="12px" radius="2px" />
+              <Skeleton width="3rem" height="1.4rem" radius="text" />
+              <Skeleton width="100%" height="12px" radius="meter" />
             </span>
             <span className="ov-pick__arrow" />
           </li>
@@ -267,19 +254,98 @@ function PicksList({ transition }: { transition: boolean }) {
       </ul>
     );
   }
-  if (recent.isError) {
+  if (recent.data === undefined) {
     return <QueryError error={recent.error} onRetry={() => void recent.refetch()} retrying={recent.isFetching} title="Picks didn't load" />;
   }
-  const items = (recent.data ?? []).slice(0, HOME_PICKS);
   if (items.length === 0) {
     return <p className="muted">No picks are waiting. New ones usually appear about 1 hour before kick-off, when lineups come out.</p>;
   }
   return (
-    <ul className={['ov-picks', stagger ? 'enter-stagger' : ''].join(' ')}>
+    <ul className={['ov-picks', fresh.size > 0 ? 'enter-stagger' : ''].join(' ')}>
       {items.map((r, i) => (
-        <RecentPick key={r.id} rec={r} index={i} transition={transition} enter={stagger && firstIds.current!.has(r.id)} />
+        <RecentPick key={r.id} rec={r} index={i} enter={fresh.has(`home-pick:${r.id}`)} />
       ))}
     </ul>
+  );
+}
+
+/**
+ * The paper and demo explanation, once: a one-line disclosure on phones (so the money stays in the first
+ * screen), the two notes in full from 768 px. Only one of them is in the DOM, so it is read once.
+ */
+function PracticeNote({ o, line }: { o: Overview; line: string }) {
+  const phone = useViewport() === 'phone';
+  if (phone) {
+    return (
+      <Disclosure
+        className="ov-practice"
+        summary={
+          <span className="ov-practice__line">
+            <FlaskConical className="ov-practice__icon" aria-hidden="true" />
+            {line}
+          </span>
+        }
+      >
+        <ul className="ov-practice__list">
+          {o.mode === 'PAPER' ? <li>{PAPER_NOTE}</li> : null}
+          {o.dataSource === 'DEMO' ? <li>{DEMO_NOTE}</li> : null}
+        </ul>
+      </Disclosure>
+    );
+  }
+  return (
+    <div className="ov-notices">
+      {o.mode === 'PAPER' ? (
+        <Notice tone="neutral" icon={<FlaskConical />} title="You are in paper mode">
+          {PAPER_NOTE}
+        </Notice>
+      ) : null}
+      {o.dataSource === 'DEMO' ? (
+        <Notice tone="neutral" icon={<Database />} title="This is demo data">
+          {DEMO_NOTE}
+        </Notice>
+      ) : null}
+    </div>
+  );
+}
+
+const PAPER_NOTE = 'Every bet is practice. No real money is used and nothing is sent to a bookmaker.';
+const DEMO_NOTE = 'Clubs, players, bookmakers and prices are made up so you can try the app. They are not real.';
+
+/** Feeds that are connected. A feed that is not set up yet is a System health detail, never a Home one. */
+function configuredFeeds(feeds: readonly Feed[]): Feed[] {
+  return feeds.filter((f) => f.status !== 'NOT_CONFIGURED');
+}
+
+/** A notice only while a connected feed is slow or down: picks may then be built on late data. */
+export function FeedProblem({ feeds }: { feeds: readonly Feed[] }) {
+  const late = configuredFeeds(feeds).filter((f) => f.status === 'DEGRADED' || f.status === 'DOWN');
+  if (late.length === 0) return null;
+  return (
+    <Notice
+      tone="warning"
+      icon={<TriangleAlert />}
+      title={late.length === 1 ? `${late[0]!.name} is ${late[0]!.status === 'DOWN' ? 'down' : 'slow'}` : `${late.length} data feeds are not working well`}
+      action={
+        <LinkButton to="/health" variant="secondary" size="sm">
+          System health
+        </LinkButton>
+      }
+    >
+      Picks may be out of date until the data catches up.
+    </Notice>
+  );
+}
+
+/** One quiet line under the desk while every connected feed works. */
+export function FeedsLine({ feeds }: { feeds: readonly Feed[] }) {
+  const configured = configuredFeeds(feeds);
+  if (configured.length === 0 || configured.some((f) => f.status !== 'OK')) return null;
+  return (
+    <p className="ov-feeds-line plate-band">
+      <span>{configured.length === 1 ? 'The data feed is working.' : `All ${configured.length} data feeds are working.`}</span>
+      <MoreLink to="/health">System health</MoreLink>
+    </p>
   );
 }
 
@@ -287,8 +353,11 @@ export default function OverviewPage() {
   const overview = useOverview();
   const now = useNow();
   const timeZone = useTimeZone();
-  const transition = useRouteTransition();
   const o = overview.data;
+  // Same query as the picks list below (one request): only for the shared loading and refresh lines.
+  const recent = useRecommendations({ status: 'AWAITING_USER' });
+  // The full error only when there is nothing to show. A failed refresh keeps the last answer.
+  const failed = overview.isError && o === undefined;
   const stopLink = settingForBlockCode('GLOBAL_STOP');
   const practice = o ? practiceLine(o) : null;
 
@@ -298,8 +367,8 @@ export default function OverviewPage() {
         <p className="ov-lead__context">{contextLine(now, timeZone, o?.feeds)}</p>
         {overview.isPending ? (
           <div className="ov-lead__headline-skeleton" role="status" aria-label="Loading your summary">
-            <Skeleton width="min(26rem, 92%)" height="1.75rem" radius="6px" />
-            <Skeleton width="min(20rem, 70%)" height="1.75rem" radius="6px" />
+            <Skeleton width="min(26rem, 92%)" height="1.75rem" radius="figure" />
+            <Skeleton width="min(20rem, 70%)" height="1.75rem" radius="figure" />
           </div>
         ) : o ? (
           <p className="ov-lead__headline" aria-live="polite">
@@ -307,13 +376,18 @@ export default function OverviewPage() {
           </p>
         ) : null}
         <div className="ov-lead__actions">
-          <LinkButton to="/picks" variant="secondary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-lead__cta" viewTransition={transition}>
-            Review picks{o && o.awaitingRecommendations > 0 ? ` (${o.awaitingRecommendations})` : ''}
+          <LinkButton to="/picks" variant="secondary" size="lg" icon={<Inbox aria-hidden="true" />} className="ov-lead__cta">
+            Review picks
           </LinkButton>
         </div>
       </section>
 
-      {overview.isError ? (
+      <GetAppPrompt />
+
+      <SlowNote pending={overview.isPending || recent.isPending} label="Loading your overview" />
+      <StaleNotice queries={[overview, recent]} />
+
+      {failed ? (
         <QueryError error={overview.error} onRetry={() => void overview.refetch()} retrying={overview.isFetching} title="Your overview didn't load" />
       ) : null}
 
@@ -334,41 +408,12 @@ export default function OverviewPage() {
         </Notice>
       ) : null}
 
-      {o && practice ? (
-        <>
-          {/* Phones: one line with the details one tap away, so the money is in the first screen. */}
-          <Disclosure
-            className="ov-practice"
-            summary={
-              <span className="ov-practice__line">
-                <FlaskConical className="ov-practice__icon" aria-hidden="true" />
-                {practice}
-              </span>
-            }
-          >
-            <ul className="ov-practice__list">
-              {o.mode === 'PAPER' ? <li>Every bet is practice. No real money is used and nothing is sent to a bookmaker.</li> : null}
-              {o.dataSource === 'DEMO' ? <li>Clubs, players, bookmakers and prices are made up so you can try the app. They are not real.</li> : null}
-            </ul>
-          </Disclosure>
-          {/* Tablets and desktops: both notes in full. */}
-          <div className="ov-notices">
-            {o.mode === 'PAPER' ? (
-              <Notice tone="neutral" icon={<FlaskConical />} title="You are in paper mode">
-                Every bet is practice. No real money is used.
-              </Notice>
-            ) : null}
-            {o.dataSource === 'DEMO' ? (
-              <Notice tone="neutral" icon={<Database />} title="This is demo data">
-                Clubs, players, bookmakers and prices are made up so you can try the app. They are not real.
-              </Notice>
-            ) : null}
-          </div>
-        </>
-      ) : null}
+      {o && practice ? <PracticeNote o={o} line={practice} /> : null}
+
+      {o ? <FeedProblem feeds={o.feeds} /> : null}
 
       <div className="ov-desk">
-        {!overview.isError ? (
+        {!failed ? (
           <Section title="Your money" className="ov-money">
             <MoneyFacts o={o} loading={overview.isPending} />
           </Section>
@@ -376,7 +421,7 @@ export default function OverviewPage() {
 
         <Section title="Picks waiting for you" className="ov-desk__main" action={<MoreLink to="/picks">All picks</MoreLink>}>
           <LiquidGlass variant="card" className="f-panel ov-picks-panel">
-            <PicksList transition={transition} />
+            <PicksList />
             <p className="ov-picks__legend" aria-hidden="true">
               <span className="ov-legend ov-legend--ours">Our estimate</span>
               <span className="ov-legend ov-legend--price">The price</span>
@@ -384,44 +429,9 @@ export default function OverviewPage() {
           </LiquidGlass>
         </Section>
 
-        {!overview.isError ? (
-          <Section title="Data feeds" className="ov-feeds" description="Where the app gets lineups and prices." action={<MoreLink to="/health">System health</MoreLink>}>
-            <LiquidGlass variant="card" className="f-panel">
-              {overview.isPending ? (
-                <ul className="f-rows" aria-busy="true" aria-label="Loading data feeds">
-                  {Array.from({ length: 2 }, (_, i) => (
-                    <li key={i} className="f-row" aria-hidden="true">
-                      <div className="f-row__main">
-                        <Skeleton width="70%" height="1rem" radius="4px" />
-                        <Skeleton width="45%" height="0.875rem" radius="4px" />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : o && o.feeds.length > 0 ? (
-                <ul className="f-rows">
-                  {o.feeds.map((f) => {
-                    const info = FEED_STATUS_INFO[f.status] ?? FEED_STATUS_INFO.NOT_CONFIGURED!;
-                    return (
-                      <li key={f.name} className="f-row">
-                        <div className="f-row__main">
-                          <span className="f-row__title">{f.name}</span>
-                          <span className="f-row__sub">Last update: {timeAgo(f.lastUpdateUtc, now)}</span>
-                        </div>
-                        <div className="f-row__end">
-                          <StatusChip tone={info.tone} label={info.label} size="sm" title={info.explain} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="muted">No data feeds are set up yet.</p>
-              )}
-            </LiquidGlass>
-          </Section>
-        ) : null}
       </div>
+
+      {o ? <FeedsLine feeds={o.feeds} /> : null}
 
       <ResponsibleGamblingNote variant="footer" />
     </PageStack>

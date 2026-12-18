@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartLine, Ellipsis, HeartPulse, House, Inbox, LifeBuoy, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
+import { ChartLine, Ellipsis, MonitorDown, HeartPulse, House, Inbox, LifeBuoy, OctagonX, Settings, ShieldUser, Ticket, Timer, Wallet } from 'lucide-react';
 
 export interface NavItem {
   key: string;
@@ -9,7 +9,7 @@ export interface NavItem {
   /** Short label for the phone bar and tablet rail (max ~8 characters). */
   short: string;
   icon: LucideIcon;
-  /** One line explaining the page, used in the More sheet and as the page eyebrow helper. */
+  /** One line explaining the page, used in the More sheet and the command palette. */
   description: string;
   section: 'today' | 'money' | 'system';
 }
@@ -17,7 +17,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'home', to: '/', label: 'Home', short: 'Home', icon: House, description: 'Your money and what needs you today.', section: 'today' },
   { key: 'picks', to: '/picks', label: 'Picks', short: 'Picks', icon: Inbox, description: 'Bets the AI suggests. You decide yes or no.', section: 'today' },
-  { key: 'live', to: '/live', label: 'Live matches', short: 'Live', icon: Timer, description: 'Matches we are watching, with lineups.', section: 'today' },
+  { key: 'live', to: '/live', label: 'Matches', short: 'Matches', icon: Timer, description: 'Coming matches, with lineups and role changes.', section: 'today' },
   { key: 'bets', to: '/bets', label: 'My bets', short: 'Bets', icon: Ticket, description: 'Every bet you accepted and how it went.', section: 'money' },
   { key: 'accounts', to: '/accounts', label: 'Accounts', short: 'Accounts', icon: Wallet, description: 'Bookmaker accounts and balances.', section: 'money' },
   { key: 'performance', to: '/performance', label: 'Results', short: 'Results', icon: ChartLine, description: 'How good the picks have been so far.', section: 'money' },
@@ -37,6 +37,42 @@ export const ADMIN_ITEM: NavItem = {
   section: 'system',
 };
 
+/**
+ * STOP BETTING, in the phone More sheet and in the System group of the tablet rail and desktop sidebar
+ * (PRD FR-4: reachable from every page in at most 2 taps). It only opens the Emergency stop leaf with
+ * the switch focused; turning it on is still one deliberate tap there, never from the navigation. It is
+ * a plain link, never the current page (Settings stays the active item there), and it is kept out of
+ * NAV_ITEMS so the search palette does not offer a shortcut that focuses the switch.
+ */
+export const STOP_LEAF_PATH = '/settings/money/stop';
+export const STOP_ITEM: NavItem = {
+  key: 'stop',
+  to: `${STOP_LEAF_PATH}#leaf-money-globalStop`,
+  label: 'Stop betting',
+  short: 'Stop',
+  icon: OctagonX,
+  description: 'Emergency stop. Opens the switch that blocks every new bet.',
+  section: 'system',
+};
+
+/**
+ * Get the app: downloads for Mac, Windows and Linux, and Home Screen steps for phones. It sits with the
+ * account actions (next to Sign out in the sidebar and rail, before Sign out in the phone More sheet)
+ * rather than in the page list, and the search palette offers it as a page.
+ */
+export const GET_APP_ITEM: NavItem = {
+  key: 'get-app',
+  to: '/get-app',
+  label: 'Get the app',
+  short: 'Get app',
+  icon: MonitorDown,
+  description: 'Edgeline in its own window on your computer or phone.',
+  section: 'system',
+};
+
+/** Every page the search palette offers, in navigation order. */
+export const PALETTE_PAGES: NavItem[] = [...NAV_ITEMS, GET_APP_ITEM];
+
 export const SECTION_LABELS: Record<NavItem['section'], string> = {
   today: 'Today',
   money: 'Money',
@@ -45,7 +81,7 @@ export const SECTION_LABELS: Record<NavItem['section'], string> = {
 
 const byKey = (k: string) => NAV_ITEMS.find((i) => i.key === k)!;
 
-/** Phone bottom bar: 4 tabs + More. */
+/** Phone bottom bar: 4 icon-only tabs + More (each keeps its word for screen readers). */
 export const PHONE_PRIMARY: NavItem[] = [byKey('home'), byKey('picks'), byKey('bets'), byKey('live')];
 /** Opened from "More" on phones. */
 export const PHONE_MORE: NavItem[] = [byKey('accounts'), byKey('performance'), byKey('settings'), byKey('health'), byKey('help')];

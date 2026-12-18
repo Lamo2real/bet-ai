@@ -10,7 +10,8 @@ const LOCALE = 'en-GB';
 
 type DecimalInput = string | number | Decimal;
 
-function toDecimal(v: DecimalInput): Decimal | null {
+/** A finite Decimal, or null for anything that is not a number (never throws). */
+export function parseDecimal(v: DecimalInput): Decimal | null {
   try {
     const d = new Decimal(v);
     return d.isFinite() ? d : null;
@@ -27,13 +28,16 @@ function groupFixed(d: Decimal, dp: number): string {
   return frac !== undefined ? `${grouped}.${frac}` : grouped;
 }
 
-// ---------------------------------------------------------------------------
-// Time
-// ---------------------------------------------------------------------------
-
 function parseIso(iso: string | Date): Date | null {
   const d = iso instanceof Date ? iso : new Date(iso);
   return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** A calendar date ("2026-12-16") as "16 December 2026". The date has no time, so no zone shifts it. */
+export function formatDate(isoDate: string): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d);
 }
 
 /** "2 h 15 min", "45 min", "3 days". Input in milliseconds, sign ignored. */
@@ -129,10 +133,6 @@ export function timeAgo(iso: string | Date | null | undefined, now: Date = new D
   return d === 1 ? '1 day ago' : `${d} days ago`;
 }
 
-// ---------------------------------------------------------------------------
-// Money, odds, percentages
-// ---------------------------------------------------------------------------
-
 export interface MoneyLike {
   amount: string;
   currency: string;
@@ -147,7 +147,7 @@ export function formatMoney(
   options: { signed?: boolean; dp?: number } = {},
 ): string {
   if (!money) return 'Not available';
-  const d = toDecimal(money.amount);
+  const d = parseDecimal(money.amount);
   if (!d) return 'Not available';
   const dp = options.dp ?? 2;
   const body = `${money.currency} ${groupFixed(d, dp)}`;
@@ -159,7 +159,7 @@ export function formatMoney(
 /** Decimal odds with 2 decimals: "5" -> "5.00". */
 export function formatOdds(odds: DecimalInput | null | undefined): string {
   if (odds === null || odds === undefined) return 'Not available';
-  const d = toDecimal(odds);
+  const d = parseDecimal(odds);
   return d ? d.toFixed(2, Decimal.ROUND_HALF_UP) : 'Not available';
 }
 
@@ -169,7 +169,7 @@ export function formatPercent(
   options: { dp?: number; signed?: boolean } = {},
 ): string {
   if (fraction === null || fraction === undefined) return 'Not available';
-  const d = toDecimal(fraction);
+  const d = parseDecimal(fraction);
   if (!d) return 'Not available';
   const pct = d.times(100);
   const dp = options.dp ?? 1;
@@ -188,7 +188,7 @@ export function formatPercent(
  */
 export function formatProbabilityPlain(p: DecimalInput | null | undefined): string {
   if (p === null || p === undefined) return 'Not available';
-  const d = toDecimal(p);
+  const d = parseDecimal(p);
   if (!d || d.isNegative() || d.greaterThan(1)) return 'Not available';
   if (d.isZero()) return '0%, practically never';
   if (d.equals(1)) return '100%, certain';

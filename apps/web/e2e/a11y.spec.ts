@@ -234,3 +234,25 @@ for (const def of PAGES.filter((p) => ['overview', 'picks', 'bets', 'settings'].
     }
   });
 }
+
+test('info bubbles stay 12 px inside a 390 px phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openPage(page, '/performance', 'Results');
+  const buttons = page.locator('main .infotip__button:visible');
+  const count = Math.min(await buttons.count(), 6);
+  expect(count).toBeGreaterThan(0);
+  for (let i = 0; i < count; i++) {
+    const button = buttons.nth(i);
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+    const bubble = page.locator('.infotip__bubble:visible').first();
+    await expect(bubble).toBeVisible();
+    // The bubble is moved after layout, in the same frame: read it once the frame has painted.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
+    const box = (await bubble.boundingBox())!;
+    expect(box.x, `bubble ${i} left edge`).toBeGreaterThanOrEqual(12 - 0.5);
+    expect(box.x + box.width, `bubble ${i} right edge`).toBeLessThanOrEqual(390 - 12 + 0.5);
+    await page.keyboard.press('Escape');
+    await expect(bubble).toBeHidden();
+  }
+});

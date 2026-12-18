@@ -1,7 +1,6 @@
 """Decimal helpers shared by every money, odds and probability calculation.
 
-Ported from the original TypeScript draft (removed, ADR 0013). Rounding policy (documented once, used
-everywhere):
+Rounding policy (documented once, used everywhere):
 
 * Internal precision is 40 significant digits, so intermediate results never
   lose cents or basis points.
@@ -61,9 +60,7 @@ DecimalInput = str | int | Decimal
 
 
 class RangeError(ValueError):
-    """An input is outside its allowed range (mirrors JavaScript's RangeError)."""
-
-    name = "RangeError"
+    """An input is outside its allowed range."""
 
 
 def core_context[**P, R](fn: Callable[P, R]) -> Callable[P, R]:
@@ -82,7 +79,10 @@ _NONFINITE_RE = re.compile(r"^[+-]?(Infinity|NaN)$", re.IGNORECASE)
 
 
 def dec_to_string(value: Decimal) -> str:
-    """Plain string like JavaScript's ``decimal.toString()``: no trailing zeros."""
+    """Plain string with no trailing zeros.
+
+    Exponent form ("1e-7", "1e+21") when the absolute value is below 1e-6 or at least 1e21.
+    """
     if value == 0:
         return "0"
     exp = value.adjusted()
@@ -121,7 +121,7 @@ def dec(value: DecimalInput, label: str = "value") -> Decimal:
 
 
 def to_places(value: Decimal, places: int, rounding: str = ROUND_HALF_EVEN) -> Decimal:
-    """Round to ``places`` decimal places (like decimal.js ``toDecimalPlaces``)."""
+    """Round to ``places`` decimal places (halves to even unless ``rounding`` says otherwise)."""
     with localcontext(CTX):
         return value.quantize(Decimal(1).scaleb(-places), rounding=rounding)
 
@@ -181,6 +181,6 @@ def max_dec(a: Decimal, b: Decimal) -> Decimal:
 
 
 def round_half_up_int(value: Decimal) -> int:
-    """Round to a whole number, halves up (like JavaScript ``Math.round``, for x >= 0)."""
+    """Round to a whole number, halves up (2.5 -> 3; meant for x >= 0)."""
     with localcontext(CTX):
         return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))

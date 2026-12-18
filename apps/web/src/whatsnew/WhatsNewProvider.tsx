@@ -6,6 +6,8 @@ import { Portal, useBackdropDismiss, useEscapeWhile, useFocusTrap, useScrollLock
 import { usePresence } from '../lib/motion/usePresence';
 import { useModalOverlayFlag } from '../lib/motion/useModalOverlayFlag';
 import { DUR } from '../lib/motion/tokens';
+import { formatDate } from '../lib/format';
+import { NAV_ITEMS } from '../app/nav';
 import { KIND_LABEL, RELEASES, showable, unseenReleases, type Change, type Release } from './releases';
 import { addMarks, readMarks, readSeen, removeMark, useMarks, writeSeen } from './store';
 import './whatsnew.css';
@@ -58,7 +60,7 @@ function waitForAnchor(anchor: string): Promise<HTMLElement | null> {
 
 /**
  * After an update, tells the person what changed, in plain words: a box that opens by itself with
- * what is new, what got better and what was removed. "Show me" walks them through the new things,
+ * what is new, what got better and what was removed. the "Go to ..." button walks them through the new things,
  * opening each page and lighting up the exact element. Anything new keeps a "New" mark until they use it.
  * First-ever visit shows nothing (there is no earlier version to compare with).
  */
@@ -171,6 +173,18 @@ function ChangeRow({ change }: { change: Change }) {
   );
 }
 
+/** The walk-through button names where it goes: "Go to Settings", or "Show all 3" across pages. */
+function showMeLabel(changes: Change[]): string | null {
+  const [only] = changes;
+  if (!only) return null;
+  return changes.length === 1 ? `Go to ${pageName(only.path!)}` : `Show all ${changes.length}`;
+}
+
+function pageName(path: string): string {
+  const item = NAV_ITEMS.find((i) => (i.to === '/' ? path === '/' : path === i.to || path.startsWith(`${i.to}/`)));
+  return item?.label ?? 'the page';
+}
+
 function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onClose: () => void; onShowMe: () => void }) {
   const open = shown !== null;
   // Keep the last content while the box fades out.
@@ -189,7 +203,8 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
   useBackdropDismiss(backdropRef, onClose, mounted);
 
   if (!mounted || !view) return null;
-  const canShow = view.releases.some((r) => showable(r.changes).length > 0);
+  const toShow = view.releases.flatMap((r) => showable(r.changes));
+  const showLabel = showMeLabel(toShow);
   const many = view.releases.length > 1;
 
   return (
@@ -211,7 +226,7 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
           data-state={state}
           tabIndex={-1}
         >
-          <h2 id={titleId} className="dialog__title">
+          <h2 id={titleId} className="dialog__title wn-title">
             What&apos;s new
           </h2>
           <p id={descId} className="dialog__desc">
@@ -225,7 +240,7 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
               <section key={r.id} className="wn-release" aria-label={r.title}>
                 {many || !view.fresh ? (
                   <h3 className="wn-release__title">
-                    <time dateTime={r.date}>{r.date}</time> {r.title}
+                    <time dateTime={r.date}>{formatDate(r.date)}</time> {r.title}
                   </h3>
                 ) : (
                   <h3 className="wn-release__title">{r.title}</h3>
@@ -240,11 +255,11 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
           </div>
           <div className="dialog__actions">
             <Button variant="secondary" onClick={onClose}>
-              {view.fresh ? 'Got it, thanks' : 'Close'}
+              Close
             </Button>
-            {canShow ? (
+            {showLabel ? (
               <Button ref={primaryRef} variant="primary" onClick={onShowMe}>
-                Show me
+                {showLabel}
               </Button>
             ) : null}
           </div>
@@ -291,7 +306,6 @@ function WhatsNewTour({
       for (const el of document.querySelectorAll('[data-whatsnew-focus]')) el.removeAttribute('data-whatsnew-focus');
     };
     // pathname is read once per step on purpose: navigating must not restart the step.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tour?.index, change?.anchor]);
 
   if (!tour || !change) return null;

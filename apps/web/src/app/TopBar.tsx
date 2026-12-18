@@ -4,18 +4,20 @@ import { Bell, OctagonX } from 'lucide-react';
 import { CustomPictureNotice } from '../components/background/CustomPictureNotice';
 import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Tooltip } from '../components/ui/Tooltip';
+import { useDismiss } from '../components/ui/overlay';
 import { Badge } from '../components/ui/Badge';
 import { Chip } from '../components/ui/Chip';
 import { Skeleton } from '../components/ui/Skeleton';
 import { ModeStatusChips } from '../components/features/common/ModeChips';
 import { useMarkRead, useNotifications, useOverview, useSettings } from '../api/hooks';
-import { errorMessage } from '../api/client';
+import { ApiClientError, errorMessage } from '../api/client';
 import { timeAgo } from '../lib/format';
+import { ORCHARD_TITLE, settingsPath } from '../components/settings/tree/format';
 import { usePresence } from '../lib/motion/usePresence';
 import { DUR } from '../lib/motion/tokens';
 import type { ViewportClass } from './useViewport';
 import { PaletteTrigger } from './palette/PaletteTrigger';
-import { APP_NAME } from '../brand';
+import { DownloadAppButton } from '../pages/getapp/DownloadAppButton';
 
 export interface RouteHandle {
   title: string;
@@ -29,15 +31,29 @@ function useRouteHandle(): RouteHandle {
     const h = matches[i]?.handle as Partial<RouteHandle> | undefined;
     if (h?.title) return { title: h.title, eyebrow: h.eyebrow };
   }
-  return { title: APP_NAME };
+  return { title: 'Edgeline' };
 }
 
 /** Explanations behind the PAPER and DEMO chips (tap, hover or focus). */
 const CHIP_TIPS = {
-  paper: 'Practice mode. Bets are pretend and no real money moves. Nothing is sent to a bookmaker.',
-  demo: 'These clubs, players, odds and bookmakers are made up for testing. None of it is real.',
-  unknown: "We can't reach the server, so we can't tell if this is paper or real money, or if the data is made up. Check that the server is running.",
-} as const;
+  paper: 'Paper bets: practice, no real money. Nothing is sent to a bookmaker.',
+  demo: 'Made-up clubs, players, bookmakers and prices, so you can try the app. None of it is real.',
+  unknown:
+    "Can't reach Edgeline right now, so the mode is unknown. No bet can be placed until it's back. Check your internet connection." +
+    (import.meta.env.DEV ? ' Check that the server is running.' : ''),
+  serverError: 'Edgeline answered with an error, so the mode is unknown. Try again in a few seconds.',
+};
+
+/**
+ * True only for a real network failure: the browser says it is offline, or the request never got an
+ * answer (status 0). A server that answered, even with 500 or 503, is not "offline".
+ */
+export function isOfflineError(err: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  return err instanceof ApiClientError && err.isNetwork && err.status === 0;
+}
+
+const STOP_PATH = settingsPath(ORCHARD_TITLE.money, 'Emergency stop');
 
 /** Writes the top bar's height to --topbar-h on <html>, so keyboard focus scrolls clear of the sticky bar. */
 function useTopbarHeight(ref: RefObject<HTMLElement | null>) {
@@ -67,24 +83,7 @@ function NotificationsButton() {
 
   useEffect(() => setOpen(false), [pathname]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  useDismiss(wrapRef, open, () => setOpen(false), { returnFocus: btnRef });
 
   return (
     <div className="notif" ref={wrapRef}>
@@ -163,7 +162,8 @@ function NotificationsButton() {
 
 /**
  * Page header on the page spine: the title (and an eyebrow only when it adds something) on the left;
- * the stop chip, the PAPER and DEMO chips, the search trigger (tablet and desktop) and the bell in a fixed column on the right, aligned on the
+ * the stop chip, the PAPER and DEMO chips, the desktop app download (a browser tab on a Mac, Windows or
+ * Linux computer, until it is clicked), the search trigger (tablet and desktop) and the bell in a fixed column on the right, aligned on the
  * last baseline. The chip slot is reserved from the first paint ("Checking" chips of the same size),
  * so the bar has the same shape on every page and never shows an empty slot.
  */
@@ -178,6 +178,8 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
   const stopped = settings.data?.money.globalStop ?? overview.data?.globalStop ?? false;
   // The API is down and nothing was loaded before: we cannot say paper or real, so we say that instead of showing nothing.
   const modeUnknown = !mode && !overview.data && !settings.data && (overview.isError || settings.isError);
+  // "(offline)" only for a real network error; a server that answered with an error says so instead.
+  const offline = modeUnknown && (isOfflineError(overview.error) || isOfflineError(settings.error));
 
   return (
     <>
@@ -195,16 +197,17 @@ export function TopBar({ viewport }: { viewport: ViewportClass }) {
         <div className="topbar__status">
           <div className="topbar__chips">
             {stopped ? (
-              <Tooltip content="Stop betting is on. No bet can be placed until you turn it off in Settings, Money and safety.">
+              <Tooltip content={`Stop betting is on. No bet can be placed until you turn it off in ${STOP_PATH}.`}>
                 <button type="button" className="chip-tip stop-chip">
                   <Chip variant="danger" icon={<OctagonX aria-hidden="true" />}>
-                    Stop betting on
+                    Betting stopped
                   </Chip>
                 </button>
               </Tooltip>
             ) : null}
-            <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} tips={CHIP_TIPS} />
+            <ModeStatusChips mode={mode} isDemo={isDemo} modeUnknown={modeUnknown} offline={offline} tips={CHIP_TIPS} />
           </div>
+          {viewport !== 'phone' ? <DownloadAppButton /> : null}
           <PaletteTrigger viewport={viewport} />
           <NotificationsButton />
         </div>

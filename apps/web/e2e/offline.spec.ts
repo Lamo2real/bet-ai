@@ -23,10 +23,10 @@ test.describe('API unreachable', () => {
   test('the Bets page shows no zero counts while it cannot load', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/bets');
-    await expect(page.getByRole('radio', { name: /Paper bets/ })).toBeVisible();
-    await expect(page.getByText('Paper bets (0)')).toHaveCount(0);
-    await expect(page.getByText('Real money (0)')).toHaveCount(0);
     await expect(page.getByText('Mode unknown (offline)')).toBeVisible({ timeout: 30_000 });
+    // No paper or real switch and no tab counts until the bets have loaded.
+    await expect(page.getByText(/Paper bets \(/)).toHaveCount(0);
+    await expect(page.getByRole('tab')).toHaveCount(0);
     await page.screenshot({ path: 'e2e/.artifacts/offline-bets-phone.png' });
   });
 });

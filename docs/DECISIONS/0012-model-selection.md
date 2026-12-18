@@ -1,6 +1,6 @@
 # ADR 0012: Model selection and configuration
 
-- Status: Accepted
+- Status: Accepted, amended by ADR 0020 (the app now has a model registry and a per-person choice)
 - Date: 2026-11-29
 
 ## Context

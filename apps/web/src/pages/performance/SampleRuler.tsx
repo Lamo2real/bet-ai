@@ -39,7 +39,7 @@ export function hereText(settled: number): string {
 export function SampleRuler({ e, drawId, size = 'lg' }: { e: RulerFacts; drawId: string; size?: 'lg' | 'sm' }) {
   const top = rulerTop(e.settled, e.betsNeeded);
   const hasTarget = e.betsNeeded !== null;
-  const basis = betsNeededBasisText(e.betsNeededBasis, e.betsNeededEdge, e.avgOdds);
+  const basis = betsNeededBasisText(e.betsNeeded, e.betsNeededBasis, e.betsNeededEdge, e.avgOdds);
   const spoken = hasTarget
     ? `Finished bets, on a scale from 1 to about ${fmt(top)} needed`
     : `Finished bets, on a scale from 1 to ${fmt(top)}`;

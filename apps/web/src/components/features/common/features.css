@@ -20,8 +20,10 @@
   padding-inline: var(--card-pad-inline);
 }
 .f-section__titles { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
-.f-section__title { font-size: var(--text-xl); font-weight: 560; letter-spacing: var(--tracking-heading); }
-.f-section__desc { color: var(--color-text-muted); font-size: var(--text-sm); max-inline-size: 65ch; }
+.f-section__title { font-size: var(--text-xl); font-weight: var(--weight-heading); letter-spacing: var(--tracking-heading); }
+/* The description sits on the bare backdrop on the calm default, where muted text can fall under 4.5:1
+   over a bright stripe. Full text colour there; size carries the hierarchy. */
+.f-section__desc { color: var(--color-text); font-size: var(--text-sm); max-inline-size: 65ch; }
 .f-section__action { grid-column: 2; grid-row: 1; flex: none; }
 
 .f-more-link {
@@ -45,7 +47,8 @@
   padding: 0 6px;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-figure);
+  font-variant-numeric: var(--numeric-figure);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-eyebrow);
   color: var(--color-text-muted);
@@ -53,7 +56,7 @@
 }
 /* Mode chips: reserved slot, the confirmed chip cross-fades in (--dur-fast). */
 .mode-chips__in { animation: fade-in var(--dur-fast) var(--ease-out) both; }
-.f-mono { font-family: var(--font-mono); font-size: var(--text-sm); word-break: break-all; }
+.f-code { font-family: var(--font-figure); font-variant-numeric: var(--numeric-figure); font-size: var(--text-sm); word-break: break-all; }
 
 /* ---------- Meter ----------
  * 6 px track at radius 3. The fill is full width and scaled with transform (scaleX(var(--p)) from the
@@ -62,7 +65,7 @@
 .f-meter { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; }
 .f-meter__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .f-meter__label { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: var(--weight-medium); font-size: var(--text-sm); }
-.f-meter__value { font-family: var(--font-mono); font-weight: var(--weight-figure); font-size: var(--text-md); font-variant-numeric: tabular-nums slashed-zero; }
+.f-meter__value { font-family: var(--font-figure); font-weight: var(--weight-figure); font-size: var(--text-md); font-variant-numeric: var(--numeric-figure); }
 .f-meter__track {
   position: relative;
   block-size: var(--meter-track);
@@ -98,12 +101,38 @@
 /* ---------- Loading ---------- */
 .f-loading { display: grid; gap: var(--space-4); }
 .f-loading__card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-pad-block) var(--card-pad-inline); }
+/* The loading live region: read quietly at first, shown as a line once the wait passes about 4 s. */
+.f-slow { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.f-slow:not([data-slow]) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A refresh failed but the last answer is still shown. One quiet line, never a full error. */
+.f-stale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line);
+  background: var(--glass-tint-strong);
+}
+.f-stale__text { margin: 0; flex: 1; min-inline-size: 12rem; font-size: var(--text-sm); color: var(--color-text-muted); }
 
 /* ---------- Facts (dl) ---------- */
 .f-facts { display: grid; gap: var(--space-3) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin: 0; }
 .f-fact { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.f-fact__label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--color-text-muted); }
-.f-fact__value { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: tabular-nums slashed-zero; overflow-wrap: anywhere; }
+.f-fact__label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; font-size: var(--text-sm); color: var(--color-text-muted); }
+.f-fact__value { margin: 0; font-weight: var(--weight-medium); font-variant-numeric: var(--numeric-figure); overflow-wrap: anywhere; }
 
 /* ---------- Notice ---------- */
 .f-notice {
@@ -148,13 +177,16 @@
 }
 .f-table tbody th { font-weight: var(--weight-semibold); color: var(--color-text); }
 .f-table td { color: var(--color-text); }
-.f-table .num { text-align: end; font-variant-numeric: tabular-nums slashed-zero; white-space: nowrap; }
+.f-table .num { text-align: end; font-variant-numeric: var(--numeric-figure); white-space: nowrap; }
 .f-table tbody tr:last-child > * { border-block-end: 0; }
 
 /* ---------- Generic list rows ---------- */
 .f-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .f-row {
   display: flex;
+  /* Wraps only under very large text: the 10rem basis grows with the text size, so at 200 percent on a
+     small phone the chip drops under the words instead of pushing the page sideways. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding-block: var(--space-3);
@@ -162,7 +194,7 @@
   min-inline-size: 0;
 }
 .f-row:last-child { border-block-end: 0; }
-.f-row__main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.f-row__main { flex: 1 1 10rem; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .f-row__title { font-weight: var(--weight-semibold); overflow-wrap: anywhere; }
 .f-row__sub { font-size: var(--text-sm); color: var(--color-text-muted); }
 .f-row__end { flex: none; display: flex; align-items: center; gap: var(--space-2); }
@@ -186,7 +218,6 @@
   border-block-end: 1px solid var(--color-line);
 }
 .f-caps__row:last-child { border-block-end: 0; }
-.f-caps--compact .f-caps__row { padding-block: var(--space-2); }
 .f-caps__name { display: flex; flex-direction: column; gap: 0; min-inline-size: 0; flex: 1 1 10rem; }
 .f-caps__label { font-weight: var(--weight-semibold); }
 .f-caps__explain { font-size: var(--text-sm); color: var(--color-text-muted); }
@@ -209,6 +240,3 @@
 .mode-chips__slot--mode { min-inline-size: calc(10ch + 0.2em + 34px); }
 .mode-chips__slot--data { min-inline-size: calc(9ch + 0.18em + 34px); }
 
-/* BandSection: the description sits on the bare backdrop on the calm default, where muted text can
-   fall under 4.5:1 over a bright stripe. Full text colour there; size carries the hierarchy. */
-.band-section > .section-head .section-head__desc { color: var(--color-text); }

@@ -4,25 +4,68 @@
  */
 import type { Evidence, Recommendation } from '../../../api/types';
 import Decimal from 'decimal.js';
-import { formatMoney, formatOdds, formatPercent, formatProbabilityPlain, timeAgo } from '../../../lib/format';
+import { formatOdds, formatPercent, timeAgo } from '../../../lib/format';
 import { InfoTip } from '../../ui/InfoTip';
-import { StatusChip } from '../../ui/StatusChip';
+import { StatusChip, type StatusTone } from '../../ui/StatusChip';
 import { Meter } from '../common/Meter';
-import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, strategyName } from '../common/labels';
+import { CONFIDENCE_FACTOR_NAME, DEVIG_METHOD_NAME, EVIDENCE_KIND, STRATEGY_NAME, strategyName } from '../common/labels';
 import { useNowEvery, useTimeZone } from '../common/hooks';
-import { formatClock } from './recFormat';
+import { formatChance, formatClock } from './recFormat';
 import { TableScroll } from '../common/TableScroll';
 
-function EvidenceItem({ item, now, timeZone }: { item: Evidence; now: Date; timeZone: string }) {
-  const kind = EVIDENCE_KIND[item.kind] ?? { label: item.kind, explain: '' };
-  const tone = item.kind === 'FACT' ? 'positive' : item.kind === 'INFERENCE' ? 'warning' : 'info';
+/** Colour only where it means something: a reported fact, or our own guess. Numbers and prices stay neutral. */
+const EVIDENCE_TONE: Record<Evidence['kind'], StatusTone> = {
+  FACT: 'positive',
+  INFERENCE: 'warning',
+  STATISTIC: 'neutral',
+  MARKET: 'neutral',
+};
+
+/**
+ * The engine writes each strategy's evidence as "Opponent weakness v1.1.0: <text>" and its source as
+ * "opponent-weakness v1.1.0". On a pick the strategy is named once above its own items, without the
+ * version (that is in Model details), so each line starts with what it says.
+ */
+const STRATEGY_PREFIX = /^(.+?) v\d+(?:\.\d+)*: ([\s\S]+)$/;
+const VERSIONED_SOURCE = /^(.+?) v\d+(?:\.\d+)*$/;
+
+interface EvidenceGroup {
+  /** Strategy name, or null for items no strategy wrote (the price check). */
+  name: string | null;
+  items: { item: Evidence; text: string }[];
+}
+
+function groupEvidence(evidence: readonly Evidence[]): EvidenceGroup[] {
+  const groups: EvidenceGroup[] = [];
+  for (const item of evidence) {
+    const m = STRATEGY_PREFIX.exec(item.text);
+    const name = m ? m[1]! : null;
+    const text = m ? m[2]! : item.text;
+    let group = groups.find((g) => g.name === name);
+    if (!group) {
+      group = { name, items: [] };
+      groups.push(group);
+    }
+    group.items.push({ item, text });
+  }
+  return groups;
+}
+
+function sourceText(source: string): string {
+  const m = VERSIONED_SOURCE.exec(source);
+  if (!m) return source;
+  return STRATEGY_NAME[m[1]!] ?? m[1]!;
+}
+
+function EvidenceItem({ item, text, now, timeZone }: { item: Evidence; text: string; now: Date; timeZone: string }) {
+  const kind = EVIDENCE_KIND[item.kind];
   return (
     <li className="rec-evidence">
-      <StatusChip tone={tone} label={kind.label} size="sm" title={kind.explain} />
+      <StatusChip tone={EVIDENCE_TONE[item.kind]} label={kind.label} size="sm" title={kind.explain} />
       <div className="rec-evidence__body">
-        <p className="rec-evidence__text">{item.text}</p>
+        <p className="rec-evidence__text">{text}</p>
         <p className="rec-evidence__meta">
-          Source: {item.source} · {formatClock(item.observedAtUtc, timeZone)} ({timeAgo(item.observedAtUtc, now)})
+          Source: {sourceText(item.source)} · {formatClock(item.observedAtUtc, timeZone)} ({timeAgo(item.observedAtUtc, now)})
         </p>
       </div>
     </li>
@@ -44,22 +87,27 @@ export function WhyWePicked({ rec }: { rec: Recommendation }) {
           ))}
         </ul>
       ) : (
-        <p>No reasons were sent with this pick.</p>
+        <p>No reasons listed.</p>
       )}
-      <h4 className="rec-section__subtitle">Evidence</h4>
-      <p className="rec-section__hint">
-        <strong>Fact</strong> means a source reported it. <strong>Our guess</strong> means we worked it out, and it could be
-        wrong. {evidence.length > 0 ? `This pick has ${facts} ${facts === 1 ? 'fact' : 'facts'} and ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}.` : ''}
-      </p>
       {evidence.length > 0 ? (
-        <ul className="rec-evidence-list">
-          {evidence.map((e, i) => (
-            <EvidenceItem key={i} item={e} now={now} timeZone={timeZone} />
+        <>
+          <h4 className="rec-section__subtitle">Evidence</h4>
+          <p className="rec-section__hint">
+            <strong>Fact</strong> means a source reported it. <strong>Our guess</strong> means we worked it out, and it could be wrong.
+            This pick has {facts} {facts === 1 ? 'fact' : 'facts'} and {guesses} {guesses === 1 ? 'guess' : 'guesses'}.
+          </p>
+          {groupEvidence(evidence).map((g, gi) => (
+            <div key={g.name ?? `other-${gi}`} className="rec-evidence-group">
+              {g.name ? <h5 className="rec-evidence-group__name">{g.name}</h5> : null}
+              <ul className="rec-evidence-list">
+                {g.items.map(({ item, text }, i) => (
+                  <EvidenceItem key={i} item={item} text={text} now={now} timeZone={timeZone} />
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-      ) : (
-        <p>No evidence items were sent.</p>
-      )}
+        </>
+      ) : null}
       <p className="rec-section__hint">
         Role info from {rec.matchRole.source}, {timeAgo(rec.matchRole.observedAtUtc, now)}: {rec.matchRole.roleDescription}
       </p>
@@ -78,20 +126,16 @@ export function WhatCouldGoWrong({ rec }: { rec: Recommendation }) {
           ))}
         </ul>
       ) : (
-        <p>No specific risks were sent with this pick. Every bet can still lose.</p>
+        <p>No specific risks found. Any bet can still lose.</p>
       )}
       <h4 className="rec-section__subtitle">This pick stops being valid if</h4>
       <ul className="rec-list">
         <li>It is not accepted before {formatClock(rec.expiresAtUtc, timeZone)}.</li>
         <li>The price drops more than your limit allows when we check it again. Then we ask you again first.</li>
-        {rec.matchRole.certainty !== 'CONFIRMED' ? (
-          <li>The official lineup shows the player in a different role than we think.</li>
-        ) : null}
+        {rec.matchRole.certainty !== 'CONFIRMED' ? <li>The official lineup shows the player in a different role than we think.</li> : null}
         <li>The bookmaker pauses or closes this bet.</li>
       </ul>
-      <p className="rec-section__hint">
-        Rules for how this bet is settled: {rec.market.settlementRules}
-      </p>
+      <p className="rec-section__hint">How it is settled: {rec.market.settlementRules}</p>
     </div>
   );
 }
@@ -107,7 +151,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
           <dt>
             Our estimate <InfoTip term="estimatedProbability" />
           </dt>
-          <dd className="tabular">{formatProbabilityPlain(rec.estimatedProbability)}</dd>
+          <dd className="tabular">{formatChance(rec.estimatedProbability)}</dd>
         </div>
         <div>
           <dt>
@@ -123,7 +167,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
           <dt>
             Bookmaker's price implies <InfoTip term="impliedProbability" />
           </dt>
-          <dd className="tabular">{formatProbabilityPlain(rec.impliedProbability)}</dd>
+          <dd className="tabular">{formatChance(rec.impliedProbability)}</dd>
         </div>
         <div>
           <dt>
@@ -131,7 +175,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
           </dt>
           <dd className="tabular">
             {margin
-              ? `${formatProbabilityPlain(margin)}${rec.devigMethod ? ` (margin removed with the ${DEVIG_METHOD_NAME[rec.devigMethod] ?? rec.devigMethod})` : ''}`
+              ? `${formatChance(margin)}${rec.devigMethod ? ` (margin removed with the ${DEVIG_METHOD_NAME[rec.devigMethod]})` : ''}`
               : 'Not available: we need prices for every possible result to work this out.'}
           </dd>
         </div>
@@ -139,7 +183,7 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
           <dt>
             Expected return <InfoTip term="expectedValue" />
           </dt>
-          <dd className="tabular">{formatPercent(rec.expectedValue, { dp: 0, signed: true })} per 1 {rec.proposedStake.currency} (estimate)</dd>
+          <dd className="tabular">{formatPercent(rec.expectedValue, { dp: 0, signed: true })} (an estimate)</dd>
         </div>
       </dl>
 
@@ -182,26 +226,28 @@ export function TheNumbers({ rec }: { rec: Recommendation }) {
       )}
 
       <h4 className="rec-section__subtitle">What the confidence score is made of</h4>
-      <p className="rec-section__hint">
-        Each bar is one check, scored from 0 to 100. Bigger weight means it counts more. This is about trust in our numbers, not the
-        chance of winning.
-      </p>
       {sortedFactors.length > 0 ? (
-        <div className="rec-factors">
-          {sortedFactors.map((f) => (
-            <Meter
-              key={f.key}
-              size="sm"
-              tone="score"
-              label={`${CONFIDENCE_FACTOR_NAME[f.key] ?? f.key} (weight ${Math.round(Number(f.weight) * 100)}%)`}
-              valueText={`${f.score}/100`}
-              percent={f.score}
-              note={f.note}
-            />
-          ))}
-        </div>
+        <>
+          <p className="rec-section__hint">
+            Each bar is one check, scored from 0 to 100. Bigger weight means it counts more. This is about trust in our numbers, not the
+            chance of winning.
+          </p>
+          <div className="rec-factors">
+            {sortedFactors.map((f) => (
+              <Meter
+                key={f.key}
+                size="sm"
+                tone="score"
+                label={`${CONFIDENCE_FACTOR_NAME[f.key]} (weight ${Math.round(Number(f.weight) * 100)}%)`}
+                valueText={`${f.score}/100`}
+                percent={f.score}
+                note={f.note}
+              />
+            ))}
+          </div>
+        </>
       ) : (
-        <p>No breakdown was sent.</p>
+        <p>No breakdown for this pick.</p>
       )}
     </div>
   );
@@ -230,25 +276,24 @@ export function ModelDetails({ rec }: { rec: Recommendation }) {
         </div>
         <div>
           <dt>Model version</dt>
-          <dd className="f-mono">{rec.modelVersion}</dd>
+          <dd className="f-code">{rec.modelVersion}</dd>
         </div>
         <div>
           <dt>Pick made</dt>
           <dd>{formatClock(rec.createdAtUtc, timeZone)}</dd>
         </div>
-        <div>
-          <dt>Proposed stake</dt>
-          <dd className="tabular">{formatMoney(rec.proposedStake)} (estimate until accepted)</dd>
-        </div>
         {rec.stakeExplanation ? (
+          // The formula behind the stake (for example Kelly). The card says it in plain words.
           <div>
-            <dt>How the stake was sized</dt>
+            <dt>
+              How the stake was sized <InfoTip term="kelly" />
+            </dt>
             <dd>{rec.stakeExplanation}</dd>
           </div>
         ) : null}
         <div>
           <dt>Pick reference</dt>
-          <dd className="f-mono">{rec.id}</dd>
+          <dd className="f-code">{rec.id}</dd>
         </div>
       </dl>
     </div>

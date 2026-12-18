@@ -9,6 +9,7 @@ import { useViewport } from '../../app/useViewport';
 import { Button } from '../../components/ui/Button';
 import { Breadcrumbs } from '../../components/ui/Navigation';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { SlowNote } from '../../components/features/common/QueryState';
 import { SettingsEditorProvider } from '../../components/settings/editor';
 import { Navigator } from '../../components/settings/Navigator';
 import { FieldList, OrchardList } from '../../components/settings/PhoneLists';
@@ -23,7 +24,7 @@ import {
   type LeafContext,
   type LeafLocation,
   type OrchardId,
-} from '../../components/settings/settingsTree';
+} from '../../components/settings/tree';
 import '../../components/settings/settings.css';
 
 const HIGHLIGHT_MS = 2600;
@@ -55,6 +56,17 @@ function useHighlight(): string | null {
   return leafId;
 }
 
+/** Skeletons, plus the shared live region that says when the server is slow to wake up. */
+function SettingsLoading() {
+  return (
+    <div className="st-page" aria-busy="true">
+      <SlowNote pending label="Loading your settings" />
+      <Skeleton height="3rem" radius="pill" />
+      <Skeleton height="22rem" radius="panel" />
+    </div>
+  );
+}
+
 /**
  * Waits for the app constants (safe defaults, strategy list, risky-setting rules) before it shows
  * anything, with the same loading and retry states as the rest of the page.
@@ -63,10 +75,7 @@ export default function SettingsPage() {
   const metaState = useMetaState();
   if (metaState.isPending) {
     return (
-      <div className="st-page" aria-busy="true">
-        <Skeleton height="3rem" radius="var(--radius-pill)" label="Loading your settings" />
-        <Skeleton height="22rem" radius="var(--radius-xl)" />
-      </div>
+      <SettingsLoading />
     );
   }
   if (!metaState.meta) {
@@ -115,10 +124,7 @@ function SettingsPageReady() {
 
   if (settingsQ.isPending) {
     return (
-      <div className="st-page" aria-busy="true">
-        <Skeleton height="3rem" radius="var(--radius-pill)" label="Loading your settings" />
-        <Skeleton height="22rem" radius="var(--radius-xl)" />
-      </div>
+      <SettingsLoading />
     );
   }
 

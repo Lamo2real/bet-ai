@@ -1,0 +1,156 @@
+/* Get the app page. Spacing on the 4 px grid, the shared glass card, Geist only. */
+.getapp-intro {
+  margin: 0;
+  max-inline-size: 62ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.getapp-primary__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.getapp-lead {
+  margin: 0;
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  max-inline-size: 60ch;
+}
+.getapp-lead__icon {
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: 2px;
+  color: var(--color-text-muted);
+}
+
+.getapp-system__downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  align-items: flex-start;
+}
+
+.getapp-dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: 22rem;
+}
+.getapp-dl .btn { align-self: flex-start; text-decoration: none; }
+.getapp-dl__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.getapp-dl__pending {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--skeleton-base);
+  color: transparent;
+  user-select: none;
+}
+.getapp-dl__soon {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--touch-min);
+  font-weight: 600;
+}
+.getapp-dl__soon-tag {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.getapp-updated {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+}
+
+.getapp-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--inset-fill);
+  border: var(--hairline) solid var(--color-line);
+}
+.getapp-note p { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.5; }
+.getapp-note .getapp-note__title { color: var(--color-text); font-weight: 600; font-size: var(--text-md); }
+
+.getapp-steps {
+  margin: 0;
+  padding-inline-start: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  line-height: 1.5;
+  max-inline-size: 62ch;
+}
+.getapp-note .getapp-steps { font-size: var(--text-sm); }
+
+.getapp-done { margin: 0; font-size: var(--text-md); font-weight: 600; }
+
+.getapp-browser { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+.getapp-browser p { margin: 0; line-height: 1.5; max-inline-size: 60ch; }
+
+.getapp-others { gap: var(--space-2); }
+.getapp-others .disclosure__panel > * + *,
+.getapp-others .disclosure p + .getapp-steps { margin-block-start: var(--space-3); }
+.getapp-others .getapp-system__downloads { padding-block: var(--space-2); }
+.getapp-foot {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.getapp-link { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.getapp-link:hover { color: var(--color-accent-hover); }
+
+/* Quiet one-line prompt on Home. */
+.getapp-prompt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.getapp-prompt__icon { flex: none; inline-size: 18px; block-size: 18px; }
+.getapp-prompt__text { flex: 1 1 auto; min-inline-size: 0; }
+.getapp-prompt a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+.getapp-prompt__close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.getapp-prompt__close:hover { background: var(--surface-hover); color: var(--color-text); }
+.getapp-prompt__close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.getapp-prompt__close svg { inline-size: 18px; block-size: 18px; }

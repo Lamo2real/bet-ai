@@ -1,0 +1,38 @@
+/* AI analyst panel on a pick (ADR 0020). */
+.ai-panel { display: grid; gap: var(--space-4); }
+.ai-panel__disclaimer { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.ai-panel__disclaimer svg { inline-size: 16px; block-size: 16px; stroke-width: 1.5; flex: none; }
+.ai-panel__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ai-panel__left { font-size: var(--text-sm); }
+.ai-panel__ask { display: grid; gap: var(--space-2); }
+.ai-panel__ask .field__hint { margin: 0; }
+.ai-panel__input {
+  /* Inside the shared Field (a column): full width, one line high. */
+  flex: none;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-line-strong);
+  background: var(--surface-track);
+  color: var(--color-text);
+  font: inherit;
+}
+.ai-panel__input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.ai-panel__error { margin: 0; color: var(--color-negative); }
+.ai-answer { display: grid; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: var(--hairline) solid var(--color-line); }
+.ai-answer__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ai-answer__kind { font-weight: var(--weight-medium); }
+.ai-answer__block { display: grid; gap: var(--space-2); }
+.ai-answer__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-md); font-weight: var(--weight-medium); }
+.ai-answer__list { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-1); }
+.ai-answer__label { font-weight: var(--weight-medium); }
+.ai-answer__by { margin: 0; font-size: var(--text-sm); }
+.ai-answer__note { color: var(--color-text-muted); font-size: var(--text-sm); }
+.ai-answer__question {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--color-line-strong);
+  color: var(--color-text-muted);
+}

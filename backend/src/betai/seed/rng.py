@@ -1,6 +1,6 @@
 """Small deterministic random generator so the DEMO world looks the same every time.
 
-Port of mulberry32 from apps/api/src/seed/random.ts. Only used to invent DEMO match statistics;
+mulberry32, kept so the DEMO world stays identical. Only used to invent DEMO match statistics;
 never for money (and these plain numbers are not money, so floats are fine here).
 """
 

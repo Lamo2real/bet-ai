@@ -12,7 +12,6 @@ Nothing here talks to a bookmaker.
 
 from __future__ import annotations
 
-import importlib
 import json
 import re
 from typing import Any
@@ -56,12 +55,13 @@ class SqsIntentHandoff:
 
     def _sqs(self) -> Any:
         if self._client is None:
-            # Imported lazily (like ``betai.db.session``): only the API on AWS ever sends.
-            boto3 = importlib.import_module("boto3")
-            config_cls = importlib.import_module("botocore.config").Config
+            # Imported here: only the API on AWS ever sends, so local runs and tests never load boto3.
+            import boto3
+            from botocore.config import Config
+
             # Well below the API Lambda timeout (29 s). Region comes from the Lambda environment.
             retries: Any = {"max_attempts": 2, "mode": "standard"}
-            config = config_cls(connect_timeout=2, read_timeout=5, retries=retries)
+            config = Config(connect_timeout=2, read_timeout=5, retries=retries)
             self._client = boto3.client("sqs", config=config)
         return self._client
 

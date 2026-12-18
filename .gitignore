@@ -241,3 +241,8 @@ apps/web/e2e/.artifacts/
 
 # Local embedded PostgreSQL data (backend/scripts/dev_db.py)
 backend/.data/
+
+# Tauri desktop shell (apps/desktop): generated schemas and build output
+/apps/desktop/src-tauri/gen/
+/apps/desktop/src-tauri/target/
+/apps/desktop/dist/

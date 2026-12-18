@@ -86,7 +86,11 @@ function planView(S, d, ox, oy, sc, vp, cfg) {
   // dimensions: top chain
   const yA = oy - 14, yB = oy - 32;
   const main = d.main;
-  if (vp === 'phone') {
+  if (!d.nav) {
+    // A screen outside the shell (sign-in): the gutter and the card only.
+    S.dimH(ox, X(main.x), yA, oy, oy, 'GP', { dx: -2 });
+    S.dimH(X(main.x), X(main.x + main.w), yA, oy, oy, 'W · FILL');
+  } else if (vp === 'phone') {
     S.dimH(ox, X(main.x), yA, oy, oy, 'GP', { dx: -2 });
     S.dimH(X(main.x), X(main.x + main.w), yA, oy, oy, 'W · FILL');
     S.dimH(X(main.x + main.w), ox + W, yA, oy, oy, 'GP');
@@ -134,11 +138,13 @@ function detailView(S, det, box, label, opts = {}) {
     if (kh <= 2) continue;
     const isAction = /btn|icon-button|chip/.test(k.name);
     const cls = k.depth === 1 ? (isAction ? 'hug' : 'slot') : isAction ? 'hug' : 'phantom';
-    S.rect(X(k.x), Y(k.y), k.w * sc, kh * sc, Math.min(k.radius, k.h / 2) * sc, cls);
-    if (k.depth === 1 && k.w * sc > 60 && kh * sc > 11) S.text(X(k.x) + 4, Y(k.y) + 9, slotName(k), 'slott', 'start');
+    // opts.backdrop: a full-size layer behind the slots (the sign-in picture), drawn without a label.
+    const backdrop = opts.backdrop?.test(k.name);
+    S.rect(X(k.x), Y(k.y), k.w * sc, kh * sc, Math.min(k.radius, k.h / 2) * sc, backdrop ? 'phantom' : cls);
+    if (!backdrop && k.depth === 1 && k.w * sc > 60 && kh * sc > 11) S.text(X(k.x) + 4, Y(k.y) + 9, slotName(k), 'slott', 'start');
   }
   const [pt, pr, , pl] = det.pad;
-  const d1 = kids.filter((k) => k.depth === 1);
+  const d1 = kids.filter((k) => k.depth === 1 && !opts.backdrop?.test(k.name));
   // padding
   const [cBlock, cStart, cEnd] = opts.padCodes ?? ['P1', 'P2', 'P2'];
   if (pt > 0 && d1.length) S.dimV(oy, Y(d1[0].y), ox - 12, ox, X(d1[0].x), cBlock, { side: 'l' });
@@ -273,7 +279,9 @@ function buildSheet(cfg) {
   if (cfg.nest) nestedCorner(S, 1000, 700, cfg.nest);
   radiusDetails(S, 975, 905, cfg.radii);
   // envelope + type
-  envelope(S, 1050, 470, cfg.shadow ?? TOKENS.shadow2, cfg.shadowCode ?? 'SHADOW-2');
+  // shadow: null = the screen has no shadow (flat surfaces): say so instead of drawing an envelope.
+  if (cfg.shadow === null) S.title(1135, 560, 'ENVELOPE · NONE', 'FLAT SURFACES · NO SHADOW');
+  else envelope(S, 1050, 470, cfg.shadow ?? TOKENS.shadow2, cfg.shadowCode ?? 'SHADOW-2');
   typeStrip(S, 1232, 720, [['T1', 60], ['T2', 24], ['T3', 19], ['T4', 16], ['T5', 12]]);
   // tables
   S.g('tables');
