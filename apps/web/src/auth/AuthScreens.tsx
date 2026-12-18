@@ -5,6 +5,7 @@ import { LiquidGlass } from '../components/glass/LiquidGlass';
 import { Button } from '../components/ui/Button';
 import { useAuth } from './AuthProvider';
 import './auth.css';
+import { APP_NAME } from '../brand';
 
 /** Plain-words copy for every screen in this file. */
 export const COPY = {
@@ -27,7 +28,7 @@ function AuthCard({ title, children, busy = false }: { title: string; children: 
     <main className="auth-screen" aria-busy={busy || undefined}>
       <LiquidGlass variant="panel" tint="strong" className="auth-card">
         <span className="brand-mark auth-card__mark" aria-hidden="true" />
-        <p className="auth-card__brand">bet-ai</p>
+        <p className="auth-card__brand">{APP_NAME}</p>
         <h1 className="auth-card__title" ref={headingRef} tabIndex={-1}>
           {title}
         </h1>

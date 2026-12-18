@@ -34,7 +34,7 @@ export function demoRecommendation(over: Partial<Recommendation> = {}): Recommen
       headline: 'Centre-back moved up front because two strikers are injured.',
       evidence: [
         { kind: 'FACT', text: 'Two Northbridge strikers are out injured.', source: 'DemoFeed news', observedAtUtc: iso(-60) },
-        { kind: 'INFERENCE', text: 'He trained with the attackers this week.', source: 'bet-ai model', observedAtUtc: iso(-30) },
+        { kind: 'INFERENCE', text: 'He trained with the attackers this week.', source: 'Edgeline model', observedAtUtc: iso(-30) },
       ],
     },
     market: {

@@ -15,6 +15,7 @@ import { CONNECTION_INFO } from '../../components/features/common/labels';
 import { formatClock } from '../../components/features/recommendation/recFormat';
 import { formatMoney, timeAgo } from '../../lib/format';
 import './accounts.css';
+import { APP_NAME } from '../../brand';
 
 const PRACTICE = 'Every bet is a paper bet (practice, no real money).';
 
@@ -155,7 +156,7 @@ export default function AccountsPage() {
   return (
     <PageStack>
       <Notice icon={<Lock />} title="Only practice accounts for now">
-        bet-ai can never move money on its own. {PRACTICE}
+        {APP_NAME} can never move money on its own. {PRACTICE}
       </Notice>
       {shown.length === 0 ? (
         <EmptyState

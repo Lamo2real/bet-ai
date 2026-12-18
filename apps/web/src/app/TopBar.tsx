@@ -15,6 +15,7 @@ import { usePresence } from '../lib/motion/usePresence';
 import { DUR } from '../lib/motion/tokens';
 import type { ViewportClass } from './useViewport';
 import { PaletteTrigger } from './palette/PaletteTrigger';
+import { APP_NAME } from '../brand';
 
 export interface RouteHandle {
   title: string;
@@ -28,7 +29,7 @@ function useRouteHandle(): RouteHandle {
     const h = matches[i]?.handle as Partial<RouteHandle> | undefined;
     if (h?.title) return { title: h.title, eyebrow: h.eyebrow };
   }
-  return { title: 'bet-ai' };
+  return { title: APP_NAME };
 }
 
 /** Explanations behind the PAPER and DEMO chips (tap, hover or focus). */

@@ -1,5 +1,5 @@
 /**
- * Simple drawn illustrations for "How bet-ai works". Decorative: the step text says the same thing, so
+ * Simple drawn illustrations for "How the app works". Decorative: the step text says the same thing, so
  * they are hidden from screen readers. One stroke weight (1.5), neutral hairlines, and amber spent on
  * exactly one signal element per drawing (the run line, our bar, the yes, the check).
  *

@@ -169,3 +169,6 @@ See `docs/ROADMAP.md` section 4 for the full list: paid football data and odds p
 - The DEMO world rebuilds when its tips expire (about 30 minutes), so a long-open browser tab can show expired tips.
 - On AWS paper bets are placed by the execution Lambda through the queue (ADR 0018), but that path was only tested with a fake SQS client. With the reconciliation schedule DISABLED, a queued bet whose message lands in the DLQ stays SUBMISSION_PENDING (blocking a second bet on that tip) until the job runs or a person resolves it (`docs/OPERATIONS.md` section 2.3a).
 - The scheduled reconciliation job for SUBMISSION_UNKNOWN is built but its schedule is DISABLED by default and has never run on AWS. Each run logs the `UnknownIntents` count and the age of the oldest unclear bet, and the `bet-ai-<stage>-stuck-bet` alarm fires when one stays unclear for more than 30 minutes; it only works while the schedule is enabled (no run means no data; missing data keeps the alarm's last state, so a failed or late run never clears it), and the metric path (Lambda JSON log fields read by a metric filter) has not been seen working on AWS yet. The Lambda errors alarm still fires when an intent cannot be checked.
+
+
+The app is shown to people as Edgeline (one constant, `apps/web/src/brand.ts`). Repository, infrastructure names and storage keys keep the working name bet-ai.

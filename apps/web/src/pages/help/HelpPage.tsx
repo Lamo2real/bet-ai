@@ -16,6 +16,7 @@ import {
 import { EDGE_TOPICS } from '../../lib/edgeTopics';
 import { GLOSSARY } from '../../lib/glossary';
 import { AGE_NOTE, LOSS_LIMIT_ADVICE, SUPPORT_CONTACTS, SUPPORT_INTRO } from '../../lib/responsibleGambling';
+import { APP_NAME } from '../../brand';
 
 const STEPS: { title: string; text: string; art: ReactNode }[] = [
   {
@@ -119,7 +120,7 @@ export default function HelpPage() {
         </BandSection>
       ) : null}
 
-      <BandSection id="how" title="How bet-ai works in 4 steps">
+      <BandSection id="how" title={`How ${APP_NAME} works in 4 steps`}>
         <ol className="help-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>

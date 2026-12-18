@@ -11,6 +11,7 @@ import { ADMIN_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LA
 import { useRouteTransition } from './useRouteTransition';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
+import { APP_NAME } from '../brand';
 
 /** Picks waiting. 0 until the overview loads, and a badge or count is never shown for 0. */
 function usePicksWaiting(): number {
@@ -113,7 +114,7 @@ export function BottomNav() {
           </ul>
         </div>
       </LiquidGlass>
-      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description="Everything else in bet-ai.">
+      <BottomSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" description={`Everything else in ${APP_NAME}.`}>
         <ul className="more-list">
           {palette ? (
             <li>
@@ -163,7 +164,7 @@ export function BottomNav() {
                 </span>
                 <span className="more-list__text">
                   <span className="more-list__label">Sign out</span>
-                  <span className="more-list__desc">Close bet-ai on this device.</span>
+                  <span className="more-list__desc">Close {APP_NAME} on this device.</span>
                 </span>
               </button>
             </li>
@@ -236,7 +237,7 @@ export function Sidebar() {
       <div className="sidebar__brand">
         <span className="brand-mark" aria-hidden="true" />
         <span className="sidebar__brand-text">
-          <span className="sidebar__brand-name">bet-ai</span>
+          <span className="sidebar__brand-name">{APP_NAME}</span>
           <span className="sidebar__brand-tag">The AI suggests. You decide.</span>
         </span>
       </div>
