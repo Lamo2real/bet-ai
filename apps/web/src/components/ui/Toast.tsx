@@ -149,7 +149,7 @@ function ToastView({
       }}
       variant="card"
       tint="strong"
-      className="toast"
+      className={item.description ? 'toast toast--stacked' : 'toast'}
       data-state={state}
       role={tone === 'negative' ? 'alert' : 'status'}
       onPointerEnter={pause}
