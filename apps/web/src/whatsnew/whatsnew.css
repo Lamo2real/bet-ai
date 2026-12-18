@@ -9,26 +9,62 @@
   line-height: var(--leading-display);
 }
 
-.wn-dialog { max-block-size: min(86dvh, 720px); display: flex; flex-direction: column; }
+/* The box is a little wider than other dialogs so each change reads in two or three lines. */
+.wn-dialog { inline-size: min(560px, 100%); max-block-size: min(86dvh, 720px); display: flex; flex-direction: column; }
+
+/* The list scrolls inside the box. Its own padding keeps the keyboard focus ring and the release
+   cards clear of each other, and the negative margin lines the cards up with the text above. */
 .wn-scroll {
   overflow-y: auto;
   min-block-size: 0;
   display: grid;
-  gap: var(--space-5);
-  padding-inline-end: var(--space-2);
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--radius-lg);
+  scroll-padding-block: var(--space-2);
+  overscroll-behavior: contain;
 }
-.wn-release { display: grid; gap: var(--space-3); }
-.wn-release__title { font-size: var(--text-md); font-weight: var(--weight-semibold); }
-.wn-release__title time { color: var(--color-text-muted); font-weight: var(--weight-regular); margin-inline-end: var(--space-2); }
-.wn-list { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
-.wn-change { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; }
-.wn-change__title { font-weight: var(--weight-semibold); }
-.wn-change__plain { font-size: var(--text-sm); color: var(--color-text-muted); }
+.wn-scroll:focus { outline: none; }
+.wn-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--color-focus); }
+
+/* Each update is its own quiet card: the date small and muted, then the update's name. */
+.wn-release {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--inset-fill);
+  border: 1px solid var(--color-line);
+}
+.wn-release__title { font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: 1.3; text-wrap: balance; }
+.wn-release__title time {
+  display: block;
+  margin-block-end: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+.wn-list { display: grid; gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
+/* The label column has a fixed width so every change title starts on the same line. */
+.wn-change { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); column-gap: var(--space-3); align-items: baseline; }
+.wn-change__text { display: grid; gap: var(--space-1); }
+.wn-change__title { font-weight: var(--weight-semibold); line-height: 1.35; }
+.wn-change__plain { font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-muted); text-wrap: pretty; max-inline-size: 60ch; }
+
+@media (max-width: 480px) {
+  .wn-release { padding: var(--space-4); }
+  /* On a narrow phone the label sits above the title so the text keeps its full width. */
+  .wn-change { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); }
+  .wn-change > .wn-kind { justify-self: start; }
+}
 
 /* The label is a word (never colour alone): New, Better, Removed, Fixed. */
 .wn-kind {
   display: inline-block;
   min-inline-size: 4.5em;
+  justify-self: start;
   padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
@@ -93,4 +129,3 @@
 @media (prefers-reduced-motion: reduce) {
   [data-whatsnew-focus] { animation: none; }
 }
-.wn-scroll:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-18-whats-new-cards",
+    "date": "2026-12-18",
+    "title": "A calmer What's new box",
+    "changes": [
+      {
+        "id": "whatsnew-cards",
+        "kind": "fixed",
+        "title": "What's new reads more easily",
+        "plain": "Each update in the What's new box now sits on its own card with room around the text, the date above its name. The box no longer opens with a bright line pressed against the text."
+      }
+    ]
+  },
+  {
     "id": "2026-12-18-new-name",
     "date": "2026-12-18",
     "title": "A new name: Edgeline",
