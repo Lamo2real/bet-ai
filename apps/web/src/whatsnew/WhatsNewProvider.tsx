@@ -194,8 +194,11 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
   const titleId = useId();
   const descId = useId();
   const primaryRef = useRef<HTMLButtonElement>(null);
+  // With no Show me button, focus starts on Close, not on the scrollable list (which would light up its ring on open).
+  const closeRef = useRef<HTMLButtonElement>(null);
   const { mounted, state, ref } = usePresence<HTMLDivElement>(open, { exitMs: DUR.exit });
-  useFocusTrap(ref, mounted && state === 'open', { onEscape: onClose, initialFocus: primaryRef });
+  const hasShowMe = view ? Boolean(showMeLabel(view.releases.flatMap((r) => showable(r.changes)))) : false;
+  useFocusTrap(ref, mounted && state === 'open', { onEscape: onClose, initialFocus: hasShowMe ? primaryRef : closeRef });
   useScrollLock(mounted);
   useModalOverlayFlag(mounted);
   useEscapeWhile(mounted && state === 'entering', onClose);
@@ -254,7 +257,7 @@ function WhatsNewDialog({ shown, onClose, onShowMe }: { shown: Shown | null; onC
             ))}
           </div>
           <div className="dialog__actions">
-            <Button variant="secondary" onClick={onClose}>
+            <Button ref={closeRef} variant="secondary" onClick={onClose}>
               Close
             </Button>
             {showLabel ? (
