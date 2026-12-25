@@ -17,7 +17,8 @@ import { Layers, OctagonX, Waves } from 'lucide-react';
 import { getMeta } from '../../api/meta';
 import type { Settings } from '../../api/types';
 import { ORCHARD_TITLE, SETTINGS_PATH_SEPARATOR, findLeaf, searchLeaves, treeHref, type OrchardId } from '../../components/settings/tree';
-import { PALETTE_PAGES, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
+import { isPhoneAppOpen } from '../../pages/getapp/phoneApp';
+import { GET_APP_ITEM, PALETTE_PAGES, STOP_LEAF_PATH, isActive, type NavItem } from '../nav';
 
 /** The only settings the palette may change. Both are appearance settings. */
 export const PREFERENCE_PATHS = ['appearance.motion', 'appearance.glass'] as const;
@@ -107,7 +108,9 @@ function pageScore(item: NavItem, q: string, words: string[]): number {
 function pageItems(query: string, pathname: string): PageItem[] {
   const q = norm(query);
   const words = q ? q.split(' ') : [];
-  const scored = PALETTE_PAGES.map((item, i) => ({
+  // Running from the phone's own icon: there is nothing left to get.
+  const pages = isPhoneAppOpen() ? PALETTE_PAGES.filter((p) => p.key !== GET_APP_ITEM.key) : PALETTE_PAGES;
+  const scored = pages.map((item, i) => ({
     item,
     i,
     score: q ? pageScore(item, q, words) : 1,

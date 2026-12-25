@@ -206,6 +206,16 @@ describe('navigation by screen width', () => {
     }
   });
 
+  it.each([390, 1024])('on a phone or tablet that has the app, Get the app is gone at %i px', async (w) => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16; Pixel 10) Chrome/143.0.0.0 Mobile Safari/537.36');
+    localStorage.setItem('bet-ai:phone-app', '1');
+    renderAt(w);
+    if (w === 390) await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.queryByRole('link', { name: /Get (the )?app/ })).toBeNull();
+    localStorage.removeItem('bet-ai:phone-app');
+    vi.restoreAllMocks();
+  });
+
   it('the rail mark links home too and never takes the current page mark', () => {
     renderAt(1024);
     const nav = screen.getByRole('navigation', { name: 'Main' });

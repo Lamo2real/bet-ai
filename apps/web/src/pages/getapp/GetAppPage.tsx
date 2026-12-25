@@ -1,12 +1,14 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Download, ExternalLink, Monitor, Smartphone } from 'lucide-react';
+import { Download, ExternalLink, Monitor } from 'lucide-react';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { PageStack, Section } from '../../components/features/common/Page';
 import { useTimeZone } from '../../components/features/common/hooks';
 import { Button } from '../../components/ui/Button';
 import { Disclosure } from '../../components/ui/Disclosure';
 import { promptInstall, useInstallPrompt } from '../../lib/installPrompt';
-import { detectBrowser, detectPlatform, isIosChrome, isMobile, runningAs, type Browser, type Platform } from './platform';
+import { detectBrowser, detectPlatform, isMobile, runningAs, type Browser, type Platform } from './platform';
+import { PhoneGuide, PhoneSteps } from './PhoneGuide';
+import { guideFor } from './phoneApp';
 import {
   FILE_NAMES,
   RELEASE_PAGE,
@@ -207,35 +209,6 @@ function FirstOpenSteps({ system }: { system: 'mac' | 'windows' }) {
   );
 }
 
-function HomeScreenSteps({ platform, browser, iosChrome = false }: { platform: Platform; browser: Browser; iosChrome?: boolean }) {
-  if (platform === 'android') {
-    return (
-      <ol className="getapp-steps">
-        <li>{browser === 'chromium' ? 'Keep Edgeline open here in Chrome.' : 'Open Edgeline in Chrome.'}</li>
-        <li>Tap the menu (three dots) at the top right.</li>
-        <li>Tap Add to Home screen, or Install app, then Install.</li>
-      </ol>
-    );
-  }
-  if (iosChrome) {
-    return (
-      <ol className="getapp-steps">
-        <li>Tap Share at the top right of Chrome (iOS 16.4 or newer). On an older iOS, open Edgeline in Safari instead.</li>
-        <li>Tap Add to Home Screen. You may need to scroll the list or tap More first.</li>
-        <li>Tap Add. Edgeline now opens from its icon, in its own window.</li>
-      </ol>
-    );
-  }
-  return (
-    <ol className="getapp-steps">
-      <li>{browser === 'safari' ? 'Keep Edgeline open here in Safari.' : 'Open Edgeline in Safari.'}</li>
-      <li>Tap Share (the square with an arrow pointing up).</li>
-      <li>Tap Add to Home Screen. You may need to scroll the list or tap More first.</li>
-      <li>Tap Add. Edgeline now opens from its icon, in its own window.</li>
-    </ol>
-  );
-}
-
 function BrowserInstall({ platform, browser }: { platform: Platform; browser: Browser }) {
   const state = useInstallPrompt();
   const [declined, setDeclined] = useState(false);
@@ -273,17 +246,6 @@ function BrowserInstall({ platform, browser }: { platform: Platform; browser: Br
     );
   }
   return <p>This browser cannot install web apps. Use the download for your computer, or open Edgeline in Chrome, Edge or Safari.</p>;
-}
-
-/** Android Chrome can also install in one tap. Shown only when the browser offers it. */
-function OneTapInstall() {
-  const state = useInstallPrompt();
-  if (state !== 'available') return null;
-  return (
-    <Button variant="secondary" onClick={() => void promptInstall()}>
-      Install in one tap
-    </Button>
-  );
 }
 
 function SystemBlock({ system, release, primary }: { system: 'mac' | 'windows' | 'linux'; release: DesktopRelease | undefined; primary: boolean }) {
@@ -340,12 +302,11 @@ const BROWSER_INSTALL_TEXT: Record<'mac' | 'other', string> = {
 };
 
 export default function GetAppPage() {
-  const { platform, browser, mode, iosChrome } = useMemo(
+  const { platform, browser, mode } = useMemo(
     () => ({
       platform: detectPlatform(navigator),
       browser: detectBrowser(navigator),
       mode: runningAs(),
-      iosChrome: isIosChrome(navigator),
     }),
     [],
   );
@@ -356,11 +317,13 @@ export default function GetAppPage() {
 
   return (
     <PageStack className="getapp">
-      <p className="getapp-intro">
-        The same Edgeline, in its own window with its own icon. Same account, same picks, same limits. It needs an internet connection and shows the same prices as the website.
-      </p>
+      {mobile ? null : (
+        <p className="getapp-intro">
+          The same Edgeline, in its own window with its own icon. Same account, same picks, same limits. It needs an internet connection and shows the same prices as the website.
+        </p>
+      )}
 
-      <Section id="this-device" title={mobile ? `Edgeline on your ${SYSTEM_NAME[platform]}` : desktopSystem ? `Edgeline for ${SYSTEM_NAME[platform]}` : 'Edgeline on this device'}>
+      <Section id="this-device" title={mobile ? `Put Edgeline on your ${platform === 'android' ? 'phone' : SYSTEM_NAME[platform]}` : desktopSystem ? `Edgeline for ${SYSTEM_NAME[platform]}` : 'Edgeline on this device'}>
         <Panel className="getapp-primary">
           <div data-whatsnew="get-app" className="getapp-primary__inner">
             {mode === 'desktop-app' ? (
@@ -373,14 +336,7 @@ export default function GetAppPage() {
             ) : mode === 'installed' ? (
               <p className="getapp-done">Edgeline is installed on this device. You are using it now.</p>
             ) : mobile ? (
-              <>
-                <p className="getapp-lead">
-                  <Smartphone aria-hidden="true" className="getapp-lead__icon" />
-                  There is no store app. Add Edgeline to your Home Screen instead: it opens from its own icon, full screen.
-                </p>
-                <HomeScreenSteps platform={platform} browser={browser} iosChrome={iosChrome} />
-                <OneTapInstall />
-              </>
+              <PhoneGuide kind={guideFor(navigator)} />
             ) : desktopSystem ? (
               <>
                 <p className="getapp-lead">
@@ -436,14 +392,14 @@ export default function GetAppPage() {
           ))}
           {platform !== 'iphone' && platform !== 'ipad' ? (
             <Disclosure summary="iPhone and iPad">
-              <p>There is no App Store app. Add Edgeline to your Home Screen:</p>
-              <HomeScreenSteps platform="iphone" browser="other" />
+              <p>On your iPhone or iPad, open {window.location.origin} in Safari. Then:</p>
+              <PhoneSteps kind="iphone-safari" />
             </Disclosure>
           ) : null}
           {platform !== 'android' ? (
             <Disclosure summary="Android">
-              <p>There is no Play Store app. Add Edgeline to your Home screen:</p>
-              <HomeScreenSteps platform="android" browser="chromium" />
+              <p>On your Android phone, open {window.location.origin} in Chrome. Then:</p>
+              <PhoneSteps kind="android-chrome" />
             </Disclosure>
           ) : null}
           <p className="getapp-foot">

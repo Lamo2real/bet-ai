@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import GetAppPage from './GetAppPage';
 import { GetAppPrompt } from './GetAppPrompt';
+import { watchPhoneApp } from './phoneApp';
 import { FILE_NAMES, RELEASE_API, RELEASE_PAGE } from './release';
 
 const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15';
@@ -119,13 +120,19 @@ describe('Get the app', () => {
     expect(within(primary).getByRole('link', { name: /^Windows installer for workplaces \(MSI\) on GitHub/ })).toHaveAttribute('href', RELEASE_PAGE);
   });
 
-  it('on an iPhone: Add to Home Screen steps, no download button', async () => {
+  it('on an iPhone: numbered steps, no download button', async () => {
     setUserAgent(IPHONE, 5);
     stubRelease([FILE_NAMES['mac-dmg']]);
     renderPage();
-    expect(screen.getByRole('heading', { name: 'Edgeline on your iPhone' })).toBeInTheDocument();
-    expect(screen.getAllByText(/Add to Home Screen/).length).toBeGreaterThan(0);
-    const primary = screen.getByRole('heading', { name: 'Edgeline on your iPhone' }).closest('section')!;
+    expect(screen.getByRole('heading', { name: 'Put Edgeline on your iPhone' })).toBeInTheDocument();
+    const primary = screen.getByRole('heading', { name: 'Put Edgeline on your iPhone' }).closest('section')!;
+    expect(within(primary).getAllByRole('listitem').map((li) => li.querySelector('.phone-step__title')?.textContent)).toEqual([
+      'Tap the three dots in Safari',
+      'Tap Share',
+      'Tap Add to Home Screen',
+      'Tap Add',
+      'Open Edgeline from its new icon',
+    ]);
     expect(within(primary).queryByRole('link')).toBeNull();
     // The Home Screen steps are the browser install on a phone: no second, contradicting section.
     expect(screen.queryByRole('heading', { name: 'Install from your browser' })).toBeNull();
@@ -157,7 +164,7 @@ describe('Get the app', () => {
     setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.0.0 Mobile/15E148 Safari/604.1');
     stubRelease([]);
     renderPage();
-    expect(screen.getByText(/Tap Share at the top right of Chrome \(iOS 16\.4 or newer\)/)).toBeInTheDocument();
+    expect(screen.getByText(/pointing up, to the right of the address bar/)).toBeInTheDocument();
   });
 
   it('inside the desktop app it says so', () => {
@@ -167,6 +174,45 @@ describe('Get the app', () => {
     renderPage();
     expect(screen.getByText('You are already using the Edgeline app, version 0.1.0.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Install from your browser' })).toBeNull();
+  });
+});
+
+describe('once the app is on the phone', () => {
+  it('the guide goes away when the person says it is there, and can come back', async () => {
+    setUserAgent(IPHONE, 5);
+    stubRelease([]);
+    renderPage(
+      <>
+        <GetAppPrompt />
+        <GetAppPage />
+      </>,
+    );
+    expect(screen.getByRole('link', { name: 'Show me how' })).toHaveAttribute('href', '/get-app');
+    await userEvent.click(screen.getByRole('button', { name: "It's on my phone" }));
+    expect(screen.queryByRole('link', { name: 'Show me how' })).toBeNull();
+    expect(screen.queryByText('Tap Share')).toBeNull();
+    expect(screen.getByText(/Edgeline is on your phone/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show the steps again' }));
+    expect(screen.getByText('Tap Share')).toBeInTheDocument();
+  });
+
+  it('the browser saying so is enough', async () => {
+    setUserAgent(IPHONE, 5);
+    stubRelease([]);
+    watchPhoneApp();
+    renderPage(<GetAppPrompt />);
+    expect(screen.getByRole('link', { name: 'Show me how' })).toBeInTheDocument();
+    act(() => void window.dispatchEvent(new Event('appinstalled')));
+    expect(screen.queryByRole('link', { name: 'Show me how' })).toBeNull();
+  });
+
+  it('a browser that cannot add it says which one can, with the address to copy', () => {
+    setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 400.0', 5);
+    stubRelease([]);
+    renderPage();
+    expect(screen.getByText('Open Safari')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "It's on my phone" })).toBeNull();
   });
 });
 

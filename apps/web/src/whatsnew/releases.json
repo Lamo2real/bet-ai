@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-25-phone-guide",
+    "date": "2026-12-25",
+    "title": "Edgeline on your phone, step by step",
+    "changes": [
+      {
+        "id": "phone-guide",
+        "kind": "improved",
+        "title": "Put the app on your phone",
+        "plain": "Get the app now shows every tap, one by one, for your own phone and browser, with a picture of each button. Once the app is on your phone, the guide goes away.",
+        "path": "/get-app",
+        "anchor": "get-app"
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-click-sounds",
     "date": "2026-12-25",
     "title": "Buttons you can hear",

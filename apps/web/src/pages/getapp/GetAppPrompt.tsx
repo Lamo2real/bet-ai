@@ -1,14 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { MonitorDown, RefreshCw, Smartphone, X } from 'lucide-react';
+import { LiquidGlass } from '../../components/glass/LiquidGlass';
+import { LinkButton } from '../../components/ui/LinkButton';
 import { detectPlatform, isMobile, runningAs } from './platform';
 import { isNewerVersion, useDesktopRelease } from './release';
 import { useDownloaded, useTopBarDownload } from './directDownload';
+import { usePhoneApp } from './phoneApp';
 import { useMediaQuery } from '../../app/useMediaQuery';
 import { PHONE_QUERY } from '../../app/breakpoints';
 import './getapp.css';
 
 const DISMISS_KEY = 'betai.getAppPrompt.dismissed';
+const PHONE_DISMISS_KEY = 'bet-ai:phone-card-closed';
 const UPDATE_DISMISS_KEY = 'betai.appUpdatePrompt.dismissed';
 
 function read(key: string): string | null {
@@ -62,8 +66,40 @@ function AppUpdatePrompt() {
   );
 }
 
+/** On a phone or tablet: a card that leads to the step-by-step guide. Gone once the app is on the phone. */
+function PhoneCard() {
+  const has = usePhoneApp();
+  const [closed, setClosed] = useState(() => read(PHONE_DISMISS_KEY) === '1');
+  if (has || closed) return null;
+  return (
+    <LiquidGlass as="aside" variant="card" className="f-panel phone-card" aria-label="Get the app">
+      <div className="phone-card__head">
+        <Smartphone className="getapp-lead__icon" aria-hidden="true" />
+        <div className="phone-card__words">
+          <p className="phone-card__title">Put Edgeline on your phone</p>
+          <p className="phone-card__text">Open it from its own icon, like any other app. We show you each tap.</p>
+        </div>
+        <button
+          type="button"
+          className="getapp-prompt__close"
+          aria-label="Hide this tip"
+          onClick={() => {
+            write(PHONE_DISMISS_KEY, '1');
+            setClosed(true);
+          }}
+        >
+          <X aria-hidden="true" />
+        </button>
+      </div>
+      <LinkButton to="/get-app" variant="primary" block>
+        Show me how
+      </LinkButton>
+    </LiquidGlass>
+  );
+}
+
 /**
- * One quiet line on Home that points to Get the app. In a browser tab it suggests the app; in the
+ * On a phone or tablet: the card above. On a computer: one quiet line on Home that points to Get the app. In a browser tab it suggests the app; in the
  * desktop app it says when a newer version is out; in an installed web app it shows nothing. Gone
  * for good once closed on this device, or once the desktop app was downloaded from this browser. On a
  * computer it also stays away while the top bar offers the download, so there is one prompt, not two.
@@ -76,24 +112,22 @@ export function GetAppPrompt() {
   // The top bar has no download in the phone layout (a narrow window), so the tip stays there.
   const phoneLayout = useMediaQuery(PHONE_QUERY);
   if (mode === 'desktop-app') return <AppUpdatePrompt />;
-  if (hidden || mode !== 'browser') return null;
+  if (mode !== 'browser') return null;
   const platform = detectPlatform(navigator);
-  const mobile = isMobile(platform);
-  // The desktop app was already downloaded from this browser: nothing left to suggest on a computer.
-  if (downloaded && !mobile) return null;
-  if (inTopBar && !mobile && !phoneLayout) return null;
+  if (isMobile(platform)) return <PhoneCard />;
+  if (hidden) return null;
+  // The desktop app was already downloaded from this browser: nothing left to suggest.
+  if (downloaded) return null;
+  if (inTopBar && !phoneLayout) return null;
   const text =
     platform === 'mac'
       ? 'Use Edgeline in its own window on your Mac.'
       : platform === 'windows'
         ? 'Use Edgeline in its own window on Windows.'
-        : mobile
-          ? 'Add Edgeline to your Home Screen.'
-          : 'Use Edgeline in its own window.';
-  const Icon = mobile ? Smartphone : MonitorDown;
+        : 'Use Edgeline in its own window.';
   return (
     <Tip
-      icon={<Icon className="getapp-prompt__icon" aria-hidden="true" />}
+      icon={<MonitorDown className="getapp-prompt__icon" aria-hidden="true" />}
       onClose={() => {
         write(DISMISS_KEY, '1');
         setHidden(true);

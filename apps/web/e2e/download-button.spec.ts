@@ -56,7 +56,7 @@ for (const s of SYSTEMS) {
       expect((await download).suggestedFilename()).toBe(s.file);
 
       await expect(topBar(page).getByRole('link', { name: /^Download/ })).toHaveCount(0);
-      await expect(page.getByText('Open the file to install bet-ai.')).toBeVisible();
+      await expect(page.getByText('Open the file to install Edgeline.')).toBeVisible();
       // The chips do not slide under the pointer, so no tooltip opens by itself.
       await page.waitForTimeout(500);
       await expect(topBar(page).getByRole('tooltip')).toHaveCount(0);

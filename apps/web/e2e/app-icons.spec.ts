@@ -26,7 +26,7 @@ test.describe('brand icons and the desktop app', () => {
     await expect(head.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
     await expect(head.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
     await expect(head.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#07080b');
-    await expect(head.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'bet-ai');
+    await expect(head.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content', 'Edgeline');
     // No inline data URL favicon left over from the old mark.
     await expect(head.locator('link[rel="icon"][href^="data:"]')).toHaveCount(0);
   });
@@ -46,8 +46,8 @@ test.describe('brand icons and the desktop app', () => {
       icons: { src: string; sizes: string; type: string; purpose: string }[];
     };
     expect(manifest).toMatchObject({
-      name: 'bet-ai',
-      short_name: 'bet-ai',
+      name: 'Edgeline',
+      short_name: 'Edgeline',
       start_url: '/',
       scope: '/',
       display: 'standalone',
@@ -96,14 +96,14 @@ test.describe('brand icons and the desktop app', () => {
     expect([body.readUInt16LE(0), body.readUInt16LE(2), body.readUInt16LE(4)]).toEqual([0, 1, 3]);
   });
 
-  test('the sidebar and the rail show the mark as a link home named "bet-ai, Home"', async ({ page }) => {
+  test('the sidebar and the rail show the mark as a link home named "Edgeline, Home"', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openPage(page, '/picks', 'Picks');
     const sidebar = page.getByRole('navigation', { name: 'Main' });
-    const brand = sidebar.getByRole('link', { name: 'bet-ai, Home', exact: true });
+    const brand = sidebar.getByRole('link', { name: 'Edgeline, Home', exact: true });
     await expect(brand).toBeVisible();
     await expect(brand.locator('svg.brand-mark rect')).toHaveCount(2);
-    await expect(brand).toContainText('bet-ai');
+    await expect(brand).toContainText('Edgeline');
     // The mark is 16 px tall on whole-pixel modules, and its word sits on the 44 px link.
     const mark = (await brand.locator('svg.brand-mark').boundingBox())!;
     expect([mark.width, mark.height]).toEqual([18, 16]);
@@ -113,7 +113,7 @@ test.describe('brand icons and the desktop app', () => {
 
     await page.setViewportSize({ width: 1024, height: 768 });
     await expect(page.locator('nav.nav-rail')).toBeVisible();
-    const railBrand = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'bet-ai, Home', exact: true });
+    const railBrand = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Edgeline, Home', exact: true });
     await expect(railBrand).toBeVisible();
     const railMark = (await railBrand.locator('svg.brand-mark').boundingBox())!;
     expect([railMark.width, railMark.height]).toEqual([27, 24]);
