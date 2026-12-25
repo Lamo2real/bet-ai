@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import type { CognitoConfig } from './config';
@@ -280,6 +280,53 @@ describe('SignInFlow (in-app sign-in)', () => {
     noSecretsStored(storage);
   });
 
+  it('says the new password is saved before the code app step, and never asks for the temporary one again', async () => {
+    window.history.replaceState(null, '', '/?email=owner@example.test');
+    try {
+      let timedOut = false;
+      inApp([owner({ password: 'Temp-pass-123456!', temporary: true, totp: 'setup' })], (c) => ({
+        ...c,
+        finishTotpSetup: async () => {
+          timedOut = true;
+          throw new CognitoError('NotAuthorizedException', 'Invalid session for the user, session is expired.', 400);
+        },
+      }));
+      await userEvent.type(screen.getByLabelText('Password'), 'Temp-pass-123456!');
+      await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      await screen.findByRole('heading', { level: 1, name: 'Choose your own password' });
+      await userEvent.type(screen.getByLabelText('New password'), 'Reading-desk-42!');
+      await userEvent.type(screen.getByLabelText('Type it again'), 'Reading-desk-42!');
+      await userEvent.click(screen.getByRole('button', { name: 'Save password' }));
+      await screen.findByRole('heading', { level: 1, name: 'Add a sign-in code app' });
+      expect(screen.getByText('Your new password is saved')).toBeInTheDocument();
+      await userEvent.type(await screen.findByLabelText('6-digit code'), '123456');
+      await userEvent.click(screen.getByRole('button', { name: 'Turn on codes' }));
+      expect(await screen.findByText('Your new password is saved. Sign in with your new password.')).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent('That took too long.');
+      expect(timedOut).toBe(true);
+
+      // A reload of the same tab.
+      cleanup();
+      inApp([owner()]);
+      expect(screen.getByRole('status')).toHaveTextContent('Sign in with your new password.');
+      expect(screen.queryByText(/temporary password/)).not.toBeInTheDocument();
+      // Once signed in, the note is gone.
+      await userEvent.type(screen.getByLabelText('Password'), 'Reading-desk-42!');
+      await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      await screen.findByRole('heading', { level: 1, name: 'The app' });
+      expect(window.sessionStorage.getItem('betai.newPasswordSaved')).toBeNull();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('the code screen says what to do after losing the phone', async () => {
+    inApp([owner({ totp: 'on' })]);
+    await signIn('owner@example.test', 'Reading-desk-42!');
+    await screen.findByRole('heading', { level: 1, name: 'Enter your sign-in code' });
+    expect(screen.getByText('Lost your phone? Ask the person who added you.')).toBeInTheDocument();
+  });
+
   it('a sign-in code from the authenticator app, with the plain wrong-code message', async () => {
     inApp([owner({ totp: 'on' })]);
     await signIn('owner@example.test', 'Reading-desk-42!');
@@ -301,6 +348,9 @@ describe('SignInFlow (in-app sign-in)', () => {
     await signIn('owner@example.test', 'Reading-desk-42!');
     await screen.findByRole('heading', { level: 1, name: 'Add a sign-in code app' });
     expect(await screen.findByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    // On a computer there is no phone button, so the key is not an "or". An app is named.
+    expect(screen.getByText('Type this key into your authenticator app')).toBeInTheDocument();
+    expect(screen.getByText(/On iPhone, use the Passwords app\. On other phones, use Google Authenticator\./)).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('6-digit code'), '123456');
     await userEvent.click(screen.getByRole('button', { name: 'Turn on codes' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'The app' })).toBeInTheDocument();

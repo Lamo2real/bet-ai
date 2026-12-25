@@ -129,23 +129,33 @@ class KeyAdmin:
 
     def put(self, provider: AiProvider, key: str) -> dict[str, Any]:
         self.c.put_secret_value(SecretId=self._id(provider), SecretString=key)
-        self._drop_previous(provider)
-        self.c.tag_resource(
-            SecretId=self._id(provider),
-            Tags=[{"Key": TAG_STATE, "Value": "set"}, {"Key": TAG_LAST4, "Value": key[-4:]}],
-        )
-        self._publish_state(provider, True)
-        return self.status(provider)
+        return self._finish(provider, True, key[-4:], "saved")
 
     def clear(self, provider: AiProvider) -> dict[str, Any]:
         self.c.put_secret_value(SecretId=self._id(provider), SecretString=BLANK)
-        self._drop_previous(provider)
-        self.c.tag_resource(
-            SecretId=self._id(provider),
-            Tags=[{"Key": TAG_STATE, "Value": "not-set"}, {"Key": TAG_LAST4, "Value": ""}],
-        )
-        self._publish_state(provider, False)
-        return self.status(provider)
+        return self._finish(provider, False, "", "removed")
+
+    def _finish(self, provider: AiProvider, is_set: bool, last4: str, done: str) -> dict[str, Any]:
+        """The steps after the value was written. A failure here must not claim nothing changed."""
+        try:
+            self._drop_previous(provider)
+            self.c.tag_resource(
+                SecretId=self._id(provider),
+                Tags=[
+                    {"Key": TAG_STATE, "Value": "set" if is_set else "not-set"},
+                    {"Key": TAG_LAST4, "Value": last4},
+                ],
+            )
+            self._publish_state(provider, is_set)
+            return self.status(provider)
+        except Exception as e:  # noqa: BLE001
+            # Only the error type: an error text could repeat what was sent.
+            log.error("ai key %s for %s, but its status failed: %s", done, provider, type(e).__name__)
+            raise Refused(
+                500,
+                "INTERNAL",
+                f"The key was {done}, but we could not update its status. Press the button again.",
+            ) from None
 
 
 def _reply(status: int, body: Any) -> dict[str, Any]:

@@ -10,7 +10,16 @@ import { reportFailure } from '../lib/soundFeedback';
 import { APP_NAME } from '../brand';
 import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
-import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
+import {
+  forgetInviteEmail,
+  forgetNewPasswordSaved,
+  inviteEmailFromSearch,
+  recallInviteEmail,
+  recallNewPasswordSaved,
+  rememberInviteEmail,
+  rememberNewPasswordSaved,
+  stripInviteEmail,
+} from './inviteLink';
 import { flowReducer, initialFlow, type FlowAction, type FlowState } from './authFlow';
 import { AUTH_ERRORS, mapError, type AuthStepName, type MappedError } from './cognito/errors';
 import { CognitoError } from './cognito/idp';
@@ -52,18 +61,24 @@ export const COPY = {
   savePassword: 'Save password',
   saving: 'Saving',
   savedToast: 'Your new password is saved',
+  /** Shown on the sign-in screen when the password was saved but the sign-in did not finish. */
+  savedSignIn: 'Your new password is saved. Sign in with your new password.',
   rulesHeading: 'Your password needs',
 
   totpTitle: 'Enter your sign-in code',
   totpBody: 'Open your authenticator app and type the 6-digit code for Edgeline.',
+  lostPhone: 'Lost your phone? Ask the person who added you.',
   code6: '6-digit code',
   continue: 'Continue',
   checking: 'Checking',
 
   setupTitle: 'Add a sign-in code app',
-  setupBody: 'Edgeline asks for a code from an app on your phone each time you sign in.',
+  setupBody:
+    'Edgeline asks for a code from an app on your phone each time you sign in. On iPhone, use the Passwords app. On other phones, use Google Authenticator.',
   setupPhone: 'Add to my phone',
-  setupKeyLabel: 'Or type this key in your authenticator app',
+  setupKeyLabel: 'Type this key into your authenticator app',
+  /** Under the phone button, where there is a first way for this to be the "or" of. */
+  setupKeyLabelOr: 'Or type this key into your authenticator app',
   copyKey: 'Copy key',
   copied: 'Copied',
   setupLoading: 'Getting your key',
@@ -481,12 +496,17 @@ export function SignInFlow() {
     }
   }, [invited]);
   const [state, dispatch] = useFlow(initialFlow(auth.notice, invited ?? ''));
+  /** The email whose own password is saved although the sign-in is not finished, or null. */
+  const [savedFor, setSavedFor] = useState(recallNewPasswordSaved);
+  const email = state.email.trim().toLowerCase();
+  const passwordSaved = savedFor !== null && (email === '' || email === savedFor);
 
   /** Tokens go to the session, anything else to the next step. */
   const handleStep = useCallback(
     (step: AuthStep, toast?: string) => {
       if (step.kind === 'tokens') {
         forgetInviteEmail();
+        forgetNewPasswordSaved();
         if (toast) toasts?.toast({ title: toast, tone: 'positive' });
         auth.adoptTokens(step.tokens);
         return;
@@ -507,7 +527,17 @@ export function SignInFlow() {
 
   switch (state.step) {
     case 'signIn':
-      return <SignInStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} invited={invited !== null} />;
+      return (
+        <SignInStep
+          state={state}
+          dispatch={dispatch}
+          client={client}
+          onStep={handleStep}
+          fail={fail}
+          invited={invited !== null}
+          passwordSaved={passwordSaved}
+        />
+      );
     case 'newPassword':
       return (
         <NewPasswordStep
@@ -516,7 +546,14 @@ export function SignInFlow() {
           onSubmit={async (pw) => {
             dispatch({ type: 'busy' });
             try {
-              handleStep(await client.answerNewPassword(state.challenge!, pw), COPY.savedToast);
+              const step = await client.answerNewPassword(state.challenge!, pw);
+              // More steps to come: the password is already saved, so say so and keep saying it.
+              if (step.kind !== 'tokens') {
+                const owner = (state.challenge!.email || state.email).trim().toLowerCase();
+                rememberNewPasswordSaved(owner);
+                setSavedFor(owner);
+              }
+              handleStep(step, COPY.savedToast);
             } catch (err) {
               return fail(err, 'newPassword');
             }
@@ -528,6 +565,7 @@ export function SignInFlow() {
       return (
         <CodeStep
           state={state}
+          passwordSaved={passwordSaved}
           onBack={back}
           onSubmit={async (code) => {
             dispatch({ type: 'busy' });
@@ -541,7 +579,17 @@ export function SignInFlow() {
         />
       );
     case 'mfaSetup':
-      return <SetupStep state={state} dispatch={dispatch} client={client} onStep={handleStep} fail={fail} onBack={back} />;
+      return (
+        <SetupStep
+          state={state}
+          dispatch={dispatch}
+          client={client}
+          onStep={handleStep}
+          fail={fail}
+          onBack={back}
+          passwordSaved={passwordSaved}
+        />
+      );
     case 'forgotRequest':
       return (
         <ForgotRequestStep
@@ -622,6 +670,7 @@ function SignInStep({
   onStep,
   fail,
   invited = false,
+  passwordSaved = false,
 }: StepProps & {
   dispatch: (a: FlowAction) => void;
   client: CognitoClient;
@@ -629,6 +678,8 @@ function SignInStep({
   fail: (err: unknown, step: AuthStepName) => MappedError;
   /** Opened from the welcome email: the email is filled in and the password is in that email. */
   invited?: boolean;
+  /** Their own password is already saved, so never ask for the temporary one again. */
+  passwordSaved?: boolean;
 }) {
   const pwRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -673,8 +724,16 @@ function SignInStep({
     }
   }
 
-  const notice =
-    state.notice === 'signedOut' ? COPY.signedOut : state.notice === 'expired' ? COPY.expired : invited && !state.error ? COPY.welcome : null;
+  // The saved-password line stays beside an error: it is what says which password to use now.
+  const notice = passwordSaved
+    ? COPY.savedSignIn
+    : state.notice === 'signedOut'
+      ? COPY.signedOut
+      : state.notice === 'expired'
+        ? COPY.expired
+        : invited && !state.error
+          ? COPY.welcome
+          : null;
   // A wrong password shows under the password field (red border, aria-invalid); anything else above the button.
   const error = state.error && state.error.field !== 'password' ? { message: state.error.message } : null;
 
@@ -834,17 +893,27 @@ function NewPasswordStep({ state, onBack, onSubmit }: StepProps & { onBack: () =
   );
 }
 
+function SavedPasswordLine() {
+  return (
+    <p className="auth-notice" role="status">
+      {COPY.savedToast}
+    </p>
+  );
+}
+
 function CodeStep({
   state,
   onBack,
   onSubmit,
-}: StepProps & { onBack: () => void; onSubmit: (code: string) => Promise<MappedError | null> }) {
+  passwordSaved,
+}: StepProps & { onBack: () => void; onSubmit: (code: string) => Promise<MappedError | null>; passwordSaved: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
   const [localErr, setLocalErr] = useState<string | undefined>();
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
   return (
     <AuthCard title={COPY.totpTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.totpBody}</p>
+      {passwordSaved ? <SavedPasswordLine /> : null}
       <form
         className="auth-form"
         noValidate
@@ -870,6 +939,7 @@ function CodeStep({
         <Button type="submit" variant="primary" size="lg" block loading={state.busy} loadingLabel={COPY.checking}>
           {COPY.continue}
         </Button>
+        <p className="auth-card__text">{COPY.lostPhone}</p>
       </form>
     </AuthCard>
   );
@@ -887,12 +957,14 @@ function SetupStep({
   onStep,
   fail,
   onBack,
+  passwordSaved,
 }: StepProps & {
   dispatch: (a: FlowAction) => void;
   client: CognitoClient;
   onStep: (s: AuthStep) => void;
   fail: (err: unknown, step: AuthStepName) => MappedError;
   onBack: () => void;
+  passwordSaved: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
@@ -923,6 +995,7 @@ function SetupStep({
   return (
     <AuthCard title={COPY.setupTitle} onBack={onBack} busy={state.busy}>
       <p className="auth-card__text">{COPY.setupBody}</p>
+      {passwordSaved ? <SavedPasswordLine /> : null}
       {!setup ? (
         state.error ? (
           <div className="auth-form">
@@ -982,7 +1055,7 @@ function SetupStep({
             </a>
           ) : null}
           <div className="auth-setup__key">
-            <p className="auth-setup__key-label">{COPY.setupKeyLabel}</p>
+            <p className="auth-setup__key-label">{coarse && link ? COPY.setupKeyLabelOr : COPY.setupKeyLabel}</p>
             <p className="auth-setup__key-value" translate="no">
               {groupKey(setup.secret)}
             </p>

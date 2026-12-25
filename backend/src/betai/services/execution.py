@@ -173,6 +173,9 @@ LIMIT_CODES = frozenset(
     }
 )
 
+#: Stops, not limits: the user hears about these even with the "limit is reached" alert switched off.
+STOP_CODES = frozenset({"GLOBAL_STOP", "PROVIDER_KILLED"})
+
 #: A PENDING intent older than this has no recorded answer: treat it as unclear.
 PENDING_STALE_AFTER = dt.timedelta(minutes=2)
 
@@ -443,6 +446,8 @@ class _Click:
     recommendation_id: str
     body: AcceptRecommendationRequest
     now: dt.datetime
+    #: Read before any bet lock. Only the alert switches are used from it here.
+    settings: Settings
 
 
 def _refuse(click: _Click, code: str, reason: str, data: dict[str, Any] | None = None) -> BlockedOutcome:
@@ -466,7 +471,7 @@ def _refuse(click: _Click, code: str, reason: str, data: dict[str, Any] | None =
         },
         at=now,
     )
-    if code in LIMIT_CODES:
+    if code in LIMIT_CODES and (code in STOP_CODES or click.settings.alerts.triggers.risk_limit):
         notify(
             s,
             user_id=user_id,
@@ -500,8 +505,8 @@ def accept_recommendation(
             raise conflict("IDEMPOTENCY_KEY_REUSED", KEY_REUSED_MESSAGE)
         return _submitted(session, existing)
 
-    click = _Click(deps, user_id, recommendation_id, body, now)
     settings = get_settings(session, user_id)
+    click = _Click(deps, user_id, recommendation_id, body, now, settings)
 
     # 2. Real money is locked.
     if settings.money.mode == "LIVE" or row_mode == "LIVE":
@@ -569,15 +574,16 @@ def accept_recommendation(
             },
             at=now,
         )
-        notify(
-            session,
-            user_id=user_id,
-            kind="ODDS_MOVED",
-            title="Check this pick again",
-            body=f"{rv.reason} Nothing was placed.",
-            link=f"/picks/{recommendation_id}",
-            at=now,
-        )
+        if settings.alerts.triggers.odds_moved:
+            notify(
+                session,
+                user_id=user_id,
+                kind="ODDS_MOVED",
+                title="Check this pick again",
+                body=f"{rv.reason} Nothing was placed.",
+                link=f"/picks/{recommendation_id}",
+                at=now,
+            )
         session.commit()
         return NeedsReapprovalOutcome(
             outcome="NEEDS_REAPPROVAL",

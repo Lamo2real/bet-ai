@@ -98,6 +98,8 @@ export class AuthSession {
   private expiresAt = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private refreshing: Promise<RefreshResult> | null = null;
+  /** Goes up every time the tokens are dropped, so a refresh that started before cannot bring them back. */
+  private generation = 0;
   private exchanges = new Map<string, Promise<string>>();
 
   constructor(config: CognitoConfig, deps: Partial<SessionDeps> = {}) {
@@ -309,10 +311,15 @@ export class AuthSession {
     const refreshToken = this.currentRefreshToken();
     if (!refreshToken) return Promise.resolve({ token: null, reason: 'rejected' });
     const client = this.deps.client;
-    const run = (async () => {
+    const generation = this.generation;
+    // Signed out (or signed out and in again) while this was on its way: the answer belongs to nobody.
+    // "network" on purpose: "rejected" would make the API client end whatever session is here now.
+    const stale: RefreshResult = { token: null, reason: 'network' };
+    const run = (async (): Promise<RefreshResult> => {
       try {
         if (client) {
           const t = await client.refresh(refreshToken);
+          if (generation !== this.generation) return stale;
           this.acceptTokens({ access_token: t.accessToken, expires_in: t.expiresIn, refresh_token: t.refreshToken }, refreshToken);
         } else {
           const reply = await this.postToken({
@@ -320,10 +327,12 @@ export class AuthSession {
             client_id: this.config.clientId,
             refresh_token: refreshToken,
           });
+          if (generation !== this.generation) return stale;
           this.acceptTokens(reply, refreshToken);
         }
         return { token: this.accessToken, reason: 'ok' } satisfies RefreshResult;
       } catch (err) {
+        if (generation !== this.generation) return stale;
         // Cognito said no (expired or revoked): start over. A network failure keeps what we have, and so
         // does throttling: Cognito answers every error with HTTP 400, so only NotAuthorized means "refused".
         const refused =
@@ -335,7 +344,7 @@ export class AuthSession {
         }
         return { token: null, reason: 'network' } satisfies RefreshResult;
       } finally {
-        this.refreshing = null;
+        if (generation === this.generation) this.refreshing = null;
       }
     })();
     this.refreshing = run;
@@ -346,6 +355,8 @@ export class AuthSession {
   giveUp = (): void => this.forget('signedOut', 'expired');
 
   private forget(status: AuthStatus, notice: SignedOutNotice = null): void {
+    this.generation += 1;
+    this.refreshing = null;
     this.accessToken = null;
     this.expiresAt = 0;
     this.memoryRefresh = null;

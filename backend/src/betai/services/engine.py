@@ -824,16 +824,23 @@ def _price_candidate(
         selection=estimate.selection,
     )
     priced = _priced_selections(session, infos, now)
+    # Only an allowed bookmaker can be the pick's price (core/risk.py rule). The others still
+    # count as comparable quotes below.
+    allowed = settings.picks.bookmakers
     best: _Priced | None = None
     for p in priced:
-        if p.quote.market_status != "OPEN":
+        if p.quote.market_status != "OPEN" or (allowed and p.quote.bookmaker not in allowed):
             continue
         if best is None or dec(p.quote.odds) > dec(best.quote.odds):
             best = p
     if best is None:
         run.record(
             "NO_PRICE",
-            ["No bookmaker offers this bet right now, so there is nothing to compare with."],
+            [
+                "None of the bookmakers you chose offers this bet right now."
+                if allowed
+                else "No bookmaker offers this bet right now, so there is nothing to compare with."
+            ],
         )
         summary.no_price += 1
         return None
@@ -971,6 +978,9 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
     for fixture_id in opts.fixture_ids:
         info = fx.get(fixture_id)
         if info is None or info.summary.status != "SCHEDULED":
+            continue
+        # The same rule as core/risk.py (ACCEPT BET): by name, and an empty list allows all.
+        if settings.picks.competitions and info.summary.competition not in settings.picks.competitions:
             continue
         summary.fixtures += 1
         fixture = _load_fixture(session, fixture_id, info, now, opts.data_source)

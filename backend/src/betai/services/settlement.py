@@ -25,6 +25,7 @@ from betai.services.closing import backfill_closing_lines, safe_record_closing_l
 from betai.services.execution import persist_transition
 from betai.services.lookups import MARKET_TYPES, SELECTIONS, as_literal
 from betai.services.markets import StatLine, market_label, selection_result
+from betai.services.settings import get_settings
 from betai.util import new_id, norm_line
 
 
@@ -77,6 +78,8 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
         .order_by(m.BetIntent.created_at, m.BetIntent.id)
     ).all()
 
+    # lock_shared never commits, so the caller's per user bet lock stays held.
+    tell = bool(open_rows) and get_settings(session, user_id, lock_shared=True).alerts.triggers.bet_result
     summary = SettleSummary()
     for intent_row, bet, fixture_status, fixture_id, player_id, market_type, line, selection in open_rows:
         if fixture_status != "FINISHED":
@@ -134,19 +137,20 @@ def settle_paper_bets(session: Session, user_id: str, now: dt.datetime) -> Settl
         session.flush()
         safe_record_closing_line(session, bet.id)
         label = market_label(market, norm_line(line), side)
-        notify(
-            session,
-            user_id=user_id,
-            kind="BET_ACCEPTED",
-            title="Paper bet won"
-            if result == "WON"
-            else "Paper bet lost"
-            if result == "LOST"
-            else "Paper bet void",
-            body=f"{label}: {reason} Practice only, no real money.",
-            link="/bets",
-            at=now,
-        )
+        if tell:
+            notify(
+                session,
+                user_id=user_id,
+                kind="BET_ACCEPTED",
+                title="Paper bet won"
+                if result == "WON"
+                else "Paper bet lost"
+                if result == "LOST"
+                else "Paper bet void",
+                body=f"{label}: {reason} Practice only, no real money.",
+                link="/bets",
+                at=now,
+            )
         recompute_wallet(session, bet.account_id, now, "BET_SETTLED")
         session.flush()
         summary.settled += 1

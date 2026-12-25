@@ -59,3 +59,34 @@ export function forgetInviteEmail(): void {
     /* nothing to forget */
   }
 }
+
+const SAVED_KEY = 'betai.newPasswordSaved';
+
+/**
+ * Set when a first sign-in has saved the person's own password but is not finished yet (the code app
+ * step is still to come). After a reload or a timeout the temporary password no longer works, so the
+ * screens must not ask for it again. Holds the email only, and is removed after sign-in.
+ */
+export function rememberNewPasswordSaved(email: string): void {
+  try {
+    window.sessionStorage.setItem(SAVED_KEY, email.trim().toLowerCase());
+  } catch {
+    /* private mode: the screen says it right away anyway */
+  }
+}
+
+export function recallNewPasswordSaved(): string | null {
+  try {
+    return window.sessionStorage.getItem(SAVED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function forgetNewPasswordSaved(): void {
+  try {
+    window.sessionStorage.removeItem(SAVED_KEY);
+  } catch {
+    /* nothing to forget */
+  }
+}

@@ -10,6 +10,9 @@ const STAKE_METHOD_LABEL: Record<string, string> = {
   FRACTIONAL_KELLY: 'Kelly (sized by edge)',
 };
 
+/** The provider name GET /v1/accounts gives the practice wallet. */
+const PAPER_WALLET_PROVIDER = 'Paper wallet';
+
 export const moneyOrchard: Orchard = {
   id: 'money',
   number: 1,
@@ -71,6 +74,14 @@ export const moneyOrchard: Orchard = {
                   { value: 'GBP', label: 'GBP (British pound)' },
                   { value: 'USD', label: 'USD (US dollar)' },
                 ],
+              },
+              // The server refuses a change while the practice wallet holds the currency now chosen,
+              // so say so before anyone tries. A wallet in another currency can still be matched.
+              disabledReason: (s, ctx) => {
+                const wallet = ctx.accounts.find((a) => a.provider === PAPER_WALLET_PROVIDER);
+                return wallet && wallet.currency === s.money.currency
+                  ? `Your practice money is in ${wallet.currency}, so you cannot change the currency.`
+                  : null;
               },
               extraDanger: (next, prev) =>
                 next.money.currency !== prev.money.currency

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setMeta } from '../../api/meta';
-import type { Settings } from '../../api/types';
+import type { BookmakerAccount, Settings } from '../../api/types';
 import { META_FIXTURE } from '../../test/metaFixture';
 import { getAt, hasPath, patchFor, patchForMany, setAt } from './paths';
 import { allLeaves, fractionToSlider, getSettingsField, searchLeaves, sliderToFraction } from './tree';
@@ -318,5 +318,47 @@ describe('paths and decimals', () => {
     expect(sliderToFraction(2.5)).toBe('0.025');
     expect(sliderToFraction(0)).toBe('0');
     expect(fractionToSlider('0.03')).toBe(3);
+  });
+});
+
+describe('switches with nothing behind them', () => {
+  const ctx = { accounts: [], accountsLoaded: true, competitions: [], liveUnlocked: false };
+  const at = (id: string) => allLeaves().find((l) => l.leaf.id === id)!;
+
+  it('the in-play strategy is coming later, locked and not counted', () => {
+    const { leaf, branch } = at('picks-strategies-substitution-tactical-change');
+    expect(branch.title).toBe('Coming later');
+    expect(leaf.disabledReason?.(S, ctx)).toBe('Coming later. It needs live match data, which we do not have yet.');
+    // Even a saved "on" does not count, and does not stop the last working one from asking first.
+    const saved = setAt(S, 'picks.strategies.substitution-tactical-change', true);
+    const tree = getSettingsField()[1]!.trees.find((t) => t.id === 'strategies')!;
+    expect(tree.summary(saved, ctx)).toBe(tree.summary(S, ctx));
+    const onlyOne = META_FIXTURE.strategies
+      .filter((m) => m.key !== 'defender-to-attacker' && m.key !== 'substitution-tactical-change')
+      .reduce<Settings>((acc, m) => setAt(acc, `picks.strategies.${m.key}`, false), saved);
+    expect(dangerFor(at('picks-strategies-defender-to-attacker').leaf, false, onlyOne)?.title).toBe('Turn off every strategy?');
+  });
+
+  it('the currency is locked while the practice wallet uses it', () => {
+    const { leaf } = at('money-currency');
+    const wallet = (currency: string) => ({ ...ctx, accounts: [{ provider: 'Paper wallet', currency } as BookmakerAccount] });
+    expect(leaf.disabledReason?.(S, wallet('EUR'))).toBe('Your practice money is in EUR, so you cannot change the currency.');
+    // Another currency is chosen than the wallet's: changing back must stay possible.
+    expect(leaf.disabledReason?.(S, wallet('SEK'))).toBeNull();
+    expect(leaf.disabledReason?.(S, ctx)).toBeNull();
+    expect(leaf.disabledReason?.(S, { ...ctx, accounts: [{ provider: 'Demo book', currency: 'EUR' } as BookmakerAccount] })).toBeNull();
+  });
+
+  it('alerts that nothing sends are coming later, and the rest say what is always told', () => {
+    for (const key of ['marketSuspended', 'feedFailure']) {
+      const { leaf, branch } = at(`alerts-triggers-${key}`);
+      expect(branch.title).toBe('Coming later');
+      expect(leaf.disabledReason?.(S, ctx)).toMatch(/^Coming later\./);
+    }
+    const { leaf, branch } = at('alerts-triggers-betResult');
+    expect(leaf.disabledReason?.(S, ctx) ?? null).toBeNull();
+    expect(branch.description).toContain('You are always told when a bet fails and about Stop betting.');
+    const tree = getSettingsField()[2]!.trees.find((t) => t.id === 'triggers')!;
+    expect(tree.summary(S, ctx)).toMatch(/of 5 events$/);
   });
 });
