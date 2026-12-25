@@ -51,6 +51,16 @@ function AccountChips({ a }: { a: BookmakerAccount }) {
   );
 }
 
+/** The line under an account's name. A provider with the same name is not said twice. */
+function Provider({ a }: { a: BookmakerAccount }) {
+  return (
+    <>
+      {a.provider === a.displayName ? null : `${a.provider} · `}
+      <span className="figure">{a.currency}</span>
+    </>
+  );
+}
+
 function Capabilities({ a }: { a: BookmakerAccount }) {
   const ready = a.capabilities.filter((c) => c.status === 'SUPPORTED').length;
   return (
@@ -83,7 +93,7 @@ function MoneyAccount({ a }: { a: BookmakerAccount }) {
         <div className="acct-card__titles">
           <h3 className="acct-card__name">{a.displayName}</h3>
           <span className="acct-card__provider">
-            {a.provider} · <span className="figure">{a.currency}</span>
+            <Provider a={a} />
           </span>
         </div>
         <AccountChips a={a} />
@@ -121,7 +131,7 @@ function AccountRow({ a }: { a: BookmakerAccount }) {
           <div className="acct-card__titles">
             <h3 className="acct-row__name">{a.displayName}</h3>
             <span className="acct-card__provider">
-              {a.provider} · <span className="figure">{a.currency}</span>
+              <Provider a={a} />
             </span>
           </div>
           <AccountChips a={a} />

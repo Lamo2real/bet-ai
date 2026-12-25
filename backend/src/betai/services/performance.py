@@ -3,7 +3,9 @@
 * recommendations / accepted / settled / wins / ROI come from real (paper) bets. Rejected tips
   never count in ROI.
 * Brier score and calibration use every stored model prediction whose match has finished (not
-  only the ones that became bets), compared with what happened. VOID outcomes are left out.
+  only the ones that became bets), compared with what happened. VOID outcomes are left out. When the
+  same bet was looked at more than once before the match, only the last prediction counts, and a tip
+  that was offered again with a fresh price is one recommendation.
 * Closing line value compares the odds we took with the closing price of the same selection: the
   last OPEN price after the bet was placed and at or before kick-off (``services.closing``, the same
   definition the paper evaluation and the per-bet record use). The stored per-bet row
@@ -69,8 +71,16 @@ def _scored_predictions(session: Session, user_id: str) -> list[_Scored]:
         .where(m.StrategyRun.user_id == user_id, m.Fixture.status == "FINISHED")
         .order_by(m.ModelPrediction.predicted_at, m.ModelPrediction.id)
     ).all()
+    latest = {
+        (key, pred.fixture_id, pred.player_id, pred.market_type, pred.line, pred.selection): (
+            key,
+            pred,
+            stats,
+        )
+        for key, pred, stats in rows
+    }
     out: list[_Scored] = []
-    for key, pred, stats in rows:
+    for key, pred, stats in latest.values():
         result = selection_result(
             as_literal(MARKET_TYPES, pred.market_type),
             norm_line(pred.line),
@@ -210,7 +220,7 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
                 {
                     "strategyKey": key,
                     "strategyName": meta.name if meta else key,
-                    "recommendations": len(recs),
+                    "recommendations": len({r.market_selection_id for r in recs}),
                     "accepted": accepted,
                     "settled": len(settled),
                     "wins": sum(1 for i in settled if i.result in _WON),

@@ -1548,6 +1548,25 @@
         "title": "DecimalInterval",
         "type": "object"
       },
+      "DemoRefreshResponse": {
+        "properties": {
+          "status": {
+            "enum": [
+              "UPDATED",
+              "FRESH",
+              "BUSY",
+              "OFF"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DemoRefreshResponse",
+        "type": "object"
+      },
       "EdgeSummary": {
         "description": "'Is there an edge?' over every finished paper bet (each bet counted once).",
         "properties": {
@@ -5927,6 +5946,95 @@
           }
         },
         "summary": "One bet intent with its state history and closing line value"
+      }
+    },
+    "/v1/demo/refresh": {
+      "post": {
+        "description": "Finishes made-up matches that ended, settles your PAPER bets on them, adds the next matches and new tips. Does nothing when everything is current, and is safe to call again. It never places a bet and never erases anything. Answers OFF when there is no DEMO data (always in prod).",
+        "operationId": "refresh_demo",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoRefreshResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The request is not valid. Nothing was changed."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not signed in."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not found."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "The action conflicts with the current state."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Too many requests."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Something went wrong on our side."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "DATABASE_WAKING: the database is waking up after an idle pause. Retry-After says how many seconds to wait."
+          }
+        },
+        "summary": "Bring the DEMO matches up to date"
       }
     },
     "/v1/fixtures": {

@@ -1,0 +1,130 @@
+"""POST /v1/demo/refresh: the made-up world goes on, bets settle, and nothing a person did is lost."""
+
+from __future__ import annotations
+
+import datetime as dt
+import uuid
+from collections.abc import Callable
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import func, select
+
+from apihelpers import ApiEnv, accept, at, awaiting_tips
+from betai.db import models as m
+from betai.seed.advance import advance_demo
+from betai.seed.demo import SeedRefused, upcoming_demo_fixture_ids
+
+Make = Callable[..., ApiEnv]
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = at(1)
+
+    def __call__(self) -> dt.datetime:
+        return self.now
+
+    def forward(self, **delta: float) -> None:
+        self.now += dt.timedelta(**delta)
+
+
+def refresh(env: ApiEnv) -> str:
+    res = env.client.post("/v1/demo/refresh")
+    assert res.status_code == 200, res.text
+    return str(res.json()["status"])
+
+
+def test_a_whole_visit_later_the_bet_is_settled_and_new_tips_are_there(env_factory: Make) -> None:
+    clock = Clock()
+    env = env_factory(seeded=True, now=clock)
+    assert refresh(env) == "FRESH"  # just built: nothing to do
+
+    tip = min(awaiting_tips(env), key=lambda t: t.fixture.kickoff_utc)
+    status, body = accept(env, tip)
+    assert (status, body["outcome"]) == (200, "SUBMITTED")
+    intent_id = body["betIntent"]["id"]
+    before = env.json("GET", "/v1/overview")
+
+    # The first match kicks off 2.25 hours after the build and lasts 2 hours.
+    clock.forward(hours=5)
+    assert awaiting_tips(env) == []
+    assert refresh(env) == "UPDATED"
+
+    bet = env.json("GET", f"/v1/bets/{intent_id}")
+    assert bet["state"] in ("SETTLED", "VOIDED")
+    after = env.json("GET", "/v1/overview")
+    assert after["openBets"] == before["openBets"] - 1
+    assert Decimal(after["bankroll"]["amount"]) == Decimal("500.00") + Decimal(after["profitLoss"]["amount"])
+
+    tips = awaiting_tips(env)
+    assert tips
+    assert {t.data_source for t in tips} == {"DEMO"}
+    with env.session() as s:
+        assert len(upcoming_demo_fixture_ids(s, clock.now)) == 5
+        closing = s.scalars(select(m.BetClosingLine).order_by(m.BetClosingLine.created_at.desc())).first()
+        assert closing is not None and closing.closing_odds is not None
+    # A fresh tip can be accepted: its price and lineup are current.
+    assert accept(env, tips[0])[1]["outcome"] == "SUBMITTED"
+    assert refresh(env) == "FRESH"
+
+
+def test_a_player_already_decided_on_is_not_suggested_again(env_factory: Make) -> None:
+    clock = Clock()
+    env = env_factory(seeded=True, now=clock)
+    tips = awaiting_tips(env)
+    late = max(t.fixture.kickoff_utc for t in tips)
+    declined = next(t for t in tips if t.fixture.kickoff_utc == late)
+    res = env.client.post(f"/v1/recommendations/{declined.id}/reject", json={"reason": "TOO_RISKY"})
+    assert res.status_code == 200, res.text
+    with env.session() as s:
+        notifications = s.scalar(select(func.count()).select_from(m.Notification))
+
+    clock.forward(minutes=45)
+    assert refresh(env) == "UPDATED"
+    again = awaiting_tips(env)
+    assert again
+    assert (declined.fixture.id, declined.player.id) not in {(t.fixture.id, t.player.id) for t in again}
+    key = "defender-to-attacker"
+    # The same matches with fresh prices are no news, and count once in the results.
+    with env.session() as s:
+        assert s.scalar(select(func.count()).select_from(m.Notification)) == notifications
+        recs = select(m.Recommendation)
+        offered = {
+            r.market_selection_id for r in s.scalars(recs) if "defender-to-attacker" in str(r.strategies)
+        }
+    strategies = env.json("GET", "/v1/performance")["strategies"]
+    row = next(x for x in strategies if x["strategyKey"] == key)
+    assert row["recommendations"] == len(offered)
+
+
+def test_a_new_person_gets_a_wallet_and_tips_and_nobody_else_changes(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    before = {t.id for t in awaiting_tips(env)}
+    with env.session() as s:
+        new = m.User(id=str(uuid.uuid4()), auth_subject="sub-new", display_name="New", status="ACTIVE")
+        s.add(new)
+        s.commit()
+        assert advance_demo(s, at(2), new.id, stage="local") == "UPDATED"
+        tips = s.scalars(select(m.Recommendation).where(m.Recommendation.user_id == new.id)).all()
+        assert tips and all(t.status == "AWAITING_USER" for t in tips)
+        assert s.scalars(select(m.BetIntent.id).where(m.BetIntent.user_id == new.id)).all() == []
+    assert {t.id for t in awaiting_tips(env)} == before
+
+
+def test_off_without_demo_data_and_in_prod(env_factory: Make) -> None:
+    assert refresh(env_factory()) == "OFF"
+    env = env_factory(seeded=True)
+    with env.session() as s, pytest.raises(SeedRefused):
+        advance_demo(s, at(600), "anyone", stage="prod")
+
+
+def test_busy_while_another_request_is_at_it(env_factory: Make) -> None:
+    from betai.seed.demo import demo_seed_lock
+
+    clock = Clock()
+    env = env_factory(seeded=True, now=clock)
+    clock.forward(hours=5)
+    with demo_seed_lock(env.engine):
+        assert refresh(env) == "BUSY"
+    assert refresh(env) == "UPDATED"

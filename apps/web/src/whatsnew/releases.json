@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-25-living-demo",
+    "date": "2026-12-25",
+    "title": "Practice matches that keep going",
+    "changes": [
+      {
+        "id": "demo-goes-on",
+        "kind": "new",
+        "title": "New matches and picks every time",
+        "plain": "The made-up matches now finish by themselves. Your practice bets get a result, and new matches and picks are waiting when you come back.",
+        "path": "/picks"
+      },
+      {
+        "id": "offline-clicks",
+        "kind": "fixed",
+        "title": "No signal, no surprise",
+        "plain": "If your phone has no signal, a bet is no longer sent later by itself. You are told at once, and you decide again."
+      },
+      {
+        "id": "sign-out-clears",
+        "kind": "fixed",
+        "title": "Signing out clears the screen",
+        "plain": "The next person who signs in on the same device never sees your picks, bets or settings."
+      },
+      {
+        "id": "background-slider",
+        "kind": "fixed",
+        "title": "Darken the background stays",
+        "plain": "The slider that darkens the background is now saved.",
+        "path": "/settings/appearance/background"
+      },
+      {
+        "id": "time-zone-yours",
+        "kind": "improved",
+        "title": "Your time zone is yours",
+        "plain": "Only you can change your time zone, because it decides when your daily limits start again. The owner of the app cannot change it for you."
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-phone-guide",
     "date": "2026-12-25",
     "title": "Edgeline on your phone, step by step",

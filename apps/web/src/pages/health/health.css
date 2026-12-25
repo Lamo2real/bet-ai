@@ -40,7 +40,8 @@ html[data-motion='reduced'] .health-hero__icon svg * { animation: none; }
   .health-columns { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto; column-gap: var(--space-6); row-gap: 0; align-items: start; }
   .health-columns > .f-section { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 }
-.health-panel { align-self: start; }
+/* Stacked, the card fills the page. Side by side, each card keeps its own height. */
+@media (min-width: 1024px) { .health-panel { align-self: start; } }
 .health-panel .f-facts { grid-template-columns: minmax(0, 1fr); }
 
 .health-event { align-items: flex-start; }

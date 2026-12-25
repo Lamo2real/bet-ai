@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { useOptionalToast } from '../components/ui/Toast';
 import { reportFailure } from '../lib/soundFeedback';
+import { APP_NAME } from '../brand';
 import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
 import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
@@ -916,7 +917,7 @@ function SetupStep({
     );
   }, [setup, challenge, client, dispatch, fail, attempt]);
 
-  const link = setup && challenge ? `otpauth://totp/bet-ai:${encodeURIComponent(challenge.email)}?secret=${encodeURIComponent(setup.secret)}&issuer=bet-ai` : null;
+  const link = setup && challenge ? `otpauth://totp/${APP_NAME}:${encodeURIComponent(challenge.email)}?secret=${encodeURIComponent(setup.secret)}&issuer=${APP_NAME}` : null;
   const fieldErr = localErr ?? (state.error?.field === 'code' ? state.error.message : undefined);
 
   return (

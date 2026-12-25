@@ -67,7 +67,7 @@ export function ConnectedAccounts() {
       )}
       <Link to="/accounts" className="st-link">
         <Link2 aria-hidden="true" />
-        <span>Add or fix accounts on the Accounts page</span>
+        <span>See your accounts on the Accounts page</span>
         <ArrowRight aria-hidden="true" />
       </Link>
     </div>

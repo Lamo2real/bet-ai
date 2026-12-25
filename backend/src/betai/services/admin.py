@@ -37,6 +37,7 @@ from betai.util import iso, new_id
 
 #: The only part of a person's settings the administrator may change: how the app looks. Everything
 #: that can affect a bet (money, picks and their tolerances) or where alerts are sent is the owner's.
+#: One appearance field is also the owner's: ``timeZone``, because it moves the daily limit window.
 ADMIN_EDITABLE_SECTIONS = frozenset({"appearance"})
 
 
@@ -256,6 +257,14 @@ def change_settings(session: Session, admin_id: str, user_id: str, patch: Any, n
             "Only how the app looks can be changed for someone else. Money, picks and alert settings "
             "can only be changed by the person themselves.",
             details={"sections": blocked},
+        )
+    appearance = patch.get("appearance")
+    if user_id != admin_id and isinstance(appearance, dict) and "timeZone" in appearance:
+        raise ApiHttpError(
+            403,
+            "OWNER_ONLY",
+            "The time zone decides when a person's daily limits start again, so only they can change it.",
+            details={"fields": ["appearance.timeZone"]},
         )
     settings, _warnings = patch_settings(session, user_id, patch, now, actor=f"admin:{admin_id}")
     return settings

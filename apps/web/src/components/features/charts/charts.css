@@ -71,6 +71,12 @@
   animation: fade-in var(--dur-fast) var(--ease-out);
 }
 .calib__caption { font-size: var(--text-sm); color: var(--color-text-muted); max-inline-size: 65ch; }
+/* Wide screens: the words and the table sit beside the chart, not under it. */
+@media (min-width: 1100px) {
+  .calib { display: grid; grid-template-columns: minmax(0, 640px) minmax(16rem, 1fr); grid-template-rows: auto 1fr; align-items: start; column-gap: var(--space-6); }
+  .calib > * { grid-column: 2; }
+  .calib > .calib__plot { grid-column: 1; grid-row: 1 / span 2; }
+}
 @media (forced-colors: active) {
   .calib__dot { fill: Highlight; }
   .calib__line { stroke: Highlight; }

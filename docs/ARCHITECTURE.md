@@ -151,6 +151,7 @@ Taken from `backend/openapi.json`. All paths are under `/v1`. Everything needs s
 | PATCH | `/v1/settings` | Deep-merge patch, validated as a whole |
 | POST | `/v1/settings/reset` | Restore safe defaults for one section |
 | POST | `/v1/stop` | Global STOP BETTING switch |
+| POST | `/v1/demo/refresh` | Bring the made-up DEMO matches up to date for the caller: finish ended matches, settle their PAPER bets, add the next matches and tips. Never places a bet, never erases anything, OFF in prod |
 | GET | `/v1/system/health` | The System Health page |
 
 ## 7. ACCEPT BET flow (paper mode)

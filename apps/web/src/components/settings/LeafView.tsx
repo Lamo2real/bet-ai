@@ -560,7 +560,7 @@ function ChipsLeaf({ leaf, value, disabled, labelId, describedBy }: ControlProps
   const emptyNote =
     source === 'competitions'
       ? 'No competitions known yet. They show up here once matches are being watched. Until then, all are allowed.'
-      : 'No bookmakers connected yet. They show up here once you add an account. Until then, all are allowed.';
+      : 'No bookmaker accounts yet. They show up here when one is available. Until then, all are allowed.';
 
   return (
     <div className="st-chips" role="group" aria-labelledby={labelId} aria-describedby={describedBy}>

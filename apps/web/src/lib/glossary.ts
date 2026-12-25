@@ -60,7 +60,7 @@ export const GLOSSARY: Record<GlossaryKey, GlossaryEntry> = {
     long: 'Confidence is not the chance of winning. A pick can have high confidence and still lose. It goes up when the lineup is confirmed, data is fresh and the model has been accurate before.',
   },
   expectedValue: {
-    term: 'Expected value',
+    term: 'Expected return (expected value)',
     short: 'What you would win or lose per 1 bet, on average, if you made this bet many times.',
     long: '+40% means that over many similar bets you would expect to get back about 1.40 for every 1 you put in. It is an estimate, not a promise. Any single bet can still lose.',
   },

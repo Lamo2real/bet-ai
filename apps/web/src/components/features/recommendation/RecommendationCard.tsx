@@ -202,6 +202,8 @@ function RecommendationCardImpl({ rec, expanded = false, listIndex, showMatch = 
   // redraw with the card.
   const onResult = useCallback((kind: AcceptResultKind) => {
     if (kind === 'unknown') setLockedUnknown(true);
+    // A definite answer (for example after Check again) ends the doubt. 'sending' and 'error' do not.
+    else if (kind === 'placed' || kind === 'refused' || kind === 'blocked' || kind === 'reapproval') setLockedUnknown(false);
     // Once the bet has an answer the "being sent" lock goes; an unclear answer keeps its own lock.
     setLockedSending(kind === 'sending');
   }, []);

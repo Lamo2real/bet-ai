@@ -106,6 +106,10 @@ export function SettingsEditorProvider({
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
+  // The saved value of each leaf that is showing a preview (by path). The preview is written into the
+  // settings cache, so the cache alone cannot tell what was there before.
+  const savedRef = useRef(new Map<string, unknown>());
+
   useEffect(() => {
     const t = timers.current;
     return () => Object.values(t).forEach(clearTimeout);
@@ -142,22 +146,30 @@ export function SettingsEditorProvider({
         });
       };
       const onError = (err: unknown) => {
+        // The rollback of a previewed leaf lands on the preview, so put the saved value back.
+        const cur = qc.getQueryData<Settings>(queryKeys.settings);
+        if (leaf.preview && cur) qc.setQueryData<Settings>(queryKeys.settings, deepMerge<Settings>(cur, patchFor(leaf.path, prev)));
         setStatus(leaf.id, { state: 'error', message: errorMessage(err) });
         bumpRevision(leaf.id);
       };
       if (leaf.control.type === 'stop') stop.mutate(Boolean(value), { onSuccess, onError });
       else update.mutate(patchFor(leaf.path, value), { onSuccess, onError });
     },
-    [bumpRevision, setStatus, stop, toast, update],
+    [bumpRevision, qc, setStatus, stop, toast, update],
   );
 
   const request = useCallback<EditorValue['request']>(
     (leaf, value, opts) => {
       if (readOnly) return;
-      const current = settingsRef.current;
-      const prev = getAt(current, leaf.path);
-      if (sameValue(prev, value)) return;
+      const previewed = savedRef.current.has(leaf.path);
+      const prev = previewed ? savedRef.current.get(leaf.path) : getAt(settingsRef.current, leaf.path);
+      const current = previewed ? setAt(settingsRef.current, leaf.path, prev) : settingsRef.current;
+      if (sameValue(prev, value)) {
+        savedRef.current.delete(leaf.path);
+        return;
+      }
       if (leaf.validate?.(value, current)) return;
+      savedRef.current.delete(leaf.path);
       const prompt = dangerFor(leaf, value, current);
       if (prompt) {
         setPending({ kind: 'leaf', leaf, value, prev, prompt, undo: Boolean(opts?.undo) });
@@ -173,7 +185,9 @@ export function SettingsEditorProvider({
     (leaf: Leaf, value: unknown) => {
       if (readOnly) return;
       const cur = qc.getQueryData<Settings>(queryKeys.settings);
-      if (cur) qc.setQueryData<Settings>(queryKeys.settings, deepMerge<Settings>(cur, patchFor(leaf.path, value)));
+      if (!cur) return;
+      if (!savedRef.current.has(leaf.path)) savedRef.current.set(leaf.path, getAt(cur, leaf.path));
+      qc.setQueryData<Settings>(queryKeys.settings, deepMerge<Settings>(cur, patchFor(leaf.path, value)));
     },
     [qc, readOnly],
   );
@@ -233,6 +247,7 @@ export function SettingsEditorProvider({
     if (pending?.kind === 'leaf') {
       // Put back anything previewed and drop the control's draft.
       if (pending.leaf.preview) preview(pending.leaf, pending.prev);
+      savedRef.current.delete(pending.leaf.path);
       bumpRevision(pending.leaf.id);
     }
     setPending(null);

@@ -49,6 +49,7 @@ export function toastWindowMs(item: Pick<ToastItem, 'deadline' | 'windowMs' | 'c
 interface ToastApi {
   toast: (opts: ToastOptions) => number;
   dismiss: (id: number) => void;
+  dismissAll: () => void;
 }
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -204,6 +205,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback((id: number) => setItems((list) => list.map((t) => (t.id === id ? { ...t, open: false } : t))), []);
   const remove = useCallback((id: number) => setItems((list) => list.filter((t) => t.id !== id)), []);
+  const dismissAll = useCallback(() => setItems((list) => list.map((t) => ({ ...t, open: false }))), []);
   const toast = useCallback((opts: ToastOptions) => {
     const id = nextId.current++;
     setItems((list) => {
@@ -231,7 +233,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     lastTops.current = next;
   }, [items]);
 
-  const api = useMemo(() => ({ toast, dismiss }), [toast, dismiss]);
+  const api = useMemo(() => ({ toast, dismiss, dismissAll }), [toast, dismiss, dismissAll]);
 
   return (
     <ToastContext.Provider value={api}>

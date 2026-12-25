@@ -149,6 +149,6 @@ a.adm-person:focus-visible { outline: 2px solid var(--color-focus); outline-offs
 /* On a phone the action of an administrator Section goes under the text, so a long title and
    description keep the full width (other pages keep the shared one-row head). */
 @media (max-width: 599px) {
-  .adm-section .f-section__head { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-1); }
+  .adm-section .f-section__head { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-4); padding-block: var(--space-1); }
   .adm-section .f-section__action { grid-column: 1; grid-row: 2; justify-self: start; }
 }

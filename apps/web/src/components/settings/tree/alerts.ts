@@ -46,7 +46,7 @@ export const alertsOrchard: Orchard = {
         {
           id: 'accounts',
           title: 'Your bookmakers',
-          description: 'Read only here. Add or fix accounts on the Accounts page.',
+          description: 'Read only. Accounts cannot be added or changed yet.',
           widget: 'connected-accounts',
           resettable: false,
           leaves: [],
