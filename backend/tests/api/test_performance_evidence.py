@@ -191,7 +191,8 @@ def test_a_withdrawn_tip_does_not_count_for_its_strategy(env_factory: Make) -> N
         base.status = "REJECTED"
         columns = {c.key: getattr(base, c.key) for c in m.Recommendation.__table__.columns}
         entries = [{**base.strategies[0], "key": "withdrawn-demo-strategy"}]
-        s.add(m.Recommendation(**{**columns, "id": "withdrawn", "status": "INVALIDATED", "strategies": entries}))
+        columns |= {"id": "withdrawn", "status": "INVALIDATED", "strategies": entries}
+        s.add(m.Recommendation(**columns))
         s.commit()
     mine = {x.strategy_key: x for x in _perf(env).strategies}
     assert mine["withdrawn-demo-strategy"].not_taken == 0

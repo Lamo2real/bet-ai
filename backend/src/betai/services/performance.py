@@ -246,7 +246,9 @@ def get_performance(session: Session, user_id: str, now: dt.datetime) -> Perform
                     "strategyName": meta.name if meta else key,
                     "recommendations": len({r.market_selection_id for r in recs}),
                     "accepted": accepted,
-                    "notTaken": len(not_taken & {r.market_selection_id for r in skipped if r.id in rec_by_id}),
+                    "notTaken": len(
+                        not_taken & {r.market_selection_id for r in skipped if r.id in rec_by_id}
+                    ),
                     "settled": len(settled),
                     "wins": sum(1 for i in settled if i.result in _WON),
                     "roi": roi(profit, staked),
