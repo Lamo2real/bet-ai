@@ -51,7 +51,8 @@ from betai.services.settlement import settle_paper_bets
 from betai.services.strategy_inputs import lineup_rank
 from betai.util import new_id, utc
 
-#: UPDATED: something changed, read the pages again. FRESH: nothing to do. BUSY: another request is
+#: UPDATED: something changed, read the pages again and ask once more (the results of the matches and the
+#: new tips are two calls). FRESH: nothing to do. BUSY: another request is
 #: already moving the world forward. OFF: there is no DEMO world here.
 DemoStatus = Literal["UPDATED", "FRESH", "BUSY", "OFF"]
 
@@ -376,36 +377,37 @@ def advance_demo(session: Session, now: dt.datetime, user_id: str, *, stage: str
     if not is_demo_seeded(session):
         return "OFF"
 
-    def work() -> bool:
+    def world_moved_on() -> bool:
         return (
             bool(_ended_fixtures(session, now))
             or _has_bets_to_settle(session, user_id)
             or not has_demo_data(session, user_id)
-            or _needs_tips(session, user_id, now)
         )
 
-    if not work():
+    if not world_moved_on() and not _needs_tips(session, user_id, now):
         return "FRESH"
     session.rollback()  # end the read before waiting for anything
     with _try_seed_lock(cast(Engine, session.get_bind())) as got:
         if not got:
             return "BUSY"
-        if not work():  # another request did it in between
-            return "FRESH"
-        builder = _DemoBuilder.resume(session, now, user_id)
-        _finish_ended(builder)
-        session.commit()
+        # Asked again under the lock: another request may have done it in between.
+        if world_moved_on():
+            builder = _DemoBuilder.resume(session, now, user_id)
+            _finish_ended(builder)
+            session.commit()
 
-        lock_user(session, user_id)
-        settle_paper_bets(session, user_id, now)
-        session.commit()
+            lock_user(session, user_id)
+            settle_paper_bets(session, user_id, now)
+            session.commit()
 
-        _fill_slots(builder)
-        if not has_demo_data(session, user_id):
-            builder.accounts()
-        session.commit()
-
+            _fill_slots(builder)
+            if not has_demo_data(session, user_id):
+                builder.accounts()
+            session.commit()
+            # The tips are the next call: together they could outlast the API's 29 seconds.
+            return "UPDATED"
         if _needs_tips(session, user_id, now):
-            _new_tips(builder, user_id)
-        session.commit()
-    return "UPDATED"
+            _new_tips(_DemoBuilder.resume(session, now, user_id), user_id)
+            session.commit()
+            return "UPDATED"
+    return "FRESH"

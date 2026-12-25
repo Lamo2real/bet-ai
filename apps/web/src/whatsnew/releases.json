@@ -8,8 +8,7 @@
         "id": "demo-goes-on",
         "kind": "new",
         "title": "New matches and picks every time",
-        "plain": "The made-up matches now finish by themselves. Your practice bets get a result, and new matches and picks are waiting when you come back.",
-        "path": "/picks"
+        "plain": "The made-up matches now finish by themselves. Your practice bets get a result, and new matches and picks are waiting when you come back."
       },
       {
         "id": "offline-clicks",
@@ -27,8 +26,7 @@
         "id": "background-slider",
         "kind": "fixed",
         "title": "Darken the background stays",
-        "plain": "The slider that darkens the background is now saved.",
-        "path": "/settings/appearance/background"
+        "plain": "The slider that darkens the background is now saved."
       },
       {
         "id": "time-zone-yours",

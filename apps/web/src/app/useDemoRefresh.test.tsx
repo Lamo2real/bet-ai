@@ -26,9 +26,10 @@ describe('useDemoRefresh', () => {
   }
   const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-  it('reads the pages again only when something changed', async () => {
-    const { invalidate } = start('UPDATED', 'FRESH');
-    await pass(0);
+  it('reads the pages again only when something changed, and asks on until nothing is left', async () => {
+    const { invalidate, fetchMock } = start('UPDATED', 'UPDATED', 'FRESH');
+    await pass(1);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: queryKeys.betsAll });
     const calls = invalidate.mock.calls.length;
     await pass(DEMO_CHECK_MS);
@@ -40,7 +41,7 @@ describe('useDemoRefresh', () => {
     await pass(0);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await pass(DEMO_RETRY_MS * 10);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 
   it('never asks again without DEMO data, or after leaving', async () => {

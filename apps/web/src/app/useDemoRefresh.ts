@@ -6,7 +6,7 @@ import { useAuthReady } from '../auth/AuthProvider';
 
 export const DEMO_CHECK_MS = 5 * 60_000;
 export const DEMO_RETRY_MS = 6_000;
-const MAX_RETRIES = 3;
+const MAX_RETRIES = 4;
 
 /** What changes when made-up matches finish: bets settle, money moves, new matches and picks appear. */
 const CHANGED = [
@@ -21,8 +21,8 @@ const CHANGED = [
 
 /**
  * Keeps the made-up DEMO matches going while the app is open: asks the server when the app opens, when
- * the person comes back to it, and every five minutes. The server answers FRESH when there is nothing to
- * do and OFF when there is no DEMO data. A failure is silent: the pages show their own errors.
+ * the person comes back to it, and every five minutes. The server answers UPDATED
+ * while there may be more to do, FRESH when there is nothing left and OFF when there is no DEMO data. A failure is silent: the pages show their own errors.
  */
 export function useDemoRefresh(): void {
   const ready = useAuthReady();
@@ -39,19 +39,22 @@ export function useDemoRefresh(): void {
       if (attempt === 0 && Date.now() - last < DEMO_CHECK_MS) return;
       last = Date.now();
       running = true;
-      let retry = false;
+      let again: number | null = null;
       try {
         const { status } = await callWithBody(() => api.POST('/v1/demo/refresh'));
         if (stopped) return;
-        if (status === 'UPDATED') await Promise.all(CHANGED.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+        if (status === 'UPDATED') {
+          for (const queryKey of CHANGED) void queryClient.invalidateQueries({ queryKey });
+          again = 0; // results first, new picks on the next call
+        }
         if (status === 'OFF') stopped = true;
-        retry = status === 'BUSY';
+        if (status === 'BUSY') again = DEMO_RETRY_MS;
       } catch {
-        retry = true; // usually the database waking up
+        again = DEMO_RETRY_MS; // usually the database waking up
       } finally {
         running = false;
       }
-      if (retry && !stopped && attempt < MAX_RETRIES) timer = window.setTimeout(() => void check(attempt + 1), DEMO_RETRY_MS);
+      if (again !== null && !stopped && attempt < MAX_RETRIES) timer = window.setTimeout(() => void check(attempt + 1), again);
     };
 
     const onVisible = () => void check();

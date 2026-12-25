@@ -35,6 +35,15 @@ def refresh(env: ApiEnv) -> str:
     return str(res.json()["status"])
 
 
+def refresh_all(env: ApiEnv) -> int:
+    """Ask until there is nothing left to do, like the web app. Returns how many calls did something."""
+    for done in range(4):
+        if (status := refresh(env)) != "UPDATED":
+            assert status == "FRESH"
+            return done
+    raise AssertionError("never fresh")
+
+
 def test_a_whole_visit_later_the_bet_is_settled_and_new_tips_are_there(env_factory: Make) -> None:
     clock = Clock()
     env = env_factory(seeded=True, now=clock)
@@ -49,7 +58,7 @@ def test_a_whole_visit_later_the_bet_is_settled_and_new_tips_are_there(env_facto
     # The first match kicks off 2.25 hours after the build and lasts 2 hours.
     clock.forward(hours=5)
     assert awaiting_tips(env) == []
-    assert refresh(env) == "UPDATED"
+    assert refresh_all(env) == 2  # the results, then the new tips
 
     bet = env.json("GET", f"/v1/bets/{intent_id}")
     assert bet["state"] in ("SETTLED", "VOIDED")
@@ -81,7 +90,7 @@ def test_a_player_already_decided_on_is_not_suggested_again(env_factory: Make) -
         notifications = s.scalar(select(func.count()).select_from(m.Notification))
 
     clock.forward(minutes=45)
-    assert refresh(env) == "UPDATED"
+    assert refresh_all(env) == 1
     again = awaiting_tips(env)
     assert again
     assert (declined.fixture.id, declined.player.id) not in {(t.fixture.id, t.player.id) for t in again}
@@ -105,7 +114,11 @@ def test_a_new_person_gets_a_wallet_and_tips_and_nobody_else_changes(env_factory
         new = m.User(id=str(uuid.uuid4()), auth_subject="sub-new", display_name="New", status="ACTIVE")
         s.add(new)
         s.commit()
-        assert advance_demo(s, at(2), new.id, stage="local") == "UPDATED"
+        assert [advance_demo(s, at(2), new.id, stage="local") for _ in range(3)] == [
+            "UPDATED",
+            "UPDATED",
+            "FRESH",
+        ]
         tips = s.scalars(select(m.Recommendation).where(m.Recommendation.user_id == new.id)).all()
         assert tips and all(t.status == "AWAITING_USER" for t in tips)
         assert s.scalars(select(m.BetIntent.id).where(m.BetIntent.user_id == new.id)).all() == []

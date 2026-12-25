@@ -109,7 +109,8 @@ class StopResponse(CamelModel):
 
 
 class DemoRefreshResponse(CamelModel):
-    #: UPDATED: read the pages again. BUSY: another request is already doing it. OFF: no DEMO data here.
+    #: UPDATED: read the pages again and ask once more. FRESH: nothing left to do.
+    #: BUSY: another request is already doing it. OFF: no DEMO data here.
     status: Literal["UPDATED", "FRESH", "BUSY", "OFF"]
 
 
