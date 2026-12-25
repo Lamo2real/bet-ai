@@ -76,6 +76,7 @@ variables {
   monthly_budget_usd       = 50
   reconcile_log_group_name = "/aws/lambda/bet-ai-dev-reconcile"
   api_log_group_name       = "/aws/lambda/bet-ai-dev-api"
+  database_can_pause       = true
 }
 
 run "budget_exists_with_50_80_and_100_percent_notifications" {
@@ -266,4 +267,27 @@ run "stuck_bet_single_period_window_is_rejected" {
     stuck_bet_evaluation_periods = 1
   }
   expect_failures = [var.stuck_bet_evaluation_periods]
+}
+
+run "a_database_that_never_pauses_has_no_planned_errors" {
+  variables {
+    database_can_pause = false
+  }
+  assert {
+    condition     = [for q in aws_cloudwatch_metric_alarm.api_5xx.metric_query : q.expression if q.return_data == true] == ["FILL(errors, 0)"]
+    error_message = "Every 5xx counts when the database never pauses."
+  }
+}
+
+run "a_database_that_stays_unreachable_raises_an_alarm" {
+  assert {
+    condition = (
+      aws_cloudwatch_metric_alarm.database_unreachable.metric_name == "DatabaseWakingResponses" &&
+      aws_cloudwatch_metric_alarm.database_unreachable.namespace == "bet-ai/dev/api" &&
+      aws_cloudwatch_metric_alarm.database_unreachable.evaluation_periods == 3 &&
+      aws_cloudwatch_metric_alarm.database_unreachable.threshold == 1 &&
+      length(aws_cloudwatch_metric_alarm.database_unreachable.alarm_actions) == 1
+    )
+    error_message = "Three periods of 'waking' in a row are an outage, not a pause."
+  }
 }

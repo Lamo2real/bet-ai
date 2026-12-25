@@ -141,3 +141,41 @@ def test_busy_while_another_request_is_at_it(env_factory: Make) -> None:
     with demo_seed_lock(env.engine):
         assert refresh(env) == "BUSY"
     assert refresh(env) == "UPDATED"
+
+
+def _cut(*_args: object) -> str:
+    raise RuntimeError("cut")
+
+
+def test_a_call_cut_short_is_finished_by_the_next_one(
+    env_factory: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from betai.seed.demo import _DemoBuilder
+
+    clock = Clock()
+    env = env_factory(seeded=True, now=clock)
+    clock.forward(days=4)  # every match has ended
+    with monkeypatch.context() as broken, env.session() as s:
+        broken.setattr(
+            _DemoBuilder, "upcoming_fixture", lambda *_a: (_ for _ in ()).throw(RuntimeError("cut"))
+        )
+        user_id = s.scalars(select(m.Recommendation.user_id).limit(1)).one()
+        with pytest.raises(RuntimeError, match="cut"):
+            advance_demo(s, clock.now, user_id, stage="local")
+    with env.session() as s:
+        assert upcoming_demo_fixture_ids(s, clock.now) == []
+    assert refresh_all(env) == 2
+    with env.session() as s:
+        assert len(upcoming_demo_fixture_ids(s, clock.now)) == 5
+    assert awaiting_tips(env)
+
+
+def test_every_strategy_switched_off_is_fresh_not_an_endless_update(env_factory: Make) -> None:
+    clock = Clock()
+    env = env_factory(seeded=True, now=clock)
+    strategies = env.json("GET", "/v1/settings")["picks"]["strategies"]
+    res = env.client.patch("/v1/settings", json={"picks": {"strategies": dict.fromkeys(strategies, False)}})
+    assert res.status_code == 200, res.text
+    clock.forward(minutes=45)
+    assert refresh(env) == "FRESH"
+    assert awaiting_tips(env) == []

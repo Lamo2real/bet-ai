@@ -80,7 +80,7 @@ resource "aws_cloudwatch_log_metric_filter" "database_waking" {
 
 resource "aws_cloudwatch_metric_alarm" "api_5xx" {
   alarm_name        = "${local.name}-api-5xx"
-  alarm_description = "The API returned server errors (5xx) other than the planned 'database is waking up' answer. Something is broken on the server side."
+  alarm_description = var.database_can_pause ? "The API returned server errors (5xx) other than the planned 'database is waking up' answer. Something is broken on the server side." : "The API returned server errors (5xx). Something is broken on the server side."
   # One breaching period of the last three. With FILL, a metric that arrives late reads as 0 in the
   # newest period, so a single period alarm could miss a real error (AWS metric math docs, FILL).
   evaluation_periods  = 3
@@ -93,8 +93,8 @@ resource "aws_cloudwatch_metric_alarm" "api_5xx" {
 
   metric_query {
     id          = "real_errors"
-    expression  = "FILL(errors, 0) - FILL(waking, 0)"
-    label       = "5xx without database waking"
+    expression  = var.database_can_pause ? "FILL(errors, 0) - FILL(waking, 0)" : "FILL(errors, 0)"
+    label       = var.database_can_pause ? "5xx without database waking" : "5xx"
     return_data = true
   }
 
@@ -120,6 +120,25 @@ resource "aws_cloudwatch_metric_alarm" "api_5xx" {
       period      = 300
     }
   }
+
+  depends_on = [aws_cloudwatch_log_metric_filter.database_waking]
+}
+
+# A paused database is back within a minute. One that cannot be reached (network, stopped cluster, too many
+# connections) gives the same "waking" answer, which the alarm above leaves out: this one catches it.
+resource "aws_cloudwatch_metric_alarm" "database_unreachable" {
+  alarm_name          = "${local.name}-database-unreachable"
+  alarm_description   = "The database has not answered for 15 minutes. Every page shows 'waking up' and nothing works."
+  namespace           = local.api_namespace
+  metric_name         = "DatabaseWakingResponses"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 3
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alarms.arn]
+  ok_actions          = [aws_sns_topic.alarms.arn]
 
   depends_on = [aws_cloudwatch_log_metric_filter.database_waking]
 }

@@ -5,10 +5,11 @@ off within three days, and a rebuild erases what people did. ``advance_demo`` mo
 forward instead. It never deletes anything, and it is safe to call as often as you like:
 
 1. matches that ended get made-up statistics, drawn for the positions in their lineup;
-2. the caller's PAPER bets on finished matches are settled (``services/settlement.py``);
-3. the slot of a finished match gets its next match, and lineups and prices of the matches still to
+2. the slot of a finished match gets its next match;
+3. the caller's PAPER bets on finished matches are settled (``services/settlement.py``);
+4. lineups and prices of the matches still to
    come are published again;
-4. the caller gets a paper wallet if they have none, and new tips when none is open. A player they
+5. the caller gets a paper wallet if they have none, and new tips when none is open. A player they
    already decided on in that match is not suggested again.
 
 Nothing here calls a bookmaker adapter or places a bet. Never in prod. Commits after every step, so a
@@ -25,7 +26,7 @@ from typing import Literal, cast
 
 from sqlalchemy import Engine, func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from betai.core.schemas import Position
 from betai.db import models as m
@@ -44,7 +45,7 @@ from betai.seed.demo import (
     refuse_in_prod,
 )
 from betai.seed.rng import int_between
-from betai.seed.world import PENALTY_ROUNDS, USUAL_FORMATIONS
+from betai.seed.world import DEMO_TEAMS, PENALTY_ROUNDS, USUAL_FORMATIONS
 from betai.services.engine import EngineOptions, run_engine
 from betai.services.execution import lock_user
 from betai.services.settlement import settle_paper_bets
@@ -296,23 +297,21 @@ def _finish_ended(builder: _DemoBuilder) -> bool:
     return bool(ended)
 
 
-def _fill_slots(builder: _DemoBuilder) -> bool:
-    """Every match of the DEMO programme that has been played gets its next edition."""
+def _missing_slots(session: Session) -> list[int]:
+    """The matches of the DEMO programme without an edition that is still to be played."""
+    home, away = aliased(m.Team), aliased(m.Team)
     waiting = {
-        (home, away)
-        for home, away in builder.session.execute(
-            select(m.Fixture.home_team_id, m.Fixture.away_team_id).where(
-                m.Fixture.data_source == "DEMO", m.Fixture.status == "SCHEDULED"
-            )
+        (h, a)
+        for h, a in session.execute(
+            select(home.name, away.name)
+            .select_from(m.Fixture)
+            .join(home, home.id == m.Fixture.home_team_id)
+            .join(away, away.id == m.Fixture.away_team_id)
+            .where(m.Fixture.data_source == "DEMO", m.Fixture.status == "SCHEDULED")
         )
     }
-    created = False
-    for index, slot in enumerate(UPCOMING_SLOTS):
-        if (builder.team(slot[0]).id, builder.team(slot[1]).id) in waiting:
-            continue
-        builder.scenario(index, builder.upcoming_fixture(index))
-        created = True
-    return created
+    names = {t.key: t.name for t in DEMO_TEAMS}
+    return [i for i, slot in enumerate(UPCOMING_SLOTS) if (names[slot[0]], names[slot[1]]) not in waiting]
 
 
 def _publish_news(builder: _DemoBuilder, fixture_ids: list[str]) -> None:
@@ -346,11 +345,11 @@ def _decided_players(session: Session, user_id: str, fixture_ids: list[str]) -> 
     return frozenset((fixture_id, player_id) for fixture_id, player_id in rows)
 
 
-def _new_tips(builder: _DemoBuilder, user_id: str) -> bool:
+def _new_tips(builder: _DemoBuilder, user_id: str) -> None:
     session, now = builder.session, builder.now
     upcoming = _upcoming_ids(session, now)
     if not upcoming:
-        return False
+        return
     _publish_news(builder, upcoming)
     seen = set(
         session.scalars(
@@ -367,7 +366,6 @@ def _new_tips(builder: _DemoBuilder, user_id: str) -> bool:
     ):
         if ids:
             run_engine(session, EngineOptions(user_id, now, ids, "DEMO", skip_players=decided, notify=notify))
-    return True
 
 
 def advance_demo(session: Session, now: dt.datetime, user_id: str, *, stage: str | None = None) -> DemoStatus:
@@ -380,6 +378,7 @@ def advance_demo(session: Session, now: dt.datetime, user_id: str, *, stage: str
     def world_moved_on() -> bool:
         return (
             bool(_ended_fixtures(session, now))
+            or bool(_missing_slots(session))  # an earlier call was cut short
             or _has_bets_to_settle(session, user_id)
             or not has_demo_data(session, user_id)
         )
@@ -396,11 +395,13 @@ def advance_demo(session: Session, now: dt.datetime, user_id: str, *, stage: str
             _finish_ended(builder)
             session.commit()
 
-            lock_user(session, user_id)
-            settle_paper_bets(session, user_id, now)
+            # Before the settlement: a problem with one person's bets never keeps the matches from everyone.
+            for slot in _missing_slots(session):
+                builder.scenario(slot, builder.upcoming_fixture(slot))
             session.commit()
 
-            _fill_slots(builder)
+            lock_user(session, user_id)
+            settle_paper_bets(session, user_id, now)
             if not has_demo_data(session, user_id):
                 builder.accounts()
             session.commit()
@@ -408,6 +409,8 @@ def advance_demo(session: Session, now: dt.datetime, user_id: str, *, stage: str
             return "UPDATED"
         if _needs_tips(session, user_id, now):
             _new_tips(_DemoBuilder.resume(session, now, user_id), user_id)
-            session.commit()
-            return "UPDATED"
+            if not _needs_tips(session, user_id, now):
+                session.commit()
+                return "UPDATED"
+            session.rollback()  # no strategy ran (all switched off, or no match): nothing new to show
     return "FRESH"
