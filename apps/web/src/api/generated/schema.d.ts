@@ -290,7 +290,7 @@ export interface paths {
         put?: never;
         /**
          * Bring the DEMO matches up to date
-         * @description Finishes made-up matches that ended, settles your PAPER bets on them, adds the next matches and new tips. Does nothing when everything is current, and is safe to call again. It never places a bet and never erases anything. Answers OFF when there is no DEMO data (always in prod).
+         * @description Finishes made-up matches that ended, settles your PAPER bets on them and adds the next matches, then, on the next call, new tips. UPDATED means: call again. Does nothing when everything is current, and is safe to call again. It never places a bet and never erases anything. Answers OFF when there is no DEMO data (always in prod).
          */
         post: operations["refresh_demo"];
         delete?: never;
