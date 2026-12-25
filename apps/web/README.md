@@ -95,6 +95,17 @@ When a new build is deployed while someone has the app open, a small card says *
 - **Where.** Phones: the content column edges, above the bottom bar (and above the sticky decide bar on Picks). Tablets and desktops: bottom right, lined up with the content column (24 and 32 px). Drawing: `docs/design/dimensional/sheets/012-update.html`.
 - **Development.** Off with `npm run dev`. `VITE_UPDATE_CHECK=on` turns it on (the Playwright suite does, and serves a newer id through `page.route` in `e2e/update-prompt.spec.ts`).
 
+### Click sounds
+
+Buttons, links, switches, tabs and menu items make a soft tap ("Screen Tap"). A control that is off, a validation error or an action the server refuses makes a short buzz ("Double Buzz") instead. The sounds are made with the Web Audio API, there are no audio files. `src/lib/clickSounds.ts` holds the sounds, the volume (`DEFAULT_VOLUME`) and the mute setting. `src/lib/soundFeedback.ts` decides when they play: one listener for the whole app, installed in `main.tsx`, so a new button needs no code. It only listens and never stops or delays a click.
+
+- **One sound per click.** The tap waits 50 ms. A failure in that time replaces it. A server that says no later is heard when it answers, once.
+- **Refused actions** come from the query client's `MutationCache` (`app/App.tsx`). A mutation with `meta: { quietFailure: true }` stays silent. Sign-in is not a mutation, so `AuthScreens.tsx` reports its own failures with `reportFailure()`.
+- **ACCEPT BET** buzzes only for the steps that say "not placed". An unclear answer ("Not sure yet") is silent, because the bet may exist.
+- **Mute:** Settings, Look and feel, Sounds. Saved on this device only (`localStorage` key `bet-ai:sounds`, `on` or `off`).
+
+Tests: `clickSounds.test.ts`, `soundFeedback.test.ts`, `e2e/click-sounds.spec.ts` (Chromium, Firefox and WebKit).
+
 ### What's new after an update
 
 The card also names the release (`release` in `version.json`, taken from `src/whatsnew/releases.json`). After the reload the app opens a **What's new** box with everything that changed since the newest release the person saw: New, Better, Removed or Fixed, in plain words. A button that names where it goes (**Go to Settings**, or **Show all 3**) opens each page and lights up the element carrying `data-whatsnew="<anchor>"`; it keeps a "New" pill until the person clicks or focuses it. A first visit shows nothing. The Help page keeps the history. Code: `src/whatsnew/`. **Add a release to the top of `releases.json` with every change a person can see.**

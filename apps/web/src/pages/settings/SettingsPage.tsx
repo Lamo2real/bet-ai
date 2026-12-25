@@ -22,8 +22,8 @@ import {
   getSettingsField,
   treeHref,
   type LeafContext,
-  type LeafLocation,
   type OrchardId,
+  type SearchHit,
 } from '../../components/settings/tree';
 import '../../components/settings/settings.css';
 
@@ -130,7 +130,7 @@ function SettingsPageReady() {
 
   const readOnly = !settingsQ.data;
 
-  const goToLeaf = (hit: LeafLocation) => {
+  const goToLeaf = (hit: SearchHit) => {
     navigate(`${treeHref(hit.orchard.id, hit.tree.id)}#leaf-${encodeURIComponent(hit.leaf.id)}`);
   };
 

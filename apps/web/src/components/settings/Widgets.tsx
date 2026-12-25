@@ -1,13 +1,16 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Link2 } from 'lucide-react';
 import { useAccounts } from '../../api/hooks';
+import { setSoundsOn, useSoundsOn } from '../../lib/clickSounds';
 import { errorMessage } from '../../api/client';
 import { LiquidGlass } from '../glass/LiquidGlass';
 import { useGlassMode } from '../glass/GlassModeContext';
 import { Chip } from '../ui/Chip';
 import { Skeleton } from '../ui/Skeleton';
+import { Switch } from '../ui/Inputs';
 import { StatusChip } from '../ui/StatusChip';
 import { CAPABILITY_NAME, CAPABILITY_STATUS_INFO, CONNECTION_INFO } from '../features/common/labels';
+import type { SettingText } from './tree/types';
 
 /** Read-only list of linked bookmaker accounts (GET /v1/accounts). */
 export function ConnectedAccounts() {
@@ -90,6 +93,30 @@ export function GlassSample({ setting }: { setting: 'FULL' | 'LITE' | 'OFF' }) {
           full glass.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/** Mutes the click sounds. Saved on this device, so a phone can be quiet while the computer is not. */
+export function SoundsSwitch({ setting, highlighted }: { setting: SettingText; highlighted: boolean }) {
+  const on = useSoundsOn();
+  const helpId = `leaf-${setting.id}-help`;
+  return (
+    <div className="st-branch__leaves">
+      <div id={`leaf-${setting.id}`} className={['st-leaf', 'st-leaf--switch', highlighted ? 'is-highlighted' : ''].join(' ').trim()} data-whatsnew="sounds">
+        <div className="st-leaf__head">
+          <p id={helpId} className="st-branch__desc">
+            {setting.description} Saved on this device only.
+          </p>
+          <Switch
+            className="st-switch"
+            checked={on}
+            onChange={setSoundsOn}
+            label={<span className="visually-hidden">{setting.title}</span>}
+            describedBy={helpId}
+          />
+        </div>
+      </div>
     </div>
   );
 }

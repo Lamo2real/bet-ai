@@ -17,7 +17,7 @@ import { alertsOrchard } from './alerts';
 import { appearanceOrchard } from './appearance';
 import { moneyOrchard } from './money';
 import { buildPicksOrchard } from './picks';
-import type { Branch, Leaf, Orchard, Tree } from './types';
+import type { Branch, Leaf, Orchard, SettingText, Tree } from './types';
 
 export type * from './types';
 export { ORCHARD_TITLE, SETTINGS_PATH_SEPARATOR, fractionToPercentText, fractionToSlider, settingsPath, sliderToFraction, timeZoneCity } from './format';
@@ -81,7 +81,8 @@ export function treeHref(orchardId: string, treeId?: string): string {
   return treeId ? `/settings/${orchardId}/${treeId}` : `/settings/${orchardId}`;
 }
 
-export interface SearchHit extends LeafLocation {
+export interface SearchHit extends Omit<LeafLocation, 'leaf'> {
+  leaf: SettingText;
   score: number;
 }
 
@@ -93,6 +94,16 @@ const norm = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** Every leaf, plus the settings kept on this device. */
+function searchable(): Omit<SearchHit, 'score'>[] {
+  const onDevice = getSettingsField().flatMap((orchard) =>
+    orchard.trees.flatMap((tree) =>
+      tree.branches.flatMap((branch) => (branch.deviceSetting ? [{ orchard, tree, branch, leaf: branch.deviceSetting }] : [])),
+    ),
+  );
+  return [...allLeaves(), ...onDevice];
+}
+
 /**
  * Find leaves by name, description or synonyms. Every word of the query must
  * appear somewhere; title and synonym hits rank first.
@@ -102,10 +113,10 @@ export function searchLeaves(query: string, limit = 8): SearchHit[] {
   if (q.length < 2) return [];
   const words = q.split(' ');
   const hits: SearchHit[] = [];
-  for (const loc of allLeaves()) {
+  for (const loc of searchable()) {
     const title = norm(loc.leaf.title);
     const syn = norm((loc.leaf.synonyms ?? []).join(' | '));
-    const desc = norm(`${loc.leaf.description} ${loc.leaf.help}`);
+    const desc = norm(`${loc.leaf.description} ${loc.leaf.help ?? ''}`);
     const where = norm(`${loc.tree.title} ${loc.branch.title} ${loc.orchard.title}`);
     const hay = `${title} ${syn} ${desc} ${where}`;
     if (!words.every((w) => hay.includes(w))) continue;

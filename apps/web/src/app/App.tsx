@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';
 import { ApiClientError } from '../api/client';
 import { MetaProvider } from '../api/meta';
 import { AuthProvider } from '../auth/AuthProvider';
 import type { AuthConfig } from '../auth/config';
 import { ToastProvider } from '../components/ui/Toast';
+import { reportFailure } from '../lib/soundFeedback';
 import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
 import { UpdatePrompt } from './update/UpdatePrompt';
@@ -16,6 +17,12 @@ export const QUERY_GC_MS = 30 * 60_000;
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    // Every change the server refuses plays the fail sound, unless the mutation says `quietFailure`.
+    mutationCache: new MutationCache({
+      onError: (_error, _variables, _context, mutation) => {
+        if (!mutation.meta?.quietFailure) reportFailure();
+      },
+    }),
     defaultOptions: {
       queries: {
         // A tab opened again within 30 s shows what it had without asking the server. Older answers are

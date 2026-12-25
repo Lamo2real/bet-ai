@@ -6,6 +6,7 @@ import { BrandLockup } from '../components/ui/Brand';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
 import { useOptionalToast } from '../components/ui/Toast';
+import { reportFailure } from '../lib/soundFeedback';
 import { getMotionPreference } from '../lib/motion/preference';
 import { useAuth } from './AuthProvider';
 import { forgetInviteEmail, inviteEmailFromSearch, recallInviteEmail, rememberInviteEmail, stripInviteEmail } from './inviteLink';
@@ -497,6 +498,7 @@ export function SignInFlow() {
   const fail = useCallback((err: unknown, step: AuthStepName) => {
     const mapped = mapError(err, step);
     dispatch({ type: 'fail', error: mapped });
+    reportFailure();
     return mapped;
   }, [dispatch]);
 

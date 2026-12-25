@@ -1,5 +1,20 @@
 [
   {
+    "id": "2026-12-25-click-sounds",
+    "date": "2026-12-25",
+    "title": "Buttons you can hear",
+    "changes": [
+      {
+        "id": "click-sounds",
+        "kind": "new",
+        "title": "Click sounds",
+        "plain": "Buttons, links and switches now make a soft tap. If something does not work, you hear a short double buzz instead. You can turn the sounds off in Settings, and this device remembers it.",
+        "path": "/settings/appearance/sounds",
+        "anchor": "sounds"
+      }
+    ]
+  },
+  {
     "id": "2026-12-18-whats-new-cards",
     "date": "2026-12-18",
     "title": "A calmer What's new box",

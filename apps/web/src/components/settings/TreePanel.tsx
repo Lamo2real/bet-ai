@@ -5,7 +5,7 @@ import { useEditor } from './editor';
 import { FruitIcon } from './FruitIcon';
 import { LeafView } from './LeafView';
 import type { Orchard, Tree } from './tree';
-import { ConnectedAccounts, GlassSample } from './Widgets';
+import { ConnectedAccounts, GlassSample, SoundsSwitch } from './Widgets';
 
 /** Number + fruit + name. The colour is only a second signal. */
 export function OrchardBadge({ orchard, size = 'md' }: { orchard: Orchard; size?: 'sm' | 'md' | 'lg' }) {
@@ -65,6 +65,9 @@ export function TreePanel({ orchard, tree, highlightLeaf }: { orchard: Orchard; 
             </div>
             {branch.widget === 'connected-accounts' ? <ConnectedAccounts /> : null}
             {branch.widget === 'glass-sample' ? <GlassSample setting={settings.appearance.glass} /> : null}
+            {branch.widget === 'sounds' && branch.deviceSetting ? (
+              <SoundsSwitch setting={branch.deviceSetting} highlighted={highlightLeaf === branch.deviceSetting.id} />
+            ) : null}
             {leaves.length > 0 ? (
               <div className="st-branch__leaves">
                 {leaves.map((l) => (

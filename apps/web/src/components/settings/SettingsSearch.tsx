@@ -2,16 +2,16 @@ import { useMemo, useRef, useState } from 'react';
 import { CornerDownRight } from 'lucide-react';
 import { SearchInput } from '../ui/Inputs';
 import { FruitIcon } from './FruitIcon';
-import { searchLeaves, type LeafLocation } from './tree';
+import { searchLeaves, type SearchHit } from './tree';
 
 /** Search box that finds any setting by name, description or everyday words, and jumps to it. */
-export function SettingsSearch({ onPick }: { onPick: (hit: LeafLocation) => void }) {
+export function SettingsSearch({ onPick }: { onPick: (hit: SearchHit) => void }) {
   const [query, setQuery] = useState('');
   const hits = useMemo(() => searchLeaves(query), [query]);
   const listRef = useRef<HTMLUListElement>(null);
   const showing = query.trim().length >= 2;
 
-  const pick = (hit: LeafLocation) => {
+  const pick = (hit: SearchHit) => {
     setQuery('');
     onPick(hit);
   };
