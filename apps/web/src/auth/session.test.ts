@@ -426,3 +426,57 @@ describe('safePath', () => {
     expect(safePath('/auth/callback?code=1')).toBe('/');
   });
 });
+
+describe('a refresh that is still on its way when the person signs out', () => {
+  type Reply = { accessToken: string; expiresIn: number; refreshToken?: string };
+  function pending() {
+    const waiting: { resolve: (t: Reply) => void; reject: (e: unknown) => void }[] = [];
+    const refresh = vi.fn(() => new Promise<Reply>((resolve, reject) => waiting.push({ resolve, reject })));
+    const storage = memoryStorage();
+    const session = new AuthSession(config, { storage, redirect: vi.fn(), fetch: vi.fn() as unknown as typeof fetch, client: fakeClient({ refresh }) });
+    session.adoptTokens({ accessToken: 'a1', expiresIn: 3600, refreshToken: 'r1' });
+    return { session, storage, refresh, waiting };
+  }
+  const refused = () => new CognitoError('NotAuthorizedException', 'Refresh Token has been revoked', 400);
+
+  it('a late success does not sign them back in', async () => {
+    const { session, storage, waiting } = pending();
+    const run = session.refresh('a1');
+    session.signOut();
+    waiting[0]!.resolve({ accessToken: 'a2', expiresIn: 3600 });
+    expect((await run).token).toBeNull();
+    expect(session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'signedOut' });
+    expect(storage.map.size).toBe(0);
+    expect(await session.getAccessToken()).toBeNull();
+  });
+
+  it('a late refusal does not turn "signed out" into "your session ended"', async () => {
+    const { session, waiting } = pending();
+    const run = session.refresh('a1');
+    session.signOut();
+    waiting[0]!.reject(refused());
+    expect((await run).reason).not.toBe('rejected');
+    expect(session.getSnapshot()).toMatchObject({ status: 'signedOut', notice: 'signedOut' });
+  });
+
+  it.each(['success', 'refusal'])('a late %s does not touch a new sign-in, which refreshes on its own', async (kind) => {
+    const { session, storage, refresh, waiting } = pending();
+    const old = session.refresh('a1');
+    session.signOut();
+    session.adoptTokens({ accessToken: 'b1', expiresIn: 3600, refreshToken: 's1' });
+    const fresh = session.refresh('b1');
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(refresh).toHaveBeenLastCalledWith('s1');
+    if (kind === 'success') waiting[0]!.resolve({ accessToken: 'a2', expiresIn: 3600, refreshToken: 'r2' });
+    else waiting[0]!.reject(refused());
+    // Not "rejected": the API client would end the new session for that.
+    expect(await old).toEqual({ token: null, reason: 'network' });
+    expect(await session.getAccessToken()).toBe('b1');
+    expect(storage.getItem('betai.auth.refresh')).toBe('s1');
+    expect(session.getSnapshot().status).toBe('signedIn');
+    // The old answer did not clear the new request: callers still share it.
+    expect(session.refresh('b1')).toBe(fresh);
+    waiting[1]!.resolve({ accessToken: 'b2', expiresIn: 3600 });
+    expect(await fresh).toEqual({ token: 'b2', reason: 'ok' });
+  });
+});

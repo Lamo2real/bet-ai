@@ -145,6 +145,10 @@ resource "aws_cognito_user_pool_client" "web" {
   prevent_user_existence_errors = "ENABLED"
   enable_token_revocation       = true
 
+  # Minutes to finish a sign-in step (new password, sign-in code). The default of 3 is too short to install
+  # an authenticator app; 15 is the maximum.
+  auth_session_validity = 15
+
   access_token_validity  = 60
   id_token_validity      = 60
   refresh_token_validity = var.stage == "prod" ? 7 : 30

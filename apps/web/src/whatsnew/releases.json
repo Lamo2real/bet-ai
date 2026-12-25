@@ -1,5 +1,42 @@
 [
   {
+    "id": "2026-12-25-settings-that-listen",
+    "date": "2026-12-25",
+    "title": "Settings that do what they say",
+    "changes": [
+      {
+        "id": "alert-switches",
+        "kind": "fixed",
+        "title": "Alert switches work",
+        "plain": "When you switch off a message, it now really stops: bet won or lost, a limit is reached, the odds move, or lineup news. You are always told when a bet fails and about Stop betting."
+      },
+      {
+        "id": "your-bookmakers",
+        "kind": "fixed",
+        "title": "Only the bookmakers and competitions you chose",
+        "plain": "New picks now only use the bookmakers and competitions you picked in Settings."
+      },
+      {
+        "id": "every-notification",
+        "kind": "fixed",
+        "title": "Read every notification",
+        "plain": "Messages you have not read come first, and you can open all of them."
+      },
+      {
+        "id": "stay-signed-out",
+        "kind": "fixed",
+        "title": "Signed out means signed out",
+        "plain": "Signing out now always sticks, even when the app was busy in the background."
+      },
+      {
+        "id": "easier-first-sign-in",
+        "kind": "improved",
+        "title": "An easier first sign-in",
+        "plain": "The app tells you when your new password is saved, gives you more time, and names an app for your sign-in codes."
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-living-demo",
     "date": "2026-12-25",
     "title": "Practice matches that keep going",

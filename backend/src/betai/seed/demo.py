@@ -1592,6 +1592,8 @@ class _DemoBuilder:
             if uid == self.user_id:
                 self.summary.upcoming_engine = upcoming_run
 
+            if not get_settings(self.session, uid, lock_shared=True).alerts.triggers.lineup_change:
+                continue
             notify(
                 self.session, user_id=uid, kind="LINEUP_CHANGE",
                 title="Official lineup: Callum Reade starts as striker",

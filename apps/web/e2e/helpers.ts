@@ -64,7 +64,9 @@ export async function openPage(page: Page, path: string, h1?: string): Promise<v
       () => false,
     );
     if (cleared) break;
-    await retry.first().click().catch(() => undefined);
+    // Not a click on Try again: that would leave the keyboard focus in the page, and a test starts at the top.
+    await page.reload();
+    await expect(page.locator('h1')).toBeVisible();
     await waitForContent(page);
   }
 }

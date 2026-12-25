@@ -78,7 +78,10 @@ function NotificationsButton() {
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const { pathname } = useLocation();
-  const unread = (data ?? []).filter((n) => !n.read).length;
+  const unreadOnes = (data ?? []).filter((n) => !n.read);
+  const unread = unreadOnes.length;
+  // Every unread one first (the badge counts them all), then read ones while there is room for 12.
+  const shown = [...unreadOnes, ...(data ?? []).filter((n) => n.read).slice(0, Math.max(0, 12 - unread))];
   const presence = usePresence<HTMLElement>(open, { exitMs: DUR.exit });
 
   useEffect(() => setOpen(false), [pathname]);
@@ -124,7 +127,7 @@ function NotificationsButton() {
             <p className="notif__empty">Nothing new. We will tell you here when a pick arrives or something changes.</p>
           ) : (
             <ul className="notif__list">
-              {data.slice(0, 12).map((n) => (
+              {shown.map((n) => (
                 <li key={n.id} className={['notif__item', n.read ? '' : 'is-unread'].join(' ')}>
                   <div className="notif__text">
                     <p className="notif__title">

@@ -3,7 +3,7 @@
  * identity function) and what the app knows about each person (the API). Pages use these hooks only.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiClientError, callWithBody, rawCall } from './client';
+import { api, ApiClientError, call, callWithBody, rawCall } from './client';
 import type { AdminUser } from './types';
 
 const IDENTITY = '/v1/admin/identity/users';
@@ -270,7 +270,7 @@ export function useDeletePersonNotification(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (notificationId: string) =>
-      callWithBody(() =>
+      call(() =>
         api.DELETE('/v1/admin/users/{id}/notifications/{notification_id}', {
           params: { path: { id, notification_id: notificationId } },
         }),

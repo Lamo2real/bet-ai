@@ -210,3 +210,24 @@ def test_a_broken_state_file_never_blocks_saving_a_key() -> None:
         _event("POST", f"{PREFIX}/anthropic", "[admin]", {"key": KEY}), admin, GatewayClaimsVerifier(POOL)
     )
     assert res["statusCode"] == 200 and json.loads(res["body"])["set"] is True
+
+
+@pytest.mark.parametrize("step", ["update_secret_version_stage", "tag_resource", "describe_secret"])
+@pytest.mark.parametrize(("method", "done"), [("POST", "saved"), ("DELETE", "removed")])
+def test_a_failure_after_the_write_says_the_key_changed(
+    step: str, method: str, done: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    fake = FakeSecrets()
+    _run(fake, _event("POST", f"{PREFIX}/anthropic", "[admin]", {"key": KEY[::-1]}))
+
+    def broken(*_: Any, **__: Any) -> None:
+        raise RuntimeError(f"down {KEY}")
+
+    setattr(fake, step, broken)
+    status, body = _run(fake, _event(method, f"{PREFIX}/anthropic", "[admin]", {"key": KEY}))
+    assert status == 500
+    assert body["error"]["message"] == (
+        f"The key was {done}, but we could not update its status. Press the button again."
+    )
+    assert fake.values["bet-ai/dev/ai/anthropic"].strip() == (KEY if method == "POST" else "")
+    assert KEY not in json.dumps(body) and KEY not in caplog.text

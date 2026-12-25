@@ -28,20 +28,35 @@ const DEVIG_METHOD_FRUIT: Record<string, string> = {
   ODDS_RATIO: 'We take more of the margin off unlikely results, with the odds ratio formula (often a little less than Shin).',
 };
 
-function buildStrategyLeaves(strategies: readonly StrategySkillMeta[]): Leaf[] {
+/**
+ * Strategies that cannot make picks today, with why. Designed ones are not built. A built one that
+ * the server leaves off in its safe defaults is an in-play idea: the engine skips it until there is
+ * live match data.
+ */
+function lockedReasons(strategies: readonly StrategySkillMeta[]): Map<string, string> {
+  const defaults = getMeta().defaultSettings.picks.strategies;
+  const locked = new Map<string, string>();
+  for (const m of strategies) {
+    if (m.status !== 'IMPLEMENTED') locked.set(m.key, 'This idea is planned but not built yet.');
+    else if (defaults[m.key] === false) locked.set(m.key, 'It needs live match data, which we do not have yet.');
+  }
+  return locked;
+}
+
+function buildStrategyLeaves(strategies: readonly StrategySkillMeta[], locked: ReadonlyMap<string, string>): Leaf[] {
   return strategies.map((meta) =>
   leaf<boolean>({
     id: `picks-strategies-${meta.key}`,
     path: `picks.strategies.${meta.key}`,
     title: meta.name,
-    description: meta.status === 'IMPLEMENTED' ? meta.plainDescription : `Coming later. ${meta.plainDescription}`,
+    description: locked.has(meta.key) ? `Coming later. ${meta.plainDescription}` : meta.plainDescription,
     help: meta.plainDescription,
     synonyms: ['strategy', 'idea', 'skill', 'tactic', meta.key.replace(/-/g, ' ')],
     control: { type: 'switch' },
     quietFruit: true,
-    disabledReason: () => (meta.status === 'IMPLEMENTED' ? null : 'Coming later. This idea is planned but not built yet.'),
+    disabledReason: () => (locked.has(meta.key) ? `Coming later. ${locked.get(meta.key)}` : null),
     extraDanger: (next) => {
-      const anyOn = strategies.some((m) => m.status === 'IMPLEMENTED' && next.picks.strategies[m.key] === true);
+      const anyOn = strategies.some((m) => !locked.has(m.key) && next.picks.strategies[m.key] === true);
       return anyOn
         ? null
         : {
@@ -51,18 +66,20 @@ function buildStrategyLeaves(strategies: readonly StrategySkillMeta[]): Leaf[] {
           };
     },
     fruit: (v) =>
-      meta.status !== 'IMPLEMENTED'
-        ? 'Coming later. It is planned but not built yet, so it cannot make picks.'
+      locked.has(meta.key)
+        ? `Coming later. ${locked.get(meta.key)} So it cannot make picks.`
         : v
           ? 'On: this idea can create picks for you.'
           : 'Off: this idea will not create any picks.',
-    summary: (v) => (meta.status !== 'IMPLEMENTED' ? 'Coming later' : v ? 'On' : 'Off'),
+    summary: (v) => (locked.has(meta.key) ? 'Coming later' : v ? 'On' : 'Off'),
   }),
   );
 }
 
 export function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orchard {
-  const strategyLeaves = buildStrategyLeaves(strategies);
+  const locked = lockedReasons(strategies);
+  const strategyLeaves = buildStrategyLeaves(strategies, locked);
+  const isLocked = (l: Leaf) => locked.has(l.path.slice('picks.strategies.'.length));
   return {
   id: 'picks',
   number: 2,
@@ -369,7 +386,7 @@ export function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orc
       description: 'The football ideas the AI uses to find picks.',
       icon: Sparkles,
       summary: (s) => {
-        const on = strategies.filter((m) => m.status === 'IMPLEMENTED' && s.picks.strategies[m.key]).length;
+        const on = strategies.filter((m) => !locked.has(m.key) && s.picks.strategies[m.key]).length;
         return `${on} on`;
       },
       branches: [
@@ -377,14 +394,14 @@ export function buildPicksOrchard(strategies: readonly StrategySkillMeta[]): Orc
           id: 'ready',
           title: 'Ready now',
           description: 'These ideas are built and can create picks.',
-          leaves: strategyLeaves.filter((l) => strategies.find((m) => l.path.endsWith(m.key))?.status === 'IMPLEMENTED'),
+          leaves: strategyLeaves.filter((l) => !isLocked(l)),
         },
         {
           id: 'later',
           title: 'Coming later',
-          description: 'Planned ideas. You can see them, but they cannot be switched on yet.',
+          description: 'Ideas for later. You can see them, but they cannot be switched on yet.',
           resettable: false,
-          leaves: strategyLeaves.filter((l) => strategies.find((m) => l.path.endsWith(m.key))?.status !== 'IMPLEMENTED'),
+          leaves: strategyLeaves.filter(isLocked),
         },
       ],
     },

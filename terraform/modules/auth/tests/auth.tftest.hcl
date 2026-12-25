@@ -308,3 +308,17 @@ run "people_cannot_change_their_own_name" {
     error_message = "The app client must not let a signed-in person write name, and must keep the required email writable."
   }
 }
+
+run "a_new_person_has_time_and_the_right_words" {
+  assert {
+    condition     = aws_cognito_user_pool_client.web.auth_session_validity == 15
+    error_message = "Fifteen minutes to install an authenticator app."
+  }
+  assert {
+    condition = (
+      strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "user-select:all") &&
+      !strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "Incorrect username or password")
+    )
+    error_message = "One press marks the whole password, and the email quotes the words the app really shows."
+  }
+}

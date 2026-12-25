@@ -14,15 +14,40 @@ const CHANNELS: { key: 'email' | 'push' | 'telegram'; title: string; about: stri
 ];
 
 type TriggerKey = keyof Settings['alerts']['triggers'];
-const TRIGGERS: { key: TriggerKey; title: string; about: string }[] = [
+interface Trigger {
+  key: TriggerKey;
+  title: string;
+  about: string;
+  /** Nothing sends this alert yet, so the switch is shown locked. */
+  later?: boolean;
+}
+const TRIGGERS: Trigger[] = [
   { key: 'newRecommendation', title: 'A new pick arrives', about: 'a new pick is waiting for you' },
   { key: 'lineupChange', title: 'A lineup changes', about: 'a team changes its starting players' },
   { key: 'oddsMoved', title: 'The odds move', about: 'the price of a pick changes a lot' },
-  { key: 'marketSuspended', title: 'A bet is paused', about: 'a bookmaker pauses a bet you care about' },
+  { key: 'marketSuspended', title: 'A bet is paused', about: 'a bookmaker pauses a bet you care about', later: true },
   { key: 'betResult', title: 'A bet finishes', about: 'one of your bets wins, loses or is cancelled' },
-  { key: 'feedFailure', title: 'Data stops coming', about: 'a data source stops working' },
+  { key: 'feedFailure', title: 'Data stops coming', about: 'a data source stops working', later: true },
   { key: 'riskLimit', title: 'A limit is reached', about: 'one of your limits blocks a bet' },
 ];
+
+function triggerLeaf(t: Trigger) {
+  return leaf<boolean>({
+    id: `alerts-triggers-${t.key}`,
+    path: `alerts.triggers.${t.key}`,
+    title: t.title,
+    description: t.later ? `Coming later. Alert me when ${t.about}.` : `Alert me when ${t.about}.`,
+    synonyms: ['alert', 'notification', 'notify', 'trigger', 'event'],
+    control: { type: 'switch' },
+    quietFruit: true,
+    disabledReason: t.later ? () => 'Coming later. We cannot send this alert yet.' : undefined,
+    fruit: (v) =>
+      t.later ? 'Coming later. We cannot send this alert yet.' : v ? `You will be told when ${t.about}.` : `You will not be told when ${t.about}.`,
+    summary: (v) => (t.later ? 'Coming later' : v ? 'On' : 'Off'),
+  });
+}
+
+const ALWAYS_TOLD = 'You are always told when a bet fails and about Stop betting.';
 
 export const alertsOrchard: Orchard = {
   id: 'alerts',
@@ -87,25 +112,23 @@ export const alertsOrchard: Orchard = {
       title: 'What to alert me about',
       description: 'Which events send you an alert.',
       icon: BellRing,
-      summary: (s) => `${Object.values(s.alerts.triggers).filter(Boolean).length} of ${TRIGGERS.length} events`,
+      summary: (s) => {
+        const ready = TRIGGERS.filter((t) => !t.later);
+        return `${ready.filter((t) => s.alerts.triggers[t.key]).length} of ${ready.length} events`;
+      },
       branches: [
         {
           id: 'triggers',
           title: 'Tell me when',
-          description: 'Switch off what you do not care about.',
-          leaves: TRIGGERS.map((t) =>
-            leaf<boolean>({
-              id: `alerts-triggers-${t.key}`,
-              path: `alerts.triggers.${t.key}`,
-              title: t.title,
-              description: `Alert me when ${t.about}.`,
-              synonyms: ['alert', 'notification', 'notify', 'trigger', 'event'],
-              control: { type: 'switch' },
-              quietFruit: true,
-              fruit: (v) => (v ? `You will be told when ${t.about}.` : `You will not be told when ${t.about}.`),
-              summary: (v) => (v ? 'On' : 'Off'),
-            }),
-          ),
+          description: `Switch off what you do not care about. ${ALWAYS_TOLD}`,
+          leaves: TRIGGERS.filter((t) => !t.later).map(triggerLeaf),
+        },
+        {
+          id: 'later',
+          title: 'Coming later',
+          description: 'Planned alerts. They cannot be switched on yet.',
+          resettable: false,
+          leaves: TRIGGERS.filter((t) => t.later).map(triggerLeaf),
         },
       ],
     },
