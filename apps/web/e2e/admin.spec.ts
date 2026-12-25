@@ -93,17 +93,37 @@ for (const vp of VIEWPORTS) {
       await page.getByRole('button', { name: `Send again to ${name} Jr` }).click();
       await expect(page.getByText(`Welcome email sent again to ${name} Jr`)).toBeVisible();
 
-      // Turn off asks first; Cancel changes nothing; then turn off and on.
-      await page.getByRole('button', { name: `Turn off ${name} Jr` }).click();
+      // Turn off asks first; Cancel changes nothing; then turn off and on. Every step checks its own
+      // outcome, so a failure here names the step that went wrong.
+      const turnOff = page.getByRole('button', { name: `Turn off ${name} Jr` });
+      const turnOn = page.getByRole('button', { name: `Turn on ${name} Jr` });
       const off = page.getByRole('alertdialog', { name: `Turn off ${name} Jr?` });
+      const toastTitle = (text: string) => page.locator('.toast__title').filter({ hasText: text });
+      // Register before the click: the sign-in service's answer to /enable or /disable.
+      const signInAnswer = (action: 'enable' | 'disable') =>
+        page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/${action}`));
+
+      await turnOff.click();
+      await expect(off, 'the question opens').toBeVisible();
       await off.getByRole('button', { name: 'Cancel' }).click();
-      await expect(page.getByRole('button', { name: `Turn off ${name} Jr` })).toBeVisible();
-      await page.getByRole('button', { name: `Turn off ${name} Jr` }).click();
+      await expect(off, 'Cancel closes the question').toBeHidden();
+      await expect(turnOff, 'Cancel changes nothing').toBeVisible();
+
+      await turnOff.click();
+      await expect(off, 'the question opens again').toBeVisible();
+      const disabled = signInAnswer('disable');
       await off.getByRole('button', { name: 'Yes, turn off' }).click();
-      await expect(page.getByRole('button', { name: `Turn on ${name} Jr` })).toBeVisible();
+      expect((await disabled).ok(), 'the disable request succeeds').toBe(true);
+      await expect(off, 'the question closes after turning off').toBeHidden();
+      await expect(toastTitle(`${name} Jr is turned off`), 'the turned off message').toBeVisible();
+      await expect(turnOn, 'the button now offers Turn on').toBeVisible();
       await expect(page.getByText('Turned off').first()).toBeVisible();
-      await page.getByRole('button', { name: `Turn on ${name} Jr` }).click();
-      await expect(page.getByRole('button', { name: `Turn off ${name} Jr` })).toBeVisible();
+
+      const enabled = signInAnswer('enable');
+      await turnOn.click();
+      expect((await enabled).ok(), 'the enable request succeeds').toBe(true);
+      await expect(toastTitle(`${name} Jr is turned on`), 'the turned on message').toBeVisible();
+      await expect(turnOff, 'the button offers Turn off again').toBeVisible();
 
       // Delete names the person and says what is kept.
       await page.getByRole('button', { name: `Delete ${name} Jr` }).click();

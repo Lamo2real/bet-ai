@@ -13,6 +13,11 @@ output "function_name" {
   value       = aws_lambda_function.this.function_name
 }
 
+output "log_group_name" {
+  description = "Log group of the API Lambda."
+  value       = aws_cloudwatch_log_group.function.name
+}
+
 output "role_arn" {
   description = "API Lambda role ARN."
   value       = aws_iam_role.this.arn

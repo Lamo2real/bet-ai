@@ -45,6 +45,11 @@ variable "acu_utilization_threshold" {
   default     = 90
 }
 
+variable "api_log_group_name" {
+  description = "Log group of the API Lambda. Its 'database waking' lines are taken off the 5xx count."
+  type        = string
+}
+
 variable "reconcile_log_group_name" {
   description = "Log group of the reconciliation job. Its 'stuck bet check' lines feed the UnknownIntents and OldestUnknownIntentMinutes metrics."
   type        = string

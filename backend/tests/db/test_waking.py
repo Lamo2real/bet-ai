@@ -209,13 +209,16 @@ def waking_client(monkeypatch: pytest.MonkeyPatch) -> Any:
     client.close()
 
 
-def test_health_reports_waking_honestly(waking_client: Any) -> None:
+def test_health_reports_waking_honestly(waking_client: Any, caplog: pytest.LogCaptureFixture) -> None:
     client, _ = waking_client
     res = client.get("/v1/health")
     assert res.status_code == 503
     body = res.json()
     assert body["status"] == "DOWN" and body["database"] == "WAKING"
     assert res.headers["retry-after"] == "5"
+    # The API 5xx alarm counts this line to leave the planned 503 out (terraform/modules/monitoring).
+    lines = [r.getMessage() for r in caplog.records if r.name == "betai.api"]
+    assert sum(line.startswith("database waking: ") for line in lines) == 1
 
 
 @pytest.mark.parametrize("path", ["/v1/overview", "/v1/bets", "/v1/settings", "/v1/system/health"])

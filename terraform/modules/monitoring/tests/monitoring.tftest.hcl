@@ -75,6 +75,7 @@ variables {
   db_cluster_id            = "bet-ai-dev"
   monthly_budget_usd       = 50
   reconcile_log_group_name = "/aws/lambda/bet-ai-dev-reconcile"
+  api_log_group_name       = "/aws/lambda/bet-ai-dev-api"
 }
 
 run "budget_exists_with_50_80_and_100_percent_notifications" {
@@ -98,7 +99,10 @@ run "budget_exists_with_50_80_and_100_percent_notifications" {
 
 run "alarms_cover_api_lambdas_dlqs_and_aurora" {
   assert {
-    condition     = aws_cloudwatch_metric_alarm.api_5xx.metric_name == "5xx" && aws_cloudwatch_metric_alarm.api_5xx.namespace == "AWS/ApiGateway"
+    condition = anytrue([
+      for q in aws_cloudwatch_metric_alarm.api_5xx.metric_query :
+      q.id == "errors" && anytrue([for metric in q.metric : metric.metric_name == "5xx" && metric.namespace == "AWS/ApiGateway" && metric.stat == "Sum"])
+    ])
     error_message = "API 5xx alarm."
   }
   assert {
@@ -112,6 +116,36 @@ run "alarms_cover_api_lambdas_dlqs_and_aurora" {
   assert {
     condition     = aws_cloudwatch_metric_alarm.db_capacity.metric_name == "ACUUtilization"
     error_message = "Aurora capacity alarm."
+  }
+}
+
+run "a_waking_database_is_not_counted_as_an_api_error" {
+  assert {
+    condition = (
+      aws_cloudwatch_log_metric_filter.database_waking.log_group_name == "/aws/lambda/bet-ai-dev-api" &&
+      aws_cloudwatch_log_metric_filter.database_waking.pattern == "{ $.logger = \"betai.api\" && $.message = \"database waking: *\" }" &&
+      aws_cloudwatch_log_metric_filter.database_waking.metric_transformation[0].value == "1" &&
+      aws_cloudwatch_log_metric_filter.database_waking.metric_transformation[0].default_value == "0" &&
+      aws_cloudwatch_log_metric_filter.database_waking.metric_transformation[0].namespace == "bet-ai/dev/api"
+    )
+    error_message = "Each 'database waking' line of the API counts as one."
+  }
+  assert {
+    condition = (
+      [for q in aws_cloudwatch_metric_alarm.api_5xx.metric_query : q.expression if q.return_data == true] == ["FILL(errors, 0) - FILL(waking, 0)"] &&
+      aws_cloudwatch_metric_alarm.api_5xx.threshold == 1 &&
+      aws_cloudwatch_metric_alarm.api_5xx.evaluation_periods == 3 &&
+      aws_cloudwatch_metric_alarm.api_5xx.datapoints_to_alarm == 1 &&
+      aws_cloudwatch_metric_alarm.api_5xx.comparison_operator == "GreaterThanOrEqualToThreshold"
+    )
+    error_message = "The alarm watches 5xx minus the waking answers, and one real error still fires it."
+  }
+  assert {
+    condition = anytrue([
+      for q in aws_cloudwatch_metric_alarm.api_5xx.metric_query :
+      q.id == "waking" && anytrue([for metric in q.metric : metric.metric_name == "DatabaseWakingResponses" && metric.namespace == "bet-ai/dev/api" && metric.stat == "Sum"])
+    ])
+    error_message = "The subtracted metric is the one the log filter writes."
   }
 }
 

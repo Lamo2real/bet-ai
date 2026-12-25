@@ -78,6 +78,8 @@ jobs:
     name: Backend CI
     if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
     uses: ./.github/workflows/backend-ci.yml
+    with:
+      stage: ${{ inputs.stage || 'dev' }}
     permissions:
       contents: read
 
@@ -87,6 +89,7 @@ jobs:
     uses: ./.github/workflows/web-ci.yml
     with:
       skip_e2e: true
+      stage: ${{ inputs.stage || 'dev' }}
     permissions:
       contents: read
 
@@ -94,6 +97,8 @@ jobs:
     name: Terraform CI
     if: github.repository == 'Lamo2real/bet-ai' && github.event_name != 'pull_request'
     uses: ./.github/workflows/terraform-ci.yml
+    with:
+      stage: ${{ inputs.stage || 'dev' }}
     permissions:
       contents: read
 

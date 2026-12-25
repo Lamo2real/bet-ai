@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from betai.db import models as m
@@ -201,3 +202,14 @@ def load_into_db(session: Session, store: InMemoryHistoryStore) -> None:
             )
     session.add_all(snaps)
     session.flush()
+    # Fresh statistics that include this transaction's own rows. Without them an autovacuum ANALYZE
+    # from another connection, which sees none of these uncommitted rows, can leave the planner believing
+    # the tables are empty: the odds join then scans every snapshot once per selection and the backtest
+    # takes many minutes. The lock ANALYZE takes also keeps autovacuum out until this transaction ends.
+    session.execute(
+        text(
+            "ANALYZE competitions, teams, data_providers, players, referees, fixtures, lineups, "
+            "lineup_players, player_match_statistics, match_events, tactical_observations, markets, "
+            "market_selections, odds_snapshots"
+        )
+    )

@@ -33,6 +33,12 @@
         "kind": "improved",
         "title": "Your time zone is yours",
         "plain": "Only you can change your time zone, because it decides when your daily limits start again. The owner of the app cannot change it for you."
+      },
+      {
+        "id": "edgeline-emails",
+        "kind": "improved",
+        "title": "Emails say Edgeline",
+        "plain": "The welcome email and the code email now use the name of the app: Edgeline."
       }
     ]
   },

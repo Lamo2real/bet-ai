@@ -20,16 +20,21 @@ on:
   workflow_call:
     inputs:
       skip_e2e:
-        description: "Skip the Playwright job (informational, about 15 minutes)."
+        description: "Skip the Playwright job (informational, three parallel shards)."
         type: boolean
         required: false
         default: false
+      stage:
+        description: "Stage Deploy is running for, so two stages never cancel each other's checks."
+        type: string
+        required: false
+        default: dev
 
 permissions: {}
 
-# github.workflow is the caller's name when called (see backend-ci.yml).
+# github.workflow is the caller's name when called, and Deploy passes its stage (see backend-ci.yml).
 concurrency:
-  group: web-ci-${{ github.workflow }}-${{ github.ref }}
+  group: web-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.stage || 'dev' }}
   cancel-in-progress: true
 
 jobs:
@@ -82,7 +87,7 @@ jobs:
         run: npm run check:fonts
 
   e2e:
-    name: Playwright against the local Python API
+    name: Playwright against the local Python API (${{ matrix.shard }}/3)
     # inputs.skip_e2e is only set when called. On push, pull_request and manual runs it is null,
     # which is falsy, so the job runs. Do not write `inputs.x != false`: GitHub expressions treat
     # null and false as equal, so that skips the job on every normal run.
@@ -93,6 +98,12 @@ jobs:
       contents: read
     # Informational until the suite is stable. Remove this line to make it block merges.
     continue-on-error: true
+    # The whole suite does not fit one 30 minute job. Each shard runs whole spec files against its own
+    # local stack and database, so a spec must not rely on data an earlier file left behind.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,13 +161,13 @@ jobs:
         # playwright.config.ts starts its own local stack (dev auth, fictional DEMO data, no AWS and
         # no bookmaker) and the Vite proxy sends /v1 to it. Do not set VITE_API_BASE_URL here: the
         # browser would call another origin and CORS would block every request.
-        run: npm run test:e2e
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
 
       - name: Upload report
         if: always() && steps.suite.outputs.exists == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             apps/web/e2e/.artifacts/html-report
             apps/web/e2e/.artifacts/test-results

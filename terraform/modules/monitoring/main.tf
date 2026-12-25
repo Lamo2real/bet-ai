@@ -4,6 +4,8 @@ locals {
   name       = "bet-ai-${var.stage}"
   account_id = data.aws_caller_identity.current.account_id
   has_email  = var.alarm_email != ""
+
+  api_namespace = "bet-ai/${var.stage}/api"
 }
 
 # ---------- SNS topic ----------
@@ -55,20 +57,71 @@ resource "aws_sns_topic_subscription" "email" {
 }
 
 # ---------- Alarms ----------
+# A 503 DATABASE_WAKING is on purpose (the database resumes after an idle pause) and must not say
+# "something is broken". The API's exception handler logs exactly one "database waking: ..." line per
+# such answer (backend/src/betai/api/errors.py), so that line is what gets subtracted from the 5xx count.
+# Not the "answering DATABASE_WAKING" line of betai/db/waking.py: it is also written for requests that
+# are not a gateway 5xx (the deploy's migrate and seed invokes), which would hide a real error.
+# /v1/health writes the same line for its own waking 503 (backend/src/betai/api/routes/read.py).
+resource "aws_cloudwatch_log_metric_filter" "database_waking" {
+  name           = "${local.name}-database-waking"
+  log_group_name = var.api_log_group_name
+  pattern        = "{ $.logger = \"betai.api\" && $.message = \"database waking: *\" }"
+
+  metric_transformation {
+    name      = "DatabaseWakingResponses"
+    namespace = local.api_namespace
+    value     = "1"
+    unit      = "Count"
+    # Publish 0 while the API logs without matching, so the alarm's subtraction has a series to use.
+    default_value = "0"
+  }
+}
+
 resource "aws_cloudwatch_metric_alarm" "api_5xx" {
-  alarm_name          = "${local.name}-api-5xx"
-  alarm_description   = "The API returned server errors (5xx). Something is broken on the server side."
-  namespace           = "AWS/ApiGateway"
-  metric_name         = "5xx"
-  dimensions          = { ApiId = var.api_id }
-  statistic           = "Sum"
-  period              = 300
-  evaluation_periods  = 1
+  alarm_name        = "${local.name}-api-5xx"
+  alarm_description = "The API returned server errors (5xx) other than the planned 'database is waking up' answer. Something is broken on the server side."
+  # One breaching period of the last three. With FILL, a metric that arrives late reads as 0 in the
+  # newest period, so a single period alarm could miss a real error (AWS metric math docs, FILL).
+  evaluation_periods  = 3
+  datapoints_to_alarm = 1
   threshold           = 1
   comparison_operator = "GreaterThanOrEqualToThreshold"
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.alarms.arn]
   ok_actions          = [aws_sns_topic.alarms.arn]
+
+  metric_query {
+    id          = "real_errors"
+    expression  = "FILL(errors, 0) - FILL(waking, 0)"
+    label       = "5xx without database waking"
+    return_data = true
+  }
+
+  metric_query {
+    id = "errors"
+
+    metric {
+      namespace   = "AWS/ApiGateway"
+      metric_name = "5xx"
+      dimensions  = { ApiId = var.api_id }
+      stat        = "Sum"
+      period      = 300
+    }
+  }
+
+  metric_query {
+    id = "waking"
+
+    metric {
+      namespace   = local.api_namespace
+      metric_name = "DatabaseWakingResponses"
+      stat        = "Sum"
+      period      = 300
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_metric_filter.database_waking]
 }
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {

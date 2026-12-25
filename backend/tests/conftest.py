@@ -50,7 +50,12 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 def server_url(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     data_dir: Path = tmp_path_factory.mktemp("pg") / "postgres"
     url = start_local_postgres(data_dir, database="betai_test")
-    yield url
+    # A stuck query fails and names itself instead of hanging the run. libpq reads PGOPTIONS for every
+    # connection to the test server. (Not in the URL: SQLAlchemy writes its spaces as "+", which the
+    # plain libpq DSN of _admin_dsn would not decode.)
+    with pytest.MonkeyPatch.context() as env:
+        env.setenv("PGOPTIONS", "-c statement_timeout=120000 -c lock_timeout=60000")
+        yield url
     stop_local_postgres(data_dir)
     shutil.rmtree(data_dir, ignore_errors=True)
 
