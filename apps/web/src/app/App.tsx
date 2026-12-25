@@ -11,6 +11,7 @@ import { AppearanceProvider } from './AppearanceProvider';
 import { routes } from './routes';
 import { UpdatePrompt } from './update/UpdatePrompt';
 import { ServerWakingNotice } from './ServerWakingNotice';
+import { SessionCleanup } from './SessionCleanup';
 
 export const QUERY_STALE_MS = 30_000;
 export const QUERY_GC_MS = 30 * 60_000;
@@ -32,6 +33,9 @@ export function createQueryClient(): QueryClient {
         // still opens instantly instead of on skeletons. The default was 5 minutes.
         gcTime: QUERY_GC_MS,
         refetchOnWindowFocus: true,
+        // Offline, a request is tried and fails (error with Try again) instead of waiting on a skeleton.
+        networkMode: 'always',
+        refetchOnReconnect: true,
         retry: (failureCount, error) => {
           // Do not hammer the server on client errors (bad request, not found, signed out).
           if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) return false;
@@ -40,7 +44,8 @@ export function createQueryClient(): QueryClient {
           return failureCount < 2;
         },
       },
-      mutations: { retry: false },
+      // Never paused and replayed later: ACCEPT BET, STOP BETTING and settings go out on the click or fail.
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
 }
@@ -58,6 +63,7 @@ export function App({ auth = DEV_AUTH }: { auth?: AuthConfig }) {
         <MetaProvider>
           <AppearanceProvider>
             <ToastProvider>
+              <SessionCleanup />
               <RouterProvider router={router} />
               <UpdatePrompt />
               <ServerWakingNotice />

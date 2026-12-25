@@ -3,10 +3,13 @@ the documented bounds are refused with a plain 400."""
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from apihelpers import Make, accept, awaiting_tips
 from betai.core.schemas import Settings
@@ -106,3 +109,69 @@ def test_the_meta_defaults_still_round_trip(env_factory: Make) -> None:
     if defaults is not None:
         assert Settings.model_validate(defaults) == default_settings()
     assert env.client.patch("/v1/settings", json=env.client.get("/v1/settings").json()).status_code == 200
+
+
+@pytest.mark.parametrize("zone", ["Mars/Olympus", "", "Europe", "../etc/passwd", "europe/stockholm"])
+def test_an_unknown_time_zone_is_refused_and_nothing_changes(env_factory: Make, zone: str) -> None:
+    env = env_factory()
+    before = env.client.get("/v1/settings").json()
+    res = env.client.patch("/v1/settings", json={"appearance": {"timeZone": zone}})
+    assert res.status_code == 400, res.text
+    error = res.json()["error"]
+    assert error["code"] == "VALIDATION_ERROR" and "time zone" in error["message"]
+    assert env.client.get("/v1/settings").json() == before
+
+
+def _web_fallback_zones() -> list[str]:
+    root = Path(__file__).resolve().parents[3]
+    source = (root / "apps/web/src/components/settings/TimeZonePicker.tsx").read_text()
+    block = source.split("const FALLBACK_ZONES = [", 1)[1].split("];", 1)[0]
+    return re.findall(r"'([^']+)'", block)
+
+
+def test_the_zones_the_web_app_offers_are_accepted(env_factory: Make) -> None:
+    env = env_factory()
+    # The fallback list, and older names that browsers still report from Intl.supportedValuesOf.
+    zones = _web_fallback_zones()
+    assert "UTC" in zones and len(zones) > 20
+    for zone in [*zones, "Asia/Calcutta", "Europe/Kiev", "America/Godthab", "Asia/Katmandu"]:
+        res = env.client.patch("/v1/settings", json={"appearance": {"timeZone": zone}})
+        assert res.status_code == 200, (zone, res.text)
+        ZoneInfo(zone)
+
+
+def test_an_odd_stored_time_zone_still_loads_and_does_not_block_other_changes(env_factory: Make) -> None:
+    env = env_factory()
+    env.client.get("/v1/settings")
+    wire = default_settings().model_dump(by_alias=True, mode="json")
+    wire["appearance"]["timeZone"] = "Mars/Olympus"
+    with env.session() as s:
+        s.execute(update(m.UserSettings).values(settings=wire))
+        s.commit()
+    assert env.client.get("/v1/settings").json()["appearance"]["timeZone"] == "Mars/Olympus"
+    # Another field, and the same odd value sent back unchanged, are both fine.
+    patch = {"appearance": {"timeZone": "Mars/Olympus", "textScale": 130}}
+    res = env.client.patch("/v1/settings", json=patch)
+    assert res.status_code == 200, res.text
+    assert res.json()["money"]["globalStop"] is False
+
+
+def test_the_audit_trail_never_holds_where_alerts_are_sent(env_factory: Make) -> None:
+    env = env_factory()
+
+    def send(address: str | None, chat_id: str | None) -> None:
+        channels = {"email": {"address": address}, "telegram": {"chatId": chat_id}}
+        res = env.client.patch("/v1/settings", json={"alerts": {"channels": channels}})
+        assert res.status_code == 200, res.text
+
+    send("someone@example.test", "123456789")
+    # The settings themselves keep the values: only the audit copy is redacted.
+    stored = env.client.get("/v1/settings").json()["alerts"]["channels"]
+    assert (stored["email"]["address"], stored["telegram"]["chatId"]) == ("someone@example.test", "123456789")
+    send(None, None)
+    with env.session() as s:
+        events = s.scalars(select(m.AuditEvent).where(m.AuditEvent.action == "SETTINGS_UPDATED")).all()
+        logged = [e.data["patch"]["alerts"]["channels"] for e in events]
+    assert {"email": {"address": "changed"}, "telegram": {"chatId": "changed"}} in logged
+    assert {"email": {"address": None}, "telegram": {"chatId": None}} in logged
+    assert len(logged) == 2

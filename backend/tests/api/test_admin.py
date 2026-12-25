@@ -120,6 +120,26 @@ def test_the_admin_can_only_change_how_the_app_looks(env_factory: Make) -> None:
         assert status == 403 and body["error"]["code"] == "OWNER_ONLY", patch
 
 
+def test_the_admin_cannot_move_another_persons_time_zone(env_factory: Make) -> None:
+    env = env_factory()
+    ids = _ids(env)
+    path = f"/v1/admin/users/{ids['alice-sub']}/settings"
+    before = _call(env, ALICE, "GET", "/v1/settings")[1]["appearance"]
+    patch = {"appearance": {"timeZone": "Pacific/Auckland", "textScale": 130}}
+    status, body = _call(env, ADMIN, "PATCH", path, patch)
+    assert status == 403 and body["error"]["code"] == "OWNER_ONLY"
+    # The other spelling of the field does not get through either.
+    assert _call(env, ADMIN, "PATCH", path, {"appearance": {"time_zone": "Pacific/Auckland"}})[0] == 400
+    assert _call(env, ALICE, "GET", "/v1/settings")[1]["appearance"] == before
+    # The other appearance fields stay editable.
+    status, settings = _call(env, ADMIN, "PATCH", path, {"appearance": {"textScale": 130}})
+    assert status == 200 and settings["appearance"]["timeZone"] == before["timeZone"]
+    # The administrator changes their own by the normal route, and the person changes theirs.
+    for claims in (ADMIN, ALICE):
+        status, settings = _call(env, claims, "PATCH", "/v1/settings", patch)
+        assert status == 200 and settings["appearance"]["timeZone"] == "Pacific/Auckland"
+
+
 def test_the_admin_can_switch_stop_betting_on_but_not_off(env_factory: Make) -> None:
     env = env_factory()
     ids = _ids(env)

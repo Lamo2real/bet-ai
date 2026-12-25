@@ -17,13 +17,20 @@ on:
   workflow_dispatch:
   # deploy.yml runs these checks before it applies (docs/CICD.md).
   workflow_call:
+    inputs:
+      stage:
+        description: "Stage Deploy is running for, so two stages never cancel each other's checks."
+        type: string
+        required: false
+        default: dev
 
 permissions: {}
 
 # github.workflow is the caller's name when called, so a run inside Deploy never cancels (or is cancelled
 # by) the standalone run of the same commit.
+# The stage keeps two Deploy runs for different stages from cancelling each other's checks.
 concurrency:
-  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.stage || 'dev' }}
   cancel-in-progress: true
 
 jobs:

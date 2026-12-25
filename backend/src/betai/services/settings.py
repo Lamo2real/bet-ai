@@ -8,9 +8,11 @@ commit it.
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 from decimal import Decimal
 from typing import Any
+from zoneinfo import available_timezones
 
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -168,6 +170,36 @@ def _assert_currency_change_allowed(
         raise ApiHttpError(400, "VALIDATION_ERROR", message, [{"path": "money.currency", "message": message}])
 
 
+def _assert_time_zone_known(before: Settings, after: Settings) -> None:
+    """Only a changed value is checked, so an odd value stored earlier never blocks other changes."""
+    zone = after.appearance.time_zone
+    if zone != before.appearance.time_zone and zone not in available_timezones():
+        message = "That time zone is not known. Pick one from the list, for example Europe/Stockholm."
+        raise ApiHttpError(
+            400, "VALIDATION_ERROR", message, [{"path": "appearance.timeZone", "message": message}]
+        )
+
+
+#: Where alerts are sent. Never copied into the audit trail: it is append-only, so the value would
+#: stay there after the person is removed.
+_CONTACT_PATHS = (
+    ("alerts", "channels", "email", "address"),
+    ("alerts", "channels", "telegram", "chatId"),
+)
+
+
+def _without_contacts(patch: dict[str, Any]) -> dict[str, Any]:
+    """A copy of a valid patch for the audit trail: a contact value reads 'changed', or null if cleared."""
+    out = copy.deepcopy(patch)
+    for *parents, leaf in _CONTACT_PATHS:
+        node: Any = out
+        for key in parents:
+            node = node.get(key) if isinstance(node, dict) else None
+        if isinstance(node, dict) and node.get(leaf) is not None:
+            node[leaf] = "changed"
+    return out
+
+
 def patch_settings(
     session: Session, user_id: str, patch: Any, now: dt.datetime, *, actor: str | None = None
 ) -> tuple[Settings, list[dict[str, str]]]:
@@ -180,6 +212,7 @@ def patch_settings(
     try:
         nxt = merge_settings(current, patch)  # raises ValidationError (400), nothing is saved
         _assert_not_live(nxt)
+        _assert_time_zone_known(current, nxt)
         _assert_currency_change_allowed(session, user_id, current, nxt)
     except (ValidationError, ApiHttpError):
         session.rollback()  # release the row lock
@@ -194,7 +227,7 @@ def patch_settings(
         entity_type="user_settings",
         entity_id=user_id,
         detail="Settings were changed.",
-        data={"patch": patch},
+        data={"patch": _without_contacts(patch)},
         at=now,
     )
     session.commit()

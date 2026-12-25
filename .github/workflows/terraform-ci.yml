@@ -14,12 +14,18 @@ on:
       - ".github/workflows/terraform-ci.yml"
   workflow_dispatch:
   workflow_call:
+    inputs:
+      stage:
+        description: "Stage Deploy is running for, so two stages never cancel each other's checks."
+        type: string
+        required: false
+        default: dev
 
 permissions: {}
 
-# github.workflow is the caller's name when called (see backend-ci.yml).
+# github.workflow is the caller's name when called, and Deploy passes its stage (see backend-ci.yml).
 concurrency:
-  group: terraform-ci-${{ github.workflow }}-${{ github.ref }}
+  group: terraform-ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.stage || 'dev' }}
   cancel-in-progress: true
 
 env:

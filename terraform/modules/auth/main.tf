@@ -7,12 +7,12 @@ locals {
 
   # The welcome email and the code email. Cognito sends the HTML as written. It fills in {username} and
   # {####} (both are required in the invite) and the page address is filled in here.
-  invite_subject = "You are invited to bet-ai"
+  invite_subject = "You are invited to Edgeline"
   invite_html = templatefile("${path.module}/templates/invite.html.tftpl", {
     app_url    = var.web_origin
     valid_days = local.temporary_password_days
   })
-  code_subject = "Your bet-ai code"
+  code_subject = "Your Edgeline code"
   code_html    = templatefile("${path.module}/templates/code.html.tftpl", {})
 
   use_own_sender = var.ses_from_email != ""
@@ -39,7 +39,7 @@ resource "aws_cognito_user_pool" "this" {
     invite_message_template {
       email_subject = local.invite_subject
       email_message = local.invite_html
-      sms_message   = "Your bet-ai username is {username} and your temporary password is {####}"
+      sms_message   = "Your Edgeline username is {username} and your temporary password is {####}"
     }
   }
 

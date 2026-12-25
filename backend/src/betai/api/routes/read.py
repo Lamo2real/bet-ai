@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
@@ -37,6 +38,7 @@ from betai.services.performance import get_performance
 
 public = APIRouter()
 router = APIRouter(dependencies=[Depends(require_user)])
+log = logging.getLogger("betai.api")
 
 
 @public.get(
@@ -61,6 +63,8 @@ def health(
         response.status_code = 503
     if result.database == "WAKING":
         response.headers["Retry-After"] = str(RETRY_AFTER_SECONDS)
+        # The same line as the exception handler in errors.py: the API 5xx alarm leaves these out.
+        log.warning("database waking: health check")
     return result
 
 

@@ -108,5 +108,11 @@ class StopResponse(CamelModel):
     settings: Settings
 
 
+class DemoRefreshResponse(CamelModel):
+    #: UPDATED: read the pages again and ask once more. FRESH: nothing left to do.
+    #: BUSY: another request is already doing it. OFF: no DEMO data here.
+    status: Literal["UPDATED", "FRESH", "BUSY", "OFF"]
+
+
 class ResetRequest(CamelModel):
     section: Literal["money", "picks", "alerts", "appearance"]

@@ -235,6 +235,8 @@ module "monitoring" {
   }
   db_cluster_id = module.database.cluster_id
 
+  api_log_group_name       = module.api.log_group_name
+  database_can_pause       = local.config.database.min_capacity == 0
   reconcile_log_group_name = module.execution.reconcile_log_group_name
   alarm_email              = var.alarm_email
   monthly_budget_usd       = local.monthly_budget_usd

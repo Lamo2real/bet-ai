@@ -118,6 +118,21 @@ describe('RecommendationCard', () => {
     expect(screen.queryByText(/It is not the chance of winning/)).toBeNull();
   });
 
+  it('ACCEPT: a definite answer from Check again unlocks the card after "not sure yet"', async () => {
+    const user = userEvent.setup();
+    let attempt = 0;
+    setup(() =>
+      (attempt += 1) === 1
+        ? { status: 500, body: { error: { code: 'INTERNAL', message: 'Boom.' } } }
+        : { body: { outcome: 'BLOCKED', code: 'EXPIRED', reason: 'This pick ran out of time.' } },
+    );
+    const acceptButton = () => screen.getByRole('button', { name: /accept bet/i, hidden: true });
+    await openAndConfirm(user);
+    await user.click(await screen.findByRole('button', { name: 'Check again' }));
+    await screen.findByText('This pick ran out of time.');
+    await waitFor(() => expect(acceptButton()).toBeEnabled());
+  });
+
   it('ACCEPT: the sheet is built on the first click, covers in-view glass while open, and each opening is a new attempt', async () => {
     const user = userEvent.setup();
     const api = setup(() => ({ status: 409, body: { error: { code: 'CONFLICT', message: 'Not this time.' } } }));

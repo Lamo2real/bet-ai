@@ -6,6 +6,7 @@ The fake engines here fail like a resuming cluster: the driver raises ``psycopg.
 
 from __future__ import annotations
 
+import logging
 import time
 from typing import Any
 
@@ -209,13 +210,23 @@ def waking_client(monkeypatch: pytest.MonkeyPatch) -> Any:
     client.close()
 
 
-def test_health_reports_waking_honestly(waking_client: Any) -> None:
+def test_health_reports_waking_honestly(
+    waking_client: Any, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
     client, _ = waking_client
-    res = client.get("/v1/health")
+    # Tests run with logging turned off. One route to caplog, whether or not "betai" propagates.
+    logger = logging.getLogger("betai.api")
+    monkeypatch.setattr(logger, "propagate", False)
+    monkeypatch.setattr(logger, "handlers", [caplog.handler])
+    with caplog.at_level(logging.INFO, logger="betai.api"):
+        res = client.get("/v1/health")
     assert res.status_code == 503
     body = res.json()
     assert body["status"] == "DOWN" and body["database"] == "WAKING"
     assert res.headers["retry-after"] == "5"
+    # The API 5xx alarm counts this line to leave the planned 503 out (terraform/modules/monitoring).
+    lines = [r.getMessage() for r in caplog.records if r.name == "betai.api"]
+    assert sum(line.startswith("database waking: ") for line in lines) == 1
 
 
 @pytest.mark.parametrize("path", ["/v1/overview", "/v1/bets", "/v1/settings", "/v1/system/health"])

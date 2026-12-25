@@ -328,7 +328,7 @@ export function unsureStep({ onClose }: { onClose: () => void }): StepView {
       <div className="accept-status accept-status--warning" role="alert">
         <CircleHelp className="accept-status__icon" aria-hidden="true" />
         <p className="accept-lead">{UNSURE_TEXT.explain}</p>
-        <p className="accept-note">You will see the answer in My bets, under Problems, as soon as we know.</p>
+        <p className="accept-note">You will see the answer in My bets, under Needs attention, as soon as we know.</p>
       </div>
     ),
     actions: (

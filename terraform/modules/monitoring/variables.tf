@@ -45,6 +45,11 @@ variable "acu_utilization_threshold" {
   default     = 90
 }
 
+variable "api_log_group_name" {
+  description = "Log group of the API Lambda. Its 'database waking' lines are taken off the 5xx count."
+  type        = string
+}
+
 variable "reconcile_log_group_name" {
   description = "Log group of the reconciliation job. Its 'stuck bet check' lines feed the UnknownIntents and OldestUnknownIntentMinutes metrics."
   type        = string
@@ -70,4 +75,9 @@ variable "stuck_bet_evaluation_periods" {
     condition     = var.stuck_bet_evaluation_periods >= 2 && var.stuck_bet_evaluation_periods <= 288
     error_message = "stuck_bet_evaluation_periods must be between 2 and 288 (one day of 5 minute periods)."
   }
+}
+
+variable "database_can_pause" {
+  description = "True when Aurora scales to zero (min_capacity 0). Only then is a 'database waking' 503 planned and left out of the API 5xx alarm."
+  type        = bool
 }

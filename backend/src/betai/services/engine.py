@@ -475,6 +475,10 @@ class EngineOptions:
     now: dt.datetime
     fixture_ids: list[str]
     data_source: str = "DEMO"
+    #: (fixture, player) pairs to leave out, for example players this person already decided on.
+    skip_players: frozenset[tuple[str, str]] = frozenset()
+    #: False: write the recommendations without a notification.
+    notify: bool = True
 
 
 @dataclass
@@ -972,7 +976,7 @@ def run_engine(session: Session, opts: EngineOptions) -> EngineSummary:
         fixture = _load_fixture(session, fixture_id, info, now, opts.data_source)
         for lp, lineup in fixture.starters:
             person = fixture.people.get(lp.player_id)
-            if person is None:
+            if person is None or (fixture_id, lp.player_id) in opts.skip_players:
                 continue
             player = _strategy_input(
                 session, fixture, lp, lineup, person.summary, settings, now, opts.data_source
@@ -1126,7 +1130,8 @@ def _write_recommendation(
             )
         )
     if (
-        settings.alerts.triggers.new_recommendation
+        opts.notify
+        and settings.alerts.triggers.new_recommendation
         and c.opp.confidence >= settings.alerts.min_confidence_to_notify
     ):
         notify(

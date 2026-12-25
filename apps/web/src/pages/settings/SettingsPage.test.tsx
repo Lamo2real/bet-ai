@@ -230,6 +230,25 @@ describe('Settings on a desktop', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
   });
 
+  it('saves the Darken the background slider although it previews while moving, and Undo works', async () => {
+    const api = fakeApi();
+    const user = userEvent.setup();
+    renderSettings('/settings/appearance/background');
+    const slider = await screen.findByRole('slider', { name: 'Darken the background' });
+    const before = DEFAULT_SETTINGS.appearance.backgroundDim;
+    const next = before === 60 ? 40 : 60;
+    fireEvent.change(slider, { target: { value: String(next) } });
+    fireEvent.pointerUp(slider);
+
+    await waitFor(() => expect(api.settings.appearance.backgroundDim).toBe(next));
+    const patches = () => api.calls.filter((c) => c.method === 'PATCH');
+    expect(patches().map((c) => c.body)).toEqual([{ appearance: { backgroundDim: next } }]);
+
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(api.settings.appearance.backgroundDim).toBe(before));
+    expect(patches()).toHaveLength(2);
+  });
+
   it('shows plain validation messages inline and does not save bad values', async () => {
     const api = fakeApi();
     const user = userEvent.setup();

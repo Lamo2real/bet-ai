@@ -34,6 +34,7 @@ from betai.api.middleware import (
 )
 from betai.api.routes import admin as admin_routes
 from betai.api.routes import ai as ai_routes
+from betai.api.routes import demo as demo_routes
 from betai.api.routes import local_ai_keys as local_ai_keys_routes
 from betai.api.routes import local_identity as local_identity_routes
 from betai.api.routes import meta as meta_routes
@@ -166,6 +167,7 @@ def create_app(
         read_routes.router,
         recommendation_routes.router,
         settings_routes.router,
+        demo_routes.router,
         admin_routes.router,
         ai_routes.router,
         ai_routes.admin_router,

@@ -68,6 +68,8 @@ packages = ["src/betai"]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = "-ra"
+# A test that hangs prints every thread's stack after 5 minutes, so the log names it.
+faulthandler_timeout = 300
 markers = [
   "slow: tests that start a real PostgreSQL or build packages",
   "live: contract test against a real provider API, skipped unless the token variable is set",

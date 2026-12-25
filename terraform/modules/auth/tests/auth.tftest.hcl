@@ -226,6 +226,20 @@ run "the_welcome_email_keeps_the_placeholders_cognito_requires_and_fits_the_limi
   }
 }
 
+run "the_emails_and_the_text_message_say_edgeline" {
+  assert {
+    condition = (
+      aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_subject == "You are invited to Edgeline" &&
+      aws_cognito_user_pool.this.verification_message_template[0].email_subject == "Your Edgeline code" &&
+      strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].sms_message, "Your Edgeline username") &&
+      strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "Open Edgeline") &&
+      !strcontains(aws_cognito_user_pool.this.admin_create_user_config[0].invite_message_template[0].email_message, "bet-ai") &&
+      !strcontains(aws_cognito_user_pool.this.verification_message_template[0].email_message, "bet-ai")
+    )
+    error_message = "People see the name Edgeline, never the project name."
+  }
+}
+
 run "the_code_email_has_the_code_placeholder" {
   assert {
     condition = (

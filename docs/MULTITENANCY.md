@@ -17,15 +17,15 @@ Status: **implemented in code and tests, deployed state in `docs/STATUS.md`.** D
 | Turn a person off (locked out within 15 seconds) and back on | Yes | `POST /v1/admin/users/{id}/status` and identity function |
 | Delete a person (sign-in deleted; name, email, contact details and notifications cleared; STOP BETTING stays on) | Yes | `DELETE /v1/admin/users/{id}` and identity function |
 | Read a person's settings, picks, bets, accounts, notifications | Yes | `GET /v1/admin/users/{id}/...` |
-| Change how the app looks for a person (appearance only) | Yes, API only (no screen yet) | `PATCH /v1/admin/users/{id}/settings` |
+| Change how the app looks for a person (appearance only, not the time zone) | Yes, API only (no screen yet) | `PATCH /v1/admin/users/{id}/settings` |
 | Delete a person's notification | Yes | `DELETE .../notifications/{id}` |
 | Switch STOP BETTING **on** for a person | Yes | `POST /v1/admin/users/{id}/stop` |
-| Switch STOP BETTING off, change money limits, paper or live mode, pick tolerances or where alerts go for a person | **No.** Refused with `OWNER_ONLY` (only appearance is allowed) | `services/admin.py` |
+| Switch STOP BETTING off, change money limits, paper or live mode, pick tolerances, where alerts go or the time zone (it moves the daily limit window) for a person | **No.** Refused with `OWNER_ONLY` (only appearance without the time zone is allowed) | `services/admin.py` |
 | Accept or decline a bet for a person | **No.** There is no such route. Only the owner's own signed-in click creates a bet intent (hard rule 1) | |
 | Turn off or remove the administrator, or any member of the `admin` group | **No** | API and identity function |
 | Edit or delete recommendations, bet intents, bets, settlements, decisions, the audit trail | **No.** They are append-only by design (database triggers), so removing a person keeps them under the name "Removed user" | |
 
-Every administrator action is audited with actor `admin:<id>` (never as the person), and the person is told when the administrator switched STOP BETTING on. Removing a person keeps their settings row with STOP BETTING on and their contact details cleared, and the execution worker refuses queued bets of an account that is not active, so a bet accepted just before removal is never placed.
+Every administrator action is audited with actor `admin:<id>` (never as the person), and the person is told when the administrator switched STOP BETTING on. The audit trail never stores a person's alert email address or Telegram chat id (a settings change records `changed`, or null when cleared). Removing a person keeps their settings row with STOP BETTING on and their contact details cleared, and the execution worker refuses queued bets of an account that is not active, so a bet accepted just before removal is never placed.
 
 ## Keeping Cognito and the app's database in step
 

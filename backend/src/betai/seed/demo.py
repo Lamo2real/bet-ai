@@ -106,6 +106,14 @@ PAPER_PROVIDER_KEY = "paper"
 #: Northbridge's bench player started instead of a regular in the first rounds (0 = oldest).
 CALDER_SWAP = ("Rhys Calder", "Joel Marsden")
 CALDER_LAST_START_ROUND = 5
+#: The five upcoming matches: home, away, hours until kick-off, competition. Each has its own scenario.
+UPCOMING_SLOTS = (
+    ("NBR", "HCA", 2.25, "league"),
+    ("EVR", "MBU", 26, "league"),
+    ("MBU", "RCT", 40, "league"),
+    ("RCT", "SGW", 50, "league"),
+    ("SGW", "NBR", 68, "cup"),
+)
 SEED_DONE_ACTION = "DEMO_SEED_COMPLETED"
 RNG_SEED = 20261129
 
@@ -588,6 +596,52 @@ class _DemoBuilder:
         self.rng3 = make_rng(RNG_SEED + 2)
         self.teams: list[_Team] = []
         self.referees: list[m.Referee] = []
+
+    @classmethod
+    def resume(cls, session: Session, now: dt.datetime, user_id: str) -> _DemoBuilder:
+        """A builder on the DEMO world that is already in the database (``seed/advance.py``).
+
+        The generators start from the minute, so every new match is different.
+        """
+        self = cls(session, now, [user_id], lambda _msg: None)
+        minute = int((now - _EPOCH) / MIN)
+        self.rng, self.rng2, self.rng3 = (make_rng(RNG_SEED + minute * 3 + i) for i in range(3))
+        by_key = {p.key: p for p in session.scalars(select(m.DataProvider))}
+        self.football, self.paper = by_key["demo-football"], by_key[PAPER_PROVIDER_KEY]
+        self.books = [by_key[key] for key, _name in DEMO_BOOKMAKERS]
+        competitions = {
+            c.name: c
+            for c in session.scalars(select(m.Competition).where(m.Competition.data_source == "DEMO"))
+        }
+        self.league = competitions[DEMO_COMPETITIONS["league"][0]]
+        self.cup = competitions[DEMO_COMPETITIONS["cup"][0]]
+        seasons = {
+            season.competition_id: season.id
+            for season in session.scalars(select(m.Season).order_by(m.Season.start_date, m.Season.id))
+        }
+        self.league_season, self.cup_season = seasons[self.league.id], seasons[self.cup.id]
+        teams = {t.name: t for t in session.scalars(select(m.Team).where(m.Team.data_source == "DEMO"))}
+        ids = {
+            (p.team_id, p.name): p.id
+            for p in session.scalars(select(m.Player).where(m.Player.data_source == "DEMO"))
+        }
+        for t in DEMO_TEAMS:
+            team_id = teams[t.name].id
+            bench_name, bench_pos = DEMO_BENCH[t.key]
+            reserve = DEMO_RESERVE_KEEPERS.get(t.key)
+            self.teams.append(
+                _Team(
+                    team_id,
+                    t.key,
+                    t.name,
+                    [_Player(ids[(team_id, name)], name, pos) for name, pos in t.players],
+                    [_Player(ids[(team_id, bench_name)], bench_name, bench_pos)],
+                    _Player(ids[(team_id, reserve)], reserve, "GK") if reserve else None,
+                )
+            )
+        referees = {r.name: r for r in session.scalars(select(m.Referee))}
+        self.referees = [referees[name] for name in DEMO_REFEREES]
+        return self
 
     def build(self) -> SeedSummary:
         for uid in self.user_ids:
@@ -1352,30 +1406,23 @@ class _DemoBuilder:
                     ),
                 )
 
+    def upcoming_fixture(self, slot: int) -> str:
+        """The match of one slot of ``UPCOMING_SLOTS``, counted from now."""
+        home_key, away_key, in_hours, comp = UPCOMING_SLOTS[slot]
+        is_league = comp == "league"
+        return self.insert_fixture(
+            (self.league if is_league else self.cup).id,
+            self.league_season if is_league else self.cup_season,
+            self.team(home_key),
+            self.team(away_key),
+            _floor_5min(self.now + dt.timedelta(hours=in_hours)),
+            # The first upcoming match gets the strict referee (penalty-responsibility).
+            self.referees[0] if slot == 0 else self.referees[1 + slot % (len(self.referees) - 1)],
+        )
+
     def upcoming_fixtures(self) -> list[str]:
         """Five upcoming matches, 2 to 72 hours ahead."""
-        upcoming = [
-            ("NBR", "HCA", 2.25, "league"),
-            ("EVR", "MBU", 26, "league"),
-            ("MBU", "RCT", 40, "league"),
-            ("RCT", "SGW", 50, "league"),
-            ("SGW", "NBR", 68, "cup"),
-        ]
-        ids: list[str] = []
-        for ui, (home_key, away_key, in_hours, comp) in enumerate(upcoming):
-            kickoff = _floor_5min(self.now + dt.timedelta(hours=in_hours))
-            is_league = comp == "league"
-            ids.append(
-                self.insert_fixture(
-                    (self.league if is_league else self.cup).id,
-                    self.league_season if is_league else self.cup_season,
-                    self.team(home_key),
-                    self.team(away_key),
-                    kickoff,
-                    # The first upcoming match gets the strict referee (penalty-responsibility).
-                    self.referees[0] if ui == 0 else self.referees[1 + ui % (len(self.referees) - 1)],
-                )
-            )
+        ids = [self.upcoming_fixture(slot) for slot in range(len(UPCOMING_SLOTS))]
         self.summary.upcoming_fixtures = len(ids)
         return ids
 
@@ -1405,113 +1452,140 @@ class _DemoBuilder:
             )  # fmt: skip
         )
 
-    def upcoming_scenarios(self, upcoming_ids: list[str]) -> None:
-        """One fictional scenario per pre-match strategy skill, then the engine on the upcoming matches."""
-        u1, u2, u3, _u_unknown, u_cup = upcoming_ids
-
-        # 1) Official (CONFIRMED) lineups, Northbridge v Harbour City.
-        official_at = self.now - 12 * MIN
-        official_source = "DEMO official team sheet"
-        # Northbridge: a centre-back starts as striker (defender-to-attacker), and the bench player
-        # Rhys Calder starts in midfield after weeks on the bench (expected-minutes-mismatch).
-        self.insert_lineup(
-            u1, self.team("NBR"), "CONFIRMED", "4-4-2", official_at, official_source,
-            _Override(
-                "Callum Reade", "ST", "Centre-back named as striker next to Marco Bellini", "CONFIRMED"
-            ),
-            swap=CALDER_SWAP,
-        )  # fmt: skip
-        # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak, with
-        # the strict referee Corin Ashdale), the holding midfielder drops into central defence
-        # (position-mismatch), and the usual keeper Erik Solberg is injured, so the stand-in Ansel
-        # Brightwater starts in goal (goalkeeper-change for Northbridge's striker Marco Bellini).
-        self.insert_lineup(
-            u1, self.team("HCA"), "CONFIRMED", "4-3-3", official_at, official_source,
-            _Override("Hugo Ferrant", "CB", "Holding midfielder named at centre-back", "CONFIRMED"),
-            absent=("Dario Conti", "Erik Solberg"), swap=("Lewin Okafor", "Dario Conti"), keeper_out=True,
-        )  # fmt: skip
-        self.insert_prices(u1, self.player_by_name("Callum Reade").id, PRICES_PARTLY_ADJUSTED, self.now)
-        self.insert_prices(u1, self.player_by_name("Rhys Calder").id, PRICES_BENCH_PLAYER_STARTS, self.now)
-        self.insert_prices(u1, self.player_by_name("Pavel Novak").id, PRICES_STAND_IN_PENALTY_TAKER, self.now)
-        self.insert_prices(
-            u1, self.player_by_name("Hugo Ferrant").id, PRICES_MIDFIELDER_AT_CENTRE_BACK, self.now
-        )
-        self.insert_prices(u1, self.player_by_name("Ricky Shaw").id, PRICES_ONE_GENEROUS_BOOKMAKER, self.now)
-        self.insert_prices(u1, self.player_by_name("Marco Bellini").id, PRICES_STAND_IN_KEEPER, self.now)
-        # Market lag: after the official lineup DemoBook Beta cut Kieran Doyle's price, Alpha did not.
-        self.insert_price_series(u1, self.player_by_name("Kieran Doyle").id, official_at)
-        self.observe(
-            u1, "Callum Reade", "NBR", "ROLE_CHANGE",
-            "Callum Reade, usually a centre-back, is named as a striker on the DEMO team sheet.",
-            "CONFIRMED", official_source, official_at,
-        )  # fmt: skip
-        self.observe(
-            u1, "Dario Conti", "HCA", "AVAILABILITY_INJURED",
-            "Dario Conti is out injured, says the made-up club statement.",
-            "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
-        )  # fmt: skip
-        self.observe(
-            u1, "Erik Solberg", "HCA", "AVAILABILITY_INJURED",
-            "Goalkeeper Erik Solberg is out injured, says the made-up club statement.",
-            "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
-        )  # fmt: skip
-
-        # 2) EXPECTED lineups, Eastvale v Millbrook: a left-back expected on the left wing
-        # (defender-to-attacker), and Millbrook's right-back expected in right midfield (advanced-full-back).
+    def scenario(self, slot: int, fixture_id: str) -> None:
+        """The lineups, prices and news of one upcoming match: one fictional story per strategy skill."""
         expected_at = self.now - 25 * MIN
         expected_source = "DEMO expected lineup (made-up press reports)"
-        self.insert_lineup(
-            u2, self.team("EVR"), "EXPECTED", "3-4-3", expected_at, expected_source,
-            _Override(
-                "Jonah Whitlock", "LW",
-                "Left-back expected to push up as a left winger in a back three system", "INFERRED",
-            ),
-        )  # fmt: skip
-        self.insert_lineup(
-            u2, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source,
-            _Override("Andre Lucas", "RM", "Right-back expected in right midfield", "INFERRED"),
-        )  # fmt: skip
-        self.insert_prices(u2, self.player_by_name("Jonah Whitlock").id, PRICES_DEFENDER_STYLE, self.now)
-        self.insert_prices(u2, self.player_by_name("Andre Lucas").id, PRICES_FULL_BACK_IN_MIDFIELD, self.now)
-        self.observe(
-            u2, "Jonah Whitlock", "EVR", "ROLE_CHANGE",
-            "Made-up press reports expect left-back Jonah Whitlock to play much higher, on the left wing.",
-            "INFERRED", expected_source, expected_at,
-        )  # fmt: skip
-        self.observe(
-            u2, "Andre Lucas", "MBU", "INSTRUCTION_OVERLAPPING",
-            "Made-up press reports expect Andre Lucas to push high and wide on the right.",
-            "INFERRED", expected_source, expected_at,
-        )  # fmt: skip
+        if slot == 0:
+            # 1) Official (CONFIRMED) lineups, Northbridge v Harbour City.
+            official_at = self.now - 12 * MIN
+            official_source = "DEMO official team sheet"
+            # Northbridge: a centre-back starts as striker (defender-to-attacker), and the bench player
+            # Rhys Calder starts in midfield after weeks on the bench (expected-minutes-mismatch).
+            self.insert_lineup(
+                fixture_id, self.team("NBR"), "CONFIRMED", "4-4-2", official_at, official_source,
+                _Override(
+                    "Callum Reade", "ST", "Centre-back named as striker next to Marco Bellini", "CONFIRMED"
+                ),
+                swap=CALDER_SWAP,
+            )  # fmt: skip
+            # Harbour City: the usual penalty taker is injured (penalty-responsibility for Pavel Novak, with
+            # the strict referee Corin Ashdale), the holding midfielder drops into central defence
+            # (position-mismatch), and the usual keeper Erik Solberg is injured, so the stand-in Ansel
+            # Brightwater starts in goal (goalkeeper-change for Northbridge's striker Marco Bellini).
+            self.insert_lineup(
+                fixture_id, self.team("HCA"), "CONFIRMED", "4-3-3", official_at, official_source,
+                _Override("Hugo Ferrant", "CB", "Holding midfielder named at centre-back", "CONFIRMED"),
+                absent=("Dario Conti", "Erik Solberg"), swap=("Lewin Okafor", "Dario Conti"), keeper_out=True,
+            )  # fmt: skip
+            self.insert_prices(
+                fixture_id, self.player_by_name("Callum Reade").id, PRICES_PARTLY_ADJUSTED, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Rhys Calder").id, PRICES_BENCH_PLAYER_STARTS, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Pavel Novak").id, PRICES_STAND_IN_PENALTY_TAKER, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Hugo Ferrant").id, PRICES_MIDFIELDER_AT_CENTRE_BACK, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Ricky Shaw").id, PRICES_ONE_GENEROUS_BOOKMAKER, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Marco Bellini").id, PRICES_STAND_IN_KEEPER, self.now
+            )
+            # Market lag: after the official lineup DemoBook Beta cut Kieran Doyle's price, Alpha did not.
+            self.insert_price_series(fixture_id, self.player_by_name("Kieran Doyle").id, official_at)
+            self.observe(
+                fixture_id, "Callum Reade", "NBR", "ROLE_CHANGE",
+                "Callum Reade, usually a centre-back, is named as a striker on the DEMO team sheet.",
+                "CONFIRMED", official_source, official_at,
+            )  # fmt: skip
+            self.observe(
+                fixture_id, "Dario Conti", "HCA", "AVAILABILITY_INJURED",
+                "Dario Conti is out injured, says the made-up club statement.",
+                "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
+            )  # fmt: skip
+            self.observe(
+                fixture_id, "Erik Solberg", "HCA", "AVAILABILITY_INJURED",
+                "Goalkeeper Erik Solberg is out injured, says the made-up club statement.",
+                "CONFIRMED", "DEMO club news", self.now - 3 * HOUR,
+            )  # fmt: skip
+        if slot == 1:
+            # 2) EXPECTED lineups, Eastvale v Millbrook: a left-back expected on the left wing
+            # (defender-to-attacker), and Millbrook's right-back expected in right midfield
+            # (advanced-full-back).
+            self.insert_lineup(
+                fixture_id, self.team("EVR"), "EXPECTED", "3-4-3", expected_at, expected_source,
+                _Override(
+                    "Jonah Whitlock", "LW",
+                    "Left-back expected to push up as a left winger in a back three system", "INFERRED",
+                ),
+            )  # fmt: skip
+            self.insert_lineup(
+                fixture_id, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source,
+                _Override("Andre Lucas", "RM", "Right-back expected in right midfield", "INFERRED"),
+            )  # fmt: skip
+            self.insert_prices(
+                fixture_id, self.player_by_name("Jonah Whitlock").id, PRICES_DEFENDER_STYLE, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Andre Lucas").id, PRICES_FULL_BACK_IN_MIDFIELD, self.now
+            )
+            self.observe(
+                fixture_id, "Jonah Whitlock", "EVR", "ROLE_CHANGE",
+                "Made-up press reports expect left-back Jonah Whitlock to play much higher, "
+                "on the left wing.",
+                "INFERRED", expected_source, expected_at,
+            )  # fmt: skip
+            self.observe(
+                fixture_id, "Andre Lucas", "MBU", "INSTRUCTION_OVERLAPPING",
+                "Made-up press reports expect Andre Lucas to push high and wide on the right.",
+                "INFERRED", expected_source, expected_at,
+            )  # fmt: skip
+        if slot == 2:
+            # 3) EXPECTED lineups, Millbrook v Redcliff: Redcliff are expected to switch to a back three
+            # (formation-change), and Redcliff's leaky left side meets Millbrook's right winger
+            # (opponent-weakness).
+            self.insert_lineup(
+                fixture_id, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source
+            )
+            self.insert_lineup(
+                fixture_id, self.team("RCT"), "EXPECTED", "3-5-2", expected_at, expected_source
+            )
+            self.insert_prices(fixture_id, self.player_by_name("Felix Marsh").id, PRICES_NEW_SHAPE, self.now)
+            self.insert_prices(fixture_id, self.player_by_name("Eli Brook").id, PRICES_WEAK_SIDE, self.now)
+        if slot == 4:
+            # 5) Cup match: a right-back MIGHT play on the wing, but nobody is sure, so defender-to-attacker
+            # abstains. Stonegate's usual corner and free-kick taker is suspended (set-piece-responsibility).
+            self.insert_lineup(
+                fixture_id, self.team("SGW"), "EXPECTED", "4-3-3", expected_at, expected_source,
+                _Override(
+                    "Danny Pryce", "RW", "Right-back rumoured to play right wing (unconfirmed)", "UNCERTAIN"
+                ),
+                absent=("Joe Barnaby",), swap=("Vince Harrow", "Joe Barnaby"),
+            )  # fmt: skip
+            self.insert_prices(
+                fixture_id, self.player_by_name("Danny Pryce").id, PRICES_ONE_BOOKMAKER_ONLY, self.now
+            )
+            self.insert_prices(
+                fixture_id, self.player_by_name("Stefan Ilic").id, PRICES_STAND_IN_SET_PIECE_TAKER, self.now
+            )
+            self.observe(
+                fixture_id, "Joe Barnaby", "SGW", "AVAILABILITY_SUSPENDED",
+                "Joe Barnaby is suspended for the cup match, says the made-up competition notice.",
+                "CONFIRMED", "DEMO competition notice", self.now - 5 * HOUR,
+            )  # fmt: skip
+        # Slot 3, Redcliff v Stonegate, has no lineup yet: UNKNOWN. Nothing to insert.
+        self.session.flush()
 
-        # 3) EXPECTED lineups, Millbrook v Redcliff: Redcliff are expected to switch to a back three
-        # (formation-change), and Redcliff's leaky left side meets Millbrook's right winger
-        # (opponent-weakness).
-        self.insert_lineup(u3, self.team("MBU"), "EXPECTED", "4-2-3-1", expected_at, expected_source)
-        self.insert_lineup(u3, self.team("RCT"), "EXPECTED", "3-5-2", expected_at, expected_source)
-        self.insert_prices(u3, self.player_by_name("Felix Marsh").id, PRICES_NEW_SHAPE, self.now)
-        self.insert_prices(u3, self.player_by_name("Eli Brook").id, PRICES_WEAK_SIDE, self.now)
-
-        # 4) Redcliff v Stonegate has no lineup yet: UNKNOWN. Nothing to insert.
-
-        # 5) Cup match: a right-back MIGHT play on the wing, but nobody is sure, so defender-to-attacker
-        # abstains. Stonegate's usual corner and free-kick taker is suspended (set-piece-responsibility).
-        self.insert_lineup(
-            u_cup, self.team("SGW"), "EXPECTED", "4-3-3", expected_at, expected_source,
-            _Override(
-                "Danny Pryce", "RW", "Right-back rumoured to play right wing (unconfirmed)", "UNCERTAIN"
-            ),
-            absent=("Joe Barnaby",), swap=("Vince Harrow", "Joe Barnaby"),
-        )  # fmt: skip
-        self.insert_prices(u_cup, self.player_by_name("Danny Pryce").id, PRICES_ONE_BOOKMAKER_ONLY, self.now)
-        self.insert_prices(
-            u_cup, self.player_by_name("Stefan Ilic").id, PRICES_STAND_IN_SET_PIECE_TAKER, self.now
-        )
-        self.observe(
-            u_cup, "Joe Barnaby", "SGW", "AVAILABILITY_SUSPENDED",
-            "Joe Barnaby is suspended for the cup match, says the made-up competition notice.",
-            "CONFIRMED", "DEMO competition notice", self.now - 5 * HOUR,
-        )  # fmt: skip
+    def upcoming_scenarios(self, upcoming_ids: list[str]) -> None:
+        """One fictional scenario per pre-match strategy skill, then the engine on the upcoming matches."""
+        for slot, fixture_id in enumerate(upcoming_ids):
+            self.scenario(slot, fixture_id)
+        official_at, expected_at = self.now - 12 * MIN, self.now - 25 * MIN
 
         for uid in self.user_ids:
             upcoming_run = run_engine(self.session, EngineOptions(uid, self.now, upcoming_ids, "DEMO"))

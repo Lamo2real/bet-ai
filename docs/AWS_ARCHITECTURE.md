@@ -48,7 +48,7 @@ The Lambdas reach SQS and Secrets Manager through VPC interface endpoints and S3
 | `api` | API Lambda and role, HTTP API with JWT authorizer, CORS, throttling, access logs, and the SPA `config.json`. | The dashboard backend. |
 | `ingestion` | EventBridge Scheduler (3 schedules, created DISABLED), placeholder worker Lambda, ingestion DLQ. | Stage 2 enables it. |
 | `waf` | Optional AWS WAF web ACL (scope CLOUDFRONT, us-east-1) for the web distribution: AWS managed rule groups Common, KnownBadInputs and AmazonIpReputationList, two per IP rate rules, a body size rule, metrics and sampled requests, and a short-retention log with `authorization` and `cookie` redacted. Off by default in every stage (`waf_enabled`). | Edge filtering before LIVE mode (Stage 7). It cannot protect the HTTP API (section 10). |
-| `monitoring` | CloudWatch alarms (including the stuck bet alarm from the reconcile log metric filters), SNS topic, AWS Budgets. | Failures, stuck bets and cost are visible. |
+| `monitoring` | CloudWatch alarms (including the stuck bet alarm from the reconcile log metric filters, and an API 5xx alarm that leaves out the planned 503 `DATABASE_WAKING` through a log metric filter on the API log group), SNS topic, AWS Budgets. | Failures, stuck bets and cost are visible. |
 
 Stage roots live in `terraform/envs/{dev,test,prod}` and wire the modules together with per-stage settings (the `locals.config` block of each `main.tf`). `terraform/bootstrap` creates the remote state bucket.
 
