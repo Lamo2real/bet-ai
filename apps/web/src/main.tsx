@@ -6,9 +6,13 @@ import { App } from './app/App';
 import { setApiBaseUrl } from './api/client';
 import { loadRuntimeConfig } from './auth/config';
 import { captureInstallPrompt } from './lib/installPrompt';
+import { installSoundFeedback } from './lib/soundFeedback';
 
 // Before anything else: Chrome and Edge offer "install this app" once, early (Get the app page).
 captureInstallPrompt();
+
+// Click and fail sounds for every control in the app. It only listens.
+installSoundFeedback();
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Missing #root element in index.html');

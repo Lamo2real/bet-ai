@@ -1,4 +1,5 @@
-import { Clock, Globe, Image, Layers, Type } from 'lucide-react';
+import { Clock, Globe, Image, Layers, Type, Volume2 } from 'lucide-react';
+import { soundsOn } from '../../../lib/clickSounds';
 import { PRESETS, type PresetKey } from '../../background/presets';
 import { ORCHARD_TITLE, timeIn, timeZoneCity } from './format';
 import { leaf, type Orchard } from './types';
@@ -25,7 +26,7 @@ export const appearanceOrchard: Orchard = {
   id: 'appearance',
   number: 4,
   title: ORCHARD_TITLE.appearance,
-  description: 'Background, glass effect, time zone, text size and motion.',
+  description: 'Background, glass effect, time zone, text size, motion and sounds.',
   fruit: 'lemon',
   accent: 'var(--orchard-lemon)',
   summary: (s) => `${backgroundName(s.appearance.background)}, text ${s.appearance.textScale}%`,
@@ -204,6 +205,27 @@ export const appearanceOrchard: Orchard = {
               summary: (v) => ({ SYSTEM: 'Like my device', REDUCED: 'Reduced', FULL: 'Full' })[v] ?? v,
             }),
           ],
+        },
+      ],
+    },
+    {
+      id: 'sounds',
+      title: 'Sounds',
+      description: 'Choose if buttons make a sound.',
+      icon: Volume2,
+      summary: () => (soundsOn() ? 'On' : 'Off'),
+      branches: [
+        {
+          id: 'sounds',
+          title: 'Click sounds',
+          leaves: [],
+          widget: 'sounds',
+          deviceSetting: {
+            id: 'appearance-sounds',
+            title: 'Click sounds',
+            description: 'A soft tap when you press something, a short buzz when it does not work.',
+            synonyms: ['sound', 'mute', 'silent', 'volume', 'audio', 'noise', 'quiet'],
+          },
         },
       ],
     },

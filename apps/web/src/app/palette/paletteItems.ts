@@ -158,8 +158,8 @@ export function stopItems(query: string, pathname: string): PageItem[] {
  * Settings the palette never lists, even as a shortcut that only opens the page: the stop switch
  * (control type 'stop'). Opening it puts focus on the switch, one Enter away from changing it.
  */
-function offered(leaf: { control: { type: string } }): boolean {
-  return leaf.control.type !== 'stop';
+function offered(leaf: { control?: { type: string } }): boolean {
+  return leaf.control?.type !== 'stop';
 }
 
 function settingItems(query: string, limit: number): SettingItem[] {

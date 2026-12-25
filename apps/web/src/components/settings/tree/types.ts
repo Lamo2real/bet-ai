@@ -103,6 +103,9 @@ export interface Leaf<V = unknown> {
   preview?: boolean;
 }
 
+/** What search needs to know about a setting. */
+export type SettingText = Pick<Leaf, 'id' | 'title' | 'description' | 'help' | 'synonyms'> & { control?: ControlSpec };
+
 export interface Branch {
   id: string;
   /** With a single leaf, the same name as the leaf. */
@@ -111,7 +114,9 @@ export interface Branch {
   description?: string;
   leaves: Leaf[];
   /** Built-in panel shown above the leaves (e.g. the connected accounts list). */
-  widget?: 'connected-accounts' | 'glass-sample';
+  widget?: 'connected-accounts' | 'glass-sample' | 'sounds';
+  /** The widget is a setting kept on this device, not in Settings. Search finds it like a leaf. */
+  deviceSetting?: SettingText;
   /** False hides "Reset this branch to safe values". */
   resettable?: boolean;
   /** Words on the reset button, when "Reset ... to safe values" reads oddly for this branch. */

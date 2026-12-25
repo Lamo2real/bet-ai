@@ -134,6 +134,10 @@ describe('search', () => {
     expect(searchLeaves(q).length).toBeGreaterThan(0);
   });
 
+  it('finds the click sounds, which are kept on this device', () => {
+    for (const q of ['sound', 'mute']) expect(searchLeaves(q)[0]?.leaf.id).toBe('appearance-sounds');
+  });
+
   it('returns nothing for one letter or nonsense', () => {
     expect(searchLeaves('b')).toEqual([]);
     expect(searchLeaves('zzqqxx')).toEqual([]);

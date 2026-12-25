@@ -211,6 +211,9 @@ export function useAcceptRecommendation() {
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: AcceptRecommendationRequest }) =>
       callWithBody(() => api.POST('/v1/recommendations/{id}/accept', { params: { path: { id } }, body })),
+    // A lost answer is not a refusal, so an error here makes no fail sound. The sheet's "not placed"
+    // steps do (lib/soundFeedback.ts).
+    meta: { quietFailure: true },
     // The pick lists are NOT refetched here: an accepted pick drops out of the "waiting" list, which would
     // remove the card and its confirmation before the user has read it. See useRefreshRecommendations.
     onSettled: () => invalidateBetting(qc, { lists: false }),
@@ -238,6 +241,8 @@ export function useMarkRead() {
   return useMutation({
     mutationFn: (id: string) =>
       callWithBody(() => api.POST('/v1/notifications/{id}/read', { params: { path: { id } } })),
+    // Nothing on screen says that this failed, so nothing is heard either.
+    meta: { quietFailure: true },
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: queryKeys.notifications });
       const prev = qc.getQueryData<{ id: string; read: boolean }[]>(queryKeys.notifications);
