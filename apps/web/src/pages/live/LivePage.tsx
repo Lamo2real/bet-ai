@@ -188,6 +188,7 @@ function FixtureCard({ m }: { m: MonitoredFixture }) {
 
 export default function LivePage() {
   const fixtures = useFixtures();
+  const now = useNow().getTime();
 
   if (fixtures.isPending) return <LoadingCards count={2} height="8rem" label="Loading matches" />;
   if (fixtures.data === undefined)
@@ -215,7 +216,10 @@ export default function LivePage() {
   }
 
   const live = list.filter((m) => m.fixture.status === 'LIVE');
-  const upcoming = list.filter((m) => m.fixture.status === 'SCHEDULED');
+  // The feed can keep saying SCHEDULED for a while after kick-off, so the clock decides what is still to come.
+  const scheduled = list.filter((m) => m.fixture.status === 'SCHEDULED');
+  const upcoming = scheduled.filter((m) => Date.parse(m.fixture.kickoffUtc) > now);
+  const due = scheduled.filter((m) => !upcoming.includes(m));
   const other = list.filter((m) => m.fixture.status !== 'LIVE' && m.fixture.status !== 'SCHEDULED');
 
   const group = (id: string, title: string, desc: string, items: MonitoredFixture[]) =>
@@ -236,6 +240,7 @@ export default function LivePage() {
         These are the matches we watch. We look for players who play in an unusual role, for example a defender playing as a striker.
       </p>
       {group('live-now', 'Playing now', 'Matches that have kicked off.', live)}
+      {group('live-due', 'Start time has passed', 'These matches should have started. We have not heard that they started.', due)}
       {group('live-upcoming', 'Coming up', 'Matches that have not started yet, soonest first.', upcoming)}
       {group('live-other', 'Finished or moved', 'Matches that are over, postponed or cancelled.', other)}
     </PageStack>

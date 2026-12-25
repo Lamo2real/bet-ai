@@ -1568,6 +1568,8 @@ export interface components {
         PerformanceResponse: {
             /** Calibration */
             calibration: components["schemas"]["CalibrationBucketResponse"][];
+            /** Nottaken */
+            notTaken: number;
             overall: components["schemas"]["EdgeSummary"];
             /** Strategies */
             strategies: components["schemas"]["StrategyPerformance"][];
@@ -1891,6 +1893,8 @@ export interface components {
             fairClvSampleWarning: boolean;
             /** Logloss */
             logLoss: string | null;
+            /** Nottaken */
+            notTaken: number;
             /** Progress */
             progress: string | null;
             /** Recommendations */

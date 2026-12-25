@@ -53,7 +53,7 @@ import json
 import logging
 import os
 import traceback
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Protocol, cast
@@ -669,18 +669,16 @@ def accept_recommendation(
     return _transaction_two(deps, user_id=user_id, rec=rec, intent=intent, adapter=adapter, result=result)
 
 
-def _blocking_intent(session: Session, recommendation_id: str) -> m.BetIntent | None:
-    """The intent that forbids a new ACCEPT BET on this tip, if any.
+def blocking_intents(session: Session, rows: Sequence[m.BetIntent]) -> Iterator[m.BetIntent]:
+    """Read only: those of ``rows`` that forbid a new bet. Ones whose state blocks come first.
 
-    Either its state blocks resubmission, or it is a closed intent with an unresolved late-accept
+    Either the state blocks resubmission, or it is a closed intent with an unresolved late-accept
     conflict (``LATE_ACCEPT_CONFLICT``): the bookmaker may hold that bet, so never place another.
+    Shared by ACCEPT BET and the DEMO refresh, so the two cannot disagree.
     """
-    rows = session.scalars(
-        select(m.BetIntent).where(m.BetIntent.recommendation_id == recommendation_id)
-    ).all()
-    blocking = next((i for i in rows if blocks_resubmission(cast(BetIntentState, i.state))), None)
-    if blocking is not None or not rows:
-        return blocking
+    yield from (i for i in rows if blocks_resubmission(cast(BetIntentState, i.state)))
+    if not rows:
+        return
     conflicted = set(
         session.scalars(
             select(m.AuditEvent.entity_id).where(
@@ -690,7 +688,15 @@ def _blocking_intent(session: Session, recommendation_id: str) -> m.BetIntent | 
             )
         )
     )
-    return next((i for i in rows if i.id in conflicted), None)
+    yield from (i for i in rows if i.id in conflicted)
+
+
+def _blocking_intent(session: Session, recommendation_id: str) -> m.BetIntent | None:
+    """The intent that forbids a new ACCEPT BET on this tip, if any (see ``blocking_intents``)."""
+    rows = session.scalars(
+        select(m.BetIntent).where(m.BetIntent.recommendation_id == recommendation_id)
+    ).all()
+    return next(blocking_intents(session, rows), None)
 
 
 def _still_checking(blocking: m.BetIntent) -> bool:

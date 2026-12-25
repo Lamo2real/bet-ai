@@ -302,8 +302,10 @@ def request_analysis(
 
     # Take the limits lock first: the reuse check and the count are one atomic step, so two quick
     # READ requests cannot both miss the reuse and both cost money.
-    _limits_row(session, lock=True)
-    if body.kind == "READ":
+    while True:
+        _limits_row(session, lock=True)
+        if body.kind != "READ":
+            break
         recent = session.scalars(
             select(m.AiAnalysis)
             .where(
@@ -316,10 +318,19 @@ def request_analysis(
             )
             .order_by(m.AiAnalysis.created_at.desc())
         ).first()
-        if recent is not None:
-            view = _view(recent, reused=True)
-            session.commit()  # releases the limits lock
+        if recent is None:
+            break  # the limits lock is held: reserve and send
+        pending = recent.status == "PENDING"
+        view = _view(recent, reused=True)
+        session.commit()  # releases the limits lock
+        if not pending:
             return view
+        # Look for the answer without the limits lock: ``_refresh`` locks the analysis row, and a
+        # slow look must not hold up everyone else.
+        view = _refresh(session, recent, now, runner)
+        if view.status != "FAILED":
+            return view.model_copy(update={"reused": True})
+        # It failed, so no answer is coming: check again under the lock and send a new one.
 
     _reserve(session, user_id, model.id, now)
     row = m.AiAnalysis(

@@ -2745,6 +2745,11 @@
             "title": "Calibration",
             "type": "array"
           },
+          "notTaken": {
+            "minimum": 0.0,
+            "title": "Nottaken",
+            "type": "integer"
+          },
           "overall": {
             "$ref": "#/components/schemas/EdgeSummary"
           },
@@ -2759,6 +2764,7 @@
         "required": [
           "strategies",
           "overall",
+          "notTaken",
           "calibration"
         ],
         "title": "PerformanceResponse",
@@ -3760,6 +3766,10 @@
             ],
             "title": "Logloss"
           },
+          "notTaken": {
+            "title": "Nottaken",
+            "type": "integer"
+          },
           "progress": {
             "anyOf": [
               {
@@ -3835,6 +3845,7 @@
           "strategyName",
           "recommendations",
           "accepted",
+          "notTaken",
           "settled",
           "wins",
           "roi",

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CUSTOM_BG_EVENT, loadCustomBackground, loadCustomStats } from './customBackground';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { CUSTOM_BG_EVENT, loadCustomBackground, loadCustomStats, pictureOwner } from './customBackground';
 import { colorAutoDim, useColorBackground } from './colorBackground';
 import { autoDimFor, effectiveDim, isAutoAdjusted, type PictureStats } from './luminance';
 
@@ -11,9 +11,17 @@ export interface CustomPicture {
   stats: PictureStats | null;
 }
 
-/** The picture saved on this device (and how bright it is). Updates when it is saved or removed. */
+const NOT_LOADED: CustomPicture = { loaded: false, url: null, stats: null };
+
+function subscribeOwner(onChange: () => void) {
+  window.addEventListener(CUSTOM_BG_EVENT, onChange);
+  return () => window.removeEventListener(CUSTOM_BG_EVENT, onChange);
+}
+
+/** This person's picture saved on this device (and how bright it is). Updates when it is saved or removed. */
 export function useCustomPicture(enabled = true): CustomPicture {
-  const [state, setState] = useState<CustomPicture>({ loaded: false, url: null, stats: null });
+  const owner = useSyncExternalStore(subscribeOwner, pictureOwner);
+  const [state, setState] = useState<CustomPicture & { owner: string | null }>({ ...NOT_LOADED, owner: null });
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
@@ -23,27 +31,28 @@ export function useCustomPicture(enabled = true): CustomPicture {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !owner) return;
     let cancelled = false;
     let made: string | null = null;
     void loadCustomBackground().then(async (blob) => {
       if (cancelled) return;
       if (!blob) {
-        setState({ loaded: true, url: null, stats: null });
+        setState({ owner, loaded: true, url: null, stats: null });
         return;
       }
       const stats = await loadCustomStats(blob);
       if (cancelled) return;
       made = URL.createObjectURL(blob);
-      setState({ loaded: true, url: made, stats });
+      setState({ owner, loaded: true, url: made, stats });
     });
     return () => {
       cancelled = true;
       if (made) URL.revokeObjectURL(made);
     };
-  }, [enabled, version]);
+  }, [enabled, version, owner]);
 
-  return state;
+  // Never the last person's picture, not even for the one frame before the new one is read.
+  return owner && state.owner === owner ? state : NOT_LOADED;
 }
 
 /** "Use my setting as it is": the person turned the automatic darkening off for bright pictures. Kept on this device. */

@@ -3,6 +3,7 @@ Runs on the DEMO world (fictional clubs, players and bookmakers)."""
 
 from __future__ import annotations
 
+import datetime as dt
 from collections.abc import Callable
 from decimal import Decimal
 
@@ -82,3 +83,115 @@ def test_bets_without_a_stored_closing_line_fall_back_to_raw_clv(env_factory: Ma
     assert after.avg_closing_line_value == before.avg_closing_line_value
     assert after.fair_clv is None and after.fair_clv_count == 0 and after.beats_margin is None
     assert after.verdict.basis == "CLV"
+
+
+def test_a_pick_not_taken_counts_once_however_often_it_was_offered(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        used = set(s.scalars(select(m.BetIntent.recommendation_id)))
+        recs = s.scalars(select(m.Recommendation).order_by(m.Recommendation.id)).all()
+        taken = {r.market_selection_id for r in recs if r.id in used}
+        base = next(r for r in recs if r.market_selection_id not in taken)
+        columns = {c.key: getattr(base, c.key) for c in m.Recommendation.__table__.columns}
+        keys = [x["key"] for x in base.strategies]
+        # Every other tip for this selection is set aside, so only the rows below describe it.
+        same = [r for r in recs if r.market_selection_id == base.market_selection_id]
+        for r in same:
+            r.status = "INVALIDATED"
+        s.commit()
+    before = _perf(env)
+
+    def count(perf: PerformanceResponse) -> dict[str, int]:
+        return {x.strategy_key: x.not_taken for x in perf.strategies if x.strategy_key in keys}
+
+    def offer(row_id: str, status: str, strategies: list[str]) -> None:
+        with env.session() as s:
+            entries = [{**base.strategies[0], "key": k} for k in strategies]
+            s.add(m.Recommendation(**{**columns, "id": row_id, "status": status, "strategies": entries}))
+            s.commit()
+
+    # Offered again and again, under two strategies: one pick not taken in each, one in the total.
+    for n in range(3):
+        offer(f"again-{n}", "REJECTED" if n else "EXPIRED", [keys[0], "second-demo-strategy"])
+    after = _perf(env)
+    assert after.not_taken == before.not_taken + 1
+    mine = {x.strategy_key: x for x in after.strategies}
+    assert mine[keys[0]].not_taken == count(before)[keys[0]] + 1
+    assert mine["second-demo-strategy"].not_taken == 1
+    assert mine["second-demo-strategy"].not_taken <= mine["second-demo-strategy"].recommendations
+
+    # Accepted in the end: no longer "not taken".
+    offer("taken", "ACCEPTED", [keys[0]])
+    assert _perf(env).not_taken == before.not_taken
+
+
+def test_a_selection_with_an_open_tip_is_not_counted_as_not_taken(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        used = set(s.scalars(select(m.BetIntent.recommendation_id)))
+        recs = s.scalars(select(m.Recommendation).order_by(m.Recommendation.id)).all()
+        taken = {r.market_selection_id for r in recs if r.id in used}
+        base = next(r for r in recs if r.market_selection_id not in taken)
+        for r in recs:
+            if r.market_selection_id == base.market_selection_id:
+                r.status = "INVALIDATED"
+        base.status = "REJECTED"
+        columns = {c.key: getattr(base, c.key) for c in m.Recommendation.__table__.columns}
+        s.commit()
+    skipped = _perf(env).not_taken
+    with env.session() as s:
+        row = {**columns, "id": "open-again", "status": "AWAITING_USER"}
+        row["expires_at"] = dt.datetime(2100, 1, 1, tzinfo=dt.UTC)
+        s.add(m.Recommendation(**row))
+        s.commit()
+    assert _perf(env).not_taken == skipped - 1
+
+
+def test_a_bet_still_being_sent_is_not_counted_as_not_taken(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        used = set(s.scalars(select(m.BetIntent.recommendation_id)))
+        recs = s.scalars(select(m.Recommendation).order_by(m.Recommendation.id)).all()
+        taken = {r.market_selection_id for r in recs if r.id in used}
+        base = next(r for r in recs if r.market_selection_id not in taken)
+        for r in recs:
+            if r.market_selection_id == base.market_selection_id:
+                r.status = "INVALIDATED"
+        base.status = "EXPIRED"
+        base_id = base.id
+        other = s.scalars(select(m.BetIntent).order_by(m.BetIntent.id)).first()
+        assert other is not None
+        columns = {c.key: getattr(other, c.key) for c in m.BetIntent.__table__.columns}
+        s.commit()
+    left_alone = _perf(env).not_taken
+    with env.session() as s:
+        row = {**columns, "id": "in-flight", "idempotency_key": "in-flight-key"}
+        s.add(m.BetIntent(**{**row, "recommendation_id": base_id, "state": "REVALIDATING"}))
+        s.commit()
+    assert _perf(env).not_taken == left_alone - 1
+    # The bet failed after all: nothing was placed, so the pick ran out of time.
+    with env.session() as s:
+        intent = s.get(m.BetIntent, "in-flight")
+        assert intent is not None
+        intent.state = "FAILED"
+        s.commit()
+    assert _perf(env).not_taken == left_alone
+
+
+def test_a_withdrawn_tip_does_not_count_for_its_strategy(env_factory: Make) -> None:
+    env = env_factory(seeded=True)
+    with env.session() as s:
+        used = set(s.scalars(select(m.BetIntent.recommendation_id)))
+        recs = s.scalars(select(m.Recommendation).order_by(m.Recommendation.id)).all()
+        taken = {r.market_selection_id for r in recs if r.id in used}
+        base = next(r for r in recs if r.market_selection_id not in taken)
+        for r in recs:
+            if r.market_selection_id == base.market_selection_id:
+                r.status = "INVALIDATED"
+        base.status = "REJECTED"
+        columns = {c.key: getattr(base, c.key) for c in m.Recommendation.__table__.columns}
+        entries = [{**base.strategies[0], "key": "withdrawn-demo-strategy"}]
+        s.add(m.Recommendation(**{**columns, "id": "withdrawn", "status": "INVALIDATED", "strategies": entries}))
+        s.commit()
+    mine = {x.strategy_key: x for x in _perf(env).strategies}
+    assert mine["withdrawn-demo-strategy"].not_taken == 0

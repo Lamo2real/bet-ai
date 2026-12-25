@@ -6,7 +6,7 @@
   as a fact. A key cited twice is kept once.
 * Every text is trimmed to a fixed length and the lists to a fixed number of items.
 * Anything that promises a sure result or profit is removed, and the count of removed items is kept
-  so the page can say that something was hidden.
+  so the page can say that something was hidden. A plain denial ("not a sure thing") is no promise.
 * Links are removed: the analyst has no reason to send anyone anywhere.
 """
 
@@ -28,6 +28,14 @@ _PROFIT_CLAIM = re.compile(
     r"\b(guarantee[ds]?|guaranteeing|risk[\s-]?free|sure[\s-]?(thing|win|bet|profit|winner)|"
     r"can(?:not|'t|’t)\s+lose|certain\s+(win|profit|winner)|free\s+money|easy\s+money|"
     r"no[\s-]?lose|100\s?%\s+(sure|certain|safe))\b",
+    re.IGNORECASE,
+)
+#: Honest warnings ("it is not a sure thing", "nothing is guaranteed"). Only a "no" word right before
+#: the claim counts, with nothing but "a" or "be" in between: a "no" earlier in the sentence excuses
+#: nothing. "can't lose" and "no-lose" are claims and are never ignored.
+_DENIED_CLAIM = re.compile(
+    r"\b(?:not|never|no|nothing\s+is|isn['’]t|can(?:not|['’]t)\s+be)\s+(?:(?:a|be)\s+)?"
+    r"(?:guaranteed|sure[\s-]?thing|risk[\s-]?free)\b",
     re.IGNORECASE,
 )
 _LINK = re.compile(r"(https?://|www\.)", re.IGNORECASE)
@@ -56,11 +64,12 @@ def _tidy(text: Any, limit: int) -> str:
 
 
 def _unsafe(text: str) -> bool:
-    return bool(_PROFIT_CLAIM.search(text) or _LINK.search(text))
+    return claims_sure_profit(text) or bool(_LINK.search(text))
 
 
 def claims_sure_profit(text: str) -> bool:
-    return bool(_PROFIT_CLAIM.search(text))
+    # The mark keeps the words around a removed warning from joining into a new phrase.
+    return bool(_PROFIT_CLAIM.search(_DENIED_CLAIM.sub(" | ", text)))
 
 
 def clean_output(raw_text: str, facts: list[Fact]) -> CleanOutput:

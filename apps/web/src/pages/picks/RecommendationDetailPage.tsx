@@ -99,9 +99,10 @@ export default function RecommendationDetailPage() {
         </a>
       </div>
       <StaleNotice queries={[rec, bets]} />
-      <RecommendationCard rec={r} expanded />
+      {/* Keyed by the pick: going straight to another pick must not keep this one's locks, price note or AI read. */}
+      <RecommendationCard key={`card-${r.id}`} rec={r} expanded />
 
-      <AiAnalystPanel recId={r.id} />
+      <AiAnalystPanel key={`ai-${r.id}`} recId={r.id} />
 
       <Section title="History">
         <LiquidGlass variant="card" className="f-panel">

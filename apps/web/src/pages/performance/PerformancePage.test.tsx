@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import PerformancePage from './PerformancePage';
-import type { EdgeSummary, StrategyPerformance } from '../../api/types';
-import { demoRecommendation } from '../../components/features/testing/fixtures';
+import type { CalibrationBucket, EdgeSummary, StrategyPerformance } from '../../api/types';
 import { mockApi, mockViewport, renderWithProviders } from '../../components/features/testing/render';
 
 const originalMatchMedia = window.matchMedia;
@@ -25,6 +24,7 @@ function strategy(over: Partial<StrategyPerformance> = {}): StrategyPerformance 
     strategyName: 'Defender to attacker',
     recommendations: 400,
     accepted: 330,
+    notTaken: 41,
     settled: 312,
     wins: 160,
     roi: '0.0310',
@@ -76,21 +76,33 @@ function overall(over: Partial<EdgeSummary> = {}): EdgeSummary {
   };
 }
 
-function setup(width: number, strategies: StrategyPerformance[], summary: EdgeSummary = overall()) {
+function setup(width: number, strategies: StrategyPerformance[], summary: EdgeSummary = overall(), calibration: CalibrationBucket[] = []) {
   mockViewport(width);
   mockApi({
-    'GET /v1/performance': () => ({ body: { strategies, overall: summary, calibration: [] } }),
-    'GET /v1/recommendations': () => ({ body: { recommendations: [demoRecommendation()] } }),
+    'GET /v1/performance': () => ({ body: { strategies, overall: summary, notTaken: 57, calibration } }),
   });
   return renderWithProviders(<PerformancePage />, { route: '/performance' });
 }
 
 describe('PerformancePage quiet parts', () => {
-  it('names strategies with no picks in one line, and waits for 20 finished bets before the chart', async () => {
+  it('names strategies with no picks in one line, and waits for 20 estimates before the chart', async () => {
     setup(1440, [strategy(), strategy({ strategyKey: 'idle', strategyName: 'Idle demo strategy', recommendations: 0, accepted: 0, settled: 0, wins: 0 })]);
     expect(await screen.findByText('No picks yet: Idle demo strategy.')).toBeInTheDocument();
     expect(within(screen.getByRole('table')).queryByText('Idle demo strategy')).toBeNull();
-    expect(screen.getByText(/The chart needs about 20 finished bets/)).toBeInTheDocument();
+    expect(screen.getByText(/The chart needs about 20 estimates on finished matches/)).toBeInTheDocument();
+  });
+
+  it('shows the server count of picks not taken, per strategy and once in the notice', async () => {
+    setup(1440, [strategy()]);
+    const table = await screen.findByRole('table');
+    expect(within(table).getByText('41')).toBeInTheDocument();
+    expect(screen.getByText(/ran out of time \(57 so far\)/)).toBeInTheDocument();
+  });
+
+  it('says the chart is about estimates on finished matches, not only bets', async () => {
+    setup(1440, [strategy()], overall(), [{ bucket: '40 to 50%', predicted: '0.4500', observed: '0.4400', count: 3 }]);
+    expect(await screen.findByText(/estimates on finished matches, also for picks you did not bet on/)).toBeInTheDocument();
+    expect(screen.getByText(/3 so far\./)).toBeInTheDocument();
   });
 
   it('leaves a missing figure empty on screen but says it to a screen reader', async () => {

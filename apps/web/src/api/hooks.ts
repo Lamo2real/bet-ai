@@ -192,6 +192,7 @@ function invalidateBetting(qc: QueryClient, opts: { lists?: boolean } = {}) {
     qc.invalidateQueries({ queryKey: ['recommendation'] }),
     qc.invalidateQueries({ queryKey: queryKeys.betsAll }),
     qc.invalidateQueries({ queryKey: queryKeys.overview }),
+    qc.invalidateQueries({ queryKey: queryKeys.performance }),
     qc.invalidateQueries({ queryKey: queryKeys.notifications }),
   ]);
 }

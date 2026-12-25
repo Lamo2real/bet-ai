@@ -41,7 +41,7 @@ const done: Analysis = {
   finishedAtUtc: new Date().toISOString(),
 };
 
-function fakeApi(opts: { modelId: string | null; post?: () => Response; gets?: Analysis[] }) {
+function fakeApi(opts: { modelId: string | null; post?: () => Response; gets?: Analysis[]; history?: Analysis[] }) {
   const calls: { method: string; path: string; body: unknown }[] = [];
   let reads = 0;
   vi.stubGlobal(
@@ -51,7 +51,7 @@ function fakeApi(opts: { modelId: string | null; post?: () => Response; gets?: A
       const text = await input.text();
       calls.push({ method: input.method, path: url.pathname, body: text ? JSON.parse(text) : undefined });
       if (url.pathname === '/v1/ai/usage') return json({ enabled: true, modelId: opts.modelId, usedToday: 1, dailyLimit: 20 });
-      if (url.pathname === '/v1/recommendations/rec-1/analysis' && input.method === 'GET') return json({ analyses: [] });
+      if (url.pathname === '/v1/recommendations/rec-1/analysis' && input.method === 'GET') return json({ analyses: opts.history ?? [] });
       if (url.pathname === '/v1/recommendations/rec-1/analysis' && input.method === 'POST') return opts.post ? opts.post() : json(base, 202);
       if (url.pathname === '/v1/recommendations/rec-1/analysis/a1') {
         const list = opts.gets ?? [done];
@@ -63,9 +63,9 @@ function fakeApi(opts: { modelId: string | null; post?: () => Response; gets?: A
   return calls;
 }
 
-function renderPanel() {
+function renderPanel(queries: { staleTime?: number } = {}) {
   setMeta(META_FIXTURE);
-  const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, ...queries }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter>
@@ -123,6 +123,14 @@ describe('AiAnalystPanel', () => {
     );
     // The sent question is shown above its answer.
     expect(await screen.findByText('What could make it lose?', { selector: 'blockquote' })).toBeInTheDocument();
+  });
+
+  it('reads an old PENDING row from the list at once, so a finished answer is not missed', async () => {
+    const old = { ...base, createdAtUtc: new Date(Date.now() - 10 * 60_000).toISOString() };
+    fakeApi({ modelId: 'claude-fable-5-2', history: [old], gets: [done] });
+    // As in the app: an answer stays fresh for 30 seconds.
+    renderPanel({ staleTime: 30_000 });
+    expect(await screen.findByText('A careful pick with a small edge.')).toBeInTheDocument();
   });
 
   it('ties an empty question error to the input', async () => {

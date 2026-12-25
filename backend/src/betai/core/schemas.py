@@ -619,6 +619,8 @@ class StrategyPerformance(CamelModel):
     strategy_name: str
     recommendations: int
     accepted: int
+    #: Picks skipped or run out of time, each selection once. Never one that was accepted or is open.
+    not_taken: int
     settled: int
     wins: int
     roi: DecimalString | None

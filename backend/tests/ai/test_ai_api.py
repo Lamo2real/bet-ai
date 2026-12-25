@@ -266,3 +266,35 @@ def test_a_read_is_stale_once_the_odds_or_lineup_are_checked_again() -> None:
         freshness=SimpleNamespace(lineup_at_utc="2026-12-16T21:30:00+00:00", stats_at_utc=None),
     )
     assert _data_checked_at(rec) == dt.datetime(2026, 12, 16, 21, 30, tzinfo=dt.UTC)
+
+
+@pytest.mark.parametrize("late", ["DONE", "PENDING", "FAILED", "TIMEOUT", "NEVER_CALLED"])
+def test_asking_again_picks_up_a_finished_read(env_factory: Make, late: str) -> None:
+    runner = SlowRunner()
+    clock = [at(1)]
+    env = env_factory(seeded=True, ai_runner=runner, now=lambda: clock[0])
+    rec = awaiting_tips(env)[0].id
+    _choose(env, "gpt-6.2-sol")
+    first = _ask(env, rec)[1]
+    assert first["status"] == "PENDING"
+    if late == "DONE":
+        runner.results.put(first["id"], AnalysisResult(status="DONE", answer="Fine.", billed=True))
+    elif late in ("FAILED", "NEVER_CALLED"):
+        code = "PROVIDER_ERROR" if late == "FAILED" else "PROVIDER_BUSY"
+        billed = late == "FAILED"
+        runner.results.put(first["id"], AnalysisResult(status="FAILED", error_code=code, billed=billed))
+    elif late == "TIMEOUT":
+        clock[0] = at(6)
+
+    again = _ask(env, rec)[1]
+    if late in ("DONE", "PENDING"):
+        assert again["id"] == first["id"] and again["status"] == late and again["reused"] is True
+        assert len(runner.jobs) == 1
+    else:
+        assert again["id"] != first["id"] and again["status"] == "PENDING" and again["reused"] is False
+        assert len(runner.jobs) == 2
+        # The new one is waiting now: asking once more sends nothing.
+        assert _ask(env, rec)[1]["id"] == again["id"] and len(runner.jobs) == 2
+    # A failed read that may have been billed still counts. One that never reached a model does not.
+    used = 2 if late in ("FAILED", "TIMEOUT") else 1
+    assert env.json("GET", "/v1/ai/usage")["usedToday"] == used
