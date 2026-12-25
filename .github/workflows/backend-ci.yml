@@ -6,11 +6,13 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - ".github/scripts/**"
       - ".github/workflows/backend-ci.yml"
   push:
     branches: [main]
     paths:
       - "backend/**"
+      - ".github/scripts/**"
       - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
   # deploy.yml runs these checks before it applies (docs/CICD.md).
