@@ -10,10 +10,13 @@ from decimal import Decimal
 import pytest
 from sqlalchemy import func, select
 
-from apihelpers import ApiEnv, accept, at, awaiting_tips
+from apihelpers import ApiEnv, accept, at, awaiting_tips, intents_for
+from betai.adapters import AdapterRegistry
 from betai.db import models as m
 from betai.seed.advance import advance_demo
 from betai.seed.demo import SeedRefused, upcoming_demo_fixture_ids
+from betai.services.execution import LATE_ACCEPT_CONFLICT
+from fakes import counting_paper
 
 Make = Callable[..., ApiEnv]
 
@@ -105,6 +108,47 @@ def test_a_player_already_decided_on_is_not_suggested_again(env_factory: Make) -
     strategies = env.json("GET", "/v1/performance")["strategies"]
     row = next(x for x in strategies if x["strategyKey"] == key)
     assert row["recommendations"] == len(offered)
+
+
+class LostMessage:
+    """A queue that takes the message and never delivers it: the intent stays SUBMISSION_PENDING."""
+
+    def send(self, intent_id: str) -> None:
+        pass
+
+
+@pytest.mark.parametrize("unclear", ["SUBMISSION_UNKNOWN", "SUBMISSION_PENDING", "LATE_ACCEPT_CONFLICT"])
+def test_a_pick_with_an_unclear_bet_is_not_offered_again(env_factory: Make, unclear: str) -> None:
+    clock = Clock()
+    if unclear == "SUBMISSION_PENDING":
+        env = env_factory(seeded=True, now=clock, handoff=LostMessage())
+    else:
+        env = env_factory(seeded=True, now=clock, adapters=AdapterRegistry(counting_paper("raise")))
+    tip = max(awaiting_tips(env), key=lambda t: t.fixture.kickoff_utc)
+    status, body = accept(env, tip)
+    assert (status, body["outcome"]) == (200, "SUBMITTED"), body
+    [intent] = intents_for(env, tip.id)
+    if unclear == "LATE_ACCEPT_CONFLICT":
+        # Closed as "no bet", then the bookmaker said it took it: only the audit event blocks.
+        with env.session() as s:
+            s.get_one(m.BetIntent, intent.id).state = "FAILED"
+            s.add(
+                m.AuditEvent(
+                    id=str(uuid.uuid4()), user_id=intent.user_id, actor="paper", action=LATE_ACCEPT_CONFLICT,
+                    entity_type="bet_intent", entity_id=intent.id, detail="test", data={}, at=clock.now,
+                )
+            )  # fmt: skip
+            s.commit()
+    else:
+        assert intent.state == unclear
+    with env.session() as s:
+        assert s.get_one(m.Recommendation, tip.id).status == "AWAITING_USER"
+
+    clock.forward(minutes=45)
+    assert refresh_all(env) == 1
+    again = awaiting_tips(env)
+    assert again
+    assert (tip.fixture.id, tip.player.id) not in {(t.fixture.id, t.player.id) for t in again}
 
 
 def test_a_new_person_gets_a_wallet_and_tips_and_nobody_else_changes(env_factory: Make) -> None:

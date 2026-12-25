@@ -47,7 +47,7 @@ export function tabQueries(key: PageKey, search: string = ''): AnyOptions[] {
     case 'accounts':
       return [queries.accounts()];
     case 'performance':
-      return [queries.performance(), queries.recommendations()];
+      return [queries.performance()];
     case 'settings':
       return [queries.settings(), queries.accounts(), queries.fixtures()];
     case 'health':

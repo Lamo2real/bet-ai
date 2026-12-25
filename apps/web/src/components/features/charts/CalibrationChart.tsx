@@ -44,6 +44,8 @@ interface Point {
 
 const DRAW_ID = 'calibration-chart';
 
+const estimatesText = (n: number) => `${n} ${n === 1 ? 'estimate' : 'estimates'}`;
+
 export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) {
   const titleId = useId();
   const descId = useId();
@@ -61,7 +63,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
     .map(({ b, p, o }) => ({ bucket: b, predicted: p, observed: o, px: x(p), py: y(o) }));
 
   const empty = points.length === 0;
-  const totalBets = buckets.reduce((s, b) => s + b.count, 0);
+  const total = buckets.reduce((s, b) => s + b.count, 0);
   const activePoint = active !== null ? points[active] : undefined;
 
   return (
@@ -77,8 +79,8 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
           <title id={titleId}>Predicted chance compared with what really happened</title>
           <desc id={descId}>
             {empty
-              ? 'No finished bets yet, so there is nothing to compare.'
-              : `Each dot is a group of finished bets. Across is the chance we predicted, up is how often they really won. Dots on the diagonal line mean our estimates were right. ${points.length} groups, ${totalBets} bets in total.`}
+              ? 'No estimates on finished matches yet, so there is nothing to compare.'
+              : `Each dot is a group of estimates on finished matches. Across is the chance we predicted, up is how often it really happened. Dots on the diagonal line mean our estimates were right. ${points.length} groups, ${estimatesText(total)} in total.`}
           </desc>
 
           {/* Grid and axes (hairline, recessive) */}
@@ -125,7 +127,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
                   style={{ '--i': Math.min(i, 5) } as CSSProperties}
                   tabIndex={0}
                   role="img"
-                  aria-label={`${p.bucket.bucket}: predicted ${formatPercent(p.predicted, { dp: 0 })}, really won ${formatPercent(p.observed, { dp: 0 })}, ${p.bucket.count} bets`}
+                  aria-label={`${p.bucket.bucket}: predicted ${formatPercent(p.predicted, { dp: 0 })}, really won ${formatPercent(p.observed, { dp: 0 })}, ${estimatesText(p.bucket.count)}`}
                   onPointerEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
@@ -137,7 +139,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
             </>
           ) : (
             <text className="calib__empty" x={x(0.5)} y={y(0.55)} textAnchor="middle">
-              No finished bets yet
+              No finished matches yet
             </text>
           )}
         </svg>
@@ -150,12 +152,12 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
             <strong>{activePoint.bucket.bucket}</strong>
             <span>Predicted: {formatPercent(activePoint.predicted, { dp: 0 })}</span>
             <span>Really won: {formatPercent(activePoint.observed, { dp: 0 })}</span>
-            <span>{activePoint.bucket.count} bets</span>
+            <span>{estimatesText(activePoint.bucket.count)}</span>
           </div>
         ) : null}
       </div>
       <figcaption className="calib__caption">
-        Dots above the line: things happened more often than we said. Below the line: less often. With few bets the dots jump around,
+        Dots above the line: things happened more often than we said. Below the line: less often. With few estimates the dots jump around,
         so do not read too much into them yet.
       </figcaption>
       <Disclosure summary="Show these numbers as a table">
@@ -172,7 +174,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
                   Really won
                 </th>
                 <th scope="col" className="num">
-                  Bets
+                  Estimates
                 </th>
               </tr>
             </thead>
@@ -181,7 +183,7 @@ export function CalibrationChart({ buckets }: { buckets: CalibrationBucket[] }) 
                 <tr key={b.bucket}>
                   <th scope="row">{b.bucket}</th>
                   <td className="num">{formatPercent(b.predicted, { dp: 0 })}</td>
-                  <td className="num">{b.observed === null ? 'No finished bets' : formatPercent(b.observed, { dp: 0 })}</td>
+                  <td className="num">{b.observed === null ? 'No estimates' : formatPercent(b.observed, { dp: 0 })}</td>
                   <td className="num">{b.count}</td>
                 </tr>
               ))}

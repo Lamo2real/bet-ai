@@ -61,10 +61,13 @@ export function stillWriting(a: Pick<Analysis, 'status' | 'createdAtUtc'>, now =
 
 /** One answer. Read again every 2 s while it is still being written. */
 export function useAnalysis(recId: string, id: string | null, initial?: Analysis) {
+  const seed = initial && initial.id === id ? initial : undefined;
   return useQuery({
     queryKey: aiKeys.one(recId, id ?? ''),
     enabled: Boolean(id),
-    initialData: initial && initial.id === id ? initial : undefined,
+    initialData: seed,
+    // A row that was still PENDING in the list may be finished by now: count it as old, so it is read at once.
+    initialDataUpdatedAt: seed?.status === 'PENDING' ? 0 : undefined,
     queryFn: ({ signal }) =>
       callWithBody(() =>
         api.GET('/v1/recommendations/{id}/analysis/{analysis_id}', {

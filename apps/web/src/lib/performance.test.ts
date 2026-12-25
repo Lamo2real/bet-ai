@@ -6,7 +6,6 @@ import {
   betsNeededBasisText,
   betsNeededText,
   marginText,
-  notTakenByStrategy,
   overviewRoiText,
   progressPercent,
   rangeText,
@@ -27,23 +26,6 @@ describe('overviewRoiText', () => {
   it('shows the percentage from the threshold up', () => {
     expect(overviewRoiText(MIN_FINISHED_BETS - 1, '0.1', fmt).early).toBe(true);
     expect(overviewRoiText(MIN_FINISHED_BETS, '0.1', fmt)).toEqual({ value: '+0.1%', hint: 'On finished bets', early: false });
-  });
-});
-
-describe('notTakenByStrategy', () => {
-  const rec = (status: string, ...keys: string[]) =>
-    ({ status, strategies: keys.map((key) => ({ key, name: key, version: '1' })) }) as never;
-  it('counts only skipped and expired picks, not the ones still waiting', () => {
-    const m = notTakenByStrategy([
-      rec('AWAITING_USER', 'a'),
-      rec('AWAITING_USER', 'a'),
-      rec('ACCEPTED', 'a'),
-      rec('REJECTED', 'a', 'b'),
-      rec('EXPIRED', 'b'),
-      rec('INVALIDATED', 'a'),
-    ]);
-    expect(m.get('a')).toBe(1);
-    expect(m.get('b')).toBe(2);
   });
 });
 

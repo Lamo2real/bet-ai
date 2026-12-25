@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { demoBet, demoOverview, demoRecommendation } from '../components/features/testing/fixtures';
 import { mockApi } from '../components/features/testing/render';
-import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, useRecommendations, useRefreshRecommendations } from './hooks';
+import { SENDING_POLL_FOR_MS, isStillSending, useAcceptRecommendation, queryKeys, useRecommendations, useRefreshRecommendations, useRejectRecommendation } from './hooks';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -45,6 +45,19 @@ describe('pick lists and accepting', () => {
 
     act(() => result.current.refresh());
     await waitFor(() => expect(listCalls()).toBe(2));
+  });
+});
+
+describe('results after a decision', () => {
+  it('marks the results as old, since they count the picks not taken', async () => {
+    mockApi({ 'POST /v1/recommendations/rec-1/reject': () => ({ body: demoRecommendation({ status: 'REJECTED' }) }) });
+    const client = new QueryClient();
+    client.setQueryData(queryKeys.performance, {});
+    const { result } = renderHook(() => useRejectRecommendation(), {
+      wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+    await act(() => result.current.mutateAsync({ id: 'rec-1', body: { reason: 'OTHER', note: null } as never }));
+    expect(client.getQueryState(queryKeys.performance)?.isInvalidated).toBe(true);
   });
 });
 

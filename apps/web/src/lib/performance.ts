@@ -1,5 +1,5 @@
 import Decimal from 'decimal.js';
-import type { DecimalInterval, EvidenceVerdict, Recommendation } from '../api/types';
+import type { DecimalInterval, EvidenceVerdict } from '../api/types';
 import { formatOdds, formatPercent, parseDecimal } from './format';
 
 /**
@@ -95,17 +95,4 @@ export function overviewRoiText(settledBets: number, roiPercent: string | null, 
     };
   }
   return { value: format(roiPercent), hint: 'On finished bets', early: false };
-}
-
-/**
- * Picks you skipped (REJECTED) or that ran out of time (EXPIRED), per strategy key.
- * Picks that are still waiting, accepted or withdrawn are not "not taken".
- */
-export function notTakenByStrategy(recs: Pick<Recommendation, 'status' | 'strategies'>[]): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const r of recs) {
-    if (r.status !== 'REJECTED' && r.status !== 'EXPIRED') continue;
-    for (const s of r.strategies) out.set(s.key, (out.get(s.key) ?? 0) + 1);
-  }
-  return out;
 }

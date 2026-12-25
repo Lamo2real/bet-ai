@@ -1,5 +1,42 @@
 [
   {
+    "id": "2026-12-25-honest-numbers",
+    "date": "2026-12-25",
+    "title": "Clearer numbers and a more private app",
+    "changes": [
+      {
+        "id": "no-double-bet",
+        "kind": "fixed",
+        "title": "No second try at an unclear bet",
+        "plain": "If we are still checking whether a practice bet went through, the app will not suggest that same bet again."
+      },
+      {
+        "id": "photo-is-yours",
+        "kind": "fixed",
+        "title": "Your background photo is only yours",
+        "plain": "On a shared computer, nobody else sees your photo. It is still there when you sign in again."
+      },
+      {
+        "id": "honest-results",
+        "kind": "fixed",
+        "title": "Results that add up",
+        "plain": "A pick you skipped counts once, even if it was offered many times. The chance chart now says that it also checks picks you did not bet on."
+      },
+      {
+        "id": "ai-right-pick",
+        "kind": "fixed",
+        "title": "The AI's words stay with the right pick",
+        "plain": "You only see what the AI said about the pick you are looking at. Finished answers show when you come back, and honest warnings are no longer hidden."
+      },
+      {
+        "id": "started-matches",
+        "kind": "fixed",
+        "title": "Started matches move on",
+        "plain": "A match whose start time has passed is no longer listed under Coming up."
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-settings-that-listen",
     "date": "2026-12-25",
     "title": "Settings that do what they say",

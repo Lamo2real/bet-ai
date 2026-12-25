@@ -135,9 +135,11 @@ def accounts(
     summary="Per-strategy results and calibration buckets",
 )
 def performance(
-    user: AppUser = Depends(require_user), session: Session = Depends(get_session)
+    user: AppUser = Depends(require_user),
+    session: Session = Depends(get_session),
+    ctx: AppContext = Depends(get_ctx),
 ) -> PerformanceResponse:
-    return get_performance(session, user.id)
+    return get_performance(session, user.id, ctx.now())
 
 
 @router.get("/v1/notifications", response_model=NotificationListResponse, summary="In-app notifications")

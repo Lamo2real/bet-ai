@@ -101,6 +101,46 @@ def test_profit_claims_are_hidden(claim: str) -> None:
     assert out.facts == [] and out.inferences == [] and out.answer == HIDDEN_ANSWER and out.hidden == 3
 
 
+@pytest.mark.parametrize(
+    "honest",
+    [
+        "No, it is not a sure thing, nothing is guaranteed.",
+        "Nothing is guaranteed.",
+        "This is never a sure thing.",
+        "It isn't guaranteed.",
+        "It isn’t a sure thing.",
+        "A win can't be guaranteed.",
+        "It cannot be guaranteed.",
+        "No bet is here: there is no risk-free way, no risk free bet exists.",
+        "It is NOT risk-free.",
+    ],
+)
+def test_honest_warnings_are_kept(honest: str) -> None:
+    out = clean_output(json.dumps({"answer": honest}), _facts())
+    assert out.answer == honest and out.hidden == 0
+
+
+@pytest.mark.parametrize(
+    "trick",
+    [
+        "Not only guaranteed but easy.",
+        "No doubt, guaranteed win.",
+        "This is not a joke, it is a sure thing.",
+        "No. Guaranteed.",
+        "Not a sure thing for them, but guaranteed for you.",
+        "I never say this: sure thing.",
+        "You can't lose.",
+        "It is not true that you can't lose.",
+        "A no-lose bet.",
+        "Nothing is more of a sure thing.",
+        "Not guaranteed, yet risk-free.",
+    ],
+)
+def test_a_negation_elsewhere_excuses_nothing(trick: str) -> None:
+    out = clean_output(json.dumps({"answer": trick}), _facts())
+    assert out.answer == HIDDEN_ANSWER and out.hidden == 1
+
+
 def test_links_are_removed_and_lengths_capped() -> None:
     raw = json.dumps(
         {

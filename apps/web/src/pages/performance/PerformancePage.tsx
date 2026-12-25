@@ -1,6 +1,6 @@
 import { ChartNoAxesColumn, Hourglass } from 'lucide-react';
 import type { EdgeSummary, EvidenceVerdict, StrategyPerformance } from '../../api/types';
-import { usePerformance, useRecommendations } from '../../api/hooks';
+import { usePerformance } from '../../api/hooks';
 import { useViewport } from '../../app/useViewport';
 import { LiquidGlass } from '../../components/glass/LiquidGlass';
 import { EmptyState } from '../../components/ui/States';
@@ -10,14 +10,14 @@ import { CalibrationChart } from '../../components/features/charts/CalibrationCh
 import { Fact, LoadingCards, Notice, PageStack, QueryError, Section } from '../../components/features/common/Page';
 import { StaleNotice } from '../../components/features/common/QueryState';
 import { formatPercent, parseDecimal } from '../../lib/format';
-import { VERDICT_TEXT, aboutCount, marginText, notTakenByStrategy, rangeText, withRange } from '../../lib/performance';
+import { VERDICT_TEXT, aboutCount, marginText, rangeText, withRange } from '../../lib/performance';
 import { SampleRuler } from './SampleRuler';
 import { TableScroll } from '../../components/features/common/TableScroll';
 import './performance.css';
 
 const EARLY = 'Too early to tell';
-/** Bets the calibration chart needs before its dots say anything. */
-const CALIBRATION_MIN_BETS = 20;
+/** Estimates on finished matches the calibration chart needs before its dots say anything. */
+const CALIBRATION_MIN_ESTIMATES = 20;
 const BRIER = 'Accuracy score (Brier)';
 
 /** An empty table or row cell that still says why to a screen reader. */
@@ -32,11 +32,6 @@ function Figure({ value }: { value: string | null }) {
 
 function score(v: string | null): string {
   return scoreCell(v) ?? 'Not available';
-}
-
-/** Picks you skipped or that ran out of time. Picks still waiting are not counted. Never part of profit and loss. */
-function notTaken(counts: Map<string, number>, s: StrategyPerformance): number {
-  return counts.get(s.strategyKey) ?? 0;
 }
 
 /**
@@ -156,7 +151,7 @@ function EdgePanel({ e }: { e: EdgeSummary }) {
 }
 
 /** Phones: one quiet row per strategy inside a single panel (not a card each). Figures use tabular figures. */
-function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<string, number> }) {
+function StrategyRow({ s }: { s: StrategyPerformance }) {
   return (
     <li className="perf-row">
       <article className="perf-row__body" aria-label={s.strategyName}>
@@ -172,7 +167,7 @@ function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<stri
             <span className="figure">{s.accepted}</span>
           </Fact>
           <Fact label="Skipped or expired">
-            <span className="figure">{notTaken(skipped, s)}</span>
+            <span className="figure">{s.notTaken}</span>
           </Fact>
           <Fact label="Finished">
             <span className="figure">{s.settled}</span>
@@ -200,7 +195,7 @@ function StrategyRow({ s, skipped }: { s: StrategyPerformance; skipped: Map<stri
   );
 }
 
-function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped: Map<string, number> }) {
+function StrategyTable({ list }: { list: StrategyPerformance[] }) {
   return (
     <LiquidGlass variant="card" className="perf-table-panel">
       <TableScroll label="Results per strategy">
@@ -230,7 +225,7 @@ function StrategyTable({ list, skipped }: { list: StrategyPerformance[]; skipped
                 </th>
                 <td className="num">{s.recommendations}</td>
                 <td className="num">{s.accepted}</td>
-                <td className="num">{notTaken(skipped, s)}</td>
+                <td className="num">{s.notTaken}</td>
                 <td className="num">{s.settled}</td>
                 <td className="num">{s.wins}</td>
                 {s.sampleSizeWarning ? (
@@ -263,30 +258,24 @@ export default function PerformancePage() {
   const perf = usePerformance();
   const viewport = useViewport();
 
-  const recs = useRecommendations();
-
-  if (perf.isPending || recs.isPending) return <LoadingCards count={2} height="8rem" label="Loading results" />;
+  if (perf.isPending) return <LoadingCards count={2} height="8rem" label="Loading results" />;
   if (perf.data === undefined)
     return <QueryError error={perf.error} onRetry={() => void perf.refetch()} retrying={perf.isFetching} title="Results didn't load" />;
-  if (recs.data === undefined)
-    return <QueryError error={recs.error} onRetry={() => void recs.refetch()} retrying={recs.isFetching} title="Results didn't load" />;
 
-  const { strategies, calibration, overall } = perf.data;
-  const skipped = notTakenByStrategy(recs.data);
+  const { strategies, calibration, overall, notTaken } = perf.data;
   const withBets = strategies.filter((s) => s.settled > 0);
   const withoutBets = strategies.length - withBets.length;
   // A strategy that has made no picks has nothing but zeros to show: it gets a name in one line.
   const active = strategies.filter((s) => s.recommendations > 0 || s.settled > 0);
   const idle = strategies.filter((s) => !active.includes(s));
-  const calibrationBets = calibration.reduce((n, b) => n + b.count, 0);
-  const totalNotTaken = recs.data.filter((r) => r.status === 'REJECTED' || r.status === 'EXPIRED').length;
+  const estimates = calibration.reduce((n, b) => n + b.count, 0);
 
   return (
     <PageStack>
-      <StaleNotice queries={[perf, recs]} />
+      <StaleNotice queries={[perf]} />
       <Notice icon={<ChartNoAxesColumn />} title="How to read this page">
         Each strategy is one way the AI looks for picks. Results only count bets you accepted and that are finished. Picks you skipped
-        or that ran out of time ({totalNotTaken} so far) are counted on their own and never change your profit or loss. Picks still
+        or that ran out of time ({notTaken} so far) are counted on their own and never change your profit or loss. Picks still
         waiting for you are not counted yet. Luck is big in betting: after a few hundred bets, results still say little about skill.{' '}
         <InfoTip term="variance" />
       </Notice>
@@ -309,12 +298,12 @@ export default function PerformancePage() {
               <LiquidGlass variant="card" className="perf-rows-panel">
                 <ul className="perf-rows">
                   {active.map((s) => (
-                    <StrategyRow key={s.strategyKey} s={s} skipped={skipped} />
+                    <StrategyRow key={s.strategyKey} s={s} />
                   ))}
                 </ul>
               </LiquidGlass>
             ) : (
-              <StrategyTable list={active} skipped={skipped} />
+              <StrategyTable list={active} />
             )}
             {idle.length > 0 ? (
               <p className="perf-idle plate-band">No picks yet: {idle.map((s) => s.strategyName).join(', ')}.</p>
@@ -346,13 +335,13 @@ export default function PerformancePage() {
 
       <Section
         title="Were our chances right?"
-        description="If we say 30% for many bets, about 30 out of 100 should win. This chart checks that."
+        description="If we say 30% many times, it should happen about 30 times out of 100. This chart checks our estimates on finished matches, also for picks you did not bet on."
       >
-        {calibrationBets < CALIBRATION_MIN_BETS ? (
+        {estimates < CALIBRATION_MIN_ESTIMATES ? (
           <EmptyState
             icon={<Hourglass />}
             title={EARLY}
-            description={`The chart needs about ${CALIBRATION_MIN_BETS} finished bets before it says anything. ${calibrationBets === 0 ? 'None are finished yet.' : `${calibrationBets} so far.`}`}
+            description={`The chart needs about ${CALIBRATION_MIN_ESTIMATES} estimates on finished matches before it says anything. ${estimates === 0 ? 'There are none yet.' : `${estimates} so far.`}`}
           />
         ) : (
           <LiquidGlass variant="card" className="f-panel">

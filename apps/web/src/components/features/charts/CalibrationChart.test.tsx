@@ -44,11 +44,18 @@ describe('CalibrationChart', () => {
     expect(again.container.querySelector('.calib__plot')).toHaveAttribute('data-draw', 'done');
   });
 
+  it('calls them estimates on finished matches, never finished bets', () => {
+    const { container } = render(<CalibrationChart buckets={buckets} />);
+    expect(container.querySelector('desc')).toHaveTextContent('group of estimates on finished matches');
+    expect(container.querySelector('desc')).toHaveTextContent('21 estimates in total');
+    expect(container.textContent).not.toMatch(/\bbets\b/i);
+  });
+
   it('keeps every dot the same radius (growth is a transform, never r)', () => {
     const { container } = render(<CalibrationChart buckets={buckets} />);
     const dots = [...container.querySelectorAll('.calib__dot')];
     expect(dots).toHaveLength(2);
     expect(dots.every((d) => d.getAttribute('r') === '5')).toBe(true);
-    expect(screen.getByRole('img', { name: /0 to 10%: predicted 5%, really won 6%, 12 bets/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /0 to 10%: predicted 5%, really won 6%, 12 estimates/ })).toBeInTheDocument();
   });
 });

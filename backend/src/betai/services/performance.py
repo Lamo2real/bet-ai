@@ -2,6 +2,8 @@
 
 * recommendations / accepted / settled / wins / ROI come from real (paper) bets. Rejected tips
   never count in ROI.
+* not taken counts a selection once, however often its tip was offered again: it was skipped or ran
+  out of time, was never accepted and has no tip still open.
 * Brier score and calibration use every stored model prediction whose match has finished (not
   only the ones that became bets), compared with what happened. VOID outcomes are left out. When the
   same bet was looked at more than once before the match, only the last prediction counts, and a tip
@@ -19,6 +21,7 @@ All math uses the core metric and evidence functions.
 
 from __future__ import annotations
 
+import datetime as dt
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
@@ -41,14 +44,20 @@ from betai.core.schemas import EdgeSummary, StrategyPerformance
 from betai.core.strategies import STRATEGY_REGISTRY
 from betai.db import models as m
 from betai.services.closing import closing_snapshot
+from betai.services.execution import blocking_intents
 from betai.services.lookups import MARKET_TYPES, SELECTIONS, as_literal
 from betai.services.markets import selection_result
+from betai.services.recommendations import effective_status
 from betai.services.settlement import stat_line
 from betai.util import norm_line
 
 __all__ = ["MIN_CLV_SAMPLE", "MIN_SETTLED_SAMPLE", "get_performance"]
 
 _PLACED = ("BOOKMAKER_ACCEPTED", "SETTLED", "VOIDED", "SUBMISSION_UNKNOWN", "SUBMISSION_PENDING")
+
+
+#: Intent states that prove no bet exists. Any other intent means the person pressed ACCEPT BET.
+_NO_BET = ("BOOKMAKER_REJECTED", "FAILED")
 
 
 @dataclass(frozen=True)
@@ -147,12 +156,14 @@ def _summary(ev: Evidence) -> EdgeSummary:
     )
 
 
-def get_performance(session: Session, user_id: str) -> PerformanceResponse:
+def get_performance(session: Session, user_id: str, now: dt.datetime) -> PerformanceResponse:
     rec_rows = session.execute(
         select(
             m.Recommendation.id,
             m.Recommendation.strategies,
             m.Recommendation.market_selection_id,
+            m.Recommendation.status,
+            m.Recommendation.expires_at,
             m.Fixture.kickoff_at,
         )
         .join(m.Fixture, m.Fixture.id == m.Recommendation.fixture_id)
@@ -199,6 +210,19 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
         if bet is not None:
             evidence_bets[i.intent_id] = bet
 
+    status_by_id = {r.id: effective_status(r.status, r.expires_at, now) for r in rec_rows}
+    # A bet still being sent, or one the bookmaker may hold after all, is not a pick left alone.
+    all_intents = session.scalars(select(m.BetIntent).where(m.BetIntent.recommendation_id.in_(rec_ids))).all()
+    taken_ids = {i.recommendation_id for i in all_intents if i.state not in _NO_BET}
+    taken_ids |= {i.recommendation_id for i in blocking_intents(session, all_intents)}
+    taken_or_open = {
+        r.market_selection_id
+        for r in rec_rows
+        if r.id in taken_ids or status_by_id[r.id] in ("ACCEPTED", "AWAITING_USER")
+    }
+    skipped = [r for r in rec_rows if status_by_id[r.id] in ("REJECTED", "EXPIRED")]
+    not_taken = {r.market_selection_id for r in skipped} - taken_or_open
+
     strategies: list[StrategyPerformance] = []
     for key in keys:
         meta = next((s for s in STRATEGY_REGISTRY if s.key == key), None)
@@ -222,6 +246,9 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
                     "strategyName": meta.name if meta else key,
                     "recommendations": len({r.market_selection_id for r in recs}),
                     "accepted": accepted,
+                    "notTaken": len(
+                        not_taken & {r.market_selection_id for r in skipped if r.id in rec_by_id}
+                    ),
                     "settled": len(settled),
                     "wins": sum(1 for i in settled if i.result in _WON),
                     "roi": roi(profit, staked),
@@ -267,4 +294,6 @@ def get_performance(session: Session, user_id: str) -> PerformanceResponse:
         )
         for b in buckets
     ]
-    return PerformanceResponse(strategies=strategies, overall=overall, calibration=calibration)
+    return PerformanceResponse(
+        strategies=strategies, overall=overall, not_taken=len(not_taken), calibration=calibration
+    )

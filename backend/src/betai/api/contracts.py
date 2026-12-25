@@ -79,6 +79,8 @@ class PerformanceResponse(CamelModel):
     strategies: list[StrategyPerformance]
     #: "Is there an edge?" over every finished paper bet.
     overall: EdgeSummary
+    #: Picks not taken over all strategies, each selection counted once.
+    not_taken: Annotated[int, Field(ge=0)]
     calibration: list[CalibrationBucketResponse]
 
 

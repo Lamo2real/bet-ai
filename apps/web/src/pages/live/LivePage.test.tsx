@@ -108,4 +108,21 @@ describe('LivePage', () => {
       expect(within(card).getByText(/^Lineup updated .+ ago$/)).toBeInTheDocument();
     }
   });
+
+  it('moves a match whose kick-off time has passed out of "Coming up"', async () => {
+    const at = (id: string, ms: number) => {
+      const f = fixture({ id });
+      return { ...f, fixture: { ...f.fixture, homeTeam: id, kickoffUtc: iso(ms) } };
+    };
+    mockApi({
+      'GET /v1/fixtures': () => ({ body: { fixtures: [at('Past Town', -5 * MIN), at('Later Town', 30 * MIN)] } }),
+    });
+    renderWithProviders(<LivePage />, { route: '/live' });
+    const coming = await screen.findByRole('region', { name: 'Coming up' });
+    expect(within(coming).getByRole('article', { name: /Later Town/ })).toBeInTheDocument();
+    expect(within(coming).queryByRole('article', { name: /Past Town/ })).toBeNull();
+    const due = screen.getByRole('region', { name: 'Start time has passed' });
+    expect(within(due).getByRole('article', { name: /Past Town/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Playing now' })).toBeNull();
+  });
 });

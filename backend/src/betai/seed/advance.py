@@ -10,7 +10,7 @@ forward instead. It never deletes anything, and it is safe to call as often as y
 4. lineups and prices of the matches still to
    come are published again;
 5. the caller gets a paper wallet if they have none, and new tips when none is open. A player they
-   already decided on in that match is not suggested again.
+   already decided on in that match, or with an unclear bet on them there, is not suggested again.
 
 Nothing here calls a bookmaker adapter or places a bet. Never in prod. Commits after every step, so a
 run that is cut short is simply finished by the next one.
@@ -47,7 +47,7 @@ from betai.seed.demo import (
 from betai.seed.rng import int_between
 from betai.seed.world import DEMO_TEAMS, PENALTY_ROUNDS, USUAL_FORMATIONS
 from betai.services.engine import EngineOptions, run_engine
-from betai.services.execution import lock_user
+from betai.services.execution import blocking_intents, lock_user
 from betai.services.settlement import settle_paper_bets
 from betai.services.strategy_inputs import lineup_rank
 from betai.util import new_id, utc
@@ -334,15 +334,23 @@ def _publish_news(builder: _DemoBuilder, fixture_ids: list[str]) -> None:
 
 
 def _decided_players(session: Session, user_id: str, fixture_ids: list[str]) -> frozenset[tuple[str, str]]:
-    """(match, player) pairs this person already said ACCEPT BET or DON'T BET to."""
-    rows = session.execute(
-        select(m.Recommendation.fixture_id, m.Recommendation.player_id).where(
-            m.Recommendation.user_id == user_id,
-            m.Recommendation.fixture_id.in_(fixture_ids),
-            m.Recommendation.status.in_(("ACCEPTED", "REJECTED")),
-        )
+    """(match, player) pairs this person already said ACCEPT BET or DON'T BET to, and those with a bet
+    that may still be placed: such a tip stays AWAITING_USER, and a new id for it could be bet again."""
+    recs = session.execute(
+        select(
+            m.Recommendation.id,
+            m.Recommendation.fixture_id,
+            m.Recommendation.player_id,
+            m.Recommendation.status,
+        ).where(m.Recommendation.user_id == user_id, m.Recommendation.fixture_id.in_(fixture_ids))
+    ).all()
+    intents = session.scalars(
+        select(m.BetIntent).where(m.BetIntent.recommendation_id.in_([r.id for r in recs]))
+    ).all()
+    blocked = {i.recommendation_id for i in blocking_intents(session, intents)}
+    return frozenset(
+        (r.fixture_id, r.player_id) for r in recs if r.status in ("ACCEPTED", "REJECTED") or r.id in blocked
     )
-    return frozenset((fixture_id, player_id) for fixture_id, player_id in rows)
 
 
 def _new_tips(builder: _DemoBuilder, user_id: str) -> None:

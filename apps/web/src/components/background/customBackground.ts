@@ -1,8 +1,9 @@
 /**
- * The user's own background image. Stored only on this device, in IndexedDB
- * (key "bg-custom"), never uploaded.
+ * The user's own background image. Stored only on this device, in IndexedDB, never uploaded.
+ * Each person has their own picture (keys "bg-custom:<person id>"): on a shared browser nobody else
+ * sees it, and it is still there when its owner signs in again.
  */
-import { del, get, set } from 'idb-keyval';
+import { del, get, set, update } from 'idb-keyval';
 import { measurePicture, type PictureStats } from './luminance';
 
 export const CUSTOM_BG_KEY = 'bg-custom';
@@ -12,6 +13,57 @@ const SAMPLE_EDGE = 96;
 export const CUSTOM_BG_EVENT = 'bet-ai:custom-background-changed';
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 export const MAX_EDGE_PX = 3840;
+
+/**
+ * Who gets the picture saved before pictures had owners: that person's id while it is being moved to
+ * them, then true. It is written before anything is copied, so only one person can ever get it.
+ */
+export const CUSTOM_BG_HANDED_OVER_KEY = 'bg-custom-handed-over';
+
+let owner: string | null = null;
+let handOver: Promise<void> = Promise.resolve();
+
+/** Whose picture is shown and changed. Null (signed out, or not known yet) means nobody's. */
+export function pictureOwner(): string | null {
+  return owner;
+}
+
+export function setPictureOwner(id: string | null): void {
+  if (id === owner) return;
+  owner = id;
+  // At sign-in, not when a picture is first shown: the first person may be using a built-in backdrop.
+  if (id) void adoptUnowned(id);
+  window.dispatchEvent(new Event(CUSTOM_BG_EVENT));
+}
+
+export const pictureKey = (id: string) => `${CUSTOM_BG_KEY}:${id}`;
+export const pictureStatsKey = (id: string) => `${CUSTOM_BG_STATS_KEY}:${id}`;
+
+/**
+ * A picture saved before pictures had owners goes to the first person who signs in. It is copied to
+ * their key before the old one is removed, so it cannot be lost on the way.
+ */
+function adoptUnowned(id: string): Promise<void> {
+  handOver = handOver.then(async () => {
+    try {
+      // One step in the database, so two tabs cannot both claim it.
+      await update<string | true>(CUSTOM_BG_HANDED_OVER_KEY, (claim) => claim ?? id);
+      if ((await get(CUSTOM_BG_HANDED_OVER_KEY)) !== id) return;
+      const blob = await get<Blob>(CUSTOM_BG_KEY);
+      if (blob && !(await get(pictureKey(id)))) {
+        const stats = await get<PictureStats>(CUSTOM_BG_STATS_KEY);
+        await set(pictureKey(id), blob);
+        if (stats) await set(pictureStatsKey(id), stats);
+        await del(CUSTOM_BG_KEY);
+        await del(CUSTOM_BG_STATS_KEY);
+      }
+      await set(CUSTOM_BG_HANDED_OVER_KEY, true);
+    } catch {
+      /* storage trouble: the old picture stays where it is, and the same person tries again later */
+    }
+  });
+  return handOver;
+}
 
 export class BackgroundImageError extends Error {
   constructor(message: string) {
@@ -105,6 +157,9 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
 export async function saveCustomBackground(file: File): Promise<{ width: number; height: number }> {
   const problem = validateBackgroundFile(file);
   if (problem) throw new BackgroundImageError(problem);
+  // Taken now: shrinking takes a moment, and the picture belongs to whoever chose it.
+  const id = owner;
+  if (!id) throw new BackgroundImageError("We can't save your picture yet. Try again in a moment.");
 
   let decoded: Decoded;
   try {
@@ -132,9 +187,10 @@ export async function saveCustomBackground(file: File): Promise<{ width: number;
   }
 
   try {
-    await set(CUSTOM_BG_KEY, blob);
-    if (stats) await set(CUSTOM_BG_STATS_KEY, stats);
-    else await del(CUSTOM_BG_STATS_KEY);
+    await adoptUnowned(id);
+    await set(pictureKey(id), blob);
+    if (stats) await set(pictureStatsKey(id), stats);
+    else await del(pictureStatsKey(id));
   } catch {
     throw new BackgroundImageError(
       "We couldn't save the picture on this device. Your browser storage may be full or turned off.",
@@ -145,17 +201,22 @@ export async function saveCustomBackground(file: File): Promise<{ width: number;
 }
 
 export async function clearCustomBackground(): Promise<void> {
+  const id = owner;
   try {
-    await del(CUSTOM_BG_KEY);
-    await del(CUSTOM_BG_STATS_KEY);
+    if (!id) return;
+    await del(pictureKey(id));
+    await del(pictureStatsKey(id));
   } finally {
     window.dispatchEvent(new Event(CUSTOM_BG_EVENT));
   }
 }
 
 export async function loadCustomBackground(): Promise<Blob | null> {
+  const id = owner;
+  if (!id) return null;
   try {
-    const value = await get<Blob>(CUSTOM_BG_KEY);
+    await adoptUnowned(id);
+    const value = await get<Blob>(pictureKey(id));
     return value instanceof Blob ? value : null;
   } catch {
     return null;
@@ -164,8 +225,10 @@ export async function loadCustomBackground(): Promise<Blob | null> {
 
 /** The saved picture's brightness: read from storage, or measured now for a picture saved by an older version. */
 export async function loadCustomStats(blob: Blob): Promise<PictureStats | null> {
+  const id = owner;
+  if (!id) return measureBlob(blob);
   try {
-    const saved = await get<PictureStats>(CUSTOM_BG_STATS_KEY);
+    const saved = await get<PictureStats>(pictureStatsKey(id));
     if (saved && typeof saved.mean === 'number' && typeof saved.p95 === 'number') return saved;
   } catch {
     /* measure it below */
@@ -173,7 +236,7 @@ export async function loadCustomStats(blob: Blob): Promise<PictureStats | null> 
   const measured = await measureBlob(blob);
   if (measured) {
     try {
-      await set(CUSTOM_BG_STATS_KEY, measured);
+      await set(pictureStatsKey(id), measured);
     } catch {
       /* fine: it is measured again next time */
     }
