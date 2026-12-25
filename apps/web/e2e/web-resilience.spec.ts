@@ -112,7 +112,7 @@ test.describe('When the server has a bad moment', () => {
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/bets');
-    await expect(page.getByRole('status').filter({ hasText: 'Loading bet-ai' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Loading Edgeline' })).toBeVisible();
     await expect(page.locator('h1')).toHaveText('My bets', { timeout: 20_000 });
     expect(warnings).toEqual([]);
   });

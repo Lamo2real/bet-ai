@@ -154,3 +154,47 @@
 .getapp-prompt__close:hover { background: var(--surface-hover); color: var(--color-text); }
 .getapp-prompt__close:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .getapp-prompt__close svg { inline-size: 18px; block-size: 18px; }
+
+/* Phone guide: one tap per row. Number, words, and the button to look for. */
+.phone-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.phone-step {
+  display: grid;
+  grid-template-columns: var(--space-8) minmax(0, 1fr) var(--touch-min);
+  gap: var(--space-3);
+  align-items: start;
+  padding-block: var(--space-4);
+}
+.phone-step + .phone-step { border-block-start: 1px solid var(--color-line); }
+.phone-step__num {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-8);
+  block-size: var(--space-8);
+  border-radius: var(--radius-pill);
+  background: var(--surface-selected);
+  font-weight: 600;
+}
+.phone-step__body { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.phone-step__title { font-size: var(--text-md); font-weight: 600; line-height: 1.35; padding-block-start: var(--space-1); }
+.phone-step__text { color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.5; max-inline-size: 52ch; }
+.phone-step__icon {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  border-radius: var(--radius-md);
+  background: var(--inset-fill);
+  border: var(--hairline) solid var(--color-line);
+}
+.phone-step__icon svg { inline-size: 22px; block-size: 22px; }
+.phone-step__copy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-2); }
+.phone-step__address { font-size: var(--text-sm); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.phone-guide__done { display: flex; flex-direction: column; gap: var(--space-2); }
+.phone-guide__again { align-self: flex-start; }
+
+/* The card on Home that leads to the guide. */
+.phone-card { display: flex; flex-direction: column; gap: var(--space-4); }
+.phone-card__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.phone-card__words { flex: 1 1 auto; min-inline-size: 0; }
+.phone-card__title { margin: 0; font-size: var(--text-md); font-weight: 600; }
+.phone-card__text { margin: var(--space-1) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1.5; }

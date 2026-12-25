@@ -56,10 +56,10 @@ async function shot(page: Page, name: string) {
 }
 
 const CASES = [
-  { name: 'desktop-1440x900-mac', width: 1440, height: 900, ua: UA.mac, heading: 'bet-ai for Mac', button: 'Download for Mac', file: 'bet-ai-mac-universal.dmg' },
-  { name: 'tablet-768x1024-windows', width: 768, height: 1024, ua: UA.windows, heading: 'bet-ai for Windows', button: 'Download for Windows', file: 'bet-ai-windows-x64-setup.exe' },
-  { name: 'iphone17-402x874', width: 402, height: 874, ua: UA.iphone, heading: 'bet-ai on your iPhone', button: null, file: null },
-  { name: 'phone-375x812-android', width: 375, height: 812, ua: UA.android, heading: 'bet-ai on your Android', button: null, file: null },
+  { name: 'desktop-1440x900-mac', width: 1440, height: 900, ua: UA.mac, heading: 'Edgeline for Mac', button: 'Download for Mac', file: 'bet-ai-mac-universal.dmg' },
+  { name: 'tablet-768x1024-windows', width: 768, height: 1024, ua: UA.windows, heading: 'Edgeline for Windows', button: 'Download for Windows', file: 'bet-ai-windows-x64-setup.exe' },
+  { name: 'iphone17-402x874', width: 402, height: 874, ua: UA.iphone, heading: 'Put Edgeline on your iPhone', button: null, file: null },
+  { name: 'phone-375x812-android', width: 375, height: 812, ua: UA.android, heading: 'Put Edgeline on your phone', button: null, file: null },
 ] as const;
 
 for (const c of CASES) {
@@ -113,6 +113,28 @@ test.describe('Get the app when nothing is published', () => {
     const link = page.locator('section#this-device').getByRole('link', { name: 'Download for Mac' });
     await expect(link).toHaveAttribute('href', `${DOWNLOAD}bet-ai-mac-universal.dmg`);
     await shot(page, 'desktop-1440x900-mac-github-unreachable');
+  });
+});
+
+test.describe('On a phone: from Home to the steps, and gone once it is there', () => {
+  test.use({ userAgent: UA.iphone, viewport: { width: 402, height: 874 }, hasTouch: true });
+
+  test('the card leads to the steps, and saying it is on the phone removes every offer', async ({ page }) => {
+    await mockRelease(page);
+    await openPage(page, '/', 'Home');
+    await shot(page, 'iphone17-402x874-home-card');
+    await page.getByRole('link', { name: 'Show me how' }).click();
+    await expect(page.locator('h1')).toHaveText('Get the app');
+    await expect(page.locator('#this-device .phone-step')).toHaveCount(5);
+    await page.getByRole('button', { name: "It's on my phone" }).click();
+    await expect(page.locator('#this-device .phone-step')).toHaveCount(0);
+    await shot(page, 'iphone17-402x874-done');
+    await openPage(page, '/', 'Home');
+    await expect(page.getByRole('link', { name: 'Show me how' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'More' }).click();
+    const more = page.getByRole('dialog', { name: 'More' });
+    await expect(more.getByRole('link', { name: /Stop betting/ })).toBeVisible();
+    await expect(more.getByRole('link', { name: /Get the app/ })).toHaveCount(0);
   });
 });
 

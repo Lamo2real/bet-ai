@@ -95,6 +95,12 @@ When a new build is deployed while someone has the app open, a small card says *
 - **Where.** Phones: the content column edges, above the bottom bar (and above the sticky decide bar on Picks). Tablets and desktops: bottom right, lined up with the content column (24 and 32 px). Drawing: `docs/design/dimensional/sheets/012-update.html`.
 - **Development.** Off with `npm run dev`. `VITE_UPDATE_CHECK=on` turns it on (the Playwright suite does, and serves a newer id through `page.route` in `e2e/update-prompt.spec.ts`).
 
+### Getting the app on a phone
+
+On a phone or tablet, Home shows a card, **Put Edgeline on your phone**, that opens Get the app. The page shows numbered steps, one tap each, with the button to look for drawn beside the words. `guideFor` in `src/pages/getapp/phoneApp.ts` picks the steps for the system and browser: Safari and Chrome on iPhone and iPad, Chrome, Samsung Internet and Firefox on Android. Any other browser, and a page opened inside another app, is told to open Safari or Chrome first, with the address to copy. Where Chrome on Android offers its own install dialog, an **Install Edgeline** button comes first.
+
+Once the app is on the phone, the Home card, the steps and Get the app in the menus are gone (`localStorage` key `bet-ai:phone-app`). The app knows this when it runs from its icon, or when the browser reports the install. Safari never tells a website that it was added to the Home Screen, so there the person taps **It's on my phone** at the end of the steps. Search still finds Get the app in the browser, and the page then offers **Show the steps again**.
+
 ### Click sounds
 
 Buttons, links, switches, tabs and menu items make a soft tap ("Screen Tap"). A control that is off, a validation error or an action the server refuses makes a short buzz ("Double Buzz") instead. The sounds are made with the Web Audio API, there are no audio files. `src/lib/clickSounds.ts` holds the sounds, the volume (`DEFAULT_VOLUME`) and the mute setting. `src/lib/soundFeedback.ts` decides when they play: one listener for the whole app, installed in `main.tsx`, so a new button needs no code. It only listens and never stops or delays a click.

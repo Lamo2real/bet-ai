@@ -10,6 +10,7 @@ import { SlidingIndicator } from '../components/ui/SlidingIndicator';
 import { useMe, useOverview } from '../api/hooks';
 import { ADMIN_ITEM, GET_APP_ITEM, MORE_ICON, NAV_ITEMS, PHONE_MORE, PHONE_PRIMARY, SECTION_LABELS, STOP_ITEM, isActive, type NavItem } from './nav';
 import { PrefetchLink, TabLink } from './prefetch/PrefetchLink';
+import { useOffersApp } from '../pages/getapp/phoneApp';
 import { usePalette } from './palette/PaletteProvider';
 import type { ViewportClass } from './useViewport';
 
@@ -66,6 +67,7 @@ export function BottomNav() {
   const waiting = usePicksWaiting();
   const auth = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const offersApp = useOffersApp();
   const nav = useNavItems();
   const moreActive = nav.more.some((i) => isActive(i, pathname)) || isActive(GET_APP_ITEM, pathname);
   const MoreIcon = MORE_ICON;
@@ -195,18 +197,20 @@ export function BottomNav() {
               <ChevronRight className="more-list__chevron" aria-hidden="true" />
             </PrefetchLink>
           </li>
-          <li>
-            <TabLink to={GET_APP_ITEM.to} className="more-list__item" onClick={() => setMoreOpen(false)}>
-              <span className="more-list__icon">
-                <GetAppIcon aria-hidden="true" />
-              </span>
-              <span className="more-list__text">
-                <span className="more-list__label">{GET_APP_ITEM.label}</span>
-                <span className="more-list__desc">{GET_APP_ITEM.description}</span>
-              </span>
-              <ChevronRight className="more-list__chevron" aria-hidden="true" />
-            </TabLink>
-          </li>
+          {offersApp ? (
+            <li>
+              <TabLink to={GET_APP_ITEM.to} className="more-list__item" onClick={() => setMoreOpen(false)}>
+                <span className="more-list__icon">
+                  <GetAppIcon aria-hidden="true" />
+                </span>
+                <span className="more-list__text">
+                  <span className="more-list__label">{GET_APP_ITEM.label}</span>
+                  <span className="more-list__desc">{GET_APP_ITEM.description}</span>
+                </span>
+                <ChevronRight className="more-list__chevron" aria-hidden="true" />
+              </TabLink>
+            </li>
+          ) : null}
         </ul>
       </BottomSheet>
     </>
@@ -215,6 +219,7 @@ export function BottomNav() {
 
 /** Tablets: compact rail, icon with a short label under it. */
 export function NavRail() {
+  const offersApp = useOffersApp();
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
@@ -253,12 +258,14 @@ export function NavRail() {
           </li>
         </ul>
       </div>
-      <TabLink to={GET_APP_ITEM.to} className="nav-rail__item nav-rail__getapp">
-        <span className="nav-rail__icon">
-          <GetAppIcon aria-hidden="true" />
-        </span>
-        <span className="nav-rail__label">{GET_APP_ITEM.short}</span>
-      </TabLink>
+      {offersApp ? (
+        <TabLink to={GET_APP_ITEM.to} className="nav-rail__item nav-rail__getapp">
+          <span className="nav-rail__icon">
+            <GetAppIcon aria-hidden="true" />
+          </span>
+          <span className="nav-rail__label">{GET_APP_ITEM.short}</span>
+        </TabLink>
+      ) : null}
       {auth.mode === 'cognito' ? (
         <button type="button" className="nav-rail__item nav-rail__signout" onClick={auth.signOut}>
           <span className="nav-rail__icon">
@@ -273,6 +280,7 @@ export function NavRail() {
 
 /** Desktops: sidebar with sections and full labels. */
 export function Sidebar() {
+  const offersApp = useOffersApp();
   const { pathname } = useLocation();
   const waiting = usePicksWaiting();
   const auth = useAuth();
@@ -325,10 +333,12 @@ export function Sidebar() {
         ))}
       </div>
       <div className="sidebar__user">
-        <TabLink to={GET_APP_ITEM.to} className="sidebar__item">
-          <GetAppIcon className="sidebar__icon" aria-hidden="true" />
-          <span className="sidebar__label">{GET_APP_ITEM.label}</span>
-        </TabLink>
+        {offersApp ? (
+          <TabLink to={GET_APP_ITEM.to} className="sidebar__item">
+            <GetAppIcon className="sidebar__icon" aria-hidden="true" />
+            <span className="sidebar__label">{GET_APP_ITEM.label}</span>
+          </TabLink>
+        ) : null}
         {auth.mode === 'cognito' ? (
           <button type="button" className="sidebar__item sidebar__signout" onClick={auth.signOut}>
             <LogOut className="sidebar__icon" aria-hidden="true" />
