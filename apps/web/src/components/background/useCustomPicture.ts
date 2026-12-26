@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { CUSTOM_BG_EVENT, loadCustomBackground, loadCustomStats, pictureOwner } from './customBackground';
 import { colorAutoDim, useColorBackground } from './colorBackground';
 import { autoDimFor, effectiveDim, isAutoAdjusted, type PictureStats } from './luminance';
+import { DIM_OVERRIDE_KEY, useChoice, writeChoice } from './personChoices';
 
 export interface CustomPicture {
   /** False until the first look into storage is finished. */
@@ -56,38 +57,9 @@ export function useCustomPicture(enabled = true): CustomPicture {
 }
 
 /** "Use my setting as it is": the person turned the automatic darkening off for bright pictures. Kept on this device. */
-export const DIM_OVERRIDE_KEY = 'bet-ai:bg-dim-override';
-const DIM_OVERRIDE_EVENT = 'bet-ai:bg-dim-override-changed';
-
-function readOverride(): boolean {
-  try {
-    return localStorage.getItem(DIM_OVERRIDE_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
 export function useDimOverride(): [boolean, (value: boolean) => void] {
-  const [override, setOverride] = useState(readOverride);
-  useEffect(() => {
-    const sync = () => setOverride(readOverride());
-    window.addEventListener(DIM_OVERRIDE_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(DIM_OVERRIDE_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-  const set = useCallback((value: boolean) => {
-    try {
-      if (value) localStorage.setItem(DIM_OVERRIDE_KEY, '1');
-      else localStorage.removeItem(DIM_OVERRIDE_KEY);
-    } catch {
-      /* storage blocked: the choice lasts until the page closes */
-    }
-    setOverride(value);
-    window.dispatchEvent(new Event(DIM_OVERRIDE_EVENT));
-  }, []);
+  const override = useChoice(DIM_OVERRIDE_KEY) === '1';
+  const set = useCallback((value: boolean) => writeChoice(DIM_OVERRIDE_KEY, value ? '1' : null), []);
   return [override, set];
 }
 

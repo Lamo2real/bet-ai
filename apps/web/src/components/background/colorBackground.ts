@@ -1,12 +1,10 @@
 /**
  * The user's own colours for the background: one colour, or a blend of two or three.
- * Saved on this device only (localStorage), like the custom picture.
+ * Saved on this device only, one set per person (personChoices.ts), like the custom picture.
  */
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import { autoDimFor, pixelBrightness, type PictureStats } from './luminance';
-
-export const COLOR_BG_KEY = 'bet-ai:bg-colors';
-export const COLOR_BG_EVENT = 'bet-ai:bg-colors-changed';
+import { COLOR_BG_KEY, readChoice, useChoice, writeChoice } from './personChoices';
 
 export interface ColorBackground {
   /** One to three colours as #rrggbb. One colour is a flat fill, more are blended. */
@@ -62,49 +60,29 @@ export function colorAutoDim(c: ColorBackground): number {
   return autoDimFor(colorStats(c));
 }
 
-export function loadColorBackground(): ColorBackground {
+/** This person's saved colours, or the default. */
+function parseColorBackground(raw: string | null): ColorBackground {
   try {
-    const raw = localStorage.getItem(COLOR_BG_KEY);
     return raw ? normalizeColorBackground(JSON.parse(raw)) : DEFAULT_COLOR_BACKGROUND;
   } catch {
     return DEFAULT_COLOR_BACKGROUND;
   }
 }
 
-let memory: ColorBackground | null = null;
+export function loadColorBackground(): ColorBackground {
+  return parseColorBackground(readChoice(COLOR_BG_KEY));
+}
 
-export function saveColorBackground(c: ColorBackground): void {
-  const safe = normalizeColorBackground(c);
-  memory = safe;
-  try {
-    localStorage.setItem(COLOR_BG_KEY, JSON.stringify(safe));
-  } catch {
-    /* storage blocked: the colours last until the page closes */
-  }
-  window.dispatchEvent(new Event(COLOR_BG_EVENT));
+export function saveColorBackground(c: ColorBackground): boolean {
+  return writeChoice(COLOR_BG_KEY, JSON.stringify(normalizeColorBackground(c)));
 }
 
 export function clearColorBackground(): void {
-  memory = null;
-  try {
-    localStorage.removeItem(COLOR_BG_KEY);
-  } catch {
-    /* nothing to remove */
-  }
-  window.dispatchEvent(new Event(COLOR_BG_EVENT));
+  writeChoice(COLOR_BG_KEY, null);
 }
 
-/** The saved colours (or the default). Updates when they are changed here or in another tab. */
+/** The saved colours (or the default). Updates when they or the person change, here or in another tab. */
 export function useColorBackground(): ColorBackground {
-  const [value, setValue] = useState<ColorBackground>(() => memory ?? loadColorBackground());
-  useEffect(() => {
-    const sync = () => setValue(memory ?? loadColorBackground());
-    window.addEventListener(COLOR_BG_EVENT, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(COLOR_BG_EVENT, sync);
-      window.removeEventListener('storage', sync);
-    };
-  }, []);
-  return value;
+  const raw = useChoice(COLOR_BG_KEY);
+  return useMemo(() => parseColorBackground(raw), [raw]);
 }
