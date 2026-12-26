@@ -1,19 +1,9 @@
-import { useState } from 'react';
 import { LinkButton } from '../ui/LinkButton';
 import { ImageOff, X } from 'lucide-react';
 import { useAppearance } from '../../app/AppearanceProvider';
 import { useCustomPicture } from './useCustomPicture';
+import { NOTICE_DISMISSED_KEY, useChoice, writeChoice } from './personChoices';
 import './background.css';
-
-const DISMISSED_KEY = 'bet-ai:custom-picture-notice-dismissed';
-
-function wasDismissed(): boolean {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
 
 /**
  * FR-151: a custom picture lives on one device only. When the saved setting says "my own picture" but this
@@ -23,18 +13,11 @@ export function CustomPictureNotice() {
   const { appearance, loaded } = useAppearance();
   const isCustom = appearance.background === 'CUSTOM';
   const picture = useCustomPicture(isCustom && loaded);
-  const [hidden, setHidden] = useState(wasDismissed);
+  const hidden = useChoice(NOTICE_DISMISSED_KEY) === '1';
 
   if (!loaded || !isCustom || !picture.loaded || picture.url || hidden) return null;
 
-  const dismiss = () => {
-    try {
-      localStorage.setItem(DISMISSED_KEY, '1');
-    } catch {
-      /* storage blocked: it comes back next visit, which is fine */
-    }
-    setHidden(true);
-  };
+  const dismiss = () => writeChoice(NOTICE_DISMISSED_KEY, '1');
 
   return (
     <div className="picture-notice" role="status" data-testid="custom-picture-notice">

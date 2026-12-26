@@ -30,14 +30,25 @@ _PROFIT_CLAIM = re.compile(
     r"no[\s-]?lose|100\s?%\s+(sure|certain|safe))\b",
     re.IGNORECASE,
 )
-#: Honest warnings ("it is not a sure thing", "nothing is guaranteed"). Only a "no" word right before
-#: the claim counts, with nothing but "a" or "be" in between: a "no" earlier in the sentence excuses
-#: nothing. "can't lose" and "no-lose" are claims and are never ignored.
+#: Honest warnings ("it is not a sure thing", "there is no guarantee"). Only a "no" word right before
+#: the claim counts, with nothing but "a", "be" or "completely" in between: a "no" earlier in the
+#: sentence excuses nothing. "can't lose" and "no-lose" are claims and are never ignored.
 _DENIED_CLAIM = re.compile(
-    r"\b(?:not|never|no|nothing\s+is|isn['’]t|can(?:not|['’]t)\s+be)\s+(?:(?:a|be)\s+)?"
-    r"(?:guaranteed|sure[\s-]?thing|risk[\s-]?free)\b",
+    r"\b(?:not|never|no|nothing\s+is|no\s+such\s+thing\s+as|cannot|(?:ca|is|are|do|does|did|wo)n['’]t)"
+    r"\s+(?:be\s+)?(?:an?\s+)?(?:(?:completely|entirely|totally|fully)\s+)?"
+    r"(?:guarantee(?:[ds]|ing)?|sure[\s-]?(?:thing|win|bet|winner|profit)|certain\s+(?:win|profit|winner)|"
+    r"100\s?%\s+(?:sure|certain|safe)|risk[\s-]?free)(?!\w)",
     re.IGNORECASE,
 )
+#: "If this isn't a sure thing, nothing is", "There is no way this is not a sure win" and "How is this
+#: not a sure win" sell one. So does a question ("Is this not a sure thing?"): in these the "no" word
+#: excuses nothing.
+_RHETORICAL = re.compile(
+    r"\b(?:if|how\s+(?:is|can)|no\s+way(?:\s+that)?|tell\s+me)\s+"
+    r"(?:this|that|it)(?:\s+(?:bet|pick|tip|one))?(?:['’]s)?\s+(?:is\s+)?$",
+    re.IGNORECASE,
+)
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _LINK = re.compile(r"(https?://|www\.)", re.IGNORECASE)
 
 HIDDEN_ANSWER = "The AI's answer was hidden because it claimed a sure result. Nothing in betting is certain."
@@ -68,8 +79,16 @@ def _unsafe(text: str) -> bool:
 
 
 def claims_sure_profit(text: str) -> bool:
+    return any(_PROFIT_CLAIM.search(_without_warnings(s)) for s in _SENTENCE_END.split(text))
+
+
+def _without_warnings(sentence: str) -> str:
+    if "?" in sentence:
+        return sentence
     # The mark keeps the words around a removed warning from joining into a new phrase.
-    return bool(_PROFIT_CLAIM.search(_DENIED_CLAIM.sub(" | ", text)))
+    return _DENIED_CLAIM.sub(
+        lambda d: d[0] if _RHETORICAL.search(sentence, 0, d.start()) else " | ", sentence
+    )
 
 
 def clean_output(raw_text: str, facts: list[Fact]) -> CleanOutput:

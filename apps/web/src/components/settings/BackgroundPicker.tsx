@@ -73,7 +73,11 @@ export function BackgroundPicker({ leaf, value, disabled, labelId, describedBy, 
 
   /** Any change to the colours is saved and switches the background to "my colours". */
   const setColors = (next: ColorBackground) => {
-    saveColorBackground(next);
+    if (!saveColorBackground(next)) {
+      onError("We can't save your colours yet. Try again in a moment.");
+      return;
+    }
+    onError(null);
     if (value !== 'COLOR') choose('COLOR');
   };
   const setColorAt = (i: number, hex: string) => setColors({ ...colors, colors: colors.colors.map((c, j) => (j === i ? hex : c)) });

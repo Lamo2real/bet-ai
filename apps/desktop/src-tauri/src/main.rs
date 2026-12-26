@@ -157,6 +157,9 @@ fn main() {
                 .inner_size(1280.0, 840.0)
                 .min_inner_size(380.0, 560.0)
                 .initialization_script(init_script())
+                // Tauri's own file drop handler stops the page from getting drops on Windows (the background photo
+                // box). Nothing here listens to Tauri's drop events, so the page gets the normal ones.
+                .disable_drag_drop_handler()
                 .on_navigation(move |url| {
                     if may_navigate(url, &allowed) {
                         true

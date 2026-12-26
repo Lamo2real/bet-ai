@@ -5,6 +5,7 @@
  */
 import { del, get, set, update } from 'idb-keyval';
 import { measurePicture, type PictureStats } from './luminance';
+import { setChoiceOwner } from './personChoices';
 
 export const CUSTOM_BG_KEY = 'bg-custom';
 /** How bright the saved picture is (mean and 95th percentile), measured when it was saved. */
@@ -31,6 +32,7 @@ export function pictureOwner(): string | null {
 export function setPictureOwner(id: string | null): void {
   if (id === owner) return;
   owner = id;
+  setChoiceOwner(id);
   // At sign-in, not when a picture is first shown: the first person may be using a built-in backdrop.
   if (id) void adoptUnowned(id);
   window.dispatchEvent(new Event(CUSTOM_BG_EVENT));

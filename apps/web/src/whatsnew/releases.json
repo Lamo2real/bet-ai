@@ -1,5 +1,30 @@
 [
   {
+    "id": "2026-12-26-yours-alone",
+    "date": "2026-12-26",
+    "title": "Your look is yours alone",
+    "changes": [
+      {
+        "id": "colours-are-yours",
+        "kind": "fixed",
+        "title": "Your background colours are only yours",
+        "plain": "On a shared computer, nobody else sees the colours you picked. They are still there when you sign in again."
+      },
+      {
+        "id": "honest-ai",
+        "kind": "improved",
+        "title": "More honest AI answers",
+        "plain": "The AI's warnings, like \"there is no guarantee\", are shown. More lines that promise a sure win are hidden."
+      },
+      {
+        "id": "windows-photo-drop",
+        "kind": "fixed",
+        "title": "Drop a photo in the Windows app",
+        "plain": "The newest Windows app is made to let you drop a photo on the background box. Download the app again to get it."
+      }
+    ]
+  },
+  {
     "id": "2026-12-25-honest-numbers",
     "date": "2026-12-25",
     "title": "Clearer numbers and a more private app",

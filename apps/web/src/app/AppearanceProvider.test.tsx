@@ -1,6 +1,6 @@
 /** A shared browser: a person's own picture and look belong to that person only. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from './App';
 import { AppearanceProvider, DEFAULT_APPEARANCE } from './AppearanceProvider';
@@ -11,6 +11,14 @@ import type { CognitoConfig } from '../auth/config';
 import { AuthSession } from '../auth/session';
 import { loadCustomBackground, saveCustomBackground, setPictureOwner } from '../components/background/customBackground';
 import { BackgroundPicker } from '../components/settings/BackgroundPicker';
+import {
+  clearColorBackground,
+  DEFAULT_COLOR_BACKGROUND,
+  saveColorBackground,
+  useColorBackground,
+} from '../components/background/colorBackground';
+import { useDimOverride } from '../components/background/useCustomPicture';
+import { COLOR_BG_KEY, DIM_OVERRIDE_KEY, NOTICE_DISMISSED_KEY, useChoice, writeChoice } from '../components/background/personChoices';
 import { ToastProvider } from '../components/ui/Toast';
 import { mockApi } from '../components/features/testing/render';
 
@@ -186,5 +194,76 @@ describe('the picture from before the update', () => {
     full.clear();
     setPictureOwner('person-a');
     expect(((await loadCustomBackground()) as File).name).toBe('old.png');
+  });
+});
+
+describe('background choices on a shared browser', () => {
+  const ocean = { colors: ['#0f2a5c', '#0e7490'], angle: 160 };
+
+  function Choices() {
+    const colors = useColorBackground();
+    const [override] = useDimOverride();
+    const dismissed = useChoice(NOTICE_DISMISSED_KEY) === '1';
+    return <p data-testid="choices">{`${colors.colors.join(',')} ${override} ${dismissed}`}</p>;
+  }
+  const shown = () => screen.getByTestId('choices').textContent;
+  const defaults = `${DEFAULT_COLOR_BACKGROUND.colors.join(',')} false false`;
+  const chosen = `${ocean.colors.join(',')} true true`;
+  const as = (id: string | null) => act(() => setPictureOwner(id));
+
+  it('keeps colours, the darkening choice and the closed notice with their owner', () => {
+    render(<Choices />);
+    as('person-a');
+    act(() => {
+      saveColorBackground(ocean);
+      writeChoice(DIM_OVERRIDE_KEY, '1');
+      writeChoice(NOTICE_DISMISSED_KEY, '1');
+    });
+    expect(shown()).toBe(chosen);
+    as(null);
+    expect(shown()).toBe(defaults);
+    as('person-b');
+    expect(shown()).toBe(defaults);
+    act(() => clearColorBackground());
+    as('person-a');
+    expect(shown()).toBe(chosen);
+  });
+
+  it('gives choices from before the update to the first person who signs in, and to nobody else', () => {
+    window.localStorage.setItem(COLOR_BG_KEY, JSON.stringify(ocean));
+    window.localStorage.setItem(DIM_OVERRIDE_KEY, '1');
+    window.localStorage.setItem(NOTICE_DISMISSED_KEY, '1');
+    render(<Choices />);
+    expect(shown()).toBe(defaults);
+    as('person-a');
+    expect(shown()).toBe(chosen);
+    expect(window.localStorage.getItem(COLOR_BG_KEY)).toBeNull();
+    as(null);
+    as('person-b');
+    expect(shown()).toBe(defaults);
+  });
+
+  it('says so when colours are picked before we know who the person is', () => {
+    const onError = vi.fn();
+    render(<BackgroundPicker {...({ value: 'STRIPES', onError } as unknown as Parameters<typeof BackgroundPicker>[0])} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Use the Ocean colours' }));
+    expect(onError).toHaveBeenCalledWith("We can't save your colours yet. Try again in a moment.");
+  });
+
+  it('keeps an old choice for the first person when it cannot be copied', () => {
+    window.localStorage.setItem(DIM_OVERRIDE_KEY, '1');
+    const real = Storage.prototype.setItem;
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
+      if (k === `${DIM_OVERRIDE_KEY}:person-a`) throw new Error('storage is full');
+      real.call(this, k, v);
+    });
+    render(<Choices />);
+    as('person-a');
+    spy.mockRestore();
+    as('person-b');
+    expect(shown()).toBe(defaults);
+    expect(window.localStorage.getItem(DIM_OVERRIDE_KEY)).toBe('1');
+    as('person-a');
+    expect(shown()).toContain(' true ');
   });
 });
